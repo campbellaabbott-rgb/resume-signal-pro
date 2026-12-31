@@ -73,6 +73,12 @@ export interface JobSource {
   brand?: string;
   /** iCIMS: the one hiring_organization this board keeps, for a feed with several and no brand filter. */
   org?: string;
+  /**
+   * The board's own name on its hiring system, set only when another hiring system already carries that name as a
+   * token: `token` is then the source-scoped company key `${board}-${source}` (posting ids, company page, dedupe),
+   * and `board` is what the vendor is asked for (Greenhouse, Lever, Ashby, BambooHR, JazzHR; board .128).
+   */
+  board?: string;
 }
 
 // Rationale: docs/job-board-index-notes.md#n1927-export-const-hot_tokens-set-string-new
@@ -45040,6 +45046,379 @@ Sonovision UK6sonovision
 Fnatic4fnatic
 LionTree1liontree`),
   { name: "Metric Search", source: "bamboohr", token: "metricsearch", agency: true },
+  // Board .127 (2026-12-31): free jobs search R6, H-1B LCA / PERM filers' own boards on cleared vendors (src/test/fixtures/board-1230-free-jobs-search-r6.json). Appended last; the two agencies last, labelled.
+  ...u(`Rocket EMS1rocketems
+Ouster4Ouster
+Arrive4arrive
+Jack Morton Worldwide1jackmortonworldwide
+Kymera Therapeutics1kymeratherapeutics
+Nano Nuclear Energy1nanonuclearenergyinc
+AppFolio4appfolio
+Spot Freight1spotinc
+Lily and Fox1lilyandfox
+Subsense2subsense
+Alivia Analytics4alivia-analytics
+William Blair1williamblair
+Astrodyne TDI1astrodynecorporation
+Genius AI4geniusai
+Nasuni1nasuni
+Manay CPA2manaycpa.com
+Prosperity Partners1ndhcpa
+iFIT1ifit
+Multiquip1multiquip
+R/GA1rga
+Absci4absci
+Accertify1accertifyinc
+Taco Family of Companies1tacoinc
+Fullstory4fullstory
+Cerus1cerus
+Thea Energy2thea.energy
+Ellipsis Health4ellipsis-health
+Fortera1forteracorporation
+Larridin4larridin
+Kai1kaicyberinc
+Millstone Weber1millstoneweber
+ProBio1probio
+Los Angeles Football Club1losangelesfootballclub
+Avalanche4avalanchefusion
+Hexmodal Technologies4hexmodal
+TCL North America1tcl
+TD Thornton1tdthornton
+Crystal Dynamics1crystaldynamics
+HFW Companies1hfwcompanies
+Chalk4chalk
+Sahaj Software1eu~sahajsoftware
+Lucas Horsfall1lucashorsfall
+Xscape Photonics1xscapephotonicsinc
+Fellow Products4fellowproducts
+HIFI4hifi
+Mulligan Funding2mulliganfunding
+Esper2esper
+Cirkul1cirkul
+Alector4alector
+Certifid4certifid
+Instalily1instalilyai
+Collinear AI4collinear-ai
+Applecart1applecart
+Ontra4ontra
+Lovelytics1lovelytics
+TabaPay1tabapay
+Kepler Computing4keplercompute
+HDVI2HDVI
+Underdog1underdog
+MacroHealth4macrohealth
+CivicPlus1civicplus
+Xpanner1xpanner
+Yieldmo1yieldmo
+Concurrency2concurrency
+Ironwood Pharmaceuticals1ironwoodpharmaceuticals
+Bezos Earth Fund1bezosearthfund
+Duranta2getduranta
+NextRoll1nextroll
+O Positiv1opositiv
+Synthego2synthego
+NinjaTech AI4ninjatech.ai
+Heirloom Carbon4heirloomcarbon
+Ingenio1ingenio
+Genalyte2genalyte
+Lumen Bioscience1lumenbioscience
+Coherent Economics1coherenteconomicsllc
+Viso Trust2visotrust
+KarmaCheck2karmacheck
+Global Fishing Watch1globalfishingwatch
+Restor3D2restor3d
+Butterfly Network1butterflynetwork
+Zanskar2Zanskar
+West Yost2westyost
+The Dreamscapes1thedreamscapes
+Scale Microgrid Solutions2ScaleMicrogridSolutions
+Singularity 61singularitysix
+Traild2traildsoftware
+Sol Systems1solsystems
+Relay Robotics2relayrobotics.com
+TeraRecon1terarecon
+Delta Dental of New Jersey1deltadentalofnewjerseyinc
+Community Investment Management4cim-llc
+Oak Hill Advisors1oakhilladvisors
+Magnetar1magnetar
+Redwood Research4redwoodresearch
+Zefr4zefr
+Vail Systems2vailsys
+0x Labs40x
+Casino Cash Trac2casino-cash-trac
+Wan Bridge4wanbridge
+Weiss Asset Management1weissassetmanagement
+JMA Wireless2jmawireless
+CodaMetrix4CodaMetrix
+Magna Tech1magnamarketing
+Owl Labs1owllabs
+Brimstone4brimstone
+Nimbus Therapeutics1nimbustherapeutics
+Sage Bionetworks1sagebionetworks
+FreeWill4freewill
+Institute for Clinical and Economic Review1instituteforclinicalandeconomicreview
+NGM Biopharmaceuticals1ngmbiopharmaceuticals
+First Round Capital4firstround
+Volley Automation4volley-automation
+The Behavioural Insights Team1eu~thebehaviouralinsightsteam
+Inflection.io4inflectionio
+Pillar Biosciences2pillarbiosciences
+Longtail Technologies4longtail-technologies
+Motif Neurotech1motifneurotech
+Ariel Investments1arielinvestments
+Hantz Group19hantzgroup
+Celanese19celanese
+Fincons Group19fincons
+Wiginton6wigintoncorp
+Phihong USA6phihong
+Blue Acorn iCi19blueacornici
+PharmaEssentia U.S.A.19pharmaessentiausa
+Workplace Options19workplaceoptions
+Rhythm Pharmaceuticals19rhythmpharmaceuticals
+Apollo Mission Critical Engineering6apollomce
+Kapur and Associates19kapurinc
+LiquidPiston19liquidpiston
+IFab19industrialfabricators
+H2O.ai19h2oai
+Bionic Prosthetics and Orthotics19bionicprostheticsandorthotics
+Buck Institute19buckinstitute
+Company319company3
+B&F Contracting6bfcontracting
+Bartley19bartleycorp
+Aoka19aokallc
+Chinatown Community Development Center19chinatowncdc
+Engineers and Constructors International19engineersandconstructorsinternationalinc
+Zotec Partners19zotecpartners
+Tarana Wireless19taranawireless
+CG Infinity19cginfinity
+Mission Neighborhood Health Center19missionareahealthassociates
+Entrupy1entrupy
+Geolog19geologinternationalbvnl817417813b01
+HR&A Advisors19hraadvisors
+GoodApple19goodapple
+Applied Control Engineering6appliedcontrolengineering
+fusionSpan19fusionspan
+ZTEX Construction6ztexconstruction
+PICA Manufacturing Solutions19picamanufacturingsolutions
+Frore Systems6froresystems
+Toshiba America Electronic Components19taec
+Americor19americor
+ToolsGroup19toolsgroup
+Living Room19livingroom
+Life Science Connect19lifescienceconnect
+Cater2.me19cater2me
+Koops19koops
+Arquitectonica19arquitectonica
+MedReview19medreview
+Willmer Engineering6willmerengineering
+DTEX Systems19dtexsystems
+Georgia Nut6georgianut
+SyberJet Aircraft6syberjet
+Specialty Capital6specialtycapital
+Direct Agents19directagents
+B.B. Energy6bbenergy
+Prime Matter Labs19primematterlabs
+Maxtena6maxtenainc
+OffWorld19offworld
+KeyMe19keyme
+KQED19kqed
+EAi Technologies19eaiti
+Control Panels USA19controlpanelsusa
+ViaPlus by VINCI Highways19vhms
+Ascend Analytics6ascendanalytics
+Digital Infuzion19digitalinfuzion
+Alloy Therapeutics19alloytherapeutics
+ATUM19atumdna20
+A-CAP Services19acapcareers
+Precede2precede
+Obsidian Entertainment19obsidian
+Vantage MedTech19vantagemedtech
+Global Tax Management19gtmtax
+Elucid19elucid
+METR2metr
+Beautiful Gate Center6beautifulgatecenter
+Post Glover Resistors19postgloverresistors
+Situation Publishing6sitpub
+The Plum Tree Group19plumtreegroup
+Gelman6gelmanllp
+BECO Asset Management19beco
+MasterScapes6masterscapes
+C2FO6c2fo
+Donegal Insurance Group19donegalinsurancegroup
+Repertoire Immune Medicines19repertoireimmunemedicinesinc
+Trusted Media Brands19tmb
+CV Engineering6cvengineering
+Malbek6malbek
+Rapid Finance19rapidfinance
+Princeton Nuenergy6pnecycle
+Essex Lake Group6essexlg
+PowerFlex19powerflex
+Mobi.AI4mobi
+Nomi Health2nomihealth
+Vidosh North6vidoshnorth
+AeroFarms19aerofarms
+AHBL19ahbl
+Crestline Management6crestline
+Northern Light6northernlight
+Genadyne Biotechnologies19genadynebiotechnologies
+GAINSystems19gainsystems
+HVJ Associates6hvjassociates
+ReCor Medical6recormedical
+Energy and Environmental Economics2ethree
+Nor-Cal Controls ES6norcalcontrols
+Summit Design + Build6summitdb
+Mysten Labs4mystenlabs
+CleanCapital19cleancapital
+Taxfyle19taxfyle
+VisiQuate6visiquate
+Partners Coffee6partnerscoffee
+EControls19econtrols
+Akebia Therapeutics1akebiatherapeutics
+Michaels Energy6michaelsenergy
+Guam-Micronesia Mission6sdagm
+RedSeal19redseal
+SC Autosports6kandiamerica
+Safety Chain6safetychain
+ReadyOn4readyon.ai
+Leed Electric6leed
+Cloudwerx6cwx
+Tivly19tivly
+Opala19opala
+Syntax2syntax
+Optimus Technologies19optimustechnologies
+Opti9 Technologies19opti9technologies
+Fastino4fastino-ai
+BCT Partners19bctpartnersllc
+Lendio6lendio
+LightSource4lightsource
+Veris Insights2verisinsights
+Calsoft Systems19calsoftsystems
+Clocktower Group19clocktowergroup
+Near Earth Autonomy19nearearthautonomy
+DBox6dbox
+Mill Brothers6millbrothers
+Integra Partners19integrapartners
+Nkarta1nkartatherapeutics
+Technico6technico
+Bridgeline6bridgeline
+WePartner Group6wepartner
+Delve19delve
+Institute for Systems Biology6isbscience
+Settle19settle
+Boerboel1boerboeltrading
+Olson Kundig19olsonkundig
+Harris Energy Solutions1harrisenergysolutions
+Eyelit Technologies19eyelit
+Coleridge Initiative6coleridgeinitiative
+Medicus Economics6medicuseconomics
+Monterra4monterra
+Studio AR&D Architects19studioardarchitects
+Avegant1avegantcorp
+Henritze Dental6henritzedental
+Anti Capital19anticapital
+CyberRisk Alliance19cyberriskalliance
+Mission North1missionnorth
+Sunwave Health19sunwavehealth
+Magnus Medical6magnusmedical
+G&G Industrial Lighting6ggindustriallighting
+Sendoso19sendoso
+FocusKPI19focuskpi
+Platform9 Systems19platform9systems
+Kaizen Analytix19kaizenanalytix
+Stone Point Capital6stonepoint
+Campbell Taylor Washburn6campbelltaylorwashburn
+Avant Energy6avantenergy
+Oxya Consulting6oxya
+Mammoth Biosciences2mammothbiosci
+Verimatrix19verimatrix
+Waterfall Asset Management19waterfallam
+Valorx19valorx
+The RepTrak Company6reptrak
+Tally Group6tallygroup
+WET Design19wetdesign
+Aura Biosciences6aurabiosciences
+Rich Data Co6rdc
+SS8 Networks1ss8
+Embroker6embroker
+Pharvaris19pharvaris
+EarthRights International6earthrightsinternational
+Quinn Evans1quinnevansarchitects
+Actfore6actfore
+Arthur AI4arthur-ai
+First Information Technology Services1fits
+Twisthink6twisthink
+BNI Coal19bnicoalltd
+TSS1tss
+LoanLogics19loanlogics
+LinearB19linearb
+IMRIS6imris
+Clarify Health2clarifyhealth
+Quantbot Technologies1quantbot-technologies
+Butlr6butlr
+Applix1applix-ai
+Actnano19actnano
+Craftsman+1craftsman
+Relish Works1relishworks
+8 Rivers68rivers
+Winged Keel Group19wingedkeelgroup
+Murad1murad
+Novel Microdevices6novelmicrodevices
+Mimic2mimic
+Alphataraxia1alphataraxia
+Ceramic.ai1ceramicai
+Georgia Landscape6georgialandscape
+Responsive Technology Partners6responsivetechnologypartners
+IntelliSurvey19intellisurvey
+Heretto6jorsek
+Ready Computing6readycomputing
+Voice Systems Engineering19vseinc
+Ergeon1ergeon
+Anvil Secure6anvilsecure
+SilverRail1silverrail
+A.Team4a-team
+RF Binder6rfbinder
+Project Evident19projectevident
+Bond6wearebond
+Sinayskaya Yuniver6sypcl
+Geonexus19geonexus
+BioLite6biolite
+Hotchkis & Wiley6hwcm
+Tachyus6tachyus
+GF55 Architects6gf55
+New Sun Road6newsunroad
+Prealize Health19prealize
+Harbinger Health1harbingerhealth
+Seer1seer
+Luma Health1lumahealth
+Digital Currency Group1digitalcurrencygroup
+Hooglee4hooglee
+Raine Group2raine
+Doran Jones2doranjones
+Viome Life Sciences2viome
+Open Road Integrated Media19openroadmedia
+Quantifi6quantifi
+Tech Fabric6techfabric
+Memverge6memverge
+Mission Bio6missionbio
+Cal Engineering Solutions6calengs`),
+  { name: "E-gineering", source: "greenhouse", token: "egineering", agency: true },
+  { name: "Techstra Solutions", source: "jazzhr", token: "techstrasolutions", agency: true },
+  ...u(`Protex AI4Protex AI
+Trexo Robotics4Trexo Robotics
+Kobalt Labs4Kobalt Labs
+Ricursive Intelligence4Ricursive Intelligence`),
+  { name: "REGENT Craft", source: "ashby", token: "REGENT-ashby", board: "REGENT" },
+  { name: "Modus Digital", source: "bamboohr", token: "modus-bamboohr", board: "modus" },
+  { name: "System1 Group", source: "jazzhr", token: "system1-jazzhr", board: "system1" },
+  { name: "Pivotal Life Sciences", source: "bamboohr", token: "pivotal-bamboohr", board: "pivotal" },
+  { name: "RPM Freight Systems", source: "jazzhr", token: "rpm-jazzhr", board: "rpm" },
+  { name: "Apollo.io", source: "ashby", token: "apollo-ashby", board: "apollo" },
+  { name: "Forvis Mazars Germany", source: "greenhouse", token: "forvismazars-greenhouse", board: "forvismazars" },
+  { name: "Momentic", source: "ashby", token: "momentic-ashby", board: "momentic" },
+  { name: "Weave Communications", source: "ashby", token: "weave-ashby", board: "weave" },
+  { name: "Greenpeace USA", source: "greenhouse", token: "greenpeace-greenhouse", board: "greenpeace" },
+  { name: "Motion Applied", source: "bamboohr", token: "applied-bamboohr", board: "applied" },
+  { name: "Verto Education", source: "bamboohr", token: "verto-bamboohr", board: "verto" },
 ];
 
 // Rationale: docs/job-board-index-notes.md#n1955-export-const-oracle_canonical_sites-read

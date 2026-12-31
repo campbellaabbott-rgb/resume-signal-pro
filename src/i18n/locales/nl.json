@@ -4799,6 +4799,47 @@
       "nearbyTowns": "Plaatsen bij {{city}}",
       "otherTowns": "Andere plaatsen bij {{city}}",
       "zipNote": "{{n}} daarvan noemen alleen een postcode (ZIP): elk wordt in {{place}} geplaatst volgens de ZIP-plaatstabel 2020 van het Amerikaanse Census Bureau."
+    },
+    "cityHubPage": {
+      "remote": {
+        "seoTitle": "Remote vacatures in {{place}}",
+        "seoTitleCount": "{{n}} remote vacatures in {{place}}",
+        "seoDescription": "Remote vacatures bij werkgevers in {{place}}, elk een vacature die zegt remote te zijn, gelezen uit het wervingssysteem dat haar publiceerde.",
+        "seoDescriptionCount": "{{exact}} actieve remote vacatures bij werkgevers in {{place}}, {{countsDay}}, elk een vacature die zegt remote te zijn.",
+        "h1": "Remote vacatures in {{place}}",
+        "countLine": "{{exact}} actieve vacatures in {{place}} zeggen remote te zijn, geteld op {{day}}. Elke wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever.",
+        "byCity": "Remote vacatures per stad"
+      },
+      "entryLevel": {
+        "seoTitle": "Startersvacatures in {{place}}",
+        "seoTitleCount": "{{n}} startersvacatures in {{place}}",
+        "seoDescription": "Startersvacatures in {{place}}: vacatures die twee jaar ervaring of minder vragen, of junior, afgestudeerde, trainee of stage heten.",
+        "seoDescriptionCount": "{{exact}} actieve startersvacatures in {{place}}, {{countsDay}}: twee jaar ervaring of minder, of junior, trainee of stage genoemd.",
+        "h1": "Startersvacatures in {{place}}",
+        "countLine": "{{exact}} actieve startersvacatures in {{place}}, geteld op {{day}}. Elke wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever.",
+        "byCity": "Startersvacatures per stad"
+      },
+      "partTime": {
+        "seoTitle": "Parttime vacatures in {{place}}",
+        "seoTitleCount": "{{n}} parttime vacatures in {{place}}",
+        "seoDescription": "Parttime vacatures in {{place}}, elk een vacature die het wervingssysteem van de werkgever als parttime vermeldt.",
+        "seoDescriptionCount": "{{exact}} actieve parttime vacatures in {{place}}, {{countsDay}}, elk als parttime vermeld door het systeem van de werkgever.",
+        "h1": "Parttime vacatures in {{place}}",
+        "countLine": "{{exact}} actieve parttime vacatures in {{place}}, geteld op {{day}}. Elke wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever.",
+        "byCity": "Parttime vacatures per stad"
+      },
+      "secondChance": {
+        "seoTitle": "Vacatures bij leden van de Second Chance Coalition in {{place}}",
+        "seoTitleCount": "{{n}} vacatures bij leden van de Second Chance Coalition in {{place}}",
+        "seoDescription": "Vacatures in {{place}} bij leden van de Second Chance Business Coalition. Een toezegging van het bedrijf, geen belofte over één baan.",
+        "seoDescriptionCount": "{{exact}} actieve vacatures in {{place}} bij leden van de Second Chance Business Coalition, {{countsDay}}. Een toezegging van het bedrijf, geen belofte over één baan.",
+        "h1": "Vacatures bij leden van de Second Chance Business Coalition in {{place}}",
+        "countLine": "{{exact}} actieve vacatures in {{place}} bij de leden van de coalitie die we volgen, geteld op {{day}}. Elke wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever.",
+        "byCity": "Vacatures bij leden van de Second Chance Business Coalition per stad"
+      },
+      "waysIn": "Meer manieren om vacatures in {{city}} te zoeken",
+      "allHub": "Allemaal in de VS: {{hub}}",
+      "thin": "Vacatures voor {{place}} met het filter van deze pagina bij het tellen ({{day}}): {{exact}}. Het live bord heeft elke vacature."
     }
   },
   "accountPage": {

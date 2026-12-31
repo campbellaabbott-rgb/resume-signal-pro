@@ -193,14 +193,15 @@ describe("the bake's source: every board read after the first marks a 429, and e
   const bake = readFileSync(join(ROOT, "scripts/prerender-seo.mjs"), "utf8");
   it("each job-board fetch is followed by its mark, and each block asks nothing once one is marked", () => {
     const fetches = [...bake.matchAll(/await fetch\(`\$\{(\w+)\}\/functions\/v1\/job-board`/g)];
-    // Round 19 added the town page reads: seven.
-    expect(fetches.length).toBe(7);
+    // Round 19 added the town page reads: seven; round 20 the city x hub page reads: eight.
+    expect(fetches.length).toBe(8);
     for (const f of fetches) expect(bake.slice(f.index!, f.index! + 1400), f[1]).toMatch(/noteBoardStatus\((?:fr|r)\.status, "/);
     expect(bake).toMatch(/if \(refused \|\| boardRefusal\.by \|\| !fieldCityBudget\.take\(\)\) \{ unread\+\+; return; \}/);
     expect(bake).toMatch(/if \(boardRefusal\.by\) \{ openingsUnread\+\+; openingsNotAsked\+\+; return; \}\s*if \(!openingsBudget\.take\(\)\)/);
     expect(bake).toMatch(/const boardCall = async \(body\) => \{\s*if \(boardRefusal\.by\) \{ postingNotAsked\+\+; return \{ status: 0, body: null, refused: "board" \}; \}\s*if \(!boardBudget\.take\(\)\)/);
     expect(bake).toMatch(/if \(refused \|\| boardRefusal\.by \|\| !demandHubBudget\.take\(\)\) \{ unread\+\+; continue; \}/);
     expect(bake).toMatch(/if \(refused \|\| boardRefusal\.by \|\| !townPageBudget\.take\(\)\) return null;/);
+    expect(bake).toMatch(/if \(refusedP \|\| boardRefusal\.by \|\| !cityHubBudget\.take\(\)\) return null;/);
     // The city block now reads above the shell, before any page is written: the footer's row needs its verdict.
     expect(bake.indexOf("const cityPageRun = await")).toBeLessThan(bake.indexOf("const shell = (contentHtml, lang) => {"));
     expect(bake.indexOf("const FOOTER_CITIES = ")).toBeLessThan(bake.indexOf("const write = (page) => {"));

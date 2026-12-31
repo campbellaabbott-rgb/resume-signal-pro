@@ -14,13 +14,15 @@ import { M115, as113 } from "./helpers/board-115-more";
 import { as115 } from "./helpers/board-116-more";
 
 /** The catalogue .115 describes: .119's appends (helpers/board-116-more.ts) are undone. */
-const JOB_SOURCES = as115(as121(as122(as123(as124(LIVE_SOURCES)))));
-const COPY = as115(as121(as122(as123(as124(LIVE_COPY)))));
+const JOB_SOURCES = as115(as121(as122(as123(as124(as126(as127(LIVE_SOURCES)))))));
+const COPY = as115(as121(as122(as123(as124(as126(as127(LIVE_COPY)))))));
 import { M112 } from "./helpers/board-112-more";
 import { as121 } from "./board-1230/as121";
 import { as122 } from "./board-1230/as122";
 import { as123 } from "./board-1230/as123";
 import { as124 } from "./board-1230/as124";
+import { as126 } from "./board-1230/as126";
+import { as127 } from "./board-1230/as127";
 
 type Board = { source: string; token: string; name: string; host?: string; agency?: boolean };
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;

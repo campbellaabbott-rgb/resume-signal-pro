@@ -207,7 +207,7 @@ describe("the states, the rotation and the budget", () => {
 
   it("the bake takes the 12 from the posting block's share and guards every town read with the round 18 429 stop", () => {
     const bake = readFileSync(join(ROOT, "scripts/prerender-seo.mjs"), "utf8");
-    expect(bake).toMatch(/- D\.CITY_PAGE_READS - D\.TOWN_PAGE_READS\);/);
+    expect(bake).toMatch(/- D\.CITY_PAGE_READS - D\.TOWN_PAGE_READS - D\.CITY_HUB_READS\);/); // round 20: the city x hub pages too
     const at = bake.indexOf("const askTown = async (body) => {");
     expect(at).toBeGreaterThan(0);
     const fn = bake.slice(at, at + 900);

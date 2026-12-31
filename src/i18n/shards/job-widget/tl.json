@@ -74,6 +74,7 @@
       "employersListLimits": "Mga trabaho sa US lang ang ipinapakita ng board na ito. Nagpapakita ito ng higit pa gamit ang “Magpakita ng higit pang trabaho” hanggang {{max}} trabaho at wala itong email alert. Idagdag ang data-source=\"your-tag\" sa div para itakda ang sarili mong neutral na tag.",
       "credit": "Mga trabaho mula sa {{brand}}",
       "creditNote": "Nagtatapos ang code sa isang simpleng linya sa page mo, “{{credit}}”, na naka-link sa aming job board. May rel=\"nofollow\" ito: isang pagkilala, hindi boto na hinihingi namin sa site mo. Panatilihin o burahin; gagana ang board alinman doon.",
+      "creditTag": "May tag ang link sa linyang iyon (utm_campaign=credit), para mabilang namin ang mga pagbisitang dala nito. Hindi kailanman nasa tag ang address ng site mo.",
       "partnersTitle": "Para sa mga job center, aklatan, kolehiyo at programang pang-reentry",
       "partnersLead": "Maglagay ng board sa site mo para sa mga taong tinutulungan mo: lahat ng employer, isang larangan, isang lugar, o ang mga miyembro lang ng {{list}}. Piliin sa ibaba, tingnan ang preview, kopyahin ang code. Libre, walang account, walang pipirmahan.",
       "partnersBasis": "Ang second-chance board ay naglilista ng mga employer na miyembro ng {{list}}, ayon sa sarili nitong pahina ng mga miyembro. Pangako iyon ng employer, hindi pangako ng anumang trabaho: maaari pa ring may background check, at may legal na limitasyon ang ilang posisyon.",

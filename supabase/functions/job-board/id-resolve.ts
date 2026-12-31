@@ -61,6 +61,7 @@ function indexOf(catalog: readonly JobSource[]): CatalogIndex {
     if (t.includes("~")) push(ix.byFirstPart, t.split("~")[0], s);
     push(ix.bySource, s.source, s);
     if (s.host) push(ix.byHost, s.host.toLowerCase(), s);
+    if (s.board) push(ix.byToken, s.board.toLowerCase(), s);
   }
   indexes.set(catalog, ix);
   return ix;

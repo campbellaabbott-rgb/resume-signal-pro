@@ -40,7 +40,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { freshDb, one, plain, sqlOf } from "../analytics-v2-data/db";
 import { BOARD_CATEGORY_SLUGS } from "@/lib/job-board-categories";
@@ -232,25 +232,41 @@ describe("the catalogue", () => {
   });
 
   it("never moves a path out of its family, and still knows every route the site serves", async () => {
-    for (const p of ["/jobs/field/jane", "/jobs/field/jane/doe", "/jobs/in/jane", "/jobs/in/jane/doe", "/jobs/in/seattle-wa/x", "/jobs/in/a/b/c", "/jobs/field/healthcare/x", "/jobs/remote", "/pricing", "/nope"]) {
-      const out = await path(p);
-      if (out === "(unrouted page)") expect([p, await fam(p)]).toEqual([p, "other"]);
-      else expect([p, await fam(out)]).toEqual([p, await fam(p)]);
-    }
-    const app = readFileSync(resolve(__dirname, "../../App.tsx"), "utf8");
-    const routes = [...new Set([...app.matchAll(/path="([^"]+)"/g)].map((m) => m[1]))].filter((r) => r !== "*");
-    expect(routes.length).toBeGreaterThan(50);
-    expect(routes).toEqual(expect.arrayContaining(["/jobs/field/:category", "/jobs/field/:category/:city", "/jobs/in/:city", TOWN_PAGE_ROUTE]));
-    const unrouted: string[] = [];
-    for (const r of routes) {
-      if ((await path(r.replace(/:[A-Za-z]+/g, "sample-slug"))) === "(unrouted page)") unrouted.push(r);
-      // A typed slug in a field or city route never survives (content routes keep a plain slug: round 42).
-      if (/^\/jobs\/(field|in)\/:/.test(r)) {
-        const typed = await path(r.replace(/:[A-Za-z]+/g, "jane-doe"));
-        expect([r, typed?.includes("jane")]).toEqual([r, false]);
+    // The site's routes move on after round 43 (round 20's city x hub pages),
+    // and a later migration re-issues the helpers to know them; so, as round
+    // 42's test does, this is held against the NEWEST helpers: rounds 41, 42
+    // and 43, then every later migration that re-issues analytics_landing_path,
+    // in order (on round 43's own branch that is round 43 alone).
+    const dir = resolve(__dirname, "../../../supabase/migrations");
+    const later = readdirSync(dir).filter((f) => f.endsWith(".sql") && f > R43).sort()
+      .filter((f) => /^CREATE OR REPLACE FUNCTION public\.analytics_landing_path\(/m.test(sqlOf(f)));
+    const latest = await freshDb();
+    try {
+      for (const f of [R41, R42, R43, ...later]) await latest.exec(sqlOf(f));
+      const path = (p: string | null) => one<string | null>(latest, "SELECT public.analytics_landing_path($1) AS x", [p]);
+      const fam = (p: string | null) => one<string>(latest, "SELECT public.analytics_landing_family($1) AS x", [p]);
+      for (const p of ["/jobs/field/jane", "/jobs/field/jane/doe", "/jobs/in/jane", "/jobs/in/jane/doe", "/jobs/in/seattle-wa/x", "/jobs/in/a/b/c", "/jobs/field/healthcare/x", "/jobs/remote", "/pricing", "/nope"]) {
+        const out = await path(p);
+        if (out === "(unrouted page)") expect([p, await fam(p)]).toEqual([p, "other"]);
+        else expect([p, await fam(out)]).toEqual([p, await fam(p)]);
       }
+      const app = readFileSync(resolve(__dirname, "../../App.tsx"), "utf8");
+      const routes = [...new Set([...app.matchAll(/path="([^"]+)"/g)].map((m) => m[1]))].filter((r) => r !== "*");
+      expect(routes.length).toBeGreaterThan(50);
+      expect(routes).toEqual(expect.arrayContaining(["/jobs/field/:category", "/jobs/field/:category/:city", "/jobs/in/:city", TOWN_PAGE_ROUTE]));
+      const unrouted: string[] = [];
+      for (const r of routes) {
+        if ((await path(r.replace(/:[A-Za-z]+/g, "sample-slug"))) === "(unrouted page)") unrouted.push(r);
+        // A typed slug in a field or city route never survives (content routes keep a plain slug: round 42).
+        if (/^\/jobs\/(field|in)\/:/.test(r)) {
+          const typed = await path(r.replace(/:[A-Za-z]+/g, "jane-doe"));
+          expect([r, typed?.includes("jane")]).toEqual([r, false]);
+        }
+      }
+      expect(unrouted).toEqual([]);
+    } finally {
+      await latest.close();
     }
-    expect(unrouted).toEqual([]);
   });
 });
 
