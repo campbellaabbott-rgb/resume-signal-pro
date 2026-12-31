@@ -123,6 +123,9 @@ export function ResetFlow({ next, initialSession, initialExpired }: { next: stri
   // A second press that the auth server refuses as the same password means
   // the first one was saved.
   const saveUnsure = useRef(false);
+  // A code check given up on (thrown or timed out) whose answer may still
+  // arrive: the client then holds the recovery session the screen asked for.
+  const verifyLate = useRef(false);
   const caps = useCapsLock();
 
   // The guard's "old password cleared" notice is for a sign-in, not for this screen.
@@ -158,6 +161,26 @@ export function ResetFlow({ next, initialSession, initialExpired }: { next: stri
     if (stashState.kind === "adopted" && stashState.type === "recovery") { setRecoverySession(session); setStep("checking"); return; }
     if (step === "request") setStep("signedIn");
   }, [session, loading, stashState, recoverySession, step, ended]);
+
+  // Each recovery session starts with no unknown save behind it (review of D3).
+  useEffect(() => { saveUnsure.current = false; }, [recoverySession]);
+
+  // A CODE CHECK THAT ANSWERED LATE (review of D3): withTimeout stops waiting
+  // but does not cancel verifyOtp. When its answer lands after the screen said
+  // the server could not be reached, the client holds a recovery session for
+  // the address typed here, and the code is spent: the screen adopts it
+  // instead of asking for the same code again.
+  useEffect(() => {
+    if (step !== "code" || !verifyLate.current || recoverySession || !session) return;
+    if ((session.user?.email ?? "").trim().toLowerCase() !== email.trim().toLowerCase()) return;
+    verifyLate.current = false;
+    clearPendingSignIn();
+    setError(null);
+    setEnded(false);
+    setRecoverySession(session);
+    setStep("checking");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, step, recoverySession, email]);
 
   /** What the guard's answer means for this screen. */
   const afterGuard = (r: GuardResult): Step => {
@@ -196,6 +219,8 @@ export function ResetFlow({ next, initialSession, initialExpired }: { next: stri
     setEnded(true);
     setError(null);
     setNotice(null);
+    saveUnsure.current = false;
+    verifyLate.current = false;
     setStep("request");
   };
 
@@ -236,6 +261,7 @@ export function ResetFlow({ next, initialSession, initialExpired }: { next: stri
   const verify = async (code: string) => {
     setError(null);
     setBusy(true);
+    verifyLate.current = false;
     try {
       const { data, error: err } = await withTimeout(supabase.auth.verifyOtp({ email: email.trim(), token: code, type: "recovery" }));
       if (err || !data?.session) {
@@ -248,6 +274,7 @@ export function ResetFlow({ next, initialSession, initialExpired }: { next: stri
       setRecoverySession(data.session);
       setStep("checking");
     } catch (e2) {
+      verifyLate.current = true;
       setError(thrownMsg(e2));
     } finally {
       setBusy(false);

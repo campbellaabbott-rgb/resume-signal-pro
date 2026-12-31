@@ -211,6 +211,44 @@ describe("a reset whose call gets no answer says what is known", () => {
   });
 });
 
+describe("review of D3: a code check that answers after the page gave up", () => {
+  it("adopts the recovery session that arrives for the address, instead of asking for the spent code again", async () => {
+    const recovery = sessionFor("member@example.com", "sid-late", "otp");
+    let answer!: (v: unknown) => void;
+    h.resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
+    h.verifyOtp.mockImplementationOnce(() => new Promise((r) => { answer = r; }));
+    mount("/auth?mode=reset");
+    await screen.findByRole("heading", { name: "Reset your password" }, SLOW);
+    fireEvent.change(screen.getByLabelText(/^Email$/), { target: { value: "member@example.com" } });
+    await press("Email me a reset link");
+    fireEvent.change(await screen.findByLabelText("Code from the email"), { target: { value: "654321" } });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    await press("Continue");
+    await act(async () => { await vi.advanceTimersByTimeAsync(CALL_TIMEOUT_MS + 50); });
+    vi.useRealTimers();
+    expect(await screen.findByRole("alert")).toHaveTextContent("The sign-in server took too long to answer.");
+    // The answer lands late: the client stores the session and says so.
+    await act(async () => { emit("PASSWORD_RECOVERY", recovery); answer({ data: { session: recovery }, error: null }); });
+    expect(await screen.findByLabelText("New password", {}, SLOW)).toBeInTheDocument();
+    expect(h.verifyOtp).toHaveBeenCalledTimes(1);
+  });
+
+  it("a session for another address is not taken for this reset", async () => {
+    h.resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
+    h.verifyOtp.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    mount("/auth?mode=reset");
+    await screen.findByRole("heading", { name: "Reset your password" }, SLOW);
+    fireEvent.change(screen.getByLabelText(/^Email$/), { target: { value: "member@example.com" } });
+    await press("Email me a reset link");
+    fireEvent.change(await screen.findByLabelText("Code from the email"), { target: { value: "654321" } });
+    await press("Continue");
+    await screen.findByRole("alert");
+    await act(async () => { emit("SIGNED_IN", sessionFor("someone-else@example.com", "sid-x", "password")); });
+    expect(screen.queryByLabelText("New password")).toBeNull();
+    expect(screen.getByLabelText("Code from the email")).toBeInTheDocument();
+  });
+});
+
 describe("Caps Lock is said beside a password box", () => {
   const capsKey = (el: HTMLElement, on: boolean) => fireEvent.keyUp(el, { key: on ? "A" : "a", modifierCapsLock: on });
 
