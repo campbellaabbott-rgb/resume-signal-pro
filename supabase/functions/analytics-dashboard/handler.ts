@@ -180,7 +180,11 @@ export function makeHandler(deps: Deps) {
       case "freshness": return call("analytics_freshness", {});
       case "capture": return call("analytics_capture", { p_from: range.from, p_to: range.to });
       case "outcomes": return call("analytics_outcomes_reconcile", { p_from: range.from, p_to: range.to });
-      case "get_found": return call("analytics_get_found", { ...base, p_limit: limit });
+      case "get_found": {
+        // Its own windows are 7 and 28 days; 92 bounds a hand-made call (the reader reads every visit of the range).
+        if (Date.parse(range.to) - Date.parse(range.from) > 92 * 86_400_000) throw new RangeError("get_found reads at most 92 days");
+        return call("analytics_get_found", { ...base, p_limit: limit });
+      }
       case "raw_page": {
         const name = typeof a.name === "string" && /^[a-z][a-z0-9_.:-]{0,63}$/.test(a.name) ? a.name : null;
         const beforeAt = typeof a.before_at === "string" && !Number.isNaN(Date.parse(a.before_at)) ? a.before_at : null;

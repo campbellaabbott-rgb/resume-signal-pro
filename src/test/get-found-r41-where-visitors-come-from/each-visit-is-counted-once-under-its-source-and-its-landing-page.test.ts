@@ -179,11 +179,14 @@ describe("the reader on the fixture", () => {
     const hosts = Object.fromEntries((r.by_host as Array<Record<string, unknown>>).map((h) => [`${h.group}:${h.host}`, h.visits]));
     expect(hosts).toEqual({ "search:google.com": 2, "ai:chatgpt.com": 1, "shared_link:(none)": 1, "partner:partner.org": 1, "email:(none)": 1 });
     expect(r.hosts).toBe(5);
+    // A share is recorded on postings; no page_share in the window, so every other family says it is not recorded.
+    expect([f.posting.shared_recorded, f.field_city.shared_recorded, f.home.shared_recorded]).toEqual([true, false, false]);
+    expect(r.shares_recorded).toEqual({ posting_share: true, page_share: false });
   });
 
   it("gives a confirmation to the latest sign-up before it, once, and counts what it cannot join", async () => {
     const r = await G();
-    expect(r.unattributed).toEqual({ searched: 0, alert_signups: 0, shared: 0, applied: 2, signed_up: 0, confirmations: 1, confirmations_joined: 1 });
+    expect(r.unattributed).toEqual({ searched: 0, alert_signups: 0, shared: 0, applied: 2, signed_up: 0, confirmations: 1, confirmations_joined: 1, unit: "events" });
     expect(r.alert_surfaces).toEqual([{ surface: "board", visits: 1 }, { surface: "lander", visits: 1 }]);
   });
 
@@ -193,8 +196,15 @@ describe("the reader on the fixture", () => {
     expect(byKey(all.by_family).home.applied).toBe(1);
     expect(all.basis.humans).toBe("bots included");
     const organic = await G(FROM, TO, { source: "organic" });
-    // Only rows whose class is organic are in scope: s1 and s6 (s0 began before the range).
-    expect(organic.totals.visits).toBe(2);
+    // The filter is read on each visit's first session_start: s1 and s6 (s0 began before the range).
+    // Their later events carry no class of their own here, and s6's confirmation was made in an
+    // email visit (s5): each still counts with its visit.
+    expect(organic.totals).toEqual({ visits: 2, people: 1, searched: 1, alert_signups: 2, alert_confirmed: 1, shared: 0, applied: 1, signed_up: 0 });
+    expect(organic.segmented).toBe(true);
+    // Lone events have no visit to read the filter on: their own row is read, and these carry no class.
+    expect(organic.unattributed.applied).toBe(0);
+    const email = await G(FROM, TO, { source: "email" });
+    expect([email.totals.visits, email.totals.alert_confirmed]).toEqual([1, 0]);
   });
 
   it("answers a range with no visit as zeros, never as missing", async () => {
@@ -236,15 +246,18 @@ describe("the weekly report's SQL-editor query", () => {
 
 describe("the alerts table beside the visits", () => {
   it("says the table cannot be read when it lacks the columns, then counts its rows by the page they were made on", async () => {
-    expect((await G()).alerts_table).toEqual({ available: false, reason: "public.job_alerts lacks created_at, confirmed_at or page" });
-    await db.exec(`ALTER TABLE public.job_alerts ADD COLUMN page text, ADD COLUMN confirmed_at timestamptz;
+    expect((await G()).alerts_table).toEqual({ available: false, reason: "public.job_alerts lacks created_at, confirmed_at, page or ip_hash" });
+    await db.exec(`ALTER TABLE public.job_alerts ADD COLUMN page text, ADD COLUMN confirmed_at timestamptz, ADD COLUMN ip_hash text;
+      INSERT INTO public.job_alerts (email, status, created_at, page, confirmed_at, ip_hash) VALUES
+        ('e@example.com', 'confirmed', '${at(2)}', '/jobs', '${at(3)}', 'agent:claude'),
+        ('f@example.com', 'pending', '2026-10-01T00:00:00Z', '/jobs', NULL, NULL);
       INSERT INTO public.job_alerts (email, status, created_at, page, confirmed_at) VALUES
         ('a@example.com', 'confirmed', '${at(1.3)}', '/jobs/field/healthcare/chicago-il?x=1', '${at(4.1)}'),
         ('b@example.com', 'pending', '${at(3.1)}', '/jobs/in/chicago-il', NULL),
         ('c@example.com', 'confirmed', '2026-11-20T00:00:00Z', '/jobs', '${at(2)}'),
         ('d@example.com', 'pending', '${at(5)}', NULL, NULL);`);
     const t = (await G()).alerts_table;
-    expect([t.available, t.created, t.created_then_confirmed, t.confirmed_in_range]).toEqual([true, 3, 1, 2]);
+    expect([t.available, t.filters_apply, t.created, t.created_then_confirmed, t.confirmed_in_range, t.agent_created]).toEqual([true, false, 3, 1, 2, 1]);
     expect(byKey(t.by_page_family, "family")).toEqual({
       field_city: { family: "field_city", created: 1, created_then_confirmed: 1 },
       city: { family: "city", created: 1, created_then_confirmed: 0 },

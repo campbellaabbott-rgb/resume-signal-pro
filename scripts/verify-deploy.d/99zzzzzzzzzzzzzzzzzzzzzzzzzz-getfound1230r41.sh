@@ -17,7 +17,8 @@
 #
 # READ-ONLY. One OPTIONS preflight, one refused POST (no key: nothing is read),
 # GET probes (PostgREST runs a GET in a read-only transaction) and, with the
-# password, one dashboard read.
+# password, one dashboard read (the key goes to curl on a file descriptor, never
+# on its command line).
 echo "== 99zzzzzzzzzzzzzzzzzzzzzzzzzz-getfound1230r41. where visitors come from and what they do =="
 
 VGF41_AD=$(curl -s -m 30 -D - -o /dev/null -X OPTIONS "$B/functions/v1/analytics-dashboard" -H "apikey: $K" \
@@ -41,7 +42,7 @@ if [ -n "${RB_ADMIN_KEY:-}" ] && build_ge analytics-dashboard "${VGF41_AD:-none}
   VGF41_NOW=$(node -e 'console.log(new Date().toISOString())')
   VGF41_FROM=$(node -e 'console.log(new Date(Date.now()-7*86400000).toISOString())')
   curl -s -m 60 -X POST "$B/functions/v1/analytics-dashboard" -H "Content-Type: application/json" -H "apikey: $K" -H "Authorization: Bearer $K" \
-    -H "x-admin-key: $RB_ADMIN_KEY" -d "{\"view\":\"get_found\",\"from\":\"$VGF41_FROM\",\"to\":\"$VGF41_NOW\"}" > /tmp/vd_gf41.json
+    -H @<(printf 'x-admin-key: %s\n' "$RB_ADMIN_KEY") -d "{\"view\":\"get_found\",\"from\":\"$VGF41_FROM\",\"to\":\"$VGF41_NOW\"}" > /tmp/vd_gf41.json
   node -e '
 const fs=require("fs");let j=null;try{j=JSON.parse(fs.readFileSync("/tmp/vd_gf41.json","utf8"))}catch{}
 const d=j&&j.data;

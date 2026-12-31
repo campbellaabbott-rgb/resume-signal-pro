@@ -34,7 +34,7 @@ const ANSWER: Row = {
   by_family: [
     { key: "field_city", label: "Field × city pages", ...stage(1234000, { alert_signups: 79, alert_confirmed: 40 }) },
     { key: "posting", label: "Postings", ...stage(567, { alert_signups: 1, alert_confirmed: 1 }) },
-    { key: "city", label: "City pages", ...stage(0) },
+    { key: "city", label: "City pages", ...stage(0), shared_recorded: false },
   ],
   by_host: [{ group: "search", group_label: "Search engines", host: "google.com", visits: 999, people: 990, alert_signups: 3, alert_confirmed: 2, shared: 0, applied: 9 }],
   hosts: 12,
@@ -66,6 +66,12 @@ describe("the get_found view", () => {
     expect(h.calls).toEqual([{ fn: "analytics_get_found", args: { p_from: "2026-12-20T15:00:00.000Z", p_to: "2026-12-27T15:00:00.000Z", p_filter: { humans_only: false, source: "organic" }, p_limit: 50 } }]);
     const decl = /CREATE OR REPLACE FUNCTION public\.analytics_get_found\(([^)]*)\)/.exec(MIGRATION);
     for (const k of Object.keys(h.calls[0].args)) expect(decl![1]).toMatch(new RegExp(`\\b${k}\\b`));
+  });
+
+  it("reads at most 92 days", async () => {
+    const h = harness();
+    expect((await h.post({ view: "get_found", from: "2026-09-01T00:00:00Z", to: "2026-12-27T00:00:00Z" })).status).toBe(400);
+    expect(h.calls).toEqual([]);
   });
 
   it("is not part of view all, so a slow reader never holds the page", async () => {
@@ -106,6 +112,7 @@ describe("the panel in Sources", () => {
     expect(fam).toContain("Field × city pages");
     expect(fam).toContain("1,234,000");
     expect(fam).toContain("50.6%"); // 40 confirmed of 79 sign-ups
+    expect(fam).toContain("not recorded"); // City pages record no share
     expect(text(p.querySelector("[data-gf-hosts]"))).toContain("the 1 with the most visits of 12");
     expect(text(p.querySelector('[data-table="get_found_by_host"]'))).toContain("google.com");
     expect(text(p.querySelector('[data-gf-un="confirmations"]'))).toBe("Confirmations not joined: 3");
@@ -173,6 +180,7 @@ describe("the weekly report", () => {
     expect(out).toContain("Field × city pages: 90 created, 47 confirmed");
     expect(out).toContain("sign-ups by the box they came from (visits): lander 70 · board 11");
     expect(out).toContain("Dec 27, 2026");
+    expect(out).toMatch(/City pages\s+0\s+0\s+0\s+0\s+0\s+not recorded/);
   });
 
   it("says what is missing instead of printing a zero for it", () => {

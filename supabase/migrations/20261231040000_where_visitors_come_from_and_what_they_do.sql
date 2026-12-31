@@ -45,8 +45,12 @@
 --   shared          posting_share or page_share (Copy link, Share, Email it)
 --   applied         an apply_click out to the employer
 --   signed_up       an account sign_up
--- Bots are left out unless p_filter.humans_only is false, and the dashboard's
--- other filters (source, country, device, signed in) apply, as everywhere.
+-- Bots are left out unless p_filter.humans_only is false. The dashboard's
+-- other filters (source, country, device, signed in) are read on the visit's
+-- first session_start, not on each event (see the reader).
+--   shared is recorded on postings (posting_share); other pages record
+--   page_share only once their share control is published, so by_family says
+--   shared_recorded per family and the panel prints "not recorded", not 0.
 --
 -- WHO CAN CALL. The service role only (the analytics-dashboard function,
 -- behind the owner's admin key). PUBLIC, anon and authenticated are revoked on
@@ -112,6 +116,13 @@ AS $$
 $$;
 
 -- ── the reader ──────────────────────────────────────────────────────────────
+-- The dashboard's filters (source, country, device, signed in) are applied to
+-- the VISIT, by its first session_start, never event by event: a confirmation
+-- is made in another visit (the mail's link: an email visit), and a reload
+-- restamps the rest of a visit with its own source, so an event-by-event
+-- filter would drop them. Bots (humans_only) are left out event by event, as
+-- everywhere. Only session_start and the stage events are read, with the
+-- columns used, so the (name, at) index carries the read.
 CREATE OR REPLACE FUNCTION public.analytics_get_found(p_from timestamptz, p_to timestamptz,
   p_filter jsonb DEFAULT '{}'::jsonb, p_limit integer DEFAULT 50)
 RETURNS jsonb
@@ -119,11 +130,13 @@ LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
 SET search_path = public
-SET statement_timeout = '25s'
 AS $$
 DECLARE
   v_lim integer := least(greatest(coalesce(p_limit, 50), 1), 500);
   v_filter jsonb := coalesce(p_filter, '{}'::jsonb);
+  v_humans boolean := coalesce((coalesce(p_filter, '{}'::jsonb)->>'humans_only')::boolean, true);
+  v_segmented boolean := nullif(coalesce(p_filter, '{}'::jsonb)->>'source', '') IS NOT NULL OR nullif(coalesce(p_filter, '{}'::jsonb)->>'country', '') IS NOT NULL
+                         OR nullif(coalesce(p_filter, '{}'::jsonb)->>'device', '') IS NOT NULL OR nullif(coalesce(p_filter, '{}'::jsonb)->>'signed_in', '') IS NOT NULL;
   v jsonb;
   v_alerts jsonb := jsonb_build_object('available', false, 'reason', 'public.job_alerts does not exist');
 BEGIN
@@ -132,44 +145,57 @@ BEGIN
   END IF;
 
   WITH ev AS MATERIALIZED (
-    SELECT * FROM public.analytics_scope(p_from, p_to, v_filter)
-  ), firsts AS (
-    SELECT DISTINCT ON (e.session_id) e.session_id, e.at AS started_at, e.visitor_id, e.user_id, e.route, e.props,
+    SELECT e.event_id, e.at, e.seq, e.name, e.session_id, e.visitor_id, e.user_id, e.route, e.country, e.device,
            coalesce(e.source_class, e.props->'touch'->>'source_class') AS cls,
            coalesce(e.utm_source, e.props->'touch'->>'utm_source') AS us,
            coalesce(e.utm_medium, e.props->'touch'->>'utm_medium') AS um,
-           coalesce(e.referrer, e.props->'touch'->>'referrer') AS ref
+           coalesce(e.referrer, e.props->'touch'->>'referrer') AS ref,
+           e.props->'touch'->>'landing' AS landing,
+           public.analytics_is_search(e.name, jsonb_build_object('kind', e.props->>'kind'), v_filter) AS is_search,
+           e.name LIKE 'funnel:job\_board.alert\_sent\_%' AS is_alert,
+           e.name IN ('funnel:job_board.posting_share', 'funnel:job_board.page_share') AS is_share
+      FROM public.analytics_events e
+     WHERE e.at >= p_from AND e.at < p_to
+       AND (NOT v_humans OR NOT e.is_bot)
+       AND (e.name IN ('session_start', 'board_search', 'apply_click', 'sign_up', 'funnel:job_board.posting_share',
+                       'funnel:job_board.page_share', 'funnel:job_board.alert_confirmed')
+            OR e.name LIKE 'funnel:job\_board.alert\_sent\_%')
+  ), firsts AS (
+    SELECT DISTINCT ON (e.session_id) e.*
       FROM ev e
      WHERE e.name = 'session_start' AND e.session_id IS NOT NULL
      ORDER BY e.session_id, e.at, coalesce(e.seq, 0), e.event_id
   ), starts AS (
-    -- A visit begun before the range (its first session_start earlier, any
-    -- filter) is not this range's, even if a reload sent session_start again.
-    SELECT f.session_id, f.started_at, f.visitor_id,
+    -- A visit begun before the range (its first session_start earlier) is not
+    -- this range's, even if a reload sent session_start again inside it.
+    -- kept: the visit passes the dashboard's filters, read on its first row.
+    SELECT f.session_id, f.at AS started_at, f.visitor_id,
            public.analytics_actor(f.user_id, f.visitor_id) AS actor,
-           public.analytics_landing_family(coalesce(f.route, f.props->'touch'->>'landing')) AS family,
+           public.analytics_landing_family(coalesce(f.route, f.landing)) AS family,
            public.analytics_referrer_group(f.cls, f.us, f.um) AS grp,
            CASE WHEN public.analytics_referrer_group(f.cls, f.us, f.um) = 'partner'
                 THEN coalesce(nullif(lower(btrim(f.us)), ''), '(none)')
-                ELSE coalesce(public.analytics_referrer_host(f.ref), '(none)') END AS host
+                ELSE coalesce(public.analytics_referrer_host(f.ref), '(none)') END AS host,
+           ((nullif(v_filter->>'source', '') IS NULL OR f.cls = v_filter->>'source')
+            AND (nullif(v_filter->>'country', '') IS NULL OR f.country = upper(v_filter->>'country'))
+            AND (nullif(v_filter->>'device', '') IS NULL OR f.device = v_filter->>'device')
+            AND (nullif(v_filter->>'signed_in', '') IS NULL OR ((v_filter->>'signed_in') = 'yes') = (f.user_id IS NOT NULL))) AS kept
       FROM firsts f
      WHERE NOT EXISTS (SELECT 1 FROM public.analytics_events x
                         WHERE x.session_id = f.session_id AND x.name = 'session_start' AND x.at < p_from)
   ), per AS (
-    SELECT s.session_id,
-           bool_or(public.analytics_is_search(e.name, e.props, v_filter)) AS searched,
-           bool_or(e.name LIKE 'funnel:job\_board.alert\_sent\_%') AS alerted,
-           bool_or(e.name IN ('funnel:job_board.posting_share', 'funnel:job_board.page_share')) AS shared,
-           bool_or(e.name = 'apply_click') AS applied,
-           bool_or(e.name = 'sign_up') AS signed_up
+    SELECT s.session_id, bool_or(e.is_search) AS searched, bool_or(e.is_alert) AS alerted, bool_or(e.is_share) AS shared,
+           bool_or(e.name = 'apply_click') AS applied, bool_or(e.name = 'sign_up') AS signed_up
       FROM starts s JOIN ev e ON e.session_id = s.session_id
      GROUP BY 1
   ), signups AS (
+    -- Every visit of the range, filtered or not: a confirmation goes to the
+    -- latest sign-up before it in that browser, whichever visit that was.
     SELECT e.session_id, e.visitor_id, e.at
       FROM ev e JOIN starts s ON s.session_id = e.session_id
-     WHERE e.name LIKE 'funnel:job\_board.alert\_sent\_%' AND e.visitor_id IS NOT NULL
+     WHERE e.is_alert AND e.visitor_id IS NOT NULL
   ), conf_to AS (
-    SELECT c.event_id, x.session_id
+    SELECT c.event_id, c.session_id AS own_session, c.cls, c.country, c.device, c.user_id, x.session_id
       FROM ev c
       LEFT JOIN LATERAL (SELECT su.session_id FROM signups su
                           WHERE su.visitor_id = c.visitor_id AND su.at <= c.at
@@ -181,12 +207,24 @@ BEGIN
            EXISTS (SELECT 1 FROM conf_to c WHERE c.session_id = s.session_id) AS confirmed,
            coalesce(p.shared, false) AS shared, coalesce(p.applied, false) AS applied, coalesce(p.signed_up, false) AS signed_up
       FROM starts s LEFT JOIN per p USING (session_id)
+     WHERE s.kept
   ), lone AS (
-    -- Stage events of the range that belong to no visit begun in it.
+    -- Stage events of the range that belong to no visit begun in it; they have
+    -- no visit to filter by, so the filters are read on their own row.
     SELECT e.* FROM ev e
-     WHERE (e.session_id IS NULL OR NOT EXISTS (SELECT 1 FROM starts s WHERE s.session_id = e.session_id))
-       AND (public.analytics_is_search(e.name, e.props, v_filter) OR e.name LIKE 'funnel:job\_board.alert\_sent\_%'
-            OR e.name IN ('funnel:job_board.posting_share', 'funnel:job_board.page_share', 'apply_click', 'sign_up'))
+     WHERE e.name <> 'session_start' AND e.name <> 'funnel:job_board.alert_confirmed'
+       AND (e.session_id IS NULL OR NOT EXISTS (SELECT 1 FROM starts s WHERE s.session_id = e.session_id))
+       AND (nullif(v_filter->>'source', '') IS NULL OR e.cls = v_filter->>'source')
+       AND (nullif(v_filter->>'country', '') IS NULL OR e.country = upper(v_filter->>'country'))
+       AND (nullif(v_filter->>'device', '') IS NULL OR e.device = v_filter->>'device')
+       AND (nullif(v_filter->>'signed_in', '') IS NULL OR ((v_filter->>'signed_in') = 'yes') = (e.user_id IS NOT NULL))
+  ), unjoined AS (
+    SELECT c.* FROM conf_to c
+     WHERE c.session_id IS NULL
+       AND (nullif(v_filter->>'source', '') IS NULL OR c.cls = v_filter->>'source')
+       AND (nullif(v_filter->>'country', '') IS NULL OR c.country = upper(v_filter->>'country'))
+       AND (nullif(v_filter->>'device', '') IS NULL OR c.device = v_filter->>'device')
+       AND (nullif(v_filter->>'signed_in', '') IS NULL OR ((v_filter->>'signed_in') = 'yes') = (c.user_id IS NOT NULL))
   ), groups(key, label, ord) AS (
     VALUES ('search', 'Search engines', 1), ('ai', 'AI assistants', 2), ('social', 'Social', 3),
            ('partner', 'Partner sites (job widget links)', 4), ('shared_link', 'Shared links (Copy link, Share, Email it)', 5),
@@ -194,10 +232,12 @@ BEGIN
            ('direct', 'Direct (no referrer)', 9), ('unknown', 'Source not recorded', 10)
   ), families(key, label, ord) AS (
     VALUES ('home', 'Home', 1), ('board', 'Job board (/jobs)', 2), ('posting', 'Postings', 3), ('company', 'Company pages', 4),
-           ('field', 'Field pages', 5), ('field_city', 'Field × city pages', 6), ('city', 'City pages', 7),
+           ('field', 'Field pages', 5), ('field_city', 'Field × city pages', 6), ('city', 'City pages (/jobs/in/<city>, once routed)', 7),
            ('hub', 'Hubs (remote, entry-level, part-time, second-chance, no-degree)', 8), ('study', 'Studies', 9),
            ('alert_pages', 'Alert pages (sign-up, confirm, unsubscribe)', 10), ('other', 'Other pages', 11),
            ('unknown', 'Landing page not recorded', 12)
+  ), page_shares AS (
+    SELECT EXISTS (SELECT 1 FROM ev WHERE name = 'funnel:job_board.page_share') AS seen
   )
   SELECT jsonb_build_object(
     'totals', (SELECT jsonb_build_object(
@@ -215,16 +255,21 @@ BEGIN
                  count(*) FILTER (WHERE shared) AS shared, count(*) FILTER (WHERE applied) AS applied,
                  count(*) FILTER (WHERE signed_up) AS signed_up
             FROM vis GROUP BY grp) a ON a.grp = g.key),
+    -- shared_recorded: a posting records its share (posting_share); every
+    -- other page only once its share control sends page_share, which this
+    -- window shows by holding one. Where it is false, Shared is "not recorded", never 0.
     'by_family', (SELECT coalesce(jsonb_agg(jsonb_build_object(
         'key', f.key, 'label', f.label, 'visits', coalesce(a.visits, 0), 'people', coalesce(a.people, 0),
         'searched', coalesce(a.searched, 0), 'alert_signups', coalesce(a.alerted, 0), 'alert_confirmed', coalesce(a.confirmed, 0),
-        'shared', coalesce(a.shared, 0), 'applied', coalesce(a.applied, 0), 'signed_up', coalesce(a.signed_up, 0)) ORDER BY f.ord), '[]'::jsonb)
+        'shared', coalesce(a.shared, 0), 'shared_recorded', f.key = 'posting' OR (SELECT seen FROM page_shares),
+        'applied', coalesce(a.applied, 0), 'signed_up', coalesce(a.signed_up, 0)) ORDER BY f.ord), '[]'::jsonb)
         FROM families f LEFT JOIN (
           SELECT family, count(*) AS visits, count(DISTINCT actor) AS people, count(*) FILTER (WHERE searched) AS searched,
                  count(*) FILTER (WHERE alerted) AS alerted, count(*) FILTER (WHERE confirmed) AS confirmed,
                  count(*) FILTER (WHERE shared) AS shared, count(*) FILTER (WHERE applied) AS applied,
                  count(*) FILTER (WHERE signed_up) AS signed_up
             FROM vis GROUP BY family) a ON a.family = f.key),
+    'shares_recorded', jsonb_build_object('posting_share', true, 'page_share', (SELECT seen FROM page_shares)),
     'by_host', (SELECT coalesce(jsonb_agg(t ORDER BY t.visits DESC, t.grp_ord, t.host), '[]'::jsonb) FROM (
         SELECT v.grp AS "group", g.label AS group_label, g.ord AS grp_ord, v.host, count(*) AS visits, count(DISTINCT v.actor) AS people,
                count(*) FILTER (WHERE v.alerted) AS alert_signups, count(*) FILTER (WHERE v.confirmed) AS alert_confirmed,
@@ -237,39 +282,47 @@ BEGIN
         ORDER BY t.family, t.grp), '[]'::jsonb)
         FROM (SELECT family, grp, count(*) AS visits FROM vis GROUP BY 1, 2) t),
     'alert_surfaces', (SELECT coalesce(jsonb_agg(jsonb_build_object('surface', t.surface, 'visits', t.visits) ORDER BY t.visits DESC, t.surface), '[]'::jsonb)
-        FROM (SELECT substring(e.name FROM 'alert\_sent\_(.*)$') AS surface,
-                     count(DISTINCT coalesce(e.session_id::text, e.event_id::text)) AS visits
-                FROM ev e WHERE e.name LIKE 'funnel:job\_board.alert\_sent\_%' GROUP BY 1) t),
+        FROM (SELECT substring(e.name FROM 'alert\_sent\_(.*)$') AS surface, count(DISTINCT e.session_id) AS visits
+                FROM ev e JOIN vis v ON v.session_id = e.session_id WHERE e.is_alert GROUP BY 1) t),
     'unattributed', jsonb_build_object(
-        'searched', (SELECT count(DISTINCT coalesce(l.session_id::text, l.event_id::text)) FROM lone l WHERE public.analytics_is_search(l.name, l.props, v_filter)),
-        'alert_signups', (SELECT count(DISTINCT coalesce(l.session_id::text, l.event_id::text)) FROM lone l WHERE l.name LIKE 'funnel:job\_board.alert\_sent\_%'),
-        'shared', (SELECT count(DISTINCT coalesce(l.session_id::text, l.event_id::text)) FROM lone l WHERE l.name IN ('funnel:job_board.posting_share', 'funnel:job_board.page_share')),
-        'applied', (SELECT count(DISTINCT coalesce(l.session_id::text, l.event_id::text)) FROM lone l WHERE l.name = 'apply_click'),
-        'signed_up', (SELECT count(DISTINCT coalesce(l.session_id::text, l.event_id::text)) FROM lone l WHERE l.name = 'sign_up'),
-        'confirmations', (SELECT count(*) FROM conf_to WHERE session_id IS NULL),
-        'confirmations_joined', (SELECT count(*) FROM conf_to WHERE session_id IS NOT NULL))
+        'searched', (SELECT count(*) FROM lone WHERE is_search),
+        'alert_signups', (SELECT count(*) FROM lone WHERE is_alert),
+        'shared', (SELECT count(*) FROM lone WHERE is_share),
+        'applied', (SELECT count(*) FROM lone WHERE name = 'apply_click'),
+        'signed_up', (SELECT count(*) FROM lone WHERE name = 'sign_up'),
+        'confirmations', (SELECT count(*) FROM unjoined),
+        'confirmations_joined', (SELECT count(*) FROM conf_to c JOIN vis v ON v.session_id = c.session_id),
+        'unit', 'events')
   ) INTO v;
 
-  -- The alerts table's own count, beside the visits' (the browser records a
-  -- sign-up only where analytics runs; the table holds every one). page is
-  -- the path the sign-up was made on (the latest, when the same address asked
-  -- again for the same search), which is not always the visit's landing page.
+  -- The alerts table's own count, beside the visits'. The browser records a
+  -- sign-up only where analytics runs, and also when the server answered ok
+  -- without writing (a daily cap, a suppressed address); the table holds every
+  -- row the site wrote. page is the path the sign-up was made on (the latest,
+  -- when the same address asked again for the same search, which keeps its
+  -- first created_at), not always the visit's landing page. Rows made through
+  -- an assistant's connector (ip_hash 'agent:…') are no site visit's: counted
+  -- apart. The dashboard's filters cannot be read on a table row.
   IF to_regclass('public.job_alerts') IS NOT NULL THEN
     IF (SELECT count(*) FROM information_schema.columns
-         WHERE table_schema = 'public' AND table_name = 'job_alerts' AND column_name IN ('created_at', 'confirmed_at', 'page')) = 3 THEN
+         WHERE table_schema = 'public' AND table_name = 'job_alerts' AND column_name IN ('created_at', 'confirmed_at', 'page', 'ip_hash')) = 4 THEN
       EXECUTE $q$
-        WITH a AS (SELECT public.analytics_landing_family(page) AS family, created_at, confirmed_at FROM public.job_alerts)
-        SELECT jsonb_build_object('available', true,
-          'created', (SELECT count(*) FROM a WHERE created_at >= $1 AND created_at < $2),
-          'created_then_confirmed', (SELECT count(*) FROM a WHERE created_at >= $1 AND created_at < $2 AND confirmed_at IS NOT NULL),
-          'confirmed_in_range', (SELECT count(*) FROM a WHERE confirmed_at >= $1 AND confirmed_at < $2),
+        WITH a AS (SELECT public.analytics_landing_family(page) AS family, created_at, confirmed_at, coalesce(ip_hash LIKE 'agent:%', false) AS agent
+                     FROM public.job_alerts
+                    WHERE (created_at >= $1 AND created_at < $2) OR (confirmed_at >= $1 AND confirmed_at < $2)),
+             c AS (SELECT * FROM a WHERE created_at >= $1 AND created_at < $2)
+        SELECT jsonb_build_object('available', true, 'filters_apply', false,
+          'created', (SELECT count(*) FROM c WHERE NOT agent),
+          'created_then_confirmed', (SELECT count(*) FROM c WHERE NOT agent AND confirmed_at IS NOT NULL),
+          'confirmed_in_range', (SELECT count(*) FROM a WHERE NOT agent AND confirmed_at >= $1 AND confirmed_at < $2),
+          'agent_created', (SELECT count(*) FROM c WHERE agent),
           'by_page_family', (SELECT coalesce(jsonb_agg(jsonb_build_object('family', family, 'created', created, 'created_then_confirmed', confirmed)
                                ORDER BY created DESC, family), '[]'::jsonb)
                                FROM (SELECT family, count(*) AS created, count(*) FILTER (WHERE confirmed_at IS NOT NULL) AS confirmed
-                                       FROM a WHERE created_at >= $1 AND created_at < $2 GROUP BY 1) t))
+                                       FROM c WHERE NOT agent GROUP BY 1) t))
       $q$ INTO v_alerts USING p_from, p_to;
     ELSE
-      v_alerts := jsonb_build_object('available', false, 'reason', 'public.job_alerts lacks created_at, confirmed_at or page');
+      v_alerts := jsonb_build_object('available', false, 'reason', 'public.job_alerts lacks created_at, confirmed_at, page or ip_hash');
     END IF;
   END IF;
 
@@ -278,12 +331,14 @@ BEGIN
     'range', jsonb_build_object('from', p_from, 'to', p_to),
     'as_of', now(),
     'filter', v_filter,
+    'segmented', v_segmented,
     'basis', jsonb_build_object(
-      'unit', 'a visit (session_id), counted once: its first session_start is in the range and names the landing page and the source',
-      'stages', 'each stage is a visit in which it happened at least once in the range; alert_confirmed: visits whose sign-up a confirmation in the same browser followed, each confirmation to the latest sign-up before it',
-      'people', 'distinct member, else browser, of each visit''s first event; one person can be several visits',
-      'humans', CASE WHEN coalesce((v_filter->>'humans_only')::boolean, true) THEN 'bots left out' ELSE 'bots included' END,
-      'alerts_table', 'job_alerts rows by created_at (and confirmed_at) in the range, every sign-up whether or not analytics ran; by the page it was made on'));
+      'unit', 'a visit (session_id), counted once: its first session_start is in the range and names the landing page and the source; the dashboard''s filters are read on that first row',
+      'stages', 'each stage is a visit in which it happened at least once in the range; alert_confirmed: visits whose sign-up a confirmation in the same browser followed, each confirmation to the latest sign-up before it (a sign-up late in the range may be confirmed after it)',
+      'people', 'distinct member, else browser, of each visit''s first event; one person can be several visits, and a browser before and after sign-in is two',
+      'humans', CASE WHEN v_humans THEN 'bots left out' ELSE 'bots included' END,
+      'unattributed', 'events, not visits: the filters are read on each event''s own row',
+      'alerts_table', 'job_alerts rows by created_at (and confirmed_at) in the range, written by the site (connector rows apart), by the page each was made on; the dashboard''s filters do not apply'));
 END;
 $$;
 

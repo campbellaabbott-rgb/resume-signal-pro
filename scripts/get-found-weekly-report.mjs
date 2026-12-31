@@ -96,6 +96,7 @@ export function formatReport({ week, prev = null, month = null }, { tz = "Americ
   if (p) out.push(`The 7 before: ${when(p.range?.from, tz)} to ${when(p.range?.to, tz)}`);
   if (m) out.push(`Last 28 days: ${when(m.range?.from, tz)} to ${when(m.range?.to, tz)}`);
   out.push(`Each number is a visit counted once (its first page in the window), ${w.basis?.humans ?? "bots left out"}. Read ${when(w.as_of, tz)}.`);
+  if (w.shares_recorded && w.shares_recorded.page_share === false) out.push("Shared counts postings only: no other page recorded a share in the last 7 days (their Shared reads \"not recorded\").");
   out.push("");
 
   out.push("TOTALS");
@@ -110,7 +111,7 @@ export function formatReport({ week, prev = null, month = null }, { tz = "Americ
       const r = Array.isArray(a[key]) ? a[key] : null;
       if (!r) { out.push("  the server sent no rows for this part"); out.push(""); continue; }
       out.push(table([label, ...STAGES.map(([, l]) => l), "Sign-ups ÷ visits"],
-        r.map((x) => [x.label ?? x.key, ...STAGES.map(([k]) => fmt(x[k])), pct(x.alert_signups, x.visits)])));
+        r.map((x) => [x.label ?? x.key, ...STAGES.map(([k]) => (k === "shared" && x.shared_recorded === false ? "not recorded" : fmt(x[k]))), pct(x.alert_signups, x.visits)])));
       out.push("");
     }
   };
@@ -125,15 +126,15 @@ export function formatReport({ week, prev = null, month = null }, { tz = "Americ
   out.push("");
 
   const un = w.unattributed ?? {};
-  out.push("NOT IN A VISIT OF THE WINDOW (last 7 days; counted apart, never added above)");
+  out.push("NOT IN A VISIT OF THE WINDOW (last 7 days; events, not visits; counted apart, never added above)");
   out.push(`  searches ${fmt(un.searched)} · alert sign-ups ${fmt(un.alert_signups)} · shares ${fmt(un.shared)} · apply clicks ${fmt(un.applied)} · account sign-ups ${fmt(un.signed_up)}`);
   out.push(`  confirmations not joined to a sign-up ${fmt(un.confirmations)} (joined: ${fmt(un.confirmations_joined)})`);
   out.push("");
 
   const at = w.alerts_table ?? {};
-  out.push("THE ALERTS TABLE'S OWN COUNT (last 7 days; every sign-up, whether or not the browser recorded it)");
+  out.push("THE ALERTS TABLE'S OWN COUNT (last 7 days; the rows the site wrote, whether or not the browser recorded the sign-up; no filter applies)");
   if (at.available === true) {
-    out.push(`  created ${fmt(at.created)}, of them confirmed since ${fmt(at.created_then_confirmed)} (${pct(at.created_then_confirmed, at.created)}); confirmed in the window ${fmt(at.confirmed_in_range)}`);
+    out.push(`  created ${fmt(at.created)}, of them confirmed since ${fmt(at.created_then_confirmed)} (${pct(at.created_then_confirmed, at.created)}); confirmed in the window ${fmt(at.confirmed_in_range)}${typeof at.agent_created === "number" ? `; made through an assistant's connector, apart: ${fmt(at.agent_created)}` : ""}`);
     const labels = Object.fromEntries((Array.isArray(w.by_family) ? w.by_family : []).map((f) => [f.key, f.label ?? f.key]));
     for (const r of Array.isArray(at.by_page_family) ? at.by_page_family : []) out.push(`  ${labels[r.family] ?? r.family}: ${fmt(r.created)} created, ${fmt(r.created_then_confirmed)} confirmed`);
   } else {
@@ -171,8 +172,11 @@ async function viaFunction(win, filter, root) {
 function viaDb(win, filter) {
   const url = process.env.SUPABASE_DB_URL;
   if (!url) throw new Error("set SUPABASE_DB_URL for --db");
-  const sql = `BEGIN READ ONLY; SELECT public.analytics_get_found('${win.from}'::timestamptz, '${win.to}'::timestamptz, '${JSON.stringify(filter).replace(/'/g, "''")}'::jsonb, 50); ROLLBACK;`;
-  return execFileSync("psql", [url, "-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", sql], { encoding: "utf8" }).trim();
+  const sql = `SELECT public.analytics_get_found('${win.from}'::timestamptz, '${win.to}'::timestamptz, '${JSON.stringify(filter).replace(/'/g, "''")}'::jsonb, 50)`;
+  // Three -c in one session: only the SELECT prints a row (-q -t), on every psql version. The
+  // address is read by psql from PGDATABASE, so its password is never on the command line.
+  return execFileSync("psql", ["-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", "BEGIN READ ONLY", "-c", sql, "-c", "ROLLBACK"],
+    { encoding: "utf8", env: { ...process.env, PGDATABASE: url } }).trim();
 }
 
 async function main(argv) {

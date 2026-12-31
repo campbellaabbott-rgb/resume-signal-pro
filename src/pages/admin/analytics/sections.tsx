@@ -939,10 +939,14 @@ const topCols = (drill?: (r: Row) => Patch | null): Column[] => [{ key: "key", l
 
 export function Sources({ all, loading, at, q, invoke, tz, now }: SectionProps) {
   // Get found round 41: its own window (the last 7 or 28 days to the moment it was asked), asked for on its own.
+  // The window ends when it is asked: a new window, new filters or Try again ask up to now.
   const [gfDays, setGfDays] = useState<GetFoundWindow>(7);
-  const [gfTo] = useState(() => now());
+  const [gfTo, setGfTo] = useState(() => now());
+  useEffect(() => { setGfTo(now()); }, [q, now]);
   const gfQ = useMemo(() => getFoundQuery(q, gfDays, gfTo), [q, gfDays, gfTo]);
-  const gf = useView(invoke, "get_found", gfQ, {});
+  const gfView = useView(invoke, "get_found", gfQ, {});
+  const gf = { ...gfView, reload: () => { setGfTo(now()); gfView.reload(); } };
+  const pickDays = (n: GetFoundWindow) => { setGfDays(n); setGfTo(now()); };
   const conv = obj(obj(all?.insights).conversion);
   const visitors = partOf(all, "overview").state === "ok" ? num(obj(all?.overview).actors) : 0;
   const convCols = (drill: (r: Row) => Patch | null): Column[] => [{ key: "key", label: "Value", drill }, { key: "actors", label: "People", numeric: true }, { key: "searched", label: "Searched", numeric: true }, { key: "fitted", label: "Check fit", numeric: true }, { key: "saved", label: "Saved", numeric: true }, { key: "applied", label: "Applied", numeric: true }, { key: "rate", label: "Applied ÷ searched", numeric: true, render: (r: Row) => pct(r.applied, r.searched) }];
@@ -956,7 +960,7 @@ export function Sources({ all, loading, at, q, invoke, tz, now }: SectionProps) 
   );
   return (
     <div className="space-y-4">
-      <GetFound v={gf} days={gfDays} onDays={setGfDays} tz={tz} q={gfQ} />
+      <GetFound v={gf} days={gfDays} onDays={pickDays} tz={tz} q={gfQ} />
       <p className="text-xs text-muted-foreground">Choose a source, country or device to filter the whole dashboard by it; a landing page opens everything about that page.</p>
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
         {part("Source", "sources", "How each visit started: organic search, an AI assistant, social, email, a referral, paid, or direct (source_class), people per value.", (r) => drillTo.filter("source", r.key))}

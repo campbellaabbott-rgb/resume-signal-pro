@@ -38,15 +38,18 @@ const STAGES: Array<{ key: string; label: string; def: string }> = [
   { key: "searched", label: "Searched", def: "visits with a board search the visitor ran" },
   { key: "alert_signups", label: "Alert sign-ups", def: "visits in which the server accepted a job-alert sign-up" },
   { key: "alert_confirmed", label: "Confirmed", def: "of those, visits whose sign-up a confirmation in the same browser followed" },
-  { key: "shared", label: "Shared", def: "visits with a Copy link, Share or Email it" },
+  { key: "shared", label: "Shared", def: "visits with a Copy link, Share or Email it; recorded on postings, and on other pages once their share control records (else \"not recorded\")" },
   { key: "applied", label: "Apply clicks", def: "visits with a click out to an employer's application" },
   { key: "signed_up", label: "Account sign-ups", def: "visits with an account sign-up" },
 ];
 
+/** A family whose pages do not record a share says so; a 0 is only ever a count. */
+export const sharedCell = (r: Row): string => (r.shared_recorded === false ? "not recorded" : fmt(r.shared));
+
 const stageCols = (): Column[] => [
   { key: "visits", label: "Visits", numeric: true },
   { key: "people", label: "People", numeric: true },
-  ...STAGES.map((s) => ({ key: s.key, label: s.label, numeric: true })),
+  ...STAGES.map((s) => (s.key === "shared" ? { key: s.key, label: s.label, numeric: true, render: sharedCell } : { key: s.key, label: s.label, numeric: true })),
   { key: "signup_rate", label: "Sign-ups ÷ visits", numeric: true, render: (r: Row) => pct(r.alert_signups, r.visits) },
   { key: "confirm_rate", label: "Confirmed ÷ sign-ups", numeric: true, render: (r: Row) => pct(r.alert_confirmed, r.alert_signups) },
 ];
@@ -98,7 +101,9 @@ export function GetFound({ v, days, onDays, tz, q }: { v: ViewState; days: GetFo
               </div>
             ))}
           </div>
-          {visits === 0 ? <Empty text="No visit began in this window. Every count below is 0." /> : null}
+          {visits === 0 ? <Empty text="No visit began in this window: every visit row below is 0." /> : null}
+          {d.segmented === true ? <p className="text-xs text-muted-foreground" data-gf-segmented>The dashboard's filters are read on each visit's first page: a confirmation made from the mail, or a step after a reload, stays with its visit.</p> : null}
+          {obj(d.shares_recorded).page_share === false ? <p className="text-xs text-muted-foreground" data-gf-shares-note>Shared counts postings only in this window: no other page recorded a share, so their Shared reads "not recorded".</p> : null}
           <section aria-label="By where they came from">
             <h4 className="text-xs font-semibold text-foreground mb-1">By where they came from</h4>
             <DataTable name="get_found_by_group" data={rows(d.by_group)} filterable={false}
@@ -122,7 +127,7 @@ export function GetFound({ v, days, onDays, tz, q }: { v: ViewState; days: GetFo
           <div className="grid md:grid-cols-2 gap-3">
             <section aria-label="Not in a visit of this window" className="rounded-lg border border-border p-2 text-xs" data-gf-unattributed>
               <h4 className="font-semibold text-foreground mb-1">Not in a visit of this window</h4>
-              <p className="text-muted-foreground mb-1">Steps recorded in the window whose visit began before it, or that carry no visit id; and confirmations no sign-up in the window could be joined to (another browser, an earlier sign-up, or a visitor recorded without a stored id). Counted apart, never added to a row above.</p>
+              <p className="text-muted-foreground mb-1">Events, not visits: steps recorded in the window whose visit began before it, or that carry no visit id; and confirmations no sign-up in the window could be joined to (another browser, an earlier sign-up, or a visitor recorded without a stored id). The filters are read on each event's own row. Counted apart, never added to a row above.</p>
               <ul className="space-y-0.5">
                 {[["searched", "Searches"], ["alert_signups", "Alert sign-ups"], ["shared", "Shares"], ["applied", "Apply clicks"], ["signed_up", "Account sign-ups"], ["confirmations", "Confirmations not joined"], ["confirmations_joined", "Confirmations joined to a sign-up above"]].map(([k, label]) => (
                   <li key={k} data-gf-un={k}>{label}: <span className="tabular-nums text-foreground">{fmt(un[k])}</span></li>
@@ -133,8 +138,8 @@ export function GetFound({ v, days, onDays, tz, q }: { v: ViewState; days: GetFo
               <h4 className="font-semibold text-foreground mb-1">The alerts table's own count</h4>
               {alerts.available === true ? (
                 <>
-                  <p className="text-muted-foreground mb-1">job_alerts rows in the window: every sign-up, whether or not the browser recorded it, by the page it was made on (the latest, when one address asked again for the same search), which is not always the page the visit landed on.</p>
-                  <p data-gf-alerts-totals>Created <span className="tabular-nums text-foreground">{fmt(alerts.created)}</span>, of them confirmed since <span className="tabular-nums text-foreground">{fmt(alerts.created_then_confirmed)}</span> ({pct(alerts.created_then_confirmed, alerts.created)}); confirmed in the window <span className="tabular-nums text-foreground">{fmt(alerts.confirmed_in_range)}</span></p>
+                  <p className="text-muted-foreground mb-1">job_alerts rows the site wrote in the window, whether or not the browser recorded the sign-up, by the page each was made on (the latest, when one address asked again for the same search, which keeps its first date), not always the page the visit landed on. The dashboard's filters do not apply. A browser can record a sign-up the server answered without writing a row (a daily cap, a suppressed address).</p>
+                  <p data-gf-alerts-totals>Created <span className="tabular-nums text-foreground">{fmt(alerts.created)}</span>, of them confirmed since <span className="tabular-nums text-foreground">{fmt(alerts.created_then_confirmed)}</span> ({pct(alerts.created_then_confirmed, alerts.created)}); confirmed in the window <span className="tabular-nums text-foreground">{fmt(alerts.confirmed_in_range)}</span>{typeof alerts.agent_created === "number" ? <>; made through an assistant's connector, apart: <span className="tabular-nums text-foreground">{fmt(alerts.agent_created)}</span></> : null}</p>
                   {rows(alerts.by_page_family).length ? (
                     <ul className="mt-1 space-y-0.5" data-gf-alerts-pages>
                       {rows(alerts.by_page_family).map((r) => (
