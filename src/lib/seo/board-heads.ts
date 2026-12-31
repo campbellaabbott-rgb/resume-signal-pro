@@ -274,3 +274,33 @@ export function jobsBoardPhrase(o: { t: HeadT; n?: string | null; boards?: strin
       : t("jobsPage.seoPhrase", "live openings from companies' own job boards", {});
   return n && o.asOf ? t("jobsPage.seoPhraseAsOf", "{{phrase}} ({{asOf}})", { phrase: base, asOf: o.asOf }) : base;
 }
+
+/**
+ * A "<field> jobs in <city>" page (/jobs/field/<slug>/<city-st>, get-found
+ * round 5). `place` is "Chicago, IL". `n` is the margined claim for the title
+ * ("1,100+"), `exact` the formatted count and `countsDay` the dated clause
+ * ("counted 2026-12-30") for the description, the same figures the body
+ * prints. `roles` are FIELD_ROLES names a row ON THIS PAGE names, most
+ * searched first (fieldHeadRoles), so the title never promises a role the
+ * page does not list. Built up to SERP_TITLE_MAX and BOARD_DESCRIPTION_MAX,
+ * never cut. React passes the live read's own figures, or none.
+ */
+export function fieldCityBoardHead(o: { label: string; place: string; t: HeadT; n?: string | null; exact?: string | null; countsDay?: string | null; roles?: readonly string[] | null }): BoardHead {
+  const { label: category, place, t } = o;
+  const v = { category, place, n: o.n, exact: o.exact, countsDay: o.countsDay };
+  const roles = (o.roles ?? []).filter((r) => typeof r === "string" && r.trim()).slice(0, 2);
+  const titleRoles = (k: number) => (roles.length >= k && k > 0
+    ? [t("jobsPage.cityLanderSeoTitleRoles", "{{category}} Jobs in {{place}}: {{roles}} & More", { ...v, roles: roles.slice(0, k).map(roleTitleCase).join(", ") })]
+    : []);
+  const countTitle = o.n ? t("jobsPage.cityLanderSeoTitleCount", "{{n}} {{category}} Jobs in {{place}}", v) : "";
+  const bareTitle = t("jobsPage.cityLanderSeoTitle", "{{category}} Jobs in {{place}}", v);
+  const counted = o.exact && o.countsDay
+    ? t("jobsPage.cityLanderSeoDescriptionCount", "{{exact}} live {{category}} openings in {{place}}, {{countsDay}}, each read from the hiring system that published it.", v)
+    : "";
+  const bare = t("jobsPage.cityLanderSeoDescription", "Live {{category}} openings in {{place}}, each read from the hiring system that published it. Check your resume's fit free before you apply.", v);
+  return {
+    // The role a searcher typed first, then the count, then the field and place alone.
+    title: fitTo(SERP_TITLE_MAX, ...titleRoles(2), ...titleRoles(1), countTitle, bareTitle),
+    description: snip(counted, bare, firstSentence(bare, place)),
+  };
+}

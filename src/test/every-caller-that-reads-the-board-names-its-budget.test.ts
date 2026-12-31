@@ -33,6 +33,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { codeOf } from "./helpers/strip-comments";
 import { ADDRESS_DAILY_CAP, BUDGETED_ACTIONS, BUILD_DAILY_CAP, METERED_ACTIONS, PROBE_DAILY_CAP } from "../../supabase/functions/job-board/anon-budget";
+import { FIELD_CITY_READS } from "@/data/field-city-landers";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
@@ -98,8 +99,9 @@ describe("every caller that reads the board names its budget", () => {
     // Three since 2026-10-10: the facets head, the posting block, and the
     // company pages' listings (SEO report S1).
     const bake = CALLERS.find((c) => c.rel === "scripts/prerender-seo.mjs")!;
-    expect((bake.code.match(/functions\/v1\/job-board/g) ?? []).length, "the bake's fetch sites moved — re-count").toBe(3);
-    expect((bake.code.match(/"x-rb-budget": "build"/g) ?? []).length).toBe(3);
+    // Four since get-found round 5: the "<field> jobs in <city>" reads.
+    expect((bake.code.match(/functions\/v1\/job-board/g) ?? []).length, "the bake's fetch sites moved — re-count").toBe(4);
+    expect((bake.code.match(/"x-rb-budget": "build"/g) ?? []).length).toBe(4);
     expect(bake.code).not.toMatch(/x-rb-budget"?:?\s*"?probe/);
     for (const c of CALLERS.filter((x) => x.rel !== "scripts/prerender-seo.mjs")) {
       expect(c.code, `${c.rel} must declare probe`).toMatch(/x-rb-budget"?\s*[:=]\s*"?probe|x-rb-budget: probe/);
@@ -118,18 +120,21 @@ describe("every caller that reads the board names its budget", () => {
     // cap went (every published posting URL is re-checked, L13-36) the count
     // is held by one counted budget every board read takes from, and a read
     // the budget refuses is "unchecked", never made. 721 is the old sum it
-    // replaces (facets head 1 + 20 list pages + 700 details).
+    // replaces (facets head 1 + 20 list pages + 700 details), and get-found
+    // round 5 added the "<field> jobs in <city>" pages' own 29 on top
+    // (FIELD_CITY_READS), so the posting block's share did not shrink.
     const perBake = num("BAKE_BOARD_CALL_BUDGET");
-    expect(perBake, "the bake's own call ceiling").toBe(721);
-    // Two shares of that one ceiling: the posting block's and the company
-    // pages' listings', so together they never exceed it.
-    expect(bake).toMatch(/const boardBudget = callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS\);/);
+    expect(perBake, "the bake's own call ceiling").toBe(721 + FIELD_CITY_READS);
+    // Three shares of that one ceiling: the posting block's, the company
+    // pages' listings' and the field x city pages', so together they never exceed it.
+    expect(bake).toMatch(/const boardBudget = callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D\.FIELD_CITY_READS\);/);
     expect(bake).toMatch(/const openingsBudget = callBudget\(LANDER_OPENINGS_READS\);/);
+    expect(bake).toMatch(/const fieldCityBudget = callBudget\(D\.FIELD_CITY_READS\);/);
     // Every fetch of the board function in the bake is behind a take().
     const sites = [...bake.matchAll(/fetch\(`\$\{supaUrl\d?\}\/functions\/v1\/job-board`/g)].map((m) => m.index!);
     expect(sites.length, "the bake reads the board somewhere").toBeGreaterThan(0);
     for (const at of sites) {
-      expect(bake.slice(Math.max(0, at - 400), at), "a board read that is not counted").toMatch(/(?:boardBudget|openingsBudget)\.take\(\)/);
+      expect(bake.slice(Math.max(0, at - 400), at), "a board read that is not counted").toMatch(/(?:boardBudget|openingsBudget|fieldCityBudget)\.take\(\)/);
     }
     // Pushes to main per UTC day since the frontend began publishing from
     // main (2026-09-16): the busiest was 10, on 2026-09-27. The command is in

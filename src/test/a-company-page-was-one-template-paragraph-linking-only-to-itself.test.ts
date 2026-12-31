@@ -215,9 +215,10 @@ describe("a company page lists the employer's own openings, not just a place and
 
 describe("the bake reads the listings inside the build cap and keeps them for the next bake", () => {
   const bake = codeOf(readFileSync(resolve(__dirname, "../../scripts/prerender-seo.mjs"), "utf8"));
-  it("the listings have their own share of the 721 reads, so the posting pages cannot spend it", () => {
-    expect(bake).toMatch(/const BAKE_BOARD_CALL_BUDGET = 721;/);
-    expect(bake).toMatch(/callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS\)/);
+  it("the listings have their own share of the 750 reads, so the posting pages cannot spend it", () => {
+    // 721 plus the "<field> jobs in <city>" pages' own 29 (get-found round 5).
+    expect(bake).toMatch(/const BAKE_BOARD_CALL_BUDGET = 750;/);
+    expect(bake).toMatch(/callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D\.FIELD_CITY_READS\)/);
     expect(bake).toMatch(/openingsBudget\.take\(\)/);
     expect(bake).toMatch(/openingsToRead\(\{ tokens: listedTokens, cache: landerOpeningsCache, today: TODAY \}\)/);
     expect(bake).toMatch(/openings: landerOpeningsCache,/);
