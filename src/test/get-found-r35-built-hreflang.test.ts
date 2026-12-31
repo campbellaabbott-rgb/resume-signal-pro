@@ -2,7 +2,8 @@
 /**
  * THE BUILT PAGES' LANGUAGE ALTERNATES HOLD TOGETHER (get-found round 35).
  *
- * Read from dist after a bake; skipped when there is none. For every built
+ * Read from dist after a bake; skipped when there is none (skipWithoutDist, so the
+ * built-output CI job, which builds first and sets RB_REQUIRE_DIST=1, picks it and runs it). For every built
  * page that prints hreflang links: each alternate is a built page of its own,
  * written in the language its code names (<html lang>), canonical to itself,
  * indexable, in the sitemap, and printing the very same set back; x-default
@@ -14,6 +15,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { skipWithoutDist } from "./helpers/built-output";
 
 const ROOT = resolve(__dirname, "../..");
 const DIST = resolve(ROOT, "dist");
@@ -62,7 +64,7 @@ const toPath = (href: string) => {
   return decodeURI(u.pathname).replace(/\/+$/, "") || "/";
 };
 
-describe.skipIf(!built)("the built pages' hreflang (dist)", () => {
+describe.skipIf(skipWithoutDist(built))("the built pages' hreflang (dist)", () => {
   const pages = new Map<string, Page>();
   if (built) {
     for (const { file, path } of htmlFiles(DIST)) {
