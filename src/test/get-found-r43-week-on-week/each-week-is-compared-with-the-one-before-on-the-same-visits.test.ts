@@ -45,6 +45,7 @@ import { resolve } from "node:path";
 import { freshDb, one, plain, sqlOf } from "../analytics-v2-data/db";
 import { BOARD_CATEGORY_SLUGS } from "@/lib/job-board-categories";
 import { CITY_PAGE_SLUGS } from "@/data/city-pages";
+import { TOWN_PAGE_ROUTE, TOWN_PAGE_SLUGS } from "@/data/town-pages";
 import { FIELD_CITY_FIELDS, FIELD_CITY_METROS } from "@/data/field-city-landers";
 
 const R41 = "20261231040000_where_visitors_come_from_and_what_they_do.sql";
@@ -128,11 +129,11 @@ describe("who can call it", () => {
       SELECT p.oid::regprocedure::text AS f, has_function_privilege('anon', p.oid, 'EXECUTE') AS anon,
              has_function_privilege('authenticated', p.oid, 'EXECUTE') AS auth, has_function_privilege('service_role', p.oid, 'EXECUTE') AS svc, p.prosecdef AS def
         FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-       WHERE n.nspname = 'public' AND p.proname IN ('analytics_get_found_week', 'analytics_week_change', 'analytics_landing_path', 'analytics_get_found', 'analytics_referrer_host')
+       WHERE n.nspname = 'public' AND p.proname IN ('analytics_get_found_week', 'analytics_week_change', 'analytics_landing_family', 'analytics_landing_path', 'analytics_get_found', 'analytics_referrer_host')
        ORDER BY 1`)).rows);
     expect(r.map((x) => x.f)).toEqual([
       "analytics_get_found(timestamp with time zone,timestamp with time zone,jsonb,integer)", "analytics_get_found_week(timestamp with time zone,jsonb)",
-      "analytics_landing_path(text)", "analytics_referrer_host(text)", "analytics_week_change(bigint,bigint)",
+      "analytics_landing_family(text)", "analytics_landing_path(text)", "analytics_referrer_host(text)", "analytics_week_change(bigint,bigint)",
     ]);
     for (const x of r) expect([x.f, x.anon, x.auth, x.svc]).toEqual([x.f, false, false, true]);
     expect(r.find((x) => x.f.startsWith("analytics_get_found_week"))!.def).toBe(true);
@@ -144,7 +145,7 @@ describe("who can call it", () => {
     expect(sql).not.toMatch(/cron\.schedule/);
     expect(sql).not.toMatch(/^\s*(DROP|ALTER|CREATE TABLE|CREATE INDEX|INSERT|UPDATE|DELETE)\b/im);
     expect(sql.match(/^CREATE (?!OR REPLACE)/gm)).toBeNull();
-    for (const f of ["analytics_landing_path\\(text\\)", "analytics_referrer_host\\(text\\)", "analytics_week_change\\(bigint, bigint\\)", "analytics_get_found_week\\(timestamp with time zone, jsonb\\)"]) {
+    for (const f of ["analytics_landing_family\\(text\\)", "analytics_landing_path\\(text\\)", "analytics_referrer_host\\(text\\)", "analytics_week_change\\(bigint, bigint\\)", "analytics_get_found_week\\(timestamp with time zone, jsonb\\)"]) {
       expect(sql).toMatch(new RegExp(`^REVOKE ALL ON FUNCTION public\\.${f} FROM PUBLIC, anon, authenticated;$`, "m"));
       expect(sql).toMatch(new RegExp(`^GRANT EXECUTE ON FUNCTION public\\.${f} TO service_role;$`, "m"));
     }
@@ -170,7 +171,7 @@ describe("a percent only on a base of 20 or more", () => {
 });
 
 describe("the catalogue", () => {
-  it("is the site's own: the board's fields and every metro page, word for word", () => {
+  it("is the site's own: the board's fields, every metro page and every town page, word for word", () => {
     const sql = sqlOf(R43);
     const arr = (label: string) => {
       const m = new RegExp(`-- ${label}[^\\n]*\\n([\\s\\S]*?)\\]::text\\[\\]`).exec(sql);
@@ -178,6 +179,10 @@ describe("the catalogue", () => {
     };
     expect(arr("BOARD_CATEGORY_SLUGS")).toEqual([...BOARD_CATEGORY_SLUGS]);
     expect(arr("CITY_PAGE_SLUGS")).toEqual([...CITY_PAGE_SLUGS]);
+    // Round 19's town pages, "<metro>/<town>", each under a metro the catalogue names.
+    expect(arr("TOWN_PAGE_SLUGS")).toEqual([...TOWN_PAGE_SLUGS]);
+    expect(TOWN_PAGE_SLUGS.length).toBeGreaterThan(0);
+    for (const t of TOWN_PAGE_SLUGS) expect(CITY_PAGE_SLUGS).toContain(t.split("/")[0]);
     for (const m of FIELD_CITY_METROS) expect(CITY_PAGE_SLUGS).toContain(m.slug);
     for (const f of FIELD_CITY_FIELDS) expect(BOARD_CATEGORY_SLUGS as readonly string[]).toContain(f);
   });
@@ -210,6 +215,11 @@ describe("the catalogue", () => {
       ["/jobs/field/healthcare/jane-doe", "/jobs/field/healthcare/:other"], ["/jobs/field/jane/chicago-il", "/jobs/field/:other/chicago-il"],
       ["/jobs/field/legal/buffalo-ny", "/jobs/field/legal/buffalo-ny"], ["/jobs/in/buffalo-ny", "/jobs/in/buffalo-ny"],
       ["/jobs/in/jane-doe", "/jobs/in/:other"], ["/jobs/in/new-york-ny", "/jobs/in/new-york-ny"],
+      // round 19's town pages: the town is kept only under its own metro
+      ["/jobs/in/seattle-wa/bellevue-wa", "/jobs/in/seattle-wa/bellevue-wa"], ["/jobs/in/Washington-DC/McLean-VA/?x=1", "/jobs/in/washington-dc/mclean-va"],
+      ["/jobs/in/seattle-wa/jane-doe", "/jobs/in/seattle-wa/:other"], ["/jobs/in/denver-co/bellevue-wa", "/jobs/in/denver-co/:other"],
+      ["/jobs/in/jane-doe/bellevue-wa", "/jobs/in/:other/:other"], ["/jobs/in/seattle-wa/a%40b.com", "/jobs/in/seattle-wa/:other"],
+      ["/jobs/in/seattle-wa/bellevue-wa/extra", "(unrouted page)"],
       // round 42's other arms are unchanged
       ["/", "/"], [null, null], ["/jobs/?q=jane@example.com", "/jobs"], ["/jobs/posting/greenhouse/acme/123", "/jobs/posting/:id"],
       ["/jobs/company/acme", "/jobs/company/:company"], ["/r/ABC123", "/r/:code"], ["/guides/a@b.c", "/guides/:slug"],
@@ -218,10 +228,11 @@ describe("the catalogue", () => {
     for (const [p, want] of cases) expect([p, await path(p)]).toEqual([p, want]);
     for (const f of BOARD_CATEGORY_SLUGS) expect(await path(`/jobs/field/${f}`)).toBe(`/jobs/field/${f}`);
     for (const c of CITY_PAGE_SLUGS) expect(await path(`/jobs/in/${c}`)).toBe(`/jobs/in/${c}`);
+    for (const t of TOWN_PAGE_SLUGS) expect([t, await path(`/jobs/in/${t}`), await fam(`/jobs/in/${t}`)]).toEqual([t, `/jobs/in/${t}`, "city"]);
   });
 
   it("never moves a path out of its family, and still knows every route the site serves", async () => {
-    for (const p of ["/jobs/field/jane", "/jobs/field/jane/doe", "/jobs/in/jane", "/jobs/field/healthcare/x", "/jobs/remote", "/pricing", "/nope"]) {
+    for (const p of ["/jobs/field/jane", "/jobs/field/jane/doe", "/jobs/in/jane", "/jobs/in/jane/doe", "/jobs/in/seattle-wa/x", "/jobs/in/a/b/c", "/jobs/field/healthcare/x", "/jobs/remote", "/pricing", "/nope"]) {
       const out = await path(p);
       if (out === "(unrouted page)") expect([p, await fam(p)]).toEqual([p, "other"]);
       else expect([p, await fam(out)]).toEqual([p, await fam(p)]);
@@ -229,7 +240,7 @@ describe("the catalogue", () => {
     const app = readFileSync(resolve(__dirname, "../../App.tsx"), "utf8");
     const routes = [...new Set([...app.matchAll(/path="([^"]+)"/g)].map((m) => m[1]))].filter((r) => r !== "*");
     expect(routes.length).toBeGreaterThan(50);
-    expect(routes).toEqual(expect.arrayContaining(["/jobs/field/:category", "/jobs/field/:category/:city", "/jobs/in/:city"]));
+    expect(routes).toEqual(expect.arrayContaining(["/jobs/field/:category", "/jobs/field/:category/:city", "/jobs/in/:city", TOWN_PAGE_ROUTE]));
     const unrouted: string[] = [];
     for (const r of routes) {
       if ((await path(r.replace(/:[A-Za-z]+/g, "sample-slug"))) === "(unrouted page)") unrouted.push(r);
@@ -303,6 +314,41 @@ describe("the week on the fixture", () => {
     const text = JSON.stringify(r);
     for (const leak of ["sneaky", "jane.doe", "bob", "@", "jane", "post/", "?ref", "search?q", "botsite", "botonly"]) expect([leak, text.includes(leak)]).toEqual([leak, false]);
     expect(r.new_host_visits).toBeLessThanOrEqual(r.totals.visits.this);
+  });
+
+  it("leaves a partner widget's frame (/embed/jobs) out of new hosts and out of their lookback", async () => {
+    // Added for this case only, then removed, so the hand-worked fixture above is unchanged.
+    const ids: string[] = [];
+    const add = async (when: string, route: string, ref: string) => {
+      const id = uid();
+      ids.push(id);
+      await db.query(
+        `INSERT INTO public.analytics_events (event_id, at, name, route, props, visitor_id, session_id, seq, source_class, referrer, is_bot)
+         VALUES ($1, $2, 'session_start', $3, $4::jsonb, $5, $6, 1, 'referral', $7, false)`,
+        [id, when, route, JSON.stringify({ touch: { landing: route } }), vid(), sid(), ref],
+      );
+    };
+    try {
+      // This week: a widget frame on a partner's page, two ways the landing is spelt.
+      await add("2026-12-12T05:00:00Z", "/embed/jobs", "https://partnerpage.example/careers");
+      await add("2026-12-12T06:00:00Z", "/embed/jobs/?utm_medium=x", "https://otherpartner.example/");
+      // The lookback: newblog.example seen only through a widget frame, so it is still new this week.
+      await add("2026-11-28T05:00:00Z", "/embed/jobs", "https://newblog.example/sidebar");
+      const r = await W();
+      expect(r.new_hosts).toEqual([{ host: "newblog.example", group: "other_site", group_label: "Other sites", visits: 2 }]);
+      expect([r.new_hosts_count, r.new_host_rows, r.new_host_visits]).toEqual([1, 1, 2]);
+      const text = JSON.stringify(r.new_hosts);
+      for (const leak of ["partnerpage", "otherpartner"]) expect([leak, text.includes(leak)]).toEqual([leak, false]);
+      // The frames are still this week's visits; only the new-host list leaves them out.
+      expect(r.totals.visits.this).toBe(43);
+      expect(r.basis.new_hosts).toMatch(/\/embed\/jobs/);
+      // A real visit from the partner's page is a new host as before.
+      await add("2026-12-12T07:00:00Z", "/jobs", "https://partnerpage.example/careers");
+      expect((await W()).new_hosts.map((h: any) => h.host)).toEqual(["newblog.example", "partnerpage.example"]);
+    } finally {
+      await db.query("DELETE FROM public.analytics_events WHERE event_id = ANY ($1::uuid[])", [ids]);
+    }
+    expect((await W()).totals.visits.this).toBe(41);
   });
 
   it("reads the same visits under a filter and with bots", async () => {

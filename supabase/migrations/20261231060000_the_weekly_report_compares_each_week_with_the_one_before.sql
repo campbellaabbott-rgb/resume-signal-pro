@@ -1,4 +1,4 @@
--- lovable-cron-fallback-reviewed: no cron; this file schedules no job and changes none: it replaces two service-role-only helpers, analytics_landing_path (field and city slugs checked against the site's catalogue) and analytics_referrer_host (the host after a user part, never the user part) and adds two service-role-only readers, analytics_week_change and analytics_get_found_week (reviewed 2026-12-31, feat/1230-get-found-r43).
+-- lovable-cron-fallback-reviewed: no cron; this file schedules no job and changes none: it replaces three service-role-only helpers, analytics_landing_family (the town pages /jobs/in/<metro>/<town> are city pages), analytics_landing_path (field, city and town slugs checked against the site's catalogue) and analytics_referrer_host (the host after a user part, never the user part) and adds two service-role-only readers, analytics_week_change and analytics_get_found_week (reviewed 2026-12-31, feat/1230-get-found-r43).
 -- GET FOUND ROUND 43: THE WEEKLY REPORT COMPARES EACH WEEK WITH THE ONE BEFORE
 -- (plan ~/.config/resumebooster/get-found-50-rounds-2026-12-30.md, rounds
 -- 41-43: measurement; round 41's "next": week on week per family and per
@@ -10,6 +10,10 @@
 -- OR REPLACE: safe to run again.
 --
 -- WHAT IT CHANGES AND ADDS.
+--   analytics_landing_family(path)   round 41's helper, word for word but for
+--       the city arm: round 19 (merged) routed the town pages at
+--       /jobs/in/:city/:town (src/App.tsx, src/pages/TownJobs.tsx), so
+--       /jobs/in/<metro>/<town> is a city page too, never 'other'.
 --   analytics_landing_path(path)   round 42's helper, word for word but for the
 --       field, field x city and city arms: a slug is kept only when the site's
 --       catalogue names it (the board's fields, src/lib/job-board-categories.ts
@@ -23,6 +27,10 @@
 --       source files: a field or metro the site adds is added here, or its
 --       visits read :other. analytics_get_found calls the helper by name, so
 --       its by_path picks this up with no change of its own.
+--       The town pages (round 19) are city pages: /jobs/in/<metro>/<town>
+--       reads /jobs/in/<metro>/<town> only when the metro is in CITY_PAGE_SLUGS
+--       and "<metro>/<town>" is in src/data/town-pages.ts TOWN_PAGE_SLUGS (a
+--       test holds that list equal too); else each unknown slug is :other.
 --   analytics_referrer_host(referrer)   round 41's helper, fixed: for
 --       scheme://name@host/ it returned "name" (the user part), so a referrer
 --       carrying one showed a person's name as a "referring site" in round
@@ -53,15 +61,47 @@
 --       session_start of the 28 days before this week had (bots and every
 --       filter included there, so a host is new only when nothing at all came
 --       from it), with this week's visits per source group; up to 50 rows, most
---       visits first, with the counts of all of them.
+--       visits first, with the counts of all of them. A visit that landed on
+--       /embed/jobs (the partner widget's frame, carrying the partner page as
+--       its referrer) is left out of new_hosts and of its lookback alike: a
+--       widget frame is not a referring site (round 28's finding).
 --
 -- WHO CAN CALL. The service role only: PUBLIC, anon and authenticated are
 -- revoked on all three by name below.
 --
 -- UNDO: re-run 20261231050000 (round 42's path helper; the fixed referrer
--- helper stays, which is the safe body), then
+-- helper stays, which is the safe body), re-issue round 41's
+-- analytics_landing_family from 20261231040000 (that function alone), then
 -- DROP FUNCTION analytics_get_found_week(timestamptz, jsonb) and
 -- DROP FUNCTION analytics_week_change(bigint, bigint).
+
+-- ── the family helper, with the town pages ──────────────────────────────────
+CREATE OR REPLACE FUNCTION public.analytics_landing_family(p_path text)
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+SET search_path = public
+AS $$
+  WITH p AS (
+    SELECT CASE WHEN nullif(btrim(coalesce(p_path, '')), '') IS NULL THEN NULL
+                ELSE lower(rtrim(split_part(split_part(btrim(p_path), '?', 1), '#', 1), '/')) END AS x
+  )
+  SELECT CASE
+    WHEN x IS NULL THEN 'unknown'
+    WHEN x = '' THEN 'home'
+    WHEN x = '/jobs' THEN 'board'
+    WHEN x LIKE '/jobs/posting/%' THEN 'posting'
+    WHEN x LIKE '/jobs/company/%' OR x = '/companies' OR x LIKE '/companies/%' THEN 'company'
+    WHEN x ~ '^/jobs/field/[^/]+/[^/]+$' THEN 'field_city'
+    WHEN x ~ '^/jobs/field/[^/]+$' THEN 'field'
+    -- Round 43: a town page (/jobs/in/<metro>/<town>, round 19) is a city page.
+    WHEN x ~ '^/jobs/in/[^/]+(/[^/]+)?$' THEN 'city'
+    WHEN x IN ('/jobs/remote', '/jobs/entry-level', '/jobs/part-time', '/jobs/second-chance', '/jobs/no-degree') THEN 'hub'
+    WHEN x IN ('/ghost-job-index', '/entry-level-index', '/hiring-trends', '/pay-transparency') OR x LIKE '/research/%' THEN 'study'
+    WHEN x IN ('/job-alerts', '/alerts/confirm', '/email/unsubscribe') THEN 'alert_pages'
+    ELSE 'other' END
+  FROM p
+$$;
 
 -- ── the path helper, with the catalogue ─────────────────────────────────────
 -- The family is read on the raw input, exactly as the reader reads it, so the
@@ -89,7 +129,13 @@ AS $$
       'st-louis-mo', 'memphis-tn', 'oklahoma-city-ok', 'santa-clara-ca', 'kansas-city-mo', 'albuquerque-nm',
       'milwaukee-wi', 'plano-tx', 'baltimore-md', 'boise-id', 'birmingham-al', 'sacramento-ca', 'irving-tx',
       'cleveland-oh', 'irvine-ca', 'sunnyvale-ca', 'hartford-ct', 'new-orleans-la', 'durham-nc', 'buffalo-ny'
-    ]::text[] AS cities
+    ]::text[] AS cities,
+    ARRAY[
+      -- TOWN_PAGE_SLUGS (src/data/town-pages.ts; "<metro>/<town>", round 19's town pages)
+      'washington-dc/arlington-va', 'washington-dc/mclean-va', 'phoenix-az/scottsdale-az', 'boston-ma/cambridge-ma',
+      'phoenix-az/tempe-az', 'washington-dc/reston-va', 'denver-co/aurora-co', 'washington-dc/bethesda-md',
+      'san-jose-ca/palo-alto-ca', 'los-angeles-ca/long-beach-ca', 'phoenix-az/chandler-az', 'seattle-wa/bellevue-wa'
+    ]::text[] AS towns
   ), p AS (
     SELECT CASE WHEN nullif(btrim(coalesce(p_path, '')), '') IS NULL THEN NULL
                 ELSE lower(rtrim(split_part(split_part(btrim(p_path), '?', 1), '#', 1), '/')) END AS x,
@@ -108,6 +154,8 @@ AS $$
     WHEN fam = 'field_city' THEN '/jobs/field/' || CASE WHEN s4 = ANY (c.fields) THEN s4 ELSE ':other' END
                                  || '/' || CASE WHEN s5 = ANY (c.cities) THEN s5 ELSE ':other' END
     WHEN fam = 'city' THEN '/jobs/in/' || CASE WHEN s4 = ANY (c.cities) THEN s4 ELSE ':other' END
+                           -- a town page: its town is kept only under its own metro
+                           || CASE WHEN s5 = '' THEN '' WHEN s4 = ANY (c.cities) AND s4 || '/' || s5 = ANY (c.towns) THEN '/' || s5 ELSE '/:other' END
     WHEN fam IN ('hub', 'alert_pages') THEN x
     WHEN fam = 'study' THEN CASE WHEN x NOT LIKE '/research/%' THEN x
                                  WHEN x ~ '^/research/[a-z0-9][a-z0-9-]{0,79}$' THEN x ELSE '/research/:other' END
@@ -190,7 +238,8 @@ BEGIN
            coalesce(e.source_class, e.props->'touch'->>'source_class') AS cls,
            coalesce(e.utm_source, e.props->'touch'->>'utm_source') AS us,
            coalesce(e.utm_medium, e.props->'touch'->>'utm_medium') AS um,
-           coalesce(e.referrer, e.props->'touch'->>'referrer') AS ref
+           coalesce(e.referrer, e.props->'touch'->>'referrer') AS ref,
+           coalesce(e.route, e.props->'touch'->>'landing') AS landing
       FROM public.analytics_events e
      WHERE e.name = 'session_start' AND e.at >= v_mid AND e.at < p_to
        AND (NOT v_humans OR NOT e.is_bot) AND e.session_id IS NOT NULL
@@ -206,16 +255,20 @@ BEGIN
       FROM firsts f
      WHERE NOT EXISTS (SELECT 1 FROM public.analytics_events x
                         WHERE x.session_id = f.session_id AND x.name = 'session_start' AND x.at < v_mid)
+       -- A partner widget's frame is not a visit from a referring site (round 28).
+       AND public.analytics_landing_path(f.landing) IS DISTINCT FROM '/embed/jobs'
        AND (nullif(v_filter->>'source', '') IS NULL OR f.cls = v_filter->>'source')
        AND (nullif(v_filter->>'country', '') IS NULL OR f.country = upper(v_filter->>'country'))
        AND (nullif(v_filter->>'device', '') IS NULL OR f.device = v_filter->>'device')
        AND (nullif(v_filter->>'signed_in', '') IS NULL OR ((v_filter->>'signed_in') = 'yes') = (f.user_id IS NOT NULL))
   ), seen AS MATERIALIZED (
     -- Every host any session_start of the 28 days before this week came from:
-    -- bots and every filter included, so "new" means nothing came from it.
+    -- bots and every filter included, so "new" means nothing came from it;
+    -- a widget frame's landing (/embed/jobs) is left out here too.
     SELECT DISTINCT public.analytics_referrer_host(coalesce(e.referrer, e.props->'touch'->>'referrer')) AS host
       FROM public.analytics_events e
      WHERE e.name = 'session_start' AND e.at >= v_look AND e.at < v_mid
+       AND public.analytics_landing_path(coalesce(e.route, e.props->'touch'->>'landing')) IS DISTINCT FROM '/embed/jobs'
   ), fresh AS (
     SELECT s.host, s.grp, count(*) AS visits
       FROM starts s
@@ -263,11 +316,13 @@ BEGIN
       'confirmed', 'a sign-up late in this week may be confirmed after it ends, so this week''s Confirmed reads low beside the week before''s',
       'people', 'compared per row, never summed; one person can be several visits',
       'humans', CASE WHEN v_humans THEN 'bots left out' ELSE 'bots included' END,
-      'new_hosts', 'the referrer''s host (lower case, no www., host only, never a user part; a bare IP address is not listed) of this week''s visits that no session_start of the 28 days before this week came from (bots and every filter included there); per source group, this week''s visits; up to new_hosts_listed_max rows, most visits first'));
+      'new_hosts', 'the referrer''s host (lower case, no www., host only, never a user part; a bare IP address is not listed) of this week''s visits that no session_start of the 28 days before this week came from (bots and every filter included there); a visit landing on /embed/jobs (a partner widget''s frame) is left out of both; per source group, this week''s visits; up to new_hosts_listed_max rows, most visits first'));
 END;
 $$;
 
 -- ── grants: the service role only ───────────────────────────────────────────
+REVOKE ALL ON FUNCTION public.analytics_landing_family(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.analytics_landing_family(text) TO service_role;
 REVOKE ALL ON FUNCTION public.analytics_landing_path(text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.analytics_landing_path(text) TO service_role;
 REVOKE ALL ON FUNCTION public.analytics_referrer_host(text) FROM PUBLIC, anon, authenticated;
@@ -283,7 +338,7 @@ DECLARE
   f text;
   r jsonb;
 BEGIN
-  FOREACH f IN ARRAY ARRAY['public.analytics_landing_path(text)', 'public.analytics_referrer_host(text)', 'public.analytics_week_change(bigint,bigint)',
+  FOREACH f IN ARRAY ARRAY['public.analytics_landing_family(text)', 'public.analytics_landing_path(text)', 'public.analytics_referrer_host(text)', 'public.analytics_week_change(bigint,bigint)',
                            'public.analytics_get_found_week(timestamp with time zone,jsonb)',
                            'public.analytics_get_found(timestamp with time zone,timestamp with time zone,jsonb,integer)'] LOOP
     IF to_regprocedure(f) IS NULL THEN
@@ -310,6 +365,12 @@ BEGIN
      OR public.analytics_landing_path('/jobs/field/healthcare/jane-doe') <> '/jobs/field/healthcare/:other'
      OR public.analytics_landing_path('/jobs/in/buffalo-ny') <> '/jobs/in/buffalo-ny'
      OR public.analytics_landing_path('/jobs/in/jane-doe') <> '/jobs/in/:other'
+     OR public.analytics_landing_path('/jobs/in/Seattle-WA/Bellevue-WA/') <> '/jobs/in/seattle-wa/bellevue-wa'
+     OR public.analytics_landing_path('/jobs/in/seattle-wa/jane-doe') <> '/jobs/in/seattle-wa/:other'
+     OR public.analytics_landing_path('/jobs/in/denver-co/bellevue-wa') <> '/jobs/in/denver-co/:other'
+     OR public.analytics_landing_path('/jobs/in/jane-doe/bellevue-wa') <> '/jobs/in/:other/:other'
+     OR public.analytics_landing_family('/jobs/in/seattle-wa/bellevue-wa') <> 'city'
+     OR public.analytics_landing_family('/jobs/in/a/b/c') <> 'other'
      OR public.analytics_landing_path('/jobs/posting/greenhouse/acme/123?utm_source=x') <> '/jobs/posting/:id'
      OR public.analytics_landing_path('/someone@example.com') <> '(unrouted page)'
      OR public.analytics_landing_path(NULL) IS NOT NULL THEN
