@@ -4754,6 +4754,38 @@
         "countLine": "{{exact}} live US openings whose employer says no degree is needed, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
         "means": "No degree here means the employer's own words say so: \"no degree required\", \"high school diploma or equivalent\", or experience in place of a degree. A posting that does not say is not here."
       }
+    },
+    "cityPage": {
+      "seoTitle": "Jobs in {{place}}",
+      "seoTitleCount": "{{n}} Jobs in {{place}}",
+      "seoTitleFields": "{{n}} Jobs in {{place}}: {{fields}} & More",
+      "seoDescription": "Live openings in {{place}} from employers' own hiring systems: the newest postings, the top fields and who is hiring most. Apply on the employer's site.",
+      "seoDescriptionCount": "{{exact}} live openings in {{place}}, {{countsDay}}: the newest, the top fields and who is hiring most, from employers' own hiring systems.",
+      "h1": "Jobs in {{place}}",
+      "crumb": "{{place}}",
+      "counted": "counted {{day}}",
+      "countLine": "{{exact}} live openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+      "floor": "The board stopped counting at {{exact}}, so that is a floor, not a count.",
+      "towns": "Matched on each posting's stated place: {{city}} and the nearby towns the board counts with it ({{towns}}).",
+      "fields": "Top fields in {{place}}",
+      "fieldsNote": "Openings in each field, counted {{day}} with the board's own field filter for {{place}}. A posting the board files under no field is in the total, not here.",
+      "fieldItem": "{{category}}: {{exact}}",
+      "fieldPage": "{{category}} jobs in {{place}}",
+      "fieldSearch": "{{category}} jobs in {{place}} on the live board",
+      "employers": "Employers with the most of the newest {{sampled}} openings",
+      "employerItem": "{{name}}: {{n}} of them",
+      "newest": "The newest {{shown}}, taking turns between employers",
+      "matched": "Openings that matched",
+      "posted": "posted {{day}}",
+      "seeAll": "See all {{exact}} on the live board, with every filter",
+      "search": "Search the live board for jobs in {{place}}",
+      "thin": "Openings matching {{place}} when this page was counted ({{day}}): {{exact}}. The live board has every opening.",
+      "uncounted": "The openings here have not been counted recently. Search the live board for jobs in {{place}}.",
+      "unfiltered": "The board did not confirm it searched {{place}} for this page's last count, so this page lists nothing: a list of anywhere else would not be what this page says it is.",
+      "otherCities": "Jobs in other cities",
+      "byCity": "Jobs by city",
+      "allInCity": "All jobs in {{place}}",
+      "loading": "Reading the openings…"
     }
   },
   "accountPage": {

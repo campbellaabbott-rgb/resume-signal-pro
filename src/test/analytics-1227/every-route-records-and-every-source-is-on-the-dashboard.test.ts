@@ -54,6 +54,7 @@ export const ROUTE_EVENTS: Record<string, string> = {
   "/jobs": `${BOARD}; ${FIT}; ${TRACKER}; saved_search_created, alert_created / alert_not_created`,
   "/jobs/field/:category": BOARD,
   "/jobs/field/:category/:city": BOARD,
+  "/jobs/in/:city": BOARD,
   "/jobs/remote": BOARD,
   "/jobs/entry-level": BOARD,
   "/jobs/part-time": BOARD,

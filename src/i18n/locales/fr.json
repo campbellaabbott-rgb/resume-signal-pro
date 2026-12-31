@@ -4800,6 +4800,38 @@
         "countLine": "{{exact}} offres actives aux États-Unis dont l'employeur dit qu'aucun diplôme n'est exigé, comptées le {{day}}. Chacune est lue dans le système de recrutement qui l'a publiée, et tu postules sur le site de l'employeur.",
         "means": "Sans diplôme signifie ici que l'employeur le dit avec ses mots : « no degree required », « high school diploma or equivalent » ou une expérience à la place d'un diplôme. Une offre qui ne dit rien n'y figure pas."
       }
+    },
+    "cityPage": {
+      "seoTitle": "Emplois à {{place}}",
+      "seoTitleCount": "{{n}} emplois à {{place}}",
+      "seoTitleFields": "{{n}} emplois à {{place}} : {{fields}} et plus",
+      "seoDescription": "Offres en direct à {{place}}, lues dans les systèmes de recrutement des employeurs : les plus récentes, les principaux domaines et qui recrute le plus.",
+      "seoDescriptionCount": "{{exact}} offres en direct à {{place}}, {{countsDay}} : les plus récentes, les principaux domaines et qui recrute le plus.",
+      "h1": "Emplois à {{place}}",
+      "crumb": "{{place}}",
+      "counted": "comptées le {{day}}",
+      "countLine": "{{exact}} offres en direct à {{place}}, comptées le {{day}}. Chacune est lue dans le système de recrutement qui l'a publiée, et vous postulez sur le site de l'employeur.",
+      "floor": "Le tableau a cessé de compter à {{exact}} : c'est un minimum, pas un décompte.",
+      "towns": "Correspondance avec le lieu indiqué par chaque offre : {{city}} et les communes voisines que le tableau compte avec elle ({{towns}}).",
+      "fields": "Principaux domaines à {{place}}",
+      "fieldsNote": "Offres par domaine, comptées le {{day}} avec le filtre de domaine du tableau pour {{place}}. Une offre que le tableau ne classe dans aucun domaine est dans le total, pas ici.",
+      "fieldItem": "{{category}} : {{exact}}",
+      "fieldPage": "Emplois {{category}} à {{place}}",
+      "fieldSearch": "Emplois {{category}} à {{place}} sur le tableau en direct",
+      "employers": "Employeurs ayant le plus d'offres parmi les {{sampled}} plus récentes",
+      "employerItem": "{{name}} : {{n}} d'entre elles",
+      "newest": "Les {{shown}} plus récentes, en alternant les employeurs",
+      "matched": "Offres correspondantes",
+      "posted": "publiée le {{day}}",
+      "seeAll": "Voir les {{exact}} sur le tableau en direct, avec tous les filtres",
+      "search": "Chercher des emplois à {{place}} sur le tableau en direct",
+      "thin": "Offres correspondant à {{place}} lors du comptage de cette page ({{day}}) : {{exact}}. Le tableau en direct a toutes les offres.",
+      "uncounted": "Les offres d'ici n'ont pas été comptées récemment. Cherchez des emplois à {{place}} sur le tableau en direct.",
+      "unfiltered": "Le tableau n'a pas confirmé avoir cherché {{place}} lors du dernier comptage de cette page, qui ne liste donc rien : une liste d'ailleurs ne serait pas ce que cette page annonce.",
+      "otherCities": "Emplois dans d'autres villes",
+      "byCity": "Emplois par ville",
+      "allInCity": "Tous les emplois à {{place}}",
+      "loading": "Lecture des offres…"
     }
   },
   "accountPage": {
