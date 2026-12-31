@@ -91,7 +91,8 @@ describe("a company page carries what the board knows about that employer and no
   it("drops the catch-all bucket and empty rows from the facts", () => {
     const f = factsOf({ countries: [{ n: 0, country: "FR" }], categories: [{ n: 9, category: "other" }] });
     // get-found round 11: the read's own field total rides along ("other" counted, never named).
-    expect(f).toEqual({ countries: [], fields: [], fieldsMore: true, fieldsTotal: 9, pay: null });
+    // get-found round 12: `board` is null when the read carries no board-own keys.
+    expect(f).toEqual({ countries: [], fields: [], fieldsMore: true, fieldsTotal: 9, pay: null, board: null });
     expect(landerHasOwnContent({ openings: [] })).toBe(false);
   });
 });
@@ -146,8 +147,9 @@ describe("a company page lists the employer's own openings, not just a place and
     // links on 488 indexable company pages. The listing is still printed in
     // full (the page keeps the ten openings that make it its own); only a
     // row whose posting page this bake wrote is a link.
-    const rows = openingsFromList(200, listing(12, "x"));
-    expect(rows).toHaveLength(10);
+    // get-found round 12: 30 rows a page (was 10), one read each as before.
+    const rows = openingsFromList(200, listing(40, "x"));
+    expect(rows).toHaveLength(30);
     const { openings, at, answered } = landerOpenings({ postings: [], cached: { at: "2026-10-08", rows }, today: TODAY });
     expect(answered).toBe(true);
     const p = page("dominos", "Domino's", 25792, DOMINOS, openings, at);
@@ -162,8 +164,10 @@ describe("a company page lists the employer's own openings, not just a place and
 
   it("a posting page of its own comes first and the board row for it is not listed twice", () => {
     const rows = openingsFromList(200, listing(3, "y"))!;
-    const { openings } = landerOpenings({ postings: [{ id: rows[0].id, path: "/jobs/posting/smartrecruiters/dominos/y0", title: rows[0].title, place: "" }], cached: { at: TODAY, rows }, today: TODAY });
+    const { openings } = landerOpenings({ postings: [{ id: rows[0].id, path: "/jobs/posting/smartrecruiters/dominos/y0", title: rows[0].title, place: "Ann Arbor, Michigan" }], cached: { at: TODAY, rows }, today: TODAY });
     // A board row with no posting page of its own carries no link (SEO-005).
+    // (get-found round 12: rows are grouped by place, so the posting row leads
+    // only inside its own place.)
     expect(openings.map((o: Opening) => o.href)).toEqual(["/jobs/posting/smartrecruiters/dominos/y0", null, null]);
     // One whose posting page this bake wrote is linked to that page.
     const baked = landerOpenings({ postings: [], cached: { at: TODAY, rows }, today: TODAY, pageFor: (id: string) => (id === rows[1].id ? "/jobs/posting/smartrecruiters/dominos/y1" : null) });
