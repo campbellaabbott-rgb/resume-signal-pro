@@ -226,7 +226,9 @@ describe("the bake reads the listings inside the build cap and keeps them for th
     expect(bake).toMatch(/const BAKE_BOARD_CALL_BUDGET = 750;/);
     expect(bake).toMatch(/callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D\.FIELD_CITY_READS - D\.DEMAND_HUB_READS\)/);
     expect(bake).toMatch(/openingsBudget\.take\(\)/);
-    expect(bake).toMatch(/openingsToRead\(\{ tokens: listedTokens, cache: landerOpeningsCache, today: TODAY \}\)/);
+    // Get-found round 13: the chosen pages' order (openingsToRead's, inside
+    // listingReadOrder) with the growth candidates' share between.
+    expect(bake).toMatch(/listingReadOrder\(\{ chosen: listedTokens, candidates: GROWTH_CANDIDATES, cache: landerOpeningsCache, today: TODAY, candidateMax: GROWTH_LIVE \? LANDER_GROWTH_READS : Math\.floor\(LANDER_GROWTH_READS \/ 3\) \}\)/);
     expect(bake).toMatch(/openings: landerOpeningsCache,/);
   });
 });

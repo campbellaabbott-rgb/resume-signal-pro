@@ -264,6 +264,22 @@ export function manifestProblems(manifest, pages) {
   return out;
 }
 
+/**
+ * THE DIRECTORY LISTS EVERY INDEXED COMPANY PAGE (get-found round 13). The
+ * growth tier (prerender-pages.mjs LANDER_GROWTH_MAX) can index more company
+ * pages than any one other page links, and the bake holds the set to what
+ * /companies can list (COMPANIES_DIRECTORY_MAX). Every sitemap company page
+ * must be a followed link on /companies, and /companies must be indexed when
+ * any company page is. Returns the sitemap company paths it does not list.
+ */
+export function directoryProblems(pages, sitemap) {
+  const companies = [...new Set(sitemap)].filter((p) => p.startsWith("/jobs/company/"));
+  if (!companies.length) return [];
+  const dir = pages.get("/companies");
+  if (!dir || !isIndexed("/companies", dir)) return ["/companies"];
+  return companies.filter((p) => !dir.followed.has(p));
+}
+
 /** The guard's verdict over a bake: the walk, the breadcrumb problems, and one list of failures. */
 export function judgeBake(dist, opts = {}) {
   const { pages, sitemap, html } = readBake(dist, { withHtml: true });
@@ -280,6 +296,7 @@ export function judgeBake(dist, opts = {}) {
     try { manifest = JSON.parse(readFileSync(manifestAt, "utf8")); } catch { manifestBad.push({ token: "(all)", href: "/landers.json", why: "does not parse" }); }
   }
   manifestBad.push(...manifestProblems(manifest, pages));
+  const offDirectory = directoryProblems(pages, sitemap);
   const failures = [
     ...g.unwritten.map((p) => `sitemap names ${p}, which the bake did not write`),
     ...g.sitemapNoindex.map((p) => `sitemap names ${p}, which is not indexable`),
@@ -293,14 +310,15 @@ export function judgeBake(dist, opts = {}) {
     ...g.linkHeavy.map((x) => `${x.path} carries ${x.links} followed links (ceiling ${DIRECTORY_PATHS.has(x.path) ? DIRECTORY_LINK_CEILING : opts.linkCeiling ?? LINK_CEILING})`),
     ...trails,
     ...manifestBad.map((x) => (x.href === "/landers.json" ? `/landers.json ${x.why}` : `/landers.json names ${x.href} for ${x.token}, ${x.why}`)),
+    ...offDirectory.map((p) => (p === "/companies" ? "company pages are indexed and /companies is not written or not indexed" : `${p} is indexed and /companies does not list it`)),
   ];
-  return { ...g, pagesWritten: pages.size, trails, manifestBad, failures };
+  return { ...g, pagesWritten: pages.size, trails, manifestBad, offDirectory, failures };
 }
 
 /** One line for a bake log. */
 export function summaryLine(v) {
   const hist = Object.entries(v.histogram).sort(([a], [b]) => (a === "unreached" ? 1 : b === "unreached" ? -1 : Number(a) - Number(b))).map(([d, n]) => `${d}:${n}`).join(" ");
-  return `crawl graph: ${v.sitemapCount} sitemap URLs, depth ${hist} (deepest ${v.maxDepth}, ceiling ${MAX_DEPTH}); ${v.orphans.length} orphan(s), ${v.unreachable.length} unreachable, ${v.toNoindex.length} indexed->noindex link(s), ${v.toUnwritten.length} link(s) to unwritten paths, ${v.trails.length} breadcrumb mismatch(es), ${v.linkHeavy.length} page(s) over the link ceiling, ${(v.manifestBad ?? []).length} /landers.json employer link(s) to a page not indexed`;
+  return `crawl graph: ${v.sitemapCount} sitemap URLs, depth ${hist} (deepest ${v.maxDepth}, ceiling ${MAX_DEPTH}); ${v.orphans.length} orphan(s), ${v.unreachable.length} unreachable, ${v.toNoindex.length} indexed->noindex link(s), ${v.toUnwritten.length} link(s) to unwritten paths, ${v.trails.length} breadcrumb mismatch(es), ${v.linkHeavy.length} page(s) over the link ceiling, ${(v.manifestBad ?? []).length} /landers.json employer link(s) to a page not indexed, ${(v.offDirectory ?? []).length} indexed company page(s) /companies does not list`;
 }
 
 // CLI: node scripts/crawl-graph-guard.mjs <dist> [--json]; exit 1 on any failure.
