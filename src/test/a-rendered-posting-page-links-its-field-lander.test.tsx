@@ -52,7 +52,9 @@ const at = () => render(
     </Routes>
   </MemoryRouter>,
 );
-const fieldLinks = () => [...document.querySelectorAll<HTMLAnchorElement>('main a[href^="/jobs/field/"]')];
+// The body's links; the trail (Job board / field / posting, get-found round 7) is held apart below.
+const fieldLinks = () => [...document.querySelectorAll<HTMLAnchorElement>('main a[href^="/jobs/field/"]')].filter((a) => !a.closest("nav"));
+const trailFieldLinks = () => [...document.querySelectorAll<HTMLAnchorElement>('main nav a[href^="/jobs/field/"]')].map((a) => a.getAttribute("href"));
 
 beforeEach(() => {
   invoke.mockReset();
@@ -84,6 +86,7 @@ describe("a live posting links the page of its field", () => {
       at();
       await screen.findByRole("heading", { level: 1, name: "Senior Product Designer" });
       expect(fieldLinks().map((a) => a.getAttribute("href")), slug).toEqual([`/jobs/field/${slug}`]);
+      expect(trailFieldLinks(), slug).toEqual([`/jobs/field/${slug}`]);
       cleanup();
     }
   });
@@ -96,6 +99,7 @@ describe("no field page, no link", () => {
       at();
       await screen.findByRole("heading", { level: 1, name: "Senior Product Designer" });
       expect(fieldLinks()).toEqual([]);
+      expect(trailFieldLinks()).toEqual([]);
       expect(screen.queryByText(/^More .* jobs$/)).toBeNull();
     });
   }
