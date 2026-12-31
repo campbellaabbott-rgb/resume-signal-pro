@@ -39,6 +39,13 @@
       "emailHint": "(öffnet Ihr E-Mail-Programm)",
       "emailBody": "Das habe ich auf Resume Booster gefunden und dabei an dich gedacht:",
       "emailBodyPosting": "Diese Stelle habe ich auf Resume Booster gefunden und dabei an dich gedacht:"
+    },
+    "alert": {
+      "labelRemoteUs": "Homeoffice-Jobs in den USA",
+      "labelRemote": "Homeoffice-Jobs",
+      "labelFieldIn": "{{field}}-Jobs in {{place}}",
+      "labelIn": "Jobs in {{place}}",
+      "nameRole": "Kostenlose E-Mail-Alarme für eine Stelle Ihrer Wahl"
     }
   }
 }

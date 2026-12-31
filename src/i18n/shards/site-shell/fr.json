@@ -39,6 +39,13 @@
       "emailHint": "(ouvre votre application de messagerie)",
       "emailBody": "J'ai trouvé ceci sur Resume Booster et j'ai pensé à toi :",
       "emailBodyPosting": "J'ai trouvé cette offre d'emploi sur Resume Booster et j'ai pensé à toi :"
+    },
+    "alert": {
+      "labelRemoteUs": "offres en télétravail aux États-Unis",
+      "labelRemote": "offres en télétravail",
+      "labelFieldIn": "offres en {{field}} à {{place}}",
+      "labelIn": "offres à {{place}}",
+      "nameRole": "Recevez des alertes gratuites par e-mail pour le poste de votre choix"
     }
   }
 }

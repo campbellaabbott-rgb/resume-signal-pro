@@ -39,6 +39,13 @@
       "emailHint": "(abre seu app de e-mail)",
       "emailBody": "Encontrei isto no Resume Booster e lembrei de você:",
       "emailBodyPosting": "Encontrei esta vaga no Resume Booster e lembrei de você:"
+    },
+    "alert": {
+      "labelRemoteUs": "vagas remotas nos EUA",
+      "labelRemote": "vagas remotas",
+      "labelFieldIn": "vagas de {{field}} em {{place}}",
+      "labelIn": "vagas em {{place}}",
+      "nameRole": "Receba alertas grátis por e-mail da vaga que você escolher"
     }
   }
 }

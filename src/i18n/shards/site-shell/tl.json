@@ -39,6 +39,13 @@
       "emailHint": "(bubuksan ang iyong email app)",
       "emailBody": "Nakita ko ito sa Resume Booster at naisip kita:",
       "emailBodyPosting": "Nakita ko ang trabahong ito sa Resume Booster at naisip kita:"
+    },
+    "alert": {
+      "labelRemoteUs": "remote na mga trabaho sa US",
+      "labelRemote": "remote na mga trabaho",
+      "labelFieldIn": "mga trabaho sa {{field}} sa {{place}}",
+      "labelIn": "mga trabaho sa {{place}}",
+      "nameRole": "Kumuha ng libreng email alert para sa trabahong pipiliin mo"
     }
   }
 }

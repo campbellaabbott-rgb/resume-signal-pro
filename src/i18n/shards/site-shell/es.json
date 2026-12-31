@@ -39,6 +39,13 @@
       "emailHint": "(abre su aplicación de correo)",
       "emailBody": "Encontré esto en Resume Booster y pensé en ti:",
       "emailBodyPosting": "Encontré este empleo en Resume Booster y pensé en ti:"
+    },
+    "alert": {
+      "labelRemoteUs": "empleos remotos en EE. UU.",
+      "labelRemote": "empleos remotos",
+      "labelFieldIn": "empleos de {{field}} en {{place}}",
+      "labelIn": "empleos en {{place}}",
+      "nameRole": "Recibe alertas gratis por correo del puesto que elijas"
     }
   }
 }

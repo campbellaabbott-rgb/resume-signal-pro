@@ -39,6 +39,13 @@
       "emailHint": "(आपका ईमेल ऐप खुलेगा)",
       "emailBody": "मुझे यह Resume Booster पर मिला और मैंने आपके बारे में सोचा:",
       "emailBodyPosting": "मुझे यह नौकरी Resume Booster पर मिली और मैंने आपके बारे में सोचा:"
+    },
+    "alert": {
+      "labelRemoteUs": "अमेरिका में रिमोट नौकरियाँ",
+      "labelRemote": "रिमोट नौकरियाँ",
+      "labelFieldIn": "{{place}} में {{field}} नौकरियाँ",
+      "labelIn": "{{place}} में नौकरियाँ",
+      "nameRole": "अपनी चुनी हुई भूमिका के लिए मुफ़्त ईमेल अलर्ट पाएँ"
     }
   }
 }

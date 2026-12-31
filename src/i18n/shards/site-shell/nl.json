@@ -39,6 +39,13 @@
       "emailHint": "(opent je e-mailapp)",
       "emailBody": "Ik vond dit op Resume Booster en dacht aan jou:",
       "emailBodyPosting": "Ik vond deze vacature op Resume Booster en dacht aan jou:"
+    },
+    "alert": {
+      "labelRemoteUs": "remote vacatures in de VS",
+      "labelRemote": "remote vacatures",
+      "labelFieldIn": "vacatures in {{field}} in {{place}}",
+      "labelIn": "vacatures in {{place}}",
+      "nameRole": "Ontvang gratis e-mailalerts voor een functie die u kiest"
     }
   }
 }

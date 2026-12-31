@@ -39,6 +39,13 @@
       "emailHint": "(opens your email app)",
       "emailBody": "I found this on Resume Booster and thought of you:",
       "emailBodyPosting": "I found this job on Resume Booster and thought of you:"
+    },
+    "alert": {
+      "labelRemoteUs": "remote jobs in the US",
+      "labelRemote": "remote jobs",
+      "labelFieldIn": "{{field}} jobs in {{place}}",
+      "labelIn": "jobs in {{place}}",
+      "nameRole": "Get free email alerts for a role you name"
     }
   }
 }
