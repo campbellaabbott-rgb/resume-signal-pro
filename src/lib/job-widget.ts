@@ -29,7 +29,7 @@
  */
 import { BOARD_CATEGORY_SLUGS, type BoardCategorySlug } from "@/lib/job-board-categories";
 import { HOME_BOARD_FRESH_WINDOW_DAYS, homePostingPath } from "@/lib/home/posting-href";
-import { employerList, listCountries, listTokens, type EmployerList } from "@/lib/second-chance-list";
+import { SCBC_LIST, employerList, listCountries, listTokens, type EmployerList } from "@/lib/second-chance-list";
 
 /** Where the widget's pages are served from: the address a pasted snippet names. */
 export const WIDGET_ORIGIN = "https://resumebooster.work";
@@ -303,18 +303,102 @@ export function widgetEmbedSrc(c: WidgetConfig, host: string, lang = ""): string
 const attr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
- * The code a site owner pastes. One div per board; the script line is needed
- * once per page however many boards it carries. `linkText` is what a reader
- * without scripts sees, a link to the same search here.
+ * THE CREDIT LINE (get-found round 26, 2026-12-31). The board itself is a
+ * frame, so nothing in it is a link on the host's page. The code a site owner
+ * copies therefore ends with one plain, visible line on their own page:
+ * "Jobs from Resume Booster", the brand name linking to the job board the
+ * jobs came from. It is held to Google's link-spam policy
+ * (developers.google.com/search/docs/essentials/spam-policies), which names
+ * "keyword-rich, hidden, or low-quality links embedded in widgets" and
+ * "widely distributed links in the footers or templates of various sites":
+ *   - the words are the brand, never keywords, and the same on every board;
+ *   - it is visible text in the host's own markup (outside the board's div,
+ *     so no version of embed.js ever hides it; a credit moved inside the div
+ *     is marked data-rb-credit and embed.js leaves it in view);
+ *   - it carries rel="nofollow": one line copied onto many sites is a
+ *     credit, not an editorial vote, so it asks for no ranking credit. It is
+ *     still a normal <a> people click and crawlers can find;
+ *   - it is the site owner's to keep or delete: the board works without it.
+ * A board on a named list (or with its own source tag) is quiet: its credit
+ * also carries noreferrer, so a click from, say, a re-entry organisation's
+ * page tells our visit record nothing about where the person came from.
  */
-export function widgetSnippet(c: WidgetConfig, linkText: string, withScript = true): string {
-  const attrs = [`class="${WIDGET_CLASS}"`];
-  for (const [k, v] of widgetParams(c)) attrs.push(`data-${k}="${attr(v)}"`);
-  const div = `<div ${attrs.join(" ")}>\n  <a href="${attr(widgetBoardHref(c, ""))}">${attr(linkText)}</a>\n</div>`;
-  return withScript ? `${div}\n${widgetScriptTag()}` : div;
+export const WIDGET_CREDIT_CLASS = "resumebooster-credit";
+export const WIDGET_BRAND = "Resume Booster";
+/** Where the credit points: the job board every widget's jobs come from. */
+export const WIDGET_CREDIT_HREF = `${WIDGET_ORIGIN}/jobs`;
+
+/**
+ * A SECOND-CHANCE BOARD'S CREDIT (get-found round 27). The page a second-chance
+ * board's jobs come from is the second-chance hub (get-found round 6,
+ * /jobs/second-chance, src/data/demand-hubs.ts): the same list, with its basis.
+ * That page exists only once src/App.tsx routes it. Until then the credit
+ * points at /jobs, as every other board's does, so no pasted code ever links a
+ * page that is not there. SECOND_CHANCE_HUB_ROUTED is flipped to true in the
+ * same change that routes the hub: src/test/a-partner-copies-a-city-board-the-
+ * board-really-filters.test.tsx fails while the flag and the route disagree.
+ */
+export const SECOND_CHANCE_HUB_PATH = "/jobs/second-chance";
+export const SECOND_CHANCE_HUB_ROUTED = true;
+/** The list whose own page the hub is. */
+const SECOND_CHANCE_HUB_LIST = SCBC_LIST.id;
+
+/** Where a board's credit points: the second-chance hub for a second-chance board once it is routed, else the job board. */
+export function widgetCreditHref(c: Pick<WidgetConfig, "list">, hubRouted: boolean = SECOND_CHANCE_HUB_ROUTED): string {
+  return hubRouted && cleanList(c.list) === SECOND_CHANCE_HUB_LIST ? `${WIDGET_ORIGIN}${SECOND_CHANCE_HUB_PATH}` : WIDGET_CREDIT_HREF;
+}
+export const WIDGET_CREDIT_DEFAULT = `Jobs from ${WIDGET_BRAND}`;
+
+/** A board that never names its host: on a named list (even an empty one) or with its own source tag. */
+export function widgetIsQuiet(c: Pick<WidgetConfig, "list" | "source">): boolean {
+  return !!c.list || !!cleanSource(c.source);
 }
 
-/** The one script line a page needs, however many boards it carries. */
+/** The rel a credit carries: nofollow always; noreferrer too on a quiet board. */
+export function widgetCreditRel(c: Pick<WidgetConfig, "list" | "source">): string {
+  return widgetIsQuiet(c) ? "nofollow noreferrer" : "nofollow";
+}
+
+/**
+ * The credit line. `text` is the builder's words for it in the reader's
+ * language and must hold the brand once ("Jobs from Resume Booster"); only
+ * the brand is the link. Text without the brand, or with it twice, falls back
+ * to the English (widgetCreditWords: the builder's preview uses the same words).
+ */
+export function widgetCreditWords(text: string): string {
+  const at = text.indexOf(WIDGET_BRAND);
+  return at < 0 || text.indexOf(WIDGET_BRAND, at + 1) >= 0 ? WIDGET_CREDIT_DEFAULT : text;
+}
+
+export function widgetCredit(c: Pick<WidgetConfig, "list" | "source">, text = WIDGET_CREDIT_DEFAULT): string {
+  const words = widgetCreditWords(text);
+  const i = words.indexOf(WIDGET_BRAND);
+  const link = `<a href="${attr(widgetCreditHref(c))}" rel="${widgetCreditRel(c)}">${attr(WIDGET_BRAND)}</a>`;
+  return `<p class="${WIDGET_CREDIT_CLASS}" data-rb-credit="">${attr(words.slice(0, i))}${link}${attr(words.slice(i + WIDGET_BRAND.length))}</p>`;
+}
+
+/**
+ * The code a site owner pastes. One div per board; the script line is needed
+ * once per page however many boards it carries. `linkText` is what a reader
+ * without scripts sees, a link to the same search here. Whole code (with the
+ * script) carries the credit line once, between the board and the script.
+ * The fallback link carries the same rel as the credit (see above).
+ */
+export function widgetSnippet(c: WidgetConfig, linkText: string, withScript = true, creditText = WIDGET_CREDIT_DEFAULT): string {
+  const attrs = [`class="${WIDGET_CLASS}"`];
+  for (const [k, v] of widgetParams(c)) attrs.push(`data-${k}="${attr(v)}"`);
+  // The div's own link is what a reader without scripts sees; embed.js hides it once the board has drawn, so
+  // it asks for no ranking credit either (nofollow), and on a quiet board sends no referrer.
+  const div = `<div ${attrs.join(" ")}>\n  <a href="${attr(widgetBoardHref(c, ""))}" rel="${widgetCreditRel(c)}">${attr(linkText)}</a>\n</div>`;
+  return withScript ? `${div}\n${widgetCredit(c, creditText)}\n${widgetScriptTag()}` : div;
+}
+
+/**
+ * The one script line a page needs, however many boards it carries. It sends
+ * no referrer (round 26 review): otherwise every page carrying a second-chance
+ * board would name itself in its request for the script. A general board still
+ * says its host in the frame's address, as it always has.
+ */
 export function widgetScriptTag(): string {
-  return `<script src="${WIDGET_ORIGIN}${EMBED_SCRIPT_PATH}" async></script>`;
+  return `<script src="${WIDGET_ORIGIN}${EMBED_SCRIPT_PATH}" async referrerpolicy="no-referrer"></script>`;
 }

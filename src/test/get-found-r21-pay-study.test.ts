@@ -17,7 +17,8 @@ import { PayTransparencyStudy } from "@/components/studies/PayTransparencyStudy"
 const root = join(__dirname, "..", "..");
 const shardDir = join(root, "src", "i18n", "shards", "data-study");
 const EN = JSON.parse(readFileSync(join(shardDir, "en.json"), "utf8")).dataStudy as Record<string, string>;
-const E = PAY_STUDY_LATEST;
+// Pinned to the December 2026 edition (round 25): its figures are typed below, and a later month must not move them.
+const E = PAY_STUDY_EDITIONS.find((x) => x.edition === "2026-12") ?? PAY_STUDY_LATEST;
 const html = payStudyHtml(E, EN);
 const text = (h: string) => h.replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
@@ -192,9 +193,10 @@ describe("the strings", () => {
 describe("the page", () => {
   it("React prints the same section the bake prints (English)", () => {
     const { container } = render(createElement(PayTransparencyStudy));
-    const section = container.querySelector(`section#study-${E.edition}`);
+    // The page shows the NEWEST edition (round 25): compared with the builder's own output for it, whatever month that is.
+    const section = container.querySelector(`section#study-${PAY_STUDY_LATEST.edition}`);
     expect(section).not.toBeNull();
-    expect(text(section!.outerHTML)).toBe(text(html));
+    expect(text(section!.outerHTML)).toBe(text(payStudyHtml(PAY_STUDY_LATEST, EN)));
   });
   it("the page mounts the section", () => {
     const src = readFileSync(join(root, "src", "pages", "PayTransparencyIndex.tsx"), "utf8");

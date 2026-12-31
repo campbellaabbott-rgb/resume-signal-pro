@@ -1168,7 +1168,14 @@ export function landerFacts(intel, { countryName, fieldLabel }) {
     .filter((r) => r.category !== "other")
     .map((r) => ({ slug: r.category, label: fieldLabel(r.category) }))
     .filter((r) => r.label);
-  return { countries, fields, pay: landerPayFloor(intel) };
+  // Whether the read holds roles in any field it does not name ("other"
+  // included): a head that names fields says "and more" only then
+  // (get-found round 11).
+  const answeredRows = (Array.isArray(intel?.categories) ? intel.categories : []).filter((r) => r && typeof r.category === "string" && r.category && typeof r.n === "number" && Number.isFinite(r.n) && r.n > 0);
+  // And how many roles the read sorted into fields: a head names a field only
+  // when the read counts no more roles than the page does (the read covers the
+  // whole hiring system a board sits on; the pay line's `pooled` test).
+  return { countries, fields, fieldsMore: answeredRows.length > fields.length, fieldsTotal: answeredRows.reduce((t, r) => t + r.n, 0), pay: landerPayFloor(intel) };
 }
 
 /**
@@ -1430,8 +1437,12 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
   const capLine = String(C.usajobsCap).replace(/\{\{\s*cap\s*\}\}/g, fmt(C.usajobsCapValue));
   // Who the roles belong to, in the headings and the links: an employer's
   // own; the listing site's agencies'; an agency's clients'.
-  const where = usajobs ? "Where these federal openings are" : agency ? `Where ${esc(poss)} listed roles are` : `Where ${esc(poss)} open roles are`;
-  const fieldsHead = usajobs ? "The fields these federal openings are in" : agency ? `The fields ${esc(poss)} roles are listed in` : `The fields ${esc(nm)} is hiring in`;
+  // AN EMPLOYER'S OWN PAGE ASKS WHAT A SEEKER ASKS (get-found round 11): each
+  // heading is a question its section answers from this bake's own reads.
+  // No FAQPage markup: Google stopped showing FAQ rich results on 7 May 2026,
+  // so the questions are for the reader only.
+  const where = usajobs ? "Where these federal openings are" : agency ? `Where ${esc(poss)} listed roles are` : `Where are ${esc(poss)} open roles?`;
+  const fieldsHead = usajobs ? "The fields these federal openings are in" : agency ? `The fields ${esc(poss)} roles are listed in` : `Which fields is ${esc(nm)} hiring in?`;
   // WHOSE COUNTS THE PLACES AND FIELDS ARE (S13-116). get_company_intel reads
   // the whole hiring system a board sits on (every career site of a Workday
   // tenant), so on a sub-site page "on this board" credited the tenant's
@@ -1451,6 +1462,29 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
   const answerHtml = !usajobs && !agency && !collided && hasN && typeof hiringLine === "string" && hiringLine.trim()
     ? `<h2>Is ${esc(nm)} hiring?</h2>
             <p data-hiring-line="">${esc(hiringLine.trim())}</p>`
+    : "";
+  // HOW CURRENT THE PAGE IS, AND WHAT EACH DATE IS (get-found round 11). Every
+  // date here is a day this site READ the board: the count, the places and
+  // fields, the listing. None is a posting date (a posting's own page names
+  // the day its employer dated it), and the board's "checked" stamp is a
+  // stamp on the whole board, not a re-check of each role (job quality
+  // report 2026-10-10), so the page says which is which.
+  const isDay = (d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  // The parts of the read this page shows, named as shown.
+  const readParts = [facts?.countries?.length ? "places" : "", facts?.fields?.length ? "fields" : "", facts?.pay ? "pay" : ""].filter(Boolean);
+  const factsRead = isDay(intelOn) && readParts.length > 0;
+  const partsPhrase = readParts.length === 1 ? `the ${readParts[0]} above ${readParts[0] === "pay" ? "was" : "were"}` : `the ${readParts.slice(0, -1).join(", ")} and ${readParts[readParts.length - 1]} above were`;
+  const whose = usajobs ? "the federal openings listed on USAJOBS" : collided ? "the open roles on these boards" : agency ? `the roles ${esc(nm)} lists` : `${esc(poss)} open roles`;
+  const onWhat = pooled ? ` on its ${boards} boards` : usajobs ? "" : " on the board";
+  // A page that states no count says no day it counted.
+  const countedClause = hasN && isDay(countedOn);
+  const freshnessHtml = countedClause || isDay(openingsAt) || factsRead
+    ? `<h2>How current is this page?</h2>
+            <p data-company-checked="">${[
+      countedClause ? `Counted ${esc(countedOn)}: the day this site counted ${whose}${onWhat}` : "",
+      factsRead ? `${partsPhrase} read ${esc(intelOn)}` : "",
+      isDay(openingsAt) ? `the rows from ${collided ? "these boards'" : `${esc(poss)}`} listing above were read ${esc(openingsAt)}` : "",
+    ].filter(Boolean).join("; ").replace(/^./, (c) => c.toUpperCase())}. Each is a day we read the board, never the day a role was posted: a role's own page names the day its employer dated it. The live board re-reads each hiring system on its own schedule, so it can show more or fewer roles than this page.</p>`
     : "";
   // The ?country= and ?category= links serve this page's bytes with this
   // page's canonical (SEO audit 2026-12-06, upgrade 6): a person still gets the
@@ -1473,6 +1507,7 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
             <p>${openingsAt ? `From ${collided ? "these boards' listing" : `${esc(poss)} listing`} on this board, read ${esc(openingsAt)}, newest first` : `${collided ? "Openings" : `${esc(poss)} openings`} with a page of their own on this site`}; the live board ${RECHECK_CLAUSE}. A role with a page of its own on this site is linked; every role opens on <a href="${href}">the live board</a>.</p>
             <ul>${openings.map(openingRow).join("")}</ul>`
       : "",
+    freshnessHtml,
   ].filter(Boolean).join("\n            ");
   // 68-char SERP budget: the name always stays whole; the source phrase gives
   // way first, then the count. NEVER "verified": the board reads each
@@ -1480,6 +1515,28 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
   // The count's basis (what an open role is, and the day it was counted) is
   // the first sentence of the body.
   const fit = (...options) => options.find((o) => o.length <= 68) ?? options[options.length - 1];
+  // THE FIELD THE EMPLOYER HIRES MOST IN, IN THE TITLE (get-found round 11):
+  // the first of this bake's own get_company_intel read (read `intelOn`,
+  // ranked by its count), "and more" only when the read holds other roles.
+  // An employer's own single board with a count only: never a pooled sum,
+  // a shared name, an agency, the federal listing site or a collision.
+  // And only when the read's own total is no more than this page's count: the
+  // read covers the whole hiring system the board sits on (S13-116), and a
+  // field from a wider read is not a fact about these roles.
+  // get_company_intel returns its three largest named fields, never a
+  // total, and on a multi-site system (a token with "~": Workday, Oracle,
+  // UKG ...) it reads every site of the tenant. So the head names a field
+  // only for a board that is its own hiring system (no "~"), this employer's
+  // primary page, and a read whose three fields hold no more roles than the
+  // page counts; "in <field>" alone only when those fields hold every one.
+  const ownSystem = !String(token).includes("~") && token === primaryToken;
+  const sameScope = ownSystem && hasN && typeof facts?.fieldsTotal === "number" && facts.fieldsTotal > 0 && facts.fieldsTotal <= openN;
+  const topField = !usajobs && !agency && !collided && !nameShared && !pooled && sameScope && facts?.fields?.length ? facts.fields[0].label : null;
+  const fieldTitles = topField
+    ? (facts.fields.length === 1 && !facts.fieldsMore && facts.fieldsTotal === openN
+      ? [`${nm} jobs: ${fmt(openN)} open roles in ${topField}`]
+      : [`${nm} jobs: ${fmt(openN)} open roles in ${topField} and more`])
+    : [];
   // A BOARD THAT SHARES ITS NAME WITH A DIFFERENT, LARGER EMPLOYER (SEO-037)
   // keeps its own canonical, is never indexed, and says which board it is: the
   // University of Rochester's UR_Staff tenant canonicalised to another
@@ -1497,11 +1554,25 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
           : pooled && hasN
             ? fit(`${nm} jobs: ${fmt(openN)} open roles across ${boards} hiring-system boards`, `${nm} jobs: ${fmt(openN)} open roles across ${boards} boards`, `${nm} jobs: ${fmt(openN)} open roles`, `${nm} jobs`)
             : (hasN
-              ? fit(`${nm} jobs: ${fmt(openN)} open roles from their own hiring system`, `${nm} jobs: ${fmt(openN)} open roles`, `${nm} jobs`)
+              ? fit(...fieldTitles, `${nm} jobs: ${fmt(openN)} open roles from their own hiring system`, `${nm} jobs: ${fmt(openN)} open roles`, `${nm} jobs`)
               : fit(`${nm} jobs: open roles from their own hiring system`, `${nm} jobs`));
   // Built up to the snippet budget, never cut (OBS-2): the long form only when
   // it fits, the short one otherwise.
   const snip = (...options) => options.find((o) => o.length <= 160) ?? options[options.length - 1];
+  // The count with its day, then the fields and countries the same read
+  // ranks first (get-found round 11): every figure and name is this bake's
+  // own read, the day is the count's.
+  const fieldNames = topField ? facts.fields.map((x) => x.label).join(", ") : "";
+  const countryNames = topField && facts.countries?.length ? facts.countries.map((x) => x.name).join(", ") : "";
+  // One day for the whole sentence: the count's, and only when the fields and
+  // countries were read that same day (a count from the stored snapshot is older).
+  const countedDay = typeof countedOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(countedOn) && countedOn === intelOn ? countedOn : null;
+  const factDescriptions = topField && countedDay
+    ? [
+      ...(countryNames ? [`${fmt(openN)} open roles at ${nm}, counted ${countedDay}. Top fields: ${fieldNames}. Top countries: ${countryNames}. Read from ${poss} own hiring system.`] : []),
+      `${fmt(openN)} open roles at ${nm}, counted ${countedDay}. Top fields: ${fieldNames}. Read from ${poss} own hiring system.`,
+    ]
+    : [];
   const description = collided
     ? snip(`${String(collision.h1)}: ${hasN ? `${fmt(openN)} open roles across the boards` : "the open roles on each board"}. Nothing we hold says whether they are one employer.`, `${String(collision.h1)}.`)
     : usajobs
@@ -1511,6 +1582,7 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
         : pooled && hasN
           ? snip(`${fmt(openN)} open roles at ${nm} across ${boards} of its hiring-system boards, read from its own hiring systems. Check your resume's fit free before you apply.`, `${fmt(openN)} open roles at ${nm} across ${boards} of its hiring-system boards, read from its own hiring systems.`, `${fmt(openN)} open roles at ${nm}, read from its own hiring systems.`)
           : snip(
+            ...factDescriptions,
             `${hasN ? `${fmt(openN)} open roles` : "Open roles"} at ${nm}, read from ${poss} own hiring system. Check your resume's fit free before you apply.`,
             `${hasN ? `${fmt(openN)} open roles` : "Open roles"} at ${nm}, read from ${poss} own hiring system.`,
             `${hasN ? `${fmt(openN)} open roles` : "Open roles"} at ${nm}, read from its own hiring system.`,
