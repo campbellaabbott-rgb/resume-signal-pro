@@ -24,7 +24,7 @@ import { resolve } from "node:path";
 import {
   FIELD_CITY_FIELDS, FIELD_CITY_MAX_AGE_DAYS, FIELD_CITY_METROS, FIELD_CITY_MIN_OPENINGS, FIELD_CITY_MIN_ROWS, FIELD_CITY_PAIRS, FIELD_CITY_READS, FIELD_CITY_ROUTE,
   FIELD_CITY_ROWS_ASKED, fieldCityBoardBody, fieldCityPairOf, fieldCityPlace, fieldCityReadFrom, fieldCityReadOrder, fieldCityRouteArmed, fieldCitySearchHref,
-  fieldCitySiblings, fieldCityState, fieldCityTowns, nextFieldCityCache, type FieldCityRead,
+  fieldCitySiblings, fieldCityState, fieldCityTowns, nextFieldCityCache, fieldCityBakedScript, parseFieldCityBaked, FIELD_CITY_DATA_ID, type FieldCityRead,
 } from "@/data/field-city-landers";
 import { BOARD_CATEGORY_SLUGS } from "@/lib/job-board-categories";
 import { BOARD_CATEGORY_LABELS } from "@/lib/board-category-labels";
@@ -166,6 +166,20 @@ describe("the rotation and the cache", () => {
     expect(next[c.path]).toEqual({ at: TODAY, ...fresh });
     expect(next[b.path].total).toBe(70);
   });
+
+  it("stamps an ask that got no count, so the pair waits behind the rest instead of leading every bake", () => {
+    const [a, b] = FIELD_CITY_PAIRS;
+    const prior = { [b.path]: { at: "2026-12-28", total: 70, rows: [], towns: [] } };
+    const next = nextFieldCityCache(prior, new Map(), TODAY, new Set([a.path, b.path]));
+    expect(next[a.path]).toEqual({ triedAt: TODAY });
+    expect(next[b.path]).toMatchObject({ at: "2026-12-28", total: 70, triedAt: TODAY });
+    expect(fieldCityState(next[a.path] as FieldCityRead, next[a.path].at, TODAY)).toBe("uncounted");
+    const order = fieldCityReadOrder(next).map((p) => p.path);
+    expect(order).not.toContain(a.path);
+    expect(order).not.toContain(b.path);
+    // An old stamp is dropped, so the pair is asked again.
+    expect(nextFieldCityCache({ [a.path]: { triedAt: "2026-12-01" } }, new Map(), TODAY)[a.path]).toBeUndefined();
+  });
 });
 
 describe("the head of every pair", () => {
@@ -212,6 +226,25 @@ describe("the head of every pair", () => {
   });
 });
 
+describe("the baked read the React page prints", () => {
+  const read = fieldCityReadFrom(200, { total: 77, jobs: [row(1, { title: "Nurse </script><script>alert(1)</script>" })], locationSearched: ["Chicago", "Skokie"] }, "Chicago")!;
+  it("round-trips through the head script, and no row text can close it", () => {
+    const html = fieldCityBakedScript({ path: "/jobs/field/healthcare/chicago-il", state: "thin", at: TODAY, read });
+    expect(html.startsWith(`<script type="application/json" id="${FIELD_CITY_DATA_ID}">`)).toBe(true);
+    expect(html.match(/<\/script>/g)?.length).toBe(1);
+    const text = html.replace(/^<script[^>]*>/, "").replace(/<\/script>$/, "");
+    expect(parseFieldCityBaked(text, "/jobs/field/healthcare/chicago-il")).toEqual({ path: "/jobs/field/healthcare/chicago-il", state: "thin", at: TODAY, read });
+  });
+  it("is not this page's when it names another address, a state it cannot be, or a printable state with no read", () => {
+    const text = (o: unknown) => JSON.stringify(o);
+    expect(parseFieldCityBaked(text({ path: "/jobs/field/design/austin-tx", state: "thin", at: TODAY, read }), "/jobs/field/healthcare/chicago-il")).toBeNull();
+    expect(parseFieldCityBaked(text({ path: "/x", state: "great", at: TODAY, read }), "/x")).toBeNull();
+    expect(parseFieldCityBaked(text({ path: "/x", state: "indexed", at: null, read: null }), "/x")).toBeNull();
+    expect(parseFieldCityBaked("{not json", "/x")).toBeNull();
+    expect(parseFieldCityBaked(text({ path: "/x", state: "stale", at: null, read: null }), "/x")).toEqual({ path: "/x", state: "stale", at: null, read: null });
+  });
+});
+
 describe("the words, in nine locales", () => {
   const keys = Object.keys(EN).filter((k) => k.startsWith("cityLander"));
   const holes = (s: string) => [...s.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]).sort();
@@ -247,7 +280,7 @@ describe("no page is written until the router can show it", () => {
     expect(bake).toMatch(/const armed = D\.fieldCityRouteArmed\(appSource\);/);
     expect(bake).toMatch(/const order = armed && supaUrl7 && supaKey7 \? D\.fieldCityReadOrder\(fieldCityCache\) : \[\];/);
     expect(bake).toMatch(/for \(const pair of armed \? D\.FIELD_CITY_PAIRS : \[\]\)/);
-    expect(bake).toMatch(/if \(armed\) fieldCityCache = D\.nextFieldCityCache\(fieldCityCache, reads, TODAY\);/);
+    expect(bake).toMatch(/if \(armed\) fieldCityCache = D\.nextFieldCityCache\(fieldCityCache, reads, TODAY, tried\);/);
   });
 
   it("marks a page below the bar noindex, lists only indexed pages on the field page, and carries the counts in the ledger", () => {
@@ -256,6 +289,10 @@ describe("no page is written until the router can show it", () => {
     expect(bake).toMatch(/\(fieldCityIndexed\.get\(slug\) \?\? \[\]\)\.map\(/);
     expect(bake).toMatch(/fieldCities: fieldCityCache,/);
     expect(bake).toMatch(/let fieldCityCache = ledgerIn && ledgerIn\.fieldCities/);
+    // Every page hands React the read it printed; a 429 stops every later ask; the sitemap ratchet leaves these pages out.
+    expect(bake).toMatch(/headData: D\.fieldCityBakedScript\(\{ path: pair\.path, state,/);
+    expect(bake).toMatch(/if \(refused \|\| !fieldCityBudget\.take\(\)\)/);
+    expect(bake).toMatch(/const standing = \(u\) => !u\.includes\(`\$\{D\.POSTING_PATH_PREFIX\}\/`\) && !\/\\\/jobs\\\/field\\\/\[\^\/\]\+\\\/\[\^\/<\]\+\\\/\?\$\/\.test\(u\);/);
     // No job markup on these pages: the STOP switch's pages are the posting pages alone.
     const block = bake.slice(bake.indexOf("const order = armed"), bake.indexOf("[prerender-seo] field x city pages"));
     expect(block).not.toMatch(/JobPosting|postingJsonLd/);
@@ -265,7 +302,7 @@ describe("no page is written until the router can show it", () => {
     const tsx = read("src/pages/FieldCityJobs.tsx");
     expect(tsx).toMatch(/export default function FieldCityJobs\(/);
     expect(tsx).toMatch(/fieldCityBoardBody\(pair\)/);
-    expect(tsx).toMatch(/noIndex=\{state !== null && !indexed\}/);
+    expect(tsx).toMatch(/const noIndex = loaded\.state === "read" && state === "thin";/);
     expect(tsx).toMatch(/rel="nofollow"/);
     expect(bake).toMatch(/<a href="\$\{D\.postingPagePath\(r\.id\)\}" rel="nofollow">/);
   });

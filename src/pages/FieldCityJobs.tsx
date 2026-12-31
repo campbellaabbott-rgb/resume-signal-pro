@@ -9,9 +9,15 @@
  * person and a crawler get one page (no cloaking); the counts can differ only
  * by the time between the bake's read and this one, and each says its day.
  *
- * An address that names no pair is the not-found page. A pair whose live
- * count is under the bar (or that the board could not count) is noindex
- * here, as the bake marks it.
+ * ON A LOAD OF THE BAKED FILE it prints the bake's own read (the head
+ * script FIELD_CITY_DATA_ID): the same count, day, rows and state, and it
+ * writes no robots tag, so the baked head and robots stand and the page a
+ * crawler renders states the figures its title and description state. Only on
+ * an SPA navigation (no baked file for this address) does it ask the board,
+ * and then only a definite count under the bar marks the page noindex; an
+ * unanswered ask marks nothing.
+ *
+ * An address that names no pair is the not-found page.
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -25,21 +31,41 @@ import { fieldCityBoardHead, type HeadT } from "@/lib/seo/board-heads";
 import { fieldHeadRoles } from "@/data/field-search-roles";
 import { FIELD_ROLES } from "@/data/field-roles";
 import {
-  fieldCityBoardBody, fieldCityPairOf, fieldCityPlace, fieldCityReadFrom, fieldCitySearchHref, fieldCitySiblings, fieldCityState,
-  type FieldCityPair, type FieldCityRead, type FieldCityRow,
+  FIELD_CITY_DATA_ID, fieldCityBoardBody, fieldCityPairOf, parseFieldCityBaked, fieldCityPlace, fieldCityReadFrom, fieldCitySearchHref, fieldCitySiblings, fieldCityState,
+  type FieldCityPair, type FieldCityRead, type FieldCityRow, type FieldCityState,
 } from "@/data/field-city-landers";
 import { postingEmployer, postingPagePath, postingPathParts, postingText } from "@/components/jobs/posting-page";
 import { isUnreviewedTenantName } from "@/lib/company-display";
 import { count as fmtCount } from "@/lib/format";
 
-type Loaded = { state: "loading" } | { state: "read"; read: FieldCityRead; on: string } | { state: "failed" };
+type Loaded =
+  | { state: "loading" }
+  | { state: "read"; read: FieldCityRead; on: string }
+  | { state: "failed" }
+  | { state: "baked"; page: FieldCityState; read: FieldCityRead | null; on: string | null };
 
 const todayUtc = () => new Date().toISOString().slice(0, 10);
 
+/** The head script's text, read once per document load (the bake's head outlives every render). */
+let bakedText: string | null | undefined;
+const bakedScriptText = () => {
+  if (bakedText === undefined) bakedText = typeof document === "undefined" ? null : document.getElementById(FIELD_CITY_DATA_ID)?.textContent ?? null;
+  return bakedText;
+};
+/** Tests only: read the head script again. */
+export const resetFieldCityBakedForTests = () => { bakedText = undefined; };
+
+const bakedFor = (pair: FieldCityPair | null): Loaded | null => {
+  const b = pair ? parseFieldCityBaked(bakedScriptText(), pair.path) : null;
+  return b ? { state: "baked", page: b.state, read: b.read, on: b.at } : null;
+};
+
 function useFieldCityRead(pair: FieldCityPair | null): Loaded {
-  const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
+  const [loaded, setLoaded] = useState<Loaded>(() => bakedFor(pair) ?? { state: "loading" });
   useEffect(() => {
     if (!pair) return;
+    const baked = bakedFor(pair);
+    if (baked) { setLoaded(baked); return; }
     let live = true;
     setLoaded({ state: "loading" });
     invokeJobBoard<unknown>({ body: fieldCityBoardBody(pair) })
@@ -83,9 +109,11 @@ export default function FieldCityJobs() {
   const place = fieldCityPlace(pair.metro);
   const v = { category: label, place, city: pair.metro.city };
   const lng = { lng: i18n?.language };
-  const read = loaded.state === "read" ? loaded.read : null;
-  const on = loaded.state === "read" ? loaded.on : null;
-  const state = loaded.state === "loading" ? null : fieldCityState(read, on, todayUtc());
+  const read = loaded.state === "read" || loaded.state === "baked" ? loaded.read : null;
+  const on = loaded.state === "read" || loaded.state === "baked" ? loaded.on : null;
+  const state: FieldCityState | null = loaded.state === "loading" ? null : loaded.state === "baked" ? loaded.page : fieldCityState(read, on, todayUtc());
+  // Robots: the baked file's own on a baked load; live, only a definite count under the bar.
+  const noIndex = loaded.state === "read" && state === "thin";
   const indexed = state === "indexed";
   const printable = state === "indexed" || state === "thin";
   const rows = printable && read ? read.rows : [];
@@ -110,7 +138,7 @@ export default function FieldCityJobs() {
 
   return (
     <>
-      <SEO title={head.title} description={head.description} path={pair.path} noIndex={state !== null && !indexed} preferBakedHead />
+      <SEO title={head.title} description={head.description} path={pair.path} noIndex={noIndex} preferBakedHead />
       <Header />
       <main className="min-h-screen pt-20">
         <section className="container mx-auto max-w-3xl px-4 py-10 space-y-5">

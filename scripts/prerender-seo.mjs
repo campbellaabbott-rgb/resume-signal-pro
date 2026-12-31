@@ -902,7 +902,7 @@ export { COMPETITORS, competitorWords } from "../src/data/competitors";
 export { FIELD_ROLES } from "../src/data/field-roles";
 export { FIELD_SEARCHED_FIRST, fieldHeadRoles } from "../src/data/field-search-roles";
 export { fieldBoardHead, fieldCityBoardHead, jobsBoardHead, jobsBoardPhrase } from "../src/lib/seo/board-heads";
-export { FIELD_CITY_PAIRS, FIELD_CITY_READS, FIELD_CITY_MIN_OPENINGS, FIELD_CITY_MIN_ROWS, fieldCityBoardBody, fieldCityPlace, fieldCityReadFrom, fieldCityReadOrder, fieldCityRouteArmed, fieldCitySearchHref, fieldCitySiblings, fieldCityState, nextFieldCityCache } from "../src/data/field-city-landers";
+export { FIELD_CITY_PAIRS, FIELD_CITY_READS, FIELD_CITY_MIN_OPENINGS, FIELD_CITY_MIN_ROWS, fieldCityBoardBody, fieldCityPlace, fieldCityReadFrom, fieldCityBakedScript, fieldCityReadOrder, fieldCityRouteArmed, fieldCitySearchHref, fieldCitySiblings, fieldCityState, nextFieldCityCache } from "../src/data/field-city-landers";
 export { DEMAND_EMPLOYER_TOKENS, DEMAND_EMPLOYER_MIN_OPEN, DEMAND_EMPLOYER_CAP } from "../src/data/demand-employers";
 export { BOARD_CATEGORY_SLUGS, INDUSTRY_TO_CATEGORY } from "../src/lib/job-board-categories";
 export { BOARD_CATEGORY_LABELS } from "../src/lib/board-category-labels";
@@ -2279,7 +2279,11 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
   // composeHtml (top of file) does the head and body surgery; this hands it
   // the bake's template and helpers and writes what comes back.
   const renderFile = (page) => {
-    const html = composeHtml(page, { template, D, esc, shell, preloadFor, publicHref, routeTailFor, skipLinkFor, onTruncated: (t) => truncatedDescriptions.push(t) });
+    const composed = composeHtml(page, { template, D, esc, shell, preloadFor, publicHref, routeTailFor, skipLinkFor, onTruncated: (t) => truncatedDescriptions.push(t) });
+    // A page's own data for the React page that renders over it (get-found
+    // round 5: the field x city read), in the head, where it outlives the
+    // first render that replaces #root.
+    const html = typeof page.headData === "string" && page.headData ? composed.replace("</head>", () => `${page.headData}\n</head>`) : composed;
 
     if (page.isFallback) {
       writeFileSync(join(dist, "index.html"), html);
@@ -4733,12 +4737,16 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       const supaUrl7 = grab7("VITE_SUPABASE_URL");
       const supaKey7 = grab7("VITE_SUPABASE_PUBLISHABLE_KEY");
       const reads = new Map();
+      // Asked and not answered with a count (a refusal, a timeout, a capped or
+      // withheld count): stamped, so the pair waits its turn behind the rest
+      // instead of taking a read first in every bake.
+      const tried = new Set();
       let unread = 0;
       let refused = false;
       const order = armed && supaUrl7 && supaKey7 ? D.fieldCityReadOrder(fieldCityCache) : [];
       for (let i = 0; i < order.length && !refused; i += 4) {
         await Promise.all(order.slice(i, i + 4).map(async (pair) => {
-          if (!fieldCityBudget.take()) { unread++; return; }
+          if (refused || !fieldCityBudget.take()) { unread++; return; }
           try {
             const r = await fetch(`${supaUrl7}/functions/v1/job-board`, {
               method: "POST",
@@ -4752,11 +4760,11 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
             try { j = await r.json(); } catch { j = null; }
             const read = D.fieldCityReadFrom(r.status, j, pair.metro.city);
             if (read) reads.set(pair.path, read);
-            else unread++;
-          } catch { unread++; }
+            else { unread++; tried.add(pair.path); }
+          } catch { unread++; tried.add(pair.path); }
         }));
       }
-      if (armed) fieldCityCache = D.nextFieldCityCache(fieldCityCache, reads, TODAY);
+      if (armed) fieldCityCache = D.nextFieldCityCache(fieldCityCache, reads, TODAY, tried);
       const fmtN = (n) => Number(n).toLocaleString("en-US");
       const states = { indexed: 0, thin: 0, stale: 0, uncounted: 0 };
       const labelOf = (slug) => CATEGORY_LANDERS.find(([s]) => s === slug)?.[1] ?? slug;
@@ -4818,6 +4826,9 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           title: head.title,
           description: head.description,
           ...(state === "indexed" ? {} : { robots: "noindex, follow" }),
+          // The read this page prints, for the React page: on a load of this
+          // file it prints the same read, state and day, not a newer one.
+          headData: D.fieldCityBakedScript({ path: pair.path, state, at: printable ? entry.at : null, read: printable ? { total: entry.total, rows: entry.rows, towns: Array.isArray(entry.towns) ? entry.towns : [] } : null }),
           content: `
           ${breadcrumbNav([{ name: crumbBoard, href: "/jobs" }, { name: crumbField, href: `/jobs/field/${pair.field}` }, { name: place }])}
           <h1>${esc(enT("jobsPage.cityLanderH1", "{{category}} jobs in {{place}}", v))}</h1>
@@ -6553,7 +6564,9 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     // exclude them, and the posting set is governed by its own cap instead.
     try {
       const prev = readFileSync(join(root, "public/sitemap.xml"), "utf8");
-      const standing = (u) => !u.includes(`${D.POSTING_PATH_PREFIX}/`);
+      // Nor the "<field> jobs in <city>" pages (get-found round 5): they enter
+      // and leave as their counts cross the bar, and have their own rule.
+      const standing = (u) => !u.includes(`${D.POSTING_PATH_PREFIX}/`) && !/\/jobs\/field\/[^/]+\/[^/<]+\/?$/.test(u);
       const prevCount = [...prev.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter(standing).length;
       const nowCount = entries.map((e) => e.path).filter(standing).length;
       if (prevCount > 0 && nowCount < prevCount * 0.8) {

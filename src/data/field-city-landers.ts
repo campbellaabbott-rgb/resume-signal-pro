@@ -209,38 +209,95 @@ export type FieldCityState = "indexed" | "thin" | "stale" | "uncounted";
  * clears the bar; "thin" was counted below it; "stale" was counted too long
  * ago to print; "uncounted" was never read. Only "indexed" is in the sitemap.
  */
-export function fieldCityState(read: FieldCityRead | null | undefined, readOn: string | null | undefined, today: string): FieldCityState {
-  if (!read || !readOn) return "uncounted";
+export function fieldCityState(read: Partial<FieldCityRead> | null | undefined, readOn: string | null | undefined, today: string): FieldCityState {
+  if (!read || !readOn || typeof read.total !== "number" || !Array.isArray(read.rows)) return "uncounted";
   const age = daysBetween(readOn, today);
   if (age === null || age < 0 || age > FIELD_CITY_MAX_AGE_DAYS) return "stale";
   return read.total >= FIELD_CITY_MIN_OPENINGS && read.rows.length >= FIELD_CITY_MIN_ROWS ? "indexed" : "thin";
 }
 
-/** One pair's cached read, carried in the bake's ledger. */
-export interface FieldCityCacheEntry extends FieldCityRead {
-  at: string;
+/**
+ * THE BAKED READ, HANDED TO THE REACT PAGE. The bake writes the read a page
+ * prints (its state, its day, its rows) into the page's head; on a load of
+ * that file the React page prints the same read instead of asking the board
+ * again, so the head the bake wrote, the robots it chose and the body a person
+ * sees after hydration state one count on one day.
+ */
+export const FIELD_CITY_DATA_ID = "rb-field-city-read";
+
+export interface FieldCityBaked {
+  path: string;
+  state: FieldCityState;
+  at: string | null;
+  read: FieldCityRead | null;
 }
 
-/** The pairs this bake reads: never read (or unreadable) first, then the oldest, in pair order; at most `max`. */
+/** The head script carrying a page's baked read; "<" escaped so no row text can close it. */
+export const fieldCityBakedScript = (b: FieldCityBaked) =>
+  `<script type="application/json" id="${FIELD_CITY_DATA_ID}">${JSON.stringify(b).replace(/</g, "\\u003c")}</script>`;
+
+const STATES: readonly FieldCityState[] = ["indexed", "thin", "stale", "uncounted"];
+
+/** The baked read in `text`, when it is one and was written for `path`; else null. */
+export function parseFieldCityBaked(text: string | null | undefined, path: string): FieldCityBaked | null {
+  if (!text) return null;
+  let b: unknown;
+  try { b = JSON.parse(text); } catch { return null; }
+  if (!b || typeof b !== "object") return null;
+  const o = b as Record<string, unknown>;
+  if (o.path !== path || !STATES.includes(o.state as FieldCityState)) return null;
+  const state = o.state as FieldCityState;
+  const r = o.read as Record<string, unknown> | null;
+  const printable = state === "indexed" || state === "thin";
+  if (!printable) return { path, state, at: null, read: null };
+  if (typeof o.at !== "string" || !r || typeof r.total !== "number" || !Array.isArray(r.rows)) return null;
+  const rows = (r.rows as unknown[]).filter((x): x is FieldCityRow => !!x && typeof (x as FieldCityRow).id === "string" && typeof (x as FieldCityRow).title === "string");
+  return { path, state, at: o.at, read: { total: r.total, rows, towns: Array.isArray(r.towns) ? (r.towns as unknown[]).filter((t): t is string => typeof t === "string") : [] } };
+}
+
+/**
+ * One pair's cached read, carried in the bake's ledger: the read and its day,
+ * and `triedAt` when the last ask got no count (a refusal, a timeout, a capped
+ * or withheld count). An entry with only `triedAt` is no read.
+ */
+export interface FieldCityCacheEntry extends Partial<FieldCityRead> {
+  at?: string;
+  triedAt?: string;
+}
+
+/** When a pair was last asked: its read's day or its last unanswered ask, whichever is later. */
+const askedOn = (e: FieldCityCacheEntry | undefined) => {
+  const a = typeof e?.at === "string" ? e.at : "";
+  const t = typeof e?.triedAt === "string" ? e.triedAt : "";
+  return a > t ? a : t;
+};
+
+/** The pairs this bake reads: never asked first, then the longest since asked, in pair order; at most `max`. */
 export function fieldCityReadOrder(cache: Record<string, FieldCityCacheEntry | undefined> | null | undefined, max: number = FIELD_CITY_READS): FieldCityPair[] {
   const c = cache && typeof cache === "object" ? cache : {};
   return FIELD_CITY_PAIRS
-    .map((p, i) => ({ p, i, at: typeof c[p.path]?.at === "string" ? (c[p.path] as FieldCityCacheEntry).at : "" }))
+    .map((p, i) => ({ p, i, at: askedOn(c[p.path]) }))
     .sort((a, b) => (a.at === b.at ? a.i - b.i : a.at < b.at ? -1 : 1))
     .slice(0, Math.max(0, max))
     .map((x) => x.p);
 }
 
-/** The cache the next bake reads: this bake's reads over the prior entries still young enough to print, for the pairs that exist. */
-export function nextFieldCityCache(prior: Record<string, FieldCityCacheEntry | undefined> | null | undefined, reads: Map<string, FieldCityRead>, today: string): Record<string, FieldCityCacheEntry> {
+/**
+ * The cache the next bake reads: this bake's reads over the prior entries
+ * still young enough to print, for the pairs that exist; a pair in `tried`
+ * (asked, no count) keeps its young read and is stamped `triedAt`.
+ */
+export function nextFieldCityCache(prior: Record<string, FieldCityCacheEntry | undefined> | null | undefined, reads: Map<string, FieldCityRead>, today: string, tried: ReadonlySet<string> = new Set()): Record<string, FieldCityCacheEntry> {
   const out: Record<string, FieldCityCacheEntry> = {};
   for (const p of FIELD_CITY_PAIRS) {
     const fresh = reads.get(p.path);
     if (fresh) { out[p.path] = { at: today, ...fresh }; continue; }
     const e = prior?.[p.path];
-    if (!e || typeof e.at !== "string" || !Array.isArray(e.rows) || typeof e.total !== "number") continue;
-    const age = daysBetween(e.at, today);
-    if (age !== null && age >= 0 && age <= FIELD_CITY_MAX_AGE_DAYS) out[p.path] = { at: e.at, total: e.total, rows: e.rows, towns: Array.isArray(e.towns) ? e.towns : [] };
+    const triedAt = tried.has(p.path) ? today : (typeof e?.triedAt === "string" && (daysBetween(e.triedAt, today) ?? -1) >= 0 && (daysBetween(e.triedAt, today) ?? 99) <= FIELD_CITY_MAX_AGE_DAYS ? e.triedAt : undefined);
+    const age = e && typeof e.at === "string" ? daysBetween(e.at, today) : null;
+    const young = !!e && Array.isArray(e.rows) && typeof e.total === "number" && age !== null && age >= 0 && age <= FIELD_CITY_MAX_AGE_DAYS;
+    if (young) out[p.path] = { at: e!.at, total: e!.total, rows: e!.rows, towns: Array.isArray(e!.towns) ? e!.towns : [], ...(triedAt ? { triedAt } : {}) };
+    else if (triedAt) out[p.path] = { triedAt };
   }
   return out;
 }
