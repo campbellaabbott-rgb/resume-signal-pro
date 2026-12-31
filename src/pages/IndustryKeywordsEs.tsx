@@ -6,6 +6,8 @@
 import { useParams, Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
+import { HreflangLinks } from "@/components/seo/HreflangLinks";
+import { esIndustryCluster } from "@/lib/seo/hreflang";
 import { useDocumentLang } from "@/hooks/use-document-lang";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -43,9 +45,8 @@ export default function IndustryKeywordsEs() {
         description={head.description}
         path={`/es/industrias/${slug}`}
       />
-      <link rel="alternate" hrefLang="en" href={`https://resumebooster.work/industries/${slug}`} />
-      <link rel="alternate" hrefLang="es" href={`https://resumebooster.work/es/industrias/${slug}`} />
-      <link rel="alternate" hrefLang="x-default" href={`https://resumebooster.work/industries/${slug}`} />
+      {/* One cluster rule with the English page and the bake (round 35). */}
+      <HreflangLinks cluster={esIndustryCluster(slug)} />
       <Header />
       <main className="pt-20 pb-20">
         <div className="container max-w-3xl">
