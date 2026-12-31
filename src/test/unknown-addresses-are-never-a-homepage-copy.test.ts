@@ -25,10 +25,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { scannerAddressScript } from "@/lib/scanner-address";
 import { FIELD_CITY_FIELDS, FIELD_CITY_METROS } from "@/data/field-city-landers";
+import { CITY_PAGE_SLUGS as CITY_PAGE_SLUGS_D } from "@/data/city-pages";
 import { BOARD_CATEGORY_SLUGS } from "@/lib/job-board-categories";
 import { composeHtml } from "../../scripts/prerender-seo.mjs";
 import worker, {
-  ROUTES, SPLAT_ROUTES, FIELD_SLUGS, FIELD_CITY_FIELDS as FIELD_CITY_FIELDS_W, FIELD_CITY_METRO_SLUGS, FALLBACK_MARKER, decide, hasRoute, isFallbackDocument, rewriteFallback,
+  ROUTES, SPLAT_ROUTES, FIELD_SLUGS, FIELD_CITY_FIELDS as FIELD_CITY_FIELDS_W, FIELD_CITY_METRO_SLUGS, CITY_PAGE_SLUGS, FALLBACK_MARKER, decide, hasRoute, isFallbackDocument, rewriteFallback,
 } from "../../cloudflare/unknown-path-status/worker.mjs";
 
 const ROOT = resolve(__dirname, "../..");
@@ -89,6 +90,12 @@ describe("the worker's route table is the router's", () => {
     expect(hasRoute("/jobs/field/healthcare/chicago-il")).toBe(true);
     expect(hasRoute("/jobs/field/legal/chicago-il")).toBe(false);
     expect(hasRoute("/jobs/field/healthcare/gotham-ny")).toBe(false);
+    // get-found round 16: the city pages CityJobs draws.
+    expect([...CITY_PAGE_SLUGS]).toEqual([...CITY_PAGE_SLUGS_D]);
+    expect(hasRoute("/jobs/in/chicago-il")).toBe(true);
+    expect(hasRoute("/jobs/in/detroit-mi/")).toBe(true);
+    expect(hasRoute("/jobs/in/gotham-ny")).toBe(false);
+    expect(hasRoute("/jobs/in")).toBe(false);
   });
 
   it("matches as React Router does: case, trailing slash, one segment per param", () => {

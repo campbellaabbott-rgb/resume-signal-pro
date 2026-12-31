@@ -397,6 +397,29 @@
       "showAll_many": "Voir les {{n}} postes plus anciens",
       "showAll_other": "Voir les {{n}} postes plus anciens",
       "linkTitle": "Ouvre l'offre sur le site de l'employeur"
+    },
+    "letterPage": {
+      "otherLabel": "{{digits}} et autres",
+      "title": "Entreprises commençant par {{letter}} : {{n}} qui recrutent",
+      "description": "Les {{n}} entreprises dont le nom commence par {{letter}}, chacune avec sa propre page et les postes ouverts lus dans son propre système de recrutement.",
+      "descriptionOther": "Les {{n}} entreprises dont le nom commence par un chiffre ou un autre signe, chacune avec sa propre page et les postes ouverts lus dans son propre système de recrutement.",
+      "h1": "Entreprises commençant par {{letter}}",
+      "intro": "{{n}} entreprises ayant leur propre page sont classées sous {{letter}}. Chaque page liste les postes ouverts de l'employeur, lus dans le système de recrutement qui les a publiés ; les chiffres affichés ont été comptés le {{day}}.",
+      "introUndated": "{{n}} entreprises ayant leur propre page sont classées sous {{letter}}. Chaque page liste les postes ouverts de l'employeur, lus dans le système de recrutement qui les a publiés.",
+      "crumbHome": "Accueil",
+      "crumbCompanies": "Entreprises",
+      "otherLetters": "Autres lettres",
+      "back": "Toutes les entreprises ayant une page, dans l'index des entreprises",
+      "kindAgency": "une agence de recrutement",
+      "kindFederal": "le site d'offres fédéral",
+      "openRoles_one": "{{figure}} poste ouvert",
+      "openRoles_many": "{{figure}} postes ouverts",
+      "openRoles_other": "{{figure}} postes ouverts",
+      "loading": "Lecture de la liste…",
+      "noPage": "Trop peu d'entreprises sont classées sous {{letter}} pour une page à part ; elles figurent dans l'index des entreprises.",
+      "seeAll": "Les {{figure}} entreprises sous {{letter}}",
+      "navLabel": "Entreprises A–Z",
+      "readFailed": "La liste n'a pas pu être lue pour l'instant ; chaque entreprise ayant une page figure dans l'index des entreprises."
     }
   }
 }

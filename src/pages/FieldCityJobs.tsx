@@ -37,12 +37,13 @@ import {
 import { postingEmployer, postingPagePath, postingPathParts, postingText } from "@/components/jobs/posting-page";
 import { isUnreviewedTenantName } from "@/lib/company-display";
 import { count as fmtCount } from "@/lib/format";
+import { CITY_PAGE_EN, cityPageForMetro, cityPageKey } from "@/data/city-pages";
 
 type Loaded =
   | { state: "loading" }
   | { state: "read"; read: FieldCityRead; on: string }
   | { state: "failed" }
-  | { state: "baked"; page: FieldCityState; read: FieldCityRead | null; on: string | null; linked?: string[] };
+  | { state: "baked"; page: FieldCityState; read: FieldCityRead | null; on: string | null; linked?: string[]; city?: string };
 
 const todayUtc = () => new Date().toISOString().slice(0, 10);
 
@@ -57,7 +58,7 @@ export const resetFieldCityBakedForTests = () => { bakedText = undefined; };
 
 const bakedFor = (pair: FieldCityPair | null): Loaded | null => {
   const b = pair ? parseFieldCityBaked(bakedScriptText(), pair.path) : null;
-  return b ? { state: "baked", page: b.state, read: b.read, on: b.at, ...(b.linked ? { linked: b.linked } : {}) } : null;
+  return b ? { state: "baked", page: b.state, read: b.read, on: b.at, ...(b.linked ? { linked: b.linked } : {}), ...(b.city ? { city: b.city } : {}) } : null;
 };
 
 function useFieldCityRead(pair: FieldCityPair | null): Loaded {
@@ -140,6 +141,10 @@ export default function FieldCityJobs() {
       {tx("jobsPage.cityLanderH1", "{{category}} jobs in {{place}}", { category: labelOf(p.field), place: fieldCityPlace(p.metro) })}
     </Link>
   );
+  // Its city's page (get-found round 16): on a load of the baked file only when
+  // the bake linked it (it cleared its bar there); in the app, always.
+  const cityPage = cityPageForMetro(pair.metro.slug);
+  const cityLinked = cityPage && (loaded.state === "baked" ? loaded.city === cityPage.path : true) ? cityPage : null;
   const joined = (items: FieldCityPair[]) => items.flatMap((p, i) => (i ? [<span key={`s${p.path}`}> · </span>, pairLink(p)] : [pairLink(p)]));
 
   return (
@@ -186,6 +191,12 @@ export default function FieldCityJobs() {
             </Link>
             {" · "}
             <Link to={`/jobs/field/${pair.field}`} className="text-primary hover:underline">{tx("jobsPage.cityLanderFieldLink", "All {{category}} jobs, every place", v)}</Link>
+            {cityLinked ? (
+              <>
+                {" · "}
+                <Link to={cityLinked.path} className="text-primary hover:underline">{tx(cityPageKey("allInCity"), CITY_PAGE_EN.allInCity, { place })}</Link>
+              </>
+            ) : null}
           </p>
           {sib.sameCity.length ? (
             <>

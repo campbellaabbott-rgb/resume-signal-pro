@@ -58,6 +58,7 @@ import { buildRails, railCandidates } from "@/components/companies/category-rail
 import { WELL_KNOWN, type KnownCategory } from "@/components/companies/well-known";
 import { DirectoryGlance } from "@/components/companies/DirectoryGlance";
 import { DirectoryTable } from "@/components/companies/DirectoryTable";
+import { CompanyLetterNav } from "@/components/companies/CompanyLetterNav";
 import { useBoardCounts, useBoardGrowth, useDirectoryFacts, useFieldBoards } from "@/components/companies/use-directory-facts";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 import {
@@ -423,6 +424,8 @@ export default function Companies() {
             <p className="mt-4 max-w-2xl text-base text-muted-foreground md:text-lg">
               {t("companyProfile.directory.heroLead", "Find an employer, see what its open roles say, and search them on our board. Every role is read from the employer's own hiring system.")}
             </p>
+            {/* The letter pages the bake wrote (get-found round 14). */}
+            <CompanyLetterNav />
             {companies.length > 0 ? (
               <div className="surface-featured mt-8 max-w-3xl rounded-2xl border border-primary/40 bg-card p-4 shadow-glow md:p-5" data-directory-search-card="">
                 <CompanySearch query={filters.query} onQuery={(q) => setFilters((x) => ({ ...x, query: q }))} />

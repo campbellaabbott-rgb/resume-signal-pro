@@ -305,6 +305,12 @@ export interface DemandHubBaked {
   state: DemandHubState;
   at: string | null;
   read: DemandHubRead | null;
+  /**
+   * The city pages (/jobs/in/<city>, get-found round 16) that cleared their
+   * bar in the same bake, as the bake linked them; absent on a file baked
+   * before round 16. The page checks each against the city list.
+   */
+  cities?: string[];
 }
 
 export const demandHubBakedScript = (b: DemandHubBaked) =>
@@ -321,7 +327,8 @@ export function parseDemandHubBaked(text: string | null | undefined, path: strin
   const o = b as Record<string, unknown>;
   if (o.path !== path || !STATES.includes(o.state as DemandHubState)) return null;
   const state = o.state as DemandHubState;
-  if (state !== "indexed" && state !== "thin") return { path, state, at: null, read: null };
+  const cities = Array.isArray(o.cities) ? { cities: (o.cities as unknown[]).filter((x): x is string => typeof x === "string" && /^\/jobs\/in\/[a-z0-9-]+$/.test(x)) } : {};
+  if (state !== "indexed" && state !== "thin") return { path, state, at: null, read: null, ...cities };
   const r = o.read as Record<string, unknown> | null;
   if (typeof o.at !== "string" || !r || typeof r.total !== "number" || !Array.isArray(r.rows)) return null;
   const rows = (r.rows as unknown[]).filter((x): x is DemandHubRow => !!x && typeof (x as DemandHubRow).id === "string" && typeof (x as DemandHubRow).title === "string");
@@ -336,6 +343,7 @@ export function parseDemandHubBaked(text: string | null | undefined, path: strin
       coverage: typeof r.coverage === "number" ? r.coverage : null,
       coverageOn: typeof r.coverageOn === "string" ? r.coverageOn : null,
     },
+    ...cities,
   };
 }
 
