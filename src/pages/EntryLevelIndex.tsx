@@ -25,6 +25,8 @@ import { employerName } from "@/lib/company-display";
 import { isBoardCategory } from "@/lib/job-board-categories";
 import { HBarList } from "@/components/DataViz";
 import { HowWeMeasure } from "@/components/HowWeMeasure";
+// The dated entry-level-share-by-field study (get found round 24): the same builder the bake prints.
+import { EntryShareStudy } from "@/components/studies/EntryShareStudy";
 // The sources line below named nineteen platforms plus one that serves no
 // rows, all typed by hand — the second time this line drifted. It reads the
 // one array now. See src/config/ats-vendors.ts.
@@ -290,6 +292,7 @@ export default function EntryLevelIndex() {
             { term: "Counts", method: "Exact counts from the posting table, recounted every hour — the same rows the job board serves, under the same 30-day freshness cap. The hour of the last count is printed at the top of the page, and a figure the last refresh could not recompute is named there." },
           ]}
         />
+        <EntryShareStudy />
       </main>
       <Footer />
     </div>

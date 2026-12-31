@@ -1151,7 +1151,9 @@ export const COUNT_BEARING = (path) => path === "/" || path === "/pricing" || pa
   // bakes 15 minutes apart re-dated all four on counts alone), and so does
   // /pricing since the homepage switch-over (its free card's open postings).
   || path === "/ghost-job-index" || path === "/entry-level-index" || path === "/hiring-trends" || path === "/pay-transparency"
-  || String(path).startsWith("/jobs/company/") || String(path).startsWith("/jobs/field/");
+  || String(path).startsWith("/jobs/company/") || String(path).startsWith("/jobs/field/")
+  // The city pages (get-found round 16) print their counts too.
+  || String(path).startsWith("/jobs/in/");
 
 /** The ledger's fingerprint version: 2 is count-blind on COUNT_BEARING pages. */
 export const FINGERPRINT_VERSION = 2;

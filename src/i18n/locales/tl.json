@@ -4754,6 +4754,38 @@
         "countLine": "{{exact}} aktibong posting sa US na sinasabi ng employer na hindi kailangan ng degree, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
         "means": "Ang walang degree dito ay nangangahulugang sinasabi ito ng employer sa sariling salita: \"no degree required\", \"high school diploma or equivalent\", o karanasan kapalit ng degree. Wala rito ang posting na hindi nagsasabi."
       }
+    },
+    "cityPage": {
+      "seoTitle": "Mga trabaho sa {{place}}",
+      "seoTitleCount": "{{n}} trabaho sa {{place}}",
+      "seoTitleFields": "{{n}} trabaho sa {{place}}: {{fields}} at iba pa",
+      "seoDescription": "Mga live na bakante sa {{place}} mula sa sariling hiring system ng mga employer: ang pinakabago, ang pinakamalalaking larangan at kung sino ang pinakamaraming kumukuha.",
+      "seoDescriptionCount": "{{exact}} live na bakante sa {{place}}, {{countsDay}}: ang pinakabago, ang pinakamalalaking larangan at kung sino ang pinakamaraming kumukuha.",
+      "h1": "Mga trabaho sa {{place}}",
+      "crumb": "{{place}}",
+      "counted": "binilang noong {{day}}",
+      "countLine": "{{exact}} live na bakante sa {{place}}, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
+      "floor": "Huminto ang board sa pagbilang sa {{exact}}, kaya pinakamababang bilang iyon, hindi eksaktong bilang.",
+      "towns": "Itinugma sa nakasaad na lugar ng bawat bakante: {{city}} at ang mga kalapit na bayang ibinibilang ng board kasama nito ({{towns}}).",
+      "fields": "Pinakamalalaking larangan sa {{place}}",
+      "fieldsNote": "Mga bakante sa bawat larangan, binilang noong {{day}} gamit ang sariling filter ng larangan ng board para sa {{place}}. Ang bakanteng hindi inilagay ng board sa anumang larangan ay nasa kabuuan, wala rito.",
+      "fieldItem": "{{category}}: {{exact}}",
+      "fieldPage": "Mga trabahong {{category}} sa {{place}}",
+      "fieldSearch": "Mga trabahong {{category}} sa {{place}} sa live na board",
+      "employers": "Mga employer na may pinakamarami sa {{sampled}} pinakabagong bakante",
+      "employerItem": "{{name}}: {{n}} sa mga ito",
+      "newest": "Ang {{shown}} pinakabago, salitan sa mga employer",
+      "matched": "Mga bakanteng tumugma",
+      "posted": "inilathala noong {{day}}",
+      "seeAll": "Tingnan ang lahat ng {{exact}} sa live na board, kasama ang bawat filter",
+      "search": "Maghanap ng trabaho sa {{place}} sa live na board",
+      "thin": "Mga bakanteng tumugma sa {{place}} noong binilang ang pahinang ito ({{day}}): {{exact}}. Nasa live na board ang bawat bakante.",
+      "uncounted": "Hindi pa nabibilang kamakailan ang mga bakante rito. Maghanap ng trabaho sa {{place}} sa live na board.",
+      "unfiltered": "Hindi kinumpirma ng board na hinanap nito ang {{place}} sa huling bilang ng pahinang ito, kaya walang inililista ang pahinang ito: hindi ito ang sinasabi ng pahina kung listahan ito ng ibang lugar.",
+      "otherCities": "Mga trabaho sa ibang lungsod",
+      "byCity": "Mga trabaho ayon sa lungsod",
+      "allInCity": "Lahat ng trabaho sa {{place}}",
+      "loading": "Binabasa ang mga bakante…"
     }
   },
   "accountPage": {

@@ -32,13 +32,14 @@ import {
 import { postingEmployer, postingPagePath, postingPathParts, postingText } from "@/components/jobs/posting-page";
 import { isUnreviewedTenantName } from "@/lib/company-display";
 import { count as fmtCount } from "@/lib/format";
+import { CITY_PAGES, CITY_PAGE_EN, cityPageKey } from "@/data/city-pages";
 
 type Loaded =
   | { state: "loading" }
   | { state: "read"; read: DemandHubRead; on: string }
   | { state: "unfiltered" }
   | { state: "failed" }
-  | { state: "baked"; page: DemandHubState; read: DemandHubRead | null; on: string | null };
+  | { state: "baked"; page: DemandHubState; read: DemandHubRead | null; on: string | null; cities?: string[] };
 
 const todayUtc = () => new Date().toISOString().slice(0, 10);
 
@@ -53,7 +54,7 @@ export const resetDemandHubBakedForTests = () => { bakedText = undefined; };
 
 const bakedFor = (hub: DemandHub | null): Loaded | null => {
   const b = hub ? parseDemandHubBaked(bakedScriptText(), hub.path) : null;
-  return b ? { state: "baked", page: b.state, read: b.read, on: b.at } : null;
+  return b ? { state: "baked", page: b.state, read: b.read, on: b.at, ...(b.cities ? { cities: b.cities } : {}) } : null;
 };
 
 function useDemandHubRead(hub: DemandHub | null): Loaded {
@@ -131,6 +132,11 @@ export default function DemandHubJobs({ slug }: { slug: string }) {
     ? new Intl.NumberFormat(i18n?.language || "en", { style: "percent", maximumFractionDigits: 1 }).format(read.coverage)
     : null;
   const sib = demandHubSiblings(hub);
+  // The city pages (get-found round 16): on a load of the baked file, the ones
+  // the bake linked (each cleared its bar there); a file baked before round 16
+  // carries no list and links none; in the app, every one.
+  const cityKeep = loaded.state === "baked" ? new Set(loaded.cities ?? []) : null;
+  const cities = CITY_PAGES.filter((cp) => !cityKeep || cityKeep.has(cp.path));
   const checked = SECOND_CHANCE_LIST.checked;
 
   return (
@@ -184,6 +190,17 @@ export default function DemandHubJobs({ slug }: { slug: string }) {
               return i ? [<span key={`s${h.path}`}> · </span>, link] : [link];
             })}
           </p>
+          {cities.length ? (
+            <>
+              <h2 className="text-xl font-semibold">{tx(cityPageKey("byCity"), CITY_PAGE_EN.byCity)}</h2>
+              <p className="text-sm">
+                {cities.flatMap((cp, i) => {
+                  const link = <Link key={cp.path} to={cp.path} className="text-primary hover:underline">{tx(cityPageKey("h1"), CITY_PAGE_EN.h1, { place: `${cp.metro.city}, ${cp.metro.state}` })}</Link>;
+                  return i ? [<span key={`s${cp.path}`}> · </span>, link] : [link];
+                })}
+              </p>
+            </>
+          ) : null}
         </section>
       </main>
       <Footer />

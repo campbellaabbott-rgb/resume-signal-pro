@@ -1,0 +1,620 @@
+// "JOBS IN <CITY>" PAGES, FROM THE BOARD'S OWN PLACE FILTER (get-found round
+// 16, 2026-12-31), at /jobs/in/<city-st>. Pure data and pure functions, so the
+// bake (scripts/prerender-seo.mjs, through its bundled data entry) and the
+// React page (src/pages/CityJobs.tsx) read the same metros, the same two
+// requests, the same proof that the place was searched, the same bar and the
+// same words.
+//
+// WHICH METROS. Round 5's twelve (the largest US metros, already the places of
+// the "<field> jobs in <city>" pages) and ten more the board itself carries
+// well, each counted with this page's own request on 2026-12-31 (22 reads,
+// get-found-1230/r16/reads.jsonl): the smallest, Detroit, MI, counted 723
+// openings, every one over the bar below. Each is spelled as the board's place
+// filter reads it ("Chicago, IL"). Washington and Portland stay out for
+// round 5's reason (each names more than one place); Springfield and Columbus
+// too. There is no search log in this tree to rank places by (it is unread,
+// and the production database is not queried for it), so inventory decides.
+//
+// A PAGE NEVER CLAIMS A PLACE THE BOARD DID NOT SEARCH. The board names the
+// places it matched in `locationSearched` (Chicago's suburbs, New York's other
+// spellings). A read is printed only when:
+//   - the board named no `ignoredFilters` (it would mean the count is of a
+//     wider search than the page names), and its list of searched places
+//     names the city;
+//   - each printed row's stated place contains one of those searched names
+//     and is in the US (a row returned for any other reason is not printed);
+//   - the field counts come from the board's own facet answer for the same
+//     place and country (its appliedSignature says so), never inferred.
+// The page prints the nearby towns the board counted with the city, so a
+// suburb is named only when the count included it.
+//
+// THE BAR. A city page is indexed only when its last count is at least
+// CITY_PAGE_MIN_OPENINGS openings AND it prints at least CITY_PAGE_MIN_ROWS
+// rows, read within CITY_PAGE_MAX_AGE_DAYS. Below it, or uncounted, or when
+// the board did not confirm the place, the address still has its own file
+// (so the host never serves a homepage copy there), marked noindex, kept out
+// of the sitemap, and linked from no other page.
+//
+// NOT A COPY OF THE FIELD x CITY PAGES. A city page lists every field's newest
+// openings and links each field's own page in the city; a field x city page
+// lists one field's. Different rows, different counts, different headings.
+import { BOARD_CATEGORY_SLUGS } from "../lib/job-board-categories";
+import { searchToQuery } from "../lib/job-search-params";
+import { FIELD_CITY_METROS, FIELD_CITY_PAIRS, fieldCityTowns, type FieldCityMetro, type FieldCityPair } from "./field-city-landers";
+
+/** The React route these pages render at; the bake writes none until src/App.tsx routes it. */
+export const CITY_PAGE_ROUTE = "/jobs/in/:city";
+/** The page component src/App.tsx must render at CITY_PAGE_ROUTE. */
+export const CITY_PAGE_COMPONENT = "CityJobs";
+export const CITY_PAGE_PREFIX = "/jobs/in/";
+
+const metro = (city: string, state: string): FieldCityMetro => ({
+  slug: `${city.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${state.toLowerCase()}`,
+  city,
+  state,
+  location: `${city}, ${state}`,
+});
+
+/** Round 5's twelve, then the ten more, largest count first (12-31 reads). */
+export const CITY_PAGE_METROS: readonly FieldCityMetro[] = [
+  ...FIELD_CITY_METROS,
+  metro("Nashville", "TN"),
+  metro("Charlotte", "NC"),
+  metro("San Diego", "CA"),
+  metro("Miami", "FL"),
+  metro("Philadelphia", "PA"),
+  metro("Pittsburgh", "PA"),
+  metro("San Jose", "CA"),
+  metro("Raleigh", "NC"),
+  metro("Minneapolis", "MN"),
+  metro("Detroit", "MI"),
+];
+
+/** At least this many openings in the city's last count, or no indexed page. */
+export const CITY_PAGE_MIN_OPENINGS = 500;
+/** At least this many rows printed on the page, or no indexed page. */
+export const CITY_PAGE_MIN_ROWS = 20;
+/** The rows each list read asks for (the board answers at most 60). */
+export const CITY_PAGE_ROWS_ASKED = 60;
+/** The most rows a page prints, taking turns between employers. */
+export const CITY_PAGE_ROWS_SHOWN = 25;
+/** The most fields and employers a page lists. */
+export const CITY_PAGE_FIELDS_SHOWN = 8;
+export const CITY_PAGE_EMPLOYERS_SHOWN = 10;
+/** A field is listed only with at least this many openings; an employer only with this many of the read's rows. */
+export const CITY_PAGE_FIELD_MIN = 10;
+export const CITY_PAGE_EMPLOYER_MIN_ROWS = 2;
+/** A count older than this is not printed on an indexed page. */
+export const CITY_PAGE_MAX_AGE_DAYS = 7;
+/** Board reads per city per bake: its list, then its field counts. */
+export const CITY_PAGE_READS_PER_CITY = 2;
+/**
+ * The board reads one bake spends on these pages: its own share of the bake's
+ * call ceiling (scripts/prerender-seo.mjs BAKE_BOARD_CALL_BUDGET, 750, which
+ * does not move), taken from the posting block's share. 16 = 8 cities a bake,
+ * the longest since read first, so the 22 cities are re-read every third bake.
+ */
+export const CITY_PAGE_READS = 16;
+
+export interface CityPage {
+  metro: FieldCityMetro;
+  path: string;
+}
+
+export const cityPagePath = (slug: string) => `${CITY_PAGE_PREFIX}${slug}`;
+
+export const CITY_PAGES: readonly CityPage[] = CITY_PAGE_METROS.map((m) => ({ metro: m, path: cityPagePath(m.slug) }));
+
+/** The city page an address segment names, or null. */
+export function cityPageOf(slug: string | undefined | null): CityPage | null {
+  const s = String(slug ?? "").toLowerCase().replace(/^\/jobs\/in\//, "").replace(/\/+$/, "");
+  return CITY_PAGES.find((c) => c.metro.slug === s) ?? null;
+}
+
+/** The city page for a metro slug when it has one (every round-5 metro does). */
+export const cityPageForMetro = (slug: string) => CITY_PAGES.find((c) => c.metro.slug === slug) ?? null;
+
+/** The "<field> jobs in <city>" pages in this city (round 5's metros only), in field order. */
+export const cityFieldPairs = (c: CityPage): FieldCityPair[] => FIELD_CITY_PAIRS.filter((p) => p.metro.slug === c.metro.slug);
+
+/** The one list request both runtimes send: US postings at the place, newest first. */
+export function cityPageListBody(c: CityPage): Record<string, unknown> {
+  return {
+    action: "list",
+    location: c.metro.location,
+    country: "US",
+    sort: "newest",
+    limit: CITY_PAGE_ROWS_ASKED,
+    includeFacets: false,
+  };
+}
+
+/** The field counts for the same place and country: the board's own facet answer. */
+export function cityPageFacetBody(c: CityPage): Record<string, unknown> {
+  return {
+    action: "list",
+    facetCounts: true,
+    location: c.metro.location,
+    country: "US",
+    limit: 1,
+    includeFacets: false,
+  };
+}
+
+/** The live board's own search for the city, with every filter open to the reader. */
+export const cityPageSearchHref = (c: CityPage) => searchToQuery({ location: c.metro.location, country: "US" });
+/** The live board's search for one field in the city. */
+export const cityFieldSearchHref = (c: CityPage, field: string) => searchToQuery({ category: field, location: c.metro.location, country: "US" });
+
+export interface CityRow {
+  id: string;
+  title: string;
+  company: string;
+  token: string | null;
+  place: string;
+  /** The employer's stated day (YYYY-MM-DD), or null: never our own discovery stamp. */
+  postedOn: string | null;
+}
+
+export interface CityEmployer {
+  token: string | null;
+  name: string;
+  /** How many of the read's rows are this employer's. */
+  n: number;
+}
+
+export interface CityField {
+  slug: string;
+  n: number;
+}
+
+export interface CityRead {
+  /** The board's count for the place; a floor when `atLeast`. */
+  total: number;
+  atLeast: boolean;
+  /** The rows printed: in turns by employer, at most CITY_PAGE_ROWS_SHOWN. */
+  rows: CityRow[];
+  /** The nearby towns the board says it counted with the city. */
+  towns: string[];
+  /** The employers with the most of the read's rows (agencies left out). */
+  employers: CityEmployer[];
+  /** How many rows the employer list was counted over (the rows kept, at most 60). */
+  sampled: number;
+  /** The board's field counts for the place, largest first; null when it gave none we could prove. */
+  fields: CityField[] | null;
+  /** The day the field counts were read (a carried facet read keeps its own day). */
+  fieldsOn: string | null;
+}
+
+const dayOf = (s: unknown) => (typeof s === "string" && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null);
+
+/** The names the board searched, lower case, each without its "@country" anchor. */
+export function citySearchedNames(searched: unknown): string[] {
+  if (!Array.isArray(searched)) return [];
+  return searched
+    .filter((s): s is string => typeof s === "string")
+    .map((s) => s.split("@")[0].trim().toLowerCase())
+    .filter((s) => s.length > 0);
+}
+
+const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Whether the board's answer searched this city: no ignored filter, and one of
+ * its searched places IS the city (the city's name as a whole word, so
+ * "Charlottesville" or "Detroit Lakes" never confirms Charlotte or Detroit).
+ */
+export function cityPlaceConfirmed(c: CityPage, body: unknown): boolean {
+  if (!body || typeof body !== "object") return false;
+  const b = body as Record<string, unknown>;
+  if (Array.isArray(b.ignoredFilters) && b.ignoredFilters.length > 0) return false;
+  const own = new RegExp(`(?<![a-z])${escRe(c.metro.city.toLowerCase())}(?![a-z])`);
+  return citySearchedNames(b.locationSearched).some((n) => own.test(n));
+}
+
+/** The US states, code to name, so a row's stated state can be read whichever way it is written. */
+const US_STATES: Readonly<Record<string, string>> = {
+  AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware",
+  DC: "District of Columbia", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa",
+  KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota",
+  MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico",
+  NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island",
+  SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington",
+  WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
+};
+
+/**
+ * Whether a row's stated place is in the metro's state, or names no state at
+ * all: the board echoes bare town names for its widened metros ("Boulder",
+ * "Lone Tree"), so "Boulder City, NV" or "Lone Tree, IA" would match a name
+ * and still be in another state. A part that is another state's code or name
+ * rules the row out. ("New York" is both a city and a state: only a part that
+ * is exactly a state is read as one.)
+ */
+export function cityRowInState(place: string, state: string): boolean {
+  const parts = place.split(/[,;\u2013\u2014|/()-]|\s+(?:or|and)\s+/i).map((p) => p.trim()).filter(Boolean);
+  const own = state.toUpperCase();
+  let named = false;
+  let ours = false;
+  for (const part of parts.slice(1)) {
+    const code = part.toUpperCase();
+    const byName = Object.keys(US_STATES).find((k) => US_STATES[k].toLowerCase() === part.toLowerCase());
+    const hit = /^[A-Z]{2}$/.test(part) && US_STATES[code] ? code : byName ?? null;
+    if (!hit) continue;
+    named = true;
+    if (hit === own) ours = true;
+  }
+  // A leading "TX - Dallas" spells the state first.
+  const lead = parts[0] && /^[A-Z]{2}$/.test(parts[0]) && US_STATES[parts[0].toUpperCase()] ? parts[0].toUpperCase() : null;
+  if (lead) { named = true; if (lead === own) ours = true; }
+  return !named || ours;
+}
+
+const isStateName = (x: string) => (/^[A-Za-z]{2}$/.test(x) && !!US_STATES[x.toUpperCase()]) || Object.values(US_STATES).some((n) => n.toLowerCase() === x.toLowerCase());
+
+/** The towns as a page names them: each once, without the state spellings the board searched it under ("Bastrop, TX", "TX - Bastrop"). */
+export function cityTownNames(towns: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const t of towns) {
+    const bare = t.trim()
+      .replace(/^([A-Za-z]{2})\s*[-,]\s*/, (m, code: string) => (US_STATES[code.toUpperCase()] ? "" : m))
+      .replace(/\s*[-,]\s*([A-Za-z .]+)$/, (m, tail: string) => (isStateName(tail.trim()) ? "" : m))
+      .trim();
+    if (bare && !out.some((o) => o.toLowerCase() === bare.toLowerCase())) out.push(bare);
+  }
+  return out;
+}
+
+/** A 200 answer with rows whose place the board did not confirm: "unfiltered", printed as nothing, never as a list. */
+export function cityAnswerUnfiltered(c: CityPage, status: number, body: unknown): boolean {
+  if (status !== 200 || !body || typeof body !== "object") return false;
+  const b = body as Record<string, unknown>;
+  if (Array.isArray(b.ignoredFilters) && b.ignoredFilters.length > 0) return true;
+  return Array.isArray(b.jobs) && !cityPlaceConfirmed(c, b);
+}
+
+const employerKey = (r: Record<string, unknown>) =>
+  typeof r.token === "string" && r.token ? `t:${r.token}` : typeof r.company === "string" ? `c:${r.company.trim().toLowerCase()}` : "";
+
+/** Rows in turns by employer (each one's newest, then each one's second, ...), so one employer's burst cannot fill the page. */
+export function cityRowsInTurns<T extends Record<string, unknown>>(rows: readonly T[]): T[] {
+  const groups = new Map<string, T[]>();
+  for (const r of rows) {
+    const k = employerKey(r);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(r);
+  }
+  const out: T[] = [];
+  const lists = [...groups.values()];
+  for (let i = 0; out.length < rows.length; i++) {
+    for (const l of lists) if (i < l.length) out.push(l[i]);
+  }
+  return out;
+}
+
+/**
+ * The board's field counts for the place, or null when the answer is not one
+ * to print: not a 200, not the board's own filter facets, an ignored filter,
+ * a capped count, or a signature that does not name this place and country.
+ * "other" (the board's catch-all) and any slug that is not a field page are
+ * left out; so is a field under CITY_PAGE_FIELD_MIN.
+ */
+export function cityFieldsFrom(c: CityPage, status: number, body: unknown): CityField[] | null {
+  if (status !== 200 || !body || typeof body !== "object") return null;
+  const b = body as Record<string, unknown>;
+  if (b.facetSource !== "filters" || b.countCapped === true) return null;
+  if (Array.isArray(b.ignoredFilters) && b.ignoredFilters.length > 0) return null;
+  let sig: Record<string, unknown> | null = null;
+  try { sig = typeof b.appliedSignature === "string" ? JSON.parse(b.appliedSignature) : null; } catch { sig = null; }
+  if (!sig || sig.location !== c.metro.location || sig.country !== "US" || sig.category) return null;
+  const cats = b.categories && typeof b.categories === "object" ? (b.categories as Record<string, unknown>) : null;
+  if (!cats) return null;
+  return (BOARD_CATEGORY_SLUGS as readonly string[])
+    .map((slug, i) => ({ slug, i, n: cats[slug] }))
+    .filter((x): x is { slug: string; i: number; n: number } => typeof x.n === "number" && Number.isFinite(x.n) && x.n >= CITY_PAGE_FIELD_MIN)
+    .sort((a, b2) => (b2.n === a.n ? a.i - b2.i : b2.n - a.n))
+    .slice(0, CITY_PAGE_FIELDS_SHOWN)
+    .map(({ slug, n }) => ({ slug, n }));
+}
+
+/**
+ * A list answer (and the facet answer for the same place, when there is one)
+ * as the page's read, or null when it is not one to print: a refusal or
+ * error, no rows, a place the board did not confirm, or no count (withheld or
+ * timed out). A capped count is a floor (`atLeast`).
+ */
+export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?: { status: number; body: unknown; on: string } | null, pagePathOf?: (id: string) => string | null): CityRead | null {
+  if (status !== 200 || !body || typeof body !== "object") return null;
+  const b = body as Record<string, unknown>;
+  if (!Array.isArray(b.jobs) || !cityPlaceConfirmed(c, b)) return null;
+  let total: number;
+  let atLeast = false;
+  if (b.countCapped === true && typeof b.total === "number" && Number.isFinite(b.total) && b.total > 0) {
+    total = b.total;
+    atLeast = true;
+  } else if (typeof b.totalAtLeast === "number" && Number.isFinite(b.totalAtLeast) && b.totalAtLeast > 0) {
+    total = b.totalAtLeast;
+    atLeast = true;
+  } else if (b.countUnavailable !== true && typeof b.total === "number" && Number.isFinite(b.total) && b.total >= 0) {
+    total = b.total;
+  } else return null;
+  const names = citySearchedNames(b.locationSearched);
+  const seen = new Set<string>();
+  const kept: Array<Record<string, unknown>> = [];
+  for (const r of b.jobs as Array<Record<string, unknown>>) {
+    if (!r || typeof r.id !== "string" || !r.id || seen.has(r.id)) continue;
+    if (typeof r.title !== "string" || !r.title.trim()) continue;
+    if (r.country !== undefined && r.country !== null && r.country !== "US") continue;
+    const place = typeof r.location === "string" ? r.location.toLowerCase() : "";
+    if (!place || !names.some((n) => place.includes(n)) || !cityRowInState(r.location as string, c.metro.state)) continue;
+    // A row with no posting page of its own is not printed (both runtimes link every row to its page).
+    if (pagePathOf && !pagePathOf(r.id)) continue;
+    seen.add(r.id);
+    kept.push(r);
+  }
+  const rows: CityRow[] = cityRowsInTurns(kept).slice(0, CITY_PAGE_ROWS_SHOWN).map((r) => ({
+    id: r.id as string,
+    title: (r.title as string).trim().slice(0, 160),
+    company: typeof r.company === "string" ? r.company.trim().slice(0, 120) : "",
+    token: typeof r.token === "string" && r.token ? r.token : null,
+    place: typeof r.location === "string" ? r.location.trim().slice(0, 120) : "",
+    postedOn: dayOf(r.postedAt),
+  }));
+  // The employers with the most of the kept rows: a staffing agency is not the employer, so its rows are not counted.
+  const byEmployer = new Map<string, CityEmployer & { first: number }>();
+  kept.forEach((r, i) => {
+    if (r.agency === true) return;
+    const name = typeof r.company === "string" ? r.company.trim().slice(0, 120) : "";
+    const k = employerKey(r);
+    if (!name || !k) return;
+    const e = byEmployer.get(k);
+    if (e) e.n++;
+    else byEmployer.set(k, { token: typeof r.token === "string" && r.token ? r.token : null, name, n: 1, first: i });
+  });
+  const employers = [...byEmployer.values()]
+    .filter((e) => e.n >= CITY_PAGE_EMPLOYER_MIN_ROWS)
+    .sort((a, b2) => (b2.n === a.n ? a.first - b2.first : b2.n - a.n))
+    .slice(0, CITY_PAGE_EMPLOYERS_SHOWN)
+    .map(({ token, name, n }) => ({ token, name, n }));
+  const fields = facet ? cityFieldsFrom(c, facet.status, facet.body) : null;
+  return {
+    total,
+    atLeast,
+    rows,
+    towns: cityTownNames(fieldCityTowns(b.locationSearched, c.metro.city)),
+    employers,
+    sampled: kept.length,
+    fields,
+    fieldsOn: fields ? facet!.on : null,
+  };
+}
+
+/** Whole days from `from` to `to` (both YYYY-MM-DD), or null. */
+const daysBetween = (from: string, to: string) => {
+  const a = Date.parse(`${from}T00:00:00Z`);
+  const b = Date.parse(`${to}T00:00:00Z`);
+  return Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / 86_400_000) : null;
+};
+const young = (day: unknown, today: string) => {
+  if (typeof day !== "string") return false;
+  const age = daysBetween(day, today);
+  return age !== null && age >= 0 && age <= CITY_PAGE_MAX_AGE_DAYS;
+};
+
+/**
+ * What a city page is: "indexed" clears the bar; "thin" was counted below it;
+ * "stale" was counted too long ago; "uncounted" was never read; "unfiltered"
+ * means the board's last answer did not confirm the place. Only "indexed" is
+ * in the sitemap, and only an indexed page is linked.
+ */
+export type CityPageState = "indexed" | "thin" | "stale" | "uncounted" | "unfiltered";
+
+/** One city's cached read in the bake's ledger: a read and its day; `triedAt` for an ask with no count; `unfilteredAt` for an unconfirmed place. */
+export interface CityCacheEntry extends Partial<CityRead> {
+  at?: string;
+  triedAt?: string;
+  unfilteredAt?: string;
+}
+
+export function cityPageState(entry: CityCacheEntry | null | undefined, today: string): CityPageState {
+  if (entry && typeof entry.unfilteredAt === "string" && !(typeof entry.at === "string" && entry.at > entry.unfilteredAt)) return "unfiltered";
+  if (!entry || typeof entry.at !== "string" || typeof entry.total !== "number" || !Array.isArray(entry.rows)) return "uncounted";
+  if (!young(entry.at, today)) return "stale";
+  return entry.total >= CITY_PAGE_MIN_OPENINGS && entry.rows.length >= CITY_PAGE_MIN_ROWS ? "indexed" : "thin";
+}
+
+/** When a city was last asked: its read's day, its last unanswered ask or its last unconfirmed answer, whichever is latest. */
+const askedOn = (e: CityCacheEntry | undefined) => [e?.at, e?.triedAt, e?.unfilteredAt].filter((x): x is string => typeof x === "string").sort().pop() ?? "";
+
+/** The cities this bake reads: never asked first, then the longest since asked, in list order; at most `max`. */
+export function cityReadOrder(cache: Record<string, CityCacheEntry | undefined> | null | undefined, max: number = Math.floor(CITY_PAGE_READS / CITY_PAGE_READS_PER_CITY)): CityPage[] {
+  const c = cache && typeof cache === "object" ? cache : {};
+  return CITY_PAGES
+    .map((p, i) => ({ p, i, at: askedOn(c[p.path]) }))
+    .sort((a, b) => (a.at === b.at ? a.i - b.i : a.at < b.at ? -1 : 1))
+    .slice(0, Math.max(0, max))
+    .map((x) => x.p);
+}
+
+/**
+ * The cache the next bake reads: this bake's reads (a fresh read with no field
+ * counts keeps the prior entry's while they are young, with their own day);
+ * an unconfirmed answer replaces any older read; otherwise the prior read
+ * while it is young enough to print, stamped `triedAt` when this bake asked
+ * and got no count.
+ */
+export function nextCityCache(prior: Record<string, CityCacheEntry | undefined> | null | undefined, reads: Map<string, CityRead>, today: string, tried: ReadonlySet<string> = new Set(), unfiltered: ReadonlySet<string> = new Set()): Record<string, CityCacheEntry> {
+  const out: Record<string, CityCacheEntry> = {};
+  for (const c of CITY_PAGES) {
+    const e = prior?.[c.path];
+    const fresh = reads.get(c.path);
+    if (fresh) {
+      const carryFields = !fresh.fields && e && Array.isArray(e.fields) && young(e.fieldsOn, today);
+      out[c.path] = { ...fresh, at: today, ...(carryFields ? { fields: e!.fields, fieldsOn: e!.fieldsOn } : {}) };
+      continue;
+    }
+    if (unfiltered.has(c.path)) { out[c.path] = { unfilteredAt: today }; continue; }
+    const triedAt = tried.has(c.path) ? today : young(e?.triedAt, today) ? e!.triedAt : undefined;
+    if (e && typeof e.total === "number" && Array.isArray(e.rows) && young(e.at, today)) {
+      out[c.path] = {
+        at: e.at,
+        total: e.total,
+        atLeast: e.atLeast === true,
+        rows: e.rows,
+        towns: Array.isArray(e.towns) ? e.towns : [],
+        employers: Array.isArray(e.employers) ? e.employers : [],
+        sampled: typeof e.sampled === "number" ? e.sampled : e.rows.length,
+        fields: Array.isArray(e.fields) ? e.fields : null,
+        fieldsOn: typeof e.fieldsOn === "string" ? e.fieldsOn : null,
+        ...(triedAt ? { triedAt } : {}),
+        ...(typeof e.unfilteredAt === "string" ? { unfilteredAt: e.unfilteredAt } : {}),
+      };
+    } else if (e && typeof e.unfilteredAt === "string" && young(e.unfilteredAt, today)) {
+      out[c.path] = { unfilteredAt: e.unfilteredAt, ...(triedAt ? { triedAt } : {}) };
+    } else if (triedAt) out[c.path] = { triedAt };
+  }
+  return out;
+}
+
+/** The count as a page prints it: "1,210", or "10,000+" for a floor. */
+export const cityCountText = (r: Pick<CityRead, "total" | "atLeast">, fmt: (n: number) => string) => `${fmt(r.total)}${r.atLeast ? "+" : ""}`;
+
+/** An employer as a page prints it: its name, how many of the rows, and where it links (rel=nofollow unless `follow`). */
+export interface CityEmployerShown {
+  name: string;
+  n: number;
+  href: string;
+  follow: boolean;
+}
+
+/**
+ * THE BAKED READ, HANDED TO THE REACT PAGE (round 5's handoff): the bake writes
+ * the read a page prints, and the links it chose (only indexed pages are
+ * followed), into the page's head; on a load of that file the React page
+ * prints the same read, state, day and links, so the head, the robots and
+ * the body agree.
+ */
+export const CITY_PAGE_DATA_ID = "rb-city-page-read";
+
+export interface CityPageBaked {
+  path: string;
+  state: CityPageState;
+  at: string | null;
+  read: CityRead | null;
+  /** The "<field> jobs in <city>" pages in this city that cleared their bar in the same bake. */
+  pairs: string[];
+  /** The other city pages that cleared the bar in the same bake. */
+  cities: string[];
+  /** The employers as the bake printed them. */
+  employers: CityEmployerShown[];
+}
+
+export const cityPageBakedScript = (b: CityPageBaked) =>
+  `<script type="application/json" id="${CITY_PAGE_DATA_ID}">${JSON.stringify(b).replace(/</g, "\\u003c")}</script>`;
+
+const STATES: readonly CityPageState[] = ["indexed", "thin", "stale", "uncounted", "unfiltered"];
+const isPairPath = (x: unknown): x is string => typeof x === "string" && FIELD_CITY_PAIRS.some((p) => p.path === x);
+const isCityPath = (x: unknown): x is string => typeof x === "string" && CITY_PAGES.some((c) => c.path === x);
+/** An address the page may link an employer at: a company page, or the live board filtered to it. */
+const isEmployerHref = (x: unknown): x is string => typeof x === "string" && (/^\/jobs\/company\/[A-Za-z0-9._~%-]+\/?$/.test(x) || /^\/jobs\?company=[A-Za-z0-9._~%-]+$/.test(x));
+
+/** The baked read in `text`, when it is one and was written for `path`; else null. */
+export function parseCityPageBaked(text: string | null | undefined, path: string): CityPageBaked | null {
+  if (!text) return null;
+  let b: unknown;
+  try { b = JSON.parse(text); } catch { return null; }
+  if (!b || typeof b !== "object") return null;
+  const o = b as Record<string, unknown>;
+  if (o.path !== path || !STATES.includes(o.state as CityPageState)) return null;
+  const state = o.state as CityPageState;
+  // Only this city's own "<field> jobs in <city>" pages, and only other city pages.
+  const own = CITY_PAGES.find((c) => c.path === path);
+  const pairs = Array.isArray(o.pairs) ? (o.pairs as unknown[]).filter((x): x is string => isPairPath(x) && !!own && FIELD_CITY_PAIRS.some((p) => p.path === x && p.metro.slug === own.metro.slug)) : [];
+  const cities = Array.isArray(o.cities) ? (o.cities as unknown[]).filter((x): x is string => isCityPath(x) && x !== path) : [];
+  const employers = Array.isArray(o.employers)
+    ? (o.employers as unknown[]).filter((e): e is CityEmployerShown => !!e && typeof (e as CityEmployerShown).name === "string" && typeof (e as CityEmployerShown).n === "number" && isEmployerHref((e as CityEmployerShown).href)).map((e) => ({ name: e.name, n: e.n, href: e.href, follow: e.follow === true }))
+    : [];
+  if (state !== "indexed" && state !== "thin") return { path, state, at: null, read: null, pairs, cities, employers: [] };
+  const r = o.read as Record<string, unknown> | null;
+  if (typeof o.at !== "string" || !r || typeof r.total !== "number" || !Array.isArray(r.rows)) return null;
+  const rows = (r.rows as unknown[]).filter((x): x is CityRow => !!x && typeof (x as CityRow).id === "string" && typeof (x as CityRow).title === "string");
+  const fields = Array.isArray(r.fields)
+    ? (r.fields as unknown[]).filter((f): f is CityField => !!f && typeof (f as CityField).slug === "string" && (BOARD_CATEGORY_SLUGS as readonly string[]).includes((f as CityField).slug) && typeof (f as CityField).n === "number")
+    : null;
+  return {
+    path,
+    state,
+    at: o.at,
+    read: {
+      total: r.total,
+      atLeast: r.atLeast === true,
+      rows,
+      towns: Array.isArray(r.towns) ? (r.towns as unknown[]).filter((t): t is string => typeof t === "string") : [],
+      employers: [],
+      sampled: typeof r.sampled === "number" ? r.sampled : rows.length,
+      fields,
+      fieldsOn: fields && typeof r.fieldsOn === "string" ? r.fieldsOn : null,
+    },
+    pairs,
+    cities,
+    employers,
+  };
+}
+
+/**
+ * Whether src/App.tsx routes these pages: the route string with the page
+ * component as its element. The bake writes no page and makes no read until
+ * it does, because a baked file whose address the router does not know would
+ * show a person the not-found page over the listings a crawler read.
+ */
+export function cityPageRouteArmed(appSource: string): boolean {
+  const s = String(appSource ?? "");
+  const at = s.indexOf(`path="${CITY_PAGE_ROUTE}"`);
+  if (at < 0) return false;
+  const end = s.indexOf("\n", at);
+  const line = s.slice(at, end < 0 ? s.length : end);
+  return line.includes(`<${CITY_PAGE_COMPONENT}`);
+}
+
+/** The other city pages, in list order. */
+export const cityPageSiblings = (c: CityPage) => CITY_PAGES.filter((x) => x.path !== c.path);
+
+/** The page's own sentences, in English (the main locale's jobsPage.cityPage.*; a test holds them equal). */
+export const CITY_PAGE_EN = {
+  seoTitle: "Jobs in {{place}}",
+  seoTitleCount: "{{n}} Jobs in {{place}}",
+  seoTitleFields: "{{n}} Jobs in {{place}}: {{fields}} & More",
+  seoDescription: "Live openings in {{place}} from employers' own hiring systems: the newest postings, the top fields and who is hiring most. Apply on the employer's site.",
+  seoDescriptionCount: "{{exact}} live openings in {{place}}, {{countsDay}}: the newest, the top fields and who is hiring most, from employers' own hiring systems.",
+  h1: "Jobs in {{place}}",
+  crumb: "{{place}}",
+  counted: "counted {{day}}",
+  countLine: "{{exact}} live openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+  floor: "The board stopped counting at {{exact}}, so that is a floor, not a count.",
+  towns: "Matched on each posting's stated place: {{city}} and the nearby towns the board counts with it ({{towns}}).",
+  fields: "Top fields in {{place}}",
+  fieldsNote: "Openings in each field, counted {{day}} with the board's own field filter for {{place}}. A posting the board files under no field is in the total, not here.",
+  fieldItem: "{{category}}: {{exact}}",
+  fieldPage: "{{category}} jobs in {{place}}",
+  fieldSearch: "{{category}} jobs in {{place}} on the live board",
+  employers: "Employers with the most of the newest {{sampled}} openings",
+  employerItem: "{{name}}: {{n}} of them",
+  newest: "The newest {{shown}}, taking turns between employers",
+  matched: "Openings that matched",
+  posted: "posted {{day}}",
+  seeAll: "See all {{exact}} on the live board, with every filter",
+  search: "Search the live board for jobs in {{place}}",
+  thin: "Openings matching {{place}} when this page was counted ({{day}}): {{exact}}. The live board has every opening.",
+  uncounted: "The openings here have not been counted recently. Search the live board for jobs in {{place}}.",
+  unfiltered: "The board did not confirm it searched {{place}} for this page's last count, so this page lists nothing: a list of anywhere else would not be what this page says it is.",
+  otherCities: "Jobs in other cities",
+  byCity: "Jobs by city",
+  allInCity: "All jobs in {{place}}",
+  loading: "Reading the openings…",
+} as const;
+
+export type CityPageWord = keyof typeof CITY_PAGE_EN;
+export const cityPageKey = (leaf: CityPageWord) => `jobsPage.cityPage.${leaf}`;
+
+/** Every metro slug here is unique, and round 5's twelve keep their slugs (a test holds both). */
+export const CITY_PAGE_SLUGS: readonly string[] = CITY_PAGE_METROS.map((m) => m.slug);

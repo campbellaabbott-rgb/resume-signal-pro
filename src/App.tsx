@@ -52,6 +52,7 @@ const Terms = lazy(() => import("./pages/Terms"));
 const Jobs = lazy(() => import("./pages/Jobs"));
 const FieldCityJobs = lazy(() => import("./pages/FieldCityJobs"));
 const DemandHubJobs = lazy(() => import("./pages/DemandHubJobs"));
+const CityJobs = lazy(() => import("./pages/CityJobs"));
 const JobPosting = lazy(() => import("./pages/JobPosting"));
 const GhostJobIndex = lazy(() => import("./pages/GhostJobIndex"));
 const EntryLevelIndex = lazy(() => import("./pages/EntryLevelIndex"));
@@ -171,6 +172,7 @@ const App = () => (
           <Route path="/jobs/no-degree" element={<DemandHubJobs slug="no-degree" />} />
           <Route path="/jobs/field/:category" element={<Jobs />} />
           <Route path="/jobs/field/:category/:city" element={<FieldCityJobs />} />
+          <Route path="/jobs/in/:city" element={<CityJobs />} />
           <Route path="/jobs/company/:companyToken" element={<Jobs />} />
           {/* A POSTING FINALLY HAS AN ADDRESS. Until this route existed the
               board could only put a posting in a dialog over the list, so the

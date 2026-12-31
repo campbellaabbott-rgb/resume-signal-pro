@@ -4754,6 +4754,38 @@
         "countLine": "{{exact}} actuele vacatures in de VS waarvan de werkgever zegt dat geen diploma nodig is, geteld op {{day}}. Elke vacature wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever zelf.",
         "means": "Geen diploma betekent hier dat de werkgever het in eigen woorden zegt: \"no degree required\", \"high school diploma or equivalent\" of ervaring in plaats van een diploma. Een vacature die niets zegt staat hier niet."
       }
+    },
+    "cityPage": {
+      "seoTitle": "Vacatures in {{place}}",
+      "seoTitleCount": "{{n}} vacatures in {{place}}",
+      "seoTitleFields": "{{n}} vacatures in {{place}}: {{fields}} en meer",
+      "seoDescription": "Live vacatures in {{place}} uit de eigen wervingssystemen van werkgevers: de nieuwste, de grootste vakgebieden en wie het meest aanneemt.",
+      "seoDescriptionCount": "{{exact}} live vacatures in {{place}}, {{countsDay}}: de nieuwste, de grootste vakgebieden en wie het meest aanneemt.",
+      "h1": "Vacatures in {{place}}",
+      "crumb": "{{place}}",
+      "counted": "geteld op {{day}}",
+      "countLine": "{{exact}} live vacatures in {{place}}, geteld op {{day}}. Elke vacature wordt gelezen uit het wervingssysteem dat hem publiceerde, en je solliciteert op de eigen site van de werkgever.",
+      "floor": "Het bord stopte met tellen bij {{exact}}, dus dat is een ondergrens, geen telling.",
+      "towns": "Gematcht op de opgegeven plaats van elke vacature: {{city}} en de nabije plaatsen die het bord ermee telt ({{towns}}).",
+      "fields": "Grootste vakgebieden in {{place}}",
+      "fieldsNote": "Vacatures per vakgebied, geteld op {{day}} met het eigen vakgebiedfilter van het bord voor {{place}}. Een vacature die het bord onder geen vakgebied indeelt, zit in het totaal, niet hier.",
+      "fieldItem": "{{category}}: {{exact}}",
+      "fieldPage": "{{category}}-vacatures in {{place}}",
+      "fieldSearch": "{{category}}-vacatures in {{place}} op het live bord",
+      "employers": "Werkgevers met de meeste van de {{sampled}} nieuwste vacatures",
+      "employerItem": "{{name}}: {{n}} daarvan",
+      "newest": "De nieuwste {{shown}}, om de beurt per werkgever",
+      "matched": "Vacatures die pasten",
+      "posted": "geplaatst op {{day}}",
+      "seeAll": "Bekijk alle {{exact}} op het live bord, met elk filter",
+      "search": "Zoek op het live bord naar vacatures in {{place}}",
+      "thin": "Vacatures die bij het tellen van deze pagina ({{day}}) bij {{place}} pasten: {{exact}}. Het live bord heeft elke vacature.",
+      "uncounted": "De vacatures hier zijn niet recent geteld. Zoek op het live bord naar vacatures in {{place}}.",
+      "unfiltered": "Het bord bevestigde bij de laatste telling van deze pagina niet dat het in {{place}} zocht, dus deze pagina toont niets: een lijst van elders zou niet zijn wat deze pagina belooft.",
+      "otherCities": "Vacatures in andere steden",
+      "byCity": "Vacatures per stad",
+      "allInCity": "Alle vacatures in {{place}}",
+      "loading": "De vacatures worden gelezen…"
     }
   },
   "accountPage": {

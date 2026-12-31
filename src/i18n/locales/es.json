@@ -4800,6 +4800,38 @@
         "countLine": "{{exact}} ofertas activas en EE. UU. cuyo empleador dice que no se necesita título, contadas el {{day}}. Cada una se lee del sistema de contratación que la publicó, y te postulas en el sitio del propio empleador.",
         "means": "Sin título aquí significa que el empleador lo dice con sus palabras: \"no degree required\", \"high school diploma or equivalent\" o experiencia en lugar de un título. Una oferta que no lo dice no está aquí."
       }
+    },
+    "cityPage": {
+      "seoTitle": "Empleos en {{place}}",
+      "seoTitleCount": "{{n}} empleos en {{place}}",
+      "seoTitleFields": "{{n}} empleos en {{place}}: {{fields}} y más",
+      "seoDescription": "Vacantes en vivo en {{place}} de los sistemas de contratación de los propios empleadores: las más recientes, las áreas principales y quién contrata más.",
+      "seoDescriptionCount": "{{exact}} vacantes en vivo en {{place}}, {{countsDay}}: las más recientes, las áreas principales y quién contrata más.",
+      "h1": "Empleos en {{place}}",
+      "crumb": "{{place}}",
+      "counted": "contadas el {{day}}",
+      "countLine": "{{exact}} vacantes en vivo en {{place}}, contadas el {{day}}. Cada una se lee del sistema de contratación que la publicó, y te postulas en el sitio del propio empleador.",
+      "floor": "El tablón dejó de contar en {{exact}}, así que es un mínimo, no un recuento.",
+      "towns": "Coincidencia con el lugar indicado en cada vacante: {{city}} y las localidades cercanas que el tablón cuenta con ella ({{towns}}).",
+      "fields": "Áreas principales en {{place}}",
+      "fieldsNote": "Vacantes en cada área, contadas el {{day}} con el propio filtro de área del tablón para {{place}}. Una vacante que el tablón no clasifica en ningún área está en el total, no aquí.",
+      "fieldItem": "{{category}}: {{exact}}",
+      "fieldPage": "Empleos de {{category}} en {{place}}",
+      "fieldSearch": "Empleos de {{category}} en {{place}} en el tablón en vivo",
+      "employers": "Empleadores con más de las {{sampled}} vacantes más recientes",
+      "employerItem": "{{name}}: {{n}} de ellas",
+      "newest": "Las {{shown}} más recientes, alternando entre empleadores",
+      "matched": "Vacantes que coincidieron",
+      "posted": "publicada el {{day}}",
+      "seeAll": "Ver las {{exact}} en el tablón en vivo, con todos los filtros",
+      "search": "Buscar empleos en {{place}} en el tablón en vivo",
+      "thin": "Vacantes que coincidían con {{place}} cuando se contó esta página ({{day}}): {{exact}}. El tablón en vivo tiene todas las vacantes.",
+      "uncounted": "Las vacantes de aquí no se han contado recientemente. Busca empleos en {{place}} en el tablón en vivo.",
+      "unfiltered": "El tablón no confirmó que buscó en {{place}} en el último recuento de esta página, así que no muestra nada: una lista de otro lugar no sería lo que esta página dice ser.",
+      "otherCities": "Empleos en otras ciudades",
+      "byCity": "Empleos por ciudad",
+      "allInCity": "Todos los empleos en {{place}}",
+      "loading": "Leyendo las vacantes…"
     }
   },
   "accountPage": {

@@ -4754,6 +4754,38 @@
         "countLine": "{{exact}} aktuelle US-Stellen, deren Arbeitgeber sagt, dass kein Abschluss nötig ist, gezählt am {{day}}. Jede wird aus dem Bewerbersystem gelesen, das sie veröffentlicht hat, und du bewirbst dich auf der eigenen Website des Arbeitgebers.",
         "means": "Kein Abschluss heißt hier: Der Arbeitgeber sagt es mit eigenen Worten, etwa „no degree required“, „high school diploma or equivalent“ oder Erfahrung statt eines Abschlusses. Eine Stelle, die nichts sagt, ist nicht dabei."
       }
+    },
+    "cityPage": {
+      "seoTitle": "Jobs in {{place}}",
+      "seoTitleCount": "{{n}} Jobs in {{place}}",
+      "seoTitleFields": "{{n}} Jobs in {{place}}: {{fields}} & mehr",
+      "seoDescription": "Aktuelle Stellen in {{place}} aus den Bewerbersystemen der Arbeitgeber: die neuesten, die größten Berufsfelder und wer am meisten einstellt.",
+      "seoDescriptionCount": "{{exact}} aktuelle Stellen in {{place}}, {{countsDay}}: die neuesten, die größten Berufsfelder und wer am meisten einstellt.",
+      "h1": "Jobs in {{place}}",
+      "crumb": "{{place}}",
+      "counted": "gezählt am {{day}}",
+      "countLine": "{{exact}} aktuelle Stellen in {{place}}, gezählt am {{day}}. Jede wird aus dem Bewerbersystem gelesen, das sie veröffentlicht hat, und du bewirbst dich auf der eigenen Website des Arbeitgebers.",
+      "floor": "Das Board hat bei {{exact}} aufgehört zu zählen; das ist eine Untergrenze, keine Zählung.",
+      "towns": "Abgeglichen mit dem angegebenen Ort jeder Stelle: {{city}} und die nahen Orte, die das Board mitzählt ({{towns}}).",
+      "fields": "Die größten Berufsfelder in {{place}}",
+      "fieldsNote": "Stellen je Berufsfeld, gezählt am {{day}} mit dem eigenen Berufsfeld-Filter des Boards für {{place}}. Eine Stelle, die das Board keinem Berufsfeld zuordnet, steckt in der Gesamtzahl, nicht hier.",
+      "fieldItem": "{{category}}: {{exact}}",
+      "fieldPage": "{{category}}-Jobs in {{place}}",
+      "fieldSearch": "{{category}}-Jobs in {{place}} im Live-Board",
+      "employers": "Arbeitgeber mit den meisten der {{sampled}} neuesten Stellen",
+      "employerItem": "{{name}}: {{n}} davon",
+      "newest": "Die neuesten {{shown}}, abwechselnd nach Arbeitgeber",
+      "matched": "Passende Stellen",
+      "posted": "veröffentlicht am {{day}}",
+      "seeAll": "Alle {{exact}} im Live-Board ansehen, mit allen Filtern",
+      "search": "Im Live-Board nach Jobs in {{place}} suchen",
+      "thin": "Stellen, die bei der Zählung dieser Seite ({{day}}) zu {{place}} passten: {{exact}}. Das Live-Board zeigt alle Stellen.",
+      "uncounted": "Die Stellen hier wurden in letzter Zeit nicht gezählt. Suche im Live-Board nach Jobs in {{place}}.",
+      "unfiltered": "Das Board hat bei der letzten Zählung dieser Seite nicht bestätigt, dass es {{place}} durchsucht hat, deshalb listet diese Seite nichts: eine Liste von anderswo wäre nicht, was diese Seite verspricht.",
+      "otherCities": "Jobs in anderen Städten",
+      "byCity": "Jobs nach Stadt",
+      "allInCity": "Alle Jobs in {{place}}",
+      "loading": "Die Stellen werden gelesen…"
     }
   },
   "accountPage": {

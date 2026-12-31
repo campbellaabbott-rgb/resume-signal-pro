@@ -40,7 +40,7 @@
 export const ROUTES = [
   "/", "/auth", "/account", "/agent", "/shortlist", "/success", "/product-success", "/payment-failed",
   "/terms", "/jobs", "/jobs/remote", "/jobs/entry-level", "/jobs/part-time", "/jobs/second-chance", "/jobs/no-degree",
-  "/jobs/field/:category", "/jobs/field/:category/:city", "/jobs/company/:companyToken",
+  "/jobs/field/:category", "/jobs/field/:category/:city", "/jobs/in/:city", "/jobs/company/:companyToken",
   "/jobs/posting/:source/:token/:key", "/jobs/posting/:id", "/explore", "/ghost-job-index",
   "/entry-level-index", "/hiring-trends", "/data-api", "/agents", "/agents/pass", "/oauth/consent",
   "/mcp", "/docs", "/docs/mcp", "/pay-transparency", "/privacy", "/pricing", "/methodology", "/about", "/v1",
@@ -82,6 +82,18 @@ export const FIELD_CITY_METRO_SLUGS = [
 ];
 
 /**
+ * The city pages /jobs/in/:city draws (get-found round 16): CITY_PAGE_SLUGS of
+ * src/data/city-pages.ts, mirrored (the unknown-addresses test holds them
+ * equal). CityJobs draws the not-found page at any other city.
+ */
+export const CITY_PAGE_SLUGS = [
+  "new-york-ny", "los-angeles-ca", "chicago-il", "houston-tx", "phoenix-az", "dallas-tx",
+  "atlanta-ga", "boston-ma", "seattle-wa", "austin-tx", "denver-co", "san-francisco-ca",
+  "nashville-tn", "charlotte-nc", "san-diego-ca", "miami-fl", "philadelphia-pa", "pittsburgh-pa",
+  "san-jose-ca", "raleigh-nc", "minneapolis-mn", "detroit-mi",
+];
+
+/**
  * The letters /companies/:letter draws (get-found round 14): COMPANY_LETTER_SLUGS
  * of src/lib/company/letters.ts, mirrored (the round 14 test holds them
  * equal). CompaniesLetter draws the not-found page at any other value; a real
@@ -110,6 +122,7 @@ export const hasRoute = (pathname) => {
     if (parts.every((part, i) => part.startsWith(":") || part === segs[i])) {
       if (route === "/jobs/field/:category" && !FIELD_SLUGS.includes(segs[2])) continue;
       if (route === "/jobs/field/:category/:city" && !(FIELD_CITY_FIELDS.includes(segs[2]) && FIELD_CITY_METRO_SLUGS.includes(segs[3]))) continue;
+      if (route === "/jobs/in/:city" && !CITY_PAGE_SLUGS.includes(segs[2])) continue;
       if (route === "/companies/:letter" && !COMPANY_LETTER_SLUGS.includes(segs[1])) continue;
       return true;
     }
