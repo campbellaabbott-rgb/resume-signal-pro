@@ -11,6 +11,14 @@
 import type { SelfPostTransport, PostSummary, DomainClaim } from "./api";
 
 const DAY = 86_400_000;
+const DEMO_DESCRIPTION = [
+  "Acme Robotics builds the robots that run our customers' warehouses, and our Denver field team keeps them working.",
+  "What you will do:",
+  "- Install, test and repair robots on customer sites across Colorado",
+  "- Find faults with our diagnostic tools and fix them the same day",
+  "- Train customer staff to run the robots safely",
+  "What we offer: medical and dental cover, a 401(k) match, a company van and four weeks of paid leave a year.",
+].join("\n");
 const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString();
 
 export function demoTransport(): SelfPostTransport {
@@ -29,7 +37,7 @@ export function demoTransport(): SelfPostTransport {
     base({ title: "Warehouse Automation Technician", status: "waiting_review", updatedAt: iso(-1) }),
     base({ kind: "project", title: "Build a support chatbot on our product docs", status: "draft", updatedAt: iso(-2) }),
     base({ title: "Field Service Engineer (Denver)", status: "expired", postedAt: iso(-34), firstPostedAt: iso(-64), expiresAt: iso(-4), renewals: 1 }),
-    base({ title: "Data Entry Assistant", status: "rejected", decisionReason: "fees", updatedAt: iso(-6) }),
+    base({ title: "Data Entry Assistant (registration fee)", status: "rejected", decisionReason: "fees", updatedAt: iso(-6) }),
   ];
   posts.forEach((p, i) => { p.id = `demo-${i + 1}`; });
   const drafts = new Map<string, unknown>();
@@ -59,7 +67,7 @@ export function demoTransport(): SelfPostTransport {
       case "get-post": {
         const p = posts.find((x) => x.id === body.postId);
         if (!p) return no(404, "not_found");
-        return ok({ post: p, fields: drafts.get(p.id) ?? { kind: p.kind, title: p.title, description: "", workMode: "onsite", country: "US", regionCode: "CO", city: "Denver", employmentType: "full_time", pay: { min: 90000, max: 120000, currency: "USD", period: "year" }, apply: { url: "https://acmerobotics.com/careers/123" }, expiryDays: 30 } });
+        return ok({ post: p, fields: drafts.get(p.id) ?? { kind: p.kind, title: p.title, description: DEMO_DESCRIPTION, workMode: "onsite", country: "US", regionCode: "CO", city: "Denver", employmentType: "full_time", pay: { min: 90000, max: 120000, currency: "USD", period: "year" }, benefitsLine: "Medical and dental cover, 401(k) match, four weeks of paid leave.", apply: { url: "https://acmerobotics.com/careers/123" }, expiryDays: 30 } });
       }
       case "draft-save": {
         const id = typeof body.postId === "string" ? body.postId : `demo-${posts.length + 1}`;
