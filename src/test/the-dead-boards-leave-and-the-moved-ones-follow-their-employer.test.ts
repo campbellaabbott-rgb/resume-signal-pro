@@ -48,6 +48,7 @@ import { M112 } from "./helpers/board-112-more";
 import { M111 } from "./helpers/board-111-demand";
 import { as121 } from "./board-1230/as121";
 import { as122, twins122 } from "./board-1230/as122";
+import { as123, twins123 } from "./board-1230/as123";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
@@ -72,7 +73,7 @@ const ROW_A = (JSON.parse(read("src/test/fixtures/board-103-row-a-2026-11-17.jso
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const tokenOf = (k: string) => k.slice(k.indexOf(":") + 1);
 /** The catalogue as .103 left it: .104's manifest undone. */
-const BOARDS = as103(as121(as122(JOB_SOURCES)).map((s) => ({ key: key(s), name: s.name })));
+const BOARDS = as103(as121(as122(as123(JOB_SOURCES))).map((s) => ({ key: key(s), name: s.name })));
 const KEYS = BOARDS.map((b) => b.key);
 const HAS = new Set(KEYS);
 const TOKENS = new Set(KEYS.map(tokenOf));
@@ -80,7 +81,7 @@ const TOKENS = new Set(KEYS.map(tokenOf));
 const TOKENS_NOW = new Set(JOB_SOURCES.map((s) => s.token));
 const INDEX = read("supabase/functions/job-board/index.ts");
 /** As .113 left it: .123's three keys (board-1230/as122.ts) are cut from the end. */
-const TWINS = twins122(JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(codeOf(INDEX))?.[1] ?? ""}]`) as string[]);
+const TWINS = twins122(twins123(JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(codeOf(INDEX))?.[1] ?? ""}]`) as string[]));
 /** Board .102's eight (a-retired-twin-leaves-with-its-own-vendor.test.ts). */
 const TWINS_102 = ["pinpoint:helsing", "greenhouse:wayve", "greenhouse:clickhouse", "lever:swordhealth", "greenhouse:lovable", "greenhouse:kalshi", "greenhouse:webflow", "greenhouse:worldlabs"];
 const LEFT = [...FIX.pruned.map(([k]) => k), ...FIX.retired, ...FIX.held.map((h) => h.key)];
