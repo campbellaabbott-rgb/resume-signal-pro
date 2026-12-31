@@ -5,7 +5,8 @@
 // read, and no takedown figure at all.
 import { useTranslation } from "react-i18next";
 import type { StudyStrings } from "@/lib/studies/pay-transparency-study";
-import { LISTING_AGE_BAND_READINGS, LISTING_AGE_LATEST, listingAgeHtml } from "@/lib/studies/listing-age-study";
+// (the edition draws the band reading of its own month, if one is stored: round 25)
+import { LISTING_AGE_LATEST, listingAgeHtml } from "@/lib/studies/listing-age-study";
 
 export function ListingAgeStudy() {
   const { t, i18n } = useTranslation();
@@ -16,7 +17,7 @@ export function ListingAgeStudy() {
   const ok = (v: unknown): v is StudyStrings => !!v && typeof v === "object" && typeof (v as StudyStrings).ageHeading === "string";
   // English strings get English month names and number marks, never a mix.
   const [S, lang] = ok(own) ? [own, lng] : [i18n.getResource?.("en", "translation", "dataStudy") as unknown, "en-US"];
-  const html = ok(S) ? listingAgeHtml(LISTING_AGE_LATEST, S, { lang, bands: LISTING_AGE_BAND_READINGS[0] ?? null }) : "";
+  const html = ok(S) ? listingAgeHtml(LISTING_AGE_LATEST, S, { lang }) : "";
   if (!html) return null;
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }

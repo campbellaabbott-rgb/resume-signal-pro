@@ -25,10 +25,11 @@
 // Every number this module prints comes from one of those files, a share
 // computed from them, a threshold declared below, or a count of rows: nothing
 // is typed. Pure: no DOM, no network, no import.meta.
-import edition202612 from "@/data/studies/listing-age-2026-12.json";
+import { LISTING_AGE_BANDS_FILES, LISTING_AGE_FILES } from "@/data/studies/editions";
 import { REDATING_SOURCES } from "@/lib/listing/age";
 import { systemLabel } from "@/lib/listing/apply-url";
 import { PAY_STUDY_LICENCE, payStudyChartSvg, studyFormat, type StudyRow, type StudyStrings } from "@/lib/studies/pay-transparency-study";
+import { editionsBlockHtml, olderEditions, pointsDelta, sameBasis, type EditionChanges } from "@/lib/studies/study-editions";
 
 export interface ListingAgeEdition {
   edition: string;
@@ -41,6 +42,13 @@ export interface ListingAgeEdition {
     date_coverage_computed_at: string;
     date_coverage: Array<{ source: string; total: number; dated: number }>;
     ghost_stats: { computed_at: string; open_window_days: number | null; stale_parts?: unknown[] };
+    /**
+     * The kind of date each system's dated postings had WHEN CAPTURED (round
+     * 25: the capture stores the listing rule's answer, so a later change to
+     * the rule never re-sorts a published edition). Older editions use
+     * FROZEN_DATE_CLASSES.
+     */
+    date_classes?: Record<string, Exclude<DateClass, "none">>;
   };
 }
 
@@ -64,10 +72,13 @@ export interface ListingAgeBandReading {
   systems: Array<{ source: string; dated: number; d0_30: number; d31_60: number; d61_90: number }>;
 }
 
-export const LISTING_AGE_EDITIONS: readonly ListingAgeEdition[] = [edition202612 as ListingAgeEdition];
+/** The editions, newest first, from the generated registry (round 25): a new month is a stored file, never a typed import. */
+export const LISTING_AGE_EDITIONS: readonly ListingAgeEdition[] = LISTING_AGE_FILES as readonly ListingAgeEdition[];
 export const LISTING_AGE_LATEST: ListingAgeEdition = LISTING_AGE_EDITIONS[0];
 /** The band readings, newest first. Empty until the owner runs round 23's SQL. */
-export const LISTING_AGE_BAND_READINGS: readonly ListingAgeBandReading[] = [];
+export const LISTING_AGE_BAND_READINGS: readonly ListingAgeBandReading[] = LISTING_AGE_BANDS_FILES as readonly ListingAgeBandReading[];
+/** The band reading stored for an edition's month, if any (round 25: a band reading is drawn only beside its own month's edition). */
+export const listingAgeBandsFor = (e: { edition: string }, all: readonly ListingAgeBandReading[] = LISTING_AGE_BAND_READINGS) => all.find((r) => r.edition === e.edition) ?? null;
 
 export const LISTING_AGE_PATH = "/ghost-job-index";
 export const listingAgeAnchor = (e: ListingAgeEdition) => `study-${e.edition}`;
@@ -118,6 +129,27 @@ export function systemDateClass(source: string): Exclude<DateClass, "none"> {
   return "employer";
 }
 
+/**
+ * The classes the listing rule gave on the day of an edition stored before
+ * the capture recorded them (2026-12: src/lib/listing/age.ts REDATING_SOURCES,
+ * Workday's days-ago count, Ashby's republish; every other system its own
+ * date). Frozen so the published edition never re-sorts; the round-25 test
+ * holds it equal to the rule the December edition was published under.
+ */
+export const FROZEN_DATE_CLASSES: Record<string, Record<string, Exclude<DateClass, "none">>> = {
+  "2026-12": {
+    workday: "employer_relative", oracle: "employer", smartrecruiters: "employer", greenhouse: "employer", paylocity: "feed_date_moves_on_edit",
+    ukg: "feed_date_moves_on_edit", workable: "employer", ashby: "republish_moves_date", teamtailor: "employer", jazzhr: "employer",
+    breezy: "feed_date_moves_on_edit", adp: "employer", lever: "employer", bamboohr: "employer", recruitee: "employer",
+    usajobs: "feed_date_moves_on_edit", pinpoint: "employer", personio: "employer", rippling: "employer",
+  },
+};
+
+/** A system's class in THIS edition: what the capture stored, else the frozen map, else today's rule. */
+export function editionDateClass(e: ListingAgeEdition, source: string): Exclude<DateClass, "none"> {
+  return e.reading.date_classes?.[source] ?? FROZEN_DATE_CLASSES[e.edition]?.[source] ?? systemDateClass(source);
+}
+
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const esc = (s: unknown) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const fill = (s: string | undefined, vars: Record<string, string | number>) =>
@@ -131,7 +163,7 @@ export interface AgeClassRow { key: DateClass; total: number; pct: number; syste
 export function listingAgeSystems(e: ListingAgeEdition): AgeSystemRow[] {
   return e.reading.date_coverage
     .filter((r) => typeof r.source === "string" && isNum(r.total) && isNum(r.dated) && r.total > 0 && r.dated >= 0 && r.dated <= r.total)
-    .map((r) => ({ key: r.source, label: systemLabel(r.source) ?? r.source, total: r.total, dated: r.dated, datedPct: share1(r.dated, r.total), dateClass: r.dated > 0 ? systemDateClass(r.source) : ("none" as const) }))
+    .map((r) => ({ key: r.source, label: systemLabel(r.source) ?? r.source, total: r.total, dated: r.dated, datedPct: share1(r.dated, r.total), dateClass: r.dated > 0 ? editionDateClass(e, r.source) : ("none" as const) }))
     .sort((a, b) => b.total - a.total || a.key.localeCompare(b.key));
 }
 
@@ -282,7 +314,7 @@ ${ashby ? `<p class="text-sm text-muted-foreground mb-2">${esc(fill(S.ageBandsRe
  * The study section, as HTML. `S` is the data-study shard's "dataStudy"
  * object. Returns "" when the edition lacks the figures it is made of.
  */
-export function listingAgeHtml(e: ListingAgeEdition, S: StudyStrings, opts: { site?: string; lang?: string; bands?: ListingAgeBandReading | null } = {}): string {
+export function listingAgeHtml(e: ListingAgeEdition, S: StudyStrings, opts: { site?: string; lang?: string; bands?: ListingAgeBandReading | null; editions?: readonly ListingAgeEdition[] } = {}): string {
   const site = opts.site ?? "https://resumebooster.work";
   const systems = listingAgeSystems(e);
   const all = listingAgeOverall(e);
@@ -334,7 +366,7 @@ ${classTable(classes, S, lang)}
 <figcaption class="text-base font-semibold mb-2">${esc(S.ageTableTitle)}</figcaption>
 ${systemsTable(systems, S, lang)}
 </figure>
-${listingAgeBandsHtml(opts.bands ?? null, S, lang)}
+${listingAgeBandsHtml(opts.bands === undefined ? listingAgeBandsFor(e) : opts.bands, S, lang)}
 <h3 class="text-lg font-semibold mt-6 mb-2">${esc(S.methodHeading)}</h3>
 <ul class="list-disc pl-5 text-sm space-y-1">
 ${li("ageM1", { measured })}${li("ageM2")}${li("ageM3")}${li("ageM4", { window: fmt(win) })}
@@ -347,9 +379,58 @@ ${li("ageL1")}${li("ageL2", { window: fmt(win) })}${li("ageL3")}${li("ageL4")}${
 <p class="text-sm mb-2"><a href="${esc(listingAgeCsvPath(e))}" download class="text-primary underline font-semibold">${esc(fill(S.download, { edition: edName }))}</a> <span class="text-muted-foreground">(CSV, ${esc(fill(S.rows, { n: fmt(1 + classes.length + systems.length) }))})</span></p>
 <p class="text-sm text-muted-foreground mb-2">${esc(S.ageDatasetNote)} <a href="${LISTING_AGE_LICENCE}" rel="license" class="text-primary underline">CC BY 4.0</a>.</p>
 <h3 class="text-lg font-semibold mt-6 mb-2">${esc(S.citeHeading)}</h3>
-<p class="text-sm" data-cite="listing-age-${esc(e.edition)}">${esc(fill(S.ageCite, { edition: edName, measured: listingAgeMeasuredDay(e), url: pageUrl }))}</p>
+<p class="text-sm" data-cite="listing-age-${esc(e.edition)}">${esc(fill(S.ageCite, { edition: edName, measured: listingAgeMeasuredDay(e), url: pageUrl }))}</p>${listingAgeEditionsHtml(e, S, { site, lang, editions: opts.editions })}
 </div>
 </section>`;
+}
+
+// ---- Earlier editions (round 25) ----
+/**
+ * What an edition is counted over: the source, the window, and each system
+ * with the kind of date it had. A system added or gone, or a system whose
+ * kind of date changed, makes the two editions different bases.
+ */
+export function listingAgeBasis(e: ListingAgeEdition) {
+  return {
+    source: e.source,
+    window: e.reading.ghost_stats?.open_window_days ?? null,
+    systems: e.reading.date_coverage.map((r) => `${r.source}:${editionDateClass(e, r.source)}`).sort(),
+  };
+}
+
+/** The earlier-editions block under edition `e` ("" when `e` has no earlier edition). */
+export function listingAgeEditionsHtml(e: ListingAgeEdition, S: StudyStrings, opts: { site?: string; lang?: string; editions?: readonly ListingAgeEdition[] } = {}): string {
+  const older = olderEditions(e, opts.editions ?? LISTING_AGE_EDITIONS);
+  if (!older.length) return "";
+  const site = opts.site ?? "https://resumebooster.work";
+  const lang = opts.lang ?? "en-US";
+  const { fmt, pct, signed } = studyFormat(lang);
+  const prev = older[0];
+  const prevName = listingAgeEditionName(prev, lang);
+  const own = (x: ListingAgeEdition) => listingAgeClasses(x).find((c) => c.key === "employer")!;
+  let changes: EditionChanges;
+  if (sameBasis(listingAgeBasis(prev), listingAgeBasis(e))) {
+    const a = own(prev), b = own(e);
+    changes = {
+      kind: "compared", heading: fill(S.changesHeading, { prev: prevName }), note: S.changesNote,
+      lines: [
+        fill(S.ageChangeShare, { from: pct(a.pct), to: pct(b.pct), delta: signed(pointsDelta(a.pct, b.pct)) }),
+        fill(S.ageChangeTotal, { from: fmt(listingAgeOverall(prev).total), to: fmt(listingAgeOverall(e).total) }),
+      ],
+    };
+  } else {
+    changes = { kind: "basis_changed", heading: fill(S.changesHeading, { prev: prevName }), text: fill(S.basisChanged, { prev: prevName }) };
+  }
+  const stubs = older.map((x) => {
+    const name = listingAgeEditionName(x, lang);
+    return {
+      anchor: listingAgeAnchor(x), edition: x.edition, citeKey: `listing-age-${x.edition}`, csvPath: listingAgeCsvPath(x), csvLabel: S.editionCsv,
+      extras: (() => { const b = listingAgeBandsFor(x); return b ? [{ anchor: `bands-${b.edition}`, csvPath: listingAgeBandsCsvPath(b), label: S.ageBandsDownload }] : []; })(),
+      headline: fill(S.ageEditionHeadline, { edition: name, measured: listingAgeMeasuredDay(x), pct: pct(own(x).pct), total: fmt(listingAgeOverall(x).total) }),
+      cite: fill(S.ageCite, { edition: name, measured: listingAgeMeasuredDay(x), url: `${site}${LISTING_AGE_PATH}#${listingAgeAnchor(x)}` }),
+    };
+  });
+  return editionsBlockHtml({ key: `listing-age-${e.edition}`, heading: S.editionsHeading, intro: S.editionsIntro, stubs, changes });
 }
 
 /** The edition as its own schema.org Dataset; every field is true of the CSV. */
