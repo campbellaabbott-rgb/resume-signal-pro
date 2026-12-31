@@ -2240,6 +2240,12 @@ export function postingPageDescription(job: PostingRow): string {
   let out = place ? `${title}${at}, ${place}.` : `${title}${at}.`;
   if (servedLength(out) > DESCRIPTION_BUDGET) out = `${title}${at}.`;
   if (servedLength(out) > DESCRIPTION_BUDGET) out = `${title}.`;
+  // A TITLE LONGER THAN THE WHOLE BUDGET (12-31 bake: Target's seasonal
+  // "Guest Advocate (Cashier), General Merchandise, Fulfillment, …" list) was
+  // left for the bake's clamp, which ends it with "…". It ends at the last
+  // whole item of its own list that fits, saying "and more", or else at the
+  // last whole word, never mid-word and never with an ellipsis.
+  if (servedLength(out) > DESCRIPTION_BUDGET) out = fitLongTitle(title);
   const add = (clause: string) => {
     if (servedLength(out + clause) <= DESCRIPTION_BUDGET) out += clause;
   };
@@ -2251,6 +2257,22 @@ export function postingPageDescription(job: PostingRow): string {
   add(` Straight from ${company ? possessive(company) : "the employer's"} own job board.`);
   add(" Check your resume against it before you apply.");
   return out;
+}
+
+/** A title over the description budget, ended inside it at a list item or a word. */
+function fitLongTitle(title: string): string {
+  const more = ", and more.";
+  const parts = title.split(", ");
+  for (let n = parts.length - 1; n >= 1; n--) {
+    const s = `${parts.slice(0, n).join(", ")}${more}`;
+    if (servedLength(s) <= DESCRIPTION_BUDGET) return s;
+  }
+  const words = title.split(/\s+/);
+  for (let n = words.length - 1; n >= 1; n--) {
+    const s = `${words.slice(0, n).join(" ").replace(/[,:;(\s-]+$/, "")}.`;
+    if (servedLength(s) <= DESCRIPTION_BUDGET) return s;
+  }
+  return `${title}.`;
 }
 
 /**
