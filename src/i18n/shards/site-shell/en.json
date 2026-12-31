@@ -45,7 +45,8 @@
       "labelRemote": "remote jobs",
       "labelFieldIn": "{{field}} jobs in {{place}}",
       "labelIn": "jobs in {{place}}",
-      "nameRole": "Get free email alerts for a role you name"
+      "nameRole": "Get free email alerts for a role you name",
+      "poolCut": "This alert watches the first 12 of this employer's {{n}} boards."
     }
   }
 }

@@ -45,7 +45,8 @@
       "labelRemote": "offres en télétravail",
       "labelFieldIn": "offres en {{field}} à {{place}}",
       "labelIn": "offres à {{place}}",
-      "nameRole": "Recevez des alertes gratuites par e-mail pour le poste de votre choix"
+      "nameRole": "Recevez des alertes gratuites par e-mail pour le poste de votre choix",
+      "poolCut": "Cette alerte suit les 12 premiers des {{n}} sites d'emploi de cet employeur."
     }
   }
 }

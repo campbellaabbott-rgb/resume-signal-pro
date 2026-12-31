@@ -45,7 +45,8 @@
       "labelRemote": "remote vacatures",
       "labelFieldIn": "vacatures in {{field}} in {{place}}",
       "labelIn": "vacatures in {{place}}",
-      "nameRole": "Ontvang gratis e-mailalerts voor een functie die u kiest"
+      "nameRole": "Ontvang gratis e-mailalerts voor een functie die je kiest",
+      "poolCut": "Deze alert volgt de eerste 12 van de {{n}} vacaturesites van deze werkgever."
     }
   }
 }

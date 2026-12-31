@@ -14,7 +14,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { normaliseAlertParams } from "../../supabase/functions/job-alerts/alert";
+import { ALERT_CATEGORIES, normaliseAlertParams } from "../../supabase/functions/job-alerts/alert";
+import { admits } from "../../supabase/functions/track-ab-event/allowlist";
 import { FIELD_CITY_PAIRS, fieldCityBoardBody } from "@/data/field-city-landers";
 import { DEMAND_HUBS, demandHubBoardBody } from "@/data/demand-hubs";
 
@@ -25,7 +26,8 @@ vi.mock("@/integrations/supabase/client", () => ({
 const posted: Array<Record<string, unknown>> = [];
 vi.mock("@/lib/track-transport", () => ({ postTrackEvent: (e: Record<string, unknown>) => { posted.push(e); }, getVisitorId: () => "00000000-0000-4000-8000-000000000000" }));
 
-import LanderAlert, { alertFromBoardBody, landerAlertLabel } from "@/components/jobs/LanderAlert";
+import LanderAlert, { LANDER_ALERT_CATEGORIES, LANDER_SURFACE, alertFromBoardBody, landerAlertLabel } from "@/components/jobs/LanderAlert";
+import { jobAlertVariant, type JobAlertStep } from "@/components/jobs/JobAlertSignup";
 
 afterEach(() => { cleanup(); invoked.length = 0; posted.length = 0; });
 
@@ -72,6 +74,9 @@ describe("the alert keeps exactly the page's filters", () => {
     expect(alertFromBoardBody({ workMode: "anywhere" })).toBeNull();
     expect(alertFromBoardBody({ action: "list", sort: "newest" })).toBeNull();
     expect(alertFromBoardBody(null)).toBeNull();
+    // A field job-alerts does not list would be dropped there, widening the alert to every field.
+    expect(alertFromBoardBody({ category: "other", location: "Austin, TX" })).toBeNull();
+    expect([...LANDER_ALERT_CATEGORIES]).toEqual([...ALERT_CATEGORIES]);
     const ok = alertFromBoardBody({ companies: ["acme", "acme~wd1~Careers"], country: "us" });
     expect(ok).toEqual({ companies: ["acme", "acme~wd1~Careers"], country: "US" });
     expect(normaliseAlertParams(ok)).toEqual(ok);
@@ -86,6 +91,16 @@ describe("the heading names what the alert watches", () => {
     expect(landerAlertLabel({ workMode: "remote" }, tEn)).toBe("remote jobs");
     expect(landerAlertLabel({ category: "engineering" }, tEn, () => "Engineering")).toBe("Engineering jobs");
   });
+  it("names nothing it cannot name whole, so no box is drawn for it", () => {
+    expect(landerAlertLabel({ workMode: "hybrid", country: "US" }, tEn)).toBeNull();
+    expect(landerAlertLabel({ companies: ["acme"] }, tEn)).toBeNull();
+    expect(landerAlertLabel({ q: "nurse" }, tEn)).toBeNull();
+    expect(landerAlertLabel({ workMode: "remote", location: "Austin, TX" }, tEn)).toBeNull();
+    expect(landerAlertLabel({ country: "US" }, tEn)).toBeNull();
+    const { container } = render(<MemoryRouter><LanderAlert body={{ companies: ["acme"] }} page="/x" /></MemoryRouter>);
+    expect(container.querySelector("form")).toBeNull();
+    expect(container.querySelector('a[href="/job-alerts"]')).not.toBeNull();
+  });
 });
 
 describe("the box on a lander", () => {
@@ -98,14 +113,14 @@ describe("the box on a lander", () => {
     expect(container.textContent).toMatch(/new matches appear/);
     expect(container.textContent).toMatch(/one click to stop/);
     expect(container.querySelector('a[href="/privacy#job-alerts"]')).not.toBeNull();
-    expect(posted.map((e) => e.variant)).toEqual(["alert_shown_board"]);
+    expect(posted.map((e) => e.variant)).toEqual(["alert_shown_lander"]);
     fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "reader@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: /email me new jobs/i }));
     await waitFor(() => expect(invoked.length).toBe(1));
     expect(invoked[0].fn).toBe("job-alerts");
     expect(invoked[0].body).toMatchObject({ action: "subscribe", email: "reader@example.com", page: pair.path, params: filtersOf(fieldCityBoardBody(pair)) });
     await screen.findByText(/check your inbox/i);
-    expect(posted.map((e) => e.variant)).toEqual(["alert_shown_board", "alert_submit_board", "alert_sent_board"]);
+    expect(posted.map((e) => e.variant)).toEqual(["alert_shown_lander", "alert_submit_lander", "alert_sent_lander"]);
     // One alert per press: the form is gone once the confirmation is sent.
     expect(screen.queryByRole("button", { name: /email me new jobs/i })).toBeNull();
   });
@@ -119,9 +134,17 @@ describe("the box on a lander", () => {
   });
 });
 
+describe("the lander funnel is its own", () => {
+  it("every lander variant is a job_board view the event writer already admits", () => {
+    const steps: JobAlertStep[] = ["shown", "submit", "sent", "failed"];
+    for (const step of steps) expect(admits("job_board", jobAlertVariant(step, LANDER_SURFACE), "view")).toBe(true);
+    expect(jobAlertVariant("submit", LANDER_SURFACE)).toBe("alert_submit_lander");
+  });
+});
+
 describe("strings", () => {
   const LOCALES = ["en", "en-GB", "es", "fr", "de", "nl", "pt", "hi", "tl"];
-  const KEYS: Record<string, string[]> = { labelRemoteUs: [], labelRemote: [], labelFieldIn: ["field", "place"], labelIn: ["place"], nameRole: [] };
+  const KEYS: Record<string, string[]> = { labelRemoteUs: [], labelRemote: [], labelFieldIn: ["field", "place"], labelIn: ["place"], nameRole: [], poolCut: ["n"] };
   it.each(LOCALES)("%s has every siteShell.alert word with its placeholders, naming no other product", (l) => {
     const a = JSON.parse(readFileSync(`src/i18n/shards/site-shell/${l}.json`, "utf8")).siteShell.alert as Record<string, string>;
     expect(Object.keys(a).sort()).toEqual(Object.keys(KEYS).sort());

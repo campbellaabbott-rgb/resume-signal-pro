@@ -41,11 +41,12 @@
       "emailBodyPosting": "Nakita ko ang trabahong ito sa Resume Booster at naisip kita:"
     },
     "alert": {
-      "labelRemoteUs": "remote na mga trabaho sa US",
-      "labelRemote": "remote na mga trabaho",
+      "labelRemoteUs": "mga remote na trabaho sa US",
+      "labelRemote": "mga remote na trabaho",
       "labelFieldIn": "mga trabaho sa {{field}} sa {{place}}",
       "labelIn": "mga trabaho sa {{place}}",
-      "nameRole": "Kumuha ng libreng email alert para sa trabahong pipiliin mo"
+      "nameRole": "Kumuha ng libreng email alert para sa trabahong pipiliin mo",
+      "poolCut": "Binabantayan ng alert na ito ang unang 12 sa {{n}} job board ng employer na ito."
     }
   }
 }

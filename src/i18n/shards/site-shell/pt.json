@@ -45,7 +45,8 @@
       "labelRemote": "vagas remotas",
       "labelFieldIn": "vagas de {{field}} em {{place}}",
       "labelIn": "vagas em {{place}}",
-      "nameRole": "Receba alertas grátis por e-mail da vaga que você escolher"
+      "nameRole": "Receba alertas grátis por e-mail da vaga que você escolher",
+      "poolCut": "Este alerta acompanha os primeiros 12 dos {{n}} sites de vagas deste empregador."
     }
   }
 }
