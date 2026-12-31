@@ -339,7 +339,7 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "069b565f361845da",
+  sourcesHash: "c30d951302ced3b2",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -416,9 +416,9 @@ const PINNED = {
   // .123's last; no board's place moves.
   // 44,823 since 2026-09-09.125, UP 48: free jobs search R3 (src/test/fixtures/board-1230-free-jobs-search-r3.json).
   // 48 boards from the UK register of licensed sponsors are appended after EAB (Metric Search last, with the agency
-  // label); no board's place moves.
+  // label); no board's place moves. Essensys takes its feed's name (f34d2b73b) before .125 ships.
   catalogSize: 44_823,
-  catalogHash: "68faea9a4cdb70bf",
+  catalogHash: "4be904129e963e68",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
