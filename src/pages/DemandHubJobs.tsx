@@ -18,6 +18,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SEO } from "@/components/seo/SEO";
+import ShareLink from "@/components/share/ShareLink";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import NotFound from "@/pages/NotFound";
@@ -32,6 +33,7 @@ import {
 import { postingEmployer, postingPagePath, postingPathParts, postingText } from "@/components/jobs/posting-page";
 import { isUnreviewedTenantName } from "@/lib/company-display";
 import { count as fmtCount } from "@/lib/format";
+import LanderAlert from "@/components/jobs/LanderAlert";
 import { CITY_PAGES, CITY_PAGE_EN, cityPageKey } from "@/data/city-pages";
 
 type Loaded =
@@ -151,6 +153,8 @@ export default function DemandHubJobs({ slug }: { slug: string }) {
             <span className="text-foreground">{w("h1")}</span>
           </nav>
           <h1 className="text-3xl font-bold">{w("h1")}</h1>
+          {/* The site's share control (get found round 30): this hub's canonical, clean; only its space until the page is known indexed. */}
+          <ShareLink hidden={!indexed} />
           {loaded.state === "loading" ? (
             <p className="text-muted-foreground">{tx("jobsPage.cityLanderLoading", "Reading the openings…")}</p>
           ) : state === "unfiltered" ? (
@@ -181,6 +185,9 @@ export default function DemandHubJobs({ slug }: { slug: string }) {
               </Link>
             </p>
           ) : null}
+          {/* NEW JOBS FROM THIS HUB, BY EMAIL (get-found round 32): only a hub whose filter the alert keeps
+              (remote) gets the prefilled box; the others link /job-alerts. */}
+          {state && state !== "unfiltered" ? <LanderAlert body={demandHubBoardBody(hub)} page={hub.path} className="my-6" /> : null}
           {hub.slug === "entry-level" ? <p><Link to="/entry-level-index" className="text-primary hover:underline">{c("entryIndex")}</Link></p> : null}
           {hub.slug === "second-chance" ? <p><Link to="/job-board-widget" rel="nofollow" className="text-primary hover:underline">{c("widget")}</Link></p> : null}
           <h2 className="text-xl font-semibold">{c("other")}</h2>

@@ -10,6 +10,8 @@ import { useCompanyBoardHref } from "@/lib/seo/lander-manifest";
 import { useTranslation } from "react-i18next";
 import { Activity, ShieldCheck, Clock, Briefcase } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
+import ShareLink from "@/components/share/ShareLink";
+import { LISTING_AGE_LATEST, listingAgeAnchor } from "@/lib/studies/listing-age-study";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -1132,6 +1134,8 @@ export default function GhostJobIndex() {
           <Activity className="w-6 h-6 text-primary" />
           <h1 className="text-3xl md:text-4xl font-bold">Resume Booster Ghost Job Index</h1>
         </div>
+        {/* The site's share control (get found round 30): the page's canonical with the study edition's anchor. */}
+        <ShareLink className="mb-3" hash={listingAgeAnchor(LISTING_AGE_LATEST)} />
         <p className="text-muted-foreground mb-1">
           Ghost jobs — postings that are stale, already filled, or never real — waste job seekers' time everywhere.
           This is our live, honest measure of the opposite: postings read from employers' own hiring systems, fresh, and from companies actually hiring.

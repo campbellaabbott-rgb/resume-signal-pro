@@ -220,14 +220,21 @@ export const composeHtml = (
   // the bake. Everything below that means us points at it by @id. No
   // legalName, address, contactPoint or sameAs until the owner supplies them.
   headExtra += `<script type="application/ld+json">${JSON.stringify(orgNode(SITE)).replace(/</g, "\\u003c")}</script>\n`;
-  if (hreflang) {
+  // A CLUSTER OF ONE LANGUAGE IS NOT A CLUSTER (get-found round 35): 38
+  // English /cv-standards pages with no translated twin printed
+  // hreflang="en" and an x-default naming themselves, an alternate set for a
+  // page that has none. Two languages or more, or nothing: the rule React
+  // prints by (src/lib/seo/hreflang.ts hreflangLinks).
+  const hreflangLangs = hreflang ? Object.keys(hreflang).filter((hl) => hl && hl !== "x-default") : [];
+  if (hreflang && new Set(hreflangLangs).size >= 2) {
     // hreflang is a { locale: path } map (any number of locales). Every
     // cluster member emits the SAME set of alternates (reciprocity is what
     // makes crawlers honor them) + x-default pointing at the English page.
     for (const [hl, href] of Object.entries(hreflang)) {
+      if (hl === "x-default") continue;
       headExtra += `<link rel="alternate" hreflang="${hl}" href="${SITE}${href}" />\n`;
     }
-    headExtra += `<link rel="alternate" hreflang="x-default" href="${SITE}${hreflang.en}" />\n`;
+    headExtra += `<link rel="alternate" hreflang="x-default" href="${SITE}${hreflang.en ?? hreflang[hreflangLangs[0]]}" />\n`;
   }
   // THE SERIALISED JSON IS ESCAPED BEFORE IT GOES INTO A SCRIPT ELEMENT.
   //

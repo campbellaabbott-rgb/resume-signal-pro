@@ -41,6 +41,7 @@ import { loadZipTable } from "@/lib/zip-place";
 import { postingEmployer, postingPagePath, postingPathParts, postingText } from "@/components/jobs/posting-page";
 import { isUnreviewedTenantName } from "@/lib/company-display";
 import { count as fmtCount } from "@/lib/format";
+import LanderAlert from "@/components/jobs/LanderAlert";
 
 type Loaded =
   | { state: "loading" }
@@ -261,6 +262,8 @@ export default function CityJobs() {
               </Link>
             </p>
           ) : null}
+          {/* NEW JOBS HERE, BY EMAIL (get-found round 32): this page's own board request, once it has answered. */}
+          {state && state !== "unfiltered" ? <LanderAlert body={cityPageListBody(page)} page={page.path} fieldLabel={labelOf} className="my-6" /> : null}
           {towns.length ? (
             <>
               <h2 className="text-xl font-semibold">{String(t(townPageKey("nearbyTowns"), { defaultValue: TOWN_PAGE_EN.nearbyTowns, ...v }))}</h2>
