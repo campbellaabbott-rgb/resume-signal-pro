@@ -8,19 +8,31 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PAY_STUDY_EDITIONS, payStudyCsv, payStudyCsvPath } from "../src/lib/studies/pay-transparency-study.ts";
+import { PAY_LAWS_EDITIONS, PAY_PLACE_READINGS, lawsFor, payLawsCsv, payLawsCsvPath, payPlaceCsv, payPlaceCsvPath } from "../src/lib/studies/pay-laws-study.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const check = process.argv.includes("--check");
 let stale = 0;
-for (const e of PAY_STUDY_EDITIONS) {
-  const file = join(root, "public", payStudyCsvPath(e));
-  const want = payStudyCsv(e);
+// Every file this script owns: the study editions (round 21), the laws tables
+// and, once stored, the place readings (round 22).
+const files = [
+  ...PAY_STUDY_EDITIONS.map((e) => [payStudyCsvPath(e), payStudyCsv(e)]),
+  ...PAY_LAWS_EDITIONS.map((e) => [payLawsCsvPath(e), payLawsCsv(e)]),
+  // A place reading is judged against the laws edition it names, never a later one.
+  ...PAY_PLACE_READINGS.map((r) => {
+    const laws = lawsFor(r);
+    if (!laws) throw new Error(`[data-study-csv] ${r.edition} names laws edition ${r.laws_edition}, which is not in PAY_LAWS_EDITIONS`);
+    return [payPlaceCsvPath(r), payPlaceCsv(r, laws)];
+  }),
+];
+for (const [path, want] of files) {
+  const file = join(root, "public", path);
   let have = null;
   try { have = readFileSync(file, "utf8"); } catch { /* not written yet */ }
-  if (have === want) { console.log(`[data-study-csv] ${payStudyCsvPath(e)} current`); continue; }
-  if (check) { stale++; console.error(`[data-study-csv] ${payStudyCsvPath(e)} is stale or missing`); continue; }
+  if (have === want) { console.log(`[data-study-csv] ${path} current`); continue; }
+  if (check) { stale++; console.error(`[data-study-csv] ${path} is stale or missing`); continue; }
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, want);
-  console.log(`[data-study-csv] wrote ${payStudyCsvPath(e)}`);
+  console.log(`[data-study-csv] wrote ${path}`);
 }
 process.exit(stale ? 1 : 0);
