@@ -380,8 +380,9 @@ describe("the strings", () => {
 describe("the page", () => {
   it("React prints the same section the bake prints (English)", () => {
     const { container } = render(createElement(EntryShareStudy));
-    const section = container.querySelector(`section#study-${E.edition}`);
+    // The page shows the NEWEST edition (round 25): compared with the builder's own output for it, whatever month that is.
+    const section = container.querySelector(`section#study-${ENTRY_SHARE_LATEST.edition}`);
     expect(section).not.toBeNull();
-    expect(text(section!.outerHTML)).toBe(text(html));
+    expect(text(section!.outerHTML)).toBe(text(entryShareHtml(ENTRY_SHARE_LATEST, EN)));
   });
 });

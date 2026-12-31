@@ -59,6 +59,8 @@ export const PAY_LAWS_LATEST: PayLawsEdition = PAY_LAWS_EDITIONS[0];
  * and imported here.
  */
 export const PAY_PLACE_READINGS: readonly PayPlaceReading[] = PAY_BY_PLACE_FILES as readonly PayPlaceReading[];
+/** The place reading judged against this laws table, if any (the capture stores at most one per table). */
+export const payPlaceFor = (e: { edition: string }, all: readonly PayPlaceReading[] = PAY_PLACE_READINGS) => all.find((r) => r.laws_edition === e.edition) ?? null;
 
 /**
  * The laws table's reuse licence: NOT SET. Owner decision SEO-F24 (CC BY 4.0)
@@ -278,7 +280,8 @@ export function payLawsHtml(e: PayLawsEdition, S: StudyStrings, opts: { site?: s
     `<td class="py-2">${l.sources.map((s) => `<a href="${esc(s.url)}" class="text-primary underline" lang="en">${esc(s.title)}</a> <span class="text-xs text-muted-foreground">(${esc(fill(S.lawRead, { date: dateText(s.read, lang) }))})</span>`).join("<br>")}</td></tr>`).join("");
   const notListed = e.not_listed.map((x) => x.jurisdiction).join(", ");
   // A place reading is judged against the laws edition it names, and printed only beside that edition.
-  const place = opts.place && opts.place.laws_edition === e.edition ? payPlaceHtml(opts.place, e, S, { lang }) : "";
+  const placeR = opts.place === undefined ? payPlaceFor(e) : opts.place;
+  const place = placeR && placeR.laws_edition === e.edition ? payPlaceHtml(placeR, e, S, { lang }) : "";
   return `<section id="${esc(anchor)}" class="py-12 border-t border-border" data-laws="${esc(e.edition)}">
 <div class="container max-w-5xl">
 <h2 class="text-2xl font-bold mb-2">${esc(S.lawsHeading)}</h2>
@@ -341,7 +344,8 @@ export function payLawsEditionsHtml(e: PayLawsEdition, S: StudyStrings, opts: { 
     ...(c.changed.length ? [fill(S.lawsChangeStatus, { list: c.changed.join(", ") })] : []),
   ];
   const stubs = older.map((x) => ({
-    anchor: payLawsAnchor(x), edition: x.edition, csvPath: payLawsCsvPath(x), csvLabel: S.editionCsv,
+    anchor: payLawsAnchor(x), edition: x.edition, citeKey: `laws-${x.edition}`, csvPath: payLawsCsvPath(x), csvLabel: S.editionCsv,
+    extras: (() => { const r = payPlaceFor(x); return r ? [{ anchor: payPlaceAnchor(r), csvPath: payPlaceCsvPath(r), label: S.placeDownload }] : []; })(),
     headline: fill(S.lawsEditionHeadline, { asOf: dateText(x.as_of, lang), n: fmt(x.laws.length), inForce: fmt(payLawCounts(x).postingInForce) }),
     cite: fill(S.lawsCite, { asOf: x.as_of, url: `${site}${PAY_STUDY_PATH}#${payLawsAnchor(x)}` }),
   }));

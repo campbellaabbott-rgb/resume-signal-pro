@@ -321,7 +321,7 @@ export function payStudyEditionsHtml(e: PayStudyEdition, S: StudyStrings, opts: 
     const o = payStudyOverall(x);
     const name = payStudyEditionName(x, lang);
     return {
-      anchor: payStudyAnchor(x), edition: x.edition, csvPath: payStudyCsvPath(x), csvLabel: S.editionCsv,
+      anchor: payStudyAnchor(x), edition: x.edition, citeKey: x.edition, csvPath: payStudyCsvPath(x), csvLabel: S.editionCsv,
       headline: fill(S.payEditionHeadline, { edition: name, measured: payStudyMeasuredDay(x), pct: pct(o.payPct), total: fmt(o.total) }),
       cite: fill(S.cite, { edition: name, measured: payStudyMeasuredDay(x), url: `${site}${PAY_STUDY_PATH}#${payStudyAnchor(x)}` }),
     };

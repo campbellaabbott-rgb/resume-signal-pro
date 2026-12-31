@@ -54,6 +54,10 @@ export interface EditionStub {
   csvPath: string;
   csvLabel: string;
   cite: string;
+  /** The data-cite value the edition's full section carried (e.g. "laws-2026-12"), kept so a selector still finds it. */
+  citeKey: string;
+  /** A dormant part stored for that month (age bands, level bands, place split): its own anchor and CSV, kept too. */
+  extras?: Array<{ anchor: string; csvPath: string; label: string }>;
 }
 
 export type EditionChanges =
@@ -88,7 +92,7 @@ export function editionsBlockHtml(o: { key: string; heading: string; intro: stri
 <p class="text-xs text-muted-foreground mt-1">${escHtml(o.changes.note)}</p>`
     : `<h3 class="text-lg font-semibold mt-6 mb-2">${escHtml(o.changes.heading)}</h3>
 <p class="text-sm text-muted-foreground mb-2" data-basis-changed="true">${escHtml(o.changes.text)}</p>`;
-  const items = o.stubs.map((s) => `<li id="${escHtml(s.anchor)}" data-edition="${escHtml(s.edition)}" class="scroll-mt-24">${escHtml(s.headline)} <a href="${escHtml(s.csvPath)}" download class="text-primary underline">${escHtml(s.csvLabel)}</a><br><span class="text-xs text-muted-foreground" data-cite="${escHtml(s.edition)}">${escHtml(s.cite)}</span></li>`).join("");
+  const items = o.stubs.map((s) => `<li id="${escHtml(s.anchor)}" data-edition="${escHtml(s.edition)}" class="scroll-mt-24">${escHtml(s.headline)} <a href="${escHtml(s.csvPath)}" download class="text-primary underline">${escHtml(s.csvLabel)}</a><br><span class="text-xs text-muted-foreground" data-cite="${escHtml(s.citeKey)}">${escHtml(s.cite)}</span>${(s.extras ?? []).map((x) => `<br><span id="${escHtml(x.anchor)}" class="scroll-mt-24"><a href="${escHtml(x.csvPath)}" download class="text-primary underline">${escHtml(x.label)}</a></span>`).join("")}</li>`).join("");
   return `\n<div data-study-editions="${escHtml(o.key)}" class="mt-8">
 ${changes}
 <h3 class="text-lg font-semibold mt-6 mb-2">${escHtml(o.heading)}</h3>

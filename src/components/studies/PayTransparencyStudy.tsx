@@ -5,7 +5,8 @@
 import { useTranslation } from "react-i18next";
 import { PAY_STUDY_LATEST, payStudyHtml, type StudyStrings } from "@/lib/studies/pay-transparency-study";
 // The laws table (round 22), and the place split once a reading is stored.
-import { PAY_LAWS_LATEST, PAY_PLACE_READINGS, payLawsHtml } from "@/lib/studies/pay-laws-study";
+// (each laws table draws the place reading judged against it, if one is stored: round 25)
+import { PAY_LAWS_LATEST, payLawsHtml } from "@/lib/studies/pay-laws-study";
 
 export function PayTransparencyStudy() {
   const { t, i18n } = useTranslation();
@@ -19,7 +20,7 @@ export function PayTransparencyStudy() {
   // English strings get English month names and number marks, never a mix.
   const [S, lang] = ok(own) ? [own, lng] : [i18n.getResource?.("en", "translation", "dataStudy") as unknown, "en-US"];
   const html = ok(S)
-    ? payStudyHtml(PAY_STUDY_LATEST, S, { lang }) + payLawsHtml(PAY_LAWS_LATEST, S, { lang, place: PAY_PLACE_READINGS[0] ?? null })
+    ? payStudyHtml(PAY_STUDY_LATEST, S, { lang }) + payLawsHtml(PAY_LAWS_LATEST, S, { lang })
     : "";
   if (!html) return null;
   return <div dangerouslySetInnerHTML={{ __html: html }} />;

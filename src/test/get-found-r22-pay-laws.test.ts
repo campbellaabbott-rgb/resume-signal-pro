@@ -204,8 +204,9 @@ describe("the place split (once a reading is stored)", () => {
 describe("the page", () => {
   it("React prints the laws section the bake prints (English)", () => {
     const { container } = render(createElement(PayTransparencyStudy));
-    const section = container.querySelector(`section#laws-${L.edition}`);
+    // The page shows the NEWEST edition (round 25): compared with the builder's own output for it, whatever month that is.
+    const section = container.querySelector(`section#laws-${PAY_LAWS_LATEST.edition}`);
     expect(section).not.toBeNull();
-    expect(text(section!.outerHTML)).toBe(text(html));
+    expect(text(section!.outerHTML)).toBe(text(payLawsHtml(PAY_LAWS_LATEST, EN)));
   });
 });

@@ -7,7 +7,9 @@
 //    only between editions on the same basis, and say so otherwise;
 //  * the changelog line is a draft, never published by the routine;
 //  * llms.txt gets one dataset line per study (through the bake, lane A).
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { render } from "@testing-library/react";
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -113,8 +115,17 @@ describe("the capture rebuilds each December edition from its raw answers", () =
     expect(date_classes).toEqual(FROZEN_DATE_CLASSES["2026-12"]);
     expect(JSON.stringify(v.value)).not.toMatch(/closed_90d|median_days_to_close|observed_days|median_days_open|total_open|fill_curve/);
   });
-  it("the frozen December date kinds are the listing rule the edition was published under", () => {
-    for (const r of AGE_DEC.reading.date_coverage) expect(FROZEN_DATE_CLASSES["2026-12"][r.source], r.source).toBe(systemDateClass(r.source));
+  it("the frozen December date kinds are the ones the published December CSV states (never today's rule)", () => {
+    const csv = readFileSync(join(root, "public", "data", "listing-age-2026-12.csv"), "utf8").trim().split("\n");
+    const head = csv[0].split(",");
+    const rows = csv.slice(1).map((l) => l.split(",")).filter((c) => c[head.indexOf("dimension")] === "hiring_system");
+    expect(rows.length).toBe(AGE_DEC.reading.date_coverage.length);
+    for (const c of rows) {
+      const src = c[head.indexOf("key")], cls = c[head.indexOf("date_class")];
+      const dated = Number(c[head.indexOf("dated_postings")]);
+      // a system with no dated posting is "none" in the CSV, whatever its frozen kind
+      expect(dated > 0 ? FROZEN_DATE_CLASSES["2026-12"][src] : "none", src).toBe(cls);
+    }
   });
   it("entry-level share: the three reads, renamed and trimmed exactly as stored", () => {
     const v = captureEntryShare({ stats: fx("r24", "stats-cache.json"), facets: fx("r24", "board-facets.json"), audit: fx("r24", "audit-result.json") }, fx("r24", "reads.json"), { S: EN, stored: [], log: "test" });
@@ -150,6 +161,13 @@ describe("a reading that fails a study's own gate is refused", () => {
     const e = payRaw(); e.coverage.by_source[0].pay_n += 1;
     expect(pay(e).reasons).toContain("the hiring systems' pay counts do not add up to the overall pay count");
     expect(pay({ nope: 1 }).ok).toBe(false);
+    // a share that is not its own count over its own total is refused (review M2)
+    const f = payRaw(); f.coverage.overall.pay_pct = 33.4; f.pay.overall.pay_pct = 33.4;
+    expect(pay(f).reasons).toContain("the overall pay share is not its pay count over the total");
+    const g = payRaw(); g.coverage.by_source[0].pay_pct += 1;
+    expect(pay(g).reasons.join()).toContain("workday: the pay share is not its pay count");
+    const h = payRaw(); h.pay.overall.pay_pct = 30;
+    expect(pay(h).reasons).toContain("pay.overall.pay_pct differs from coverage.overall.pay_pct");
   });
   it("one edition a month: never over a stored one, never older than the newest", () => {
     expect(sequenceProblems("2026-11", [{ edition: "2026-12" }])[0]).toContain("older than the newest");
@@ -184,6 +202,13 @@ describe("a reading that fails a study's own gate is refused", () => {
     expect(checkEntryBandsReading({ edition: "2027-01", computed_at: "2027-01-02T00:00:00Z", window_days: 14, audit_years: 3, fields: [] }, {}).ok).toBe(false);
     expect(checkAgeBandsReading({ edition: "2027-01", computed_at: "2027-01-02T00:00:00Z" }, {}).ok).toBe(false);
     expect(checkPlaceReading({ edition: "2027-01", laws_edition: "2026-11", computed_at: "2027-01-02T00:00:00Z", regions: [], countries: [], coverage: {} }, { S: EN }).reasons.join()).toContain("is not a stored laws table");
+    // each part is stored only beside its own month's edition, or the newest laws table, once (review M3)
+    expect(checkEntryBandsReading({ edition: "2027-01", computed_at: "2027-01-02T00:00:00Z", window_days: 30, audit_years: 3, fields: [] }, {}).reasons.join()).toContain("no entry-share edition 2027-01 is stored");
+    expect(checkAgeBandsReading({ edition: "2027-01", computed_at: "2027-01-02T00:00:00Z" }, {}).reasons.join()).toContain("no listing-age edition 2027-01 is stored");
+    const old = checkPlaceReading({ edition: "2027-02", laws_edition: "2026-12", computed_at: "2027-02-02T00:00:00Z", regions: [], countries: [], coverage: {} }, { S: EN, laws: [lawsJan(), LAWS_DEC] });
+    expect(old.reasons.join()).toContain("is not the newest laws table (2027-01)");
+    const twice = checkPlaceReading({ edition: "2027-01", laws_edition: "2026-12", computed_at: "2027-01-02T00:00:00Z", regions: [], countries: [], coverage: {} }, { S: EN, stored: [{ laws_edition: "2026-12", edition: "2026-12" } as never] });
+    expect(twice.reasons.join()).toContain("already stored");
   });
 });
 
@@ -207,6 +232,11 @@ describe("the laws table is stored only when every row was read again that month
     expect(checkPayLawsEdition(a, { S: EN, today: "2027-01-10" }).reasons.join()).toContain("every row is read again");
     const b = lawsJan(); b.not_listed = b.not_listed.filter((x) => x.jurisdiction !== "Rhode Island");
     expect(checkPayLawsEdition(b, { S: EN, today: "2027-01-10" }).reasons.join()).toContain("neither a row nor in not_listed");
+    // another place's entry with the same region code never excuses a dropped row (review L1)
+    const c = lawsJan(); c.not_listed = c.not_listed.map((x) => (x.jurisdiction === "Rhode Island" ? { ...x, jurisdiction: "Providence" } : x));
+    expect(checkPayLawsEdition(c, { S: EN, today: "2027-01-10" }).reasons.join()).toContain("US-RI (Rhode Island)");
+    const d = lawsJan(); d.laws = [...d.laws, d.laws[0]];
+    expect(checkPayLawsEdition(d, { S: EN, today: "2027-01-10" }).reasons).toContain("two rows share an id");
     expect(checkPayLawsEdition(lawsJan(), { S: EN, today: "2027-01-04" }).reasons.join()).toContain("after today");
     expect(checkPayLawsEdition(LAWS_DEC, { S: EN, today: "2027-01-10" }).reasons.join()).toContain("already stored");
   });
@@ -302,6 +332,7 @@ describe("the newest edition shows in full; earlier ones keep their anchor, CSV 
     const h = payLawsHtml(jan, EN, { editions: [jan, LAWS_DEC] });
     const block = editionsPart(h);
     expect(block).toContain('id="laws-2026-12"');
+    expect(block).toContain('data-cite="laws-2026-12"');
     expect(block).toContain('href="/data/pay-transparency-laws-2026-12.csv"');
     expect(text(block)).toContain("No longer listed: Rhode Island.");
     expect(text(block)).toContain(`Table as of Dec 30, 2026: ${LAWS_DEC.laws.length} rows`);
@@ -329,6 +360,47 @@ describe("the newest edition shows in full; earlier ones keep their anchor, CSV 
   });
 });
 
+describe("a stored January edition on the real page (registry replaced in this test only)", () => {
+  it("the pay page renders the newest edition in full (equal to the builder), December under its own anchor; the entry section lists December too", async () => {
+    const jan = payJan(), ejan = entryJan();
+    vi.resetModules();
+    vi.doMock("@/data/studies/editions", async (orig) => ({ ...(await orig<Record<string, unknown>>()), PAY_TRANSPARENCY_FILES: [jan, PAY_DEC], ENTRY_SHARE_FILES: [ejan, ENTRY_DEC] }));
+    try {
+      const lib = await import("@/lib/studies/pay-transparency-study");
+      const elib = await import("@/lib/studies/entry-share-study");
+      const { PayTransparencyStudy } = await import("@/components/studies/PayTransparencyStudy");
+      expect(lib.PAY_STUDY_LATEST.edition).toBe("2027-01");
+      const { container } = render(createElement(PayTransparencyStudy));
+      const s = container.querySelector("section#study-2027-01");
+      expect(s).not.toBeNull();
+      expect(s!.querySelector('li#study-2026-12 a[href="/data/pay-transparency-2026-12.csv"]')).not.toBeNull();
+      expect(text(s!.outerHTML)).toBe(text(lib.payStudyHtml(lib.PAY_STUDY_LATEST, EN)));
+      // the entry section through the builder the component and the bake both call
+      const div = document.createElement("div");
+      div.innerHTML = elib.entryShareHtml(elib.ENTRY_SHARE_LATEST, EN);
+      const s2 = div.querySelector("section#study-2027-01");
+      expect(s2).not.toBeNull();
+      expect(s2!.querySelector('li#study-2026-12[data-edition="2026-12"]')).not.toBeNull();
+      expect(s2!.querySelector('[data-cite="entry-share-2026-12"]')).not.toBeNull();
+      expect(text(s2!.outerHTML)).toBe(text(elib.entryShareHtml(elib.ENTRY_SHARE_LATEST, EN)));
+    } finally { vi.doUnmock("@/data/studies/editions"); vi.resetModules(); }
+  });
+  it("a band reading is drawn only beside its own month, and an earlier month's bands keep their anchor and CSV", async () => {
+    const jan = ageJan();
+    const bands = { edition: "2026-12", computed_at: "2026-12-31T03:00:00Z" };
+    vi.resetModules();
+    vi.doMock("@/data/studies/editions", async (orig) => ({ ...(await orig<Record<string, unknown>>()), LISTING_AGE_FILES: [jan, AGE_DEC], LISTING_AGE_BANDS_FILES: [bands] }));
+    try {
+      const lib = await import("@/lib/studies/listing-age-study");
+      expect(lib.listingAgeBandsFor(jan)).toBeNull();
+      expect(lib.listingAgeBandsFor(AGE_DEC)).toBe(bands);
+      const block = editionsPart(lib.listingAgeHtml(jan, EN));
+      expect(block).toContain('<span id="bands-2026-12"');
+      expect(block).toContain('href="/data/listing-age-bands-2026-12.csv"');
+    } finally { vi.doUnmock("@/data/studies/editions"); vi.resetModules(); }
+  });
+});
+
 describe("the new strings are in all nine languages", () => {
   const KEYS = ["editionsHeading", "editionsIntro", "editionCsv", "changesHeading", "changesNote", "basisChanged", "changeFieldUp", "changeFieldDown", "payEditionHeadline", "payChangeShare", "payChangeTotal", "ageEditionHeadline", "ageChangeShare", "ageChangeTotal", "entryEditionHeadline", "entryChangeShare", "entryChangeTotal", "lawsEditionsHeading", "lawsEditionHeadline", "lawsChangesHeading", "lawsChangeAdded", "lawsChangeRemoved", "lawsChangeStatus", "lawsChangeNone", "lawsChangesNote"];
   const vars = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
@@ -348,11 +420,22 @@ describe("the changelog line is a draft, never published", () => {
     expect(Object.keys(d.strings).sort()).toEqual([...LANGS].sort());
     expect(d.strings.en.description).toContain("33.4% of 794,783 postings stated pay");
     expect(d.strings.de.description).toContain("794.783");
-    for (const k of ["listing-age", "entry-share", "pay-laws"] as const) {
-      const e = k === "listing-age" ? ageJan() : k === "entry-share" ? entryJan() : lawsJan();
+    // each language's description leads with the page's own headline, in that language's figures (review L7)
+    const figure: Record<string, (l: string) => string> = {
+      "pay-transparency": (l) => new Intl.NumberFormat(l === "en" ? "en-US" : l).format(794783),
+      "listing-age": (l) => new Intl.NumberFormat(l === "en" ? "en-US" : l).format(773631),
+      "entry-share": (l) => new Intl.NumberFormat(l === "en" ? "en-US" : l).format(774423),
+      "pay-laws": (l) => new Intl.DateTimeFormat(l === "en" ? "en-US" : l, { dateStyle: "medium", timeZone: "UTC" }).format(new Date("2027-01-05T12:00:00Z")),
+    };
+    for (const k of ["pay-transparency", "listing-age", "entry-share", "pay-laws"] as const) {
+      const e = k === "pay-transparency" ? payJan() : k === "listing-age" ? ageJan() : k === "entry-share" ? entryJan() : lawsJan();
       const x = changelogDraft(k, e, shards);
-      for (const l of LANGS) expect(x.strings[l].title.length * x.strings[l].description.length, `${k} ${l}`).toBeGreaterThan(0);
+      for (const l of LANGS) {
+        expect(x.strings[l].title.trim().length, `${k} ${l}`).toBeGreaterThan(0);
+        expect(x.strings[l].description, `${k} ${l}`).toContain(figure[k](l));
+      }
     }
+    expect(() => changelogDraft("pay-transparency", payJan(), { ...shards, de: { ...shards.de, payEditionHeadline: "" } })).toThrow(/headline/);
   });
   it("the routine writes no changelog file: the script names neither the changelog list nor its strings", () => {
     const script = readFileSync(join(root, "scripts", "data-study-capture.mjs"), "utf8");

@@ -77,6 +77,8 @@ export const LISTING_AGE_EDITIONS: readonly ListingAgeEdition[] = LISTING_AGE_FI
 export const LISTING_AGE_LATEST: ListingAgeEdition = LISTING_AGE_EDITIONS[0];
 /** The band readings, newest first. Empty until the owner runs round 23's SQL. */
 export const LISTING_AGE_BAND_READINGS: readonly ListingAgeBandReading[] = LISTING_AGE_BANDS_FILES as readonly ListingAgeBandReading[];
+/** The band reading stored for an edition's month, if any (round 25: a band reading is drawn only beside its own month's edition). */
+export const listingAgeBandsFor = (e: { edition: string }, all: readonly ListingAgeBandReading[] = LISTING_AGE_BAND_READINGS) => all.find((r) => r.edition === e.edition) ?? null;
 
 export const LISTING_AGE_PATH = "/ghost-job-index";
 export const listingAgeAnchor = (e: ListingAgeEdition) => `study-${e.edition}`;
@@ -364,7 +366,7 @@ ${classTable(classes, S, lang)}
 <figcaption class="text-base font-semibold mb-2">${esc(S.ageTableTitle)}</figcaption>
 ${systemsTable(systems, S, lang)}
 </figure>
-${listingAgeBandsHtml(opts.bands ?? null, S, lang)}
+${listingAgeBandsHtml(opts.bands === undefined ? listingAgeBandsFor(e) : opts.bands, S, lang)}
 <h3 class="text-lg font-semibold mt-6 mb-2">${esc(S.methodHeading)}</h3>
 <ul class="list-disc pl-5 text-sm space-y-1">
 ${li("ageM1", { measured })}${li("ageM2")}${li("ageM3")}${li("ageM4", { window: fmt(win) })}
@@ -422,7 +424,8 @@ export function listingAgeEditionsHtml(e: ListingAgeEdition, S: StudyStrings, op
   const stubs = older.map((x) => {
     const name = listingAgeEditionName(x, lang);
     return {
-      anchor: listingAgeAnchor(x), edition: x.edition, csvPath: listingAgeCsvPath(x), csvLabel: S.editionCsv,
+      anchor: listingAgeAnchor(x), edition: x.edition, citeKey: `listing-age-${x.edition}`, csvPath: listingAgeCsvPath(x), csvLabel: S.editionCsv,
+      extras: (() => { const b = listingAgeBandsFor(x); return b ? [{ anchor: `bands-${b.edition}`, csvPath: listingAgeBandsCsvPath(b), label: S.ageBandsDownload }] : []; })(),
       headline: fill(S.ageEditionHeadline, { edition: name, measured: listingAgeMeasuredDay(x), pct: pct(own(x).pct), total: fmt(listingAgeOverall(x).total) }),
       cite: fill(S.ageCite, { edition: name, measured: listingAgeMeasuredDay(x), url: `${site}${LISTING_AGE_PATH}#${listingAgeAnchor(x)}` }),
     };

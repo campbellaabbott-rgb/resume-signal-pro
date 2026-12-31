@@ -113,6 +113,18 @@ export function capturePayTransparency(raw: unknown, readAt: string, opts: { S: 
     if (cats.reduce((s, c) => s + (isNum(c.total) ? c.total : NaN), 0) !== total) reasons.push("the field rows do not add up to the total");
     if (src.reduce((s, c) => s + (isNum(c.total) ? c.total : NaN), 0) !== total) reasons.push("the hiring-system rows do not add up to the total");
     if (src.reduce((s, c) => s + (isNum(c.pay_n) ? c.pay_n : NaN), 0) !== o.pay_n) reasons.push("the hiring systems' pay counts do not add up to the overall pay count");
+    // Every printed share must be its own count over its own total (review M2): the page prints pay_pct as stored.
+    const pp = r.pay.overall as Record<string, unknown>;
+    if (pp.pay_pct !== o.pay_pct) reasons.push("pay.overall.pay_pct differs from coverage.overall.pay_pct");
+    if (pp.pay_n !== undefined && pp.pay_n !== o.pay_n) reasons.push("pay.overall.pay_n differs from coverage.overall.pay_n");
+    const shareOk = (n: unknown, t: unknown, pct: unknown) => isNum(n) && isNum(t) && t > 0 && n >= 0 && n <= t && isNum(pct) && Math.abs(pct - Math.round((1000 * n) / t) / 10) <= 0.05;
+    if (!shareOk(o.pay_n, total, o.pay_pct)) reasons.push("the overall pay share is not its pay count over the total");
+    if (!shareOk(o.mode_n, total, o.mode_pct)) reasons.push("the overall work-mode share is not its count over the total");
+    for (const x of src) {
+      if (!shareOk(x.pay_n, x.total, x.pay_pct)) reasons.push(`${String(x.source)}: the pay share is not its pay count over its postings`);
+      if (!shareOk(x.mode_n, x.total, x.mode_pct)) reasons.push(`${String(x.source)}: the work-mode share is not its count over its postings`);
+    }
+    for (const c of cats) if (!isNum(c.total) || c.total <= 0 || !isNum(c.pay_pct) || c.pay_pct < 0 || c.pay_pct > 100) reasons.push(`field ${String(c.category)}: no positive total or a share outside 0-100`);
   }
   const value = {
     _note: PAY_STUDY_NOTE,
@@ -256,10 +268,14 @@ export function checkPayLawsEdition(file: unknown, opts: { S: StudyStrings; toda
   if (reads.length && day.test(e.as_of ?? "") && reads.sort().pop() !== e.as_of) reasons.push("as_of is not the day of the last read");
   const stored = opts.stored ?? PAY_LAWS_EDITIONS;
   const prev = [...stored].sort((a, b) => (a.edition < b.edition ? 1 : -1))[0];
+  const idList = e.laws.map((l) => l?.id);
+  if (new Set(idList).size !== idList.length) reasons.push("two rows share an id");
   if (prev) {
-    const ids = new Set(e.laws.map((l) => l.id));
-    const unread = new Set(e.not_listed.map((x) => x.region ?? x.jurisdiction));
-    for (const l of prev.laws) if (!ids.has(l.id) && !unread.has(l.region ?? l.jurisdiction) && !e.not_listed.some((x) => x.jurisdiction === l.jurisdiction)) {
+    const ids = new Set(idList);
+    // A dropped row is explained only by a not_listed entry naming THAT row (its id, or its exact jurisdiction
+    // name when the entry has no id): a region or a shared code never excuses another row (review L1).
+    const nl = e.not_listed as Array<{ id?: string; jurisdiction: string }>;
+    for (const l of prev.laws) if (!ids.has(l.id) && !nl.some((x) => (x.id !== undefined ? x.id === l.id : x.jurisdiction === l.jurisdiction))) {
       reasons.push(`${l.id} (${l.jurisdiction}) was in the ${prev.edition} table and is neither a row nor in not_listed with a reason`);
     }
   }
@@ -276,31 +292,41 @@ export function checkPlaceReading(r: unknown, opts: { S: StudyStrings; stored?: 
   const x = r as unknown as PayPlaceReading;
   const reasons: string[] = [];
   if (month(x.computed_at) !== x.edition) reasons.push(`computed_at ${x.computed_at} is not in the edition's month`);
-  const laws = (opts.laws ?? PAY_LAWS_EDITIONS).find((l) => l.edition === x.laws_edition);
+  const allLaws = opts.laws ?? PAY_LAWS_EDITIONS;
+  const laws = allLaws.find((l) => l.edition === x.laws_edition);
+  const newestLaws = [...allLaws].map((l) => l.edition).sort().pop();
   if (!laws) reasons.push(`laws_edition ${x.laws_edition} is not a stored laws table`);
-  else if (x.computed_at.slice(0, 10) < laws.as_of) reasons.push(`measured before its laws table's as_of (${laws.as_of})`);
+  else {
+    if (x.computed_at.slice(0, 10) < laws.as_of) reasons.push(`measured before its laws table's as_of (${laws.as_of})`);
+    // One place reading per laws table, judged against the newest table, so each stays on the page beside its table (review M3).
+    if (x.laws_edition !== newestLaws) reasons.push(`laws_edition ${x.laws_edition} is not the newest laws table (${newestLaws})`);
+    if ((opts.stored ?? PAY_PLACE_READINGS).some((p) => p.laws_edition === x.laws_edition)) reasons.push(`a place reading for laws table ${x.laws_edition} is already stored`);
+  }
   reasons.push(...sequenceProblems(x.edition, opts.stored ?? PAY_PLACE_READINGS));
   if (!reasons.length && laws && !payPlaceHtml(x, laws, opts.S)) reasons.push("the place builder draws nothing from this reading");
   return done(kind, x.edition, x, reasons);
 }
 
-export function checkAgeBandsReading(r: unknown, opts: { stored?: readonly ListingAgeBandReading[] }): Verdict<ListingAgeBandReading> {
+export function checkAgeBandsReading(r: unknown, opts: { stored?: readonly ListingAgeBandReading[]; editions?: readonly ListingAgeEdition[] }): Verdict<ListingAgeBandReading> {
   const kind = "listing-age-bands";
   if (!isObj(r) || typeof r.edition !== "string" || !validIso(r.computed_at)) return refuse(kind, null, ["not an age-band reading"]);
   const x = r as unknown as ListingAgeBandReading;
   const reasons: string[] = [];
   if (month(x.computed_at) !== x.edition) reasons.push(`computed_at ${x.computed_at} is not in the edition's month`);
+  // Drawn beside its own month's edition only (review M3): that edition must be stored first.
+  if (!(opts.editions ?? LISTING_AGE_EDITIONS).some((e) => e.edition === x.edition)) reasons.push(`no listing-age edition ${x.edition} is stored: store the month's capture first`);
   if (!listingAgeBands(x)) reasons.push("the bands builder refuses this reading (writer stale, other window or read gate, unswept rows, boards not read, or bands that do not add up)");
   reasons.push(...sequenceProblems(x.edition, opts.stored ?? LISTING_AGE_BAND_READINGS));
   return done(kind, x.edition, x, reasons);
 }
 
-export function checkEntryBandsReading(r: unknown, opts: { stored?: readonly EntryBandReading[] }): Verdict<EntryBandReading> {
+export function checkEntryBandsReading(r: unknown, opts: { stored?: readonly EntryBandReading[]; editions?: readonly EntryShareEdition[] }): Verdict<EntryBandReading> {
   const kind = "entry-bands";
   if (!isObj(r) || typeof r.edition !== "string" || !validIso(r.computed_at)) return refuse(kind, null, ["not a level-band reading"]);
   const x = r as unknown as EntryBandReading;
   const reasons: string[] = [];
   if (month(x.computed_at) !== x.edition) reasons.push(`computed_at ${x.computed_at} is not in the edition's month`);
+  if (!(opts.editions ?? ENTRY_SHARE_EDITIONS).some((e) => e.edition === x.edition)) reasons.push(`no entry-share edition ${x.edition} is stored: store the month's capture first`);
   if (!entryBands(x)) reasons.push("the bands builder refuses this reading (another window or audit threshold, or levels that do not add up)");
   reasons.push(...sequenceProblems(x.edition, opts.stored ?? ENTRY_BAND_READINGS));
   return done(kind, x.edition, x, reasons);
@@ -363,8 +389,11 @@ export function changelogDraft(kind: "pay-transparency" | "listing-age" | "entry
     } else {
       const e = edition as PayLawsEdition; ed = e.edition;
       title = S.lawsHeading;
-      headline = fill(S.lawsEditionHeadline, { asOf: e.as_of, n: fmt(e.laws.length), inForce: fmt(payLawCounts(e).postingInForce) });
+      let asOf = e.as_of;
+      try { asOf = new Intl.DateTimeFormat(tag, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${e.as_of}T12:00:00Z`)); } catch { /* keep the ISO day */ }
+      headline = fill(S.lawsEditionHeadline, { asOf, n: fmt(e.laws.length), inForce: fmt(payLawCounts(e).postingInForce) });
     }
+    if (!title.trim() || !headline.trim()) throw new Error(`changelog draft: no ${!title.trim() ? "title" : "headline"} string for ${lang}`);
     strings[lang] = { title, description: `${headline} ${CHANGELOG_TAIL[lang]}` };
   }
   return {

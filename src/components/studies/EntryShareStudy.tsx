@@ -5,7 +5,8 @@
 // live read, and the classifier named as ours before any figure.
 import { useTranslation } from "react-i18next";
 import type { StudyStrings } from "@/lib/studies/pay-transparency-study";
-import { ENTRY_BAND_READINGS, ENTRY_SHARE_LATEST, entryShareHtml } from "@/lib/studies/entry-share-study";
+// (the edition draws the band reading of its own month, if one is stored: round 25)
+import { ENTRY_SHARE_LATEST, entryShareHtml } from "@/lib/studies/entry-share-study";
 
 export function EntryShareStudy() {
   const { t, i18n } = useTranslation();
@@ -16,7 +17,7 @@ export function EntryShareStudy() {
   const ok = (v: unknown): v is StudyStrings => !!v && typeof v === "object" && typeof (v as StudyStrings).entryHeading === "string";
   // English strings get English month names and number marks, never a mix.
   const [S, lang] = ok(own) ? [own, lng] : [i18n.getResource?.("en", "translation", "dataStudy") as unknown, "en-US"];
-  const html = ok(S) ? entryShareHtml(ENTRY_SHARE_LATEST, S, { lang, bands: ENTRY_BAND_READINGS[0] ?? null }) : "";
+  const html = ok(S) ? entryShareHtml(ENTRY_SHARE_LATEST, S, { lang }) : "";
   if (!html) return null;
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }

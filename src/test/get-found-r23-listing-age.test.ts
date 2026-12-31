@@ -320,9 +320,10 @@ describe("the strings", () => {
 describe("the page", () => {
   it("React prints the same section the bake prints (English)", () => {
     const { container } = render(createElement(ListingAgeStudy));
-    const section = container.querySelector(`section#study-${E.edition}`);
+    // The page shows the NEWEST edition (round 25): compared with the builder's own output for it, whatever month that is.
+    const section = container.querySelector(`section#study-${LISTING_AGE_LATEST.edition}`);
     expect(section).not.toBeNull();
-    expect(text(section!.outerHTML)).toBe(text(html));
+    expect(text(section!.outerHTML)).toBe(text(listingAgeHtml(LISTING_AGE_LATEST, EN)));
   });
   it("/ghost-job-index mounts the section", () => {
     const src = readFileSync(join(root, "src", "pages", "GhostJobIndex.tsx"), "utf8");

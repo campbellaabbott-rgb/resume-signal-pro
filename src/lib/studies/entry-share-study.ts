@@ -78,6 +78,8 @@ export const ENTRY_SHARE_EDITIONS: readonly EntryShareEdition[] = ENTRY_SHARE_FI
 export const ENTRY_SHARE_LATEST: EntryShareEdition = ENTRY_SHARE_EDITIONS[0];
 /** The owner's band readings, newest first. Empty until round 24's SQL is run. */
 export const ENTRY_BAND_READINGS: readonly EntryBandReading[] = ENTRY_BANDS_FILES as readonly EntryBandReading[];
+/** The band reading stored for an edition's month, if any (round 25: drawn only beside its own month's edition). */
+export const entryBandsFor = (e: { edition: string }, all: readonly EntryBandReading[] = ENTRY_BAND_READINGS) => all.find((r) => r.edition === e.edition) ?? null;
 
 export const ENTRY_SHARE_PATH = "/entry-level-index";
 export const entryShareAnchor = (e: EntryShareEdition) => `study-${e.edition}`;
@@ -343,7 +345,7 @@ ${fig}
 ${p("entryFigNote", { axis: num(axis), count: fmt(rows.length - drawn.length) }, "text-xs text-muted-foreground mt-1")}
 ${fieldsTable(rows, S, lang)}
 </figure>
-${entryBandsHtml(opts.bands ?? null, S, lang)}
+${entryBandsHtml(opts.bands === undefined ? entryBandsFor(e) : opts.bands, S, lang)}
 <h3 class="text-lg font-semibold mt-6 mb-2">${esc(S.methodHeading)}</h3>
 <ul class="list-disc pl-5 text-sm space-y-1">
 ${li("entryM1", { measured, ...years })}${li("entryM2", { at: fieldsAt, read: readAt, ...years })}${li("entryM3", { gap: fmt(entryShareGapMinutes(e)) })}${li("entryM4", { floor: fmt(ENTRY_SHARE_FINDING_MIN) })}
@@ -390,8 +392,10 @@ export function entryShareEditionsHtml(e: EntryShareEdition, S: StudyStrings, op
   const { fmt, pct, signed } = studyFormat(lang);
   const prev = older[0];
   const prevName = entryShareEditionName(prev, lang);
-  let changes: EditionChanges;
-  if (entryShareDrawable(prev) && sameBasis(entryShareBasis(prev), entryShareBasis(e))) {
+  // An earlier edition the builder would refuse is not compared, and no reason is claimed for it (review L4).
+  let changes: EditionChanges | null = null;
+  if (!entryShareDrawable(prev)) changes = null;
+  else if (sameBasis(entryShareBasis(prev), entryShareBasis(e))) {
     const a = entryShareOverall(prev), b = entryShareOverall(e);
     const rows = (x: EntryShareEdition) => entryShareFields(x).filter((r) => r.key !== "other" && r.pct !== null).map((r) => ({ key: r.key, label: r.label, pct: r.pct!, n: r.postings }));
     const mv = fieldMoves(rows(prev), rows(e), ENTRY_SHARE_FINDING_MIN);
@@ -412,7 +416,8 @@ export function entryShareEditionsHtml(e: EntryShareEdition, S: StudyStrings, op
     const name = entryShareEditionName(x, lang);
     const o = entryShareOverall(x);
     return {
-      anchor: entryShareAnchor(x), edition: x.edition, csvPath: entryShareCsvPath(x), csvLabel: S.editionCsv,
+      anchor: entryShareAnchor(x), edition: x.edition, citeKey: `entry-share-${x.edition}`, csvPath: entryShareCsvPath(x), csvLabel: S.editionCsv,
+      extras: (() => { const b = entryBandsFor(x); return b ? [{ anchor: `bands-${b.edition}`, csvPath: entryBandsCsvPath(b), label: S.entryBandsDownload }] : []; })(),
       headline: entryShareDrawable(x) ? fill(S.entryEditionHeadline, { edition: name, measured: entryShareMeasuredDay(x), pct: pct(o.pct), total: fmt(o.open) }) : name,
       cite: fill(S.entryCite, { edition: name, measured: entryShareMeasuredDay(x), url: `${site}${ENTRY_SHARE_PATH}#${entryShareAnchor(x)}` }),
     };

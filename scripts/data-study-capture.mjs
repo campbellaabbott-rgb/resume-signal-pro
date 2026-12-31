@@ -25,8 +25,8 @@
 //   public/data/*.csv                          (scripts/data-study-csv.mjs, in a child process)
 //   <drafts>/<study>-<YYYY-MM>.changelog.json  (a DRAFT; nothing is added to the changelog)
 // A refused reading is printed with its reasons and the run exits 3.
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, appendFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, appendFileSync, realpathSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { homedir } from "node:os";
@@ -48,7 +48,10 @@ const logFile = resolve(opt("--log") ?? join(captureDir, "requests.log"));
 const draftsDir = resolve(opt("--drafts") ?? join(homedir(), ".config", "resumebooster", "get-found-1230", "changelog-drafts"));
 const outDir = resolve(opt("--out") ?? STUDIES_DIR);
 const dryRun = flag("--dry-run");
-const intoRepo = outDir === STUDIES_DIR;
+// Compared by the real path (review L6): a link to the repo's directory is the repo's directory.
+const real = (p) => { try { return realpathSync(p); } catch { return p; } };
+const intoRepo = real(outDir) === real(STUDIES_DIR);
+if (!intoRepo && real(outDir).startsWith(real(root) + "/")) { console.error("[capture] --out inside the repository must be src/data/studies itself"); process.exit(2); }
 
 function register(check) {
   const want = registrySource(readdirSync(STUDIES_DIR));
@@ -165,7 +168,7 @@ if (NEEDS[cmd]) {
   const { raw, at } = flag("--live") ? await readLive(names) : readSaved(resolve(opt("--from")), names);
   if (cmd === "pay-transparency" || cmd === "all") verdicts.push(C.capturePayTransparency(raw.transparency, at.transparency, { S }));
   if (cmd === "listing-age" || cmd === "all") verdicts.push(C.captureListingAge(raw.stats, at.stats, { S }));
-  if (cmd === "entry-share" || cmd === "all") verdicts.push(C.captureEntryShare({ stats: raw.stats, facets: raw.facets, audit: raw.audit }, { stats: at.stats, facets: at.facets, audit: at.audit }, { S, log: logFile.replace(homedir(), "~") }));
+  if (cmd === "entry-share" || cmd === "all") verdicts.push(C.captureEntryShare({ stats: raw.stats, facets: raw.facets, audit: raw.audit }, { stats: at.stats, facets: at.facets, audit: at.audit }, { S, log: basename(logFile) }));
 } else {
   const file = opt("--from");
   if (!file || !existsSync(file)) { console.error(`[capture] ${cmd} needs --from FILE (the stored answer)`); process.exit(2); }
@@ -205,6 +208,6 @@ for (const v of verdicts) {
 if (wrote && intoRepo) {
   register(false);
   const r = spawnSync("npx", ["tsx", join(root, "scripts", "data-study-csv.mjs")], { cwd: root, stdio: "inherit" });
-  if (r.status !== 0) { console.error("[capture] the CSV writer failed"); process.exit(1); }
+  if (r.status !== 0) { console.error("[capture] the edition IS stored and registered, but the CSV writer failed: fix it and run `npx tsx scripts/data-study-csv.mjs` before committing (a rerun of the capture refuses: the edition exists)"); process.exit(1); }
 }
 process.exit(verdicts.every((v) => v.ok) ? 0 : 3);
