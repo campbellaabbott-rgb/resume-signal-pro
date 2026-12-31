@@ -1,0 +1,221 @@
+#!/usr/bin/env node
+/**
+ * GET FOUND WEEKLY REPORT (get-found round 41): the numbers of the owner
+ * dashboard's "Where visitors come from and what they do" panel, as text.
+ *
+ * Read-only. Three windows, each the reader analytics_get_found
+ * (migration 20261231040000) over it: the last 7 days, the 7 before them,
+ * and the last 28 days, all ending when the script runs.
+ *
+ *   node scripts/get-found-weekly-report.mjs
+ *       asks the analytics-dashboard function's get_found view, the same door
+ *       as the dashboard: the owner's admin key from the RB_ADMIN_KEY
+ *       environment variable (typed into the shell, never written to a file),
+ *       the public key from .env. The view only reads.
+ *   node scripts/get-found-weekly-report.mjs --db
+ *       runs the reader with psql against SUPABASE_DB_URL inside BEGIN READ
+ *       ONLY ... ROLLBACK.
+ *   node scripts/get-found-weekly-report.mjs --json week.json [prev.json] [28d.json]
+ *       formats answers saved earlier (the function's response, or the
+ *       reader's jsonb as the SQL editor returns it from
+ *       scripts/get-found-weekly-report.sql).
+ *   --tz <zone>   the zone dates are written in (default America/New_York)
+ *   --all         bots included (default: bots left out, as on the dashboard)
+ *
+ * Every number is a visit counted once; the definitions are the panel's
+ * (src/pages/admin/analytics/getfound.tsx) and the reader's comment.
+ */
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const DAY_MS = 86_400_000;
+const STAGES = [
+  ["visits", "Visits"], ["people", "People"], ["searched", "Searched"], ["alert_signups", "Alert sign-ups"],
+  ["alert_confirmed", "Confirmed"], ["shared", "Shared"], ["applied", "Apply clicks"], ["signed_up", "Account sign-ups"],
+];
+
+/** The reader's answer inside whatever wrapped it: the function's {data}, a psql/SQL-editor row, or the answer itself. */
+export function answerOf(raw) {
+  let x = raw;
+  if (typeof x === "string") x = JSON.parse(x);
+  if (Array.isArray(x) && x.length === 1) x = x[0];
+  if (x && typeof x === "object" && x.data && typeof x.data === "object" && x.data.totals) x = x.data;
+  if (x && typeof x === "object" && !x.totals) {
+    const inner = Object.values(x).find((v) => v && typeof v === "object" && v.totals) ?? Object.values(x).find((v) => typeof v === "string" && v.includes('"totals"'));
+    if (inner) x = typeof inner === "string" ? JSON.parse(inner) : inner;
+  }
+  if (!x || typeof x !== "object" || !x.totals) throw new Error("not an analytics_get_found answer (no totals)");
+  return x;
+}
+
+/** The three windows ending at `now`. */
+export function windowsAt(now) {
+  const iso = (ms) => new Date(ms).toISOString();
+  return [
+    { key: "week", label: "Last 7 days", from: iso(now - 7 * DAY_MS), to: iso(now) },
+    { key: "prev", label: "The 7 before", from: iso(now - 14 * DAY_MS), to: iso(now - 7 * DAY_MS) },
+    { key: "month", label: "Last 28 days", from: iso(now - 28 * DAY_MS), to: iso(now) },
+  ];
+}
+
+const fmt = (n) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleString("en-US") : "—");
+const pct = (p, w) => (typeof p === "number" && typeof w === "number" && w > 0 ? `${((p / w) * 100).toFixed(1)}%` : "—");
+function when(t, tz) {
+  const ms = Date.parse(String(t ?? ""));
+  if (!Number.isFinite(ms)) return "—";
+  try {
+    return new Date(ms).toLocaleString("en-US", { timeZone: tz, year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  } catch {
+    return new Date(ms).toISOString();
+  }
+}
+
+/** Columns laid out with each one as wide as its widest cell; the first is left-aligned, the rest right. */
+export function table(head, body) {
+  const all = [head, ...body].map((r) => r.map((c) => String(c)));
+  const w = head.map((_, i) => Math.max(...all.map((r) => r[i].length)));
+  return all.map((r) => r.map((c, i) => (i === 0 ? c.padEnd(w[i]) : c.padStart(w[i]))).join("  ").trimEnd()).join("\n");
+}
+
+const change = (a, b) => (typeof a !== "number" || typeof b !== "number" ? "—" : b === 0 ? (a === 0 ? "0" : "new") : `${a >= b ? "+" : "−"}${Math.abs(((a - b) / b) * 100).toFixed(0)}%`);
+
+/**
+ * The report. `week` is required; `prev` (the 7 days before) and `month` (28
+ * days) are shown where given. Rows are the server's, in its order, zeros
+ * included: a 0 is a count, and a part the server did not send is said so.
+ */
+export function formatReport({ week, prev = null, month = null }, { tz = "America/New_York", hostRows = 15 } = {}) {
+  const out = [];
+  const w = answerOf(week);
+  const p = prev ? answerOf(prev) : null;
+  const m = month ? answerOf(month) : null;
+  out.push("RESUME BOOSTER: WHERE VISITORS COME FROM AND WHAT THEY DO");
+  out.push(`Last 7 days: ${when(w.range?.from, tz)} to ${when(w.range?.to, tz)}`);
+  if (p) out.push(`The 7 before: ${when(p.range?.from, tz)} to ${when(p.range?.to, tz)}`);
+  if (m) out.push(`Last 28 days: ${when(m.range?.from, tz)} to ${when(m.range?.to, tz)}`);
+  out.push(`Each number is a visit counted once (its first page in the window), ${w.basis?.humans ?? "bots left out"}. Read ${when(w.as_of, tz)}.`);
+  if (w.shares_recorded && w.shares_recorded.page_share === false) out.push("Shared counts shares made on postings only: no other page recorded a share in the last 7 days, in every row alike.");
+  out.push("");
+
+  out.push("TOTALS");
+  const head = ["", "Last 7 days", ...(p ? ["The 7 before", "Change"] : []), ...(m ? ["Last 28 days"] : [])];
+  out.push(table(head, STAGES.map(([k, label]) => [label, fmt(w.totals[k]), ...(p ? [fmt(p.totals[k]), change(w.totals[k], p.totals[k])] : []), ...(m ? [fmt(m.totals[k])] : [])])));
+  out.push(`Sign-ups ÷ visits: ${pct(w.totals.alert_signups, w.totals.visits)} · confirmed ÷ sign-ups: ${pct(w.totals.alert_confirmed, w.totals.alert_signups)}`);
+  out.push("");
+
+  const breakdown = (title, key, label) => {
+    for (const [name, a] of [["last 7 days", w], ...(m ? [["last 28 days", m]] : [])]) {
+      out.push(`${title} (${name})`);
+      const r = Array.isArray(a[key]) ? a[key] : null;
+      if (!r) { out.push("  the server sent no rows for this part"); out.push(""); continue; }
+      out.push(table([label, ...STAGES.map(([, l]) => l), "Sign-ups ÷ visits"],
+        r.map((x) => [x.label ?? x.key, ...STAGES.map(([k]) => fmt(x[k])), pct(x.alert_signups, x.visits)])));
+      out.push("");
+    }
+  };
+  breakdown("BY WHERE THEY CAME FROM", "by_group", "Source");
+  breakdown("BY THE PAGE THEY LANDED ON", "by_family", "Landing page");
+
+  const hosts = Array.isArray(w.by_host) ? w.by_host : [];
+  const hostCount = typeof w.hosts === "number" ? w.hosts : hosts.length;
+  out.push(`REFERRING SITES (last 7 days; ${hosts.length > hostRows ? `the ${hostRows} with the most visits of ${fmt(hostCount)}` : hosts.length < hostCount ? `the ${hosts.length} with the most visits of ${fmt(hostCount)}` : fmt(hostCount)}; (none) is no referrer, a partner is named by its widget's tag)`);
+  out.push(hosts.length ? table(["Source", "Host", "Visits", "People", "Alert sign-ups", "Confirmed", "Shared", "Apply clicks"],
+    hosts.slice(0, hostRows).map((h) => [h.group_label ?? h.group, h.host, fmt(h.visits), fmt(h.people), fmt(h.alert_signups), fmt(h.alert_confirmed), fmt(h.shared), fmt(h.applied)])) : "  none in this window");
+  out.push("");
+
+  const un = w.unattributed ?? {};
+  out.push("NOT IN A VISIT OF THE WINDOW (last 7 days; events, not visits; counted apart, never added above)");
+  out.push(`  searches ${fmt(un.searched)} · alert sign-ups ${fmt(un.alert_signups)} · shares ${fmt(un.shared)} · apply clicks ${fmt(un.applied)} · account sign-ups ${fmt(un.signed_up)}`);
+  out.push(`  confirmations not joined to a sign-up ${fmt(un.confirmations)} (joined: ${fmt(un.confirmations_joined)})`);
+  out.push("");
+
+  const at = w.alerts_table ?? {};
+  out.push("THE ALERTS TABLE'S OWN COUNT (last 7 days; the rows the site wrote, whether or not the browser recorded the sign-up; no filter applies)");
+  if (at.available === true) {
+    out.push(`  created ${fmt(at.created)}, of them confirmed since ${fmt(at.created_then_confirmed)} (${pct(at.created_then_confirmed, at.created)}); confirmed in the window ${fmt(at.confirmed_in_range)}${typeof at.agent_created === "number" ? `; made through an assistant's connector, apart: ${fmt(at.agent_created)}` : ""}`);
+    const labels = Object.fromEntries((Array.isArray(w.by_family) ? w.by_family : []).map((f) => [f.key, f.label ?? f.key]));
+    for (const r of Array.isArray(at.by_page_family) ? at.by_page_family : []) out.push(`  ${labels[r.family] ?? r.family}: ${fmt(r.created)} created, ${fmt(r.created_then_confirmed)} confirmed`);
+  } else {
+    out.push(`  not read: ${at.reason ?? "the server did not say"}`);
+  }
+  if (Array.isArray(w.alert_surfaces) && w.alert_surfaces.length) {
+    out.push(`  sign-ups by the box they came from (visits): ${w.alert_surfaces.map((s) => `${s.surface} ${fmt(s.visits)}`).join(" · ")}`);
+  }
+  return out.join("\n") + "\n";
+}
+
+// ── fetching ────────────────────────────────────────────────────────────────
+function publicKey(root) {
+  const env = readFileSync(resolve(root, ".env"), "utf8");
+  const m = /^(?:VITE_SUPABASE_PUBLISHABLE_KEY|VITE_SUPABASE_ANON_KEY)=(.*)$/m.exec(env);
+  if (!m) throw new Error(".env has no VITE_SUPABASE_PUBLISHABLE_KEY");
+  return m[1].replace(/"/g, "").trim();
+}
+
+async function viaFunction(win, filter, root) {
+  const admin = process.env.RB_ADMIN_KEY;
+  if (!admin) throw new Error("set RB_ADMIN_KEY in this shell (the owner's admin key; it is never written to a file), or use --db or --json");
+  const base = process.env.SUPABASE_URL ?? "https://bwhdazbotpblihdxcmho.supabase.co";
+  const key = publicKey(root);
+  const r = await fetch(`${base}/functions/v1/analytics-dashboard`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}`, "x-admin-key": admin },
+    body: JSON.stringify({ view: "get_found", from: win.from, to: win.to, filter, args: { limit: 50 } }),
+  });
+  const body = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(`analytics-dashboard answered ${r.status}: ${body?.error ?? "no body"}`);
+  return body;
+}
+
+/** A postgres:// URL as libpq's PG* variables (host, port, user, password, database, sslmode). */
+export function pgEnvOf(url) {
+  const u = new URL(url);
+  if (u.protocol !== "postgres:" && u.protocol !== "postgresql:") throw new Error("SUPABASE_DB_URL must be a postgres:// URL");
+  const env = { PGHOST: decodeURIComponent(u.hostname), PGDATABASE: decodeURIComponent(u.pathname.replace(/^\//, "")) || "postgres" };
+  if (u.port) env.PGPORT = u.port;
+  if (u.username) env.PGUSER = decodeURIComponent(u.username);
+  if (u.password) env.PGPASSWORD = decodeURIComponent(u.password);
+  const ssl = u.searchParams.get("sslmode");
+  env.PGSSLMODE = ssl || "require";
+  return env;
+}
+
+function viaDb(win, filter) {
+  const url = process.env.SUPABASE_DB_URL;
+  if (!url) throw new Error("set SUPABASE_DB_URL for --db");
+  const sql = `SELECT public.analytics_get_found('${win.from}'::timestamptz, '${win.to}'::timestamptz, '${JSON.stringify(filter).replace(/'/g, "''")}'::jsonb, 50)`;
+  // Three -c in one session: only the SELECT prints a row (-q -t), on psql 9.6 and later. libpq
+  // expands a URL only as a dbname argument, so it is split into the PG* variables here and its
+  // password is never on the command line.
+  return execFileSync("psql", ["-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", "BEGIN READ ONLY", "-c", sql, "-c", "ROLLBACK"],
+    { encoding: "utf8", env: { ...process.env, ...pgEnvOf(url) } }).trim();
+}
+
+async function main(argv) {
+  const root = resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
+  const tzAt = argv.indexOf("--tz");
+  const tz = tzAt >= 0 ? argv[tzAt + 1] : "America/New_York";
+  const filter = argv.includes("--all") ? { humans_only: false } : {};
+  const jsonAt = argv.indexOf("--json");
+  let parts;
+  if (jsonAt >= 0) {
+    const files = argv.slice(jsonAt + 1).filter((a) => !a.startsWith("--") && a !== tz);
+    if (!files.length) throw new Error("--json needs at least the last 7 days' file");
+    const [week, prev, month] = files.map((f) => readFileSync(f, "utf8"));
+    parts = { week, prev: prev ?? null, month: month ?? null };
+  } else {
+    const [w, p, m] = windowsAt(Date.now());
+    const get = argv.includes("--db") ? async (x) => viaDb(x, filter) : (x) => viaFunction(x, filter, root);
+    parts = { week: await get(w), prev: await get(p), month: await get(m) };
+  }
+  process.stdout.write(formatReport(parts, { tz }));
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).catch((e) => {
+    console.error(`get-found-weekly-report: ${e instanceof Error ? e.message : e}`);
+    process.exit(1);
+  });
+}
