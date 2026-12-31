@@ -397,6 +397,27 @@
       "showAll_many": "Ver as {{n}} vagas mais antigas",
       "showAll_other": "Ver as {{n}} vagas mais antigas",
       "linkTitle": "Abre a vaga no site do empregador"
+    },
+    "letterPage": {
+      "otherLabel": "{{digits}} e outros",
+      "title": "Empresas que começam com {{letter}}: {{n}} com vagas abertas",
+      "description": "As {{n}} empresas cujo nome começa com {{letter}}, cada uma com página própria e as vagas lidas do seu próprio sistema de recrutamento.",
+      "descriptionOther": "As {{n}} empresas cujo nome começa com um dígito ou outro sinal, cada uma com página própria e as vagas lidas do seu próprio sistema de recrutamento.",
+      "h1": "Empresas que começam com {{letter}}",
+      "intro": "{{n}} empresas com página própria estão sob a letra {{letter}}. Cada página lista as vagas abertas do empregador, lidas do sistema de recrutamento que as publicou; os números exibidos foram contados em {{day}}.",
+      "introUndated": "{{n}} empresas com página própria estão sob a letra {{letter}}. Cada página lista as vagas abertas do empregador, lidas do sistema de recrutamento que as publicou.",
+      "crumbHome": "Início",
+      "crumbCompanies": "Empresas",
+      "otherLetters": "Outras letras",
+      "back": "Todas as empresas com página própria, no índice de empresas",
+      "kindAgency": "uma agência de recrutamento",
+      "kindFederal": "o site federal de vagas",
+      "openRoles": "{{figure}} vagas abertas",
+      "loading": "Lendo a lista…",
+      "noPage": "Há poucas empresas sob a letra {{letter}} para uma página própria; elas estão no índice de empresas.",
+      "seeAll": "Todas as {{figure}} empresas sob {{letter}}",
+      "navLabel": "Empresas A–Z",
+      "readFailed": "Não foi possível ler a lista agora; todas as empresas com página própria estão no índice de empresas."
     }
   }
 }

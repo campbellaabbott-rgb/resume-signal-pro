@@ -397,6 +397,27 @@
       "showAll_many": "Ver los {{n}} puestos anteriores",
       "showAll_other": "Ver los {{n}} puestos anteriores",
       "linkTitle": "Abre la oferta en el sitio del empleador"
+    },
+    "letterPage": {
+      "otherLabel": "{{digits}} y otros",
+      "title": "Empresas que empiezan por {{letter}}: {{n}} con vacantes",
+      "description": "Las {{n}} empresas cuyo nombre empieza por {{letter}}, cada una con su propia página y las vacantes leídas de su propio sistema de selección.",
+      "descriptionOther": "Las {{n}} empresas cuyo nombre empieza por un dígito u otro signo, cada una con su propia página y las vacantes leídas de su propio sistema de selección.",
+      "h1": "Empresas que empiezan por {{letter}}",
+      "intro": "{{n}} empresas con página propia figuran bajo la {{letter}}. Cada página lista las vacantes abiertas de la empresa, leídas del sistema de selección que las publicó; las cifras mostradas se contaron el {{day}}.",
+      "introUndated": "{{n}} empresas con página propia figuran bajo la {{letter}}. Cada página lista las vacantes abiertas de la empresa, leídas del sistema de selección que las publicó.",
+      "crumbHome": "Inicio",
+      "crumbCompanies": "Empresas",
+      "otherLetters": "Otras letras",
+      "back": "Todas las empresas con página propia, en el índice de empresas",
+      "kindAgency": "una agencia de empleo",
+      "kindFederal": "el portal de empleo federal",
+      "openRoles": "{{figure}} vacantes",
+      "loading": "Leyendo la lista…",
+      "noPage": "Hay muy pocas empresas bajo la {{letter}} para una página propia; aparecen en el índice de empresas.",
+      "seeAll": "Las {{figure}} empresas bajo la {{letter}}",
+      "navLabel": "Empresas A–Z",
+      "readFailed": "No se pudo leer la lista ahora; todas las empresas con página propia están en el índice de empresas."
     }
   }
 }

@@ -40,6 +40,16 @@ export const LINK_CEILING = 250;
  */
 export const DIRECTORY_LINK_CEILING = 1200;
 export const DIRECTORY_PATHS = new Set(["/companies", "/jobs"]);
+/**
+ * The companies index's letter pages (get-found round 14,
+ * src/lib/company/letters.ts): /companies/a … /companies/z and
+ * /companies/0-9. Each is a directory too, under the same ceiling.
+ */
+export const COMPANY_LETTER_PAGE = /^\/companies\/(?:[a-z]|0-9)$/;
+/** The fewest company pages an indexed letter page may list (COMPANY_LETTER_PAGE_MIN, held equal by the round 14 test). */
+export const LETTER_PAGE_MIN = 10;
+/** A page held to DIRECTORY_LINK_CEILING rather than LINK_CEILING. */
+export const isDirectoryPath = (p) => DIRECTORY_PATHS.has(p) || COMPANY_LETTER_PAGE.test(String(p));
 /** The visible trail breadcrumbNav writes (scripts/prerender-seo.mjs). Matched as written: verify-deploy reads the same opening. */
 export const VISIBLE_TRAIL_OPEN = '<nav class="text-xs text-muted-foreground mb-4">';
 
@@ -198,7 +208,7 @@ export function crawlGraph({ pages, sitemap, home = "/", maxDepth = MAX_DEPTH, l
   for (const [from, f] of pages) {
     if (!indexed(from)) continue;
     for (const to of f.dottedBare ?? []) toDottedBare.push({ from, to });
-    if (f.followed.size > (DIRECTORY_PATHS.has(from) ? DIRECTORY_LINK_CEILING : linkCeiling)) linkHeavy.push({ path: from, links: f.followed.size });
+    if (f.followed.size > (isDirectoryPath(from) ? DIRECTORY_LINK_CEILING : linkCeiling)) linkHeavy.push({ path: from, links: f.followed.size });
     for (const to of f.followed) {
       if (!pages.has(to)) toUnwritten.push({ from, to });
       else if (/\b(?:noindex|none)\b/i.test(pages.get(to).robots ?? "")) toNoindex.push({ from, to });
@@ -265,19 +275,35 @@ export function manifestProblems(manifest, pages) {
 }
 
 /**
- * THE DIRECTORY LISTS EVERY INDEXED COMPANY PAGE (get-found round 13). The
- * growth tier (prerender-pages.mjs LANDER_GROWTH_MAX) can index more company
- * pages than any one other page links, and the bake holds the set to what
- * /companies can list (COMPANIES_DIRECTORY_MAX). Every sitemap company page
- * must be a followed link on /companies, and /companies must be indexed when
- * any company page is. Returns the sitemap company paths it does not list.
+ * THE DIRECTORY LISTS EVERY INDEXED COMPANY PAGE (get-found round 13; letter
+ * pages, round 14). The growth tier (prerender-pages.mjs LANDER_GROWTH_MAX)
+ * can index more company pages than any one page links, so /companies lists
+ * every one while they fit and, past that, links each letter's page
+ * (/companies/<letter>), which lists every company filed under it. Every
+ * sitemap company page must be a followed link on /companies or on a letter
+ * page that is indexed and that /companies links; /companies must be indexed
+ * when any company page is; every sitemap letter page must be linked from
+ * /companies and list at least LETTER_PAGE_MIN company pages (no thin letter
+ * page). Returns the paths that break a rule: a company page no directory
+ * lists, "/companies", or a letter page.
  */
 export function directoryProblems(pages, sitemap) {
-  const companies = [...new Set(sitemap)].filter((p) => p.startsWith("/jobs/company/"));
-  if (!companies.length) return [];
+  const sm = [...new Set(sitemap)];
+  const companies = sm.filter((p) => p.startsWith("/jobs/company/"));
+  const letterPages = sm.filter((p) => COMPANY_LETTER_PAGE.test(p));
+  if (!companies.length && !letterPages.length) return [];
   const dir = pages.get("/companies");
   if (!dir || !isIndexed("/companies", dir)) return ["/companies"];
-  return companies.filter((p) => !dir.followed.has(p));
+  const listed = new Set(dir.followed);
+  const badLetters = [];
+  for (const p of new Set([...letterPages, ...[...dir.followed].filter((x) => COMPANY_LETTER_PAGE.test(x))])) {
+    const f = pages.get(p);
+    if (!f || !isIndexed(p, f)) continue;
+    const rows = [...f.followed].filter((x) => x.startsWith("/jobs/company/"));
+    if (!dir.followed.has(p) || rows.length < LETTER_PAGE_MIN) { badLetters.push(p); continue; }
+    for (const x of rows) listed.add(x);
+  }
+  return [...badLetters.sort(), ...companies.filter((p) => !listed.has(p))];
 }
 
 /** The guard's verdict over a bake: the walk, the breadcrumb problems, and one list of failures. */
@@ -307,10 +333,10 @@ export function judgeBake(dist, opts = {}) {
     // No baked file: the host answers the address with the noindex fallback (round 2's worker).
     ...g.toUnwritten.map((x) => `${x.from} links ${x.to}, which the bake did not write (a noindex fallback)`),
     ...g.toDottedBare.map((x) => `${x.from} links ${x.to} without its trailing slash, which the host answers 404`),
-    ...g.linkHeavy.map((x) => `${x.path} carries ${x.links} followed links (ceiling ${DIRECTORY_PATHS.has(x.path) ? DIRECTORY_LINK_CEILING : opts.linkCeiling ?? LINK_CEILING})`),
+    ...g.linkHeavy.map((x) => `${x.path} carries ${x.links} followed links (ceiling ${isDirectoryPath(x.path) ? DIRECTORY_LINK_CEILING : opts.linkCeiling ?? LINK_CEILING})`),
     ...trails,
     ...manifestBad.map((x) => (x.href === "/landers.json" ? `/landers.json ${x.why}` : `/landers.json names ${x.href} for ${x.token}, ${x.why}`)),
-    ...offDirectory.map((p) => (p === "/companies" ? "company pages are indexed and /companies is not written or not indexed" : `${p} is indexed and /companies does not list it`)),
+    ...offDirectory.map((p) => (p === "/companies" ? "company pages are indexed and /companies is not written or not indexed" : COMPANY_LETTER_PAGE.test(p) ? `${p} is an indexed letter page /companies does not link, or it lists fewer than ${LETTER_PAGE_MIN} company pages` : `${p} is indexed and neither /companies nor an indexed letter page it links lists it`)),
   ];
   return { ...g, pagesWritten: pages.size, trails, manifestBad, offDirectory, failures };
 }
@@ -318,7 +344,7 @@ export function judgeBake(dist, opts = {}) {
 /** One line for a bake log. */
 export function summaryLine(v) {
   const hist = Object.entries(v.histogram).sort(([a], [b]) => (a === "unreached" ? 1 : b === "unreached" ? -1 : Number(a) - Number(b))).map(([d, n]) => `${d}:${n}`).join(" ");
-  return `crawl graph: ${v.sitemapCount} sitemap URLs, depth ${hist} (deepest ${v.maxDepth}, ceiling ${MAX_DEPTH}); ${v.orphans.length} orphan(s), ${v.unreachable.length} unreachable, ${v.toNoindex.length} indexed->noindex link(s), ${v.toUnwritten.length} link(s) to unwritten paths, ${v.trails.length} breadcrumb mismatch(es), ${v.linkHeavy.length} page(s) over the link ceiling, ${(v.manifestBad ?? []).length} /landers.json employer link(s) to a page not indexed, ${(v.offDirectory ?? []).length} indexed company page(s) /companies does not list`;
+  return `crawl graph: ${v.sitemapCount} sitemap URLs, depth ${hist} (deepest ${v.maxDepth}, ceiling ${MAX_DEPTH}); ${v.orphans.length} orphan(s), ${v.unreachable.length} unreachable, ${v.toNoindex.length} indexed->noindex link(s), ${v.toUnwritten.length} link(s) to unwritten paths, ${v.trails.length} breadcrumb mismatch(es), ${v.linkHeavy.length} page(s) over the link ceiling, ${(v.manifestBad ?? []).length} /landers.json employer link(s) to a page not indexed, ${(v.offDirectory ?? []).length} indexed company or letter page(s) the companies index does not hold`;
 }
 
 // CLI: node scripts/crawl-graph-guard.mjs <dist> [--json]; exit 1 on any failure.

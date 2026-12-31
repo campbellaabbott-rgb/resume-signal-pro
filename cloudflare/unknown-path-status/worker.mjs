@@ -44,7 +44,7 @@ export const ROUTES = [
   "/jobs/posting/:source/:token/:key", "/jobs/posting/:id", "/explore", "/ghost-job-index",
   "/entry-level-index", "/hiring-trends", "/data-api", "/agents", "/agents/pass", "/oauth/consent",
   "/mcp", "/docs", "/docs/mcp", "/pay-transparency", "/privacy", "/pricing", "/methodology", "/about", "/v1",
-  "/companies", "/affiliates", "/market-pulse/confirm", "/fix-plan/confirm", "/email/unsubscribe",
+  "/companies", "/companies/:letter", "/affiliates", "/market-pulse/confirm", "/fix-plan/confirm", "/email/unsubscribe",
   "/job-alerts", "/job-board-widget", "/embed/jobs", "/alerts/confirm", "/r/:code",
   "/dev/checkout-test", "/analytics", "/errors", "/admin/claims", "/admin/analytics",
   "/health-check", "/scan-metrics", "/trust", "/builder", "/changelog", "/freelance-boost",
@@ -81,6 +81,15 @@ export const FIELD_CITY_METRO_SLUGS = [
   "atlanta-ga", "boston-ma", "seattle-wa", "austin-tx", "denver-co", "san-francisco-ca",
 ];
 
+/**
+ * The letters /companies/:letter draws (get-found round 14): COMPANY_LETTER_SLUGS
+ * of src/lib/company/letters.ts, mirrored (the round 14 test holds them
+ * equal). CompaniesLetter draws the not-found page at any other value; a real
+ * letter too small for a page of its own has no baked file and answers 200
+ * noindex, as an unbaked real route does.
+ */
+export const COMPANY_LETTER_SLUGS = [..."abcdefghijklmnopqrstuvwxyz", "0-9"];
+
 /** Only the fallback document carries the bake's fallback script (composeHtml, isFallback). */
 export const FALLBACK_MARKER = '<script>if(location.pathname!=="/"';
 
@@ -101,6 +110,7 @@ export const hasRoute = (pathname) => {
     if (parts.every((part, i) => part.startsWith(":") || part === segs[i])) {
       if (route === "/jobs/field/:category" && !FIELD_SLUGS.includes(segs[2])) continue;
       if (route === "/jobs/field/:category/:city" && !(FIELD_CITY_FIELDS.includes(segs[2]) && FIELD_CITY_METRO_SLUGS.includes(segs[3]))) continue;
+      if (route === "/companies/:letter" && !COMPANY_LETTER_SLUGS.includes(segs[1])) continue;
       return true;
     }
   }

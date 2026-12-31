@@ -27,6 +27,8 @@ export function routeChunkPrefix(path) {
   if (/^\/jobs\/field\/[^/]+\/[^/]+/.test(p)) return "FieldCityJobs";
   // A demand hub (get-found round 6) is its own page too.
   if (/^\/jobs\/(?:remote|entry-level|part-time|second-chance|no-degree)\/?$/.test(p)) return "DemandHubJobs";
+  // A companies letter page (get-found round 14) is its own page, not /companies.
+  if (/^\/companies\/[^/]+/.test(p)) return "CompaniesLetter";
   if (p === "/jobs" || p.startsWith("/jobs/field/") || p.startsWith("/jobs/company/")) return "Jobs";
   return null;
 }

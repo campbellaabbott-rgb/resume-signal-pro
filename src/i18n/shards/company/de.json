@@ -369,6 +369,27 @@
       "showAll_one": "Die {{n}} ältere Stelle anzeigen",
       "showAll_other": "Alle {{n}} älteren Stellen anzeigen",
       "linkTitle": "Öffnet die Stellenanzeige beim Arbeitgeber"
+    },
+    "letterPage": {
+      "otherLabel": "{{digits}} und andere",
+      "title": "Unternehmen mit {{letter}}: {{n}} mit offenen Stellen",
+      "description": "Die {{n}} Unternehmen, deren Name mit {{letter}} beginnt, jedes mit eigener Seite und den offenen Stellen aus seinem eigenen Bewerbungssystem.",
+      "descriptionOther": "Die {{n}} Unternehmen, deren Name mit einer Ziffer oder einem anderen Zeichen beginnt, jedes mit eigener Seite und den offenen Stellen aus seinem eigenen Bewerbungssystem.",
+      "h1": "Unternehmen mit {{letter}}",
+      "intro": "{{n}} Unternehmen mit eigener Seite stehen unter {{letter}}. Jede Seite listet die offenen Stellen des Arbeitgebers, gelesen aus dem Bewerbungssystem, das sie veröffentlicht hat; eine angezeigte Zahl wurde am {{day}} gezählt.",
+      "introUndated": "{{n}} Unternehmen mit eigener Seite stehen unter {{letter}}. Jede Seite listet die offenen Stellen des Arbeitgebers, gelesen aus dem Bewerbungssystem, das sie veröffentlicht hat.",
+      "crumbHome": "Startseite",
+      "crumbCompanies": "Unternehmen",
+      "otherLetters": "Andere Buchstaben",
+      "back": "Alle Unternehmen mit eigener Seite im Unternehmensverzeichnis",
+      "kindAgency": "eine Personalvermittlung",
+      "kindFederal": "die Stellenbörse der US-Bundesbehörden",
+      "openRoles": "{{figure}} offene Stellen",
+      "loading": "Liste wird gelesen…",
+      "noPage": "Unter {{letter}} stehen zu wenige Unternehmen für eine eigene Seite; sie sind im Unternehmensverzeichnis aufgeführt.",
+      "seeAll": "Alle {{figure}} Unternehmen unter {{letter}}",
+      "navLabel": "Unternehmen A–Z",
+      "readFailed": "Die Liste konnte gerade nicht gelesen werden; jedes Unternehmen mit eigener Seite steht im Unternehmensverzeichnis."
     }
   }
 }

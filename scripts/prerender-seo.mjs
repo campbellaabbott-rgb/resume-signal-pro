@@ -958,6 +958,7 @@ export { isCollidedToken } from "../src/lib/board-collisions";
 export { FEDERAL_LISTING_RESULT_CAP, isFederalListingBoard } from "../src/lib/company/lander-model";
 export { hiringLine, growthRowsByToken, HIRING_LINE_GROWTH_MIN_RATE_PCT } from "../src/lib/company/hiring-line";
 export { default as EN_COMPANY_SHARD } from "../src/i18n/shards/company/en.json";
+export { COMPANY_LETTER_SLUGS, COMPANY_LETTER_PAGE_MIN, COMPANIES_INLINE_MAX, COMPANIES_LETTER_PREVIEW, companyLetterPath, companyLetterOf, companyLetterLabel, companyLetterCopy, companyLetterBakedScript, groupCompaniesByLetter } from "../src/lib/company/letters";
 export { default as EN_HOME_SHARD } from "../src/i18n/shards/home/en.json";
 export { default as EN_PRICING_SHARD } from "../src/i18n/shards/pricing/en.json";
 export { pricingJsonLd as hpPricingJsonLd } from "../src/components/pricing/pricing-jsonld";
@@ -3878,8 +3879,9 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       if (isPrimary && !robots && !canonicalTo) indexable.add(c.token);
       verdicts.set(c.token, { isPrimary, robots, canonicalTo, state: nameSharedBoard ? "noindex" : !isPrimary || canonicalTo ? "canonical" : robots ? "noindex" : "live" });
     }
-    // THE DIRECTORY'S ROOM (get-found round 13): /companies links every
-    // indexable company page under its link ceiling. Past COMPANIES_DIRECTORY_MAX
+    // THE DIRECTORY'S ROOM (get-found round 13; round 14 gave each letter a
+    // page): /companies and its letter pages link every indexable company
+    // page, each under its link ceiling. Past COMPANIES_DIRECTORY_MAX
     // a page new to the index waits (noindex this bake, the fewest open roles
     // first); a page indexable today is never the one that waits (D7).
     for (const t of companyDirectoryOverflow({ indexable, cap: COMPANIES_DIRECTORY_MAX, wasIndexable, openOf: (x) => openRolesOf(landerByToken.get(x)) ?? 0 })) {
@@ -3887,7 +3889,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       verdicts.set(t, { ...verdicts.get(t), robots: "noindex, follow", state: "noindex" });
       counts.directoryFull++;
     }
-    if (counts.growthWaiting || counts.directoryFull) console.log(`[prerender-seo] company growth: ${counts.growthWaiting} page(s) past the old ceiling wait (no young listing or intel read of their own this bake, or new while a breaker is on); ${counts.directoryFull} wait for room in /companies (${COMPANIES_DIRECTORY_MAX} links at most)`);
+    if (counts.growthWaiting || counts.directoryFull) console.log(`[prerender-seo] company growth: ${counts.growthWaiting} page(s) past the old ceiling wait (no young listing or intel read of their own this bake, or new while a breaker is on); ${counts.directoryFull} wait for room in the companies index (${COMPANIES_DIRECTORY_MAX} pages at most: /companies and its letter pages)`);
     return {
       intelOf, growthOf, primaries0, listedTokens, toRead, openingsReads, openingsUnread, carriedCompanyPaths, seedCompanySet, priorOpenings,
       countryName, fieldLabelOf, landerPath, COUNTED_ON, pooledOpen, vendorOfToken, collisionOf, pageOf, infoOf, landerInfo, candidates, skeletonOf, dupes, dupeGroups,
@@ -4743,7 +4745,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           ${employers.length ? `<h2>Employers with the most ${label} roles</h2>
           <p>Among the employers with a page of their own on this site whose three largest fields include ${label}, the ones whose boards carry the most ${label} roles (counted when this page was built; fields are our own sorting of each posting's title):</p>
           <ul>${employers.map((e) => `<li><a href="${e.href}">${esc(e.name)}</a> — ${fmt(e.n)} ${label} roles</li>`).join("")}</ul>
-          <p>${allEmployers.length > employers.length ? `The ${fmt(employers.length)} of ${fmt(allEmployers.length)} such employers with the most. All of them, with every other employer` : "These, with every other employer"} with a page of its own, are on <a href="/companies">the companies index</a>.</p>` : ""}
+          <p>${allEmployers.length > employers.length ? `The ${fmt(employers.length)} of ${fmt(allEmployers.length)} such employers with the most. All of them, with every other employer` : "These, with every other employer"} with a page of its own, are on <a href="/companies">the companies index</a> and its letter pages.</p>` : ""}
           ${newest.length ? `<h2>Newest ${label} openings with a page of their own</h2>
           <ul>${newest.map((p) => `<li><a href="${p.path}">${esc(p.title)}</a> — ${esc(p.company ?? "")}${p.place ? `, ${esc(p.place)}` : ""}</li>`).join("")}</ul>` : ""}
           <p>The largest boards are re-read most often, and how far behind the rotation is right now is published on the <a href="/ghost-job-index">Ghost Job Index</a> as a measurement, not a promise. A posting a company takes down leaves the board when the rotation next re-reads that company's feed, and the live board ${RECHECK_CLAUSE}. The counts on this page were ${esc(COUNTS_BASIS)}; the board's own count refreshes through the day.</p>
@@ -4938,22 +4940,46 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         ].join(" and ");
         const kindsRead = ["an employer's own", ...(agenciesListed ? ["a staffing agency's (labelled)"] : []), ...(federalListed ? ["the federal listing site (labelled)"] : [])];
         const kindsSentence = kindsRead.length === 1 ? kindsRead[0] : `${kindsRead.slice(0, -1).join(", ")} or ${kindsRead[kindsRead.length - 1]}`;
+        // ONE PAGE PER LETTER (get-found round 14): src/lib/company/letters.ts
+        // files each indexed company page under its letter (accents folded,
+        // anything else under 0-9), for this page and for /companies/<letter>
+        // alike, in the company shard's English (letterPage.*), the words the
+        // React page prints.
+        const tCompany = (key, defaultValue, vars = {}) => {
+          const found = String(key).split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), D.EN_COMPANY_SHARD);
+          const template = typeof found === "string" ? found : defaultValue;
+          return String(template).replace(/\{\{\s*(\w+)\s*\}\}/g, (all, k) => (vars && vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : all));
+        };
+        const letterWords = D.companyLetterCopy({ slug: "a", n: "0", day: null, t: tCompany });
+        // The shard's letterPage.kindFederal / kindAgency say the same in English (held by the round 14 test).
         const KIND_LABEL = { usajobs: "the federal listing site", agency: "a staffing agency" };
-        const byLetter = new Map();
-        for (const c of [...primaries].sort((a, b) => a.name.localeCompare(b.name))) {
-          const letter = /^[a-z]/i.test(c.name.trim()) ? c.name.trim()[0].toUpperCase() : "#";
-          if (!byLetter.has(letter)) byLetter.set(letter, []);
-          byLetter.get(letter).push(c);
-        }
-        // BY LETTER AND BY FIELD (get-found round 13): a jump list to each
-        // letter (in-page anchors, not new addresses), and every field's page
-        // with how many of the employers here its list holds and the three
-        // carrying the most of its roles. Every link is a page this bake
-        // indexes: the field pages are, and fieldEmployers holds indexable
-        // employer pages only.
-        const letterId = (letter) => `companies-${letter === "#" ? "other" : letter.toLowerCase()}`;
+        // Same rule as the landers this index links to: the servable count or
+        // no count. An A-Z row that disagreed with the page one click away is
+        // the same defect at directory scale, and it did (SEO-F17,
+        // 2026-11-15: PwC 891 here, 2,008 on its page): the row states the
+        // page's own figure, pooled over the employer's boards when the page
+        // pools them.
+        const letterRowOf = (c) => {
+          const o = openRolesOf(c);
+          const pooledRow = pooledOpen(c);
+          const kind = landerKindOf(c.token);
+          return { href: landerPath(c.token), name: c.name, kind: kind === "employer" ? null : kind, open: typeof o === "number" ? (pooledRow ? pooledRow.open : o) : null };
+        };
+        const rowLi = (r) => `<li><a href="${r.href}" class="text-primary hover:underline">${esc(r.name)}</a>${r.kind ? ` <span class="text-muted-foreground">(${esc(KIND_LABEL[r.kind])})</span>` : ""}${typeof r.open === "number" ? ` <span class="text-muted-foreground">— ${esc(letterWords.openRoles(fmt(r.open)))}</span>` : ""}</li>`;
+        const { letters: letterList, bySlug } = D.groupCompaniesByLetter(primaries.map((c) => ({ ...letterRowOf(c), name: c.name })));
+        const byLetter = new Map(letterList.map((l) => [l.slug, bySlug.get(l.slug)]));
+        const letterPaged = new Set(letterList.filter((l) => l.page).map((l) => l.slug));
+        // /companies lists every company while they fit under its link
+        // ceiling; past COMPANIES_INLINE_MAX, a letter with a page of its own
+        // shows its COMPANIES_LETTER_PREVIEW largest and links the page, and a
+        // letter with none (too few for a page) still lists every company.
+        // An offline test bake may lower the bar to exercise that mode.
+        const inlineMax = OFFLINE && Number(process.env.PRERENDER_COMPANIES_INLINE_MAX) > 0 ? Number(process.env.PRERENDER_COMPANIES_INLINE_MAX) : D.COMPANIES_INLINE_MAX;
+        const inline = primaries.length <= inlineMax;
+        const letterLabelOf = (slug) => D.companyLetterLabel(slug, tCompany);
+        const letterId = (slug) => `companies-${slug === "0-9" ? "other" : slug}`;
         const letterNav = byLetter.size > 1
-          ? `<p class="text-sm mb-6" data-companies-letters="">Jump to a letter: ${[...byLetter.entries()].map(([letter, cs]) => `<a href="#${letterId(letter)}" class="text-primary hover:underline">${letter === "#" ? "0–9" : letter}</a> <span class="text-muted-foreground">(${fmt(cs.length)})</span>`).join(" · ")}</p>`
+          ? `<p class="text-sm mb-6" data-companies-letters="">Jump to a letter: ${[...byLetter.entries()].map(([slug, cs]) => `<a href="#${letterId(slug)}" class="text-primary hover:underline">${esc(letterLabelOf(slug))}</a> <span class="text-muted-foreground">(${fmt(cs.length)})</span>`).join(" · ")}</p>`
           : "";
         const fieldRows = CATEGORY_LANDERS.map(([slug, label]) => ({ slug, label, list: fieldEmployers.get(slug) ?? [] }));
         const fieldsListed = fieldRows.filter((r) => r.list.length);
@@ -4965,22 +4991,17 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
             ${fieldRows.map((r) => `<li id="field-${r.slug}"><a href="/jobs/field/${r.slug}" class="text-primary hover:underline">${esc(r.label)} jobs</a>${r.list.length ? ` <span class="text-muted-foreground">— ${fmt(r.list.length)} of the employers here ${r.list.length === 1 ? "lists" : "list"} it among their three largest fields; the most roles at</span> ${r.list.slice(0, 3).map((e) => `<a href="${e.href}" class="text-primary hover:underline">${esc(e.name)}</a>`).join(", ")}` : ""}</li>`).join("\n            ")}
           </ul>`
           : "";
-        const sections = [...byLetter.entries()].map(([letter, cs]) => `
-          <h2 class="text-lg font-semibold mt-8 mb-3" id="${letterId(letter)}">${letter}</h2>
+        const byOpen = (a, b) => (b.open ?? -1) - (a.open ?? -1) || a.name.localeCompare(b.name);
+        const sections = [...byLetter.entries()].map(([slug, cs]) => {
+          const paged = letterPaged.has(slug);
+          const shown = inline || !paged ? cs : [...cs].sort(byOpen).slice(0, D.COMPANIES_LETTER_PREVIEW).sort((a, b) => a.name.localeCompare(b.name));
+          return `
+          <h2 class="text-lg font-semibold mt-8 mb-3" id="${letterId(slug)}">${esc(letterLabelOf(slug))}</h2>${paged ? `
+          <p class="text-sm mb-2" data-companies-letter-link=""><a href="${D.companyLetterPath(slug)}" class="text-primary hover:underline">${esc(D.companyLetterCopy({ slug, n: fmt(cs.length), day: null, t: tCompany }).seeAll(fmt(cs.length)))}</a></p>` : ""}
           <ul class="grid gap-x-6 gap-y-1 sm:grid-cols-2 text-sm">
-            ${cs.map((c) => {
-              // Same rule as the landers this index links to: the servable
-              // count or no count. An A-Z row that disagreed with the page one
-              // click away is the same defect at directory scale, and it did
-              // (SEO-F17, 2026-11-15: PwC 891 here, 2,008 on its page): the
-              // row states the page's own figure, pooled over the employer's
-              // boards when the page pools them.
-              const o = openRolesOf(c);
-              const pooledRow = pooledOpen(c);
-              const kind = KIND_LABEL[landerKindOf(c.token)];
-              return `<li><a href="${landerPath(c.token)}" class="text-primary hover:underline">${esc(c.name)}</a>${kind ? ` <span class="text-muted-foreground">(${kind})</span>` : ""}${typeof o === "number" ? ` <span class="text-muted-foreground">— ${fmt(pooledRow ? pooledRow.open : o)} open roles</span>` : ""}</li>`;
-            }).join("\n            ")}
-          </ul>`).join("\n");
+            ${shown.map(rowLi).join("\n            ")}
+          </ul>`;
+        }).join("\n");
         // GEO-9 (SEO audit 2026-11-18): the llms files count the employers
         // /companies counts, with the federal site and the agencies apart.
         COMPANY_PAGE_COUNT = employersListed;
@@ -4996,12 +5017,45 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           content: `
             ${dataPageCrumbs("Companies")}
             <h1 class="text-2xl font-bold mb-3">Companies hiring on the board</h1>
-            <p class="text-muted-foreground mb-6">The ${fmt(employersListed)} employers with a page of their own${othersListed ? `, and ${othersListed}` : ""}, listed A–Z${fieldSection ? " and by field" : ""}; the board itself carries far more (${boardCompanies ? `${fmt(boardCompanies)} company job boards with roles open now` : "every one is searchable"} on <a href="/jobs" class="text-primary underline">the live board</a>). Every posting is read from the hiring system that published it: ${kindsSentence}, never copied from another job board. Where a count is shown it means postings the employer has not taken down whose date falls inside the last 30 days (the employer's own date, or for a posting with no date, the day we last saw it): the same rule the linked page serves, measured when this index was last built${COUNTED_ON ? `, ${esc(COUNTED_ON)}` : ""}.</p>
+            <p class="text-muted-foreground mb-6">The ${fmt(employersListed)} employers with a page of their own${othersListed ? `, and ${othersListed}` : ""}, listed A–Z${inline ? "" : ` (a letter with ${fmt(D.COMPANY_LETTER_PAGE_MIN)} or more on a page of its own, with its ${fmt(D.COMPANIES_LETTER_PREVIEW)} largest here)`}${fieldSection ? " and by field" : ""}; the board itself carries far more (${boardCompanies ? `${fmt(boardCompanies)} company job boards with roles open now` : "every one is searchable"} on <a href="/jobs" class="text-primary underline">the live board</a>). Every posting is read from the hiring system that published it: ${kindsSentence}, never copied from another job board. Where a count is shown it means postings the employer has not taken down whose date falls inside the last 30 days (the employer's own date, or for a posting with no date, the day we last saw it): the same rule the linked page serves, measured when this index was last built${COUNTED_ON ? `, ${esc(COUNTED_ON)}` : ""}.</p>
             ${letterNav}
             ${fieldSection}
             ${sections}`,
           jsonLd: [dataPageCrumbsLd("Companies", "/companies")],
         });
+        // ---- /companies/<letter>: every indexed company page under one letter ----
+        // Only a letter with COMPANY_LETTER_PAGE_MIN companies or more gets a
+        // page (no thin page); the rest stay listed on /companies whatever its
+        // mode. Each page carries its rows for the React page
+        // (companyLetterBakedScript), and /companies-letters.json carries
+        // every letter's for an SPA navigation and the app's letter list.
+        const letterEntries = letterList.map((l) => ({ slug: l.slug, n: l.n, page: l.page }));
+        const pagedLetters = letterList.filter((l) => l.page);
+        for (const l of pagedLetters) {
+          const rows = bySlug.get(l.slug);
+          const words = D.companyLetterCopy({ slug: l.slug, n: fmt(rows.length), day: COUNTED_ON || null, t: tCompany });
+          const path = D.companyLetterPath(l.slug);
+          const others = pagedLetters.filter((o) => o.slug !== l.slug);
+          write({
+            path,
+            title: words.title,
+            description: words.description,
+            content: `
+            ${breadcrumbNav([{ name: words.crumbHome, href: "/" }, { name: words.crumbCompanies, href: "/companies" }, { name: words.letter }])}
+            <h1 class="text-2xl font-bold mb-3">${esc(words.h1)}</h1>
+            <p class="text-muted-foreground mb-6">${esc(words.intro)}</p>
+            <ul class="grid gap-x-6 gap-y-1 sm:grid-cols-2 text-sm" data-companies-letter-rows="">
+              ${rows.map(rowLi).join("\n              ")}
+            </ul>${others.length ? `
+            <h2 class="text-lg font-semibold mt-8 mb-3">${esc(words.otherLetters)}</h2>
+            <p class="text-sm" data-companies-letter-nav="">${others.map((o) => `<a href="${D.companyLetterPath(o.slug)}" class="text-primary hover:underline">${esc(letterLabelOf(o.slug))}</a>`).join(" · ")}</p>` : ""}
+            <p class="text-sm mt-6"><a href="/companies" class="text-primary hover:underline">${esc(words.back)}</a></p>`,
+            jsonLd: [breadcrumbLd([{ name: words.crumbHome, path: "/" }, { name: words.crumbCompanies, path: "/companies" }, { name: words.letter, path }])],
+            headData: D.companyLetterBakedScript({ slug: l.slug, at: COUNTED_ON || null, rows, letters: letterEntries }),
+          });
+        }
+        writeFileSync(join(dist, "companies-letters.json"), JSON.stringify({ at: COUNTED_ON || null, letters: letterEntries, rows: Object.fromEntries(letterList.map((l) => [l.slug, bySlug.get(l.slug)])) }));
+        console.log(`[prerender-seo] /companies: ${fmt(primaries.length)} indexed company page(s), ${inline ? "every one listed inline" : `past ${fmt(inlineMax)}: ${D.COMPANIES_LETTER_PREVIEW} per letter page, every one on its letter's page`}; ${pagedLetters.length} letter page(s) (${D.COMPANY_LETTER_PAGE_MIN}+ companies each)${letterList.length > pagedLetters.length ? `, ${letterList.length - pagedLetters.length} letter(s) too small for a page, listed on /companies: ${letterList.filter((l) => !l.page).map((l) => `${letterLabelOf(l.slug)} (${l.n})`).join(", ")}` : ""}`);
       }
     }
 

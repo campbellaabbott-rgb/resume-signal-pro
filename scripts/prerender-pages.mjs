@@ -711,13 +711,21 @@ export const LANDER_GROWTH_LIVE = false;
  */
 export const LANDER_GROWTH_READS = 60;
 /**
- * The most company pages /companies may link (and so the most the bake
- * indexes): the directory's own link ceiling (scripts/crawl-graph-guard.mjs
- * DIRECTORY_LINK_CEILING, 1,200) less the page's other links with room. Past
- * it a page new to the index waits (companyDirectoryOverflow) rather than
- * become a page no directory links.
+ * The most company pages the directory may hold (and so the most the bake
+ * indexes). Round 13 held it to 1,100: /companies linked every one, under its
+ * link ceiling (scripts/crawl-graph-guard.mjs DIRECTORY_LINK_CEILING, 1,200).
+ * Round 14 gave each letter a page of its own (/companies/<letter>,
+ * src/lib/company/letters.ts): past COMPANIES_INLINE_MAX /companies links
+ * each letter's page and its largest employers, and every indexed company
+ * page is one followed link from its letter's page (or, under a letter too
+ * small for a page, from /companies itself), which the guard's
+ * directoryProblems holds. So the room is D7's own cap, LANDER_GROWTH_MAX
+ * (2,000): a letter page holds a letter's share of it, far under the
+ * ceiling (src/test/get-found-r14-company-letters.test.ts). Past it a page new
+ * to the index waits (companyDirectoryOverflow) rather than become a page no
+ * directory links.
  */
-export const COMPANIES_DIRECTORY_MAX = 1100;
+export const COMPANIES_DIRECTORY_MAX = 2000;
 
 export function selectLanders(companyFacet, { openOf, displayName = (c) => c.name.trim(), unreadable = () => false, max = 500, min = 8, keep = null, keepRatio = 0.5, keepFloor = LANDER_KEEP_FLOOR, keepFloorCap = LANDER_KEEP_FLOOR_CAP, pin = null, demand = null, demandMin = 50, demandCap = 40, growthMax = 0, admit = null }) {
   const size = (c) => (typeof c.open === "number" ? c.open : (c.count ?? 0));
@@ -1138,7 +1146,7 @@ export function contentFingerprint(text, { blindCounts = false } = {}) {
 }
 
 /** Page families whose numbers are counts measured at the build, not what the page says. */
-export const COUNT_BEARING = (path) => path === "/" || path === "/pricing" || path === "/jobs" || path === "/companies" || path === "/explore" || path === "/agents"
+export const COUNT_BEARING = (path) => path === "/" || path === "/pricing" || path === "/jobs" || path === "/companies" || /^\/companies\/[a-z0-9-]+$/.test(String(path)) || path === "/explore" || path === "/agents"
   // The four data pages print measured counts too (SEO-025's remainder: two
   // bakes 15 minutes apart re-dated all four on counts alone), and so does
   // /pricing since the homepage switch-over (its free card's open postings).
