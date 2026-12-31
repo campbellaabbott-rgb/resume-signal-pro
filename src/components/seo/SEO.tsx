@@ -46,8 +46,8 @@ export function SEO({ title, description, path, image, noIndex, canonicalPath, p
   // THE PAGE FAMILY'S OWN SHARE CARD (get-found round 29): the same lookup
   // the bake writes into the head a link preview reads, by the page's own
   // path (as the bake keys it), with its alt text and size. An address no
-  // family claims keeps the static head's card.
-  const card = shareCardFor(path);
+  // family claims keeps the static head's card, and so does a noindex page.
+  const card = shareCardFor(path, { live: !noIndex });
   const ogImage = image ?? (card.id ? card.image : `${SITE}/og-image.png`);
   const ogAlt = image ? null : card.alt;
   // Only an indexable page's own baked head is kept: a stub or a duplicate

@@ -17,7 +17,10 @@
  * - a card states no number (the files are committed; a count would go stale
  *   by the next bake), names no AI product but Claude, ChatGPT or Claude Code,
  *   never the dormant federal source, and the second-chance card says the
- *   commitment is the company's, never a promise of a job;
+ *   commitment is the company's, never a promise of a job, and no card
+ *   says "the employer's own site" for a page that carries agency postings;
+ * - a page that is not live (noindex, a stub, a closed posting) keeps the
+ *   default card: "you apply" on a closed posting is a false promise;
  * - the study and field cards say what their pages' own headings say;
  * - the lookup routes each family and leaves every other address the default;
  * - React writes the card, its alt, its size and summary_large_image.
@@ -81,7 +84,7 @@ describe("the card files", () => {
     const ids = SHARE_CARDS.map((c) => c.id);
     expect(ids.length).toBeGreaterThanOrEqual(30);
     expect(new Set(ids).size, "ids are unique").toBe(ids.length);
-    for (const id of ["home", "jobs", "posting", "company", "companies", "hub-second-chance", "study-pay", "widget"]) expect(ids).toContain(id);
+    for (const id of ["home", "jobs", "posting", "company", "companies", "hub-second-chance", "study-pay"]) expect(ids).toContain(id);
   });
 
   it.each(SHARE_CARDS.map((c) => [c.id] as const))("%s is a real 1200x630 PNG within its budget, carrying the words the module gives it", (id) => {
@@ -125,6 +128,10 @@ describe("what a card may say", () => {
     expect(words).not.toMatch(/\b(gemini|copilot|perplexity|openai|gpt-?\d|grok|llama|mistral|bard|deepseek)\b/i);
     expect(words).not.toMatch(/usajobs|federal/i);
     expect(c.alt.length).toBeLessThanOrEqual(420);
+  });
+
+  it("no card for a page that carries agency postings says you apply on the employer's own site", () => {
+    for (const c of SHARE_CARDS.filter((x) => x.id !== "company")) expect(`${c.title} ${c.sub}`, c.id).not.toMatch(/employer's own site/i);
   });
 
   it("the second-chance card says the commitment is the company's and never promises a job", () => {
@@ -177,7 +184,7 @@ describe("the lookup", () => {
     ["/companies", "companies"],
     ["/pay-transparency", "study-pay"],
     ["/research/ats-score-benchmarks", "study-ats"],
-    ["/job-board-widget", "widget"],
+    ["/job-board-widget", null],
     ["/guides/why-resumes-get-rejected", null],
     ["/pricing", null],
     ["/es/industrias/logistics", null],
@@ -188,6 +195,16 @@ describe("the lookup", () => {
     expect({ width: head.width, height: head.height, type: head.type }).toEqual({ width: 1200, height: 630, type: "image/png" });
     if (id) expect(head.alt).toBe(SHARE_CARDS.find((c) => c.id === id)!.alt);
     else expect(head.alt).toBe(DEFAULT_SHARE_CARD.alt);
+  });
+});
+
+describe("a page that is not live keeps the default card", () => {
+  it.each(["/jobs/posting/teamtailor/eworgmbh/8946010", "/jobs/company/iawmqy~ocs~CX_1", "/jobs/field/healthcare"])("%s, not live", (path) => {
+    expect(shareCardFor(path).id).not.toBeNull();
+    const head = shareCardFor(path, { live: false });
+    expect(head.id).toBeNull();
+    expect(head.image).toBe(`${SITE}${DEFAULT_SHARE_CARD.image}`);
+    expect(head.alt).toBe(DEFAULT_SHARE_CARD.alt);
   });
 });
 
@@ -216,6 +233,12 @@ describe("React's head carries the family's card", () => {
     expect(metaOf("og:image:height")).toBe("630");
     expect(metaOf("og:image:type")).toBe("image/png");
     expect(metaOf("twitter:card")).toBe("summary_large_image");
+  });
+
+  it("a noindex page's React head keeps the default card", async () => {
+    render(<HelmetProvider><SEO title="T" description="D." path="/jobs/company/not-carried" noIndex /></HelmetProvider>);
+    await waitFor(() => expect(metaOf("og:image")).toBe(`${SITE}${DEFAULT_SHARE_CARD.image}`));
+    expect(metaOf("og:image:alt")).toBe(DEFAULT_SHARE_CARD.alt);
   });
 
   it("a baked share tag of a kind React writes gives way to React's, so the head carries one of each", async () => {

@@ -33,4 +33,4 @@ export const SHARE_CARDS: ReadonlyArray<ShareCard>;
 export function shareCardPath(id: string): string;
 export function shareCardKey(path: string): string;
 export function shareCardIdFor(path: string): string | null;
-export function shareCardFor(path: string): ShareCardHead;
+export function shareCardFor(path: string, opts?: { live?: boolean }): ShareCardHead;

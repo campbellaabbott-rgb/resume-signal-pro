@@ -9,7 +9,14 @@
 // This module names, for an address, the 1200x630 card its head carries.
 // Both runtimes read it: the bake (scripts/prerender-seo.mjs composeHtml,
 // which is what a link preview reads, since none of them run scripts) and
-// React's head (src/components/seo/SEO.tsx), so the two never disagree.
+// React's head (src/components/seo/SEO.tsx), so the two agree wherever the
+// bake wrote a file. An address with no baked file is answered with the root
+// index.html, baked for "/": a link preview of it shows the homepage's card.
+//
+// A PAGE THAT IS NOT A LIVE PAGE KEEPS THE DEFAULT CARD (round 29 review): a
+// posting its employer closed, a retired posting's or company's stub, and any
+// noindex page. "One opening ... you apply" on a closed posting would tell the
+// reader to apply to a job that is gone.
 //
 // WHAT A CARD MAY SAY. Only what the page it stands for says of itself, and
 // nothing that changes between bakes: the images are files committed to
@@ -62,7 +69,7 @@ export const SHARE_CARD_FIELDS = Object.freeze([
   ["admin", "Administrative"],
 ]);
 
-const READ_FROM = "Each opening is read from the hiring system that published it, and you apply on the employer's own site.";
+const READ_FROM = "Each opening is read from the hiring system that published it, and you apply on the site that published it.";
 
 /**
  * Every card: its file (under SHARE_CARD_DIR), the small line above the title
@@ -73,14 +80,14 @@ export const SHARE_CARDS = Object.freeze([
   {
     id: "home", kicker: "Free job board",
     title: "Live jobs, straight from employers' own hiring systems",
-    sub: "Apply on the employer's own site. Searching needs no account.",
+    sub: "Apply on the site that published the job. Searching needs no account.",
     shown: "resumebooster.work",
     alt: "Resume Booster: live jobs, straight from employers' own hiring systems",
   },
   {
     id: "jobs", kicker: "Job board",
     title: "Live jobs from employers' own hiring systems",
-    sub: "Filter by keyword, location, remote and company. Apply on the employer's own site.",
+    sub: "Filter by keyword, location, remote and company. Apply on the site that published the job.",
     shown: "resumebooster.work/jobs",
     alt: "Resume Booster job board: live jobs from employers' own hiring systems",
   },
@@ -101,7 +108,7 @@ export const SHARE_CARDS = Object.freeze([
   {
     id: "hub-entry-level", kicker: "Job board · United States",
     title: "Entry-level jobs in the US",
-    sub: "Postings that ask for two years' experience or less, or are titled junior, graduate or intern.",
+    sub: "Postings that ask for two years' experience or less or, where no years are stated, are titled junior, graduate or intern.",
     shown: "resumebooster.work/jobs/entry-level",
     alt: "Entry-level jobs in the US on Resume Booster",
   },
@@ -122,7 +129,7 @@ export const SHARE_CARDS = Object.freeze([
   {
     id: "posting", kicker: "Job posting",
     title: "One opening, read from the hiring system that published it",
-    sub: "You apply on the employer's own site.",
+    sub: "You apply on the site that published it.",
     shown: "resumebooster.work/jobs",
     alt: "A job posting on Resume Booster, read from the hiring system that published it",
   },
@@ -130,7 +137,7 @@ export const SHARE_CARDS = Object.freeze([
     id: "company", kicker: "Company jobs",
     title: "One company's open roles, from the hiring system that lists them",
     sub: "You apply on the company's own site.",
-    shown: "resumebooster.work/companies",
+    shown: "resumebooster.work/jobs",
     alt: "A company's open roles on Resume Booster",
   },
   {
@@ -175,13 +182,6 @@ export const SHARE_CARDS = Object.freeze([
     shown: "resumebooster.work/research/ats-score-benchmarks",
     alt: "What's a good ATS score? Live benchmarks from real scans",
   },
-  {
-    id: "widget", kicker: "For your website",
-    title: "Put a live job board on your site",
-    sub: "Free, no account: every field, or one board per specialty, from employers' own career pages.",
-    shown: "resumebooster.work/job-board-widget",
-    alt: "Resume Booster's free job board widget for your website",
-  },
 ]);
 
 const BY_ID = new Map(SHARE_CARDS.map((c) => [c.id, c]));
@@ -197,7 +197,6 @@ const EXACT = {
   "/entry-level-index": "study-entry",
   "/hiring-trends": "study-trends",
   "/research/ats-score-benchmarks": "study-ats",
-  "/job-board-widget": "widget",
 };
 
 /** The card file's served path. */
@@ -230,10 +229,12 @@ export function shareCardIdFor(path) {
 
 /**
  * The share image an address carries: an absolute URL, its alt text, size and
- * type. Every address gets one; an address no family claims keeps the default.
+ * type. Every address gets one; an address no family claims keeps the default,
+ * and so does a page that is not live (`live: false`: noindex, a stub, a
+ * posting its employer closed).
  */
-export function shareCardFor(path) {
-  const id = shareCardIdFor(path);
+export function shareCardFor(path, { live = true } = {}) {
+  const id = live ? shareCardIdFor(path) : null;
   const card = id ? BY_ID.get(id) : null;
   return {
     id,

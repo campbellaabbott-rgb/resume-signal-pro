@@ -12,7 +12,7 @@ so the committed files stay true. Needs Pillow (any 9.x+) and node; the font
 is the site's own Inter (public/fonts, OFL), drawn at the weights below.
 
 Every PNG carries its own words in a tEXt chunk ("rb-share-card"), so the
-test (src/test/get-found-r29-share-cards.test.ts) fails when a card's words
+test (src/test/get-found-r29-share-cards.test.tsx) fails when a card's words
 in the module and in the file drift apart.
 """
 import json
