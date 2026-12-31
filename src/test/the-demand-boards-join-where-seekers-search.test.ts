@@ -25,15 +25,16 @@ import { M111, as110 } from "./helpers/board-111-demand";
 import { as111, twins111 } from "./helpers/board-112-more";
 import { as121 } from "./board-1230/as121";
 import { as122, twins122 } from "./board-1230/as122";
+import { as123, twins123 } from "./board-1230/as123";
 
 const ROOT = resolve(__dirname, "../..");
 const INDEX = codeOf(readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8"));
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 /** The catalogue as .111 left it: .112's more-employers adds undone (helpers/board-112-more.ts). */
-const JOB_SOURCES = as111(as121(as122(LIVE_SOURCES)));
+const JOB_SOURCES = as111(as121(as122(as123(LIVE_SOURCES))));
 const KEYS = JOB_SOURCES.map(key);
 const HAS = new Set(KEYS);
-const TWINS = twins111(twins122(JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(INDEX)?.[1] ?? ""}]`) as string[]));
+const TWINS = twins111(twins122(twins123(JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(INDEX)?.[1] ?? ""}]`) as string[])));
 const CLEAR = new Set(["greenhouse", "ashby", "workable", "teamtailor", "personio"]);
 
 describe(".111 is .110 plus the fixture", () => {

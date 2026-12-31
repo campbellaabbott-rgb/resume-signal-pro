@@ -339,7 +339,7 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "3e74c75a3ab84586",
+  sourcesHash: "77cfe32e0f4546fc",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -411,8 +411,11 @@ const PINNED = {
   // 44,634 since 2026-09-09.123, UP 6: startup + corporate R2 (src/test/fixtures/board-1230-startup-corporate.json).
   // 11 dead boards leave (each board after the first of them moves up at most 11 places), five boards follow their employer in place,
   // three namesakes are renamed, and 17 boards are appended after Parkland Health.
-  catalogSize: 44_634,
-  catalogHash: "42933a9370326e97",
+  // 44,775 since 2026-09-09.124, UP 141: startup + corporate R3 (src/test/fixtures/board-1230-startup-corporate-r3.json).
+  // Squire Technologies follows its employer in place (lever -> ashby getsquire) and 141 boards are appended after
+  // .123's last; no board's place moves.
+  catalogSize: 44_775,
+  catalogHash: "2ed463a1dcd93e41",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1689,7 +1692,9 @@ const PINNED = {
   // new appvault reader (vendors/appvault.ts); sources.ts CHANGED (catalogSize 44,628, above).
   // 2026-09-09.123 (startup + corporate R2, feat/1230-startup-corporate-r2): catalogue only (sources.ts CHANGED,
   // catalogSize 44,634, above); index.ts adds three RETIRED_TWIN_KEYS, three RENAMED_TOKENS and NAME_SYNC_VERSION 9.
-  buildVersion: "2026-09-09.123",
+  // 2026-09-09.124 (startup + corporate R3, feat/1230-startup-corporate-r3): catalogue only (sources.ts CHANGED,
+  // catalogSize 44,775, above); index.ts adds one RETIRED_TWIN_KEYS key (lever:getsquire).
+  buildVersion: "2026-09-09.124",
 };
 
 /**

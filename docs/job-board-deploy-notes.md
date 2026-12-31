@@ -8,6 +8,45 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.124
+
+Startup + corporate jobs, round 3, 2026-12-30 (feat/1230-startup-corporate-r3), on .123. No migration. Owner 2026-12-30:
+"We need to add more startup and corporate jobs", only jobs that don't need permission, and "I want jobs added assume
+you have space". Round 2b (~/.config/resumebooster/startup-corporate-1230/round2b/round2b.md) resolved three open
+registers (the YC directory, the DOL LCA disclosure FY26 Q4, the UK register of licensed sponsors) to 165 uncarried
+boards; round 3 ships the ones on cleared vendors after one live re-read each on 2026-12-30
+(src/test/fixtures/board-1230-startup-corporate-r3.json; vendor public APIs only, no 429 or challenge). Catalogue only:
+sources.ts, one RETIRED_TWIN_KEYS key and this constant. 44,634 -> 44,775 boards.
+- 141 boards appended after Instinct Science: 33 Greenhouse, 93 Ashby, 9 Lever, 4 JazzHR, 2 BambooHR. 1,758 open at the
+  read; 523 in the 30-day window on the dated feeds (1,679 open there); 79 open on the undated JazzHR and BambooHR lists,
+  which serve on their first-seen date as every carried board on those vendors does. 55 dated boards had no role in the
+  window at the read: they serve nothing until they post again (the board drops roles past FRESH_WINDOW_DAYS). Largest:
+  BTG Pactual (its main board; the catalogue had only its LA and Chile boards, no title overlaps), SolarWinds, DDN,
+  Relling, Tria Federal, OpenArt AI, Viridian Therapeutics, QuinStreet, E Tech Group, Atlas Air, FNS, Microsoft AI.
+  Names hand-checked: legal suffixes dropped (Viridian Therapeutics, OCMI, CelLink, JITX, ...), DDN (its own name), Luciq
+  (the register row was cut mid-name), Tau Motors, ActiveOps, Cibo Vita, Courtyard.io, Vega Claims (vegaclaims.com;
+  ashby:vega is a different Vega) and Luminate (greenhouse:luminate is Luminate the music-data company, luminatedata.com,
+  not the Luminate Medical the register named). Forge Critical (ashby:forge) is Forge Critical's board; the register's
+  Lever AI Inc. dba Forge only embeds it, so no register filing belongs to it.
+- One board follows its employer in place: Squire Technologies (lever:getsquire, a 404 board page with no postings ->
+  ashby:getsquire, which getsquire.com links). The token stays, so lever:getsquire joins RETIRED_TWIN_KEYS.
+- Not added, each with its reason in the fixture's notAdded (no board was left out for bytes): the 14 UKG and 4 Breezy
+  boards (AT RISK in the 2026-11-16 legal ledger; owner rule 2026-12-30); 4 Ashby tokens with a space (round-6 reader
+  fix); Forvis Mazars and Momentic (their tokens are other employers' on another vendor; company pages are keyed by
+  token, round 6).
+- EAB (greenhouse:eab, the last append; 35 open, 35 in the window) is added WITH A NOTE (owner 2026-12-30): on
+  2026-12-30, 29 of its 35 postings carried one first_published day (2026-12-08), which looks like a bulk re-publish, so
+  their dates may be the re-publish day, not the original posting day. The catalogue has no per-board re-dated flag
+  (AGE_UNDATED_VENDORS is vendor-wide and only sizes age bands), so the note lives in sources.ts's comment, the fixture's
+  datesNote and round3.md; the board serves those roles on first_published and they leave the window together ~2027-01-07.
+  The Weave repoint is NOT made: greenhouse:weave still lists two roles first published 2026-12-26, likely a different
+  Weave, so ashby:weave would share its token (round 6).
+- board-collisions.ts regenerates unchanged (no new shared token), so agent-mcp needs nothing. employer-aliases unchanged.
+- layoff-filings ships the catalogue copy as 2026-12-30.3.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzz-startup1230r3.sh (SC3-0..SC3-4); set VDSC3_DEPLOYED_AT to the
+  paste time so SC3-2/SC3-4 judge after 48 h.
+- Upload tally: 4,403,441 bytes (+4,127 over .123's 4,399,314), 36,559 under the 4,440,000 trigger.
+
 ## 2026-09-09.123
 
 Startup + corporate jobs, round 2, 2026-12-30 (feat/1230-startup-corporate-r2), on .122. No migration. Owner 2026-12-30:

@@ -1,0 +1,1705 @@
+{
+ "build": "2026-09-09.124",
+ "readOn": "2026-12-30",
+ "base": {
+  "ref": "feat/1230-startup-corporate-r2",
+  "commit": "61cba3a73",
+  "catalogSize": 44634,
+  "appendedAfter": "jazzhr:instinctscience"
+ },
+ "why": "Owner, 2026-12-30: \"We need to add more startup and corporate jobs\", and the rule \"jobs that don't need permission\". Round 2b (~/.config/resumebooster/startup-corporate-1230/round2b/round2b.md) resolved names from three open registers (the YC directory, the DOL LCA disclosure FY26 Q4, the UK register of licensed sponsors) to 165 verified uncarried boards and 2 repoints. Round 3 ships the ones on cleared vendors (Greenhouse, Ashby, Lever, JazzHR, BambooHR) after one live re-read of each on 2026-12-30T22:21:08Z...22:26:37Z (r3/probe-r3.json + .requests.tsv; vendor public APIs only, one reader per host, >=1.6 s apart, a generic User-Agent, no 429 or challenge). UKG, Breezy, Workday, Rippling, Workable, SmartRecruiters, Pinpoint and Eightfold were not read.",
+ "requests": {
+  "greenhouse.io 200": 72,
+  "ashbyhq.com 200": 192,
+  "applytojob.com 200": 4,
+  "bamboohr.com 200": 4,
+  "lever.co 200": 19,
+  "lever.co 404": 1
+ },
+ "inWindowBasis": "The date in the feed, as the readers store it: Greenhouse first_published, Lever createdAt, Ashby publishedAt, within the 30 days before the read. JazzHR and BambooHR lists carry no date (inWindow null). The board serves only roles first published inside the window (FRESH_WINDOW_DAYS), so a dated board with inWindow 0 (55 of the 141) serves nothing until it posts again; it is carried so its next postings are read.",
+ "catalogue": {
+  "before": 44634,
+  "appended": 141,
+  "after": 44775
+ },
+ "repointed": [
+  {
+   "from": "lever:getsquire",
+   "to": "ashby:getsquire",
+   "name": "Squire Technologies",
+   "oldRead": "api.lever.co answers 200 with 0 postings and jobs.lever.co/getsquire is a 404 page",
+   "total": 3,
+   "inWindow": 1,
+   "twinKey": true,
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "evidence": "Ashby org 'SQUIRE', website https://getsquire.com/ (Squire Technologies Inc., the barbershop software company); getsquire.com's careers page links jobs.ashbyhq.com/getsquire (round 2b). The catalogue's 'Getsquire' was its Lever token's name."
+  }
+ ],
+ "retiredTwinKeysAdded": [
+  "lever:getsquire"
+ ],
+ "appended": [
+  {
+   "key": "greenhouse:btgpactual",
+   "name": "BTG Pactual",
+   "total": 210,
+   "inWindow": 68,
+   "list": "uk",
+   "applyHosts": [
+    "carreiras.btgpactual.com"
+   ],
+   "nameEvidence": "feed name 'BTG Pactual'; slug guess verified by exact-name (feed 'BTG Pactual'); https://boards-api.greenhouse.io/v1/boards/btgpactual/jobs"
+  },
+  {
+   "key": "greenhouse:solarwinds",
+   "name": "SolarWinds",
+   "total": 71,
+   "inWindow": 27,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.solarwinds.com"
+   ],
+   "nameEvidence": "feed name 'SolarWinds'; register domain solarwinds.com; slug guess verified by website (feed 'SolarWinds'); https://boards-api.greenhouse.io/v1/boards/solarwinds/jobs"
+  },
+  {
+   "key": "ashby:ddn",
+   "name": "DDN",
+   "total": 55,
+   "inWindow": 27,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'DDN'; website https://www.ddn.com/; register domain ddn.com; linked from own site; name: its Ashby org and site use DDN; https://api.ashbyhq.com/posting-api/job-board/ddn"
+  },
+  {
+   "key": "ashby:Relling",
+   "name": "Relling",
+   "total": 34,
+   "inWindow": 22,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Relling'; website https://rellingsystems.com; register domain relling.co; linked from own site; https://api.ashbyhq.com/posting-api/job-board/Relling"
+  },
+  {
+   "key": "greenhouse:triafederal",
+   "name": "Tria Federal",
+   "total": 44,
+   "inWindow": 19,
+   "list": "lca",
+   "applyHosts": [
+    "triafed.com"
+   ],
+   "nameEvidence": "feed name 'Tria Federal'; register domain triafed.com; linked from own site; https://boards-api.greenhouse.io/v1/boards/triafederal/jobs"
+  },
+  {
+   "key": "ashby:openart",
+   "name": "OpenArt AI",
+   "total": 35,
+   "inWindow": 19,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'OpenArt AI'; website https://openart.ai/; register domain openart.ai; linked from own site; https://api.ashbyhq.com/posting-api/job-board/openart"
+  },
+  {
+   "key": "greenhouse:viridiantherapeuticsinc",
+   "name": "Viridian Therapeutics",
+   "total": 33,
+   "inWindow": 19,
+   "list": "lca",
+   "applyHosts": [
+    "www.viridiantherapeutics.com"
+   ],
+   "nameEvidence": "feed name 'Viridian Therapeutics, Inc.'; register domain viridiantherapeutics.com; linked from own site; https://boards-api.greenhouse.io/v1/boards/viridiantherapeuticsinc/jobs"
+  },
+  {
+   "key": "greenhouse:quinstreet",
+   "name": "QuinStreet",
+   "total": 27,
+   "inWindow": 15,
+   "list": "lca",
+   "applyHosts": [
+    "www.quinstreet.com"
+   ],
+   "nameEvidence": "feed name 'QuinStreet'; register domain quinstreet.com; linked from own site; https://boards-api.greenhouse.io/v1/boards/quinstreet/jobs"
+  },
+  {
+   "key": "greenhouse:etechgroup",
+   "name": "E Tech Group",
+   "total": 82,
+   "inWindow": 14,
+   "list": "lca",
+   "applyHosts": [
+    "etechgroup.com"
+   ],
+   "nameEvidence": "feed name 'E Tech Group'; register domain etechgroup.com; slug guess verified by website (feed 'E Tech Group'); https://boards-api.greenhouse.io/v1/boards/etechgroup/jobs"
+  },
+  {
+   "key": "greenhouse:atlasair",
+   "name": "Atlas Air",
+   "total": 42,
+   "inWindow": 13,
+   "list": "lca",
+   "applyHosts": [
+    "www.atlasairworldwide.com"
+   ],
+   "nameEvidence": "feed name 'Atlas Air'; register domain atlasair.com; slug guess verified by exact-name (feed 'Atlas Air'); https://boards-api.greenhouse.io/v1/boards/atlasair/jobs"
+  },
+  {
+   "key": "greenhouse:fnsinc",
+   "name": "FNS",
+   "total": 99,
+   "inWindow": 12,
+   "list": "lca",
+   "applyHosts": [
+    "www.fnsusa.com"
+   ],
+   "nameEvidence": "feed name 'FNS, INC'; register domain fnsusa.com; slug guess verified by website (feed 'FNS, INC'); https://boards-api.greenhouse.io/v1/boards/fnsinc/jobs"
+  },
+  {
+   "key": "greenhouse:microsoftcorporation",
+   "name": "Microsoft AI",
+   "total": 88,
+   "inWindow": 12,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'Microsoft AI'; register domain microsoft.com; slug guess verified by exact-name (feed 'Microsoft AI'); https://boards-api.greenhouse.io/v1/boards/microsoftcorporation/jobs"
+  },
+  {
+   "key": "ashby:vegatech",
+   "name": "Vega Claims",
+   "total": 20,
+   "inWindow": 12,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Vega'; website https://www.vegaclaims.com/; register domain vegaclaims.com; linked from own site; name: vegaclaims.com's own title; ashby:vega is a different Vega (vega-alts.com); https://api.ashbyhq.com/posting-api/job-board/vegatech"
+  },
+  {
+   "key": "greenhouse:empowerpharmacy",
+   "name": "Empower Pharmacy",
+   "total": 32,
+   "inWindow": 11,
+   "list": "lca",
+   "applyHosts": [
+    "careers.empowerpharmacy.com"
+   ],
+   "nameEvidence": "feed name 'Empower Pharmacy'; register domain empowerpharmacy.com; linked from own site; https://boards-api.greenhouse.io/v1/boards/empowerpharmacy/jobs"
+  },
+  {
+   "key": "ashby:abaka.ai",
+   "name": "Abaka AI",
+   "total": 24,
+   "inWindow": 9,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Abaka AI'; website https://www.abaka.ai/; register domain abaka.ai; linked from own site; https://api.ashbyhq.com/posting-api/job-board/abaka.ai"
+  },
+  {
+   "key": "greenhouse:standishmanagement",
+   "name": "Standish Management",
+   "total": 27,
+   "inWindow": 8,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'Standish Management'; register domain standishmanagement.com; linked from own site; https://boards-api.greenhouse.io/v1/boards/standishmanagement/jobs"
+  },
+  {
+   "key": "greenhouse:agilysys",
+   "name": "Agilysys",
+   "total": 16,
+   "inWindow": 8,
+   "list": "lca,uk",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'Agilysys'; register domain agilysys.com; slug guess verified by exact-name (feed 'Agilysys'); https://boards-api.greenhouse.io/v1/boards/agilysys/jobs"
+  },
+  {
+   "key": "ashby:newtonx",
+   "name": "NewtonX",
+   "total": 15,
+   "inWindow": 8,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'NewtonX'; website https://www.newtonx.com/; register domain newtonx.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/newtonx"
+  },
+  {
+   "key": "lever:rosaiclabs",
+   "name": "RosaicLabs",
+   "total": 22,
+   "inWindow": 7,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "nameEvidence": "feed name 'RosaicLabs'; register domain rosaiclabs.com; linked from own site; https://api.lever.co/v0/postings/rosaiclabs?mode=json"
+  },
+  {
+   "key": "ashby:artificial-societies",
+   "name": "Artificial Societies",
+   "total": 7,
+   "inWindow": 7,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Artificial Societies'; website https://societies.ai/; register domain societies.ai; slug guess verified by website (feed 'Artificial Societies'); https://api.ashbyhq.com/posting-api/job-board/artificial-societies"
+  },
+  {
+   "key": "greenhouse:farmcreditbankoftexas",
+   "name": "Farm Credit Bank of Texas",
+   "total": 14,
+   "inWindow": 6,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'Farm Credit Bank of Texas'; register domain farmcreditbank.com; linked from own site; https://boards-api.greenhouse.io/v1/boards/farmcreditbankoftexas/jobs"
+  },
+  {
+   "key": "greenhouse:si",
+   "name": "SimplyInsured",
+   "total": 8,
+   "inWindow": 6,
+   "list": "yc",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'SimplyInsured'; register domain simplyinsured.com; linked from own site; https://boards-api.greenhouse.io/v1/boards/si/jobs"
+  },
+  {
+   "key": "greenhouse:veritiongroupllc",
+   "name": "Verition Group",
+   "total": 14,
+   "inWindow": 5,
+   "list": "lca",
+   "applyHosts": [
+    "www.verition.com"
+   ],
+   "nameEvidence": "feed name 'Verition Group LLC'; register domain veritionfund.com; slug guess verified by exact-name (feed 'Verition Group LLC'); https://boards-api.greenhouse.io/v1/boards/veritiongroupllc/jobs"
+  },
+  {
+   "key": "ashby:nowadays",
+   "name": "Nowadays",
+   "total": 8,
+   "inWindow": 5,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Nowadays'; website https://www.nowadays.ai/; register domain nowadays.ai; linked from own site; https://api.ashbyhq.com/posting-api/job-board/nowadays"
+  },
+  {
+   "key": "ashby:billgo",
+   "name": "BillGO",
+   "total": 5,
+   "inWindow": 5,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'BillGO'; website https://billgo.com/; register domain billgo.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/billgo"
+  },
+  {
+   "key": "ashby:hoyoverse",
+   "name": "HoYoverse",
+   "total": 24,
+   "inWindow": 4,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'HoYoverse'; website https://www.hoyoverse.com/; register domain hoyoverse.com; slug guess verified by website (feed 'HoYoverse'); https://api.ashbyhq.com/posting-api/job-board/hoyoverse"
+  },
+  {
+   "key": "lever:nuvacore",
+   "name": "Nuvacore",
+   "total": 23,
+   "inWindow": 4,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "nameEvidence": "feed name 'NUVACORE'; register domain nuvacore.ai; linked from own site; https://api.lever.co/v0/postings/nuvacore?mode=json"
+  },
+  {
+   "key": "greenhouse:archlynkllc",
+   "name": "ArchLynk",
+   "total": 20,
+   "inWindow": 4,
+   "list": "lca",
+   "applyHosts": [
+    "archlynk.com"
+   ],
+   "nameEvidence": "feed name 'ArchLynk '; register domain archlynk.com; slug guess verified by website (feed 'ArchLynk '); https://boards-api.greenhouse.io/v1/boards/archlynkllc/jobs"
+  },
+  {
+   "key": "ashby:quo",
+   "name": "Quo",
+   "total": 11,
+   "inWindow": 4,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Quo'; website https://www.quo.com/; register domain quo.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/quo"
+  },
+  {
+   "key": "greenhouse:ocmiinc",
+   "name": "OCMI",
+   "total": 10,
+   "inWindow": 4,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'OCMI, Inc.'; register domain ocmi.com; slug guess verified by exact-name (feed 'OCMI, Inc.'); https://boards-api.greenhouse.io/v1/boards/ocmiinc/jobs"
+  },
+  {
+   "key": "ashby:tamarindbio",
+   "name": "Tamarind Bio",
+   "total": 7,
+   "inWindow": 4,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Tamarind Bio'; website https://www.tamarind.bio/; register domain tamarind.bio; linked from own site; https://api.ashbyhq.com/posting-api/job-board/tamarindbio"
+  },
+  {
+   "key": "ashby:kivo-health",
+   "name": "Kivo Health",
+   "total": 6,
+   "inWindow": 4,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Kivo Health'; website https://kivohealth.com/; register domain kivohealth.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/kivo-health"
+  },
+  {
+   "key": "greenhouse:overwatch",
+   "name": "Overwatch",
+   "total": 6,
+   "inWindow": 4,
+   "list": "yc",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'Overwatch'; register domain overwatchdata.ai; slug guess verified by exact-name (feed 'Overwatch'); https://boards-api.greenhouse.io/v1/boards/overwatch/jobs"
+  },
+  {
+   "key": "ashby:craniometrix",
+   "name": "Craniometrix",
+   "total": 5,
+   "inWindow": 4,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Craniometrix'; website https://www.craniometrix.com/; register domain craniometrix.com; slug guess verified by website (feed 'Craniometrix'); https://api.ashbyhq.com/posting-api/job-board/craniometrix"
+  },
+  {
+   "key": "ashby:lato",
+   "name": "LATO",
+   "total": 4,
+   "inWindow": 4,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'LATO'; website https://www.lato.com/; register domain lato.com; slug guess verified by website (feed 'LATO'); https://api.ashbyhq.com/posting-api/job-board/lato"
+  },
+  {
+   "key": "greenhouse:cellink",
+   "name": "CelLink",
+   "total": 24,
+   "inWindow": 3,
+   "list": "lca",
+   "applyHosts": [
+    "cellinktechnologies.com"
+   ],
+   "nameEvidence": "feed name 'CelLink Corporation'; register domain cllnk.com; linked from own site; https://boards-api.greenhouse.io/v1/boards/cellink/jobs"
+  },
+  {
+   "key": "ashby:chariot",
+   "name": "Chariot",
+   "total": 20,
+   "inWindow": 3,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Chariot'; website https://www.givechariot.com/; register domain givechariot.com; slug guess verified by website (feed 'Chariot'); https://api.ashbyhq.com/posting-api/job-board/chariot"
+  },
+  {
+   "key": "ashby:hedge",
+   "name": "Hedge Specialty",
+   "total": 19,
+   "inWindow": 3,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Hedge Specialty'; website https://www.hedgespecialty.com/; register domain hedgespecialty.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/hedge"
+  },
+  {
+   "key": "greenhouse:keystone",
+   "name": "Keystone Strategy",
+   "total": 19,
+   "inWindow": 3,
+   "list": "lca",
+   "applyHosts": [
+    "www.keystone.com"
+   ],
+   "nameEvidence": "feed name 'Keystone'; register domain keystone.com; slug guess verified by website (feed 'Keystone'); https://boards-api.greenhouse.io/v1/boards/keystone/jobs"
+  },
+  {
+   "key": "ashby:pocket",
+   "name": "Pocket",
+   "total": 14,
+   "inWindow": 3,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Pocket'; website https://heypocket.com/; register domain heypocket.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/pocket"
+  },
+  {
+   "key": "ashby:bolna",
+   "name": "Bolna AI",
+   "total": 12,
+   "inWindow": 3,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Bolna AI'; website https://www.bolna.ai/; register domain bolna.ai; linked from own site; https://api.ashbyhq.com/posting-api/job-board/bolna"
+  },
+  {
+   "key": "ashby:Agave",
+   "name": "Agave",
+   "total": 9,
+   "inWindow": 3,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Agave'; website https://www.useagave.com/; register domain useagave.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/Agave"
+  },
+  {
+   "key": "ashby:complif",
+   "name": "Complif",
+   "total": 8,
+   "inWindow": 4,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Complif'; website https://www.complif.com/; register domain complif.com; slug guess verified by website (feed 'Complif'); https://api.ashbyhq.com/posting-api/job-board/complif"
+  },
+  {
+   "key": "ashby:crowdvolt",
+   "name": "CrowdVolt",
+   "total": 6,
+   "inWindow": 3,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'CrowdVolt'; website https://www.crowdvolt.com/; register domain crowdvolt.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/crowdvolt"
+  },
+  {
+   "key": "ashby:gather",
+   "name": "Gather",
+   "total": 3,
+   "inWindow": 3,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Gather'; website https://www.gatherhq.com/; register domain gatherhq.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/gather"
+  },
+  {
+   "key": "greenhouse:artisanpartners",
+   "name": "Artisan Partners",
+   "total": 13,
+   "inWindow": 2,
+   "list": "uk",
+   "applyHosts": [
+    "www.artisanpartners.com"
+   ],
+   "nameEvidence": "feed name 'Artisan Partners'; slug guess verified by exact-name (feed 'Artisan Partners'); https://boards-api.greenhouse.io/v1/boards/artisanpartners/jobs"
+  },
+  {
+   "key": "ashby:firstwork",
+   "name": "Firstwork",
+   "total": 11,
+   "inWindow": 2,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Firstwork'; website https://firstwork.com/careers; register domain firstwork.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/firstwork"
+  },
+  {
+   "key": "ashby:greatquestion",
+   "name": "Great Question",
+   "total": 7,
+   "inWindow": 2,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Great Question'; website https://greatquestion.co/; register domain greatquestion.co; linked from own site; https://api.ashbyhq.com/posting-api/job-board/greatquestion"
+  },
+  {
+   "key": "ashby:avallon",
+   "name": "Avallon",
+   "total": 7,
+   "inWindow": 2,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Avallon'; website https://www.avallon.ai/; register domain avallon.ai; linked from own site; https://api.ashbyhq.com/posting-api/job-board/avallon"
+  },
+  {
+   "key": "ashby:InscribeAI",
+   "name": "Inscribe",
+   "total": 6,
+   "inWindow": 2,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Inscribe'; website https://www.inscribe.ai/; register domain inscribe.ai; linked from own site; https://api.ashbyhq.com/posting-api/job-board/InscribeAI"
+  },
+  {
+   "key": "ashby:jiga",
+   "name": "Jiga",
+   "total": 6,
+   "inWindow": 2,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Jiga'; website https://jiga.io/about-us/; register domain jiga.io; slug guess verified by website (feed 'Jiga'); https://api.ashbyhq.com/posting-api/job-board/jiga"
+  },
+  {
+   "key": "greenhouse:activeops",
+   "name": "ActiveOps",
+   "total": 6,
+   "inWindow": 2,
+   "list": "uk",
+   "applyHosts": [
+    "activeops.com"
+   ],
+   "nameEvidence": "feed name 'Activeops'; slug guess verified by exact-name (feed 'Activeops'); name: the company's own spelling; https://boards-api.greenhouse.io/v1/boards/activeops/jobs"
+  },
+  {
+   "key": "ashby:halluminate",
+   "name": "Halluminate",
+   "total": 5,
+   "inWindow": 2,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Halluminate'; website https://www.halluminate.ai/; register domain halluminate.ai; linked from own site; https://api.ashbyhq.com/posting-api/job-board/halluminate"
+  },
+  {
+   "key": "ashby:pasito",
+   "name": "Pasito",
+   "total": 5,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Pasito'; website https://pasito.ai/; register domain pasito.ai; slug guess verified by website (feed 'Pasito'); https://api.ashbyhq.com/posting-api/job-board/pasito"
+  },
+  {
+   "key": "ashby:onerobot",
+   "name": "One Robot",
+   "total": 5,
+   "inWindow": 2,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'One Robot'; website https://www.onerobot.io/; register domain onerobot.io; slug guess verified by website (feed 'One Robot'); https://api.ashbyhq.com/posting-api/job-board/onerobot"
+  },
+  {
+   "key": "lever:fintual",
+   "name": "Fintual",
+   "total": 4,
+   "inWindow": 2,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "nameEvidence": "feed name 'Fintual'; register domain fintual.com; linked from own site; https://api.lever.co/v0/postings/fintual?mode=json"
+  },
+  {
+   "key": "ashby:fernstone",
+   "name": "Fernstone",
+   "total": 3,
+   "inWindow": 2,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Fernstone'; website https://fernstone.com; register domain fernstone.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/fernstone"
+  },
+  {
+   "key": "greenhouse:tau",
+   "name": "Tau Motors",
+   "total": 3,
+   "inWindow": 2,
+   "list": "lca",
+   "applyHosts": [
+    "www.taumotors.com"
+   ],
+   "nameEvidence": "feed name 'Tau'; register domain taumotors.com; linked from own site; name: the board's apply links are taumotors.com; 'Tau' alone is a namesake of many; https://boards-api.greenhouse.io/v1/boards/tau/jobs"
+  },
+  {
+   "key": "ashby:boostly",
+   "name": "Boostly",
+   "total": 3,
+   "inWindow": 2,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Boostly'; website https://www.boostly.com/; register domain boostly.com; slug guess verified by website (feed 'Boostly'); https://api.ashbyhq.com/posting-api/job-board/boostly"
+  },
+  {
+   "key": "ashby:shasta",
+   "name": "Shasta Health",
+   "total": 2,
+   "inWindow": 2,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Shasta Health'; website https://shasta.health/; register domain shasta.health; linked from own site; https://api.ashbyhq.com/posting-api/job-board/shasta"
+  },
+  {
+   "key": "ashby:forge",
+   "name": "Forge Critical",
+   "total": 2,
+   "inWindow": 2,
+   "list": "ashby-org",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Forge Critical'; website https://forgecritical.com/ (FORGE | Mission Critical, data-center delivery; its postings are project-controls and fiber-delivery roles); found because withforge.com (the LCA register's Lever AI Inc. dba Forge, a DIFFERENT employer) embeds this board. The board is Forge Critical's; no register filing of Lever AI Inc. belongs to it; https://api.ashbyhq.com/posting-api/job-board/forge"
+  },
+  {
+   "key": "greenhouse:tenant",
+   "name": "Tenant",
+   "total": 2,
+   "inWindow": 2,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'Tenant'; register domain tenantinc.com; linked from own site; https://boards-api.greenhouse.io/v1/boards/tenant/jobs"
+  },
+  {
+   "key": "ashby:biorender-inc",
+   "name": "BioRender",
+   "total": 17,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'BioRender'; website https://www.biorender.com/; register domain biorender.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/biorender-inc"
+  },
+  {
+   "key": "ashby:tolmo",
+   "name": "Tolmo",
+   "total": 12,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Tolmo'; website https://tolmo.com; register domain tolmo.com; slug guess verified by website (feed 'Tolmo'); https://api.ashbyhq.com/posting-api/job-board/tolmo"
+  },
+  {
+   "key": "ashby:verahealth",
+   "name": "Vera Health",
+   "total": 9,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Vera Health'; website https://www.verahealth.ai; register domain vera-health.ai; linked from own site; https://api.ashbyhq.com/posting-api/job-board/verahealth"
+  },
+  {
+   "key": "ashby:fours",
+   "name": "Fours",
+   "total": 6,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Fours'; website https://www.fours.com/; register domain fours.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/fours"
+  },
+  {
+   "key": "ashby:luminal",
+   "name": "Luminal",
+   "total": 6,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Luminal'; website https://luminal.com; register domain luminal.com; slug guess verified by website (feed 'Luminal'); https://api.ashbyhq.com/posting-api/job-board/luminal"
+  },
+  {
+   "key": "ashby:commodityai",
+   "name": "CommodityAI",
+   "total": 4,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'CommodityAI'; website https://www.commodityai.com/; register domain commodityai.io; linked from own site; https://api.ashbyhq.com/posting-api/job-board/commodityai"
+  },
+  {
+   "key": "greenhouse:courtyardinc",
+   "name": "Courtyard.io",
+   "total": 4,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'Courtyard Inc.'; register domain courtyard.io; linked from own site; https://boards-api.greenhouse.io/v1/boards/courtyardinc/jobs; name: the company's own brand (courtyard.io); 'Courtyard' alone is the Marriott hotel brand"
+  },
+  {
+   "key": "ashby:mundo-ai",
+   "name": "Mundo AI",
+   "total": 4,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Mundo AI'; website https://mundoai.world/; register domain mundoai.world; slug guess verified by website (feed 'Mundo AI'); https://api.ashbyhq.com/posting-api/job-board/mundo-ai"
+  },
+  {
+   "key": "ashby:korza",
+   "name": "Korza",
+   "total": 4,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Korza'; website https://korza.com; register domain korza.com; slug guess verified by website (feed 'Korza'); https://api.ashbyhq.com/posting-api/job-board/korza"
+  },
+  {
+   "key": "greenhouse:ltse",
+   "name": "Long Term Stock Exchange",
+   "total": 3,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'LTSE'; register domain ltse.com; linked from own site; https://boards-api.greenhouse.io/v1/boards/ltse/jobs"
+  },
+  {
+   "key": "ashby:hypercubic",
+   "name": "Hypercubic",
+   "total": 2,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Hypercubic'; website https://hypercubic.ai?utm_source=ashby; register domain hypercubic.ai; linked from own site; https://api.ashbyhq.com/posting-api/job-board/hypercubic"
+  },
+  {
+   "key": "ashby:amboras",
+   "name": "Amboras",
+   "total": 1,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Amboras Inc'; website https://www.amboras.com/; register domain amboras.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/amboras"
+  },
+  {
+   "key": "ashby:dili",
+   "name": "Dili",
+   "total": 1,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Dili'; website https://www.dili.com/; register domain dili.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/dili"
+  },
+  {
+   "key": "lever:culdesac",
+   "name": "Culdesac",
+   "total": 1,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "nameEvidence": "feed name 'Culdesac'; register domain culdesac.com; linked from own site; https://api.lever.co/v0/postings/culdesac?mode=json"
+  },
+  {
+   "key": "ashby:Lucid-Bots",
+   "name": "Lucid Bots",
+   "total": 1,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Lucid Bots'; website https://www.lucidbots.com/; register domain lucidbots.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/Lucid-Bots"
+  },
+  {
+   "key": "ashby:upflow",
+   "name": "Upflow",
+   "total": 1,
+   "inWindow": 1,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Upflow'; website https://upflow.io/; register domain upflow.io; slug guess verified by website (feed 'Upflow'); https://api.ashbyhq.com/posting-api/job-board/upflow"
+  },
+  {
+   "key": "jazzhr:procdna",
+   "name": "ProcDNA",
+   "total": 55,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "procdna.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'ProcDNA - Career Page'; register domain procdna.com; linked from own site; https://procdna.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "ashby:artificialanalysis",
+   "name": "Artificial Analysis",
+   "total": 18,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Artificial Analysis, Inc.'; website https://artificialanalysis.ai/; register domain artificialanalysis.ai; linked from own site; https://api.ashbyhq.com/posting-api/job-board/artificialanalysis"
+  },
+  {
+   "key": "jazzhr:imperativecare",
+   "name": "Imperative Care",
+   "total": 13,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "imperativecare.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'Imperative Care - Career Page'; register domain imperativecare.com; linked from own site; https://imperativecare.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "greenhouse:spaceium",
+   "name": "Spaceium",
+   "total": 11,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'Spaceium'; register domain spaceium.com; linked from own site; https://boards-api.greenhouse.io/v1/boards/spaceium/jobs"
+  },
+  {
+   "key": "ashby:brighterway",
+   "name": "Brighterway",
+   "total": 10,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Brighterway'; website https://www.brighterway.ai/; register domain brighterway.ai; slug guess verified by website (feed 'Brighterway'); https://api.ashbyhq.com/posting-api/job-board/brighterway"
+  },
+  {
+   "key": "ashby:variance",
+   "name": "Variance",
+   "total": 9,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Variance'; website https://www.variance.com; register domain variance.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/variance"
+  },
+  {
+   "key": "ashby:Verne",
+   "name": "Verne",
+   "total": 8,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Verne'; website https://www.vernerobotics.com/; register domain vernerobotics.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/Verne"
+  },
+  {
+   "key": "ashby:DiligenceSquared",
+   "name": "DiligenceSquared",
+   "total": 8,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'DiligenceSquared'; website https://diligencesquared.com; register domain diligencesquared.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/DiligenceSquared"
+  },
+  {
+   "key": "lever:hsag",
+   "name": "Health Services Advisory Group",
+   "total": 7,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "nameEvidence": "feed name 'Health Services Advisory Group, Inc.'; register domain hsag.com; linked from own site; https://api.lever.co/v0/postings/hsag?mode=json"
+  },
+  {
+   "key": "ashby:interfere",
+   "name": "Interfere",
+   "total": 6,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Interfere'; website https://interfere.com/; register domain interfere.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/interfere"
+  },
+  {
+   "key": "ashby:zensors",
+   "name": "Zensors",
+   "total": 6,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Zensors'; website https://zensors.com; register domain zensors.com; slug guess verified by website (feed 'Zensors'); https://api.ashbyhq.com/posting-api/job-board/zensors"
+  },
+  {
+   "key": "ashby:andromedasurgical",
+   "name": "Andromeda Surgical",
+   "total": 6,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Andromeda Surgical'; website https://www.andromedasurgical.com/; register domain andromedasurgical.com; slug guess verified by website (feed 'Andromeda Surgical'); https://api.ashbyhq.com/posting-api/job-board/andromedasurgical"
+  },
+  {
+   "key": "ashby:dodo",
+   "name": "Dodo",
+   "total": 6,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Dodo'; website https://dodo.ai/; register domain dodo.ai; slug guess verified by website (feed 'Dodo'); https://api.ashbyhq.com/posting-api/job-board/dodo"
+  },
+  {
+   "key": "greenhouse:aon3d",
+   "name": "AON3D",
+   "total": 5,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'AON3D Careers'; register domain aon3d.com; linked from own site; https://boards-api.greenhouse.io/v1/boards/aon3d/jobs"
+  },
+  {
+   "key": "ashby:laminar-jobs",
+   "name": "Laminar",
+   "total": 5,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Laminar'; website https://www.laminar.com/; register domain laminar.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/laminar-jobs"
+  },
+  {
+   "key": "ashby:Diode",
+   "name": "Diode",
+   "total": 5,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Diode'; website https://www.diode.computer; register domain diode.computer; linked from own site; https://api.ashbyhq.com/posting-api/job-board/Diode"
+  },
+  {
+   "key": "jazzhr:tripaccareers",
+   "name": "Tri-Pac",
+   "total": 5,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "tripaccareers.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'Tri-Pac | Hubot - Career Page'; register domain tri-pac.us; linked from own site; https://tripaccareers.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "ashby:GovEagle",
+   "name": "GovEagle",
+   "total": 4,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'GovEagle'; website https://www.goveagle.com/; register domain goveagle.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/GovEagle"
+  },
+  {
+   "key": "ashby:answerthis",
+   "name": "AnswerThis",
+   "total": 4,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'AnswerThis'; website https://answerthis.io/; register domain answerthis.io; linked from own site; https://api.ashbyhq.com/posting-api/job-board/answerthis"
+  },
+  {
+   "key": "ashby:praxisrobotics",
+   "name": "Praxis Robotics",
+   "total": 4,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Praxis Robotics'; website https://www.praxisrobotics.io/; register domain praxisrobotics.io; slug guess verified by website (feed 'Praxis Robotics'); https://api.ashbyhq.com/posting-api/job-board/praxisrobotics"
+  },
+  {
+   "key": "ashby:spherecast",
+   "name": "Spherecast",
+   "total": 4,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Spherecast'; website https://spherecast.ai; register domain spherecast.ai; slug guess verified by website (feed 'Spherecast'); https://api.ashbyhq.com/posting-api/job-board/spherecast"
+  },
+  {
+   "key": "greenhouse:picnicai",
+   "name": "PicnicAI",
+   "total": 3,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "picnic.ai"
+   ],
+   "nameEvidence": "feed name 'PicnicAI'; register domain picnic.ai; linked from own site; https://boards-api.greenhouse.io/v1/boards/picnicai/jobs"
+  },
+  {
+   "key": "lever:jitxinc",
+   "name": "JITX",
+   "total": 3,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "nameEvidence": "feed name 'Jitx Inc.'; register domain jitx.com; linked from own site; name: the company's own casing; https://api.lever.co/v0/postings/jitxinc?mode=json"
+  },
+  {
+   "key": "ashby:arini",
+   "name": "Arini",
+   "total": 3,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Arini'; website https://www.arini.ai/; register domain arini.ai; linked from own site; https://api.ashbyhq.com/posting-api/job-board/arini"
+  },
+  {
+   "key": "ashby:spur",
+   "name": "Spur",
+   "total": 3,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Spur'; website https://www.spurtest.com; register domain spurtest.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/spur"
+  },
+  {
+   "key": "ashby:veritus",
+   "name": "Veritus",
+   "total": 3,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Veritus'; website https://veritus.com; register domain veritus.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/veritus"
+  },
+  {
+   "key": "ashby:proofofhuman",
+   "name": "Proof of Human",
+   "total": 3,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Proof of Human'; website https://poh.org/; register domain poh.org; linked from own site; https://api.ashbyhq.com/posting-api/job-board/proofofhuman"
+  },
+  {
+   "key": "ashby:generalastronautics",
+   "name": "General Astronautics",
+   "total": 3,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'General Astronautics'; website https://generalastro.com/; register domain generalastro.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/generalastronautics"
+  },
+  {
+   "key": "bamboohr:instabug",
+   "name": "Luciq",
+   "total": 3,
+   "inWindow": null,
+   "list": "yc",
+   "applyHosts": [
+    "instabug.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; register domain luciq.ai; linked from own site; name: the register row was cut mid-name; Luciq is Instabug's new name; https://instabug.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "ashby:axiommath",
+   "name": "Axiom Math",
+   "total": 3,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Axiom Math'; website https://axiommath.ai; register domain axiommath.ai; linked from own site; https://api.ashbyhq.com/posting-api/job-board/axiommath"
+  },
+  {
+   "key": "greenhouse:piramidalinc",
+   "name": "Piramidal",
+   "total": 2,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'Piramidal, Inc.'; register domain piramidal.ai; linked from own site; https://boards-api.greenhouse.io/v1/boards/piramidalinc/jobs"
+  },
+  {
+   "key": "ashby:avent-industrial-inc",
+   "name": "Avent Industrial",
+   "total": 2,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Avent Industrial Inc'; website https://aventindustrial.com; register domain aventindustrial.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/avent-industrial-inc"
+  },
+  {
+   "key": "lever:revenueanalytics",
+   "name": "Revenue Analytics",
+   "total": 2,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "nameEvidence": "feed name 'Revenue Analytics'; register domain revenueanalytics.com; linked from own site; https://api.lever.co/v0/postings/revenueanalytics?mode=json"
+  },
+  {
+   "key": "jazzhr:coreshelltech",
+   "name": "Coreshell Technologies",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "coreshelltech.applytojob.com"
+   ],
+   "nameEvidence": "feed name 'Coreshell Technologies - Career Page'; register domain coreshell.com; linked from own site; https://coreshelltech.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "ashby:pharos",
+   "name": "Pharos",
+   "total": 2,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Pharos'; website https://pharos.health; register domain pharos.health; slug guess verified by website (feed 'Pharos'); https://api.ashbyhq.com/posting-api/job-board/pharos"
+  },
+  {
+   "key": "ashby:pax-historia",
+   "name": "Pax Historia",
+   "total": 2,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Pax Historia'; website https://paxhistoria.co; register domain paxhistoria.co; slug guess verified by website (feed 'Pax Historia'); https://api.ashbyhq.com/posting-api/job-board/pax-historia"
+  },
+  {
+   "key": "ashby:reviserobotics",
+   "name": "Revise Robotics",
+   "total": 2,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Revise Robotics'; website https://reviserobotics.com; register domain reviserobotics.com; slug guess verified by website (feed 'Revise Robotics'); https://api.ashbyhq.com/posting-api/job-board/reviserobotics"
+  },
+  {
+   "key": "ashby:jeevyfabrication",
+   "name": "Jeevy Fabrication",
+   "total": 2,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Jeevy Fabrication'; website https://www.jeevyfabrication.com/; register domain jeevyfabrication.com; slug guess verified by website (feed 'Jeevy Fabrication'); https://api.ashbyhq.com/posting-api/job-board/jeevyfabrication"
+  },
+  {
+   "key": "ashby:mangodesk",
+   "name": "MangoDesk",
+   "total": 2,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'MangoDesk'; website https://www.mangodesk.com; register domain mangodesk.com; slug guess verified by website (feed 'MangoDesk'); https://api.ashbyhq.com/posting-api/job-board/mangodesk"
+  },
+  {
+   "key": "ashby:atrato",
+   "name": "Atrato",
+   "total": 2,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Atrato'; website https://atratopago.com/; register domain atratopago.com; slug guess verified by website (feed 'Atrato'); https://api.ashbyhq.com/posting-api/job-board/atrato"
+  },
+  {
+   "key": "ashby:depot",
+   "name": "Depot",
+   "total": 2,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Depot'; website https://depot.dev; register domain depot.dev; slug guess verified by website (feed 'Depot'); https://api.ashbyhq.com/posting-api/job-board/depot"
+  },
+  {
+   "key": "ashby:archil",
+   "name": "Archil",
+   "total": 2,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Archil'; website https://archil.com/; register domain archil.com; slug guess verified by website (feed 'Archil'); https://api.ashbyhq.com/posting-api/job-board/archil"
+  },
+  {
+   "key": "greenhouse:newcibovitallc",
+   "name": "Cibo Vita",
+   "total": 2,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'NEW CIBO VITA'; register domain cibovita.com; slug guess verified by exact-name (feed 'NEW CIBO VITA'); https://boards-api.greenhouse.io/v1/boards/newcibovitallc/jobs; name: the brand and domain are Cibo Vita (cibovita.com); NEW CIBO VITA LLC is the legal entity"
+  },
+  {
+   "key": "ashby:Axel",
+   "name": "Axel",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Axel'; website https://helloaxel.com/en; register domain helloaxel.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/Axel"
+  },
+  {
+   "key": "lever:Farcast",
+   "name": "Farcast",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "nameEvidence": "feed name 'Farcast'; register domain farcast.com; linked from own site; https://api.lever.co/v0/postings/Farcast?mode=json"
+  },
+  {
+   "key": "ashby:revion",
+   "name": "Revion",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Revion'; website https://revion.inc/; register domain revion.inc; linked from own site; https://api.ashbyhq.com/posting-api/job-board/revion"
+  },
+  {
+   "key": "ashby:tuesday-labs",
+   "name": "Tuesday Labs",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Tuesday Labs'; website https://www.tuesdaylabs.com/; register domain tuesdaylabs.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/tuesday-labs"
+  },
+  {
+   "key": "ashby:tfc",
+   "name": "The Forecasting Company",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'The Forecasting Company'; website https://www.theforecastingcompany.com/; register domain theforecastingcompany.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/tfc"
+  },
+  {
+   "key": "ashby:tekton-dynamics",
+   "name": "Tekton Dynamics",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Tekton Dynamics'; website https://www.tekton-dynamics.com; register domain tekton-dynamics.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/tekton-dynamics"
+  },
+  {
+   "key": "ashby:bootloop",
+   "name": "BootLoop",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'BootLoop'; website https://bootloop.ai/; register domain bootloop.ai; linked from own site; https://api.ashbyhq.com/posting-api/job-board/bootloop"
+  },
+  {
+   "key": "ashby:mux",
+   "name": "Mux",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Mux'; website https://www.mux.com/; register domain mux.com; linked from own site; https://api.ashbyhq.com/posting-api/job-board/mux"
+  },
+  {
+   "key": "bamboohr:readyedu",
+   "name": "Ready Education",
+   "total": 1,
+   "inWindow": null,
+   "list": "yc",
+   "applyHosts": [
+    "readyedu.bamboohr.com"
+   ],
+   "nameEvidence": "feed name 'BambooHR'; register domain readyeducation.com; linked from own site; https://readyedu.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
+  },
+  {
+   "key": "lever:Termius",
+   "name": "Termius",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "nameEvidence": "feed name 'Termius'; register domain termius.com; linked from own site; https://api.lever.co/v0/postings/Termius?mode=json"
+  },
+  {
+   "key": "ashby:onechronos",
+   "name": "OneChronos",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'OneChronos'; website https://www.onechronos.com/; register domain onechronos.com; slug guess verified by website (feed 'OneChronos'); https://api.ashbyhq.com/posting-api/job-board/onechronos"
+  },
+  {
+   "key": "ashby:casco",
+   "name": "Casco",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Casco'; website https://casco.com/; register domain casco.com; slug guess verified by website (feed 'Casco'); https://api.ashbyhq.com/posting-api/job-board/casco"
+  },
+  {
+   "key": "ashby:event-horizon-labs",
+   "name": "Event Horizon Labs",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Event Horizon Labs'; website https://www.ehl.markets/; register domain ehl.markets; slug guess verified by website (feed 'Event Horizon Labs'); https://api.ashbyhq.com/posting-api/job-board/event-horizon-labs"
+  },
+  {
+   "key": "ashby:thundercompute",
+   "name": "Thunder Compute",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Thunder Compute'; website https://www.thundercompute.com/; register domain thundercompute.com; slug guess verified by website (feed 'Thunder Compute'); https://api.ashbyhq.com/posting-api/job-board/thundercompute"
+  },
+  {
+   "key": "ashby:misolabs",
+   "name": "Miso Labs",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Miso Labs'; website https://www.misolabs.ai/; register domain misolabs.ai; slug guess verified by website (feed 'Miso Labs'); https://api.ashbyhq.com/posting-api/job-board/misolabs"
+  },
+  {
+   "key": "ashby:tank-payments",
+   "name": "Tank Payments",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Tank Payments'; website https://www.tankpayments.com/; register domain tankpayments.com; slug guess verified by website (feed 'Tank Payments'); https://api.ashbyhq.com/posting-api/job-board/tank-payments"
+  },
+  {
+   "key": "greenhouse:luminate",
+   "name": "Luminate",
+   "total": 5,
+   "inWindow": 4,
+   "list": "lca",
+   "applyHosts": [
+    "luminatedata.com"
+   ],
+   "nameEvidence": "feed name 'Luminate'; apply links luminatedata.com (Luminate, the music and entertainment data company; postings: music metadata, insights, customer success). NOT Luminate Medical (luminatemed.com, carried as bamboohr:luminatemedical), the register row round 2b matched it to; https://boards-api.greenhouse.io/v1/boards/luminate/jobs"
+  },
+  {
+   "key": "ashby:snackpass",
+   "name": "Snackpass",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Snackpass'; website https://www.snackpass.co/; its one posting is from 2021-06-06, so it serves nothing until it posts again (carried like every dormant board, so its next postings are read); https://api.ashbyhq.com/posting-api/job-board/snackpass"
+  },
+  {
+   "key": "ashby:phasebiolabs",
+   "name": "Phase Biolabs",
+   "total": 1,
+   "inWindow": 0,
+   "list": "yc",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "nameEvidence": "feed name 'Phase Biolabs'; website https://phasebiolabs.com; its one posting is from 2023-08-18, so it serves nothing until it posts again (carried like every dormant board); https://api.ashbyhq.com/posting-api/job-board/phasebiolabs"
+  },
+  {
+   "key": "greenhouse:eab",
+   "name": "EAB",
+   "total": 35,
+   "inWindow": 35,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'EAB'; register 'EAB Global' (eab.com), whose careers page links this board; the company calls itself EAB; https://boards-api.greenhouse.io/v1/boards/eab/jobs",
+   "datesNote": "NOTE (owner 2026-12-30, 'Add EAB with a note'): on 2026-12-30, 29 of its 35 postings carried one first_published day (2026-12-08) and 30 one updated_at day (2026-12-14), which looks like a bulk re-publish, so their dates may be the re-publish day, not the original posting day. The catalogue has no per-board re-dated flag (AGE_UNDATED_VENDORS is vendor-wide and only sizes age bands), so the note is carried here, in sources.ts's comment and in round3.md only; the board serves those roles on first_published, and they leave the 30-day window together around 2027-01-07"
+  }
+ ],
+ "notAdded": [
+  {
+   "key": "greenhouse:forvismazars",
+   "why": "Forvis Mazars (81 open / 20 in window in round 2b): its token is also bamboohr:forvismazars (Forvis Mazars Holding (Thailand) Ltd.) and recruitee:forvismazars (Forvis Mazars Ireland Limited), other member firms; token-keyed company pages would merge them. Waits for the source+token company scope (plan round 6), like Apollo.io in round 2"
+  },
+  {
+   "key": "ashby:momentic",
+   "why": "Momentic (3 open): its token is greenhouse:momentic's too (Momentic Studios, a different employer); token-keyed company pages would merge them. Waits for round 6"
+  },
+  {
+   "key": "repoint greenhouse:weave -> ashby:weave",
+   "why": "not repointed: greenhouse:weave is not dead (2 roles, Senior and Staff Software Engineer, San Francisco Bay Area, first published 2026-12-26), while getweave.com's own board is Ashby (18 open / 8 in window). The live Greenhouse board is likely a different Weave; adding ashby:weave beside it would put two employers under one token. Waits for the source+token company scope (round 6)"
+  },
+  {
+   "key": "ashby:Protex AI",
+   "why": "its Ashby token has a space; the reader cannot fetch it until the round-6 reader fix"
+  },
+  {
+   "key": "ashby:Trexo Robotics",
+   "why": "its Ashby token has a space; the reader cannot fetch it until the round-6 reader fix"
+  },
+  {
+   "key": "ashby:Kobalt Labs",
+   "why": "its Ashby token has a space; the reader cannot fetch it until the round-6 reader fix"
+  },
+  {
+   "key": "ashby:Ricursive Intelligence",
+   "why": "its Ashby token has a space; the reader cannot fetch it until the round-6 reader fix"
+  },
+  {
+   "key": "ukg:recruiting2~ASH1002AF~20c06009-60fe-480c-8ce5-da3e9df145b9",
+   "why": "Ashley Furniture Industries (689 open / 499 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "ukg:recruiting2~CRA1009CRWL~755fc3a5-077f-4395-ad9a-01ffdc6dea89",
+   "why": "Crane Worldwide Logistics (818 open / 275 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "ukg:recruiting2~GOO1038GOMN~75022464-9dbd-43d2-af44-2840603d5823",
+   "why": "Daikin Comfort Technologies Manufacturing (419 open / 161 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "ukg:recruiting~COM1019CTDI1~ab728dae-48cf-43af-8869-6b591e5d9495",
+   "why": "Communications Test Design (191 open / 88 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "ukg:recruiting2~PER1007PWILL~0ca393a4-bf82-4db6-acae-91e6a0315a4a",
+   "why": "Perkins&Will (196 open / 63 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "ukg:recruiting2~IND1004INDFB~a99b7de8-8c31-4e0a-bb2c-b0af081756f3",
+   "why": "Indiana Farm Bureau Insurance (35 open / 32 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "ukg:recruiting~DRA1001DRAGA~6b3d3550-c9ae-473d-8059-993d67c4769d",
+   "why": "FlatironDragados (89 open / 31 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "ukg:recruiting2~VOL1012VOLG~ecba8ead-7b8e-4b87-8c34-950a765fcbe4",
+   "why": "VoltaGrid (66 open / 22 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "ukg:recruiting2~FRO1003FTAIR~1efcf859-1b48-4a31-b014-ef62bdcab988",
+   "why": "Frontier Airlines (73 open / 21 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "ukg:recruiting2~JSA1000AC~02c4b8e2-ad04-4c29-a3e2-af8b5a7b8ee2",
+   "why": "Flintco (66 open / 17 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "ukg:recruiting~GLO1008~52af5eb1-89ea-91b3-206f-25b4ade73869",
+   "why": "Globalstar (17 open / 6 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "ukg:recruiting2~ACE1002CORP~338bae49-fa9e-4257-b8a1-5b11b48517f0",
+   "why": "Populus Financial Group (9 open / 4 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "ukg:recruiting~FIN1006FIOA~ea26052b-b8a2-489f-b1dc-3acc6bac391d",
+   "why": "Finance of America (10 open / 3 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "breezy:aviron",
+   "why": "Aviron (2 open): Breezy is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "breezy:cowrywise",
+   "why": "Cowrywise (2 open): Breezy is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "ukg:recruiting~GRE1032GRNSK~2b3ca95c-199e-a63c-5f92-e0a27ee41d27",
+   "why": "GREENSKY MANAGEMENT (3 open / 1 in window in round 2b): UKG is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "breezy:hioperator",
+   "why": "HiOperator (1 open): Breezy is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  },
+  {
+   "key": "breezy:unlayer",
+   "why": "Unlayer (1 open): Breezy is AT RISK in the 2026-11-16 legal ledger (letters drafted, counsel), and the owner's rule of 2026-12-30 is jobs that don't need permission (same decision as SmartRecruiters in round 2)"
+  }
+ ]
+}

@@ -59,7 +59,7 @@ export interface Guide {
  */
 export const GUIDES_INTRO =
   "No recycled folklore. Every guide below is grounded in something this product actually does — the checks our scanner runs, the documented behavior of real ATS parsers, or how the board reads employers' own hiring systems. Where the popular advice is wrong, we say so.";
-export const GUIDES_INDEX_TITLE = "Resume & ATS Guides, and Applying With Your Own AI — From Real Data";
+export const GUIDES_INDEX_TITLE = "Resume & ATS Guides, and Applying With Your Own AI";
 export const GUIDES_INDEX_DESCRIPTION =
   "How ATS systems work, why resumes get rejected, how to fix yours and how to apply with your own AI, grounded in what the product does.";
 

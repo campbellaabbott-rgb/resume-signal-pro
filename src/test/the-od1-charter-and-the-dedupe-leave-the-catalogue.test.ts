@@ -42,6 +42,7 @@ import { isUnreviewedTenantName } from "../../src/lib/company-display";
 import { as103 } from "./helpers/board-104-manifest";
 import { as121 } from "./board-1230/as121";
 import { as122 } from "./board-1230/as122";
+import { as123 } from "./board-1230/as123";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -49,7 +50,7 @@ const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 /** The catalogue as .103 left it: .104's manifest undone. */
-const BOARDS = as103(as121(as122(JOB_SOURCES)).map((s) => ({ key: key(s), name: s.name })));
+const BOARDS = as103(as121(as122(as123(JOB_SOURCES))).map((s) => ({ key: key(s), name: s.name })));
 const KEYS = BOARDS.map((b) => b.key);
 const HAS = new Set(KEYS);
 const TOKENS = new Set(KEYS.map((k) => k.slice(k.indexOf(":") + 1)));
