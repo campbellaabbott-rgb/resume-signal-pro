@@ -30,9 +30,9 @@ import { APPENDED_127, as126 } from "./as126";
 /** sha256 of JSON.stringify(JOB_SOURCES) for .125 (f34d2b73b), taken under Deno from the escaped form. */
 const DUMP_125 = { boards: 44_823, jsonBytes: 3_435_713, sha256: "4560086d65660b51fefad813e7895ab274f927ff37106c929c66f8b3b225c89b" };
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
-/** .127 (free jobs search R6) appends 357 boards in the packed form (355 packed, 2 agency object rows): judged through as126. */
+/** .127 (free jobs search R6) appends 356 boards in the packed form (354 packed, 2 agency object rows): judged through as126. */
 const AT126 = as126(JOB_SOURCES);
-const PACKED_APPENDED_127 = 355;
+const PACKED_APPENDED_127 = 354;
 
 /** Every packed literal in the comment-stripped source: [quote, body] (body raw, as written). */
 function packedLiterals(code: string): Array<{ quote: string; body: string; at: number }> {

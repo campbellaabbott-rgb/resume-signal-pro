@@ -344,8 +344,8 @@ const PINNED = {
   // escapes \n and \v (131,758 bytes less source; src/test/board-1230/the-catalogue-packs-its-separators-raw.test.ts),
   // and `u` refuses a record that is not three fields. catalogSize and catalogHash below are UNCHANGED from .125's
   // (c30d951302ced3b2 was .125's sourcesHash), the proof no board moved.
-  // 2026-09-09.127: 357 boards appended in that form (free jobs search R6; 4211cc34c797066e was .126's sourcesHash).
-  sourcesHash: "7e5454648fe8c6f8",
+  // 2026-09-09.127: 356 boards appended in that form (free jobs search R6; 4211cc34c797066e was .126's sourcesHash).
+  sourcesHash: "654a550bb68b43fd",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -424,11 +424,11 @@ const PINNED = {
   // 48 boards from the UK register of licensed sponsors are appended after EAB (Metric Search last, with the agency
   // label); no board's place moves. Essensys takes its feed's name (f34d2b73b) before .125 ships.
   // 44,823 still at 2026-09-09.126 (free jobs search R4): the same boards re-spelled with raw separators.
-  // 45,180 since 2026-09-09.127, UP 357: free jobs search R6 (src/test/fixtures/board-1230-free-jobs-search-r6.json).
-  // 357 boards of H-1B LCA / PERM filers on cleared vendors are appended after Metric Search (E-gineering and Techstra
+  // 45,179 since 2026-09-09.127, UP 356: free jobs search R6 (src/test/fixtures/board-1230-free-jobs-search-r6.json).
+  // 356 boards of H-1B LCA / PERM filers on cleared vendors are appended after Metric Search (E-gineering and Techstra
   // Solutions last, with the agency label); no board's place moves (4be904129e963e68 was .125/.126's catalogHash).
-  catalogSize: 45_180,
-  catalogHash: "6ac64ac16dfe80e3",
+  catalogSize: 45_179,
+  catalogHash: "b49f9f81d1022129",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1713,7 +1713,7 @@ const PINNED = {
   // separators, above; `u` refuses a record that is not three fields); catalogSize 44,823 and catalogHash hold; index.ts
   // changes this constant and adds status's catalogDigest (sha256 of the decoded catalogue, once an isolate).
   // 2026-09-09.127 (free jobs search R6, feat/1230-free-jobs-search-r6): catalogue only (sources.ts CHANGED,
-  // catalogSize 45,180, above); index.ts changes only this constant.
+  // catalogSize 45,179, above); index.ts changes only this constant.
   buildVersion: "2026-09-09.127",
 };
 

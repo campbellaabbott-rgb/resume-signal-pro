@@ -6,15 +6,16 @@
  * Owner, 2026-12-30: add every board readable without permission, "I want jobs added assume you have space". Free jobs
  * search round 5 worked the US Department of Labor's H-1B LCA and PERM disclosure files (public domain) to 358
  * uncarried boards of the filers' own on Greenhouse, Ashby, Lever, JazzHR and BambooHR; round 6 re-read each once live
- * and ships 357:
+ * and ships 356:
  *  - appended after .126's last (Metric Search), in the fixture's order, packed in .126's raw-separator form; the two
  *    staffing firms (E-gineering, Techstra Solutions) last as object rows with the agency label;
  *  - every dated board passed the same-day-share and no-real-roles checks again, and none went dark;
  *  - Warner Music Group (lever:wmg) is the employer of the carried Workday WMG sites, so it is left out for the owner,
- *    as round 5's review left out Level AI, Quadric and Propio; round 5's 25 bulk re-publish boards wait for the owner;
+ *    as round 5's review left out Level AI, Quadric and Propio; Iron Bow Technologies applies only on a HubSpot sandbox
+ *    site, so it waits too; round 5's 25 bulk re-publish boards wait for the owner;
  *  - Sahaj Software and The Behavioural Insights Team apply on Greenhouse's EU host, so they are carried as eu~ boards;
  *  - nothing is repointed, renamed or removed, and RETIRED_TWIN_KEYS is unchanged.
- * The catalogue grows (44,823 -> 45,180), so the high-water never blocks the orphan prune.
+ * The catalogue grows (44,823 -> 45,179), so the high-water never blocks the orphan prune.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";
@@ -61,7 +62,7 @@ const seq = (b: string) => Number(/\.(\d+)$/.exec(b)?.[1]);
 const CLEARED = new Set(["greenhouse", "ashby", "lever", "jazzhr", "bamboohr"]);
 const VENDOR_HOST: Record<string, RegExp> = { ashby: /^jobs\.ashbyhq\.com$/, lever: /^jobs\.lever\.co$/, jazzhr: /\.applytojob\.com$/, bamboohr: /\.bamboohr\.com$/ };
 /** sha256 of JSON.stringify(JOB_SOURCES) for .127, taken under Deno (status publishes its first 16 hex as catalogDigest). */
-const DUMP_127 = { boards: 45_180, sha256: "4cc103bc432906bfff0b80677ca3d3a48561ecce990c84dcfc3de757f5d76468" };
+const DUMP_127 = { boards: 45_179, sha256: "924be033da6eb7d33759588ef98f80c3327ae997fb5081e82cd276c22f6b94af" };
 
 describe(".127 is .126 with the fixture's appends and nothing else", () => {
   it("undone, it is exactly .126 (= .125's boards), and .124 under that", () => {
@@ -131,7 +132,7 @@ describe(".127 is .126 with the fixture's appends and nothing else", () => {
 
 describe("the appends", () => {
   it("are the last boards, in the fixture's order, under the fixture's names", () => {
-    expect(APPENDED_127.length).toBe(357);
+    expect(APPENDED_127.length).toBe(356);
     expect(JOB_SOURCES.slice(-FX.appended.length).map(key)).toEqual(FX.appended.map((a) => a.key));
     for (const a of FX.appended) {
       const s = BY_KEY.get(a.key)!;
@@ -164,6 +165,8 @@ describe("the appends", () => {
       else expect(a.inWindow, a.key).toBeGreaterThanOrEqual(0);
       expect(a.applyHosts.length, `${a.key}: the read saw where its rows apply`).toBeGreaterThan(0);
       if (VENDOR_HOST[v]) for (const h of a.applyHosts) expect(h, a.key).toMatch(VENDOR_HOST[v]);
+      // A staging or sandbox apply host sends seekers to a page that is not the employer's live one (Iron Bow, review).
+      for (const h of a.applyHosts) expect(h, `${a.key}: apply host ${h}`).not.toMatch(/sandbox|staging|hs-sites\.com|\.test$|localhost/);
     }
   });
 
@@ -178,12 +181,12 @@ describe("the appends", () => {
     }
   });
 
-  it("round 5's 25 bulk re-publishes and Warner Music Group wait for the owner", () => {
-    expect(FX.ownerDecides.length).toBe(26);
-    expect(FX.ownerDecides.at(-1)).toBe("lever:wmg");
+  it("round 5's 25 bulk re-publishes, Warner Music Group and Iron Bow Technologies wait for the owner", () => {
+    expect(FX.ownerDecides.length).toBe(27);
+    expect(FX.ownerDecides.slice(-2)).toEqual(["lever:wmg", "greenhouse:ironbowtechnologies"]);
     for (const k of FX.ownerDecides) {
       expect(BY_KEY.has(k), k).toBe(false);
-      expect(why(k), k).toMatch(k === "lever:wmg" ? /same employer/ : /bulk re-publish/);
+      expect(why(k), k).toMatch(k === "lever:wmg" ? /same employer/ : k === "greenhouse:ironbowtechnologies" ? /sandbox/ : /bulk re-publish/);
       expect(why(k), k).toMatch(/owner/i);
     }
   });

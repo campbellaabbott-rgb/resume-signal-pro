@@ -7,7 +7,7 @@
   "catalogSize": 44823,
   "appendedAfter": "bamboohr:metricsearch"
  },
- "why": "Owner, 2026-12-30: add every board readable without permission (\"I want jobs added assume you have space\"). Free jobs search round 5 (~/.config/resumebooster/free-jobs-search-1230/round5/round5.md) worked the US Department of Labor's H-1B LCA (FY2024-FY2025) and PERM disclosure files (US public domain) to 358 uncarried boards of the filers' own on Greenhouse, Ashby, Lever, JazzHR and BambooHR. Round 6 re-read each once live, re-applied the same-day-share and no-real-roles gates (none failed, none went dark), compared every add's name, token and filing domain stems with the catalogue (one same-employer twin found: Warner Music Group, left out), and appends the other 357 after Metric Search, the two agencies last with the label.",
+ "why": "Owner, 2026-12-30: add every board readable without permission (\"I want jobs added assume you have space\"). Free jobs search round 5 (~/.config/resumebooster/free-jobs-search-1230/round5/round5.md) worked the US Department of Labor's H-1B LCA (FY2024-FY2025) and PERM disclosure files (US public domain) to 358 uncarried boards of the filers' own on Greenhouse, Ashby, Lever, JazzHR and BambooHR. Round 6 re-read each once live, re-applied the same-day-share and no-real-roles gates (none failed, none went dark), compared every add's name, token and filing domain stems with the catalogue (one same-employer twin found: Warner Music Group, left out; the review found Iron Bow Technologies' apply links all on a HubSpot sandbox site, left out), and appends the other 356 after Metric Search, the two agencies last with the label.",
  "requests": {
   "greenhouse.io 200": 92,
   "ashbyhq.com 200": 43,
@@ -29,14 +29,14 @@
  },
  "catalogue": {
   "before": 44823,
-  "appended": 357,
-  "after": 45180
+  "appended": 356,
+  "after": 45179
  },
  "bytes": {
   "sourcesBefore": 1756838,
-  "sourcesAfter": 1767492,
+  "sourcesAfter": 1767448,
   "uploadBefore": 4273946,
-  "uploadAfter": 4284600,
+  "uploadAfter": 4284556,
   "trigger": 4440000
  },
  "repointed": [],
@@ -230,25 +230,6 @@
    ],
    "nameEvidence": "feed name 'Subsense'; website jobs.lever.co; filing employer 'SubSense, Inc.' (Covina, CA; 2 certified FY24-26 filings: lca24 1, lca25 1); filing POC-email domain subsense-bci.com; linked from own site (subsense-bci.com); https://api.lever.co/v0/postings/subsense?mode=json",
    "sameDayShare": "8/16 on 2026-12-16",
-   "gates": {
-    "sameDayShare": "pass",
-    "noRealRoles": "pass"
-   }
-  },
-  {
-   "key": "greenhouse:ironbowtechnologies",
-   "name": "Iron Bow Technologies",
-   "total": 20,
-   "inWindow": 11,
-   "list": "lca",
-   "applyHosts": [
-    "ironbow-com.sandbox.hs-sites.com"
-   ],
-   "domains": [
-    "ironbow.com"
-   ],
-   "nameEvidence": "feed name 'Iron Bow Technologies'; filing employer 'Iron Bow Technologies, LLC' (Herndon, VA; 7 certified FY24-26 filings: lca24 4, lca25 3); filing POC-email domain ironbow.com; slug guess verified by exact-name (feed 'Iron Bow Technologies' = filing employer 'Iron Bow Technologies, LLC'); https://boards-api.greenhouse.io/v1/boards/ironbowtechnologies/jobs",
-   "sameDayShare": "3/20 on 2026-12-17",
    "gates": {
     "sameDayShare": "pass",
     "noRealRoles": "pass"
@@ -6869,6 +6850,10 @@
    "why": "Warner Music Group (34 open / 9 in window at the round 6 re-read, engineering roles): the same employer is carried as workday:wmg~wd1~WMGUS, WMGGLOBAL and WMGGERMANY ('Wmg'). Whether the Lever board's roles also appear on those Workday sites cannot be checked from this machine (Workday is not read), so it is left out under round 5's same-employer rule (Level AI, Propio). Owner or a hand check: add it as a second board of the employer, or leave it out"
   },
   {
+   "key": "greenhouse:ironbowtechnologies",
+   "why": "Iron Bow Technologies (20 open / 11 in window at the round 6 re-read): every posting's absolute_url is on ironbow-com.sandbox.hs-sites.com, a HubSpot SANDBOX site, and the Greenhouse reader keeps a per-posting absolute_url as the apply link, so seekers would be sent to a staging page (round 6 review). Left out until the employer's links point at its live site or Greenhouse, or the owner says to add it with the Greenhouse page as the apply link"
+  },
+  {
    "key": "greenhouse:sitimecorporation",
    "why": "SiTime: bulk re-publish (same-day share 148/224 on 2026-10-16, 224 open / 28 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 5)"
   },
@@ -7103,6 +7088,7 @@
   "greenhouse:step",
   "lever:galatea-associates",
   "lever:smithmicro",
-  "lever:wmg"
+  "lever:wmg",
+  "greenhouse:ironbowtechnologies"
  ]
 }

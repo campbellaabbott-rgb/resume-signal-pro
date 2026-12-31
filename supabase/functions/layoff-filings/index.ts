@@ -114,8 +114,8 @@ import {
 // sponsors after .124's last (Metric Search with the agency label). 44,823 boards.
 // 2026-12-30.5 (board .126, room): the catalogue copy's packed literals are template literals with raw record and field
 // separators, 132 KB less source; the 44,823 boards it decodes to are .125's, byte for byte.
-// 2026-12-30.6 (board .127, free jobs search R6): the catalogue copy appends 357 boards of H-1B LCA / PERM filers after
-// .126's last (Metric Search; E-gineering and Techstra Solutions last, with the agency label). 45,180 boards.
+// 2026-12-30.6 (board .127, free jobs search R6): the catalogue copy appends 356 boards of H-1B LCA / PERM filers after
+// .126's last (Metric Search; E-gineering and Techstra Solutions last, with the agency label). 45,179 boards.
 export const BUILD_VERSION = "2026-12-30.6";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────

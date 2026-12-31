@@ -17,14 +17,14 @@
 #          INFO;
 #   FJ6-3  every served row of those boards carries an https apply link on its vendor's own host (Greenhouse's EU host
 #          included: Sahaj Software and The Behavioural Insights Team are eu~ boards), or on a host the fixture's read
-#          saw for that board;
+#          saw for that board, never a sandbox or staging host (round 6 review: Iron Bow's were all on one, so it waits);
 #   FJ6-4  on .127 exactly, status's catalogDigest (sha256 of JSON.stringify(JOB_SOURCES), 16 hex) is .127's: the
-#          deployed bundle decodes the 45,180 boards byte for byte (a later build may move the catalogue: INFO);
-#   FJ6-5  layoff-filings serves 2026-12-30.6 or later (the copy with the same 357 appends); older is INFO until the
+#          deployed bundle decodes the 45,179 boards byte for byte (a later build may move the catalogue: INFO);
+#   FJ6-5  layoff-filings serves 2026-12-30.6 or later (the copy with the same 356 appends); older is INFO until the
 #          owner deploys it.
 # .127 repoints nothing, so there is no old-twin line.
 #
-# READ-ONLY. Two OPTIONS preflights, two status reads, one list read per board (357). No refresh, no write; every
+# READ-ONLY. Two OPTIONS preflights, two status reads, one list read per board (356). No refresh, no write; every
 # job-board call sends x-rb-budget: probe.
 echo "== 99zzzzzzzzzzzzzzzzzzzzzzzzz. 2026-12-31: free jobs search R6, the LCA / PERM filers' boards serve =="
 
@@ -74,14 +74,14 @@ SERVE.forEach((k,i)=>{const li=rd("/tmp/vd_fj6_b_"+(i+1)+".json");const w=want.g
   const hosts=new Set(w.applyHosts||[]);const src=k.slice(0,k.indexOf(":"));
   const VH={greenhouse:/^(job-boards|boards)(\.eu)?\.greenhouse\.io$/,ashby:/^jobs\.ashbyhq\.com$/,lever:/^jobs(\.eu)?\.lever\.co$/,jazzhr:/\.applytojob\.com$/,bamboohr:/\.bamboohr\.com$/}[src];
   for(const j of li.jobs){checked++;let u;try{u=new URL(j.applyUrl)}catch{badApply.push(k+" "+JSON.stringify(j.applyUrl));continue}
-    if(u.protocol!=="https:"||!(hosts.has(u.hostname)||(VH&&VH.test(u.hostname))))badApply.push(k+" "+u.href.slice(0,90));}
+    if(u.protocol!=="https:"||/sandbox|staging|hs-sites\.com/.test(u.hostname)||!(hosts.has(u.hostname)||(VH&&VH.test(u.hostname))))badApply.push(k+" "+u.href.slice(0,90));}
 });
 out("INFO","FJ6-2 "+passN+" of "+SERVE.length+" boards matched their vendor; "+quiet+" had no role in the window at the read and serve none yet (each other board has its own line above)");
 if(!checked)out("INFO","FJ6-3 no served row of the new or moved boards to check yet");
 else out(badApply.length?"FAIL":"PASS","FJ6-3 "+(checked-badApply.length)+" of "+checked+" apply links are https on their vendor\x27s host or a host the read saw for their board"+(badApply.length?"; e.g. "+badApply.slice(0,3).join(" | "):""));
 ' "$VDFJ6_FX"
 fi
-VDFJ6_DIGEST_127=4cc103bc432906bf
+VDFJ6_DIGEST_127=924be033da6eb7d3
 if build_ge job-board "${VDFJ6_BUILD:-none}" 2026-09-09 127; then
   rm -f /tmp/vd_fj6_digest.json
   J '{"action":"status"}' > /tmp/vd_fj6_digest.json
@@ -91,7 +91,7 @@ const want=process.env.VDFJ6_DIGEST_127;
 if(!st||typeof st.version!=="string")out("FAIL","FJ6-4 status unreadable, so the catalogue digest cannot be read");
 else if(!/^2026-09-09\.(12[7-9]|1[3-9][0-9]|[2-9][0-9]{2}|[0-9]{4,})$/.test(st.version))out("INFO","FJ6-4 this status read was answered by "+st.version+" (an isolate still on the old build): run again");
 else if(st.version!=="2026-09-09.127")out("INFO","FJ6-4 catalogDigest "+JSON.stringify(st.catalogDigest??null)+": a build after .127 may move the catalogue, so the digest is not judged here");
-else out(st.catalogDigest===want?"PASS":"FAIL","FJ6-4 catalogDigest "+JSON.stringify(st.catalogDigest??null)+(st.catalogDigest===want?" is .127\x27s: the bundle decodes the same 45,180 boards":" is not .127\x27s "+want+": the deployed bundle decoded a different catalogue (or status degraded)"));
+else out(st.catalogDigest===want?"PASS":"FAIL","FJ6-4 catalogDigest "+JSON.stringify(st.catalogDigest??null)+(st.catalogDigest===want?" is .127\x27s: the bundle decodes the same 45,179 boards":" is not .127\x27s "+want+": the deployed bundle decoded a different catalogue (or status degraded)"));
 '
 else
   echo "INFO  FJ6-4 waits for job-board.2026-09-09.127 (no status call is made before it)"
