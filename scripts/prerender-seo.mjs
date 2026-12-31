@@ -3813,6 +3813,7 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
     // address, and no client is switched.
     const openingsRefusedBefore = boardRefusal.by;
     let openingsNotAsked = 0;
+    let openingsRefused = false;
     for (let i = 0; i < toRead.length; i += 6) {
       await Promise.all(toRead.slice(i, i + 6).map(async (t) => {
         if (boardRefusal.by) { openingsUnread++; openingsNotAsked++; return; }
@@ -3825,6 +3826,7 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
             signal: AbortSignal.timeout(20000),
           });
           noteBoardStatus(r.status, "the employer listing reads");
+          if (r.status === 429) openingsRefused = true;
           let j = null;
           try { j = await r.json(); } catch { j = null; }
           const rows = openingsFromList(r.status, j);
@@ -3833,7 +3835,7 @@ export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareData
         } catch { openingsUnread++; }
       }));
     }
-    if (openingsNotAsked) console.warn(`[prerender-seo] employer listings: the board refused ${openingsRefusedBefore ?? boardRefusal.by} with 429${openingsRefusedBefore ? " earlier in this bake" : ""}, so ${openingsNotAsked} of ${toRead.length} listing read(s) were not asked; each page keeps its cached listing`);
+    if (openingsNotAsked || openingsRefused) console.warn(`[prerender-seo] employer listings: the board refused ${openingsRefusedBefore ?? boardRefusal.by} with 429${openingsRefusedBefore ? " earlier in this bake" : ""}, so ${openingsNotAsked} of ${toRead.length} listing read(s) were not asked; each page keeps its cached listing`);
     // SEO-002: every company path this site has published (the previous
     // ledger, the live and committed sitemaps, the seed). One this bake did
     // not choose keeps its own noindex page below; its listing, if the
