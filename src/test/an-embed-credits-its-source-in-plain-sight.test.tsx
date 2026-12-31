@@ -190,6 +190,17 @@ describe("public/embed.js and the credit", () => {
     expect(document.querySelector(".resumebooster-credit a")!.getAttribute("rel")).toBe("nofollow noreferrer");
   });
 
+  it("a credit drawn after a quiet board mounted, or marked only by its attribute, sends no referrer either", async () => {
+    document.body.innerHTML = `<div class="${WIDGET_CLASS}" data-list="scbc"></div>`;
+    embed();
+    const late = document.createElement("p");
+    late.setAttribute("data-rb-credit", "");
+    late.innerHTML = `Jobs from <a href="${ORIGIN}/jobs" rel="nofollow">Resume Booster</a>`;
+    document.body.appendChild(late);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(late.querySelector("a")!.getAttribute("rel")).toBe("nofollow noreferrer");
+  });
+
   it("gives a quiet board's links noreferrer and keeps rel tokens already there", () => {
     document.body.innerHTML = `<div class="${WIDGET_CLASS}" data-list="scbc"><a href="${ORIGIN}/jobs" rel="noopener" id="q">Jobs</a></div><div class="${WIDGET_CLASS}"><a href="${ORIGIN}/jobs" id="loud">Jobs</a></div>`;
     embed();

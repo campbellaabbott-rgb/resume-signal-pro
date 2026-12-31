@@ -4,7 +4,7 @@
  * Paste a board where it should appear, and this script once per page:
  *
  *   <div class="resumebooster-jobs" data-field="healthcare" data-location="Austin, TX"></div>
- *   <script src="https://resumebooster.work/embed.js" async></script>
+ *   <script src="https://resumebooster.work/embed.js" async referrerpolicy="no-referrer"></script>
  *
  * Each div becomes its own board, so a page can carry a general board and one
  * per specialty. Settings (all optional): data-field (a board field such as
@@ -88,6 +88,14 @@
     return el.nodeType === 1 && (el.hasAttribute("data-rb-credit") || (el.classList && el.classList.contains("resumebooster-credit")));
   }
 
+  // Set once a quiet board mounts: from then on every credit on the page, including one drawn later, sends no referrer.
+  var anyQuiet = false;
+  function quietCredits() {
+    if (!anyQuiet || !document.querySelectorAll) return;
+    var cr = document.querySelectorAll(".resumebooster-credit, [data-rb-credit]");
+    for (var ci = 0; ci < cr.length; ci++) { var cl = linksIn(cr[ci]); for (var cj = 0; cj < cl.length; cj++) addRel(cl[cj], "noreferrer"); }
+  }
+
   function host() {
     try { return String(w.location.hostname || "").toLowerCase().slice(0, 253); } catch (e) { return ""; }
   }
@@ -116,8 +124,8 @@
     if (quiet) {
       var ql = div.getElementsByTagName("a");
       for (var qi = 0; qi < ql.length; qi++) addRel(ql[qi], "noreferrer");
-      var cr = document.getElementsByClassName("resumebooster-credit");
-      for (var ci = 0; ci < cr.length; ci++) { var cl = linksIn(cr[ci]); for (var cj = 0; cj < cl.length; cj++) addRel(cl[cj], "noreferrer"); }
+      anyQuiet = true;
+      quietCredits();
     }
     // The theme is always said, so the frame's first paint is already in it (the site's own default is dark).
     qs.push("theme=" + (String(div.getAttribute("data-theme") || "").toLowerCase() === "dark" ? "dark" : "light"));
@@ -212,6 +220,7 @@
   function scan() {
     var list = document.getElementsByClassName(CLASS);
     for (var i = 0; i < list.length; i++) mount(list[i]);
+    quietCredits();
   }
 
   w.addEventListener("message", function (e) {
@@ -255,6 +264,7 @@
       }
     }
     if (removed) prune();
+    quietCredits();
   }
   var watcher = null;
   function watch() {
