@@ -1567,7 +1567,12 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
   // board with "~" says which fields and countries its own roles are in, so a
   // field or country its head names is always one this page prints.
   const boardOwn = facts?.board && typeof facts.board === "object" && Array.isArray(facts.board.fields) ? facts.board : null;
-  const boardFieldsHtml = !usajobs && !agency && !collided && String(token).includes("~") && boardOwn?.fields?.length
+  // On a board with no "~" the board's rows are the system's, but the two
+  // reads break a tie at third place apiece, so the board's own lists are
+  // printed there too whenever they name anything the system's lists do not.
+  const sameNames = (a, b, k) => (a ?? []).map((x) => x[k]).join("\u0000") === (b ?? []).map((x) => x[k]).join("\u0000");
+  const boardDiffers = !!boardOwn && (!sameNames(boardOwn.fields, facts?.fields, "slug") || !sameNames(boardOwn.countries, facts?.countries, "code"));
+  const boardFieldsHtml = !usajobs && !agency && !collided && (String(token).includes("~") || boardDiffers) && boardOwn?.fields?.length
     ? `
             <p data-board-fields="">On this board alone, the fields holding the most of its roles: ${boardOwn.fields.map((x) => `<a href="${href}?category=${encodeURIComponent(x.slug)}" rel="nofollow">${esc(x.label)}</a>`).join(", ")}${boardOwn.countries?.length ? `; the countries holding the most of them: ${boardOwn.countries.map((x) => `<a href="${href}?country=${encodeURIComponent(x.code)}" rel="nofollow">${esc(x.name)}</a>`).join(", ")}` : ""}.</p>`
     : "";

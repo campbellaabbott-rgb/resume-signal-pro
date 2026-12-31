@@ -112,7 +112,11 @@ describe("the board's own fields (migration 20261231030000)", () => {
     // Every country the description names is printed on the page.
     for (const name of ["United States", "Canada"]) expect(page().description).toContain(name), expect(c).toContain(`>${name}</a>`);
     expect(page({ facts: facts(TENANT) }).content).not.toMatch(/data-board-fields/);
-    expect(page({ token: "acme", primaryToken: "acme" }).content, "an own-system board's fields are already its own").not.toMatch(/data-board-fields/);
+    const same = { ...WITH_BOARD, categories: WITH_BOARD.board_categories, countries: WITH_BOARD.board_countries };
+    expect(page({ token: "acme", primaryToken: "acme", facts: facts(same) }).content, "an own-system board whose lists are the system's").not.toMatch(/data-board-fields/);
+    // A tie broken the other way at third place: the board's own lists are printed, so the head names nothing the page lacks.
+    const tie = { ...same, board_categories: [...same.board_categories, { category: "design", n: 5 }], categories: [...same.board_categories, { category: "admin", n: 5 }] };
+    expect(page({ token: "acme", primaryToken: "acme", facts: facts(tie) }).content).toMatch(/<p data-board-fields="">[^<]*<a [^>]*>Retail<\/a>, <a [^>]*>Logistics<\/a>, <a [^>]*>Design<\/a>/);
   });
 
   it("the field pages' employer lists count the board's own roles when the read has them", () => {
@@ -218,6 +222,7 @@ let OUT = "";
 let LOG = "";
 const BOARD_TOKENS = new Set<string>();
 const OLD_TOKENS = new Set<string>();
+const SMALL_TOKENS = new Set<string>();
 let ROWS_TOKEN = "";
 beforeAll(() => {
   OUT = mkdtempSync(join(tmpdir(), "company-r12-"));
@@ -244,7 +249,11 @@ beforeAll(() => {
   const intel: Record<string, unknown> = {};
   Object.values(committed.companies as Record<string, { token?: string }>).map((c) => c.token).filter((t): t is string => typeof t === "string").sort().forEach((t, i) => {
     const old = { categories: [{ category: slug, n: 1 }], countries: [{ country: "US", n: 1 }], open_by_source: [] };
-    if (t.includes("~") && i % 2 === 0) {
+    if (t.includes("~") && i % 6 === 2) {
+      // The board's read holds 1 role: under 90% of any page's count (every page here counts 3+).
+      intel[t] = { ...old, board_open: 1, board_categories: [{ category: slug, n: 1 }], board_countries: [{ country: "US", n: 1 }] };
+      SMALL_TOKENS.add(t);
+    } else if (t.includes("~") && i % 2 === 0) {
       intel[t] = { ...old, categories: [{ category: BOARD_CATEGORY_SLUGS[1], n: 1 }], board_open: 100000, board_categories: [{ category: slug, n: 1 }], board_countries: [{ country: "US", n: 2 }] };
       BOARD_TOKENS.add(t);
     } else {
@@ -289,6 +298,8 @@ describe("the offline bake with seeded intel", () => {
     // Round 11's live sample: 3 of 41 qualified, all own-system boards.
     expect(fielded(BOARD_TOKENS).length).toBeGreaterThan(40);
     expect(fielded(OLD_TOKENS).map((p) => p.token)).toEqual([]);
+    expect(fielded(SMALL_TOKENS).map((p) => p.token), "a board read under 90% of the page's count").toEqual([]);
+    expect(pages.filter((p) => SMALL_TOKENS.has(p.token)).length).toBeGreaterThan(10);
     for (const p of fielded(BOARD_TOKENS)) {
       expect(p.html, p.token).toMatch(/<p data-board-fields="">On this board alone, the fields holding the most of its roles: /);
     }
