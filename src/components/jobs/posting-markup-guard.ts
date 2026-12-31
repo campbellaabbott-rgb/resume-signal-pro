@@ -329,7 +329,9 @@ export function servedJobPostingProblems(ld: unknown, html: string, opts: { buil
   const out = jobPostingShapeProblems(ld);
   if (!isObj(ld)) return out;
   const text = String(html);
-  const printed = /Posted (\d{4}-\d{2}-\d{2}), as stated by the employer/.exec(text)?.[1] ?? null;
+  // A system that moves its date prints it as a feed date (full debug D2): the same day, hedged.
+  const said = /Posted (\d{4}-\d{2}-\d{2}), as stated by the employer|Feed date (\d{4}-\d{2}-\d{2});/.exec(text);
+  const printed = said ? said[1] ?? said[2] ?? null : null;
   const clampOk = (d: string) => (opts.buildDay ? printed! > opts.buildDay && d === opts.buildDay : d === addDays(printed!, -1));
   if (!printed) out.push("the page prints no employer-stated date");
   else if (typeof ld.datePosted === "string" && ld.datePosted > printed) out.push(`datePosted ${ld.datePosted} is later than the date the page prints (${printed})`);

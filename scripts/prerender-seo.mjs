@@ -4724,7 +4724,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
             <p>${esc(nameRefused ? "The employer" : nm)}${place ? ` — ${esc(place)}` : ""}${remoteShown ? " — Remote" : ""}</p>
             ${typeLine ? `<p${enAttr}>${esc(typeLine)}</p>` : ""}
             <p${enAttr}>${postedSentence ? `${esc(postedSentence)} ` : ""}${job.salary
-              ? `Pay, in the employer's own words and neither converted nor estimated: ${esc(String(job.salary))}.`
+              ? `Pay, in the employer's own words and neither converted nor estimated: ${enAttr ? `<span lang="${lang}">${esc(String(job.salary))}</span>` : esc(String(job.salary))}.`
               : "We found no pay figure on this posting. That is our reading, not a statement by the employer — the description may still name one."}</p>
             ${job.applyUrl ? `<p${enAttr}><a href="${esc(String(job.applyUrl))}" rel="noopener noreferrer nofollow">Apply on ${esc(possessive(nm))} own site</a> — the application happens on ${esc(possessive(nm))} own hiring system; this board only links to it.</p>` : ""}
             <h2${enAttr}>The employer's own description</h2>
