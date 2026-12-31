@@ -130,6 +130,17 @@ const BUSY_SHORT: Omit<Entry, 'code'> = {
   description: 'This is on our side, not a limit you reached. Please try again in a few minutes.',
   isRetryable: true,
 };
+/**
+ * THE FREE SCANNER'S OWN BUSY SENTENCES (round 5, the "free-scan 429"). Its
+ * model gateway's 429 is answered as a 429 "Service busy. Please try again in
+ * a moment." with no code, and its limiter that could not be read as a 503
+ * "... Please try again shortly.": both were titled by their status ("Too
+ * many requests", the upload's limit), and the sentence stayed English. They
+ * are a short wait, said as one, until the scanner sends their codes.
+ */
+ERROR_MESSAGE_MAP['Service busy. Please try again in a moment.'] = { ...BUSY_SHORT, code: 'AI_BUSY' };
+ERROR_MESSAGE_MAP['Service temporarily unavailable. Please try again shortly.'] = { ...BUSY_SHORT, code: 'SERVICE_UNAVAILABLE' };
+
 /** A spend gate shared with everyone, or with your network: a longer wait. */
 const BUSY_LONG: Omit<Entry, 'code'> = {
   id: 'busyLong',
