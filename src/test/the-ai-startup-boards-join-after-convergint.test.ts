@@ -38,6 +38,7 @@ import { as122 } from "./board-1230/as122";
 import { as123 } from "./board-1230/as123";
 import { as124 } from "./board-1230/as124";
 import { as126 } from "./board-1230/as126";
+import { as127 } from "./board-1230/as127";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
@@ -56,7 +57,7 @@ const DEAD = JSON.parse(read("src/test/fixtures/board-103-catalogue-2026-11-17.j
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const tokenOf = (k: string) => k.slice(k.indexOf(":") + 1);
 /** The catalogue as .103 left it: board .104's appends, repoints, renames and removals undone (helpers/board-104-manifest.ts). */
-const BOARDS = as103(as121(as122(as123(as124(as126(JOB_SOURCES))))).map((s) => ({ key: key(s), name: s.name })));
+const BOARDS = as103(as121(as122(as123(as124(as126(as127(JOB_SOURCES)))))).map((s) => ({ key: key(s), name: s.name })));
 const KEYS = BOARDS.map((b) => b.key);
 const ROW_A = FIX.added.map((a) => a.key);
 

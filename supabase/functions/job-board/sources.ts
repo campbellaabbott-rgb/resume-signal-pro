@@ -73,6 +73,12 @@ export interface JobSource {
   brand?: string;
   /** iCIMS: the one hiring_organization this board keeps, for a feed with several and no brand filter. */
   org?: string;
+  /**
+   * The board's own name on its hiring system, set only when another hiring system already carries that name as a
+   * token: `token` is then the source-scoped company key `${board}-${source}` (posting ids, company page, dedupe),
+   * and `board` is what the vendor is asked for (Greenhouse, Lever, Ashby, BambooHR, JazzHR; board .128).
+   */
+  board?: string;
 }
 
 // Rationale: docs/job-board-index-notes.md#n1927-export-const-hot_tokens-set-string-new
@@ -45397,6 +45403,22 @@ Mission Bio6missionbio
 Cal Engineering Solutions6calengs`),
   { name: "E-gineering", source: "greenhouse", token: "egineering", agency: true },
   { name: "Techstra Solutions", source: "jazzhr", token: "techstrasolutions", agency: true },
+  ...u(`Protex AI4Protex AI
+Trexo Robotics4Trexo Robotics
+Kobalt Labs4Kobalt Labs
+Ricursive Intelligence4Ricursive Intelligence`),
+  { name: "REGENT Craft", source: "ashby", token: "REGENT-ashby", board: "REGENT" },
+  { name: "Modus Digital", source: "bamboohr", token: "modus-bamboohr", board: "modus" },
+  { name: "System1 Group", source: "jazzhr", token: "system1-jazzhr", board: "system1" },
+  { name: "Pivotal Life Sciences", source: "bamboohr", token: "pivotal-bamboohr", board: "pivotal" },
+  { name: "RPM Freight Systems", source: "jazzhr", token: "rpm-jazzhr", board: "rpm" },
+  { name: "Apollo.io", source: "ashby", token: "apollo-ashby", board: "apollo" },
+  { name: "Forvis Mazars Germany", source: "greenhouse", token: "forvismazars-greenhouse", board: "forvismazars" },
+  { name: "Momentic", source: "ashby", token: "momentic-ashby", board: "momentic" },
+  { name: "Weave Communications", source: "ashby", token: "weave-ashby", board: "weave" },
+  { name: "Greenpeace USA", source: "greenhouse", token: "greenpeace-greenhouse", board: "greenpeace" },
+  { name: "Motion Applied", source: "bamboohr", token: "applied-bamboohr", board: "applied" },
+  { name: "Verto Education", source: "bamboohr", token: "verto-bamboohr", board: "verto" },
 ];
 
 // Rationale: docs/job-board-index-notes.md#n1955-export-const-oracle_canonical_sites-read
