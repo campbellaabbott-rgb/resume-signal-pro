@@ -224,10 +224,13 @@ describe("the bake reads the listings inside the build cap and keeps them for th
     // 721 plus the "<field> jobs in <city>" pages' own 29 (get-found round 5),
     // 5 of which are the demand hubs' since round 6.
     expect(bake).toMatch(/const BAKE_BOARD_CALL_BUDGET = 750;/);
-    expect(bake).toMatch(/callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D\.FIELD_CITY_READS - D\.DEMAND_HUB_READS\)/);
+    expect(bake).toMatch(/callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D\.FIELD_CITY_READS - D\.DEMAND_HUB_READS - D\.CITY_PAGE_READS\)/);
     expect(bake).toMatch(/openingsBudget\.take\(\)/);
-    expect(bake).toMatch(/openingsToRead\(\{ tokens: listedTokens, cache: landerOpeningsCache, today: TODAY \}\)/);
-    expect(bake).toMatch(/openings: landerOpeningsCache,/);
+    // Get-found round 13: the chosen pages' order (openingsToRead's, inside
+    // listingReadOrder) with the growth candidates' share between.
+    expect(bake).toMatch(/listingReadOrder\(\{ chosen: listedTokens, candidates: GROWTH_CANDIDATES, cache: landerOpeningsCache, today: TODAY, candidateMax: GROWTH_LIVE \? LANDER_GROWTH_READS : Math\.floor\(LANDER_GROWTH_READS \/ 3\) \}\)/);
+    // Packed for the ledger since get-found round 15 (unpackOpeningsCache expands it on the next read).
+    expect(bake).toMatch(/openingsPacked: packOpeningsCache\(landerOpeningsCache\),/);
   });
 });
 

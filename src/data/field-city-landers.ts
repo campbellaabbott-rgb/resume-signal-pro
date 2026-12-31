@@ -259,6 +259,11 @@ export interface FieldCityBaked {
    * round 7, and then the React page links every sibling, as it did.
    */
   linked?: string[];
+  /**
+   * The city's own page (/jobs/in/<city>, get-found round 16) when it cleared
+   * its bar in the same bake; absent otherwise, and then no city link.
+   */
+  city?: string;
 }
 
 /** The head script carrying a page's baked read; "<" escaped so no row text can close it. */
@@ -280,10 +285,13 @@ export function parseFieldCityBaked(text: string | null | undefined, path: strin
   const printable = state === "indexed" || state === "thin";
   // Only pair addresses, and never the page itself.
   const linked = Array.isArray(o.linked) ? { linked: (o.linked as unknown[]).filter((x): x is string => typeof x === "string" && x !== path && FIELD_CITY_PAIRS.some((p) => p.path === x)) } : {};
-  if (!printable) return { path, state, at: null, read: null, ...linked };
+  // Only this pair's own city page.
+  const metroSlug = FIELD_CITY_PAIRS.find((p) => p.path === path)?.metro.slug;
+  const city = typeof o.city === "string" && metroSlug && o.city === `/jobs/in/${metroSlug}` ? { city: o.city } : {};
+  if (!printable) return { path, state, at: null, read: null, ...linked, ...city };
   if (typeof o.at !== "string" || !r || typeof r.total !== "number" || !Array.isArray(r.rows)) return null;
   const rows = (r.rows as unknown[]).filter((x): x is FieldCityRow => !!x && typeof (x as FieldCityRow).id === "string" && typeof (x as FieldCityRow).title === "string");
-  return { path, state, at: o.at, read: { total: r.total, rows, towns: Array.isArray(r.towns) ? (r.towns as unknown[]).filter((t): t is string => typeof t === "string") : [] }, ...linked };
+  return { path, state, at: o.at, read: { total: r.total, rows, towns: Array.isArray(r.towns) ? (r.towns as unknown[]).filter((t): t is string => typeof t === "string") : [] }, ...linked, ...city };
 }
 
 /**

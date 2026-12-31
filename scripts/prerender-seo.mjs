@@ -23,11 +23,13 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, realpa
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
+import { tmpdir } from "node:os";
 import {
   PRERENDER_LEDGER_PATH, POSTING_STUB_KEEP_DAYS, callBudget, companyLanderPage, contentFingerprint, landerFacts, LANDER_MIN_OPENINGS, landerHasOwnContent, landerRobots, landerThinBreaker,
   bakeLanders, D7_TRUSTED_COMPANY_TOKENS, employerBoardsOf, employerPageOf, pooledMembersOf, carrySitemaps, pageLastmod, postingCarryBase, postingCheckState, postingFreshBudget, freshPoolOrder, postingFreshNameReason, postingPoolWalksOn, postingRowEligible, postingStubEntry, postingStubPage, keptPostingStub, postingStubPageBasis, withRetiredMark,
-  LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, landerFieldCounts, listedCountry, companiesLlmsLine, readCompanyIntel, readLanderGrowth, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead,
+  LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, landerFieldCounts, listedCountry, companiesLlmsLine, readCompanyIntel, readLanderGrowth, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead, packOpeningsCache, unpackOpeningsCache,
   breadcrumbNavHtml,
+  LANDER_GROWTH_MAX, LANDER_GROWTH_LIVE, LANDER_GROWTH_READS, COMPANIES_DIRECTORY_MAX, growthCandidatesOf, listingReadOrder, companyDirectoryOverflow,
 } from "./prerender-pages.mjs";
 // The once-published pages, the ceiling, the dates and the duplicate groups
 // (SEO-002, SEO-025, SEO-036 and decision 5 of the design upgrade's README).
@@ -902,7 +904,8 @@ export { SCAN_RESULTS_WITHIN_SECONDS } from "../src/config/scan-timing";
 export { COMPETITORS, competitorWords } from "../src/data/competitors";
 export { FIELD_ROLES } from "../src/data/field-roles";
 export { FIELD_SEARCHED_FIRST, fieldHeadRoles } from "../src/data/field-search-roles";
-export { demandHubBoardHead, fieldBoardHead, fieldCityBoardHead, jobsBoardHead, jobsBoardPhrase } from "../src/lib/seo/board-heads";
+export { cityBoardHead, demandHubBoardHead, fieldBoardHead, fieldCityBoardHead, jobsBoardHead, jobsBoardPhrase } from "../src/lib/seo/board-heads";
+export { CITY_PAGES, CITY_PAGE_EN, CITY_PAGE_READS, CITY_PAGE_READS_PER_CITY, CITY_PAGE_MIN_OPENINGS, CITY_PAGE_MIN_ROWS, cityAnswerUnfiltered, cityCountText, cityFieldPairs, cityFieldSearchHref, cityPageBakedScript, cityPageFacetBody, cityPageForMetro, cityPageKey, cityPageListBody, cityPageRouteArmed, cityPageSearchHref, cityPageSiblings, cityPageState, cityReadFrom, cityReadOrder, nextCityCache } from "../src/data/city-pages";
 export { FIELD_CITY_PAIRS, FIELD_CITY_READS, FIELD_CITY_MIN_OPENINGS, FIELD_CITY_MIN_ROWS, fieldCityBoardBody, fieldCityPairForPosting, fieldCityPlace, postingFieldCityScript, fieldCityReadFrom, fieldCityBakedScript, fieldCityReadOrder, fieldCityRouteArmed, fieldCitySearchHref, fieldCitySiblings, fieldCityState, nextFieldCityCache } from "../src/data/field-city-landers";
 export { DEMAND_HUBS, DEMAND_HUB_READS, DEMAND_HUB_MIN_OPENINGS, DEMAND_HUB_MIN_ROWS, DEMAND_HUB_EN, DEMAND_HUB_COMMON_EN, SECOND_CHANCE_EMPLOYER_NAMES, SECOND_CHANCE_LIST, demandHubAnswerUnfiltered, demandHubBakedScript, demandHubBoardBody, demandHubCommonKey, demandHubCountText, demandHubKey, demandHubReadFrom, demandHubRouteArmed, demandHubSiblings, demandHubState, nextDemandHubCache } from "../src/data/demand-hubs";
 export { DEMAND_EMPLOYER_TOKENS, DEMAND_EMPLOYER_MIN_OPEN, DEMAND_EMPLOYER_CAP } from "../src/data/demand-employers";
@@ -956,6 +959,7 @@ export { isCollidedToken } from "../src/lib/board-collisions";
 export { FEDERAL_LISTING_RESULT_CAP, isFederalListingBoard } from "../src/lib/company/lander-model";
 export { hiringLine, growthRowsByToken, HIRING_LINE_GROWTH_MIN_RATE_PCT } from "../src/lib/company/hiring-line";
 export { default as EN_COMPANY_SHARD } from "../src/i18n/shards/company/en.json";
+export { COMPANY_LETTER_SLUGS, COMPANY_LETTER_PAGE_MIN, COMPANIES_INLINE_MAX, COMPANIES_LETTER_PREVIEW, companyLetterPath, companyLetterOf, companyLetterLabel, companyLetterCopy, companyLetterBakedScript, groupCompaniesByLetter } from "../src/lib/company/letters";
 export { default as EN_HOME_SHARD } from "../src/i18n/shards/home/en.json";
 export { default as EN_PRICING_SHARD } from "../src/i18n/shards/pricing/en.json";
 export { pricingJsonLd as hpPricingJsonLd } from "../src/components/pricing/pricing-jsonld";
@@ -968,6 +972,7 @@ export { saleGates, homePlanRows } from "../src/lib/home/sale-gates";
 export { HOME_FIELD_SLUGS, fieldPath, ALL_FIELDS_PATH } from "../src/lib/home/fields";
 export { scannerAddressScript } from "../src/lib/scanner-address";
 export { APP_FOOTER_LINKS, BAKED_FOOTER_LINKS, BAKED_HEADER_LINKS, DATA_PAGE_LINKS, siteLinkLabel } from "../src/lib/site-links";
+export { FOOTER_CITY_DATA_ID, FOOTER_CITY_MAX, footerCityLinks, footerCitiesScript } from "../src/lib/footer-cities";
 export { sourcesTable, namedSystems, aiReach } from "../src/lib/home/board-figures";
 export { HOME_FREE_SCANS_PER_DAY, HOME_SIGNED_IN_SCANS_PER_DAY, HOME_SCAN_SECONDS, HOME_RESUME_TEXT_HOURS, HOME_FREE_REPORT_DAYS, HOME_PAID_REPORT_DAYS, HOME_FULL_ANALYSIS_USD, HOME_PRO_USD_PER_MONTH, HOME_PRO_WRITING_PER_DAY, HOME_PRO_WRITING_PER_MONTH } from "../src/lib/home/facts";
 export { HOME_ROWS_WINDOW_DAYS, homeStripRows } from "../src/lib/home/rows";
@@ -980,6 +985,11 @@ export { studyBasisLine, studyFaqs } from "../src/lib/score-study";
 export { FREE_SCANS_PER_DAY as SCAN_FREE_PER_DAY, SIGNED_IN_SCANS_PER_DAY as SCAN_SIGNED_IN_PER_DAY } from "../src/config/scan-allowance";
 export { fieldWeeks } from "../src/lib/field-weeks";
 export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
+export { PAY_STUDY_LATEST, payStudyHtml, payStudyDatasetLd } from "../src/lib/studies/pay-transparency-study";
+export { default as DATA_STUDY_EN } from "../src/i18n/shards/data-study/en.json";
+export { PAY_LAWS_LATEST, PAY_PLACE_READINGS, payLawsHtml, payLawsDatasetLd } from "../src/lib/studies/pay-laws-study";
+export { LISTING_AGE_LATEST, LISTING_AGE_BAND_READINGS, listingAgeHtml, listingAgeDatasetLd } from "../src/lib/studies/listing-age-study";
+export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareDatasetLd } from "../src/lib/studies/entry-share-study";
 `));
   const bundle = OUT ? join(OUT, ".prerender-data.mjs") : join(root, "scripts", ".prerender-data.mjs");
   execSync(`npx esbuild "${entry}" --bundle --format=esm --outfile="${bundle}" --log-level=error`, { cwd: root, stdio: "inherit" });
@@ -1010,10 +1020,17 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
   // hub, src/data/demand-hubs.ts), taken from the field x city share (29 ->
   // 24), so the ceiling stays 750 and 24 x 3 = 72 still re-reads every pair
   // within three bakes.
+  //
+  // THE CITY PAGES' SHARE (get-found round 16): CITY_PAGE_READS (16: 8 cities
+  // a bake, each one list read and one field-count read, src/data/
+  // city-pages.ts), taken from the posting block's share (621 -> 605), so the
+  // ceiling stays 750. Round 17 widened the cities to 58 and the share to 40
+  // (20 cities a bake, every city within three bakes): 605 -> 581.
   const BAKE_BOARD_CALL_BUDGET = 750;
-  const boardBudget = callBudget(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D.FIELD_CITY_READS - D.DEMAND_HUB_READS);
+  const boardBudget = callBudget(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D.FIELD_CITY_READS - D.DEMAND_HUB_READS - D.CITY_PAGE_READS);
   const fieldCityBudget = callBudget(D.FIELD_CITY_READS);
   const demandHubBudget = callBudget(D.DEMAND_HUB_READS);
+  const cityPageBudget = callBudget(D.CITY_PAGE_READS);
   const openingsBudget = callBudget(LANDER_OPENINGS_READS);
   // The employer pages' one batched growth read (readLanderGrowth) is taken
   // from boardBudget HERE, before the posting block can spend it, so it is
@@ -1021,6 +1038,13 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
   // already gone holds none, and every page then prints no growth sentence.
   const growthBudget = callBudget(boardBudget.take() ? 1 : 0);
   const TODAY = new Date().toISOString().slice(0, 10);
+  // A 429 FROM THE BOARD IN ANY BLOCK IS HEARD BY THE BLOCKS AFTER IT (get-found
+  // round 17): the board said no to this build address, and no later block
+  // asks again in the same bake (no client is switched). Each block that reads
+  // the board before the city pages marks it; the city block asks nothing once
+  // it is marked.
+  const boardRefusal = { by: null };
+  const noteBoardStatus = (status, by) => { if (status === 429 && !boardRefusal.by) boardRefusal.by = by; };
 
   // ---- What the LIVE site published last time ----
   //
@@ -1048,6 +1072,17 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     // real bake never reads it.
     const seeded = OFFLINE && process.env.PRERENDER_LEDGER_IN ? resolve(process.env.PRERENDER_LEDGER_IN) : null;
     try { ledgerIn = JSON.parse(readFileSync(seeded ?? join(root, "public", PRERENDER_LEDGER_PATH.slice(1)), "utf8")); } catch { ledgerIn = null; }
+  }
+  // The listing cache is packed in the ledger (round 15): expand it once here,
+  // so every reader below sees the rows the bake read.
+  // It is written under its own key, `openingsPacked`, so a bake on older
+  // code (a revert, a branch cut before round 15) finds no `openings` and
+  // re-reads, rather than misreading packed rows (review M1). No bake
+  // writes both; a seeded `openings` (the tests' fixtures) wins.
+  if (ledgerIn && typeof ledgerIn === "object") {
+    const packed = ledgerIn.openingsPacked && typeof ledgerIn.openingsPacked === "object" ? ledgerIn.openingsPacked : null;
+    const plain = ledgerIn.openings && typeof ledgerIn.openings === "object" ? ledgerIn.openings : null;
+    if (packed || plain) ledgerIn = { ...ledgerIn, openings: unpackOpeningsCache(plain ?? packed) };
   }
   const ledgerSource = liveLedgerText && ledgerIn ? "live" : ledgerIn ? "committed" : "none";
   const priorPages = ledgerIn && ledgerIn.pages && typeof ledgerIn.pages === "object" ? ledgerIn.pages : {};
@@ -1174,6 +1209,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         body: JSON.stringify({ action: "list", limit: 1, includeFacets: true }),
         signal: AbortSignal.timeout(15000),
       });
+      noteBoardStatus(fr.status, "the board facets read");
       if (fr.ok) {
         const j = await fr.json();
         // A HEAD THAT CARRIES NO NUMBER AT ALL IS NOT A USABLE RUNG.
@@ -1236,7 +1272,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     try {
       // THE SNAPSHOT HAS TO CARRY THE SERVABLE NUMBER, or a build that falls
       // back to it publishes 500 landers whose counts it cannot reproduce.
-      // `open` rides each trimmed entry; the ranking that decides WHICH 600 are
+      // `open` rides each trimmed entry; the ranking that decides WHICH boards are
       // kept is the same one the landers use, so the snapshot holds the top
       // employers by open roles rather than by raw catalog size.
       const snapOpen = boardFacets.companiesOpen && typeof boardFacets.companiesOpen === "object"
@@ -1247,7 +1283,9 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       const trimmed = [...(boardFacets.companiesFacet ?? [])]
         .filter((c) => c && (typeof c.count === "number" || typeof snapOpenOf(c) === "number"))
         .sort((a, b) => (snapOpenOf(b) ?? b.count ?? 0) - (snapOpenOf(a) ?? a.count ?? 0))
-        .slice(0, 600)
+        // The growth tier's whole rank (get-found round 13) with room: a
+        // snapshot-fed bake can choose no board the snapshot left out.
+        .slice(0, LANDER_GROWTH_MAX + 400)
         .map((c) => {
           const o = snapOpenOf(c);
           // `count` RIDES ALONG AND IS NEVER PRINTED. It is the SELECTION
@@ -2210,6 +2248,96 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
   // set; with no postal address (owner 2026-12-27) the name alone, and the
   // legal pages give the support address: an address is never invented.
   const SELLER_PARTY = D.sellerParty();
+  /** Each city page's last board read, carried in the ledger (get-found round 16). */
+  let cityPageCache = ledgerIn && ledgerIn.cityPages && typeof ledgerIn.cityPages === "object" ? ledgerIn.cityPages : {};
+  // "JOBS IN <CITY>" (get-found round 16): THE READS AND THE STATES COME
+  // FIRST, as the field x city pairs' do: the field x city pages and the
+  // demand hubs link a city page only when it clears its bar in this bake, and
+  // both are written before the city pages. At most CITY_PAGE_READS a bake
+  // from cityPageBudget (each city one list read, then one field-count read),
+  // the longest since read first, the rest carried in the ledger. A city whose
+  // answer did not confirm the place (an ignored filter, or searched places
+  // that do not name it) is "unfiltered": its page lists nothing and is
+  // noindex. Nothing is read or written until src/App.tsx routes CityJobs.
+  //
+  // ABOVE THE SHELL (get-found round 18): every page's footer carries a "Jobs
+  // by city" row of the indexed city pages, so which ones clear the bar is
+  // decided here, before the shell is built and before any page is written.
+  // The reads, the budget and the ledger cache are the same; only the block
+  // moved, and it is now the first board read after the facets read.
+  /** Every city page path that clears the bar this bake: the only city pages any page links. */
+  const cityIndexedPaths = new Set();
+  const cityPageRun = await (async () => {
+    let appSource = "";
+    try { appSource = readFileSync(join(root, "src/App.tsx"), "utf8"); } catch { /* none */ }
+    const armed = D.cityPageRouteArmed(appSource);
+    const envText9 = (() => { try { return readFileSync(join(root, ".env"), "utf8"); } catch { return ""; } })();
+    const grab9 = (k) => OFFLINE ? undefined : process.env[k] || (envText9.match(new RegExp(`^${k}=(.*)$`, "m")) || [])[1]?.trim().replace(/^["']|["']$/g, "");
+    const supaUrl9 = grab9("VITE_SUPABASE_URL");
+    const supaKey9 = grab9("VITE_SUPABASE_PUBLISHABLE_KEY");
+    const reads = new Map();
+    const tried = new Set();
+    const unfiltered = new Set();
+    let unread = 0;
+    let calls = 0;
+    // A 429 earlier in this bake (the facets read) stops this block before
+    // its first ask (round 17).
+    const refusedBefore = boardRefusal.by;
+    let refused = refusedBefore !== null;
+    // One board call, counted: null when the budget refuses it or the board
+    // refuses (a 429 stops every later ask: the board said no, and no client is switched).
+    const askBoard = async (body) => {
+      if (refused || boardRefusal.by || !cityPageBudget.take()) return null;
+      calls++;
+      const r = await fetch(`${supaUrl9}/functions/v1/job-board`, {
+        method: "POST",
+        headers: { apikey: supaKey9, Authorization: `Bearer ${supaKey9}`, "Content-Type": "application/json", "x-rb-budget": "build" },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (r.status === 429) refused = true;
+      noteBoardStatus(r.status, "the city page reads");
+      let j = null;
+      try { j = await r.json(); } catch { j = null; }
+      return { status: r.status, body: j };
+    };
+    const order = armed && supaUrl9 && supaKey9 ? D.cityReadOrder(cityPageCache) : [];
+    // One city at a time, its two reads in turn: 20 cities, and a refusal (here or earlier in the bake) stops the rest.
+    for (const city of order) {
+      if (refused) { unread++; continue; }
+      try {
+        const list = await askBoard(D.cityPageListBody(city));
+        if (!list) { unread++; continue; }
+        if (D.cityAnswerUnfiltered(city, list.status, list.body)) { unfiltered.add(city.path); continue; }
+        if (list.status !== 200 || !Array.isArray(list.body?.jobs)) { unread++; tried.add(city.path); continue; }
+        let facet = null;
+        try { facet = await askBoard(D.cityPageFacetBody(city)); } catch { facet = null; }
+        const read = D.cityReadFrom(city, list.status, list.body, facet ? { ...facet, on: TODAY } : null, D.postingPagePath);
+        if (read) reads.set(city.path, read);
+        else { unread++; tried.add(city.path); }
+      } catch { unread++; tried.add(city.path); }
+    }
+    if (armed) cityPageCache = D.nextCityCache(cityPageCache, reads, TODAY, tried, unfiltered);
+    const states = { indexed: 0, thin: 0, stale: 0, uncounted: 0, unfiltered: 0 };
+    for (const city of armed ? D.CITY_PAGES : []) {
+      const state = D.cityPageState(cityPageCache[city.path] ?? null, TODAY);
+      states[state]++;
+      if (state === "indexed") cityIndexedPaths.add(city.path);
+    }
+    return { armed, reads, order, unread, calls, refused, refusedBefore, states, unfiltered };
+  })();
+  // THE FOOTER'S "JOBS BY CITY" ROW (get-found round 18): the indexed city
+  // pages only, the most openings first, at most FOOTER_CITY_MAX
+  // (src/lib/footer-cities.ts). The same list rides in every page's head
+  // (FOOTER_CITY_DATA_ID), where src/components/Footer.tsx reads it, so the
+  // app's footer links exactly the cities the crawler's footer links, and a
+  // page with no baked list (no bake, a city not yet counted) links none.
+  const FOOTER_CITIES = D.footerCityLinks(D.CITY_PAGES.filter((c) => cityIndexedPaths.has(c.path)).map((c) => ({
+    to: c.path,
+    label: D.fieldCityPlace(c.metro),
+    total: Number(cityPageCache[c.path]?.total) || 0,
+  })));
+  const FOOTER_CITY_SCRIPT = D.footerCitiesScript(FOOTER_CITIES);
   const SELLER_LINE = SELLER_PARTY ? `<p class="mt-4 text-center text-xs text-muted-foreground">Sold by ${esc(SELLER_PARTY.legalName)}${SELLER_PARTY.postalAddress ? `, ${esc(SELLER_PARTY.postalAddress)}` : ""}.</p>` : "";
   // The party and controller lines, worded as src/components/SellerIdentity.tsx words them.
   const partyTail = (p) => (p.postalAddress ? `${esc(p.legalName)}, ${esc(p.postalAddress)}.` : `${esc(p.legalName)}, whom you can reach at ${esc(D.SELLER_CONTACT_EMAIL)}.`);
@@ -2266,6 +2394,16 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
   // site-wide internal links. The SPA replaces all of it on hydration. The
   // header's links wrap: in one row they made every baked page 10-13 px
   // wider than a 320 px phone (review round 2026-10-26).
+  /** The footer's "Jobs by city" row in a page's language (its eyebrow; the places are names), or "" with no indexed city. */
+  const footerCityNav = (lang) => {
+    if (!FOOTER_CITIES.length) return "";
+    const label = D.siteLinkLabel({ to: "", key: "footer.jobsByCity", fallback: "Jobs by city" }, shellLocale(lang));
+    return `
+        <nav aria-label="${esc(label)}" class="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+          <span>${esc(label)}</span>
+          ${FOOTER_CITIES.map((c) => `<a href="${c.to}" class="hover:text-foreground">${esc(c.label)}</a>`).join("\n          ")}
+        </nav>`;
+  };
   const shell = (contentHtml, lang) => {
     const { SHELL_HEADER_NAV, SHELL_FOOTER_NAV } = shellNavFor(lang);
     return `
@@ -2280,7 +2418,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       <footer class="py-10 border-t border-border"><div class="container">
         <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
           ${SHELL_FOOTER_NAV}
-        </nav>
+        </nav>${footerCityNav(lang)}
         ${SELLER_LINE}
       </div></footer>
     </div>`;
@@ -2294,7 +2432,11 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     // A page's own data for the React page that renders over it (get-found
     // round 5: the field x city read), in the head, where it outlives the
     // first render that replaces #root.
-    const html = typeof page.headData === "string" && page.headData ? composed.replace("</head>", () => `${page.headData}\n</head>`) : composed;
+    // Every page's head also carries the footer's city row (get-found round
+    // 18), the fallback shell included, so the app's footer renders the row
+    // the crawler's footer printed on any address the app serves.
+    const headData = `${typeof page.headData === "string" ? page.headData : ""}${FOOTER_CITY_SCRIPT ? `\n${FOOTER_CITY_SCRIPT}` : ""}`;
+    const html = headData ? composed.replace("</head>", () => `${headData}\n</head>`) : composed;
 
     if (page.isFallback) {
       writeFileSync(join(dist, "index.html"), html);
@@ -3211,10 +3353,56 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
   // went noindex on 2026-10-31 at 107 roles against a cut of 299). The name
   // gate, the duplicate rule and the thin rule still judge them below.
   const DEMAND_BOARDS = new Set(D.DEMAND_EMPLOYER_TOKENS ?? []);
-  const LANDERS = bakeLanders(Array.isArray(boardFacets?.companiesFacet) ? boardFacets.companiesFacet : [], {
+  // THE GROWTH TIER (get-found round 13, owner decision D7: up to 2,000
+  // indexed under a tightened gate). Past the 500-board ceiling a board ranked
+  // inside the first LANDER_GROWTH_MAX joins only on evidence of its own: a
+  // listing this site read within LANDER_OPENINGS_MAX_AGE_DAYS that holds
+  // LANDER_MIN_OPENINGS openings or more, under a name the gate prints. Its
+  // count alone never makes a page. The verdict below then judges it as any
+  // other (thin, duplicate, name), and a page new to the index waits while a
+  // breaker is on or the directory is full.
+  const OPENINGS_IN = ledgerIn && ledgerIn.openings && typeof ledgerIn.openings === "object" ? ledgerIn.openings : {};
+  const printable = (c) => {
+    const g = bakeEmployerName(c.token, c.name, NAME_PARTS);
+    return !g.reason && !D.isCodeShapedName(c.token, g.name) && !D.isCodeShapedName(c.token, D.boardName(c.token, c.name));
+  };
+  const growthAdmit = (c) => {
+    if (!printable(c) || D.isCollidedToken(c.token)) return false;
+    const l = landerOpenings({ cached: OPENINGS_IN[c.token], today: TODAY });
+    return l.answered && landerHasOwnContent({ openings: l.openings });
+  };
+  // THE SWITCH (prerender-pages.mjs LANDER_GROWTH_LIVE, false = dry run).
+  // An offline test bake may turn it on with PRERENDER_GROWTH_LIVE=1; a
+  // production bake reads only the constant.
+  const GROWTH_LIVE = LANDER_GROWTH_LIVE === true || (OFFLINE && process.env.PRERENDER_GROWTH_LIVE === "1");
+  const landersWith = (growth) => bakeLanders(Array.isArray(boardFacets?.companiesFacet) ? boardFacets.companiesFacet : [], {
     D, openOf: openRolesOf, nameOf: (c) => bakeEmployerName(c.token, c.name, NAME_PARTS).name,
     keep: INDEXABLE_TODAY_TOKENS, pin: new Set(D7_TRUSTED_COMPANY_TOKENS), demand: DEMAND_BOARDS,
+    ...(growth ? { growthMax: LANDER_GROWTH_MAX, admit: growthAdmit } : {}),
   });
+  const LANDERS = landersWith(GROWTH_LIVE);
+  if (!GROWTH_LIVE) {
+    // THE DRY RUN: the boards the tier would add (the verdict would still
+    // judge each: listing, intel, thin, duplicate, name), written nowhere a
+    // crawler reads: the log and a report file outside dist.
+    const chosenNow = new Set(LANDERS.map((c) => c.token));
+    const liveSet = landersWith(true);
+    const liveTokens = new Set(liveSet.map((c) => c.token));
+    const would = liveSet.filter((c) => c.growth && !chosenNow.has(c.token));
+    // What the switch would take away: a board chosen now that the live tier would not choose (none expected; said out loud for the sign-off).
+    const wouldDrop = LANDERS.filter((c) => !liveTokens.has(c.token));
+    console.log(`[prerender-seo] company growth DRY RUN (LANDER_GROWTH_LIVE is false in scripts/prerender-pages.mjs): ${would.length} board(s) past the 500-board ceiling would be chosen (each still judged on its own listing, intel, thin, duplicate, name and directory room)${would.length ? `: ${would.slice(0, 40).map((c) => `/jobs/company/${c.token} (${c.name}, ${c.open ?? "?"} open)`).join(", ")}${would.length > 40 ? ", …" : ""}` : ""}; none is written, indexed, in the sitemap or on /companies this bake; ${wouldDrop.length} board(s) chosen now the live tier would not choose${wouldDrop.length ? `: ${wouldDrop.slice(0, 20).map((c) => `/jobs/company/${c.token}`).join(", ")}` : ""}`);
+    try {
+      const reportAt = resolve(process.env.PRERENDER_GROWTH_REPORT || join(tmpdir(), "rb-company-growth-dry-run.json"));
+      writeFileSync(reportAt, JSON.stringify({ builtAt: TODAY, facetsSource, growthMax: LANDER_GROWTH_MAX, wouldChoose: would.map((c) => ({ path: `/jobs/company/${c.token}`, name: c.name, open: c.open, indexableToday: INDEXABLE_TODAY_TOKENS.has(c.token) })), wouldDrop: wouldDrop.map((c) => ({ path: `/jobs/company/${c.token}`, name: c.name, open: c.open, indexableToday: INDEXABLE_TODAY_TOKENS.has(c.token) })) }, null, 1));
+      console.log(`[prerender-seo] company growth DRY RUN report: ${reportAt}`);
+    } catch (e) { console.warn(`[prerender-seo] company growth DRY RUN report not written: ${e?.message || e}`); }
+  }
+  /** The boards ranked inside the growth tier with no page yet: the growth reads' candidates, largest first. */
+  const GROWTH_CANDIDATES = growthCandidatesOf(Array.isArray(boardFacets?.companiesFacet) ? boardFacets.companiesFacet : [], new Set(LANDERS.map((c) => c.token)), {
+    openOf: openRolesOf, growthMax: LANDER_GROWTH_MAX, skip: (c) => !printable(c) || D.isCollidedToken(c.token),
+  });
+  console.log(`[prerender-seo] company growth${GROWTH_LIVE ? "" : " (dry run: pages as before the tier)"} (D7 cap ${LANDER_GROWTH_MAX.toLocaleString("en-US")}): ${LANDERS.length} board(s) chosen, ${LANDERS.filter((c) => c.growth).length} of them past the 500-board ceiling (${LANDERS.filter((c) => c.growth && !INDEXABLE_TODAY_TOKENS.has(c.token) && !D7_TRUSTED_COMPANY_TOKENS.includes(c.token)).length} new: a listing read within the cache's age holds ${LANDER_MIN_OPENINGS}+ openings of its own; the D7 holds and demand boards are counted on their own lines); ${GROWTH_CANDIDATES.length} more ranked inside ${LANDER_GROWTH_MAX.toLocaleString("en-US")} wait for a listing read (at most ${LANDER_GROWTH_READS} a bake)`);
   {
     const plain = new Set(bakeLanders(Array.isArray(boardFacets?.companiesFacet) ? boardFacets.companiesFacet : [], { D, openOf: openRolesOf, nameOf: (c) => bakeEmployerName(c.token, c.name, NAME_PARTS).name, demand: DEMAND_BOARDS }).map((c) => c.token));
     // OPP-1: the demand boards chosen above the ceiling, and the ones named that did not make their floor.
@@ -3222,7 +3410,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     const demandShort = [...DEMAND_BOARDS].filter((t) => !LANDERS.some((c) => c.token === t));
     console.log(`[prerender-seo] demand employers (src/data/demand-employers.ts): ${demandChosen.length} of ${DEMAND_BOARDS.size} chosen above the ceiling${demandChosen.length ? ` (${demandChosen.join(", ")})` : ""}; ${demandShort.length} under ${D.DEMAND_EMPLOYER_MIN_OPEN} open roles or not in the facets${demandShort.length ? ` (${demandShort.join(", ")})` : ""}`);
     const pinnedHeld = LANDERS.filter((c) => !plain.has(c.token) && D7_TRUSTED_COMPANY_TOKENS.includes(c.token)).map((c) => c.token);
-    const held = LANDERS.filter((c) => !plain.has(c.token) && !D7_TRUSTED_COMPANY_TOKENS.includes(c.token)).map((c) => c.token);
+    // The growth tier's boards are counted on the growth line below, not here.
+    const held = LANDERS.filter((c) => !plain.has(c.token) && !c.growth && !D7_TRUSTED_COMPANY_TOKENS.includes(c.token)).map((c) => c.token);
     const displaced = [...plain].filter((t) => !LANDERS.some((c) => c.token === t));
     const pinnedMissing = D7_TRUSTED_COMPANY_TOKENS.filter((t) => !LANDERS.some((c) => c.token === t));
     console.log(`[prerender-seo] D7 at the ceiling: ${held.length} board(s) indexable today kept near the cut${held.length ? ` (${held.slice(0, 30).join(", ")})` : ""}; ${pinnedHeld.length} D7 page(s) pinned past the cut${pinnedHeld.length ? ` (${pinnedHeld.join(", ")})` : ""}; ${displaced.length} new board(s) made way${displaced.length ? ` (${displaced.slice(0, 30).join(", ")})` : ""}`);
@@ -3402,6 +3591,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
   let fieldCityCache = ledgerIn && ledgerIn.fieldCities && typeof ledgerIn.fieldCities === "object" ? ledgerIn.fieldCities : {};
   /** Each demand hub's last board read, carried in the ledger (get-found round 6). */
   let demandHubCache = ledgerIn && ledgerIn.demandHubs && typeof ledgerIn.demandHubs === "object" ? ledgerIn.demandHubs : {};
+  // (cityPageCache, each city page's last board read, is declared with the city reads above the shell: get-found round 18.)
   /** Every posting path this bake accounted for and its state, published as the ledger. */
   const postingLedger = {};
   /** Every company path this site has published, and what it is now (SEO-002), published as the ledger's companies map. */
@@ -3470,11 +3660,15 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     // instead of taking a read first in every bake.
     const tried = new Set();
     let unread = 0;
-    let refused = false;
+    // A 429 earlier in this bake (the facets read, the city reads) stops this
+    // block before its first ask (get-found round 18).
+    const refusedBefore = boardRefusal.by;
+    let refused = refusedBefore !== null;
     const order = armed && supaUrl7 && supaKey7 ? D.fieldCityReadOrder(fieldCityCache) : [];
+    if (refused) unread += order.length;
     for (let i = 0; i < order.length && !refused; i += 4) {
       await Promise.all(order.slice(i, i + 4).map(async (pair) => {
-        if (refused || !fieldCityBudget.take()) { unread++; return; }
+        if (refused || boardRefusal.by || !fieldCityBudget.take()) { unread++; return; }
         try {
           const r = await fetch(`${supaUrl7}/functions/v1/job-board`, {
             method: "POST",
@@ -3484,6 +3678,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           });
           // A refusal stops the rest: the board said no, and no client is switched.
           if (r.status === 429) refused = true;
+          noteBoardStatus(r.status, "the field x city reads");
           let j = null;
           try { j = await r.json(); } catch { j = null; }
           const read = D.fieldCityReadFrom(r.status, j, pair.metro.city);
@@ -3501,7 +3696,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       if (state === "indexed") fieldCityIndexed.set(pair.field, [...(fieldCityIndexed.get(pair.field) ?? []), pair]);
       if (state === "indexed") fieldCityIndexedPaths.add(pair.path);
     }
-    return { armed, reads, order, unread, refused, states };
+    return { armed, reads, order, unread, refused, refusedBefore, states };
   })();
   // ---- WHICH COMPANY PAGES ARE INDEXED, DECIDED BEFORE ANY POSTING IS WRITTEN (get-found round 11) ----
   //
@@ -3604,11 +3799,24 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     // Each employer's listing: the never-read and oldest first, one board
     // read each from openingsBudget; every answer joins the ledger's cache.
     const listedTokens = primaries0.filter((c) => !c.unreadable).map((c) => c.token);
-    const toRead = supaUrl6 && supaKey6 ? openingsToRead({ tokens: listedTokens, cache: landerOpeningsCache, today: TODAY }) : [];
+    // Get-found round 13: the chosen pages' missing or old listings first,
+    // then growth candidates (at most LANDER_GROWTH_READS), then the rest of
+    // the chosen pages oldest first: the same LANDER_OPENINGS_READS reads.
+    // In the dry run the candidates get a third of that share (20 reads),
+    // so today's pages keep most of their refreshes while the cache warms
+    // for the day the switch flips (review 3).
+    const toRead = supaUrl6 && supaKey6 ? listingReadOrder({ chosen: listedTokens, candidates: GROWTH_CANDIDATES, cache: landerOpeningsCache, today: TODAY, candidateMax: GROWTH_LIVE ? LANDER_GROWTH_READS : Math.floor(LANDER_GROWTH_READS / 3) }) : [];
     const openingsReads = new Map();
     let openingsUnread = 0;
+    // A 429 anywhere earlier in this bake, or on one of these reads, stops
+    // every later ask (get-found round 18): the board said no to this build
+    // address, and no client is switched.
+    const openingsRefusedBefore = boardRefusal.by;
+    let openingsNotAsked = 0;
+    let openingsRefused = false;
     for (let i = 0; i < toRead.length; i += 6) {
       await Promise.all(toRead.slice(i, i + 6).map(async (t) => {
+        if (boardRefusal.by) { openingsUnread++; openingsNotAsked++; return; }
         if (!openingsBudget.take()) { openingsUnread++; return; }
         try {
           const r = await fetch(`${supaUrl6}/functions/v1/job-board`, {
@@ -3617,6 +3825,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
             body: JSON.stringify({ action: "list", companies: [t], sort: "newest", limit: LANDER_OPENINGS_SHOWN, includeFacets: false }),
             signal: AbortSignal.timeout(20000),
           });
+          noteBoardStatus(r.status, "the employer listing reads");
+          if (r.status === 429) openingsRefused = true;
           let j = null;
           try { j = await r.json(); } catch { j = null; }
           const rows = openingsFromList(r.status, j);
@@ -3625,6 +3835,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         } catch { openingsUnread++; }
       }));
     }
+    if (openingsNotAsked || openingsRefused) console.warn(`[prerender-seo] employer listings: the board refused ${openingsRefusedBefore ?? boardRefusal.by} with 429${openingsRefusedBefore ? " earlier in this bake" : ""}, so ${openingsNotAsked} of ${toRead.length} listing read(s) were not asked; each page keeps its cached listing`);
     // SEO-002: every company path this site has published (the previous
     // ledger, the live and committed sitemaps, the seed). One this bake did
     // not choose keeps its own noindex page below; its listing, if the
@@ -3635,7 +3846,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     const seedCompanySet = new Set(SEED_COMPANY_PATHS.map((p) => String(p).trim().replace(/\/+$/, "")));
     const carriedCompanyPaths = [...onceCompany].filter((p) => !landerByToken.has(companyTokenOf(p)));
     const priorOpenings = landerOpeningsCache;
-    if (listedTokens.length) landerOpeningsCache = nextOpeningsCache({ prior: landerOpeningsCache, reads: openingsReads, tokens: [...listedTokens, ...carriedCompanyPaths.map(companyTokenOf)], today: TODAY });
+    // A growth candidate's listing is kept too: it is what admits the board next bake.
+    if (listedTokens.length) landerOpeningsCache = nextOpeningsCache({ prior: landerOpeningsCache, reads: openingsReads, tokens: [...listedTokens, ...carriedCompanyPaths.map(companyTokenOf), ...GROWTH_CANDIDATES, ...LANDERS.filter((c) => c.growth).map((c) => c.token)], today: TODAY });
     const regionNames = (() => { try { return new Intl.DisplayNames(["en"], { type: "region" }); } catch { return null; } })();
     const countryName = (code) => { try { return regionNames?.of(String(code).toUpperCase()) ?? null; } catch { return null; } };
     const fieldLabelOf = (slug) => CATEGORY_LANDERS.find(([s]) => s === slug)?.[1] ?? null;
@@ -3712,7 +3924,22 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     const landerInfo = new Map(LANDERS.map((c) => [c.token, infoOf(c, { postingsOf: () => [], pageFor: () => null })]));
     // A page whose text matches another page's once names and numbers are
     // out says nothing of its own (the report's measure: 485 of 487 did).
-    const candidates = LANDERS.filter((c) => c.primary === c.token && !c.unreadable);
+    // A GROWTH PAGE WAITS (get-found round 13, review M1/M5) while its own
+    // listing is not young enough to print or its intel read did not answer:
+    // past the old ceiling a page is indexed only on rows and facts of its
+    // own, every bake, never on what an earlier bake read. A pinned page is
+    // not a growth page's guest: it is judged as before. Waiting pages are
+    // left out of the duplicate measure, so they cannot trip its breaker.
+    const D7_PINNED = new Set(D7_TRUSTED_COMPANY_TOKENS);
+    // A page indexable on the live site today never waits on this (owner
+    // decision D7: none drops out without sign-off): it goes on the dry run.
+    const growthLacks = (c) => !!c.growth && !D7_PINNED.has(c.token) && c.primary === c.token
+      && (!landerInfo.get(c.token)?.answered || !intelOf.has(c.employerPrimary ?? c.primary ?? c.token));
+    const growthWaits = (c) => growthLacks(c) && !wasIndexable(c.token);
+    for (const c of LANDERS) {
+      if (growthLacks(c) && wasIndexable(c.token)) nameGateDryRun.push({ path: `/jobs/company/${c.token}`, kind: "company", token: c.token, name: c.name, shown: null, reason: "past the 500-board ceiling with no young listing or intel read of its own this bake", would: "be marked noindex" });
+    }
+    const candidates = LANDERS.filter((c) => c.primary === c.token && !c.unreadable && !growthWaits(c));
     const skeletonOf = new Map(candidates.map((c) => [c.token, landerSkeleton(pageOf(c, landerInfo.get(c.token), null).content, [c.name, possessive(c.name), esc(c.name), esc(possessive(c.name))])]));
     // SEO-036: one member of each duplicate group keeps its index (the one
     // indexable today, every one of them if several are, else the one with
@@ -3754,7 +3981,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     }
     let dupesKept = 0;
     for (const g of dupeGroups) if (!dupeBreaker && g.some((t) => dupeRole.get(t)?.role === "keep")) dupesKept++;
-    const counts = { consolidated: 0, nameShared: 0, thin: 0, codeNamed: 0, duplicated: 0, nameRefused: 0, nameRepaired: 0 };
+    const counts = { consolidated: 0, nameShared: 0, thin: 0, codeNamed: 0, duplicated: 0, nameRefused: 0, nameRepaired: 0, growthWaiting: 0, directoryFull: 0 };
     /** The employer pages this bake indexes: the only company pages any page links. */
     const indexable = new Set();
     /** Each chosen board's robots and canonical, decided once, here. */
@@ -3788,6 +4015,14 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           counts.nameRefused++;
         }
       }
+      // A GROWTH PAGE NEW TO THE INDEX WAITS WHILE A BREAKER IS ON (get-found
+      // round 13): the breakers keep a broken read from noindexing pages, so
+      // under one the thin and duplicate rules said nothing about this page,
+      // and the growth tier admits on evidence only.
+      if (isPrimary && c.growth && !robots && !canonicalTo && (growthWaits(c) || (!wasIndexable(c.token) && (thinBreaker || dupeBreaker)))) {
+        robots = "noindex, follow";
+        counts.growthWaiting++;
+      }
       if (isPrimary && c.unreadable) counts.codeNamed++;
       else if (thinNow && !keptThin) counts.thin++;
       else if (isPrimary && duplicate) counts.duplicated++;
@@ -3797,6 +4032,17 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       if (isPrimary && !robots && !canonicalTo) indexable.add(c.token);
       verdicts.set(c.token, { isPrimary, robots, canonicalTo, state: nameSharedBoard ? "noindex" : !isPrimary || canonicalTo ? "canonical" : robots ? "noindex" : "live" });
     }
+    // THE DIRECTORY'S ROOM (get-found round 13; round 14 gave each letter a
+    // page): /companies and its letter pages link every indexable company
+    // page, each under its link ceiling. Past COMPANIES_DIRECTORY_MAX
+    // a page new to the index waits (noindex this bake, the fewest open roles
+    // first); a page indexable today is never the one that waits (D7).
+    for (const t of companyDirectoryOverflow({ indexable, cap: COMPANIES_DIRECTORY_MAX, wasIndexable, openOf: (x) => openRolesOf(landerByToken.get(x)) ?? 0 })) {
+      indexable.delete(t);
+      verdicts.set(t, { ...verdicts.get(t), robots: "noindex, follow", state: "noindex" });
+      counts.directoryFull++;
+    }
+    if (counts.growthWaiting || counts.directoryFull) console.log(`[prerender-seo] company growth: ${counts.growthWaiting} page(s) past the old ceiling wait (no young listing or intel read of their own this bake, or new while a breaker is on); ${counts.directoryFull} wait for room in the companies index (${COMPANIES_DIRECTORY_MAX} pages at most: /companies and its letter pages)`);
     return {
       intelOf, growthOf, primaries0, listedTokens, toRead, openingsReads, openingsUnread, carriedCompanyPaths, seedCompanySet, priorOpenings,
       countryName, fieldLabelOf, landerPath, COUNTED_ON, pooledOpen, vendorOfToken, collisionOf, pageOf, infoOf, landerInfo, candidates, skeletonOf, dupes, dupeGroups,
@@ -3819,7 +4065,17 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     // The HTTP status rides back with the body: a refusal, an error and "no
     // such posting" are different answers (postingCheckState), and only the
     // last may retire a published page.
+    // A 429 ANYWHERE IN THIS BAKE STOPS THE POSTING READS (get-found round
+    // 18): an earlier block's or one of these. Round 17's mocked bake saw
+    // ~680 posting reads after a 429; the board said no to this build
+    // address, and no client is switched. A read not asked is an unanswered
+    // read (postingCheckState "unchecked"), as one the call budget refuses:
+    // it retires no page.
+    const postingRefusedBefore = boardRefusal.by;
+    let postingNotAsked = 0;
+    let postingRefusalSaid = false;
     const boardCall = async (body) => {
+      if (boardRefusal.by) { postingNotAsked++; return { status: 0, body: null, refused: "board" }; }
       if (!boardBudget.take()) return { status: 0, body: null, refused: "budget" };
       try {
         const r = await fetch(`${supaUrl5}/functions/v1/job-board`, {
@@ -3829,9 +4085,14 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(20000),
         });
+        noteBoardStatus(r.status, "the posting reads");
         // A refused read drops a posting page and its sitemap URL with no
-        // error of its own, so the refusal is said out loud in the bake log.
-        if (r.status === 429) console.warn(`[prerender-seo] job-board refused a ${body.action ?? "list"} read with 429 (board budget) — posting pages from this bake will be short`);
+        // error of its own, so the refusal is said out loud in the bake log,
+        // once (the reads already in flight beside it answer the same).
+        if (r.status === 429 && !postingRefusalSaid) {
+          postingRefusalSaid = true;
+          console.warn(`[prerender-seo] job-board refused a ${body.action ?? "list"} read with 429 (board budget) — posting pages from this bake will be short, and no later read in this bake is asked`);
+        }
         let j = null;
         try { j = await r.json(); } catch { j = null; }
         return { status: r.status, body: j };
@@ -4420,6 +4681,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         // person reading the build log and for section 98-r2 G1b.
         for (const line of employerReadAlarms(summary)) console.error(`[prerender-seo] ${line}`);
       }
+      if (postingNotAsked || postingRefusedBefore) console.warn(`[prerender-seo] posting pages: the board refused ${postingRefusedBefore ?? boardRefusal.by} with 429${postingRefusedBefore ? " earlier in this bake" : ""}, so ${postingNotAsked} posting read(s) were not asked`);
       if (stubCount("unchecked")) {
         console.warn(`[prerender-seo] posting pages: ${stubCount("unchecked")} published posting URL(s) could not be re-checked (board refusal, error or the call budget) — each carries a noindex "could not re-check" page until a bake reaches it`);
       }
@@ -4570,6 +4832,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     // Noindex and canonical calls stay with the growth plan.
     /** Field slug -> the employers with an indexable page that carry the field's roles: { token, name, n, href }. */
     const fieldEmployers = new Map();
+    /** How many of those a field page lists (get-found round 13; was 10). */
+    const FIELD_PAGE_EMPLOYERS = 25;
     const writeFieldPages = () => {
       const entryByCat = statsCache?.entry_stats?.by_category && typeof statsCache.entry_stats.by_category === "object" ? statsCache.entry_stats.by_category : {};
       const entryAt = typeof statsCache?.computed_at === "string" ? String(statsCache.computed_at).slice(0, 10) : null;
@@ -4583,6 +4847,11 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           fieldPostings.get(p.category).push(p);
         }
       }
+      // Every field page's "Jobs by city" list (get-found round 18): the
+      // indexed city pages only (cityIndexedPaths, decided above the shell),
+      // so every one is two steps from the homepage by way of the footer's
+      // field row. At most the 58 metros: under the page's link ceiling.
+      const fieldPageCities = D.CITY_PAGES.filter((c) => cityIndexedPaths.has(c.path));
       for (const [slug, label] of CATEGORY_LANDERS) {
         const n = typeof catCounts[slug] === "number" ? catCounts[slug] : null;
         const countPhrase = n ? `${fmt(n)} live ${label} openings` : `live ${label} openings`;
@@ -4596,7 +4865,11 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           entryPct !== null ? `${entryPct}% of them (${fmt(entryN)}) are early-career by our own classification of each posting's title and stated requirements, measured ${entryAt ? esc(entryAt) : "when this page was built"} over the postings the board serves` : "",
           pay ? `${pay.pay_pct}% of the ${typeof pay.total === "number" ? fmt(pay.total) : ""} ${label} postings the board carries state pay in the employer's own words, measured ${payAt ? esc(payAt) : "when this page was built"}` : "",
         ].filter(Boolean);
-        const employers = (fieldEmployers.get(slug) ?? []).slice(0, 10);
+        // Get-found round 13: the FIELD_PAGE_EMPLOYERS employers with an
+        // indexable page carrying the most of the field's roles (was 10), each
+        // of which links this page back from its own "Which fields" answer.
+        const allEmployers = fieldEmployers.get(slug) ?? [];
+        const employers = allEmployers.slice(0, FIELD_PAGE_EMPLOYERS);
         const newest = [...(fieldPostings.get(slug) ?? [])]
           .sort((a, b) => String(b.postedAt ?? "").localeCompare(String(a.postedAt ?? "")))
           .slice(0, 8);
@@ -4644,8 +4917,9 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           <p>${countPhrase[0].toUpperCase()}${countPhrase.slice(1)}${boardTotal && boardCompanies ? ` — part of ${fmt(boardTotal)} live postings across ${fmt(boardCompanies)} company job boards with open roles` : boardTotal ? ` — part of ${fmt(boardTotal)} live postings` : ""}, ${esc(COUNTS_BASIS)}. Every opening is ${BOARD_SOURCE_SENTENCE}. The hiring systems read are ${D.SERVING_SOURCE_LIST}, and applying happens on the employer's own site.</p>
           ${shares.length ? `<p>${shares.join(". ")}.</p>` : ""}
           ${employers.length ? `<h2>Employers with the most ${label} roles</h2>
-          <p>Among the employers with a page of their own on this site, the ones whose boards carry the most ${label} roles (counted when this page was built; fields are our own sorting of each posting's title):</p>
-          <ul>${employers.map((e) => `<li><a href="${e.href}">${esc(e.name)}</a> — ${fmt(e.n)} ${label} roles</li>`).join("")}</ul>` : ""}
+          <p>Among the employers with a page of their own on this site whose three largest fields include ${label}, the ones whose boards carry the most ${label} roles (counted when this page was built; fields are our own sorting of each posting's title):</p>
+          <ul>${employers.map((e) => `<li><a href="${e.href}">${esc(e.name)}</a> — ${fmt(e.n)} ${label} roles</li>`).join("")}</ul>
+          <p>${allEmployers.length > employers.length ? `The ${fmt(employers.length)} of ${fmt(allEmployers.length)} such employers with the most. All of them, with every other employer` : "These, with every other employer"} with a page of its own, are on <a href="/companies">the companies index</a> and its letter pages.</p>` : ""}
           ${newest.length ? `<h2>Newest ${label} openings with a page of their own</h2>
           <ul>${newest.map((p) => `<li><a href="${p.path}">${esc(p.title)}</a> — ${esc(p.company ?? "")}${p.place ? `, ${esc(p.place)}` : ""}</li>`).join("")}</ul>` : ""}
           <p>The largest boards are re-read most often, and how far behind the rotation is right now is published on the <a href="/ghost-job-index">Ghost Job Index</a> as a measurement, not a promise. A posting a company takes down leaves the board when the rotation next re-reads that company's feed, and the live board ${RECHECK_CLAUSE}. The counts on this page were ${esc(COUNTS_BASIS)}; the board's own count refreshes through the day.</p>
@@ -4653,6 +4927,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           <p>Roles we name in ${label}, each linked to one opening with a page of its own: ${roleLinks.map((r) => `<a href="${r.path}">${esc(r.role)}</a>`).join(" · ")}.</p>` : ""}
           ${(fieldCityIndexed.get(slug) ?? []).length ? `<h2>${esc(enT("jobsPage.cityLanderByCity", "{{category}} jobs near you, by city", { category: label }))}</h2>
           <p>${(fieldCityIndexed.get(slug) ?? []).map((p) => `<a href="${p.path}">${esc(enT("jobsPage.cityLanderH1", "{{category}} jobs in {{place}}", { category: label, place: D.fieldCityPlace(p.metro) }))}</a>`).join(" · ")}</p>` : ""}
+          ${fieldPageCities.length ? `<h2>${esc(enT(D.cityPageKey("byCity"), D.CITY_PAGE_EN.byCity, {}))}</h2>
+          <p>${fieldPageCities.map((c) => `<a href="${c.path}">${esc(enT(D.cityPageKey("h1"), D.CITY_PAGE_EN.h1, { place: D.fieldCityPlace(c.metro) }))}</a>`).join(" · ")}</p>` : ""}
           ${fieldIndustries.length ? `<p>Resume keywords for this field: ${fieldIndustries.map((ind) => `<a href="/industries/${ind}">${esc(D.industryLabel(ind))} resume keywords</a>`).join(" · ")}.</p>` : ""}
           <p><a href="/jobs/field/${slug}">Browse ${label} openings on the live board</a> — filter by keyword, location, remote, and company; save searches with a free account; and check any posting against your resume with the <a href="/resume-checker">free resume scan</a> before you spend an application on it.</p>
           <p>Other fields: ${siblings} — or see <a href="/jobs">the full job board</a>.</p>
@@ -4731,7 +5007,11 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         // The board's own fields when the read carries them (get-found round
         // 12): a Workday site is listed under its own fields with its own
         // counts, not its whole tenant's.
+        // Get-found round 13: only under a field this page links back
+        // (the field links its own text prints), so the two link each other.
+        const linksBack = new Set([...pageOf(c, landerInfo.get(c.token), null).content.matchAll(/<a href="\/jobs\/field\/([^"\/]+)">/g)].map((m) => decodeURIComponent(m[1])));
         for (const r of landerFieldCounts(intelOf.get(c.token))) {
+          if (!linksBack.has(r.category)) continue;
           if (!fieldEmployers.has(r.category)) fieldEmployers.set(r.category, []);
           fieldEmployers.get(r.category).push({ token: c.token, name: c.name, n: r.n, href: landerPath(c.token) });
         }
@@ -4836,29 +5116,68 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         ].join(" and ");
         const kindsRead = ["an employer's own", ...(agenciesListed ? ["a staffing agency's (labelled)"] : []), ...(federalListed ? ["the federal listing site (labelled)"] : [])];
         const kindsSentence = kindsRead.length === 1 ? kindsRead[0] : `${kindsRead.slice(0, -1).join(", ")} or ${kindsRead[kindsRead.length - 1]}`;
+        // ONE PAGE PER LETTER (get-found round 14): src/lib/company/letters.ts
+        // files each indexed company page under its letter (accents folded,
+        // anything else under 0-9), for this page and for /companies/<letter>
+        // alike, in the company shard's English (letterPage.*), the words the
+        // React page prints.
+        const tCompany = (key, defaultValue, vars = {}) => {
+          const found = String(key).split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), D.EN_COMPANY_SHARD);
+          const template = typeof found === "string" ? found : defaultValue;
+          return String(template).replace(/\{\{\s*(\w+)\s*\}\}/g, (all, k) => (vars && vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : all));
+        };
+        const letterWords = D.companyLetterCopy({ slug: "a", n: "0", day: null, t: tCompany });
+        // The shard's letterPage.kindFederal / kindAgency say the same in English (held by the round 14 test).
         const KIND_LABEL = { usajobs: "the federal listing site", agency: "a staffing agency" };
-        const byLetter = new Map();
-        for (const c of [...primaries].sort((a, b) => a.name.localeCompare(b.name))) {
-          const letter = /^[a-z]/i.test(c.name.trim()) ? c.name.trim()[0].toUpperCase() : "#";
-          if (!byLetter.has(letter)) byLetter.set(letter, []);
-          byLetter.get(letter).push(c);
-        }
-        const sections = [...byLetter.entries()].map(([letter, cs]) => `
-          <h2 class="text-lg font-semibold mt-8 mb-3">${letter}</h2>
+        // Same rule as the landers this index links to: the servable count or
+        // no count. An A-Z row that disagreed with the page one click away is
+        // the same defect at directory scale, and it did (SEO-F17,
+        // 2026-11-15: PwC 891 here, 2,008 on its page): the row states the
+        // page's own figure, pooled over the employer's boards when the page
+        // pools them.
+        const letterRowOf = (c) => {
+          const o = openRolesOf(c);
+          const pooledRow = pooledOpen(c);
+          const kind = landerKindOf(c.token);
+          return { href: landerPath(c.token), name: c.name, kind: kind === "employer" ? null : kind, open: typeof o === "number" ? (pooledRow ? pooledRow.open : o) : null };
+        };
+        const rowLi = (r) => `<li><a href="${r.href}" class="text-primary hover:underline">${esc(r.name)}</a>${r.kind ? ` <span class="text-muted-foreground">(${esc(KIND_LABEL[r.kind])})</span>` : ""}${typeof r.open === "number" ? ` <span class="text-muted-foreground">— ${esc(letterWords.openRoles(fmt(r.open), r.open))}</span>` : ""}</li>`;
+        const { letters: letterList, bySlug } = D.groupCompaniesByLetter(primaries.map((c) => ({ ...letterRowOf(c), name: c.name })));
+        const byLetter = new Map(letterList.map((l) => [l.slug, bySlug.get(l.slug)]));
+        const letterPaged = new Set(letterList.filter((l) => l.page).map((l) => l.slug));
+        // /companies lists every company while they fit under its link
+        // ceiling; past COMPANIES_INLINE_MAX, a letter with a page of its own
+        // shows its COMPANIES_LETTER_PREVIEW largest and links the page, and a
+        // letter with none (too few for a page) still lists every company.
+        // An offline test bake may lower the bar to exercise that mode.
+        const inlineMax = OFFLINE && Number(process.env.PRERENDER_COMPANIES_INLINE_MAX) > 0 ? Number(process.env.PRERENDER_COMPANIES_INLINE_MAX) : D.COMPANIES_INLINE_MAX;
+        const inline = primaries.length <= inlineMax;
+        const letterLabelOf = (slug) => D.companyLetterLabel(slug, tCompany);
+        const letterId = (slug) => `companies-${slug === "0-9" ? "other" : slug}`;
+        const letterNav = byLetter.size > 1
+          ? `<p class="text-sm mb-6" data-companies-letters="">Jump to a letter: ${[...byLetter.entries()].map(([slug, cs]) => `<a href="#${letterId(slug)}" class="text-primary hover:underline">${esc(letterLabelOf(slug))}</a> <span class="text-muted-foreground">(${fmt(cs.length)})</span>`).join(" · ")}</p>`
+          : "";
+        const fieldRows = CATEGORY_LANDERS.map(([slug, label]) => ({ slug, label, list: fieldEmployers.get(slug) ?? [] }));
+        const fieldsListed = fieldRows.filter((r) => r.list.length);
+        const fieldSection = fieldsListed.length
+          ? `
+          <h2 class="text-lg font-semibold mt-8 mb-3" id="companies-by-field">Companies by field</h2>
+          <p class="text-sm text-muted-foreground mb-3">Each field's page lists the employers on this index whose three largest fields include it, the ${FIELD_PAGE_EMPLOYERS} with the most of its roles, with the count (staffing agencies and the federal listing site are left out); fields are our own sorting of each posting's title, never a label the employer applied, and an employer can sit under more than one. The fields were read ${esc(TODAY)}.</p>
+          <ul class="grid gap-y-1 text-sm" data-companies-fields="">
+            ${fieldRows.map((r) => `<li id="field-${r.slug}"><a href="/jobs/field/${r.slug}" class="text-primary hover:underline">${esc(r.label)} jobs</a>${r.list.length ? ` <span class="text-muted-foreground">— ${fmt(r.list.length)} of the employers here ${r.list.length === 1 ? "lists" : "list"} it among their three largest fields; the most roles at</span> ${r.list.slice(0, 3).map((e) => `<a href="${e.href}" class="text-primary hover:underline">${esc(e.name)}</a>`).join(", ")}` : ""}</li>`).join("\n            ")}
+          </ul>`
+          : "";
+        const byOpen = (a, b) => (b.open ?? -1) - (a.open ?? -1) || a.name.localeCompare(b.name);
+        const sections = [...byLetter.entries()].map(([slug, cs]) => {
+          const paged = letterPaged.has(slug);
+          const shown = inline || !paged ? cs : [...cs].sort(byOpen).slice(0, D.COMPANIES_LETTER_PREVIEW).sort((a, b) => a.name.localeCompare(b.name));
+          return `
+          <h2 class="text-lg font-semibold mt-8 mb-3" id="${letterId(slug)}">${esc(letterLabelOf(slug))}</h2>${paged ? `
+          <p class="text-sm mb-2" data-companies-letter-link=""><a href="${D.companyLetterPath(slug)}" class="text-primary hover:underline">${esc(D.companyLetterCopy({ slug, n: fmt(cs.length), day: null, t: tCompany }).seeAll(fmt(cs.length)))}</a></p>` : ""}
           <ul class="grid gap-x-6 gap-y-1 sm:grid-cols-2 text-sm">
-            ${cs.map((c) => {
-              // Same rule as the landers this index links to: the servable
-              // count or no count. An A-Z row that disagreed with the page one
-              // click away is the same defect at directory scale, and it did
-              // (SEO-F17, 2026-11-15: PwC 891 here, 2,008 on its page): the
-              // row states the page's own figure, pooled over the employer's
-              // boards when the page pools them.
-              const o = openRolesOf(c);
-              const pooledRow = pooledOpen(c);
-              const kind = KIND_LABEL[landerKindOf(c.token)];
-              return `<li><a href="${landerPath(c.token)}" class="text-primary hover:underline">${esc(c.name)}</a>${kind ? ` <span class="text-muted-foreground">(${kind})</span>` : ""}${typeof o === "number" ? ` <span class="text-muted-foreground">— ${fmt(pooledRow ? pooledRow.open : o)} open roles</span>` : ""}</li>`;
-            }).join("\n            ")}
-          </ul>`).join("\n");
+            ${shown.map(rowLi).join("\n            ")}
+          </ul>`;
+        }).join("\n");
         // GEO-9 (SEO audit 2026-11-18): the llms files count the employers
         // /companies counts, with the federal site and the agencies apart.
         COMPANY_PAGE_COUNT = employersListed;
@@ -4874,10 +5193,48 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           content: `
             ${dataPageCrumbs("Companies")}
             <h1 class="text-2xl font-bold mb-3">Companies hiring on the board</h1>
-            <p class="text-muted-foreground mb-6">The ${fmt(employersListed)} employers with a page of their own${othersListed ? `, and ${othersListed}` : ""}, listed A–Z; the board itself carries far more (${boardCompanies ? `${fmt(boardCompanies)} company job boards with roles open now` : "every one is searchable"} on <a href="/jobs" class="text-primary underline">the live board</a>). Every posting is read from the hiring system that published it: ${kindsSentence}, never copied from another job board. Where a count is shown it means postings the employer has not taken down whose date falls inside the last 30 days (the employer's own date, or for a posting with no date, the day we last saw it): the same rule the linked page serves, measured when this index was last built${COUNTED_ON ? `, ${esc(COUNTED_ON)}` : ""}.</p>
+            <p class="text-muted-foreground mb-6">The ${fmt(employersListed)} employers with a page of their own${othersListed ? `, and ${othersListed}` : ""}, listed A–Z${inline ? "" : ` (a letter with ${fmt(D.COMPANY_LETTER_PAGE_MIN)} or more on a page of its own, with its ${fmt(D.COMPANIES_LETTER_PREVIEW)} largest here)`}${fieldSection ? " and by field" : ""}; the board itself carries far more (${boardCompanies ? `${fmt(boardCompanies)} company job boards with roles open now` : "every one is searchable"} on <a href="/jobs" class="text-primary underline">the live board</a>). Every posting is read from the hiring system that published it: ${kindsSentence}, never copied from another job board. Where a count is shown it means postings the employer has not taken down whose date falls inside the last 30 days (the employer's own date, or for a posting with no date, the day we last saw it): the same rule the linked page serves, measured when this index was last built${COUNTED_ON ? `, ${esc(COUNTED_ON)}` : ""}.</p>
+            ${letterNav}
+            ${fieldSection}
             ${sections}`,
           jsonLd: [dataPageCrumbsLd("Companies", "/companies")],
         });
+        // ---- /companies/<letter>: every indexed company page under one letter ----
+        // Only a letter with COMPANY_LETTER_PAGE_MIN companies or more gets a
+        // page (no thin page); the rest stay listed on /companies whatever its
+        // mode. Each page carries its rows for the React page
+        // (companyLetterBakedScript), and /companies-letters.json carries
+        // every letter's for an SPA navigation and the app's letter list.
+        const letterEntries = letterList.map((l) => ({ slug: l.slug, n: l.n, page: l.page }));
+        const pagedLetters = letterList.filter((l) => l.page);
+        for (const l of pagedLetters) {
+          const rows = bySlug.get(l.slug);
+          const words = D.companyLetterCopy({ slug: l.slug, n: fmt(rows.length), day: COUNTED_ON || null, t: tCompany });
+          const path = D.companyLetterPath(l.slug);
+          const others = pagedLetters.filter((o) => o.slug !== l.slug);
+          write({
+            path,
+            title: words.title,
+            description: words.description,
+            content: `
+            ${breadcrumbNav([{ name: words.crumbHome, href: "/" }, { name: words.crumbCompanies, href: "/companies" }, { name: words.letter }])}
+            <h1 class="text-2xl font-bold mb-3">${esc(words.h1)}</h1>
+            <p class="text-muted-foreground mb-6">${esc(words.intro)}</p>
+            <ul class="grid gap-x-6 gap-y-1 sm:grid-cols-2 text-sm" data-companies-letter-rows="">
+              ${rows.map(rowLi).join("\n              ")}
+            </ul>${others.length ? `
+            <h2 class="text-lg font-semibold mt-8 mb-3">${esc(words.otherLetters)}</h2>
+            <p class="text-sm" data-companies-letter-nav="">${others.map((o) => `<a href="${D.companyLetterPath(o.slug)}" class="text-primary hover:underline">${esc(letterLabelOf(o.slug))}</a>`).join(" · ")}</p>` : ""}
+            <p class="text-sm mt-6"><a href="/companies" class="text-primary hover:underline">${esc(words.back)}</a></p>`,
+            jsonLd: [breadcrumbLd([{ name: words.crumbHome, path: "/" }, { name: words.crumbCompanies, path: "/companies" }, { name: words.letter, path }])],
+            headData: D.companyLetterBakedScript({ slug: l.slug, at: COUNTED_ON || null, rows, letters: letterEntries }),
+          });
+        }
+        writeFileSync(join(dist, "companies-letters.json"), JSON.stringify({ at: COUNTED_ON || null, letters: letterEntries, rows: Object.fromEntries(letterList.map((l) => [l.slug, bySlug.get(l.slug)])) }));
+        // The letters alone, for the /companies letter nav (round 15): it
+        // needs no rows, and the file above is ~190 KB at 2,000 pages.
+        writeFileSync(join(dist, "companies-letters-index.json"), JSON.stringify({ at: COUNTED_ON || null, letters: letterEntries }));
+        console.log(`[prerender-seo] /companies: ${fmt(primaries.length)} indexed company page(s), ${inline ? "every one listed inline" : `past ${fmt(inlineMax)}: ${D.COMPANIES_LETTER_PREVIEW} per letter page, every one on its letter's page`}; ${pagedLetters.length} letter page(s) (${D.COMPANY_LETTER_PAGE_MIN}+ companies each)${letterList.length > pagedLetters.length ? `, ${letterList.length - pagedLetters.length} letter(s) too small for a page, listed on /companies: ${letterList.filter((l) => !l.page).map((l) => `${letterLabelOf(l.slug)} (${l.n})`).join(", ")}` : ""}`);
       }
     }
 
@@ -4893,7 +5250,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     // listings a crawler read. The words are the main locale's
     // jobsPage.cityLander* keys, the ones the React page prints.
     {
-      const { armed, reads, order, unread, refused, states } = fieldCityRun;
+      const { armed, reads, order, unread, refused, refusedBefore, states } = fieldCityRun;
       const fmtN = (n) => Number(n).toLocaleString("en-US");
       const labelOf = (slug) => CATEGORY_LANDERS.find(([s]) => s === slug)?.[1] ?? slug;
       // ---- field x city pages: the writes ----
@@ -4935,6 +5292,9 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         const sibAll = D.fieldCitySiblings(pair);
         const sib = { sameCity: sibAll.sameCity.filter((p) => fieldCityIndexedPaths.has(p.path)), sameField: sibAll.sameField.filter((p) => fieldCityIndexedPaths.has(p.path)) };
         const searchHref = D.fieldCitySearchHref(pair);
+        // Its city's page (get-found round 16), only when that page cleared its bar in this bake.
+        const cityPage = D.cityPageForMetro(pair.metro.slug);
+        const cityLinked = cityPage && cityIndexedPaths.has(cityPage.path) ? cityPage : null;
         const lead = state === "indexed"
           ? `<p>${esc(enT("jobsPage.cityLanderCountLine", "{{exact}} live {{category}} openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.", { ...v, exact, day }))}</p>`
           : state === "thin"
@@ -4955,14 +5315,14 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           ...(state === "indexed" ? {} : { robots: "noindex, follow" }),
           // The read this page prints, for the React page: on a load of this
           // file it prints the same read, state and day, not a newer one.
-          headData: D.fieldCityBakedScript({ path: pair.path, state, at: printable ? entry.at : null, read: printable ? { total: entry.total, rows: entry.rows, towns: Array.isArray(entry.towns) ? entry.towns : [] } : null, linked: [...sib.sameCity, ...sib.sameField].map((p) => p.path) }),
+          headData: D.fieldCityBakedScript({ path: pair.path, state, at: printable ? entry.at : null, read: printable ? { total: entry.total, rows: entry.rows, towns: Array.isArray(entry.towns) ? entry.towns : [] } : null, linked: [...sib.sameCity, ...sib.sameField].map((p) => p.path), ...(cityLinked ? { city: cityLinked.path } : {}) }),
           content: `
           ${breadcrumbNav([{ name: crumbBoard, href: "/jobs" }, { name: crumbField, href: `/jobs/field/${pair.field}` }, { name: place }])}
           <h1>${esc(enT("jobsPage.cityLanderH1", "{{category}} jobs in {{place}}", v))}</h1>
           ${lead}
           ${towns}
           ${list}
-          <p><a href="${esc(searchHref)}">${esc(state === "indexed" ? enT("jobsPage.cityLanderSeeAll", "See all {{exact}} on the live board, with every filter", { exact }) : enT("jobsPage.cityLanderSearch", "Search the live board for {{category}} jobs in {{place}}", v))}</a> · <a href="/jobs/field/${pair.field}">${esc(enT("jobsPage.cityLanderFieldLink", "All {{category}} jobs, every place", v))}</a></p>
+          <p><a href="${esc(searchHref)}">${esc(state === "indexed" ? enT("jobsPage.cityLanderSeeAll", "See all {{exact}} on the live board, with every filter", { exact }) : enT("jobsPage.cityLanderSearch", "Search the live board for {{category}} jobs in {{place}}", v))}</a> · <a href="/jobs/field/${pair.field}">${esc(enT("jobsPage.cityLanderFieldLink", "All {{category}} jobs, every place", v))}</a>${cityLinked ? ` · <a href="${cityLinked.path}">${esc(enT(D.cityPageKey("allInCity"), D.CITY_PAGE_EN.allInCity, { place }))}</a>` : ""}</p>
           ${sib.sameCity.length ? `<h2>${esc(enT("jobsPage.cityLanderOtherFields", "Other fields in {{place}}", v))}</h2>
           <p>${sib.sameCity.map(pairLink).join(" · ")}</p>` : ""}
           ${sib.sameField.length ? `<h2>${esc(enT("jobsPage.cityLanderOtherCities", "{{category}} jobs in other cities", v))}</h2>
@@ -4986,7 +5346,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       // loud, so a high-demand pair that never counts is seen, not assumed.
       const neverCounted = armed ? D.FIELD_CITY_PAIRS.filter((p) => fieldCityCache[p.path]?.triedAt && typeof fieldCityCache[p.path]?.total !== "number").map((p) => p.path) : [];
       if (neverCounted.length) console.warn(`[prerender-seo] WARN field x city: ${neverCounted.length} pair(s) asked and given no exact count (capped, withheld, refused or timed out), so noindex: ${neverCounted.join(", ")}`);
-      console.log(`[prerender-seo] field x city pages: ${armed ? `${D.FIELD_CITY_PAIRS.length} written, ${states.indexed} indexed (at least ${D.FIELD_CITY_MIN_OPENINGS} openings and ${D.FIELD_CITY_MIN_ROWS} rows), ${states.thin} below the bar, ${states.stale} stale, ${states.uncounted} never counted (noindex, off the sitemap); read ${reads.size} of ${order.length} asked (${unread} unread${refused ? ", the board refused with 429 and the rest were not asked" : ""})` : "NOT WRITTEN: src/App.tsx does not route FieldCityJobs at /jobs/field/:category/:city yet, so no read was made and the ledger's counts are carried unchanged"}`);
+      console.log(`[prerender-seo] field x city pages: ${armed ? `${D.FIELD_CITY_PAIRS.length} written, ${states.indexed} indexed (at least ${D.FIELD_CITY_MIN_OPENINGS} openings and ${D.FIELD_CITY_MIN_ROWS} rows), ${states.thin} below the bar, ${states.stale} stale, ${states.uncounted} never counted (noindex, off the sitemap); read ${reads.size} of ${order.length} asked (${unread} unread${refusedBefore ? `, the board refused ${refusedBefore} with 429 earlier in this bake, so none was asked` : refused ? ", the board refused with 429 and the rest were not asked" : ""})` : "NOT WRITTEN: src/App.tsx does not route FieldCityJobs at /jobs/field/:category/:city yet, so no read was made and the ledger's counts are carried unchanged"}`);
     }
 
     // DEMAND HUBS (get-found round 6, 2026-12-30): /jobs/remote,
@@ -5012,10 +5372,14 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       const reads = new Map();
       const unfiltered = new Set();
       let unread = 0;
-      let refused = false;
+      // A 429 earlier in this bake (any block before this one: the posting
+      // reads most often) stops this block before its first ask (get-found
+      // round 18), as it stops the city block.
+      const refusedBefore = boardRefusal.by;
+      let refused = refusedBefore !== null;
       // One at a time: five reads, and a refusal stops the rest.
       for (const hub of supaUrl8 && supaKey8 ? armedHubs : []) {
-        if (refused || !demandHubBudget.take()) { unread++; continue; }
+        if (refused || boardRefusal.by || !demandHubBudget.take()) { unread++; continue; }
         try {
           const r = await fetch(`${supaUrl8}/functions/v1/job-board`, {
             method: "POST",
@@ -5024,6 +5388,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
             signal: AbortSignal.timeout(20000),
           });
           if (r.status === 429) refused = true;
+          noteBoardStatus(r.status, "the demand hub reads");
           let j = null;
           try { j = await r.json(); } catch { j = null; }
           if (D.demandHubAnswerUnfiltered(hub, r.status, j)) { unfiltered.add(hub.path); continue; }
@@ -5092,13 +5457,19 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           // answers it with the noindex fallback (get-found round 7's guard).
           : hub.slug === "second-chance" ? `<p><a href="/job-board-widget" rel="nofollow">${esc(cT("widget"))}</a></p>` : "";
         const sib = D.demandHubSiblings(hub).map((h) => `<a href="${h.path}">${esc(enT(D.demandHubKey(h, "h1"), D.DEMAND_HUB_EN[h.key].h1, {}))}</a>`).join(" · ");
+        // The city pages that cleared their bar in this bake (get-found round 16).
+        const hubCities = D.CITY_PAGES.filter((c) => cityIndexedPaths.has(c.path));
+        const hubCitiesHtml = hubCities.length
+          ? `<h2>${esc(enT(D.cityPageKey("byCity"), D.CITY_PAGE_EN.byCity, {}))}</h2>
+          <p>${hubCities.map((c) => `<a href="${c.path}">${esc(enT(D.cityPageKey("h1"), D.CITY_PAGE_EN.h1, { place: `${c.metro.city}, ${c.metro.state}` }))}</a>`).join(" · ")}</p>`
+          : "";
         const h1 = wT("h1");
         write({
           path: hub.path,
           title: head.title,
           description: head.description,
           ...(state === "indexed" ? {} : { robots: "noindex, follow" }),
-          headData: D.demandHubBakedScript({ path: hub.path, state, at: printable ? entry.at : null, read: printable ? { total: entry.total, atLeast: entry.atLeast === true, rows: entry.rows, coverage: typeof entry.coverage === "number" ? entry.coverage : null, coverageOn: typeof entry.coverageOn === "string" ? entry.coverageOn : null } : null }),
+          headData: D.demandHubBakedScript({ path: hub.path, state, at: printable ? entry.at : null, read: printable ? { total: entry.total, atLeast: entry.atLeast === true, rows: entry.rows, coverage: typeof entry.coverage === "number" ? entry.coverage : null, coverageOn: typeof entry.coverageOn === "string" ? entry.coverageOn : null } : null, cities: hubCities.map((c) => c.path) }),
           content: `
           ${breadcrumbNav([{ name: crumbBoard, href: "/jobs" }, { name: h1 }])}
           <h1>${esc(h1)}</h1>
@@ -5112,6 +5483,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           ${extraP}
           <h2>${esc(cT("other"))}</h2>
           <p>${sib}</p>
+          ${hubCitiesHtml}
         `,
           jsonLd: [
             ...(state === "indexed" ? [{
@@ -5128,7 +5500,165 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       }
       const waiting = D.DEMAND_HUBS.filter((h) => !armedHubs.includes(h)).map((h) => `${h.path} (${!D.demandHubRouteArmed(appSourceH, h) ? "not routed in src/App.tsx" : `waits on ${h.waitsOn}`})`);
       if (unfiltered.size) console.warn(`[prerender-seo] WARN demand hubs: the board answered without applying the filter for ${[...unfiltered].join(", ")}, so those pages list nothing and are noindex`);
-      console.log(`[prerender-seo] demand hubs: ${armedHubs.length} written, ${statesH.indexed} indexed (at least ${D.DEMAND_HUB_MIN_OPENINGS} openings and ${D.DEMAND_HUB_MIN_ROWS} rows), ${statesH.thin} below the bar, ${statesH.stale} stale, ${statesH.uncounted} never counted, ${statesH.unfiltered} filter not applied (noindex, off the sitemap); read ${reads.size} of ${armedHubs.length} (${unread} unread${refused ? ", the board refused with 429 and the rest were not asked" : ""})${waiting.length ? `; NOT WRITTEN: ${waiting.join(", ")}` : ""}`);
+      console.log(`[prerender-seo] demand hubs: ${armedHubs.length} written, ${statesH.indexed} indexed (at least ${D.DEMAND_HUB_MIN_OPENINGS} openings and ${D.DEMAND_HUB_MIN_ROWS} rows), ${statesH.thin} below the bar, ${statesH.stale} stale, ${statesH.uncounted} never counted, ${statesH.unfiltered} filter not applied (noindex, off the sitemap); read ${reads.size} of ${armedHubs.length} (${unread} unread${refusedBefore ? `, the board refused ${refusedBefore} with 429 earlier in this bake, so none was asked` : refused ? ", the board refused with 429 and the rest were not asked" : ""})${waiting.length ? `; NOT WRITTEN: ${waiting.join(", ")}` : ""}`);
+    }
+
+    // "JOBS IN <CITY>" (get-found round 16, 2026-12-31): /jobs/in/<city-st>
+    // for each city of src/data/city-pages.ts, from the reads made above
+    // (cityPageRun) and carried in the ledger for 7 days. A page is indexed
+    // only when its count clears the bar (cityPageState); below it, stale,
+    // uncounted, or "unfiltered" (the board did not confirm the place), its
+    // file is noindex, off the sitemap and linked from no page. Each page links
+    // the "<field> jobs in <city>" pages of its city and the other city pages
+    // that cleared their bars in this bake, and an employer's own page only
+    // when this bake indexes it (landerFor); any other employer link is the
+    // live board's, rel=nofollow. The words are the main locale's
+    // jobsPage.cityPage.* keys, the ones the React page prints.
+    {
+      const { armed, reads, order, unread, calls, refused, refusedBefore, states, unfiltered } = cityPageRun;
+      const fmtC = (n) => Number(n).toLocaleString("en-US");
+      const labelOf = (slug) => CATEGORY_LANDERS.find(([s]) => s === slug)?.[1] ?? slug;
+      const cW = (leaf, vars = {}) => enT(D.cityPageKey(leaf), D.CITY_PAGE_EN[leaf], vars);
+      const crumbBoard = enT("jobsPage.cityLanderCrumbBoard", "Job board", {});
+      for (const city of armed ? D.CITY_PAGES : []) {
+        const entry = cityPageCache[city.path] ?? null;
+        const state = D.cityPageState(entry, TODAY);
+        const place = `${city.metro.city}, ${city.metro.state}`;
+        const v = { place, city: city.metro.city };
+        const printable = state === "indexed" || state === "thin";
+        const rows = printable ? entry.rows : [];
+        const exact = printable ? D.cityCountText({ total: entry.total, atLeast: entry.atLeast === true }, fmtC) : null;
+        const day = printable ? entry.at : null;
+        const fields = printable && Array.isArray(entry.fields) ? entry.fields.filter((f) => f && typeof f.slug === "string" && typeof f.n === "number") : [];
+        const fieldsOn = fields.length && typeof entry.fieldsOn === "string" ? entry.fieldsOn : null;
+        // Only the pages that cleared their own bar in this bake.
+        const pairs = D.cityFieldPairs(city).filter((p) => fieldCityIndexedPaths.has(p.path));
+        const cities = D.cityPageSiblings(city).filter((c) => cityIndexedPaths.has(c.path));
+        // The employers: a reviewed name, its own indexed page when it has one,
+        // else the live board filtered to it (nofollow); a row without a board
+        // token names no employer link.
+        const employers = printable && Array.isArray(entry.employers)
+          ? entry.employers.flatMap((e) => {
+            if (!e || typeof e.token !== "string" || !e.token || typeof e.n !== "number") return [];
+            const l = landerFor(e.token);
+            const name = l?.name ?? (typeof e.name === "string" ? e.name : "");
+            if (!name || D.isUnreviewedTenantName(e.token, name)) return [];
+            return [{ name, n: e.n, href: l ? l.href : `/jobs?company=${encodeURIComponent(e.token)}`, follow: !!l }];
+          })
+          : [];
+        // The title's claim: the floor itself, or the margined exact count (round 5's rule).
+        const margined = state === "indexed" && !entry.atLeast ? plusClaim(entry.total, entry.total >= 1000 ? 100 : 10) : null;
+        const head = D.cityBoardHead({
+          place,
+          t: enT,
+          defaults: D.CITY_PAGE_EN,
+          n: state === "indexed" ? (entry.atLeast ? exact : margined && !margined.startsWith("0+") ? margined : null) : null,
+          exact: state === "indexed" ? exact : null,
+          countsDay: state === "indexed" ? cW("counted", { day }) : null,
+          fields: state === "indexed" ? fields.slice(0, 2).map((f) => labelOf(f.slug)) : null,
+        });
+        const rowLi = (r) => {
+          const nm = D.postingEmployer({ id: r.id, token: r.token ?? null, company: r.company });
+          const tok = r.token ?? D.postingPathParts(r.id)?.token ?? null;
+          const employer = nm && !D.isUnreviewedTenantName(tok, nm) ? nm : "";
+          const placeText = r.place ? D.postingText(r.place) : "";
+          const tail = [employer, placeText].filter(Boolean).join(", ");
+          const posted = r.postedOn ? ` · ${esc(cW("posted", { day: r.postedOn }))}` : "";
+          return `<li><a href="${D.postingPagePath(r.id)}" rel="nofollow">${esc(D.postingText(r.title))}</a>${tail ? ` — ${esc(tail)}` : ""}${posted}</li>`;
+        };
+        const lead = state === "unfiltered"
+          ? cW("unfiltered", v)
+          : state === "indexed"
+            ? cW("countLine", { ...v, exact, day })
+            : state === "thin"
+              ? cW("thin", { ...v, exact, day })
+              : cW("uncounted", v);
+        const floorP = printable && entry.atLeast ? `<p>${esc(cW("floor", { exact }))}</p>` : "";
+        const towns = printable && Array.isArray(entry.towns) && entry.towns.length
+          ? `<p>${esc(cW("towns", { ...v, towns: entry.towns.join(", ") }))}</p>`
+          : "";
+        // Round 17, the first suburb step: how the read's rows split between the
+        // city and the towns the board searched with it (cityPlacesFrom).
+        const places = printable && Array.isArray(entry.places) ? entry.places.filter((x) => x && typeof x.name === "string" && typeof x.n === "number") : [];
+        const placesHtml = places.length >= 2
+          ? `<h2>${esc(cW("places", { sampled: fmtC(typeof entry.sampled === "number" ? entry.sampled : rows.length) }))}</h2>
+          <ul>${places.map((x) => `<li>${esc(cW("placeItem", { town: x.name, n: fmtC(x.n) }))}</li>`).join("")}</ul>`
+          : "";
+        const pairOf = (slug) => pairs.find((p) => p.field === slug) ?? null;
+        const fieldsHtml = fields.length
+          ? `<h2>${esc(cW("fields", v))}</h2>
+          <ul>${fields.map((f) => {
+            const pair = pairOf(f.slug);
+            return `<li><a href="${esc(pair ? pair.path : D.cityFieldSearchHref(city, f.slug))}">${esc(cW("fieldItem", { category: labelOf(f.slug), exact: fmtC(f.n) }))}</a></li>`;
+          }).join("")}</ul>
+          ${fieldsOn ? `<p>${esc(cW("fieldsNote", { ...v, day: fieldsOn }))}</p>` : ""}`
+          : printable && pairs.length
+            ? `<h2>${esc(cW("fields", v))}</h2>
+          <ul>${pairs.map((p) => `<li><a href="${p.path}">${esc(cW("fieldPage", { ...v, category: labelOf(p.field) }))}</a></li>`).join("")}</ul>`
+            : "";
+        const employersHtml = employers.length
+          ? `<h2>${esc(cW("employers", { sampled: fmtC(typeof entry.sampled === "number" ? entry.sampled : rows.length) }))}</h2>
+          <ul>${employers.map((e) => `<li><a href="${esc(e.href)}"${e.follow ? "" : ' rel="nofollow"'}>${esc(cW("employerItem", { name: e.name, n: fmtC(e.n) }))}</a></li>`).join("")}</ul>`
+          : "";
+        const list = rows.length
+          ? `<h2>${esc(state === "indexed" ? cW("newest", { shown: fmtC(rows.length) }) : cW("matched"))}</h2>
+          <ul>${rows.map(rowLi).join("")}</ul>`
+          : "";
+        const searchP = state !== "unfiltered"
+          ? `<p><a href="${esc(D.cityPageSearchHref(city))}">${esc(state === "indexed" ? cW("seeAll", { exact }) : cW("search", v))}</a></p>`
+          : "";
+        const citiesHtml = cities.length
+          ? `<h2>${esc(cW("otherCities"))}</h2>
+          <p>${cities.map((c) => `<a href="${c.path}">${esc(cW("h1", { place: `${c.metro.city}, ${c.metro.state}` }))}</a>`).join(" · ")}</p>`
+          : "";
+        const h1 = cW("h1", v);
+        const crumb = cW("crumb", v);
+        write({
+          path: city.path,
+          title: head.title,
+          description: head.description,
+          ...(state === "indexed" ? {} : { robots: "noindex, follow" }),
+          // The read and the links this page prints, for the React page: on a
+          // load of this file it prints the same read, state, day and links.
+          headData: D.cityPageBakedScript({
+            path: city.path,
+            state,
+            at: printable ? entry.at : null,
+            read: printable ? { total: entry.total, atLeast: entry.atLeast === true, rows: entry.rows, towns: Array.isArray(entry.towns) ? entry.towns : [], places: places.length >= 2 ? places : [], employers: [], sampled: typeof entry.sampled === "number" ? entry.sampled : rows.length, fields: fields.length ? fields : null, fieldsOn } : null,
+            pairs: pairs.map((p) => p.path),
+            cities: cities.map((c) => c.path),
+            employers,
+          }),
+          content: `
+          ${breadcrumbNav([{ name: crumbBoard, href: "/jobs" }, { name: crumb }])}
+          <h1>${esc(h1)}</h1>
+          <p>${esc(lead)}</p>
+          ${floorP}
+          ${towns}
+          ${placesHtml}
+          ${fieldsHtml}
+          ${employersHtml}
+          ${list}
+          ${searchP}
+          ${citiesHtml}
+        `,
+          jsonLd: [
+            ...(state === "indexed" ? [{
+              "@context": "https://schema.org",
+              "@type": "CollectionPage",
+              name: h1,
+              description: head.description,
+              url: `${SITE}${city.path}`,
+              isPartOf: websiteRef(SITE),
+            }] : []),
+            breadcrumbLd([{ name: crumbBoard, path: "/jobs" }, { name: crumb, path: city.path }]),
+          ],
+        });
+      }
+      const neverCounted = armed ? D.CITY_PAGES.filter((c) => cityPageCache[c.path]?.triedAt && typeof cityPageCache[c.path]?.total !== "number").map((c) => c.path) : [];
+      if (neverCounted.length) console.warn(`[prerender-seo] WARN city pages: ${neverCounted.length} asked and given no count (withheld, refused or timed out), so noindex: ${neverCounted.join(", ")}`);
+      if (unfiltered.size) console.warn(`[prerender-seo] WARN city pages: the board did not confirm the place for ${[...unfiltered].join(", ")}, so those pages list nothing and are noindex`);
+      console.log(`[prerender-seo] city pages: ${armed ? `${D.CITY_PAGES.length} written, ${states.indexed} indexed (at least ${D.CITY_PAGE_MIN_OPENINGS} openings and ${D.CITY_PAGE_MIN_ROWS} rows), ${states.thin} below the bar, ${states.stale} stale, ${states.uncounted} never counted, ${states.unfiltered} place not confirmed (noindex, off the sitemap); read ${reads.size} of ${order.length} asked in ${calls} board call(s) of ${D.CITY_PAGE_READS} (${unread} unread${refusedBefore ? `, the board refused ${refusedBefore} with 429 earlier in this bake, so none was asked` : refused ? ", the board refused with 429 and the rest were not asked" : ""})` : "NOT WRITTEN: src/App.tsx does not route CityJobs at /jobs/in/:city yet, so no read was made and the ledger's counts are carried unchanged"}`);
     }
 
     // The field pages, now that the employer pages and the posting pages are known.
@@ -5222,6 +5752,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           ${DATA_FIGURES.ghost.html}
           ${howToCite("Ghost Job Index", "/ghost-job-index", DATA_FIGURES.ghost.modified)}
           <p><a href="/jobs">Browse the live board</a> — or check any posting against your resume with the <a href="/resume-checker">free resume scan</a> first.</p>
+          ${D.listingAgeHtml(D.LISTING_AGE_LATEST, D.DATA_STUDY_EN.dataStudy, { site: SITE, bands: D.LISTING_AGE_BAND_READINGS[0] ?? null })}
         `,
         jsonLd: [datasetLd({
           // Brand-qualified (SEO-028): "The Ghost Job Index" is another site's name too.
@@ -5231,7 +5762,11 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           description: `A live measure of job-posting freshness computed from official company job boards: open roles, posting age by the employer's stated date, takedowns logged over 90 days (a takedown is never called a hire), and ${RECHECK_FRESH ? "a daily re-check of sampled postings against the employers' own systems" : `a re-check of sampled postings against the employers' own systems, ${RECHECK_SCHEDULE}`}.`,
           path: "/ghost-job-index",
           modified: DATA_FIGURES.ghost.modified,
-        }), dataPageCrumbsLd("Ghost Job Index", "/ghost-job-index")],
+        }),
+        // The dated listing-age study (get found round 23): its own Dataset,
+        // fixed to its stored reading, with the CSV as a free DataDownload.
+        D.listingAgeDatasetLd(D.LISTING_AGE_LATEST, SITE, ORG_ID(SITE)),
+        dataPageCrumbsLd("Ghost Job Index", "/ghost-job-index")],
       });
     }
 
@@ -5259,6 +5794,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           ${DATA_FIGURES.entry.html}
           ${howToCite("Entry-Level Index", "/entry-level-index", DATA_FIGURES.entry.modified)}
           <p><a href="/jobs?experience=entry">Browse all entry-level openings</a>, check the <a href="/hiring-trends">weekly hiring trends</a>, or scan your resume against any posting with the <a href="/resume-checker">free resume scan</a>.</p>
+          ${D.entryShareHtml(D.ENTRY_SHARE_LATEST, D.DATA_STUDY_EN.dataStudy, { site: SITE, bands: D.ENTRY_BAND_READINGS[0] ?? null })}
         `,
         jsonLd: [datasetLd({
           name: "Resume Booster Entry-Level Index",
@@ -5267,7 +5803,11 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           description: "Early-career openings counted from official company job boards, by our classification of each posting's own title and stated requirements, with the job boards ranked by the share of their open roles that are early-career.",
           path: "/entry-level-index",
           modified: DATA_FIGURES.entry.modified,
-        }), dataPageCrumbsLd("Entry-Level Index", "/entry-level-index")],
+        }),
+        // The dated entry-level-share-by-field study (get found round 24): its
+        // own Dataset, fixed to its stored reading, with the CSV as a free DataDownload.
+        D.entryShareDatasetLd(D.ENTRY_SHARE_LATEST, SITE, ORG_ID(SITE)),
+        dataPageCrumbsLd("Entry-Level Index", "/entry-level-index")],
       });
     }
 
@@ -5316,6 +5856,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           ${DATA_FIGURES.pay.html}
           ${howToCite("Pay Transparency Index", "/pay-transparency", DATA_FIGURES.pay.modified)}
           <p>Placement on this page cannot be bought. Browse <a href="/jobs?mode=remote">remote roles</a>, check the <a href="/ghost-job-index">Ghost Job Index</a>, or license bulk data through the API at <a href="/data-api">Hiring Data &amp; API</a>.</p>
+          ${D.payStudyHtml(D.PAY_STUDY_LATEST, D.DATA_STUDY_EN.dataStudy, { site: SITE })}
+          ${D.payLawsHtml(D.PAY_LAWS_LATEST, D.DATA_STUDY_EN.dataStudy, { site: SITE, place: D.PAY_PLACE_READINGS[0] ?? null })}
         `,
         jsonLd: [datasetLd({
           name: "Resume Booster Pay Transparency Index",
@@ -5324,7 +5866,13 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           description: "The share of job postings that state pay, by field, by hiring system and across large job boards (one row per board), counted from the employers' own posting text and applicant-tracking fields; nothing estimated or modelled.",
           path: "/pay-transparency",
           modified: DATA_FIGURES.pay.modified,
-        }), dataPageCrumbsLd("Pay Transparency Index", "/pay-transparency")],
+        }),
+        // The dated study edition (get found round 21): its own Dataset, fixed
+        // to its stored reading, with the CSV as a free DataDownload.
+        D.payStudyDatasetLd(D.PAY_STUDY_LATEST, SITE, ORG_ID(SITE)),
+        // The laws table (get found round 22): its own Dataset, fixed to its as-of day.
+        D.payLawsDatasetLd(D.PAY_LAWS_LATEST, SITE, ORG_ID(SITE)),
+        dataPageCrumbsLd("Pay Transparency Index", "/pay-transparency")],
       });
     }
 
@@ -6731,7 +7279,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     for (const wp of writtenPaths) {
       if (seen.has(wp)) continue;
       seen.add(wp);
-      const jobsPage = wp.startsWith("/jobs/field/") || wp.startsWith("/jobs/company/");
+      const jobsPage = wp.startsWith("/jobs/field/") || wp.startsWith("/jobs/company/") || wp.startsWith("/jobs/in/");
       const postingPage = wp.startsWith(`${D.POSTING_PATH_PREFIX}/`);
       entries.push({
         path: wp,
@@ -6763,9 +7311,10 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       // What the employers answered this bake (B01): counts only, by vendor.
       ...(employerResults.size ? { employerReads: { at: TODAY, ...summarizeEmployerReads(employerResults) } } : {}),
       postings: postingLedger,
-      openings: landerOpeningsCache,
+      openingsPacked: packOpeningsCache(landerOpeningsCache),
       fieldCities: fieldCityCache,
       demandHubs: demandHubCache,
+      cityPages: cityPageCache,
       companies: companyLedger,
       pages: Object.fromEntries([...pageFingerprints.keys()].map((path) => {
         const d = pageDatesOf(path);
@@ -6845,7 +7394,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       // Nor the "<field> jobs in <city>" pages (get-found round 5): they enter
       // and leave as their counts cross the bar, and have their own rule.
       // Nor the demand hubs (round 6), for the same reason.
-      const standing = (u) => !u.includes(`${D.POSTING_PATH_PREFIX}/`) && !/\/jobs\/field\/[^/]+\/[^/<]+\/?$/.test(u) && !D.DEMAND_HUBS.some((h) => u.endsWith(h.path));
+      // Nor the city pages (round 16).
+      const standing = (u) => !u.includes(`${D.POSTING_PATH_PREFIX}/`) && !/\/jobs\/field\/[^/]+\/[^/<]+\/?$/.test(u) && !/\/jobs\/in\/[^/<]+\/?$/.test(u) && !D.DEMAND_HUBS.some((h) => u.endsWith(h.path));
       const prevCount = [...prev.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter(standing).length;
       const nowCount = entries.map((e) => e.path).filter(standing).length;
       if (prevCount > 0 && nowCount < prevCount * 0.8) {

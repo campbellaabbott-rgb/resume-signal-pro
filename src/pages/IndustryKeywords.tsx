@@ -7,6 +7,8 @@ import { useMemo } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
+import { HreflangLinks } from "@/components/seo/HreflangLinks";
+import { esIndustryCluster } from "@/lib/seo/hreflang";
 import { ES_INDUSTRIES } from "@/data/es-industries";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -61,6 +63,8 @@ export default function IndustryKeywords() {
   return (
     <div className="min-h-screen bg-background">
       <SEO title={head.title} description={head.description} path={`/industries/${slug}`} />
+      {/* The return link of the Spanish twin's hreflang, as the bake prints it (round 35). */}
+      <HreflangLinks cluster={esIndustryCluster(slug)} />
       <PageJsonLd
         blocks={[
           structured,

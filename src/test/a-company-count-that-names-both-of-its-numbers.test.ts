@@ -255,10 +255,13 @@ describe("no reader-facing surface publishes companiesFacet.count", () => {
 
   it("the A-Z index row omits its number rather than printing the old one", () => {
     const c = code(PRERENDER);
-    const from = c.indexOf("const byLetter = new Map();");
+    // Round 14: one row builder for /companies and its letter pages.
+    const from = c.indexOf("const letterRowOf = (c) => {");
+    expect(from).toBeGreaterThan(-1);
     const block = c.slice(from, c.indexOf('path: "/companies"', from));
     expect(block).toMatch(/const o = openRolesOf\(c\);/);
-    expect(block).toMatch(/typeof o === "number" \? ` <span/);
+    expect(block).toMatch(/open: typeof o === "number" \?/);
+    expect(block).toMatch(/typeof r\.open === "number" \? ` <span/);
     expect(block).not.toMatch(/fmt\(c\.count\)/);
   });
 });
