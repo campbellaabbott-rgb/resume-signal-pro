@@ -130,6 +130,7 @@ import { dropHead, heldHead, holdHead } from "./meta-cache.ts";
 import { addFederal, ageBands, agedStatus, federalFeedTotal, foldAged, foldFederal, usajobsStatus, type AgedVisit } from "./aged-in-feed.ts";
 import { LONG_OPEN_VENDORS, type LongRow, longOpenOn, longOpenRow, readLongOpen, syncLongOpen } from "./long-open.ts";
 import { pickResolved, planResolve } from "./id-resolve.ts";
+import { API_GONE_STATUS, datesFor, foldParity, PAGE_READING_SETTLES_AT, PARITY_EVERY_MS, PARITY_KEY, parityRow, readCareerPage, RECRUITEE_PAGE_FROM, tombUnstoredAged } from "./recruitee-page.ts";
 
 // Rationale: docs/job-board-index-notes.md#t105-71
 const VERIFY_MAX_IDS = 5;
@@ -158,7 +159,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002
-const BUILD_VERSION = "2026-09-09.128"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.130"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003
 
 // Rationale: docs/job-board-index-notes.md#n483
@@ -1712,6 +1713,8 @@ async function fetchTeamtailor(s: JobSource, startOffset = 0): Promise<{ jobs: J
 async function readOversizeBoard(s: JobSource, deadlineAt: number, freshCutoffMs: number): Promise<{ jobs: JobPosting[]; raw: unknown } | null> {
   const spec = SLIM_SPECS[s.source];
   if (!spec) return null;
+  // A career page past the bound has no streamed form: the board stays deferred (n2071).
+  if (s.source === "recruitee" && recruiteePageMode(s.token)) return null;
   try {
     const res = await beforeDeadline(fetchWithTimeout(listUrl(s), undefined, STREAM_WIRE_BYTES, STREAM_READ_BUDGET_MS), deadlineAt, discardBody);
     if (!res.ok || !res.body || !/json/i.test(res.headers.get("content-type") ?? "")) {
@@ -1753,6 +1756,53 @@ async function readWorkableBare(s: JobSource): Promise<{ jobs: JobPosting[]; raw
   } catch { return null; }
 }
 
+// Rationale: docs/job-board-index-notes.md#n2071
+/** Boards whose keyless API answered 401/410 in this isolate: read off the career page from then on. */
+const RECRUITEE_API_GONE = new Set<string>();
+const recruiteePageMode = (token: string) => Date.now() >= RECRUITEE_PAGE_FROM || RECRUITEE_API_GONE.has(token);
+/** The service client the career page dates its offers by (stored rows, tombstones), made once an isolate. */
+let recruiteeDb: SupabaseClient | null = null;
+const rdb = () => recruiteeDb ??= db();
+const pageFetch = (u: string, init?: RequestInit) => fetchWithTimeout(u, init, STREAM_WIRE_BYTES);
+let recruiteeParityAt = 0;
+async function fetchRecruitee(s: JobSource): Promise<{ jobs: JobPosting[]; raw: unknown; recruiteePage?: true }> {
+  if (!recruiteePageMode(s.token)) {
+    const res = await fetchWithTimeout(listUrl(s));
+    if (!API_GONE_STATUS.has(res.status)) {
+      if (!res.ok) { discardBody(res); throw new Error(`HTTP ${res.status}`); }
+      const ct = res.headers.get("content-type") ?? "";
+      if (!/json/i.test(ct)) { discardBody(res); throw new Error(`non-JSON response (${ct.split(";")[0] || "unknown"})`); }
+      const raw = await res.json() as { offers?: Array<{ id?: unknown }> };
+      // The shadow check: one board's career page against its API, every PARITY_EVERY_MS per isolate, before the switch.
+      if (Date.now() - recruiteeParityAt >= PARITY_EVERY_MS) {
+        recruiteeParityAt = Date.now();
+        const client = rdb();
+        waitUntil((async () => {
+          const at = new Date().toISOString();
+          const row = await readCareerPage(s.token, pageFetch, MAX_RESPONSE_BYTES)
+            .then((page) => parityRow(s.token, raw.offers ?? [], page, at))
+            .catch((e) => ({ token: s.token, at, unread: String((e as Error)?.message ?? e).slice(0, 80) }));
+          const { data } = await client.from("job_board_meta").select("v").eq("k", PARITY_KEY).maybeSingle();
+          const { error } = await client.from("job_board_meta").upsert({ k: PARITY_KEY, v: foldParity(data?.v, row), updated_at: at }, { onConflict: "k" });
+          if (error) console.warn("[JOB-BOARD] recruitee parity not written:", error.message?.slice(0, 80));
+        })());
+      }
+      return { jobs: normalizeRecruitee(raw as never, s.name, s.token), raw };
+    }
+    discardBody(res);
+    RECRUITEE_API_GONE.add(s.token);
+    console.warn(`[JOB-BOARD] recruitee:${s.token}: the keyless API answered ${res.status}; its career page is read instead`);
+  }
+  const offers = await readCareerPage(s.token, pageFetch, MAX_RESPONSE_BYTES);
+  // Stored rows keep their date; a new offer is dated off its own page or waits for a later visit (n2070).
+  // Every caller's read is dated the same way, so no read ever states an offer without its date.
+  const dated = await datesFor(s.token, offers, rdb(), (u, i) => fetchWithTimeout(u, i), Date.now() - FRESH_WINDOW_DAYS * 86_400_000);
+  const kept = offers.filter((o) => dated.has(`recruitee:${s.token}:${o.id}`)).map((o) => ({ ...o, published_at: dated.get(`recruitee:${s.token}:${o.id}`) ?? null }));
+  if (kept.length < offers.length) console.log(`[JOB-BOARD] recruitee:${s.token}: ${offers.length - kept.length} new offer(s) wait for their date`);
+  const raw = { offers: kept };
+  return { jobs: normalizeRecruitee(raw, s.name, s.token), raw, recruiteePage: true };
+}
+
 // Rationale: docs/job-board-index-notes.md#n521
 async function fetchBoard(
   s: JobSource,
@@ -1760,9 +1810,10 @@ async function fetchBoard(
   // Rationale: docs/job-board-index-notes.md#n522
   startOffset = 0,
   wd?: WdParts,
-): Promise<{ jobs: JobPosting[]; raw: unknown; windowed?: boolean; feedTotal?: number; nextOffset?: number; feedEnded?: boolean; endOffset?: number; capFloor?: string; part?: { proven: boolean; why: string } } | null> {
+): Promise<{ jobs: JobPosting[]; raw: unknown; windowed?: boolean; feedTotal?: number; nextOffset?: number; feedEnded?: boolean; endOffset?: number; capFloor?: string; part?: { proven: boolean; why: string }; recruiteePage?: true } | null> {
   const readStartedAt = Date.now();
   try {
+    if (s.source === "recruitee") return await fetchRecruitee(s);
     if (s.source === "oracle") {
       const { items, ...r } = await fetchOracle(s, startOffset);
       return { jobs: normalizeOracle(items as never, s.name, s.token), ...r };
@@ -1850,9 +1901,7 @@ async function fetchBoard(
               ? normalizeSmartRecruiters(raw, s.name, s.token)
               : s.source === "workable"
                 ? normalizeWorkable(raw, s.name, s.token)
-                : s.source === "recruitee"
-                  ? normalizeRecruitee(raw, s.name, s.token)
-                  : s.source === "breezy"
+                : s.source === "breezy"
                     ? normalizeBreezy(raw, s.name, s.token)
                     : normalizeBambooHR(raw, s.name, s.token, vendorBoard(s));
     // Rationale: docs/job-board-index-notes.md#n524
@@ -3355,7 +3404,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         // CAP-8: one streamed read a slice, in either phase (a hot board has no other read), and only while the heap holds two
         // elements plus the retained budget. A board this refuses waits in the registry for a cold slice's stream (nextWaiting).
         let waits = false;
-        if (!r && failReason.startsWith("oversize") && SLIM_SPECS[s.source] && (s.source !== "greenhouse" || (lightOversize && isLight(s)))) {
+        // A Recruitee career page has no streamed form: it neither takes the slice's stream nor waits for one (n2071).
+        if (!r && failReason.startsWith("oversize") && SLIM_SPECS[s.source] && (s.source !== "greenhouse" || (lightOversize && isLight(s))) && !(s.source === "recruitee" && recruiteePageMode(s.token))) {
           if (sliceReads.streamed < 1 && Date.now() - sliceWallStart + STREAM_READ_BUDGET_MS <= SLICE_WALL_BUDGET_MS && (memStamp().heapMb ?? 0) + 2 * ((SLIM_SPECS[s.source].maxElementBytes ?? SLIM_ELEMENT_BYTES) + SLIM_RETAINED_BYTES) / 1e6 < HEAP_SOFT_LIMIT_MB) {
             sliceReads.streamed++;
             inFlightReserve += reserve;
@@ -3634,6 +3684,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         const scheduleWordsById = new Map<string, string>();
         // Rationale: docs/job-board-index-notes.md#n587
         const agedOutIds = new Set<string>();
+        // Recruitee's aged offers and their dates, for the tombstones the career page dates them by (n2070).
+        const agedPosted: Array<[string, string]> = [];
         // Older roles (n1925): their own table, never a row here.
         const loOn = longOpenOn() && LONG_OPEN_VENDORS.has(s.source), longRows: LongRow[] = [], loNow = Date.now();
         for (const j of r.jobs) {
@@ -3644,7 +3696,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           // Rationale: docs/job-board-index-notes.md#n588
           const lo = loOn && isDatedBefore(posted, freshCutoffMs) ? longOpenRow(j, posted, freshCutoffMs, loNow, lightDescs ? null : (descs.get(j.id) ?? null), s.agency === true) : null;
           if (lo) longRows.push(lo);
-          if (isDatedBefore(posted, freshCutoffMs)) { agedOutIds.add(j.id); continue; }
+          if (isDatedBefore(posted, freshCutoffMs)) { agedOutIds.add(j.id); if (s.source === "recruitee" && posted) agedPosted.push([j.id, posted]); continue; }
           // XR-1: an announcement past the close date its agency states is not stored.
           if (statedClosed(j, Date.now())) continue;
           // Rationale: docs/job-board-index-notes.md#t105-89
@@ -3924,6 +3976,11 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         const missingSinceById = new Map([...existingById].map(([k, v]) => [k, v.missing_since]));
         const existing = new Set(missingSinceById.keys());
         const liveIds = new Set(rowsById.keys());
+        // An aged offer never stored: its tombstone keeps its date for the career page (n2070). Never a stored row.
+        if (agedPosted.length) {
+          const unstoredAged = agedPosted.filter(([id]) => !existing.has(id));
+          if (unstoredAged.length) waitUntil(tombUnstoredAged(client, s.token, unstoredAged).catch((e) => console.warn(`[JOB-BOARD] recruitee:${s.token}: aged tombstones not written (next visit):`, String((e as Error)?.message ?? e).slice(0, 80))));
+        }
         let newRows = rows.filter((r) => !existing.has(r.id as string));
         // Rationale: docs/job-board-index-notes.md#n099
         // Tombstoned ids the feed has since re-dated; their tombstones move only after the insert lands.
@@ -4078,6 +4135,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             v === null || v === undefined ? null : String(v).replace(/\u0000/g, "").slice(0, VALUE_CAP);
           const note = (field: string, oldV: unknown, newV: unknown) => {
             if (field === "location" && pathPlaced.has(id)) return; // our reading, not an employer edit
+            // The career page's reading of a place the API wrote as free text: patched, not logged, until the switch settles (n2070).
+            if (field === "location" && r.recruiteePage && Date.now() < PAGE_READING_SETTLES_AT) return;
             if (DERIVED_NOT_EMPLOYER_EDITS.has(field) || OUR_READING_CHANGED.has(`${s.source}:${field}`)) return;
             // Ingest folding a stored curly apostrophe is our reading changing,
             // not the employer editing the posting (S11-021): patched, unlogged.
@@ -6877,6 +6936,7 @@ async function handleRequest(req: Request): Promise<Response> {
       // Item 18: each paced host's gate row (_shared/host-gate.ts).
       const pacingRead = Promise.resolve(client.from("job_board_meta").select("k, v").like("k", "host_gate:%")).catch(() => null);
       const agedRead = Promise.resolve(client.from("job_board_meta").select("v").eq("k", "aged_in_feed").maybeSingle()).catch(() => null);
+      const parityRead = Promise.resolve(client.from("job_board_meta").select("v").eq("k", PARITY_KEY).maybeSingle()).catch(() => null);
       // NB-35: when an audit run last started (audit_run) and last finished (audit); the stamps only.
       const auditRead = Promise.resolve(client.from("job_board_meta").select("k, updated_at").in("k", ["audit", "audit_run"])).catch(() => null);
       // The disk band (disk-band.ts): the ring's newest stamp only, never the ring.
@@ -7322,6 +7382,8 @@ async function handleRequest(req: Request): Promise<Response> {
         pacing: pacingOf(((await pacingRead) as { data?: Array<{ k: string; v: unknown }> } | null)?.data),
         // By age band, last whole lap (n1606).
         agedInFeed: agedStatus(((await agedRead) as { data?: { v?: unknown } | null } | null)?.data?.v),
+        // R9-A (n2070): when every Recruitee board reads its career page, and the shadow check of the page against the API.
+        recruiteePage: { from: new Date(RECRUITEE_PAGE_FROM).toISOString(), parity: ((await parityRead) as { data?: { v?: unknown } | null } | null)?.data?.v ?? null },
         // The federal feed's stated count (n1607).
         usajobs: usajobsStatus(deepCur.data?.v, "usajobs:usajobs", USAJOBS_RESULT_CAP, ((await agedRead) as { data?: { v?: { federal?: unknown } | null } | null } | null)?.data?.v?.federal, BUILD_VERSION),
         audit: await auditRead.then((r) => {

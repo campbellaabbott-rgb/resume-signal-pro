@@ -28687,3 +28687,63 @@ backfill, application questions, jazzhrHost and id-resolve's link index. No
 carried board has `board`, so every carried board's read and URL are as they
 were. src/test/board-1230/a-board-another-system-names-joins-under-its-own-company-key.test.ts
 holds the rule.
+
+## n2070-recruitee-career-site
+
+In `supabase/functions/job-board/recruitee-page.ts`, its header.
+
+Board .130 (free jobs search R9-A). Recruitee's keyless /api/offers answers 401 from 2027-02-10
+(docs.recruitee.com, read 2026-12-31); its terms state the career site is "intended ... to provide the
+public with a list of job opportunities" (round 8). So the `recruitee` fetcher gains a second path: from
+2027-02-03 (RECRUITEE_PAGE_FROM), or on the visit its API first answers 401 or 410, it reads
+`https://{token}.recruitee.com/` and takes the PublicApp `data-props` attribute's appConfig.offers.
+
+- Ids: the posting id is the offer's `externalId`, which equals the API offer id (round 8: 212/212; round 9:
+  726/726 over 11 boards), so `recruitee:{token}:{id}` does not move. The page's own `id` never equals it and is
+  never read. A published offer with no externalId or slug fails the whole page.
+- Fields: title, description and requirements from the offer's primary-language translation; department and the
+  place's state and country in the SITE's language (the API names them in the company's language, not the
+  offer's: ballastnedam, cornelissentransportbv). Round 9 parity through normalizeRecruitee: 722/726 rows equal in
+  every field but the date, descriptions 726/726; the 4 are free-text places the API carries and the page does not
+  ("Homeoffice" on arsipa), patched unlogged until PAGE_READING_SETTLES_AT.
+- Size: read as a stream, the body cancelled the moment the attribute closes (an unread body left open held
+  the isolate's transport: the slice-death dossier). Past MAX_RESPONSE_BYTES read the board is an oversize
+  deferral, as its API was; the page has no streamed form (readOversizeBoard returns null in page mode). Round 9:
+  the largest sample boards read 2.25 MB (ballastnedam, 140 offers) and 2.04 MB (arsipa, 123); livezoku, 15 MB on
+  the API, is 1.95 MB as a page; sportschuledefcon and sportakademiebaumann (already oversize on the API) stop at
+  4.0 MB.
+- Dates: the page states none. A stored row keeps its stored posted_at (never re-stamped); an unstored offer
+  with a tombstone takes the tombstone's date (aged, so not stored); anything else is dated off its own
+  `/o/{slug}` page's JobPosting datePosted (round 8 23/23 and round 9 3/3 equal to the API's published_at day),
+  at most DATE_READS_PER_BOARD a visit, newest first, three at a time, each read only to the end of its JSON-LD.
+  The rest wait for a later visit and are left out of the read: they are not stored, so nothing closes. A
+  429/403/503 on an offer page ends the board's date reads for the visit. A tombstone is read again after
+  DATE_RECHECK_MS in case the employer re-published (a fresh date re-admits it through splitTombstoned).
+  An offer page that gave no date is tried again only after NO_DATE_MS (6 h, per isolate) and after every untried
+  offer, so ten dateless pages cannot take every visit's reads (review M2). Each offer page is read to the end of
+  the JSON-LD block that is the JobPosting, not merely the first block.
+- A page that lists no offer while the board has stored rows fails the visit (rows stay and age out): before the
+  switch the API was the cross-check on an emptied board, after it nothing is (review L6).
+- Tombstones: on every Recruitee visit, API or page, an offer the feed dates before the window that was never
+  stored gets a job_board_aged_out row with its date (tombUnstoredAged), so the switch costs no offer-page reads
+  for the ~23 aged offers a board carries. Never a stored row: a stored aged row's exit is the ingest's to log
+  (closeVanishedChunk), and a tombstone on it would make the freshness sweep skip its exit.
+- Every caller's page read (the ingest, the detail read, the canary) is dated the same way through one service
+  client made once an isolate, so fetchBoard's signature and every call site are unchanged and no read states an
+  offer without its date.
+- The shadow check: before the switch, one board's career page per PARITY_EVERY_MS per isolate is read beside
+  its API and the two id sets compared into job_board_meta `recruitee_page_parity`; status.recruiteePage shows
+  it. A difference is the owner's to see before 2027-02-03.
+
+## n2071-fetchrecruitee
+
+In `supabase/functions/job-board/index.ts`, above: `const RECRUITEE_API_GONE = new Set<string>();`
+
+The order: the keyless API until RECRUITEE_PAGE_FROM, unless it answers 401 or 410 (then that board reads its
+career page for the rest of the isolate); any other refusal is a failed board exactly as before. A career page
+over the byte bound stays deferred: readOversizeBoard's streamed form exists for the API's JSON only, and such a
+board neither takes the slice's one stream nor is marked waiting for one (review M1). Boards read today only by
+the streamed API (none of the recorded ones: livezoku's page is 1.95 MB) would go unread; a streamed reader of
+appConfig.offers is the follow-up if one appears. The
+application-questions read and _shared/application-form.ts still read /api/offers/{id}; after the API ends they
+answer "unsupported" (the dated tripwire test still counts them).
