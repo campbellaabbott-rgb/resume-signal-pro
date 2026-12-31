@@ -4838,7 +4838,8 @@
         "byCity": "Mga trabaho sa mga miyembro ng Second Chance Business Coalition ayon sa lungsod"
       },
       "waysIn": "Iba pang paraan ng paghahanap ng trabaho sa {{city}}",
-      "allHub": "Lahat sa US: {{hub}}"
+      "allHub": "Lahat sa US: {{hub}}",
+      "thin": "Mga bakanteng tumugma sa {{place}} at sa filter ng pahinang ito nang bilangin ({{day}}): {{exact}}. Nasa live board ang bawat bakante."
     }
   },
   "accountPage": {

@@ -4838,7 +4838,8 @@
         "byCity": "Vacatures bij leden van de Second Chance Business Coalition per stad"
       },
       "waysIn": "Meer manieren om vacatures in {{city}} te zoeken",
-      "allHub": "Allemaal in de VS: {{hub}}"
+      "allHub": "Allemaal in de VS: {{hub}}",
+      "thin": "Vacatures voor {{place}} met het filter van deze pagina bij het tellen ({{day}}): {{exact}}. Het live bord heeft elke vacature."
     }
   },
   "accountPage": {

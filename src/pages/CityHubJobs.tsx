@@ -183,7 +183,7 @@ export default function CityHubJobs({ hub }: { hub: string }) {
           ) : indexed ? (
             <p>{pw("countLine", { ...v, exact, day: on })}</p>
           ) : printable ? (
-            <p>{w("thin", { ...v, exact, day: on })}</p>
+            <p>{tx(cityHubCommonKey("thin"), CITY_HUB_COMMON_EN.thin, { ...v, exact, day: on })}</p>
           ) : (
             <p>{w("uncounted", v)}</p>
           )}

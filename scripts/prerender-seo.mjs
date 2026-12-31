@@ -6082,7 +6082,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
           : state === "indexed"
             ? pW("countLine", { ...v, exact, day })
             : printable
-              ? cW("thin", { ...v, exact, day })
+              ? enT(D.cityHubCommonKey("thin"), D.CITY_HUB_COMMON_EN.thin, { ...v, exact, day })
               : cW("uncounted", v);
         const floorP = printable && entry.atLeast ? `<p>${esc(cW("floor", { exact }))}</p>` : "";
         const towns = printable && Array.isArray(entry.towns) && entry.towns.length

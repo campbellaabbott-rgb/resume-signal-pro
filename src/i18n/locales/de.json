@@ -4838,7 +4838,8 @@
         "byCity": "Jobs bei Mitgliedern der Second Chance Business Coalition nach Stadt"
       },
       "waysIn": "Weitere Wege, Jobs in {{city}} zu suchen",
-      "allHub": "Alle in den USA: {{hub}}"
+      "allHub": "Alle in den USA: {{hub}}",
+      "thin": "Stellen für {{place}} mit dem Filter dieser Seite beim Zählen ({{day}}): {{exact}}. Die Live-Börse hat jede Stelle."
     }
   },
   "accountPage": {

@@ -98,7 +98,7 @@ describe("the city x hub page in React", () => {
     mount(SC_CHI.path);
     expect(invoke).not.toHaveBeenCalled();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Jobs at Second Chance Business Coalition members in Chicago, IL");
-    expect(screen.getByText("Openings matching Chicago, IL when this page was counted (2026-12-30): 391. The live board has every opening.")).toBeTruthy();
+    expect(screen.getByText("Openings matching Chicago, IL and this page's filter when it was counted (2026-12-30): 391. The live board has every opening.")).toBeTruthy();
     // The second-chance rules ride along: the company's commitment, the day the list was checked, the members.
     expect(screen.getByText(new RegExp(`member list checked ${SCBC_LIST.checked}\\)\\. This is about the company, not any one job`))).toBeTruthy();
     expect(screen.getByText(/^The members we carry: Accenture/)).toBeTruthy();

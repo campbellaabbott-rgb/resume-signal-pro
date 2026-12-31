@@ -373,8 +373,8 @@ describe("the offline bake, seeded", () => {
   });
 
   it("a thin, a duplicate, an unlinked and an uncounted pair keep their own file, noindex, with no CollectionPage", () => {
-    expect(htmlOf(THIN)).toContain("Openings matching Austin, TX when this page was counted");
-    expect(htmlOf(DUP_HUB)).toContain("Openings matching Denver, CO when this page was counted");
+    expect(htmlOf(THIN)).toMatch(/Openings matching Austin, TX and this page(?:&#39;|&#x27;|')s filter when it was counted/);
+    expect(htmlOf(DUP_HUB)).toMatch(/Openings matching Denver, CO and this page(?:&#39;|&#x27;|')s filter when it was counted/);
     expect(htmlOf(UNLINKED[0])).not.toContain(`href="${ATLANTA}"`);
     expect(htmlOf(UNCOUNTED)).toContain("have not been counted recently");
     for (const p of OFF) expect(htmlOf(p), p).not.toContain('"@type":"CollectionPage"');

@@ -301,6 +301,8 @@ export const CITY_HUB_EN: Readonly<Record<string, CityHubWords>> = {
 export const CITY_HUB_COMMON_EN = {
   waysIn: "More ways to search jobs in {{city}}",
   allHub: "All of them in the US: {{hub}}",
+  /** A printed read that is not indexed (under the bar, or held back by its links or its overlap): it names the filter, not every opening in the city (review L2). */
+  thin: "Openings matching {{place}} and this page's filter when it was counted ({{day}}): {{exact}}. The live board has every opening.",
 } as const;
 
 export type CityHubWord = keyof CityHubWords;

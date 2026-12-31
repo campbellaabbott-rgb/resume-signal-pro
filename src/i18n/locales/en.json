@@ -4838,7 +4838,8 @@
         "byCity": "Second Chance Business Coalition member jobs by city"
       },
       "waysIn": "More ways to search jobs in {{city}}",
-      "allHub": "All of them in the US: {{hub}}"
+      "allHub": "All of them in the US: {{hub}}",
+      "thin": "Openings matching {{place}} and this page's filter when it was counted ({{day}}): {{exact}}. The live board has every opening."
     }
   },
   "accountPage": {

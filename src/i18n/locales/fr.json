@@ -4884,7 +4884,8 @@
         "byCity": "Emplois chez les membres de la Second Chance Business Coalition par ville"
       },
       "waysIn": "Autres façons de chercher un emploi à {{city}}",
-      "allHub": "Toutes aux États-Unis : {{hub}}"
+      "allHub": "Toutes aux États-Unis : {{hub}}",
+      "thin": "Offres correspondant à {{place}} et au filtre de cette page lors du comptage ({{day}}) : {{exact}}. Le tableau en direct a toutes les offres."
     }
   },
   "accountPage": {
