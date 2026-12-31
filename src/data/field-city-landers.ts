@@ -83,9 +83,11 @@ export const FIELD_CITY_MAX_AGE_DAYS = 7;
 /**
  * The board reads one bake spends on these pages: its own share of the bake's
  * call ceiling (scripts/prerender-seo.mjs BAKE_BOARD_CALL_BUDGET), the oldest
- * count first, so the 72 pairs are re-read every third bake.
+ * count first, so the 72 pairs are re-read every third bake. 24 since
+ * get-found round 6 (it was 29): the demand hubs' DEMAND_HUB_READS (5) came
+ * out of this share so the ceiling stays 750, and 24 x 3 = 72 exactly.
  */
-export const FIELD_CITY_READS = 29;
+export const FIELD_CITY_READS = 24;
 
 export interface FieldCityPair {
   field: string;

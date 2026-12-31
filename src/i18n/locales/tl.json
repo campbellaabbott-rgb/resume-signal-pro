@@ -183,8 +183,13 @@
       "atsBenchmarks": "Mga benchmark ng ATS score",
       "cvStandards": "Mga pamantayan ng CV ayon sa bansa",
       "affiliates": "Mga affiliate",
-      "about": "Tungkol sa amin"
-    }
+      "about": "Tungkol sa amin",
+      "remoteJobs": "Mga remote na trabaho",
+      "entryLevelJobs": "Mga entry-level na trabaho",
+      "partTimeJobs": "Mga part-time na trabaho",
+      "secondChanceJobs": "Mga second-chance na employer"
+    },
+    "jobsByType": "Mga trabaho ayon sa uri"
   },
   "howItWorks": {
     "badge": "AI-Powered Analysis",
@@ -4685,7 +4690,65 @@
     "cityLanderCrumbBoard": "Job board",
     "cityLanderCrumbField": "Mga {{category}} job",
     "cityLanderCounted": "binilang noong {{day}}",
-    "cityLanderLoading": "Binabasa ang mga bakante…"
+    "cityLanderLoading": "Binabasa ang mga bakante…",
+    "hubs": {
+      "floor": "Humihinto ang board sa pagbilang sa {{cap}}, kaya ang {{exact}} ay pinakamababa, hindi eksaktong bilang.",
+      "coverage": "{{share}} lang ng mga posting sa board ang nagsasabi nito (sinukat noong {{day}}); ang iba ay hindi isinama, hindi kailanman hinuhulaan.",
+      "newest": "Ang pinakabagong {{shown}}, nagpapalitan ang mga employer",
+      "thin": "Mga posting na tumugma nang bilangin ang pahinang ito ({{day}}): {{exact}}. Nasa live board ang lahat ng posting.",
+      "uncounted": "Hindi pa nabibilang kamakailan ang mga posting dito. Nasa live board ang lahat ng posting.",
+      "unfiltered": "Hindi pa inilalapat ng board ang filter na ito, kaya walang nakalista sa pahinang ito: ang listahang walang filter ay hindi ang sinasabi ng pahinang ito.",
+      "search": "Maghanap sa live board",
+      "employers": "Ang mga miyembrong dala namin: {{names}}.",
+      "other": "Iba pang paraan ng paghahanap",
+      "entryIndex": "Sino ang kumukuha ng mga nagsisimula sa karera: ang Entry-Level Index",
+      "widget": "Ilagay ang listahang ito sa sarili mong site gamit ang job board widget",
+      "remote": {
+        "seoTitle": "Mga remote na trabaho sa US, mula sa mga employer",
+        "seoTitleCount": "{{n}} remote na trabaho sa US",
+        "seoDescription": "Mga remote na trabaho sa mga employer sa US, bawat isa ay posting na nagsasabing remote ito, binasa mula sa hiring system na naglathala nito.",
+        "seoDescriptionCount": "{{exact}} aktibong remote na posting sa mga employer sa US, {{countsDay}}, bawat isa ay nagsasabing remote ito.",
+        "h1": "Mga remote na trabaho sa US",
+        "countLine": "{{exact}} aktibong posting sa US ang nagsasabing remote sila, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
+        "means": "Ang remote dito ay nangangahulugang ang posting mismo ang nagsasabi, sa uri ng trabaho o sa nakasaad na lugar. Wala rito ang posting na nagsasabing hybrid o on-site, at wala rin ang hindi nagsasabi: walang hinuhulaan."
+      },
+      "entryLevel": {
+        "seoTitle": "Mga entry-level na trabaho sa US, mula sa mga employer",
+        "seoTitleCount": "{{n}} entry-level na trabaho sa US",
+        "seoDescription": "Mga entry-level na trabaho sa US: mga posting na humihingi ng dalawang taong karanasan o mas kaunti, o may pamagat na entry level, junior o intern.",
+        "seoDescriptionCount": "{{exact}} aktibong entry-level na posting sa US, {{countsDay}}: dalawang taon o mas kaunti, o may pamagat na junior o intern.",
+        "h1": "Mga entry-level na trabaho sa US",
+        "countLine": "{{exact}} aktibong entry-level na posting sa US, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
+        "means": "Ang entry level dito ay nangangahulugang humihingi ang posting ng dalawang taong karanasan o mas kaunti o, kapag walang nakasaad na taon, tinatawag ito ng pamagat o ng hiring system ng employer na entry level, junior, graduate, trainee, intern o apprentice. Wala rito ang posting na hindi nagsasabi."
+      },
+      "partTime": {
+        "seoTitle": "Mga part-time na trabaho sa US, mula sa mga employer",
+        "seoTitleCount": "{{n}} part-time na trabaho sa US",
+        "seoDescription": "Mga part-time na trabaho sa US, bawat isa ay posting na itinatala ng sariling hiring system ng employer bilang part-time.",
+        "seoDescriptionCount": "{{exact}} aktibong part-time na posting sa US, {{countsDay}}, bawat isa ay itinala bilang part-time ng sistema ng employer.",
+        "h1": "Mga part-time na trabaho sa US",
+        "countLine": "{{exact}} aktibong part-time na posting sa US, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
+        "means": "Ang part-time dito ay nangangahulugang itinatala ng sariling hiring system ng employer ang trabaho bilang part-time o casual. Wala rito ang itinalang full-time, contract o pansamantala, at wala rin ang walang uri: walang hinuhulaan."
+      },
+      "secondChance": {
+        "seoTitle": "Mga trabaho sa mga miyembro ng Second Chance Business Coalition",
+        "seoTitleCount": "{{n}} trabaho, Second Chance Business Coalition",
+        "seoDescription": "Mga bukas na trabaho sa US sa mga miyembro ng Second Chance Business Coalition. Pangako ng kumpanya, hindi pangako tungkol sa isang trabaho.",
+        "seoDescriptionCount": "{{exact}} aktibong posting sa US sa mga miyembro ng Second Chance Business Coalition, {{countsDay}}. Pangako ng kumpanya.",
+        "h1": "Mga trabaho sa mga miyembro ng Second Chance Business Coalition",
+        "countLine": "{{exact}} aktibong posting sa US sa mga miyembro ng coalition na dala namin, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
+        "means": "Bawat employer dito ay miyembro ng Second Chance Business Coalition, na ang mga miyembro ay nangangakong palawakin ang pagkakataong magtrabaho para sa mga taong may criminal record (sinuri ang listahan ng miyembro noong {{checked}}). Tungkol ito sa kumpanya, hindi sa isang trabaho: maaari pa ring may background check, at ipinagbabawal ng pederal na batas ng US sa mga bangko at insurer na kumuha ng mga taong may ilang hatol nang walang pahintulot ng regulator."
+      },
+      "noDegree": {
+        "seoTitle": "Mga trabahong sinasabi ng employer na di kailangan ng degree",
+        "seoTitleCount": "{{n}} trabahong walang hinihinging degree",
+        "seoDescription": "Mga trabaho sa US na sinasabi ng employer sa posting na hindi kailangan ng degree, gaya ng high school diploma o katumbas na karanasan.",
+        "seoDescriptionCount": "{{exact}} aktibong posting sa US na sinasabi ng employer na hindi kailangan ng degree, {{countsDay}}, mula sa sariling salita ng posting.",
+        "h1": "Mga trabahong sinasabi ng employer na di kailangan ng degree",
+        "countLine": "{{exact}} aktibong posting sa US na sinasabi ng employer na hindi kailangan ng degree, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
+        "means": "Ang walang degree dito ay nangangahulugang sinasabi ito ng employer sa sariling salita: \"no degree required\", \"high school diploma or equivalent\", o karanasan kapalit ng degree. Wala rito ang posting na hindi nagsasabi."
+      }
+    }
   },
   "accountPage": {
     "statusSaveFailed": "Hindi na-save ang status na iyon — pakisubukan muli.",

@@ -304,3 +304,34 @@ export function fieldCityBoardHead(o: { label: string; place: string; t: HeadT; 
     description: snip(counted, bare, firstSentence(bare, place)),
   };
 }
+
+/**
+ * A demand hub's head (/jobs/remote, /jobs/entry-level, /jobs/part-time,
+ * /jobs/second-chance, /jobs/no-degree; get-found round 6). `key` is the
+ * hub's locale stem (jobsPage.hubs.<key>.*), `defaults` its English. `n` is
+ * the title's claim ("10,000+" for a floor the board capped, "1,100+" for a
+ * margined exact count), `exact` the count as the body prints it and
+ * `countsDay` the dated clause, the same figures the body prints. React
+ * passes the live read's own figures, or none. Built up to SERP_TITLE_MAX and
+ * BOARD_DESCRIPTION_MAX, never cut.
+ */
+export function demandHubBoardHead(o: {
+  key: string;
+  t: HeadT;
+  defaults: { seoTitle: string; seoTitleCount: string; seoDescription: string; seoDescriptionCount: string };
+  n?: string | null;
+  exact?: string | null;
+  countsDay?: string | null;
+}): BoardHead {
+  const { t, key, defaults } = o;
+  const v = { n: o.n, exact: o.exact, countsDay: o.countsDay };
+  const k = (leaf: string) => `jobsPage.hubs.${key}.${leaf}`;
+  const countTitle = o.n ? t(k("seoTitleCount"), defaults.seoTitleCount, v) : "";
+  const bareTitle = t(k("seoTitle"), defaults.seoTitle, v);
+  const counted = o.exact && o.countsDay ? t(k("seoDescriptionCount"), defaults.seoDescriptionCount, v) : "";
+  const bare = t(k("seoDescription"), defaults.seoDescription, v);
+  return {
+    title: fitTo(SERP_TITLE_MAX, countTitle, bareTitle),
+    description: snip(counted, bare, firstSentence(bare, "")),
+  };
+}

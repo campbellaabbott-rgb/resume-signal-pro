@@ -183,8 +183,13 @@
       "atsBenchmarks": "Repères de score ATS",
       "cvStandards": "Normes de CV par pays",
       "affiliates": "Affiliation",
-      "about": "À propos"
-    }
+      "about": "À propos",
+      "remoteJobs": "Emplois en télétravail",
+      "entryLevelJobs": "Emplois débutant",
+      "partTimeJobs": "Emplois à temps partiel",
+      "secondChanceJobs": "Employeurs de la seconde chance"
+    },
+    "jobsByType": "Emplois par type"
   },
   "howItWorks": {
     "badge": "Analyse par IA",
@@ -4731,7 +4736,65 @@
     "cityLanderCrumbBoard": "Tableau des offres",
     "cityLanderCrumbField": "Emplois {{category}}",
     "cityLanderCounted": "comptées le {{day}}",
-    "cityLanderLoading": "Lecture des offres…"
+    "cityLanderLoading": "Lecture des offres…",
+    "hubs": {
+      "floor": "Le tableau arrête de compter à {{cap}}, donc {{exact}} est un minimum, pas un décompte.",
+      "coverage": "{{share}} des offres du tableau l'indiquent (mesuré le {{day}}) ; les autres sont laissées de côté, jamais devinées.",
+      "newest": "Les {{shown}} plus récentes, à tour de rôle par employeur",
+      "thin": "Offres correspondantes lors du décompte de cette page ({{day}}) : {{exact}}. Le tableau en direct a toutes les offres.",
+      "uncounted": "Les offres ici n'ont pas été comptées récemment. Le tableau en direct a toutes les offres.",
+      "unfiltered": "Le tableau n'applique pas encore ce filtre, donc cette page ne liste rien : une liste sans le filtre ne serait pas ce que cette page annonce.",
+      "search": "Chercher dans le tableau en direct",
+      "employers": "Les membres que nous suivons : {{names}}.",
+      "other": "Autres façons de chercher",
+      "entryIndex": "Qui embauche des débutants : l'Entry-Level Index",
+      "widget": "Mets cette liste sur ton propre site avec le widget du tableau d'offres",
+      "remote": {
+        "seoTitle": "Emplois en télétravail aux États-Unis, chez les employeurs",
+        "seoTitleCount": "{{n}} emplois en télétravail aux États-Unis",
+        "seoDescription": "Emplois en télétravail chez des employeurs américains, chacun une offre qui se dit à distance, lue dans le système de recrutement qui l'a publiée.",
+        "seoDescriptionCount": "{{exact}} offres en télétravail actives chez des employeurs américains, {{countsDay}}, chacune une offre qui se dit à distance.",
+        "h1": "Emplois en télétravail aux États-Unis",
+        "countLine": "{{exact}} offres actives aux États-Unis se disent en télétravail, comptées le {{day}}. Chacune est lue dans le système de recrutement qui l'a publiée, et tu postules sur le site de l'employeur.",
+        "means": "Télétravail signifie ici que l'offre le dit elle-même, dans son mode de travail ou son lieu indiqué. Une offre hybride ou sur site n'y figure pas, ni une offre qui ne dit rien : rien n'est deviné."
+      },
+      "entryLevel": {
+        "seoTitle": "Emplois débutant aux États-Unis, chez les employeurs",
+        "seoTitleCount": "{{n}} emplois débutant aux États-Unis",
+        "seoDescription": "Emplois débutant aux États-Unis : offres qui demandent deux ans d'expérience ou moins, ou intitulées débutant, junior, jeune diplômé ou stage.",
+        "seoDescriptionCount": "{{exact}} offres débutant actives aux États-Unis, {{countsDay}} : deux ans d'expérience ou moins, ou intitulées junior ou stage.",
+        "h1": "Emplois débutant aux États-Unis",
+        "countLine": "{{exact}} offres débutant actives aux États-Unis, comptées le {{day}}. Chacune est lue dans le système de recrutement qui l'a publiée, et tu postules sur le site de l'employeur.",
+        "means": "Débutant signifie ici que l'offre demande deux ans d'expérience ou moins ou, si elle n'indique pas d'années, que son intitulé ou le système de recrutement de l'employeur la dit débutant, junior, jeune diplômé, trainee, stage ou apprentissage. Une offre qui ne dit rien n'y figure pas."
+      },
+      "partTime": {
+        "seoTitle": "Emplois à temps partiel aux États-Unis, chez les employeurs",
+        "seoTitleCount": "{{n}} emplois à temps partiel aux États-Unis",
+        "seoDescription": "Emplois à temps partiel aux États-Unis, chacun une offre que le système de recrutement de l'employeur indique à temps partiel.",
+        "seoDescriptionCount": "{{exact}} offres à temps partiel actives aux États-Unis, {{countsDay}}, chacune indiquée ainsi par le système de l'employeur.",
+        "h1": "Emplois à temps partiel aux États-Unis",
+        "countLine": "{{exact}} offres à temps partiel actives aux États-Unis, comptées le {{day}}. Chacune est lue dans le système de recrutement qui l'a publiée, et tu postules sur le site de l'employeur.",
+        "means": "Temps partiel signifie ici que le système de recrutement de l'employeur indique le poste à temps partiel ou occasionnel. Un poste indiqué à temps plein, en contrat ou temporaire n'y figure pas, ni un poste sans type : rien n'est deviné."
+      },
+      "secondChance": {
+        "seoTitle": "Emplois chez les membres de la Second Chance Business Coalition",
+        "seoTitleCount": "{{n}} emplois, Second Chance Business Coalition",
+        "seoDescription": "Offres ouvertes aux États-Unis chez les membres de la Second Chance Business Coalition. Un engagement de l'entreprise, pas une promesse sur un poste.",
+        "seoDescriptionCount": "{{exact}} offres actives aux États-Unis chez les membres de la Second Chance Business Coalition, {{countsDay}}. Un engagement de l'entreprise.",
+        "h1": "Emplois chez les membres de la Second Chance Business Coalition",
+        "countLine": "{{exact}} offres actives aux États-Unis chez les membres de la coalition que nous suivons, comptées le {{day}}. Chacune est lue dans le système de recrutement qui l'a publiée, et tu postules sur le site de l'employeur.",
+        "means": "Chaque employeur ici est membre de la Second Chance Business Coalition, dont les membres s'engagent à élargir l'accès à l'emploi des personnes ayant un casier judiciaire (liste des membres vérifiée le {{checked}}). Cela concerne l'entreprise, pas un poste précis : une vérification des antécédents peut s'appliquer, et la loi fédérale américaine interdit aux banques et aux assureurs d'employer des personnes ayant certaines condamnations sans l'accord d'un régulateur."
+      },
+      "noDegree": {
+        "seoTitle": "Emplois où l'employeur dit qu'aucun diplôme n'est exigé",
+        "seoTitleCount": "{{n}} emplois sans diplôme exigé",
+        "seoDescription": "Emplois aux États-Unis dont l'employeur dit dans l'offre qu'aucun diplôme n'est exigé, par exemple un diplôme du secondaire ou une expérience équivalente.",
+        "seoDescriptionCount": "{{exact}} offres actives aux États-Unis dont l'employeur dit qu'aucun diplôme n'est exigé, {{countsDay}}, selon l'offre elle-même.",
+        "h1": "Emplois où l'employeur dit qu'aucun diplôme n'est exigé",
+        "countLine": "{{exact}} offres actives aux États-Unis dont l'employeur dit qu'aucun diplôme n'est exigé, comptées le {{day}}. Chacune est lue dans le système de recrutement qui l'a publiée, et tu postules sur le site de l'employeur.",
+        "means": "Sans diplôme signifie ici que l'employeur le dit avec ses mots : « no degree required », « high school diploma or equivalent » ou une expérience à la place d'un diplôme. Une offre qui ne dit rien n'y figure pas."
+      }
+    }
   },
   "accountPage": {
     "statusSaveFailed": "Impossible d'enregistrer ce statut — réessayez.",

@@ -39,7 +39,8 @@
 /** Every path pattern in src/App.tsx's router, "*" excluded. */
 export const ROUTES = [
   "/", "/auth", "/account", "/agent", "/shortlist", "/success", "/product-success", "/payment-failed",
-  "/terms", "/jobs", "/jobs/field/:category", "/jobs/field/:category/:city", "/jobs/company/:companyToken",
+  "/terms", "/jobs", "/jobs/remote", "/jobs/entry-level", "/jobs/part-time", "/jobs/second-chance", "/jobs/no-degree",
+  "/jobs/field/:category", "/jobs/field/:category/:city", "/jobs/company/:companyToken",
   "/jobs/posting/:source/:token/:key", "/jobs/posting/:id", "/explore", "/ghost-job-index",
   "/entry-level-index", "/hiring-trends", "/data-api", "/agents", "/agents/pass", "/oauth/consent",
   "/mcp", "/docs", "/docs/mcp", "/pay-transparency", "/privacy", "/pricing", "/methodology", "/about", "/v1",
