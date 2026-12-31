@@ -46,7 +46,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { LOCALES, applyPending } from "../../../scripts/apply-pending-changelog.mjs";
+import { LOCALES } from "../../../scripts/apply-pending-changelog.mjs";
 
 const ROOT = resolve(__dirname, "../../..");
 const read = (p: string) => {
@@ -56,10 +56,19 @@ const read = (p: string) => {
     return null;
   }
 };
-const PENDING = JSON.parse(read("docs/changelog-pending/dec31-merged-since-dec27.json")!);
+// PUBLISHED 2026-12-31 (owner: "Publish now"): the pending file was applied with
+// that date and deleted, so the sixteen entries are read back from what the
+// apply wrote: the ids changelog.ts dates 2026-12-31, and each shard's text.
 type Text = { title: string; description: string };
 type Entry = { key: string; category: string } & Record<string, Text | string>;
-const ENTRIES = PENDING.entries as Entry[];
+const TS = read("src/data/changelog.ts")!;
+const DATED = [...TS.matchAll(/\{ id: "([A-Za-z0-9]+)", date: "2026-12-31", tags: \[([^\]]*)\] \}/g)];
+const SHARDS = Object.fromEntries(LOCALES.map((l: string) => [l, JSON.parse(read(`src/i18n/changelog/${l}.json`)!).changelogEntries]));
+const ENTRIES = DATED.map(([, key, tags]) => ({
+  key,
+  category: tags.replace(/"/g, ""),
+  ...Object.fromEntries(LOCALES.map((l: string) => [l, SHARDS[l][key]])),
+})) as Entry[];
 
 const OTHERS = ["de", "es", "fr", "hi", "nl", "pt", "tl"];
 const OTHER_AI = /Cursor|Gemini|Copilot|OpenAI|Anthropic|\bGPT\b|GPT-|Perplexity|Mistral|Llama|Grok|Claude|ChatGPT/;
@@ -91,12 +100,11 @@ function checkLanguages(e: Entry) {
 }
 
 describe("the entries waiting for the next publish", () => {
-  it("wait undated, sixteen of them, and apply cleanly to today's changelog (in memory)", () => {
-    expect(PENDING.date).toBe("DATE_OF_DEPLOY");
+  it("are published, sixteen of them, dated 2026-12-31, and the queue is empty", () => {
     // 8 written first, 8 more for what merged after them (see the header).
     expect(ENTRIES).toHaveLength(16);
-    const r = applyPending({ pending: PENDING, date: "2027-01-02", read });
-    expect(r.error, String(r.error)).toBeUndefined();
+    expect(read("docs/changelog-pending/dec31-merged-since-dec27.json")).toBeNull();
+    for (const e of ENTRIES) for (const l of LOCALES) expect(e[l], `${e.key} ${l}`).toBeTruthy();
   });
 
   it.each(ENTRIES.map((e) => [e.key, e] as const))("%s keeps the nine-language rules", (_k, e) => {
