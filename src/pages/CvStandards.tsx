@@ -209,7 +209,7 @@ export function CvStandardsIndex() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="CV & Resume Standards by Country — Photo, Length, Format Rules"
+        title="CV & Resume Standards by Country: Photo, Length, Format"
         description={`What a resume or CV actually looks like in ${entries.length} countries: photo norms, expected length, personal-data rules, and formatting conventions — the live data our resume scanner applies per market.`}
         path="/cv-standards"
       />

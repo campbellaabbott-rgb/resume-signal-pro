@@ -160,7 +160,7 @@ export default function HiringTrends() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Weekly Hiring Trends — how many jobs were really posted this week?"
+        title="Weekly Hiring Trends: Jobs Really Posted This Week"
         description="Live weekly hiring data from companies' official job boards: new postings per week, which fields are hiring, entry-level and remote counts, and how many postings came down — no estimates, no surveys."
         path="/hiring-trends"
         preferBakedHead

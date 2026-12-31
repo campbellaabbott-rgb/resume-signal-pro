@@ -125,7 +125,7 @@ export default function EntryLevelIndex() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="The Entry-Level Index — who's actually hiring entry-level right now?"
+        title="The Entry-Level Index: Who's Hiring Entry-Level Right Now"
         description={`A live ranking of companies with real entry-level openings — junior, graduate, and early-career roles counted from companies' official job boards, refreshed all day: ${t("boardSource.tailNoOld")}.`}
         path="/entry-level-index"
         preferBakedHead

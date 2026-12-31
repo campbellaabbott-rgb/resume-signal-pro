@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { mergeCompanyFacet } from "../../supabase/functions/job-board/clusters";
 import { companyLanderPage, selectLanders } from "../../scripts/prerender-pages.mjs";
+import { fieldBoardHead } from "../lib/seo/board-heads";
 
 /**
  * TWO COMPANY NUMBERS, ONE OF WHICH MUST NEVER REACH A READER.
@@ -557,14 +558,23 @@ describe("the fallback ladder cannot be emptied by a silent facet", () => {
   });
 
   it("the field lander's denominator names boards and drops out when unmeasured", () => {
-    const at = c.indexOf("description: `${n ? `${fmt(n)} live ${label} openings");
+    // Get found round 4 (2026-12-30) moved the field head into the builder React
+    // also prints (src/lib/seo/board-heads.ts fieldBoardHead); the bake hands it
+    // its measured numbers. Judged at both ends: what the bake passes, and what
+    // the builder writes with and without a board count.
+    const at = c.indexOf("const head = D.fieldBoardHead({");
     expect(at, "the field lander's description").toBeGreaterThan(-1);
-    const desc = c.slice(at, at + 320);
-    expect(desc, "a count of boards may not be printed as companies").not.toMatch(/companies' official job boards/);
-    expect(desc).toMatch(/company job boards/);
+    const call = c.slice(at, at + 900);
+    expect(call, "the board count is the measured one, or nothing").toMatch(/boards: boardCompanies \? fmt\(boardCompanies\) : null/);
     // Every number names its date basis (the bake's own "counted <day>").
-    expect(desc).toMatch(/\$\{COUNTS_DAY\}/);
-    expect(desc, "an unsourced constant may not stand in for a measurement").not.toMatch(/3,000\+/);
+    expect(call).toMatch(/countsDay: n \? COUNTS_DAY : null/);
+    expect(call, "an unsourced constant may not stand in for a measurement").not.toMatch(/3,000\+/);
+    const t = (_k: string, d: string, v?: Record<string, unknown>) => d.replace(/\{\{(\w+)\}\}/g, (_m, k) => String(v?.[k] ?? ""));
+    const withBoards = fieldBoardHead({ label: "Healthcare", t, exact: "1,234", n: "1,200+", countsDay: "counted 2026-12-29", boards: "28,623" }).description;
+    const without = fieldBoardHead({ label: "Healthcare", t, exact: "1,234", n: "1,200+", countsDay: "counted 2026-12-29", boards: null }).description;
+    expect(withBoards + without, "a count of boards may not be printed as companies").not.toMatch(/companies' official job boards/);
+    expect(read("src/lib/seo/board-heads.ts")).toMatch(/company job boards/);
+    expect(without, "unmeasured, the denominator drops out").not.toMatch(/job boards/);
   });
 });
 

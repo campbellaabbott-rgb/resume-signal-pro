@@ -18,10 +18,11 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { JOB_SOURCES } from "../../../supabase/functions/job-board/sources";
-import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/board-sources";
+import { JOB_SOURCES as LIVE_SOURCES } from "../../../supabase/functions/job-board/sources";
+import { JOB_SOURCES as LIVE_COPY } from "../../../supabase/functions/layoff-filings/board-sources";
 import { APPENDED_123, PRUNED_123, RENAMED_123, REPOINTED_123, TWINS_123, as122, twins122 } from "./as122";
 import { as121 } from "./as121";
+import { as123, twins123 } from "./as123";
 import { ashbyGate } from "../helpers/ashby-gate";
 import { EMPLOYER_ALIASES } from "../../../supabase/functions/job-board/employer-aliases";
 
@@ -36,9 +37,12 @@ type Fx = {
   notAdded: Array<{ key: string; why: string }>;
 };
 const FX = JSON.parse(readFileSync(resolve(__dirname, "../fixtures/board-1230-startup-corporate.json"), "utf8")) as Fx;
+/** The catalogue as .123 left it: .124 (startup + corporate R3, board-1230/as123.ts) is undone first. */
+const JOB_SOURCES = as123(LIVE_SOURCES);
+const COPY = as123(LIVE_COPY);
 const INDEX = readFileSync(resolve(__dirname, "../../../supabase/functions/job-board/index.ts"), "utf8");
 const listOf = (name: string) => [...(new RegExp(`const ${name}: readonly string\\[\\] = \\[([\\s\\S]*?)\\];`).exec(INDEX)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-const TWINS = new Set(listOf("RETIRED_TWIN_KEYS"));
+const TWINS = new Set(twins123(listOf("RETIRED_TWIN_KEYS")));
 const RENAMED = new Set(listOf("RENAMED_TOKENS"));
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const BY_KEY = new Map(JOB_SOURCES.map((s) => [key(s), s]));
@@ -54,7 +58,8 @@ describe(".123 is .122 with the fixture's changes and nothing else", () => {
 
   it("the sizes add up, the catalogue grows, and no key is carried twice", () => {
     expect(FX.build).toBe("2026-09-09.123");
-    expect(/const BUILD_VERSION = "([^"]+)"/.exec(INDEX)?.[1]).toBe(FX.build);
+    // .124 (startup + corporate R3) builds on this one.
+    expect(/const BUILD_VERSION = "([^"]+)"/.exec(INDEX)?.[1]! >= FX.build).toBe(true);
     expect(JOB_SOURCES.length).toBe(FX.catalogue.after);
     expect(FX.catalogue.before - FX.catalogue.pruned + FX.catalogue.appended).toBe(FX.catalogue.after);
     expect(FX.pruned.length).toBe(FX.catalogue.pruned);
