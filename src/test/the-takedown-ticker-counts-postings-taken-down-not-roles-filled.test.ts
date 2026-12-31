@@ -34,8 +34,17 @@ describe("the takedown ticker counts postings taken down, not roles filled", () 
     }
   });
 
-  it("reads, in English, as the owner worded it", () => {
-    expect(ticker("en")).toBe("{{n}} postings taken down in the last 24 hours");
-    expect(ticker("en-GB")).toBe("{{n}} postings taken down in the last 24 hours");
+  // Owner 2026-12-31: "say postings were taken down to maintain freshness".
+  it("reads, in English, as the owner worded it: taken down, and cleared to keep the board fresh", () => {
+    expect(ticker("en")).toBe("{{n}} postings taken down by their employers in the last 24 hours, cleared to keep the board fresh");
+    expect(ticker("en-GB")).toBe(ticker("en"));
+  });
+
+  it("says in every language that the board cleared them to stay fresh, after the employer took them down", () => {
+    const FRESH: Record<Lng, RegExp> = {
+      en: /keep the board fresh/, "en-GB": /keep the board fresh/, de: /aktuell bleibt/, es: /mantenerlo actualizado/,
+      fr: /garder à jour/, hi: /ताज़ा रखने/, nl: /actueel blijft/, pt: /manter o quadro atualizado/, tl: /manatiling sariwa/,
+    };
+    for (const l of LNGS) expect(ticker(l), l).toMatch(FRESH[l]);
   });
 });
