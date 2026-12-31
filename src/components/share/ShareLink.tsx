@@ -1,7 +1,7 @@
 /**
  * ONE SHARE CONTROL FOR EVERY PAGE PEOPLE PASS ON (get found, round 30).
  *
- * Two buttons, the same on a posting, a company page, a field, field x city
+ * Three controls, the same on a posting, a company page, a field, field x city
  * or hub lander and a data study:
  *   - Copy link: the Clipboard API, a textarea + execCommand fallback, and when
  *     both refuse, the link in a selected read-only box to copy by hand. The
@@ -9,6 +9,10 @@
  *   - Share…: the device's own share sheet (Web Share API), drawn only where
  *     the browser has one. Closing the sheet says and counts nothing; any other
  *     refusal copies the link instead.
+ *   - Email it (round 31): a plain mailto: link, no recipient, the reader's own
+ *     mail app; subject = the page's title, body = one line in the reader's
+ *     language and the same link Copy link copies (share-url.ts mailtoFor:
+ *     encoded, length-safe). Nothing is sent from our servers.
  *
  * THE LINK is the page's canonical (page-address.ts: what its head wrote),
  * with no query but its family's tag (share-url.ts SHARE_TAGS: the posting
@@ -27,19 +31,20 @@
  *
  * COUNTED as a job_board view, the board's existing share event: a posting as
  * posting_share (method, id, surface page: unchanged), every other page as
- * page_share (method, its share-card family, page). Both are words the
+ * page_share (method, its share-card family, page). Email it counts as
+ * method "email" in the same event. Both are words the
  * writer's job_board rule admits (track-ab-event/allowlist.ts), and the mirror
  * puts them on the owner dashboard's funnel-events and event-name views.
  */
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Link2, Share2 } from "lucide-react";
+import { Check, Link2, Mail, Share2 } from "lucide-react";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 import { shareCardIdFor } from "../../../scripts/share-cards.mjs";
 import { currentPageAddress, subscribePageAddress } from "./page-address";
-import { copyToClipboard, shareUrlFor, SHARE_SITE, type ShareFamily } from "./share-url";
+import { copyToClipboard, mailtoFor, shareUrlFor, SHARE_SITE, type ShareFamily } from "./share-url";
 
-export type ShareMethod = "native" | "copy" | "manual";
+export type ShareMethod = "native" | "copy" | "manual" | "email";
 
 export interface ShareLinkProps {
   /** A study's dated edition anchor (an element id on the page), e.g. "study-2026-12". */
@@ -53,7 +58,7 @@ export interface ShareLinkProps {
   url?: string | null;
   /** The family whose SHARE_TAGS the link carries (share-url.ts); none: the clean canonical. */
   family?: ShareFamily;
-  /** The title the share sheet shows; the head's own title when omitted. */
+  /** The title the share sheet shows and the email's subject; the head's own title when omitted. */
   title?: string;
   /** Records one share; the default counts it as job_board page_share. */
   onShared?: (method: ShareMethod) => void;
@@ -133,6 +138,19 @@ export default function ShareLink({ hash, url: pageUrl, family, title, onShared,
   }
 
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const pageTitle = () => title ?? currentPageAddress()?.title ?? (typeof document !== "undefined" ? document.title : "");
+  const emailHref = () => mailtoFor(
+    pageTitle(),
+    family === "posting"
+      ? t("siteShell.share.emailBodyPosting", "I found this job on Resume Booster and thought of you:")
+      : t("siteShell.share.emailBody", "I found this on Resume Booster and thought of you:"),
+    sharedLinkHere(hash, pageUrl, family),
+  );
+  // The href is read again on the click itself, so it is the link as it is now.
+  const onEmail = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.currentTarget.href = emailHref();
+    record("email");
+  };
 
   const copy = async (url: string) => {
     const ok = await copyToClipboard(url);
@@ -155,7 +173,7 @@ export default function ShareLink({ hash, url: pageUrl, family, title, onShared,
 
   const onShare = async () => {
     const url = sharedLinkHere(hash, pageUrl, family);
-    const shownTitle = title ?? currentPageAddress()?.title ?? (typeof document !== "undefined" ? document.title : "");
+    const shownTitle = pageTitle();
     try {
       await navigator.share({ title: shownTitle, url });
       record("native");
@@ -189,6 +207,11 @@ export default function ShareLink({ hash, url: pageUrl, family, title, onShared,
           {t("siteShell.share.native", "Share…")}
         </button>
       )}
+      <a href={emailHref()} onClick={onEmail} className={BUTTON} data-share-email="">
+        <Mail className="h-4 w-4" aria-hidden="true" />
+        {t("siteShell.share.email", "Email it")}
+        <span className="sr-only"> {t("siteShell.share.emailHint", "(opens your email app)")}</span>
+      </a>
       <span role="status" aria-live="polite" className="sr-only">{said}</span>
       {manual && (
         <div className="basis-full">

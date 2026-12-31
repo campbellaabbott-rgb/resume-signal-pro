@@ -79,3 +79,47 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * SEND TO A FRIEND (get found, round 31): a mailto: link the reader's own mail
+ * app opens. No recipient (the reader types one), the page's title as the
+ * subject, and a short line in the reader's language with the same link Copy
+ * link copies. Nothing is sent from our servers.
+ *
+ * Encoded per RFC 6068: every value through encodeURIComponent, so the link's
+ * own ?, & and = stay inside the body; line breaks as CRLF (%0D%0A).
+ *
+ * LENGTH-SAFE: some mail handlers refuse or cut a mailto: past ~2,000
+ * characters. The subject is cut first (by whole characters, with an
+ * ellipsis), then the line before the link; the link itself is never cut.
+ */
+export const MAILTO_MAX = 2000;
+/** The longest subject kept, in characters (code points). */
+export const MAILTO_SUBJECT_MAX = 150;
+
+const cut = (s: string, max: number): string => {
+  const cps = Array.from(s);
+  return cps.length <= max ? s : `${cps.slice(0, Math.max(0, max - 1)).join("").trimEnd()}…`;
+};
+
+/** The mailto: href for a page: subject = its title, body = `intro`, a blank line, `link`. */
+export function mailtoFor(subject: string, intro: string, link: string): string {
+  const clean = (s: string) => String(s ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+  const href = (subj: string, line: string) => {
+    const body = line ? `${line}\r\n\r\n${link}` : link;
+    const parts = [] as string[];
+    if (subj) parts.push(`subject=${encodeURIComponent(subj)}`);
+    parts.push(`body=${encodeURIComponent(body)}`);
+    return `mailto:?${parts.join("&")}`;
+  };
+  let subj = cut(clean(subject), MAILTO_SUBJECT_MAX);
+  let line = clean(intro);
+  let out = href(subj, line);
+  while (out.length > MAILTO_MAX && Array.from(subj).length > 20) {
+    subj = cut(subj, Math.floor(Array.from(subj).length * 0.75));
+    out = href(subj, line);
+  }
+  if (out.length > MAILTO_MAX) { line = ""; out = href(subj, line); }
+  if (out.length > MAILTO_MAX) { subj = ""; out = href(subj, line); }
+  return out;
+}
