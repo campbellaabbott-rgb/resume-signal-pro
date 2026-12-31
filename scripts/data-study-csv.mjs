@@ -9,6 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PAY_STUDY_EDITIONS, payStudyCsv, payStudyCsvPath } from "../src/lib/studies/pay-transparency-study.ts";
 import { LISTING_AGE_EDITIONS, LISTING_AGE_BAND_READINGS, listingAgeCsv, listingAgeCsvPath, listingAgeBandsCsv, listingAgeBandsCsvPath } from "../src/lib/studies/listing-age-study.ts";
+import { ENTRY_SHARE_EDITIONS, ENTRY_BAND_READINGS, entryShareCsv, entryShareCsvPath, entryBandsCsv, entryBandsCsvPath } from "../src/lib/studies/entry-share-study.ts";
 import { PAY_LAWS_EDITIONS, PAY_PLACE_READINGS, lawsFor, payLawsCsv, payLawsCsvPath, payPlaceCsv, payPlaceCsvPath } from "../src/lib/studies/pay-laws-study.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,6 +29,9 @@ const files = [
   // The listing-age editions and, once stored, their age bands (round 23).
   ...LISTING_AGE_EDITIONS.map((e) => [listingAgeCsvPath(e), listingAgeCsv(e)]),
   ...LISTING_AGE_BAND_READINGS.map((r) => [listingAgeBandsCsvPath(r), listingAgeBandsCsv(r)]),
+  // The entry-level share editions and, once stored, the owner's band counts (round 24).
+  ...ENTRY_SHARE_EDITIONS.map((e) => [entryShareCsvPath(e), entryShareCsv(e)]),
+  ...ENTRY_BAND_READINGS.map((r) => [entryBandsCsvPath(r), entryBandsCsv(r)]),
 ];
 for (const [path, want] of files) {
   const file = join(root, "public", path);
