@@ -527,15 +527,23 @@ export function validateParse(parsed: Record<string, unknown>): NlParse {
     else filters[f.key] = v;
   }
 
-  // A field beside role words narrows past the role (the category prompt above): refused here too, and named,
-  // so the page builds its chips from what was applied rather than from a chip for a field that was not.
-  if (filters.q !== undefined && filters.category !== undefined) {
+  // A field beside role words narrows past the role (the category prompt above), so it is left out here too.
+  // SILENTLY: `dropped` makes the page print "isn't a value that filter takes", which the reader never asked for
+  // (review of the D1 change). Kept when q is only the field's own words ("healthcare" + healthcare): that is the
+  // field the reader asked for, not a role.
+  if (typeof filters.q === "string" && typeof filters.category === "string" && !qIsTheField(filters.q, filters.category)) {
     const { category: _field, ...rest } = filters;
     void _field;
-    dropped.push("category");
     return finish(rest, dropped, parsed);
   }
   return finish(filters, dropped, parsed);
+}
+
+/** q is only the words of the field(s) it sits beside ("healthcare", "data ai"), not a role. */
+function qIsTheField(q: string, category: string): boolean {
+  const fieldWords = new Set(category.toLowerCase().split(/[,_\s]+/).filter(Boolean));
+  const words = q.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && w !== "jobs" && w !== "job" && w !== "roles");
+  return words.length > 0 && words.every((w) => fieldWords.has(w));
 }
 
 function finish(filters: Record<string, NlValue>, dropped: string[], parsed: Record<string, unknown>): NlParse {

@@ -15,11 +15,15 @@ import { describe, expect, it } from "vitest";
 import { SYSTEM_PROMPT, validateParse } from "../../supabase/functions/nl-search/parse";
 
 describe("a field the parser sets", () => {
-  it("is refused beside role words, and named, so the chips come from what was applied", () => {
-    const r = validateParse({ q: "data analyst", category: "data_ai", experience: "entry", remote: true, maxAgeDays: 7, interpreted: ["Remote", "Entry-level", "Data & AI"] });
+  it("is left out beside role words, without a refusal the reader never asked for", () => {
+    const r = validateParse({ q: "data analyst", category: "data_ai", experience: "entry", remote: true, maxAgeDays: 7, interpreted: ["Remote", "Entry-level", "Data Analyst"] });
     expect(r.filters).toEqual({ q: "data analyst", experience: "entry", remote: true, maxAgeDays: 7 });
-    expect(r.dropped).toEqual(["category"]);
     expect(r.applied).not.toContain("category");
+    // `dropped` prints "isn't a value that filter takes" on the page (Jobs.tsx nlDropped): not for this.
+    expect(r.dropped).toEqual([]);
+  });
+  it("is kept when q is only the field's own words", () => {
+    expect(validateParse({ q: "healthcare jobs", category: "healthcare" }).filters).toEqual({ q: "healthcare jobs", category: "healthcare" });
   });
   it("is kept when the sentence names a field and no role", () => {
     const r = validateParse({ category: "healthcare", location: "Leeds", interpreted: ["Healthcare", "Leeds"] });

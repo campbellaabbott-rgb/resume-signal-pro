@@ -41,7 +41,7 @@ import { ParseMemo, normaliseQuery } from "./memo.ts";
 // every reply is logged (numbers only).
 // 2026-11-12.1 (bug round of 2026-11-08, part A, board-ui lane, S14X-293, NB-23, NB-24): an unreadable reply goes down the chain, an empty answer is not remembered, and no upstream text reaches the reader.
 // 2026-12-30.1: the vendor vocabulary learns "appvault" (job-board .122, Parkland Health), as BOARD_VENDORS did.
-// 2026-12-31.1 (full debug D1, fix/1231-debug-d1-search): a field (category) is set only when the sentence names no role; beside role words it is refused and named in `dropped` ("data analyst" 1,516 on the board, 879 with category data_ai).
+// 2026-12-31.1 (full debug D1, fix/1231-debug-d1-search): a field (category) is set only when the sentence names no role; beside role words it is left out (silently: `dropped` would print a false refusal) ("data analyst" 1,516 on the board, 879 with category data_ai).
 const FN_BUILD = "nl-search.2026-12-31.1";
 
 const corsHeaders = {
