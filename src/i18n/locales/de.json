@@ -4789,6 +4789,16 @@
       "byCity": "Jobs nach Stadt",
       "allInCity": "Alle Jobs in {{place}}",
       "loading": "Die Stellen werden gelesen…"
+    },
+    "townPage": {
+      "seoTitle": "Jobs in {{place}}",
+      "seoTitleCount": "{{n}} Jobs in {{place}}",
+      "seoTitleFields": "{{n}} Jobs in {{place}}: {{fields}} & mehr",
+      "seoDescription": "Aktuelle Stellen in {{place}}, nahe {{metro}}, aus den Bewerbersystemen der Arbeitgeber: die neuesten, die größten Berufsfelder und wer am meisten einstellt.",
+      "seoDescriptionCount": "{{exact}} aktuelle Stellen in {{place}}, nahe {{metro}}, {{countsDay}}: die neuesten, die größten Berufsfelder und wer am meisten einstellt.",
+      "nearbyTowns": "Orte bei {{city}}",
+      "otherTowns": "Weitere Orte bei {{city}}",
+      "zipNote": "{{n}} davon nennen nur eine Postleitzahl (ZIP): Jede wird nach der ZIP-Orts-Tabelle 2020 des US Census Bureau {{place}} zugeordnet."
     }
   },
   "accountPage": {

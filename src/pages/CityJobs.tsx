@@ -36,6 +36,8 @@ import {
   type CityEmployerShown, type CityPage, type CityPageState, type CityPageWord, type CityRead, type CityRow,
 } from "@/data/city-pages";
 import { fieldCityPlace } from "@/data/field-city-landers";
+import { TOWN_PAGE_EN, townPageKey, townPagesOf } from "@/data/town-pages";
+import { loadZipTable } from "@/lib/zip-place";
 import { postingEmployer, postingPagePath, postingPathParts, postingText } from "@/components/jobs/posting-page";
 import { isUnreviewedTenantName } from "@/lib/company-display";
 import { count as fmtCount } from "@/lib/format";
@@ -45,7 +47,7 @@ type Loaded =
   | { state: "read"; read: CityRead; on: string }
   | { state: "unfiltered" }
   | { state: "failed" }
-  | { state: "baked"; page: CityPageState; read: CityRead | null; on: string | null; pairs: string[]; cities: string[]; employers: CityEmployerShown[] };
+  | { state: "baked"; page: CityPageState; read: CityRead | null; on: string | null; pairs: string[]; cities: string[]; employers: CityEmployerShown[]; townPages: string[] };
 
 const todayUtc = () => new Date().toISOString().slice(0, 10);
 
@@ -60,7 +62,7 @@ export const resetCityPageBakedForTests = () => { bakedText = undefined; };
 
 const bakedFor = (c: CityPage | null): Loaded | null => {
   const b = c ? parseCityPageBaked(bakedScriptText(), c.path) : null;
-  return b ? { state: "baked", page: b.state, read: b.read, on: b.at, pairs: b.pairs, cities: b.cities, employers: b.employers } : null;
+  return b ? { state: "baked", page: b.state, read: b.read, on: b.at, pairs: b.pairs, cities: b.cities, employers: b.employers, townPages: b.townPages ?? [] } : null;
 };
 
 function useCityRead(c: CityPage | null): Loaded {
@@ -79,8 +81,16 @@ function useCityRead(c: CityPage | null): Loaded {
       .then(([list, facet]) => {
         if (!live) return;
         if (!list.error && cityAnswerUnfiltered(c, 200, list.data)) { setLoaded({ state: "unfiltered" }); return; }
-        const read = list.error ? null : cityReadFrom(c, 200, list.data, facet.error ? null : { status: 200, body: facet.data, on: day }, postingPagePath);
+        const readWith = (zipPlaceOf: ((zip: string) => string | null) | null) => (list.error ? null : cityReadFrom(c, 200, list.data, facet.error ? null : { status: 200, body: facet.data, on: day }, postingPagePath, zipPlaceOf));
+        const read = readWith(null);
         setLoaded(read ? { state: "read", read, on: day } : { state: "failed" });
+        // Round 19: a row that states only a ZIP is placed by the bake's Census table once its chunk
+        // is in (on demand, never in the entry chunk); the page never waits for it (review M3).
+        if (read) loadZipTable().then((table) => {
+          if (!live || !table) return;
+          const again = readWith((zip) => { const i = table.zips.get(zip); return i === undefined ? null : table.places[i] ?? null; });
+          if (again && (again.zipNamed || JSON.stringify(again.places) !== JSON.stringify(read.places))) setLoaded({ state: "read", read: again, on: day });
+        }).catch(() => undefined);
       })
       .catch(() => { if (live) setLoaded({ state: "failed" }); });
     return () => { live = false; };
@@ -145,6 +155,9 @@ export default function CityJobs() {
   const cityPaths = new Set(loaded.state === "baked" ? loaded.cities : cityPageSiblings(page).map((c) => c.path));
   const cities = CITY_PAGES.filter((c) => c.path !== page.path && cityPaths.has(c.path));
   const employers = !printable ? [] : loaded.state === "baked" ? loaded.employers : read ? liveEmployers(read) : [];
+  // Round 19: this metro's town pages (on a baked load, those the bake indexed; in the app, every one).
+  const townPaths = new Set(loaded.state === "baked" ? loaded.townPages : townPagesOf(page).map((x) => x.path));
+  const towns = townPagesOf(page).filter((x) => townPaths.has(x.path));
   const head = cityBoardHead({
     place,
     t: tx,
@@ -247,6 +260,12 @@ export default function CityJobs() {
                 {indexed ? w("seeAll", { exact }) : w("search", v)}
               </Link>
             </p>
+          ) : null}
+          {towns.length ? (
+            <>
+              <h2 className="text-xl font-semibold">{String(t(townPageKey("nearbyTowns"), { defaultValue: TOWN_PAGE_EN.nearbyTowns, ...v }))}</h2>
+              <p className="text-sm">{joined(towns)}</p>
+            </>
           ) : null}
           {cities.length ? (
             <>

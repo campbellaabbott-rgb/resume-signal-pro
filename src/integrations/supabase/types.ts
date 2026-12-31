@@ -1201,6 +1201,374 @@ export type Database = {
         }
         Relationships: []
       }
+      analytics_daily: {
+        Row: {
+          country: string
+          day: string
+          device: string
+          events: number
+          is_bot: boolean
+          members: number
+          name: string
+          route: string
+          searches: number
+          signed_in: boolean
+          source_class: string
+          visitors: number
+        }
+        ComputedFields: never
+        Insert: {
+          country?: string
+          day: string
+          device?: string
+          events: number
+          is_bot: boolean
+          members: number
+          name: string
+          route?: string
+          searches?: number
+          signed_in: boolean
+          source_class?: string
+          visitors: number
+        }
+        Update: {
+          country?: string
+          day?: string
+          device?: string
+          events?: number
+          is_bot?: boolean
+          members?: number
+          name?: string
+          route?: string
+          searches?: number
+          signed_in?: boolean
+          source_class?: string
+          visitors?: number
+        }
+        Relationships: []
+      }
+      analytics_daily_actors: {
+        Row: {
+          all_searches: number
+          applies: number
+          clicks: number
+          country: string
+          day: string
+          device: string
+          errors: number
+          events: number
+          fits: number
+          is_bot: boolean
+          page_views: number
+          saves: number
+          searches: number
+          sign_ups: number
+          signed_in: boolean
+          source_class: string
+          user_id: string | null
+          visitor_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          all_searches?: number
+          applies?: number
+          clicks?: number
+          country?: string
+          day: string
+          device?: string
+          errors?: number
+          events: number
+          fits?: number
+          is_bot: boolean
+          page_views?: number
+          saves?: number
+          searches?: number
+          sign_ups?: number
+          signed_in: boolean
+          source_class?: string
+          user_id?: string | null
+          visitor_id?: string | null
+        }
+        Update: {
+          all_searches?: number
+          applies?: number
+          clicks?: number
+          country?: string
+          day?: string
+          device?: string
+          errors?: number
+          events?: number
+          fits?: number
+          is_bot?: boolean
+          page_views?: number
+          saves?: number
+          searches?: number
+          sign_ups?: number
+          signed_in?: boolean
+          source_class?: string
+          user_id?: string | null
+          visitor_id?: string | null
+        }
+        Relationships: []
+      }
+      analytics_events: {
+        Row: {
+          at: string
+          bot_reason: string | null
+          browser: string | null
+          consent: string
+          country: string | null
+          device: string | null
+          element: string | null
+          event_id: string
+          is_bot: boolean
+          language: string | null
+          name: string
+          os: string | null
+          position: number | null
+          props: NonNullable<Json>
+          received_at: string
+          referrer: string | null
+          route: string | null
+          screen: string | null
+          search_id: string | null
+          seq: number | null
+          session_id: string | null
+          source_class: string | null
+          target_id: string | null
+          target_kind: string | null
+          timezone: string | null
+          user_id: string | null
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          visitor_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          bot_reason?: string | null
+          browser?: string | null
+          consent?: string
+          country?: string | null
+          device?: string | null
+          element?: string | null
+          event_id: string
+          is_bot?: boolean
+          language?: string | null
+          name: string
+          os?: string | null
+          position?: number | null
+          props?: NonNullable<Json>
+          received_at?: string
+          referrer?: string | null
+          route?: string | null
+          screen?: string | null
+          search_id?: string | null
+          seq?: number | null
+          session_id?: string | null
+          source_class?: string | null
+          target_id?: string | null
+          target_kind?: string | null
+          timezone?: string | null
+          user_id?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          visitor_id?: string | null
+        }
+        Update: {
+          at?: string
+          bot_reason?: string | null
+          browser?: string | null
+          consent?: string
+          country?: string | null
+          device?: string | null
+          element?: string | null
+          event_id?: string
+          is_bot?: boolean
+          language?: string | null
+          name?: string
+          os?: string | null
+          position?: number | null
+          props?: NonNullable<Json>
+          received_at?: string
+          referrer?: string | null
+          route?: string | null
+          screen?: string | null
+          search_id?: string | null
+          seq?: number | null
+          session_id?: string | null
+          source_class?: string | null
+          target_id?: string | null
+          target_kind?: string | null
+          timezone?: string | null
+          user_id?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          visitor_id?: string | null
+        }
+        Relationships: []
+      }
+      analytics_ingest_hours: {
+        Row: {
+          batches: number
+          duplicate: number
+          events: number
+          hour: string
+          invalid: number
+          limited: number
+          recorded: number
+          sent: number
+          sent_batches: number
+          sent_gap: number
+        }
+        ComputedFields: never
+        Insert: {
+          batches?: number
+          duplicate?: number
+          events?: number
+          hour: string
+          invalid?: number
+          limited?: number
+          recorded?: number
+          sent?: number
+          sent_batches?: number
+          sent_gap?: number
+        }
+        Update: {
+          batches?: number
+          duplicate?: number
+          events?: number
+          hour?: string
+          invalid?: number
+          limited?: number
+          recorded?: number
+          sent?: number
+          sent_batches?: number
+          sent_gap?: number
+        }
+        Relationships: []
+      }
+      analytics_ingest_refusals: {
+        Row: {
+          batches: number
+          events: number
+          hour: string
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          batches?: number
+          events?: number
+          hour: string
+          reason: string
+        }
+        Update: {
+          batches?: number
+          events?: number
+          hour?: string
+          reason?: string
+        }
+        Relationships: []
+      }
+      analytics_rate: {
+        Row: {
+          bucket: string
+          hour: string
+          n: number
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          hour: string
+          n?: number
+        }
+        Update: {
+          bucket?: string
+          hour?: string
+          n?: number
+        }
+        Relationships: []
+      }
+      analytics_rollup_days: {
+        Row: {
+          day: string
+          dirty_at: string | null
+          dirty_n: number
+          rolled_at: string | null
+          rolled_n: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          dirty_at?: string | null
+          dirty_n?: number
+          rolled_at?: string | null
+          rolled_n?: number | null
+        }
+        Update: {
+          day?: string
+          dirty_at?: string | null
+          dirty_n?: number
+          rolled_at?: string | null
+          rolled_n?: number | null
+        }
+        Relationships: []
+      }
+      analytics_visitors: {
+        Row: {
+          browser: string | null
+          country: string | null
+          device: string | null
+          events: number
+          first_seen: string
+          first_touch: Json | null
+          is_bot: boolean
+          language: string | null
+          last_seen: string
+          last_touch: Json | null
+          os: string | null
+          timezone: string | null
+          user_id: string | null
+          visitor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          browser?: string | null
+          country?: string | null
+          device?: string | null
+          events?: number
+          first_seen?: string
+          first_touch?: Json | null
+          is_bot?: boolean
+          language?: string | null
+          last_seen?: string
+          last_touch?: Json | null
+          os?: string | null
+          timezone?: string | null
+          user_id?: string | null
+          visitor_id: string
+        }
+        Update: {
+          browser?: string | null
+          country?: string | null
+          device?: string | null
+          events?: number
+          first_seen?: string
+          first_touch?: Json | null
+          is_bot?: boolean
+          language?: string | null
+          last_seen?: string
+          last_touch?: Json | null
+          os?: string | null
+          timezone?: string | null
+          user_id?: string | null
+          visitor_id?: string
+        }
+        Relationships: []
+      }
       api_expensive_meter: {
         Row: {
           endpoint: string
@@ -3793,6 +4161,8 @@ export type Database = {
           company: string
           company_token: string
           country: string | null
+          degree_req: string | null
+          degree_req_line: string | null
           department: string | null
           description: string | null
           effective_posted: string | null
@@ -3839,6 +4209,8 @@ export type Database = {
           company: string
           company_token: string
           country?: string | null
+          degree_req?: string | null
+          degree_req_line?: string | null
           department?: string | null
           description?: string | null
           effective_posted?: never
@@ -3884,6 +4256,8 @@ export type Database = {
           company?: string
           company_token?: string
           country?: string | null
+          degree_req?: string | null
+          degree_req_line?: string | null
           department?: string | null
           description?: string | null
           effective_posted?: never
@@ -5987,6 +6361,7 @@ export type Database = {
           posting_checked_at: string | null
           posting_closed_at: string | null
           posting_closed_notified_at: string | null
+          remind_on: string | null
           role: string
           scan_id: string | null
           scan_score: number | null
@@ -6016,6 +6391,7 @@ export type Database = {
           posting_checked_at?: string | null
           posting_closed_at?: string | null
           posting_closed_notified_at?: string | null
+          remind_on?: string | null
           role?: string
           scan_id?: string | null
           scan_score?: number | null
@@ -6044,6 +6420,7 @@ export type Database = {
           posting_checked_at?: string | null
           posting_closed_at?: string | null
           posting_closed_notified_at?: string | null
+          remind_on?: string | null
           role?: string
           scan_id?: string | null
           scan_score?: number | null
@@ -6296,6 +6673,7 @@ export type Database = {
         Returns: Json
       }
       account_mailbox_proven: { Args: { p_user_id: string }; Returns: boolean }
+      account_my_activity: { Args: { p_limit?: number }; Returns: Json }
       acquire_scan_slot: {
         Args: { p_max: number; p_ttl_seconds: number }
         Returns: string
@@ -6636,6 +7014,412 @@ export type Database = {
         Returns: undefined
       }
       alerts_cron_key_matches: { Args: { p_key: string }; Returns: boolean }
+      analytics_actor: {
+        Args: { p_user: string; p_visitor: string }
+        Returns: string
+      }
+      analytics_actors: {
+        Args: {
+          p_filter?: Json
+          p_from: string
+          p_limit?: number
+          p_to: string
+        }
+        Returns: {
+          actor: string
+          country: string
+          device: string
+          events: number
+          first_at: string
+          last_at: string
+          searches: number
+          source_class: string
+          user_id: string
+          visitor_id: string
+        }[]
+      }
+      analytics_agents: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      analytics_capture: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      analytics_cohorts: {
+        Args: {
+          p_filter?: Json
+          p_from: string
+          p_to: string
+          p_weeks?: number
+        }
+        Returns: Json
+      }
+      analytics_conversion: {
+        Args: {
+          p_dim?: string
+          p_filter?: Json
+          p_from: string
+          p_limit?: number
+          p_to: string
+        }
+        Returns: Json
+      }
+      analytics_daily_series: {
+        Args: { p_filter?: Json; p_from: string; p_to: string }
+        Returns: {
+          day: string
+          events: number
+          members: number
+          page_views: number
+          searches: number
+          visitors: number
+        }[]
+      }
+      analytics_day_rows: {
+        Args: { p_filter?: Json; p_from: string; p_to: string }
+        Returns: {
+          all_searches: number
+          applies: number
+          clicks: number
+          day: string
+          errors: number
+          events: number
+          fits: number
+          page_views: number
+          saves: number
+          searches: number
+          sign_ups: number
+          user_id: string
+          visitor_id: string
+        }[]
+      }
+      analytics_existing: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      analytics_freshness: { Args: Record<PropertyKey, never>; Returns: Json }
+      analytics_frustration: {
+        Args: {
+          p_filter?: Json
+          p_from: string
+          p_limit?: number
+          p_to: string
+        }
+        Returns: {
+          actors: number
+          element: string
+          events: number
+          kind: string
+          route: string
+        }[]
+      }
+      analytics_funnel: {
+        Args: {
+          p_filter?: Json
+          p_from: string
+          p_steps: string[]
+          p_to: string
+        }
+        Returns: {
+          actors: number
+          step: string
+          step_no: number
+        }[]
+      }
+      analytics_get_found: {
+        Args: {
+          p_filter?: Json
+          p_from: string
+          p_limit?: number
+          p_to: string
+        }
+        Returns: Json
+      }
+      analytics_get_found_week: {
+        Args: { p_filter?: Json; p_to: string }
+        Returns: Json
+      }
+      analytics_health: {
+        Args: {
+          p_filter?: Json
+          p_from: string
+          p_limit?: number
+          p_to: string
+        }
+        Returns: Json
+      }
+      analytics_ingest: {
+        Args: {
+          p_bucket: string
+          p_events: Json
+          p_hour_cap?: number
+          p_meta?: Json
+        }
+        Returns: Json
+      }
+      analytics_ingest_refused: {
+        Args: { p_batches: number; p_events: number; p_reason: string }
+        Returns: undefined
+      }
+      analytics_insights: {
+        Args: { p_filter?: Json; p_from: string; p_to: string }
+        Returns: Json
+      }
+      analytics_is_search: {
+        Args: { p_filter: Json; p_name: string; p_props: Json }
+        Returns: boolean
+      }
+      analytics_journeys: {
+        Args: {
+          p_filter?: Json
+          p_from: string
+          p_kind?: string
+          p_limit?: number
+          p_to: string
+        }
+        Returns: Json
+      }
+      analytics_landing_family: { Args: { p_path: string }; Returns: string }
+      analytics_landing_path: { Args: { p_path: string }; Returns: string }
+      analytics_live: {
+        Args: { p_limit?: number; p_minutes?: number }
+        Returns: Json
+      }
+      analytics_lookup: { Args: { p_query: string }; Returns: Json }
+      analytics_mark_days: { Args: { p_at: string[] }; Returns: undefined }
+      analytics_outcome_failed: {
+        Args: {
+          p_error: string
+          p_key: string
+          p_kind: string
+          p_label: string
+        }
+        Returns: Json
+      }
+      analytics_outcome_row: {
+        Args: {
+          p_dashboard: number
+          p_dashboard_basis: string
+          p_extra?: Json
+          p_key: string
+          p_kind: string
+          p_label: string
+          p_source: number
+          p_source_basis: string
+        }
+        Returns: Json
+      }
+      analytics_outcomes_reconcile: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      analytics_overview: {
+        Args: { p_filter?: Json; p_from: string; p_to: string }
+        Returns: Json
+      }
+      analytics_owner_tz: { Args: Record<PropertyKey, never>; Returns: string }
+      analytics_pages: {
+        Args: {
+          p_filter?: Json
+          p_from: string
+          p_limit?: number
+          p_to: string
+        }
+        Returns: Json
+      }
+      analytics_passive: { Args: { p_name: string }; Returns: boolean }
+      analytics_paths: {
+        Args: {
+          p_filter?: Json
+          p_from: string
+          p_limit?: number
+          p_to: string
+        }
+        Returns: Json
+      }
+      analytics_quality: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      analytics_raw: {
+        Args: {
+          p_before?: string
+          p_filter?: Json
+          p_from: string
+          p_limit?: number
+          p_name?: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      analytics_raw_page: {
+        Args: {
+          p_before_at?: string
+          p_before_id?: string
+          p_filter?: Json
+          p_from: string
+          p_limit?: number
+          p_name?: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      analytics_referrer_group: {
+        Args: {
+          p_source_class: string
+          p_utm_medium: string
+          p_utm_source: string
+        }
+        Returns: string
+      }
+      analytics_referrer_host: { Args: { p_referrer: string }; Returns: string }
+      analytics_retention: {
+        Args: {
+          p_filter?: Json
+          p_from: string
+          p_to: string
+          p_weeks?: number
+        }
+        Returns: {
+          active: number
+          cohort: string
+          size: number
+          week: number
+        }[]
+      }
+      analytics_rollup: { Args: { p_day: string }; Returns: number }
+      analytics_rollup_check: { Args: { p_day: string }; Returns: Json }
+      analytics_rollup_recent: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      analytics_scope: {
+        Args: { p_filter: Json; p_from: string; p_to: string }
+        Returns: {
+          at: string
+          bot_reason: string | null
+          browser: string | null
+          consent: string
+          country: string | null
+          device: string | null
+          element: string | null
+          event_id: string
+          is_bot: boolean
+          language: string | null
+          name: string
+          os: string | null
+          position: number | null
+          props: NonNullable<Json>
+          received_at: string
+          referrer: string | null
+          route: string | null
+          screen: string | null
+          search_id: string | null
+          seq: number | null
+          session_id: string | null
+          source_class: string | null
+          target_id: string | null
+          target_kind: string | null
+          timezone: string | null
+          user_id: string | null
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          visitor_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "analytics_events"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      analytics_search_class: { Args: { p_caller: string }; Returns: string }
+      analytics_search_counted: {
+        Args: { p_caller: string; p_filter: Json }
+        Returns: boolean
+      }
+      analytics_searches: {
+        Args: {
+          p_filter?: Json
+          p_from: string
+          p_limit?: number
+          p_to: string
+        }
+        Returns: Json
+      }
+      analytics_seg_match: {
+        Args: {
+          p_country: string
+          p_device: string
+          p_filter: Json
+          p_is_bot: boolean
+          p_signed_in: boolean
+          p_source: string
+        }
+        Returns: boolean
+      }
+      analytics_series: {
+        Args: { p_filter?: Json; p_from: string; p_to: string }
+        Returns: Json
+      }
+      analytics_session_lengths: {
+        Args: { p_filter?: Json; p_from: string; p_to: string }
+        Returns: Json
+      }
+      analytics_sessions: {
+        Args: {
+          p_filter?: Json
+          p_from: string
+          p_limit?: number
+          p_to: string
+        }
+        Returns: Json
+      }
+      analytics_tally: {
+        Args: {
+          p_duplicate: number
+          p_events: number
+          p_limited: number
+          p_meta?: Json
+          p_recorded: number
+        }
+        Returns: undefined
+      }
+      analytics_timeline: {
+        Args: { p_limit?: number; p_user?: string; p_visitor?: string }
+        Returns: Json
+      }
+      analytics_top: {
+        Args: {
+          p_dim: string
+          p_filter?: Json
+          p_from: string
+          p_limit?: number
+          p_name?: string
+          p_to: string
+        }
+        Returns: {
+          actors: number
+          events: number
+          key: string
+        }[]
+      }
+      analytics_tz: { Args: { p_filter: Json }; Returns: string }
+      analytics_week_change: {
+        Args: { p_prev: number; p_this: number }
+        Returns: Json
+      }
+      analytics_zero_searches: {
+        Args: {
+          p_filter?: Json
+          p_from: string
+          p_limit?: number
+          p_to: string
+        }
+        Returns: Json
+      }
       api_expensive_take: {
         Args: {
           p_endpoint: string
@@ -6753,6 +7537,10 @@ export type Database = {
         Returns: string[]
       }
       auth_user_has_password: { Args: { p_user_id: string }; Returns: boolean }
+      backfill_degree_req: {
+        Args: { p_read_seconds?: number; p_rows?: number }
+        Returns: Json
+      }
       board_multi_site_title_share: {
         Args: { p_tokens: string[] }
         Returns: {
@@ -6827,6 +7615,10 @@ export type Database = {
           recommendation: string
           status: string
         }[]
+      }
+      classify_degree_req: {
+        Args: { p_text: string }
+        Returns: Record<string, unknown>
       }
       cleanup_expired_analyses: {
         Args: Record<PropertyKey, never>
@@ -7007,6 +7799,14 @@ export type Database = {
       employer_key: {
         Args: { p_source: string; p_token: string }
         Returns: string
+      }
+      employer_outlook: {
+        Args: {
+          p_fall_is_caution?: boolean
+          p_layoff_days?: number
+          p_token: string
+        }
+        Returns: Json
       }
       employer_perk_audit_draw: {
         Args: { p_perk: string; p_rows?: number; p_version: number }
@@ -7408,6 +8208,38 @@ export type Database = {
         }[]
       }
       get_company_claim_status: { Args: { p_token: string }; Returns: Json }
+      get_company_directory_facts: {
+        Args: { p_category?: string; p_open_for?: string[]; p_tokens: string[] }
+        Returns: {
+          agency: boolean
+          company: string
+          company_token: string
+          countries: Json
+          entry_n: number
+          field_open_n: number
+          fields: Json
+          hybrid_n: number
+          newest_at: string
+          onsite_n: number
+          open_at: string
+          open_n: number
+          pay_currency: string
+          pay_mid_max: number
+          pay_mid_min: number
+          pay_n: number
+          pay_range_n: number
+          places: Json
+          posted_7d_capped: boolean
+          posted_7d_n: number
+          read_at: string
+          read_n: number
+          remote_n: number
+          top_category: string
+          top_category_n: number
+          trend_day: string
+          trend_n: number[]
+        }[]
+      }
       get_company_fill_curve: {
         Args: { p_tokens: string[] }
         Returns: {

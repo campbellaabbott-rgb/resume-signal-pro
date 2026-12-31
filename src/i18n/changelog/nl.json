@@ -1879,6 +1879,70 @@
     "todayListsEveryFollowUpToSendAndGreetsTheRecruiterYourNotesName": {
       "title": "Vandaag toont elke opvolging om te sturen, en begroet de recruiter uit je notities bij naam",
       "description": "Vandaag heeft nu een lijst Opvolgingen om te sturen: elke sollicitatie die al een week of langer stil is, naast de sollicitaties die Nu doen al toont, elk met een concept dat klaarstaat om in je eigen e-mail te kopiëren, Concept lezen en Opvolging gemarkeerd. Als je notities bij een vacature de contactpersoon noemen in een regel als Recruiter: Sanne Jansen, begroet het concept die persoon bij naam in plaats van het team, in deze lijst, in Nu doen en in het eigen opvolgconcept van de vacature. Er wordt niets namens jou verstuurd. Als je een vacature naar In gesprek verplaatst, vraagt de vraag naar de datum van het gesprek nu ook naar de tijd, en bewaart beide als je op Opslaan drukt. De aantallen per fase in je tracker en het aantal bij Afgesloten tellen nu elke sollicitatie, niet alleen de eerste 100 op de pagina, en Afgesloten zegt wanneer er een paar bij je oudere sollicitaties staan. Een opgeslagen zoekopdracht die we niet op nieuwe vacatures konden controleren, zegt dat nu, in plaats van eruit te zien alsof er niets nieuws is. Nu doen wijst nu naar een bewaarde vacature die klaar is om te solliciteren, en een klaarstaande vacature zonder link naar de vacature biedt Ik heb gesolliciteerd: markeren aan. Bedrijven die je volgt probeert het uit zichzelf nog een keer voordat het zegt dat het niet kon laden, en elke knop Ontvolgen heet nu Ontvolgen en de naam van het bedrijf, voor schermlezers en spraakbediening."
+    },
+    "theSiteHasANewLookAndTheJobBoardShowsJobsSooner": {
+      "title": "Een nieuw uiterlijk, en de vacaturebank toont vacatures eerder",
+      "description": "De hele site heeft een nieuw ontwerp, met kleuren die zijn gecontroleerd op goed leesbaar contrast in de lichte en de donkere modus. Op de vacaturebank staat de eerste vacature nu veel hoger op het scherm, zodat je resultaten ziet zonder te scrollen. Als je niet bent ingelogd, openen Zoekopdracht opslaan, Volgen en Waarschuw mij nu het gratis formulier voor e-mailmeldingen in plaats van je naar het inloggen te sturen, en vacatures die je op dit apparaat hebt bewaard, gaan bij het inloggen naar je account."
+    },
+    "theCompaniesPageLeadsWithWellKnownEmployersAndShowsWhatEachIsHiring": {
+      "title": "De pagina Bedrijven begint met bekende werkgevers en laat zien wie elk zoekt",
+      "description": "De pagina Bedrijven begint nu met bekende werkgevers zoals LinkedIn, Disney en Duolingo, met hun echte logo als hun eigen site er een heeft. Elke tegel toont de openstaande vacatures, hoeveel van de nieuwste vacatures voor starters zijn en of de openstaande vacatures in de afgelopen 30 dagen zijn gestegen of gedaald, of niets als dat getal niet te vertrouwen is. Rijen groeperen werkgevers per soort, te beginnen met Startups die werven en Grote werkgevers die werven, elk met de regel die het gebruikt, en je kunt de lijst doorzoeken, filteren op sector of sorteren als tabel."
+    },
+    "oneHundredSixtyThreeMoreEmployersOwnJobBoardsAndElevenClosedOnesGone": {
+      "title": "163 eigen vacaturesites van werkgevers erbij, en 11 gesloten weg",
+      "description": "We hebben 163 werkgevers toegevoegd die vacatures op hun eigen carrièresite plaatsen, van startups en grote bedrijven tot werkgevers uit open openbare registers, zoals Parkland Health in Dallas. Vijf werkgevers die naar een nieuw wervingssysteem zijn overgestapt, worden nu uit het nieuwe gelezen, 11 gesloten vacaturesites zijn verwijderd, en drie die hun naam deelden met een ander bedrijf, dragen nu hun eigen naam. Zoals altijd komt elke vacature rechtstreeks van de eigen site van de werkgever, en wervingsbureaus zijn als bureau gemarkeerd."
+    },
+    "downloadOrEraseYourDataSeeYourOwnActivityAndSetRemindersOnSavedJobs": {
+      "title": "Download of wis je gegevens, bekijk je eigen activiteit en zet herinneringen",
+      "description": "In je account kun je nu alles downloaden wat we over je bewaren, of je account en de gegevens ervan wissen. Een kaart Mijn activiteit laat zien wat je op de site hebt gedaan, alleen gelezen uit je eigen gegevens. Je kunt een herinnering zetten bij een bewaarde vacature en die verschijnt in de app; er wordt geen herinneringsmail verstuurd. Vandaag leest nu tot 2.000 bewaarde vacatures en zegt het als je er meer hebt, en een notitie of een verwijdering vlak voor het sluiten van het tabblad wordt toch opgeslagen."
+    },
+    "theFreeScanSaysWhatStoppedItKeepsYourResumeAndDownloadsAsMarkdown": {
+      "title": "De gratis scan zegt wat hem stopte, bewaart je cv en downloadt als Markdown",
+      "description": "Als de gratis cv-scan niet kan draaien, zegt hij nu waarom: als hij bezet is, vraagt hij je het over een minuut opnieuw te proberen, en als je een limiet bereikt, zegt hij wanneer die opnieuw begint en wat intussen gratis blijft. Als een bestand niet gelezen kan worden, blijft het cv dat je al had in het vak staan in plaats van te worden gewist. Je kunt je rapport nu downloaden als Markdown-bestand of kopiëren als platte tekst, en beide worden op je eigen apparaat gemaakt."
+    },
+    "newDocsShowHowToAddOurJobSearchToYourAiAssistant": {
+      "title": "Nieuwe documentatie laat zien hoe je onze vacaturezoeker aan je AI-assistent toevoegt",
+      "description": "Een nieuwe sectie Documentatie, met een eigen pagina voor onze connector, laat stap voor stap zien hoe je onze vacaturezoeker toevoegt aan de AI-assistent die je al gebruikt. Ze legt uit wat de zoeker voor je kan doen, hoeveel je hem kunt gebruiken, welke melding hij geeft als hij geen antwoord kan geven, en toont uitgewerkte voorbeelden van echte zoekopdrachten. De lijst met tools komt uit de connector zelf, dus de pagina verandert zodra de connector verandert."
+    },
+    "partnerSitesCanShowABoardOfSecondChanceEmployersJobs": {
+      "title": "Partnersites kunnen vacatures van second-chance-werkgevers tonen",
+      "description": "Elke website kan nu met twee regels code een vacaturebank tonen met Amerikaanse vacatures van leden van de Second Chance Business Coalition, werkgevers die hebben toegezegd meer van hun banen open te stellen voor mensen met een strafblad. De vacatures komen van de eigen carrièresite van elke werkgever, net als al het andere op onze vacaturebank. De vacaturebank gaat over de werkgevers, niet over één bepaalde baan: een antecedentenonderzoek kan nog steeds gelden."
+    },
+    "aiAssistantSearchesNoLongerFailOnANearlyRightValue": {
+      "title": "Zoekopdrachten van je AI-assistent mislukken niet meer op een bijna goede waarde",
+      "description": "Als je AI-assistent onze vacaturebank doorzoekt met een waarde die dicht bij een bekende waarde ligt, zoals een Amerikaanse staat als land, een regio in plaats van een land of een ander woord voor een ervaringsniveau of soort baan, gebruikt de zoekopdracht nu de dichtstbijzijnde echte waarde en zegt welke, in plaats van te weigeren. In een week vóór deze wijziging werden 69 van de 505 zulke zoekopdrachten geweigerd om zo'n waarde."
+    },
+    "jobPagesForFiftyEightUsCitiesAndTwelveTownsNearThem": {
+      "title": "Vacaturepagina's voor 58 Amerikaanse steden en 12 plaatsen in de buurt",
+      "description": "Nieuwe pagina's tonen de vacatures in 58 grote Amerikaanse steden, zoals Chicago, Austin en Washington DC, en in 12 plaatsen in de buurt, zoals Arlington, Scottsdale en Palo Alto. Elke pagina zegt hoeveel open vacatures de plaats heeft en op welke dag ze zijn geteld, noemt de belangrijkste vakgebieden en de werkgevers met de meeste nieuwe vacatures, en toont die nieuwste vacatures, elk van de eigen site van de werkgever. Een stads- of plaatspagina wordt alleen getoond als er minstens 500 open vacatures zijn, en een nieuwe rij Vacatures per stad onderaan elke pagina linkt naar de steden met de meeste."
+    },
+    "jobsByFieldInTwelveCitiesAndPagesForRemoteEntryLevelPartTimeAndSecondChanceJobs": {
+      "title": "Vacatures per vakgebied in 12 steden, en pagina's voor thuiswerk, starters, deeltijd en tweede kans",
+      "description": "Nieuwe pagina's tonen tot zes gevraagde vakgebieden, zoals zorg, techniek en operations, in 12 grote Amerikaanse steden, overal waar een vakgebied minstens 50 open vacatures heeft, bijvoorbeeld zorgvacatures in Chicago, met het aantal open vacatures, de nieuwste vacatures en een link om ze allemaal op het vacaturebord te zien. Vier andere pagina's bundelen thuiswerk-, starters- en deeltijdvacatures in de VS, en vacatures bij tweedekanswerkgevers. Elke pagina zegt wat het filter betekent: een vacature die niet zegt of ze op afstand, voor starters of in deeltijd is, wordt weggelaten en nooit geraden. De tweedekanspagina gaat over de werkgevers en belooft niets over een bepaalde vacature: een antecedentenonderzoek kan nog steeds gelden."
+    },
+    "browseCompaniesFromAToZWithAPageForEachLetter": {
+      "title": "Blader door bedrijven van A tot Z, met een pagina per letter",
+      "description": "De pagina Bedrijven heeft nu een rij Bedrijven A tot Z. Elke letter met minstens 10 bedrijfspagina's krijgt een eigen pagina, die elk bedrijf met een eigen pagina onder die letter toont met het aantal open functies en linkt naar de pagina van elk bedrijf, naar de andere letters en terug naar de pagina Bedrijven. Een letter met minder heeft geen eigen pagina, en die bedrijven blijven op de pagina Bedrijven staan. Zoals overal op het vacaturebord wordt elke functie gelezen uit het eigen wervingssysteem van de werkgever."
+    },
+    "thePayTransparencyIndexHasADatedStudyAndATableOfPayLaws": {
+      "title": "De Salaristransparantie-index heeft een gedateerd onderzoek en een tabel met salariswetten",
+      "description": "De Salaristransparantie-index bevat nu een onderzoek van december 2026: van de 794.783 getelde vacatures noemt 32,9% het salaris, getoond per vakgebied en per wervingssysteem met grafieken en een tabel van elke rij. Daaronder zegt een tabel met 21 wetten over salaristransparantie in de VS, Canada en de EU in gewone woorden wat elke wet werkgevers vraagt te delen over het salaris en of die van kracht is, linkt naar de officiële pagina waar die is gelezen en zegt dat het geen juridisch advies is. Bij beide hoort een gratis csv-download en een kant-en-klare bronvermelding, en als er een nieuwere editie bijkomt, blijven de eerdere vermeld met hun eigen download."
+    },
+    "theGhostJobAndEntryLevelIndexesHaveDatedStudiesAndAFairerMedianAge": {
+      "title": "Gedateerde onderzoeken naar de leeftijd van vacatures en startersbanen, en een eerlijkere mediaan",
+      "description": "De Spookvacature-index bevat nu een onderzoek van december 2026 naar de 773.631 getelde vacatures: het toont wat voor datum elk wervingssysteem geeft, van de eigen plaatsingsdatum van de werkgever tot data die verschuiven als een vacature opnieuw wordt geplaatst, en zegt duidelijk dat een oude vacature geen bewijs is van een nepbaan. De mediane leeftijd van vacatures laat nu de wervingssystemen weg waarvan de data verschuiven als een vacature wordt bewerkt of opnieuw geplaatst, en noemt ze. De Starters-index heeft een eigen onderzoek: 13,1% van de vacatures is volgens onze indeling voor starters; bij de grotere vakgebieden loopt het aandeel van 17,4% in wetenschap en onderzoek tot 8,2% in horeca en detailhandel. Elk onderzoek heeft een gratis csv-download en een kant-en-klare bronvermelding."
+    },
+    "copyShareOrEmailAJobOrCompanyPageToAFriend": {
+      "title": "Kopieer, deel of mail een vacature of bedrijfspagina naar een vriend",
+      "description": "Vacaturepagina's, bedrijfspagina's en de ATS-scorebenchmarks hebben nu een knop Link kopiëren, een knop Mailen en, op telefoons en browsers die het aanbieden, een knop Delen. Mailen opent je eigen mailapp met de titel van de pagina, een korte notitie en de link klaar; vanaf onze kant wordt niets verstuurd, en jij kiest wie het krijgt. Als je een link deelt naar de startpagina, het vacaturebord, een vakgebied, een bedrijf, een vacature of een van onze data-onderzoeken, toont die nu een voorbeeldafbeelding die voor dat soort pagina is gemaakt in plaats van een algemene afbeelding."
+    },
+    "partnerSitesCanCopyAReadyMadeCityJobBoardWithAVisibleCredit": {
+      "title": "Partnersites kunnen een kant-en-klaar vacaturebord voor een stad kopiëren, met een zichtbare bronvermelding",
+      "description": "De pagina van de vacaturewidget biedt nu kant-en-klare borden voor 12 grote Amerikaanse steden: een met alle vakgebieden van de stad, en een voor elk gevraagd vakgebied met minstens 50 vacatures daar, zoals zorgvacatures in Chicago, elk met één knop om te kopiëren en een voorbeeld. De code van elk bord eindigt nu met een zichtbare regel, Vacatures van Resume Booster, die een site mag houden of weghalen, zodat bezoekers zien waar de vacatures vandaan komen; eerder werd de enige link verborgen zodra het bord verscheen. Een bord met vacatures van tweedekanswerkgevers laat die regel naar onze pagina met tweedekansvacatures wijzen, en eerder toegevoegde borden blijven gewoon werken."
+    },
+    "fortyEightMoreEmployersOwnJobBoardsFoundInTheUkRegisterOfLicensedSponsors": {
+      "title": "48 extra eigen vacaturesites van werkgevers, gevonden in het Britse register van erkende sponsors",
+      "description": "We hebben 48 werkgevers toegevoegd die vacatures op hun eigen carrièresite plaatsen, gevonden in het openbare register van de Britse overheid van werkgevers met een vergunning om werknemers te sponsoren, zoals Virgin Active en Nesta. Samen hadden ze 783 open functies op de dag dat we ze toevoegden, waarvan ongeveer 400 recent genoeg om op het bord te verschijnen. Eén van hen is een wervingsbureau en is als bureau gemarkeerd. Zoals bij elke werkgever op het bord komt elke vacature rechtstreeks van de eigen site van de werkgever, en daar solliciteer je."
     }
   }
 }

@@ -27,7 +27,7 @@ import type { BoardCategorySlug } from "@/lib/job-board-categories";
 import {
   DEFAULT_WIDGET, EMBED_PATH, WIDGET_FIELDS, WIDGET_HEIGHT_MESSAGE, WIDGET_LIMIT_DEFAULT, WIDGET_LIST_ROWS_MAX, WIDGET_MAX_HEIGHT,
   WIDGET_BRAND, WIDGET_CREDIT_CLASS, WIDGET_CREDIT_DEFAULT,
-  widgetCredit, widgetCreditHref, widgetCreditRel, widgetCreditWords, widgetParams, widgetScriptTag, widgetSnippet, type WidgetConfig,
+  widgetCredit, widgetCreditPreviewHref, widgetCreditRel, widgetCreditWords, widgetParams, widgetScriptTag, widgetSnippet, type WidgetConfig,
 } from "@/lib/job-widget";
 import { READY_CITY_COUNTED_ON, READY_CITY_MIN_OPENINGS, READY_METROS, readyCityBoards } from "@/lib/job-widget-ready";
 
@@ -352,6 +352,7 @@ export default function JobWidgetPage() {
             </div>
             <p className="text-xs text-muted-foreground">{t("jobWidget.page.works", "Works on any site that lets you add HTML: WordPress (a Custom HTML block), Squarespace (a Code block), Wix (Embed code), Webflow (Embed), or your own pages.")}</p>
             <p className="text-xs text-muted-foreground" data-widget-credit-note="">{t("jobWidget.page.creditNote", "The code ends with one plain line on your page, “{{credit}}”, linking to our job board. It is marked rel=\"nofollow\": a credit, not a vote we ask your site for. Keep it or delete it; the board works either way.", { credit: creditWords })}</p>
+            <p className="text-xs text-muted-foreground" data-widget-credit-tag="">{t("jobWidget.page.creditTag", "The link in that line carries a tag (utm_campaign=credit), so we can count the visits it sends. The tag never holds your site's address.")}</p>
             <p className="text-xs text-muted-foreground" data-widget-csp="">{t("jobWidget.page.csp", "If your site sends a Content-Security-Policy, allow https://resumebooster.work in its script-src and frame-src, or the board will not appear.")}</p>
           </section>
 
@@ -365,7 +366,7 @@ export default function JobWidgetPage() {
               {/* The credit line as it lands on the partner's page: their own text, under the board. */}
               <p className={`${WIDGET_CREDIT_CLASS} mt-2 px-1 text-xs text-muted-foreground`} data-widget-preview-credit="">
                 {creditWords.slice(0, creditSplit)}
-                <a href={widgetCreditHref(base)} rel={`${widgetCreditRel(base)} noopener`} target="_blank" className="underline underline-offset-2">{WIDGET_BRAND}</a>
+                <a href={widgetCreditPreviewHref(base)} rel={`${widgetCreditRel(base)} noopener`} target="_blank" className="underline underline-offset-2">{WIDGET_BRAND}</a>
                 {creditWords.slice(creditSplit + WIDGET_BRAND.length)}
               </p>
             </div>

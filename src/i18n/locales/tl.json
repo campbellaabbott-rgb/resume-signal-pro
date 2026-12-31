@@ -4789,6 +4789,16 @@
       "byCity": "Mga trabaho ayon sa lungsod",
       "allInCity": "Lahat ng trabaho sa {{place}}",
       "loading": "Binabasa ang mga bakante…"
+    },
+    "townPage": {
+      "seoTitle": "Mga trabaho sa {{place}}",
+      "seoTitleCount": "{{n}} trabaho sa {{place}}",
+      "seoTitleFields": "{{n}} trabaho sa {{place}}: {{fields}} at iba pa",
+      "seoDescription": "Mga live na bakante sa {{place}}, malapit sa {{metro}}, mula sa sariling hiring system ng mga employer: ang pinakabago, ang pinakamalalaking larangan at kung sino ang pinakamaraming kumukuha.",
+      "seoDescriptionCount": "{{exact}} live na bakante sa {{place}}, malapit sa {{metro}}, {{countsDay}}: ang pinakabago, ang pinakamalalaking larangan at kung sino ang pinakamaraming kumukuha.",
+      "nearbyTowns": "Mga bayan malapit sa {{city}}",
+      "otherTowns": "Iba pang bayan malapit sa {{city}}",
+      "zipNote": "{{n}} sa mga ito ay ZIP code lang ang nakasaad: bawat isa ay inilagay sa {{place}} ayon sa 2020 ZIP-to-place table ng US Census Bureau."
     }
   },
   "accountPage": {
