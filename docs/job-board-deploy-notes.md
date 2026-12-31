@@ -41,7 +41,7 @@ two lands second takes the next free number.
   wired list read and still counts those two, red from 2027-01-15 without a decision.
 - Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1231r9.sh (FJ9-0..FJ9-3, FJ9-x); set
   VDFJ9_DEPLOYED_AT to the paste time. FJ9-2 FAILs on any board whose page and API ids differ: hold the switch and look.
-- Upload tally (job-board/** + _shared/**): 4,286,788 -> 4,312,966 bytes (+26,178), 127,034 under the 4,440,000 trigger.
+- Upload tally (job-board/** + _shared/**): 4,286,788 -> 4,313,117 bytes (+26,329), 126,883 under the 4,440,000 trigger.
 
 ## 2026-09-09.128
 

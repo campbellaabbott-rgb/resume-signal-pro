@@ -856,7 +856,6 @@ describe("(f) readOversizeBoard and the worker's retry, executed — not spelled
       let r = env.r, failReason = env.failReason, inFlightReserve = env.inFlightReserve;
       const { s, reserve, sliceWallStart, freshCutoffMs, SLIM_SPECS, STREAM_READ_BUDGET_MS, SLICE_WALL_BUDGET_MS, HEAP_SOFT_LIMIT_MB, memStamp, isLight, lightOversize, inHotPhase, sliceReads, SLIM_ELEMENT_BYTES, SLIM_RETAINED_BYTES, WORKABLE_OVERSIZE_HELD, readWorkableBare, MAX_RESPONSE_BYTES } = env;
       let waits = false;
-      const recruiteePageMode = env.recruiteePageMode ?? (() => false); // round 9: a career page has no streamed form
       const readOversizeBoard = (...a) => env.read(inFlightReserve, a);
       ${retryBlock}
       return { r, failReason, inFlightReserve, streamed: sliceReads.streamed, waits };
@@ -929,10 +928,9 @@ describe("(f2) CAP-8: one streamed read a slice, in either phase, after a heap p
   const run = async (o: { source: string; hot?: boolean; streamedBefore?: number; heapMb?: number; light?: boolean; pageMode?: boolean }) => {
     const calls: unknown[] = [];
     const fn = new Function(`${transformSync(`async function __retry(env) {
-      let r = null, failReason = "oversize 9.9MB", inFlightReserve = 0;
+      let r = null, failReason = env.pageMode ? "oversize 4.0MB (career page)" : "oversize 9.9MB", inFlightReserve = 0;
       const { s, reserve, sliceWallStart, freshCutoffMs, SLIM_SPECS, STREAM_READ_BUDGET_MS, SLICE_WALL_BUDGET_MS, HEAP_SOFT_LIMIT_MB, memStamp, isLight, lightOversize, inHotPhase, sliceReads, SLIM_ELEMENT_BYTES, SLIM_RETAINED_BYTES, WORKABLE_OVERSIZE_HELD, readWorkableBare, MAX_RESPONSE_BYTES } = env;
       let waits = false;
-      const recruiteePageMode = env.recruiteePageMode ?? (() => false); // round 9: a career page has no streamed form
       const readOversizeBoard = async (...a) => { env.calls.push(a); return { jobs: [], raw: [] }; };
       ${retry}
       return { r, streamed: sliceReads.streamed, waits };
@@ -944,7 +942,7 @@ describe("(f2) CAP-8: one streamed read a slice, in either phase, after a heap p
       inHotPhase: o.hot === true, sliceReads: { streamed: o.streamedBefore ?? 0 },
       SLIM_ELEMENT_BYTES: num("SLIM_ELEMENT_BYTES"), SLIM_RETAINED_BYTES: num("SLIM_RETAINED_BYTES"),
       WORKABLE_OVERSIZE_HELD: new Set<string>(), readWorkableBare: async () => null, MAX_RESPONSE_BYTES: num("MAX_RESPONSE_BYTES"), calls,
-      recruiteePageMode: () => o.pageMode === true,
+      pageMode: o.pageMode === true,
     });
     return { ...out, calls: calls.length };
   };
@@ -965,7 +963,7 @@ describe("(f2) CAP-8: one streamed read a slice, in either phase, after a heap p
     expect(page.calls).toBe(0);
     expect(page.streamed).toBe(0);
     expect(page.waits, "a wait would hand it a later slice's stream for the same 4 MB failure").toBe(false);
-    expect((await run({ source: "lever", pageMode: true })).calls, "the page mode is Recruitee's alone").toBe(1);
+    expect((await run({ source: "recruitee" })).calls, "an API body over the bound still streams").toBe(1);
   });
 
   it("a hot-phase slice streams its one board too: a hot-tier board is visited only in the hot phase, so it has no other read", async () => {

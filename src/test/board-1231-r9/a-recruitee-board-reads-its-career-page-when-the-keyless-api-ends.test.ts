@@ -126,7 +126,7 @@ describe("the page is read to the attribute's close and no further", () => {
   it("past the bound it is an oversize deferral, and the body is cancelled", async () => {
     const big = '<div data-component="PublicApp" data-props="' + "a".repeat(300_000) + '">';
     const b = body(big, 8192);
-    await expect(readPropsAttr(b.stream, 100_000)).rejects.toThrow(/OVERSIZE_BODY streamed/);
+    await expect(readPropsAttr(b.stream, 100_000)).rejects.toThrow(/^OVERSIZE_BODY page \d+ > 100000$/);
     expect(b.seen.cancelled).toBe(true);
     // index.ts reads the page under the same bound as every list body, and has no streamed form for it.
     expect(INDEX).toMatch(/readCareerPage\(s\.token, pageFetch, MAX_RESPONSE_BYTES\)/);
@@ -250,6 +250,10 @@ describe("dates: a stored row keeps its date, a new offer takes its own page's o
     expect(INDEX).toMatch(/agedPosted\.filter\(\(\[id\]\) => !existing\.has\(id\)\)/);
     expect(INDEX).toMatch(/const dated = await datesFor\(s\.token, offers, rdb\(\),/);
     expect(INDEX).toMatch(/if \(s\.source === "recruitee"\) return await fetchRecruitee\(s\);/);
+  });
+  it("an oversize career page is named so, and the slice's one stream is neither spent on it nor waited for", () => {
+    expect(INDEX).toMatch(/over\[0\]\.startsWith\("OVERSIZE_BODY page"\) \? " \(career page\)" : ""/);
+    expect(INDEX).toMatch(/SLIM_SPECS\[s\.source\] && !failReason\.endsWith\("\(career page\)"\)/);
   });
   it("an offer page is read only to the end of its JSON-LD", async () => {
     const b = body(ld("2026-12-29") + "<p>" + "z".repeat(400_000) + "</p>", 4096);

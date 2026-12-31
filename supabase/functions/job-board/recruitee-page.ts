@@ -63,7 +63,7 @@ export async function readPropsAttr(body: ReadableStream<Uint8Array>, maxBytes: 
       if (done) break;
       if (!value || value.length === 0) continue;
       seen += value.length;
-      if (seen > maxBytes) throw new Error(`${OVERSIZE} streamed ${seen} > ${maxBytes}`);
+      if (seen > maxBytes) throw new Error(`${OVERSIZE} page ${seen} > ${maxBytes}`); // index.ts names it "(career page)": no streamed form
       let chunk = value;
       if (!inAttr) {
         const hay = new Uint8Array(carry.length + chunk.length);
@@ -275,16 +275,16 @@ const discard = (r: Response | null | undefined) => {
   try { void r?.body?.cancel().catch(() => {}); } catch { /* consumed or no body */ }
 };
 
-/** A board's career page, its published offers in the API's shape. `fetch` bounds the transfer; maxBytes bounds the read. */
-export async function readCareerPage(token: string, fetch: Fetch, maxBytes: number): Promise<PageOffer[]> {
-  const res = await fetch(`https://${token}.recruitee.com/`, { headers: { accept: "text/html" } });
+/** A board's career page, its published offers in the API's shape. `get` (index.ts's gated fetch) bounds the transfer; maxBytes bounds the read. */
+export async function readCareerPage(token: string, get: Fetch, maxBytes: number): Promise<PageOffer[]> {
+  const res = await get(`https://${token}.recruitee.com/`, { headers: { accept: "text/html" } });
   if (!res.ok || !res.body) { discard(res); throw new Error(`HTTP ${res.status}`); }
   return offersFromProps(decodeAttr(await readPropsAttr(res.body, maxBytes)));
 }
 
 /** One offer page's date; stop = the host refused (a 429, 403 or 503 ends this board's date reads for the visit). */
-export async function readOfferDate(token: string, slug: string, fetch: Fetch): Promise<{ date: string | null; stop: boolean }> {
-  const res = await fetch(`https://${token}.recruitee.com/o/${slug}`, { headers: { accept: "text/html" } });
+export async function readOfferDate(token: string, slug: string, get: Fetch): Promise<{ date: string | null; stop: boolean }> {
+  const res = await get(`https://${token}.recruitee.com/o/${slug}`, { headers: { accept: "text/html" } });
   if (res.status === 429 || res.status === 403 || res.status === 503) { discard(res); return { date: null, stop: true }; }
   if (!res.ok || !res.body) { discard(res); return { date: null, stop: false }; }
   return { date: safeIso(jobPostingDate(await readOfferHead(res.body))), stop: false };
@@ -306,7 +306,7 @@ const remember = (m: Map<string, unknown>, k: string, v: unknown, cap: number) =
  * never dated today). Reads the board's stored rows and the tombstones of its unstored ids; any read
  * error throws, so the visit fails rather than guessing.
  */
-export async function datesFor(token: string, offers: readonly PageOffer[], db: MetaDb, fetch: Fetch, cutoffMs: number, now = Date.now()): Promise<Map<string, string | null>> {
+export async function datesFor(token: string, offers: readonly PageOffer[], db: MetaDb, get: Fetch, cutoffMs: number, now = Date.now()): Promise<Map<string, string | null>> {
   const idOf = (o: PageOffer) => `recruitee:${token}:${o.id}`;
   const ids = offers.map(idOf);
   const stored = new Map<string, StoredDate>();
@@ -336,7 +336,7 @@ export async function datesFor(token: string, offers: readonly PageOffer[], db: 
   let stop = false;
   for (let i = 0; i < todo.length && !stop; i += DATE_READ_WIDTH) {
     const batch = todo.slice(i, i + DATE_READ_WIDTH);
-    const got = await Promise.all(batch.map((id) => readOfferDate(token, slug.get(id) ?? "", fetch).catch(() => ({ date: null, stop: false }))));
+    const got = await Promise.all(batch.map((id) => readOfferDate(token, slug.get(id) ?? "", get).catch(() => ({ date: null, stop: false }))));
     batch.forEach((id, k) => {
       const g = got[k];
       if (g.stop) stop = true;

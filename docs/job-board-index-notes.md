@@ -28742,7 +28742,7 @@ In `supabase/functions/job-board/index.ts`, above: `const RECRUITEE_API_GONE = n
 The order: the keyless API until RECRUITEE_PAGE_FROM, unless it answers 401 or 410 (then that board reads its
 career page for the rest of the isolate); any other refusal is a failed board exactly as before. A career page
 over the byte bound stays deferred: readOversizeBoard's streamed form exists for the API's JSON only, and such a
-board neither takes the slice's one stream nor is marked waiting for one (review M1). Boards read today only by
+board's failure reads "oversize N MB (career page)", so it neither takes the slice's one stream nor is marked waiting for one (review M1). Boards read today only by
 the streamed API (none of the recorded ones: livezoku's page is 1.95 MB) would go unread; a streamed reader of
 appConfig.offers is the follow-up if one appears. The
 application-questions read and _shared/application-form.ts still read /api/offers/{id}; after the API ends they

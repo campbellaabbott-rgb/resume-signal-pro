@@ -1917,7 +1917,7 @@ async function fetchBoard(
     // Rationale: docs/job-board-index-notes.md#n526
     const over = raw.match(/OVERSIZE_BODY \w+ (\d+)/);
     const reason = over
-      ? `oversize ${(Number(over[1]) / 1e6).toFixed(1)}MB`
+      ? `oversize ${(Number(over[1]) / 1e6).toFixed(1)}MB` + (over[0].startsWith("OVERSIZE_BODY page") ? " (career page)" : "")
       : (http === "403" || http === "503") && CHALLENGES.seenFor(s.token, readStartedAt)
       ? `challenge (HTTP ${http})`
       : http
@@ -3405,7 +3405,7 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         // elements plus the retained budget. A board this refuses waits in the registry for a cold slice's stream (nextWaiting).
         let waits = false;
         // A Recruitee career page has no streamed form: it neither takes the slice's stream nor waits for one (n2071).
-        if (!r && failReason.startsWith("oversize") && SLIM_SPECS[s.source] && (s.source !== "greenhouse" || (lightOversize && isLight(s))) && !(s.source === "recruitee" && recruiteePageMode(s.token))) {
+        if (!r && failReason.startsWith("oversize") && SLIM_SPECS[s.source] && !failReason.endsWith("(career page)") && (s.source !== "greenhouse" || (lightOversize && isLight(s)))) {
           if (sliceReads.streamed < 1 && Date.now() - sliceWallStart + STREAM_READ_BUDGET_MS <= SLICE_WALL_BUDGET_MS && (memStamp().heapMb ?? 0) + 2 * ((SLIM_SPECS[s.source].maxElementBytes ?? SLIM_ELEMENT_BYTES) + SLIM_RETAINED_BYTES) / 1e6 < HEAP_SOFT_LIMIT_MB) {
             sliceReads.streamed++;
             inFlightReserve += reserve;
@@ -3696,7 +3696,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
           // Rationale: docs/job-board-index-notes.md#n588
           const lo = loOn && isDatedBefore(posted, freshCutoffMs) ? longOpenRow(j, posted, freshCutoffMs, loNow, lightDescs ? null : (descs.get(j.id) ?? null), s.agency === true) : null;
           if (lo) longRows.push(lo);
-          if (isDatedBefore(posted, freshCutoffMs)) { agedOutIds.add(j.id); if (s.source === "recruitee" && posted) agedPosted.push([j.id, posted]); continue; }
+          if (s.source === "recruitee" && posted && isDatedBefore(posted, freshCutoffMs)) agedPosted.push([j.id, posted]);
+          if (isDatedBefore(posted, freshCutoffMs)) { agedOutIds.add(j.id); continue; }
           // XR-1: an announcement past the close date its agency states is not stored.
           if (statedClosed(j, Date.now())) continue;
           // Rationale: docs/job-board-index-notes.md#t105-89
@@ -4135,12 +4136,12 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
             v === null || v === undefined ? null : String(v).replace(/\u0000/g, "").slice(0, VALUE_CAP);
           const note = (field: string, oldV: unknown, newV: unknown) => {
             if (field === "location" && pathPlaced.has(id)) return; // our reading, not an employer edit
-            // The career page's reading of a place the API wrote as free text: patched, not logged, until the switch settles (n2070).
-            if (field === "location" && r.recruiteePage && Date.now() < PAGE_READING_SETTLES_AT) return;
             if (DERIVED_NOT_EMPLOYER_EDITS.has(field) || OUR_READING_CHANGED.has(`${s.source}:${field}`)) return;
             // Ingest folding a stored curly apostrophe is our reading changing,
             // not the employer editing the posting (S11-021): patched, unlogged.
             if (sameButApostrophes(oldV, newV)) return;
+            // The career page's reading of a place the API wrote as free text: patched, unlogged, until 2027-03-01 (n2070).
+            if (field === "location" && r.recruiteePage && Date.now() < PAGE_READING_SETTLES_AT) return;
             // BR-08: a trade term ("Remote Sensing") read as no mode, title and place unchanged: our reading, patched unlogged.
             if ((field === "remote" || field === "work_mode") && row.title === prev.title && row.location === prev.location && namesATrade(`${row.title} ${row.location}`)) return;
             // S14X-216: so is a value that differs only by HTML entities ('R&amp;D' read as 'R&D').
