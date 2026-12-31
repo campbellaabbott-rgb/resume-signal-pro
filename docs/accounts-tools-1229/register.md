@@ -176,3 +176,62 @@ the two eraser files on the moved stand-ins, the sign-out files and five more tr
 The four round-3 files hold 42 tests (page 18, notes 10, reminders/pipeline 9, sign-out 5).
 `git diff --stat de23cb44a -- src/test/helpers src/test/setup*` is empty.
 
+
+## Round 4: alerts and saved searches (branch feat/1230-accounts-r4, off feat/1230-accounts-r3)
+
+Builder: round-4 builder, 2026-12-30. Independent review: see "Round 4 review" at the end of this section.
+
+| Item | What was wrong | What changed | Proof |
+|---|---|---|---|
+| M10, F5 (feature) | An email-only job alert (`job_alerts`: made signed out on /jobs, a field, company or posting page, /job-alerts, or from Claude or ChatGPT) was invisible to the account holding that address; the card said "not listed here" and only a link in one of its mails stopped it. | `account-settings` 2026-12-30.1: `read` also answers `jobAlerts` (the live alerts under the **proven** address, newest 50: id, label, filters, pending/confirmed, dates, `pausedUntil`, `cadence`; never the address, a token or a hash), `jobAlertsFailed`, `jobAlertControls`. New action `job_alert` {id, op}: `pause` (7/14/30 days) and `resume` and `cadence` (daily/weekly) on confirmed alerts, `rename` (through `_shared/mail-text.ts`'s `mailSafeText`: no link or address in a name printed in mail), `stop` (as the mail's own link). Every write filters `id` AND the proven address AND not stopped, so another address's alert, a stopped one or a made-up id is 404 (same answer). 403 `address_unproven`; 409 `not_ready` for pause/rhythm before the migration. **No action sends mail.** Page: `EmailAlertsList` inside the email card (under a proven address only): each alert with its filters, pending ones say they wait for confirmation, rhythm, pause/Resume, rename in place, stop with a 6 s Undo (sent on `pagehide`, and on hidden on a phone, through a keepalive POST, `lib/leave-write.ts` `invokeOnLeave`). Refused change → row put back and said; 404 → row leaves; 409 → controls hidden. Empty, failed (with Try again) and 50 (capped note) each say so. | `accounts-r4/the-account-lists-and-changes-only-its-own-email-alerts.test.ts` (12), `accounts-r4/the-email-card-lists-a-members-alerts-and-a-visitor-can-fix-their-address.test.tsx` (11) |
+| F6 (feature) | A saved search's email was on or off; nothing paused it for a while. | Migration `20261230130000`: `user_job_searches.digest_paused_until` (authenticated may write it, beside 20261112162000's eight columns; owner RLS scopes it); `search_digest_claim_batch` re-issued from 20261009144000 with one added condition (skip while paused). Page: "Pause email… for 7/14/30 days", "Email paused until {date} · Resume now". The shared read (`lib/saved-searches-read.ts`) asks for the column and, on 42703, reads without it and the card offers no pause (never a failed list). | `accounts-r4/a-saved-search-says-its-filters-renames-pauses-and-leaves-on-a-closed-tab.test.tsx`, `accounts-r4/a-paused-search-or-alert-is-not-claimed-and-a-weekly-alert-waits-its-week.test.ts` |
+| alert rhythm and pause | An email alert mailed daily (20261212100000) with no weekly choice and no pause. | Same migration: `job_alerts.paused_until`, `cadence` ('daily' default: every existing alert unchanged; CHECK daily/weekly); `job_alert_claim_batch` re-issued from 20261212100000: skips a paused alert, a weekly one is due 6 days 12 hours after its last claim. Both claims can only hand out fewer rows. | pglite test above |
+| filters shown | A row showed its name only; a name can now be renamed, so what the mail asks the board for was nowhere. | `lib/saved-search-filters.ts`: one chip per filter (words, field, unsorted, place, countries, modes, employers, level, years, pay floor/ceiling, basis, stated pay, unstated widening, type, department, hiring system, no agencies, freshness), "Every job on the board" for none; used by saved searches and email alerts. | both page tests; `every-round-4-string-is-in-nine-languages.test.ts` |
+| rename | Nothing renamed a saved search. | Pencil → inline box (Enter saves, Escape cancels); empty refused; a name already on the list refused before the write; 23505 from the table's UNIQUE(user, name) and any refusal put the old name back and say so. | page test |
+| M5 | A saved-search delete waiting for its Undo went only on unmount: a closed tab kept it mailing. | Sent on `pagehide` (and hidden on a coarse pointer) through `writeOnLeave("user_job_searches", id, "DELETE")` (keepalive, the member's token); without a token, the ordinary delete. | page test (2 cases) |
+| every filter on /jobs (behind a switch, OFF) | A signed-out alert kept six filters; the dialog named the rest "can't include" (review H1, 12-28). | `job-alerts/all-filters-switch.ts` `JOB_ALERT_ALL_FILTERS_ON = false`. On: `alert.ts` keeps every filter the saved-search digest forwards (level, years, pay floor/ceiling, basis, stated pay, unstated widening, type, department, hiring system, no agencies, freshness, several countries or modes, unsorted), keys them, links them (a field or company lander is not used when one is set), and the send forwards them (`alertBoardFilters`); /jobs sends them and names only Actively hiring as left out. Off: kept, keyed and mailed exactly as before (an existing test pins the six). | `accounts-r4/an-email-alert-keeps-its-first-link-and-can-carry-every-filter.test.ts` |
+| M8 | A resent confirmation overwrote the first mail's token: the first link said "not valid". | `job_alerts.confirm_token_hash_prev` (same migration); a resend keeps the previous hash; confirm accepts either; confirm and stop clear both. Each write/read of the column falls back without it (PGRST204/42703) before the migration. `job-alerts` 2026-12-30.1. | same test (4 cases) |
+| L17 | Two tabs signing up for one search: the second hit the unique index and answered 503. | A 23505 on the insert answers "check your inbox" and mails nothing (the first request mails the one confirmation). | same test |
+| L7 | The "sent" state did not show the address and could not be corrected. | "Sent to {email}. Wrong address?" brings the box back holding the address, focused. 2 keys, 9 locales (job-alerts shard). | page test (signed out) |
+
+Strings: 72 new `accountView.*` keys (account shard) and 2 `jobAlerts.*` keys, 9 locales; plurals carry `{{count}}` in both forms (Tagalog's `_one` covers 1, 2, 3, 5, 7…). Seeker copy names AI only as Claude or ChatGPT. The email card's "every other email" line now says the alerts are listed above under a proven address (`accountView.alertsOtherLine`).
+
+Ledger: `migrationOrder["20261230130000"]` after 20261009144000, 20261112162000, 20261212100000. No new table, no new RPC (only re-issued service-role claims), so no `absentTolerant` or census row is needed. Builds: `account-settings.2026-12-30.1`, `job-alerts.2026-12-30.1`. `src/test/helpers/` untouched.
+
+Tests changed because they pinned source text: `w4b-an-account-lists…` (build stamp), `a-visitor-can-get-new-jobs…` (confirm's token check), `a-reader-can-ask-for-alerts…` (build date range), `acct-r4-1219/email-me-watches-the-place-searched` (the send's filter list now comes from `alertBoardFilters`).
+
+### Render check (jsdom; no browser this round, for load)
+
+Saved searches: 0, 2, 100 (cap note, 100 filter lists), a failed read, no pause column, paused / pause passed / email off. Email alerts: 0, 1 confirmed + 1 pending, 50 (capped note), failed read, controls off, unproven address, older server (no `jobAlerts`).
+
+### Deferred, and why
+
+- **M9** ("already on" mail on a repeat sign-up): it sends mail, and GR 12 owns the alert mail; not started here.
+- **L12** (gone posting's alert link keeps the role): `/job-alerts` reads no `?q=` yet (JobAlertsPage), so the link alone would do nothing.
+- **M25 / L13** (market pulse confirm dead end; unsubscribe result announcements): not alerts or saved searches; round 10's a11y sweep.
+- A header sign-out (outside /account) inside a stop's or a delete's Undo window still sends it on unmount, after the session is gone (as round 2 noted for the tracker).
+- `get-account-data`'s export of `job_alerts` does not yet carry `paused_until` / `cadence` (explicit column list; adding them needs the migration first).
+- The connector's `create_job_alert` (agent-mcp) is unchanged; with the switch on it would keep what it already sends.
+
+### Owner steps
+
+1. Apply `20261230130000` (any order against the two functions and the site; each falls back without it).
+2. Deploy `account-settings` (2026-12-30.1) and `job-alerts` (2026-12-30.1). No mail behaviour changes while `JOB_ALERT_ALL_FILTERS_ON` is false, except that the first confirmation link keeps working after a resend.
+3. Decide on `JOB_ALERT_ALL_FILTERS_ON` (a commit flipping it, then deploy `job-alerts` and publish the site): alerts made after it keep every filter on screen and mail only roles that match all of them.
+
+### Round 4 review (one independent reviewer, on 2c4492a54)
+
+No HIGH. Fixed in the review commit:
+
+| # | Sev | Finding | Fix | Proof |
+|---|---|---|---|---|
+| 1 | MEDIUM | A stop or delete sent before its timer by an unmount (a failed re-read swapping the card, SPA navigation) left its Undo toast up; Undo then did nothing. | Every early send (unmount, pagehide, hidden) dismisses the toast; only the timer's own send leaves it to close. Both cards. | email-card test "a stop sent early…" |
+| 2 | MEDIUM | The pause control was a `<select>` acting on change: ArrowDown on a closed select (Chrome/Firefox on Windows) paused at once, then focus fell to the body. | `PauseChooser` (shared): a length select that does nothing by itself and a "Pause email" button; focus moves to Resume after a pause. 2 new keys, 9 locales. | both page tests now pick a length (no write) then press the button |
+| 3 | LOW | The rhythm select was disabled while its write ran (blurring it); rename closing lost focus. | `aria-disabled` and ignored input while busy; Save/Cancel/Escape put focus back on the pencil. | — |
+| 4 | LOW | A resend whose mail Resend refused moved the delivered hash out of `confirm_token_hash_prev`, so the next resend lost the first link. | A resend keeps `prev` unless the last mail was delivered (`confirm_sent_at` set). | job-alerts test "a resend Resend refused…" (also: another alert's token confirms nothing) |
+| 5 | LOW | A rename submitted while the row's rhythm change was in flight closed the form and dropped the name. | Save waits (form stays open, Save marked busy). | email-card test "a rhythm change in flight…" |
+| 6 | LOW | A re-read begun before a stop landed brought the stopped row back. | Stopped ids are remembered and filtered from later reads. | email-card test "a read that started before…" |
+| 8 | LOW | de `alertNotSentYet` capital "Sie"; awkward singular `ssFFresh_one` in de/es/pt/nl/fr. | Reworded. | strings test |
+| 9 | LOW | The selects were ~22 px tall. | `min-h-8`. | — |
+
+Not changed: **7** (a saved-search name is not link-stripped like an alert's; it is printed only in the member's own digest, and send-search-digest already passes it through `mailSafeText` before printing, line 581) and **11** (after a 30-day pause the first mail reaches back to the last one; the claims' `job_alert_sent` stops repeats and this is the same as a member switching email off and on) are recorded, not fixed. **10** (keepalive POST needs a CORS preflight; the 7200 s max-age covers a page that already called the function) is the same exposure round 3's `writeOnLeave` has; a browser check is listed for the deploy verification.
