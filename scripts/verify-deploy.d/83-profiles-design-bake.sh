@@ -123,7 +123,7 @@ import("node:fs").then(async (fs) => {
   // boards ("PwC jobs: 3,011 open roles across 3 hiring-system boards") and a
   // name two hiring systems carry ("Open roles on boards named “lush”").
   // Get-found round 11 added the field the employer hires most in, from the
-  // bake's own intel read ("Domino's jobs: 23,789 open roles in Hospitality &
+  // bake\x27s own intel read ("Domino\x27s jobs: 23,789 open roles in Hospitality &
   // Retail and more").
   const TITLE_OK = / jobs(?:: [\d,]+ (?:open roles(?: from their own hiring system| across \d+ (?:hiring-system )?boards| in [^:]+)?|roles(?: listed by a staffing agency)?)|: (?:open roles from their own hiring system|roles listed by a staffing agency))?$|^Federal openings listed on USAJOBS(?:: [\d,]+ roles)?$|^Open roles on boards named “[^”]+”$/;
   const titles = threeCompanies.map((p) => [p, titleOf((docs.get(p) || {}).body || "")]);
