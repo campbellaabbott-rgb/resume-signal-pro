@@ -110,7 +110,8 @@ describe("whichever side of Jobs.tsx wins, the board keeps the S11-020 gate and 
     /<CompanyLanderHeader\b/,
     /<CompanyLanderRail\b/,
     /<CompanyLanderAccordion\b/,
-    /useCompanyProfile\(landerCompany \?\? null, landerModel \?\? NO_LANDER_MODEL\)/,
+    // Round 15: the employer's boards ride along (the pay reading covers the scope the page counts).
+    /useCompanyProfile\(landerCompany \?\? null, landerModel \?\? NO_LANDER_MODEL(?:, landerScope)?\)/,
     /employerContext: <EmployerContext\b/,
     /record: landerRecordInput,/,
   ];

@@ -15,10 +15,25 @@
 // When the company lander judges the reader's counts pooled
 // (IntelScopeContext, pooled-scope.ts), the line says the median covers the
 // employer's whole hiring system.
+//
+// PAY STATED ON K OF N, FROM THE NEWEST ROLES (companies round 15). The line
+// waited for a measured pair; the directory's facts reader
+// (get_company_directory_facts, the reading /companies' tiles print) has one:
+// of this board's newest dated open roles (at most DIRECTORY_READ_MAX), how
+// many state pay, and the median stated yearly minimum and maximum over the
+// roles stating it in the most common currency. The share prints over at
+// least TILE_MIN_READ roles read and the range over at least PAY_RANGE_MIN_N
+// roles, the tiles' own floors; zero is a reading and is said. Each line
+// carries its count and the time it was read. An employer's several boards
+// add their counts; their ranges are not added (medians do not add), as on
+// the tiles. One pay figure: when the range prints, the intel reader's
+// "typical bottom", a second median over a different set of postings, does
+// not.
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import type { CompanyIntel } from "@/components/jobs/CompanyIntelPanel";
-import { count as fmtCount, date as fmtDate, money as fmtMoney } from "@/lib/format";
+import { PAY_RANGE_MIN_N, TILE_MIN_READ, type BoardFacts } from "@/components/companies/directory-model";
+import { ago as fmtAgo, count as fmtCount, date as fmtDate, money as fmtMoney, percent as fmtPercent } from "@/lib/format";
 import { tPlural } from "@/lib/company/plural";
 import { ProfileSection } from "./parts";
 import { IntelScopeContext } from "./pooled-scope";
@@ -26,24 +41,39 @@ import { IntelScopeContext } from "./pooled-scope";
 /** The plan's bar: a pay figure needs at least this many postings stating pay (plan section 8, D7). */
 export const PAY_MEDIAN_MIN_POSTINGS = 5;
 
-/** A measured "pay stated on k of n", when the page has one. */
-export interface PayStated { k: number; n: number; asOf: string | null }
+/** The posted pay range: the median stated yearly minimum and maximum over `n` roles in one currency. */
+export interface PayRange { currency: string; n: number; lo: number; hi: number }
+
+/** A measured "pay stated on k of n" (of the newest dated open roles), when the page has one. */
+export interface PayStated { k: number; n: number; asOf: string | null; range?: PayRange | null }
 
 export interface PayFacts {
   stated: PayStated | null;
+  range: PayRange | null;
   floor: { amount: number; currency: string; m: number } | null;
   asOf: string | null;
+}
+
+const goodRange = (r: PayRange | null | undefined, k: number): PayRange | null =>
+  r && /^[A-Z]{3}$/.test(r.currency) && Number.isFinite(r.n) && r.n >= PAY_RANGE_MIN_N && r.n <= k
+    && Number.isFinite(r.lo) && Number.isFinite(r.hi) && r.lo > 0 && r.hi >= r.lo ? r : null;
+
+/** The facts reader's answer for the page's boards (summed: sumFacts), as a pay reading, or null. */
+export function payStatedFromFacts(f: BoardFacts | null | undefined): PayStated | null {
+  if (!f || typeof f.pay !== "number" || !Number.isFinite(f.read) || f.read < TILE_MIN_READ || f.pay < 0 || f.pay > f.read) return null;
+  return { k: f.pay, n: f.read, asOf: f.readAt, range: goodRange(f.payRange, f.pay) };
 }
 
 /** What the pay section may print, or null for nothing at all. */
 export function payFacts(intel: CompanyIntel | null | undefined, readAt: string | null, stated?: PayStated | null): PayFacts | null {
   const s = stated && Number.isFinite(stated.k) && Number.isFinite(stated.n) && stated.n > 0 && stated.k >= 0 && stated.k <= stated.n ? stated : null;
+  const range = s ? goodRange(s.range, s.k) : null;
   const m = intel?.usd_n ?? 0;
-  const floor = intel && intel.median_usd_floor != null && intel.median_usd_floor > 0 && m >= PAY_MEDIAN_MIN_POSTINGS
+  const floor = !range && intel && intel.median_usd_floor != null && intel.median_usd_floor > 0 && m >= PAY_MEDIAN_MIN_POSTINGS
     ? { amount: intel.median_usd_floor, currency: "USD", m }
     : null;
   if (!s && !floor) return null;
-  return { stated: s, floor, asOf: s?.asOf ?? readAt };
+  return { stated: s, range, floor, asOf: s?.asOf ?? readAt };
 }
 
 export function PaySummary({ facts, headingLevel = 2 }: { facts: PayFacts | null; headingLevel?: 2 | 3 }) {
@@ -52,13 +82,40 @@ export function PaySummary({ facts, headingLevel = 2 }: { facts: PayFacts | null
   if (!facts) return null;
   const lang = i18n.language || "en";
   const when = facts.asOf ? fmtDate(facts.asOf, { lng: lang }) : null;
+  const st = facts.stated;
+  const n = st ? fmtCount(st.n, { lng: lang }) : "";
+  const ago = st?.asOf ? fmtAgo(st.asOf, { lng: lang }) : "";
+  // The meter's width and the figure are one rounded percent, so they never disagree.
+  const pct = st ? Math.round((st.k / st.n) * 100) : 0;
+  const range = facts.range;
   return (
     <ProfileSection title={t("companyProfile.pay.title", "Pay")} headingLevel={headingLevel} data-company-pay="">
-      {facts.stated && (
-        <p className="text-foreground">
-          {t("companyProfile.pay.stated", "Pay stated on {{k}} of {{n}} postings", { k: fmtCount(facts.stated.k, { lng: lang }), n: fmtCount(facts.stated.n, { lng: lang }) })}
-          {facts.stated.asOf ? <> · {t("companyProfile.pay.read", "read {{date}}", { date: fmtDate(facts.stated.asOf, { lng: lang }) })}</> : null}
-        </p>
+      {st && (
+        <div data-pay-share="">
+          <p className="flex items-baseline gap-2">
+            <span className="text-2xl font-semibold leading-none tabular-nums text-foreground" data-pay-share-value="">{fmtPercent(pct / 100, { lng: lang })}</span>
+            <span className="text-sm text-muted-foreground">{t("companyProfile.directory.statPay", "state pay")}</span>
+          </p>
+          {/* The sentence below says it in words; the bar is its picture. */}
+          <div aria-hidden="true" className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted" data-pay-meter="">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="mt-2 text-meta text-muted-foreground" data-pay-stated="">
+            {t("companyProfile.pay.statedNewest", "Pay stated on {{k}} of its {{n}} newest dated open roles, read {{ago}}.", { k: fmtCount(st.k, { lng: lang }), n, ago })}
+          </p>
+        </div>
+      )}
+      {st && range && (
+        <div className="border-t border-border pt-2" data-pay-range="">
+          <p className="font-medium text-foreground">
+            {range.lo === range.hi
+              ? t("companyProfile.directory.linePayOne", "Posted pay about {{lo}} a year", { lo: fmtMoney(range.lo, range.currency, { lng: lang, compact: true }) })
+              : t("companyProfile.directory.linePay", "Posted pay {{lo}}–{{hi}} a year", { lo: fmtMoney(range.lo, range.currency, { lng: lang, compact: true }), hi: fmtMoney(range.hi, range.currency, { lng: lang, compact: true }) })}
+          </p>
+          <p className="mt-1 text-xs text-subtle-foreground">
+            {t("companyProfile.directory.linePayBasis", "The median stated annual minimum and the median stated annual maximum of {{k}} roles stating pay in {{currency}}, among its {{n}} newest dated open roles, read {{ago}}. Not an offer and not a typical salary.", { k: fmtCount(range.n, { lng: lang }), currency: range.currency, n, ago })}
+          </p>
+        </div>
       )}
       {facts.floor && (
         <p className="text-foreground" data-pay-floor={pooled ? "pooled" : ""}>

@@ -275,7 +275,10 @@ describe("a Watch on a company page that /companies already follows", () => {
     mountEmployersPage();
     fireEvent.click(await screen.findByRole("button", { name: /^Watch/ }, SLOW));
     await waitFor(() => expect(toasts.length).toBeGreaterThan(0), SLOW);
-    expect(searchWrites("insert")).toHaveLength(1);
+    // Round 15: the silent watch itself is switched on (no second row), as /companies' Follow does.
+    expect(searchWrites("insert")).toHaveLength(0);
+    expect(searchWrites("update")).toHaveLength(1);
+    expect(toasts.at(-1)!.title).toMatch(/^Watching/);
   });
 });
 
