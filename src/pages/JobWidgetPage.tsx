@@ -7,6 +7,9 @@
  * script line once. No account, no key: the widget reads the public board.
  * A board can also be limited to the Second Chance Business Coalition's
  * members (data-list="scbc", src/lib/second-chance-list.ts), a list we hold.
+ * Each of twelve US metros has ready-made boards too (src/lib/job-widget-ready.ts,
+ * get-found round 27): the city's general board and its board per demand field
+ * where the widget's own count cleared the bar, place and field only.
  *
  * noindex and disallowed in robots.txt until its baked page is written, as
  * /job-alerts is (scripts/prerender-seo.mjs is held by the SEO branches).
@@ -23,9 +26,10 @@ import { BOARD_CATEGORY_LABELS } from "@/lib/board-category-labels";
 import type { BoardCategorySlug } from "@/lib/job-board-categories";
 import {
   DEFAULT_WIDGET, EMBED_PATH, WIDGET_FIELDS, WIDGET_HEIGHT_MESSAGE, WIDGET_LIMIT_DEFAULT, WIDGET_LIST_ROWS_MAX, WIDGET_MAX_HEIGHT,
-  WIDGET_BRAND, WIDGET_CREDIT_CLASS, WIDGET_CREDIT_DEFAULT, WIDGET_CREDIT_HREF,
-  widgetCredit, widgetCreditRel, widgetCreditWords, widgetParams, widgetScriptTag, widgetSnippet, type WidgetConfig,
+  WIDGET_BRAND, WIDGET_CREDIT_CLASS, WIDGET_CREDIT_DEFAULT,
+  widgetCredit, widgetCreditHref, widgetCreditRel, widgetCreditWords, widgetParams, widgetScriptTag, widgetSnippet, type WidgetConfig,
 } from "@/lib/job-widget";
+import { READY_CITY_COUNTED_ON, READY_CITY_MIN_OPENINGS, READY_METROS, readyCityBoards } from "@/lib/job-widget-ready";
 
 type Mode = "all" | "one" | "each";
 const SIZES = [5, 10, 15, 20, 25];
@@ -102,7 +106,7 @@ function ReadyBoard({ name, code, featured, onPreview }: { name: string; code: s
 }
 
 export default function JobWidgetPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const id = useId();
   const [mode, setMode] = useState<Mode>("all");
   const [one, setOne] = useState<BoardCategorySlug>("healthcare");
@@ -113,6 +117,7 @@ export default function JobWidgetPage() {
   const [limit, setLimit] = useState(WIDGET_LIMIT_DEFAULT);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [list, setList] = useState<string | null>(null);
+  const [city, setCity] = useState(READY_METROS[0].slug);
   const [copied, setCopied] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
 
@@ -160,14 +165,20 @@ export default function JobWidgetPage() {
   };
 
   const previewRef = useRef<HTMLElement>(null);
-  const previewBoard = (field: BoardCategorySlug | null, onList: string | null = null) => {
-    setQ(""); setLocation(""); setRemote(false); setList(onList);
+  const previewBoard = (field: BoardCategorySlug | null, onList: string | null = null, place = "") => {
+    setQ(""); setLocation(place); setRemote(false); setList(onList);
     if (field) { setMode("one"); setOne(field); } else setMode("all");
     previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const readyName = (f: BoardCategorySlug | null) => f
     ? t("jobWidget.page.readyField", "{{field}} job board", { field: fieldName(f) })
     : t("jobWidget.page.readyAll", "General job board (every field)");
+
+  const cityMetro = READY_METROS.find((m) => m.slug === city) ?? READY_METROS[0];
+  const cityName = (c: WidgetConfig) => c.field
+    ? t("jobWidget.page.readyCityField", "{{field}} jobs in {{city}}", { field: fieldName(c.field), city: cityMetro.location })
+    : t("jobWidget.page.readyCityAll", "{{city}} job board (every field)", { city: cityMetro.location });
+  const countedOn = new Date(`${READY_CITY_COUNTED_ON}T12:00:00Z`).toLocaleDateString(i18n.language || "en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
   const toggleEach = (f: BoardCategorySlug) =>
     setEach((cur) => (cur.includes(f) ? cur.filter((x) => x !== f) : [...cur, f]));
@@ -204,6 +215,24 @@ export default function JobWidgetPage() {
               const c = { ...DEFAULT_WIDGET, field: f };
               return <ReadyBoard key={f} name={readyName(f)} code={widgetSnippet(c, linkText(c), true, creditText)} onPreview={() => previewBoard(f)} />;
             })}
+          </ul>
+        </section>
+
+        <section id="city-boards" aria-labelledby={`${id}-cities`} className="mb-12 scroll-mt-20" data-ready-city-boards="">
+          <h2 id={`${id}-cities`} className="text-xl font-semibold">{t("jobWidget.page.readyCityTitle", "Ready-made boards for your city")}</h2>
+          <p className="mb-4 mt-1 max-w-2xl text-sm text-muted-foreground">{t("jobWidget.page.readyCityLead", "Pick your city, then copy its board: every field there, or one field. A field is listed for a city only when the board counted at least {{min}} openings for it there in the last 30 days (counted {{date}}).", { min: READY_CITY_MIN_OPENINGS, date: countedOn })}</p>
+          <div role="group" aria-label={t("jobWidget.page.readyCityPick", "City")} className="mb-4 flex flex-wrap gap-2">
+            {READY_METROS.map((m) => (
+              <button key={m.slug} type="button" aria-pressed={m.slug === city} onClick={() => setCity(m.slug)} data-ready-city={m.slug}
+                className={`rounded-full border px-3 py-1 text-sm ${m.slug === city ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted"}`}>
+                {m.location}
+              </button>
+            ))}
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
+            {readyCityBoards(cityMetro).map((c) => (
+              <ReadyBoard key={`${cityMetro.slug}:${c.field ?? "all"}`} name={cityName(c)} code={widgetSnippet(c, linkText(c), true, creditText)} onPreview={() => previewBoard(c.field, null, c.location)} />
+            ))}
           </ul>
         </section>
 
@@ -335,7 +364,7 @@ export default function JobWidgetPage() {
               {/* The credit line as it lands on the partner's page: their own text, under the board. */}
               <p className={`${WIDGET_CREDIT_CLASS} mt-2 px-1 text-xs text-muted-foreground`} data-widget-preview-credit="">
                 {creditWords.slice(0, creditSplit)}
-                <a href={WIDGET_CREDIT_HREF} rel={`${widgetCreditRel(base)} noopener`} target="_blank" className="underline underline-offset-2">{WIDGET_BRAND}</a>
+                <a href={widgetCreditHref(base)} rel={`${widgetCreditRel(base)} noopener`} target="_blank" className="underline underline-offset-2">{WIDGET_BRAND}</a>
                 {creditWords.slice(creditSplit + WIDGET_BRAND.length)}
               </p>
             </div>

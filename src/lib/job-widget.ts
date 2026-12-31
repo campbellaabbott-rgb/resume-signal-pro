@@ -29,7 +29,7 @@
  */
 import { BOARD_CATEGORY_SLUGS, type BoardCategorySlug } from "@/lib/job-board-categories";
 import { HOME_BOARD_FRESH_WINDOW_DAYS, homePostingPath } from "@/lib/home/posting-href";
-import { employerList, listCountries, listTokens, type EmployerList } from "@/lib/second-chance-list";
+import { SCBC_LIST, employerList, listCountries, listTokens, type EmployerList } from "@/lib/second-chance-list";
 
 /** Where the widget's pages are served from: the address a pasted snippet names. */
 export const WIDGET_ORIGIN = "https://resumebooster.work";
@@ -327,6 +327,26 @@ export const WIDGET_CREDIT_CLASS = "resumebooster-credit";
 export const WIDGET_BRAND = "Resume Booster";
 /** Where the credit points: the job board every widget's jobs come from. */
 export const WIDGET_CREDIT_HREF = `${WIDGET_ORIGIN}/jobs`;
+
+/**
+ * A SECOND-CHANCE BOARD'S CREDIT (get-found round 27). The page a second-chance
+ * board's jobs come from is the second-chance hub (get-found round 6,
+ * /jobs/second-chance, src/data/demand-hubs.ts): the same list, with its basis.
+ * That page exists only once src/App.tsx routes it. Until then the credit
+ * points at /jobs, as every other board's does, so no pasted code ever links a
+ * page that is not there. SECOND_CHANCE_HUB_ROUTED is flipped to true in the
+ * same change that routes the hub: src/test/a-partner-copies-a-city-board-the-
+ * board-really-filters.test.tsx fails while the flag and the route disagree.
+ */
+export const SECOND_CHANCE_HUB_PATH = "/jobs/second-chance";
+export const SECOND_CHANCE_HUB_ROUTED = false;
+/** The list whose own page the hub is. */
+const SECOND_CHANCE_HUB_LIST = SCBC_LIST.id;
+
+/** Where a board's credit points: the second-chance hub for a second-chance board once it is routed, else the job board. */
+export function widgetCreditHref(c: Pick<WidgetConfig, "list">, hubRouted: boolean = SECOND_CHANCE_HUB_ROUTED): string {
+  return hubRouted && cleanList(c.list) === SECOND_CHANCE_HUB_LIST ? `${WIDGET_ORIGIN}${SECOND_CHANCE_HUB_PATH}` : WIDGET_CREDIT_HREF;
+}
 export const WIDGET_CREDIT_DEFAULT = `Jobs from ${WIDGET_BRAND}`;
 
 /** A board that never names its host: on a named list (even an empty one) or with its own source tag. */
@@ -353,7 +373,7 @@ export function widgetCreditWords(text: string): string {
 export function widgetCredit(c: Pick<WidgetConfig, "list" | "source">, text = WIDGET_CREDIT_DEFAULT): string {
   const words = widgetCreditWords(text);
   const i = words.indexOf(WIDGET_BRAND);
-  const link = `<a href="${attr(WIDGET_CREDIT_HREF)}" rel="${widgetCreditRel(c)}">${attr(WIDGET_BRAND)}</a>`;
+  const link = `<a href="${attr(widgetCreditHref(c))}" rel="${widgetCreditRel(c)}">${attr(WIDGET_BRAND)}</a>`;
   return `<p class="${WIDGET_CREDIT_CLASS}" data-rb-credit="">${attr(words.slice(0, i))}${link}${attr(words.slice(i + WIDGET_BRAND.length))}</p>`;
 }
 
