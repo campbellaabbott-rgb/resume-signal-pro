@@ -1195,6 +1195,7 @@ export default function GhostJobIndex() {
               {stats?.posted_coverage_pct != null && (
                 <> — {Math.round(stats.posted_coverage_pct)}% of postings state one; the rest are excluded, never estimated</>
               )}
+              . Systems that rewrite or move that date when a posting is edited, reposted or republished are left out of the median too
             </div>
           </div>
         </div>
