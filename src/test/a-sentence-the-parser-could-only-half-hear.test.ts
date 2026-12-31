@@ -232,7 +232,11 @@ describe("the prompt, the schema and the validator cannot disagree", () => {
       interpreted: ["x"],
     };
     const { filters } = validateParse(everything);
-    expect(Object.keys(filters).sort()).toEqual([...NL_KEYS].sort());
+    // Every key but category, which beside q is refused (D1, 2026-12-31); without q it binds, so the table still reaches every key.
+    expect(Object.keys(filters).sort()).toEqual([...NL_KEYS].filter((k) => k !== "category").sort());
+    const { q: _q, ...noRole } = everything;
+    void _q;
+    expect(Object.keys(validateParse(noRole).filters).sort()).toEqual([...NL_KEYS].filter((k) => k !== "q").sort());
   });
 
   it("index.ts uses the derived contract and holds no second copy of it", () => {
@@ -271,23 +275,29 @@ describe("what a real sentence turns into", () => {
   const CASES: Array<[string, Record<string, unknown>, Record<string, unknown>]> = [
     [
       "part-time hourly nursing jobs under 3 years experience that state pay",
-      { q: "nursing", category: "Healthcare", employmentType: "Part-Time", payBasis: "Hourly", maxYears: 3, hasStatedPay: true },
-      { q: "nursing", category: "healthcare", employmentType: "part_time", payBasis: "hourly", maxYears: 3, hasStatedPay: true },
+      // No field beside role words since 2026-12-31 (D1): q finds the role, a category beside it hid the rest.
+      { q: "nursing", employmentType: "Part-Time", payBasis: "Hourly", maxYears: 3, hasStatedPay: true },
+      { q: "nursing", employmentType: "part_time", payBasis: "hourly", maxYears: 3, hasStatedPay: true },
     ],
     [
       "remote or hybrid product manager roles in Germany posted in the last fortnight, 150k+",
-      { q: "product manager", category: "product", workMode: "remote, hybrid", remote: true, country: "de", maxAgeDays: 14, salaryFloor: 150000 },
-      { q: "product manager", category: "product", workMode: "remote,hybrid", remote: true, country: "DE", maxAgeDays: 14, salaryFloor: 150000 },
+      { q: "product manager", workMode: "remote, hybrid", remote: true, country: "de", maxAgeDays: 14, salaryFloor: 150000 },
+      { q: "product manager", workMode: "remote,hybrid", remote: true, country: "DE", maxAgeDays: 14, salaryFloor: 150000 },
     ],
     [
       "entry level design jobs on greenhouse or lever, no staffing agencies",
-      { q: "design", category: "design", experience: "entry", vendor: "greenhouse,lever", excludeAgencies: true },
-      { q: "design", category: "design", experience: "entry", vendor: "greenhouse,lever", excludeAgencies: true },
+      { q: "design", experience: "entry", vendor: "greenhouse,lever", excludeAgencies: true },
+      { q: "design", experience: "entry", vendor: "greenhouse,lever", excludeAgencies: true },
     ],
     [
       "warehouse jobs paying between 40k and 60k in the logistics department, newest first",
       { q: "warehouse", salaryFloor: 40000, salaryCeiling: 60000, department: "Logistics", sort: "newest" },
       { q: "warehouse", salaryFloor: 40000, salaryCeiling: 60000, department: "Logistics", sort: "newest" },
+    ],
+    [
+      "healthcare jobs in Leeds",
+      { category: "healthcare", location: "Leeds" },
+      { category: "healthcare", location: "Leeds" },
     ],
     [
       "internships at companies that actually hire, posted today",

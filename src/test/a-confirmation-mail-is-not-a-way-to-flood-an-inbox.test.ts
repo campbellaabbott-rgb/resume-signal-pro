@@ -27,7 +27,7 @@ describe("a resend", () => {
     expect(src).toContain("const RESEND_CONFIRM_AFTER_MS = 10 * 60 * 1000;");
     expect(src).toContain("const RESEND_FAST_FOR_MS = 60 * 60 * 1000;");
     expect(src).toContain("const RESEND_CONFIRM_SLOW_MS = 24 * 60 * 60 * 1000;");
-    expect(sub).toContain('.select("id, status, confirm_sent_at, created_at")');
+    expect(sub).toContain('.select("id, status, confirm_sent_at, created_at, confirm_token_hash")');
     expect(sub).toContain("const young = Date.now() - Date.parse(live.created_at) < RESEND_FAST_FOR_MS;");
     expect(sub).toContain("(young ? RESEND_CONFIRM_AFTER_MS : RESEND_CONFIRM_SLOW_MS)) return accepted;");
   });
