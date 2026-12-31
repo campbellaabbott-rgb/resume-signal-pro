@@ -1,0 +1,26 @@
+edition,measured_at,dimension,key,label,date_class,postings,dated_postings,dated_pct,share_of_all_pct,source_url,licence
+2026-12,2026-12-31T02:00:00Z,all,all,All still-listed postings,,773631,762619,98.6,,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,date_class,employer,Employer's own date,employer,304879,,,39.4,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,date_class,employer_relative,Days-ago count,employer_relative,346535,,,44.8,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,date_class,feed_date_moves_on_edit,Date moves on edit or repost,feed_date_moves_on_edit,94425,,,12.2,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,date_class,republish_moves_date,Date moves on republish,republish_moves_date,16780,,,2.2,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,date_class,none,No date,none,11012,,,1.4,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,workday,Workday,employer_relative,347326,346535,99.8,44.9,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,oracle,Oracle,employer,107830,107830,100,13.9,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,smartrecruiters,SmartRecruiters,employer,65039,65039,100,8.4,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,greenhouse,Greenhouse,employer,50093,50093,100,6.5,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,paylocity,Paylocity,feed_date_moves_on_edit,47879,47879,100,6.2,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,ukg,UKG Pro Recruiting,feed_date_moves_on_edit,26694,26694,100,3.5,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,workable,Workable,employer,20010,20010,100,2.6,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,ashby,Ashby,republish_moves_date,16780,16780,100,2.2,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,teamtailor,Teamtailor,employer,12759,12759,100,1.6,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,jazzhr,JazzHR,employer,12662,7405,58.5,1.6,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,breezy,Breezy,feed_date_moves_on_edit,11815,11815,100,1.5,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,adp,ADP Workforce Now,employer,10475,10475,100,1.4,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,lever,Lever,employer,9613,9613,100,1.2,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,bamboohr,BambooHR,employer,8709,8587,98.6,1.1,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,recruitee,Recruitee,employer,8170,8170,100,1.1,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,usajobs,USAJOBS,feed_date_moves_on_edit,8037,8037,100,1,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,pinpoint,Pinpoint,employer,5629,793,14.1,0.7,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,personio,Personio,employer,4105,4105,100,0.5,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T02:00:00Z,hiring_system,rippling,Rippling,employer,6,0,0,0,https://resumebooster.work/ghost-job-index#study-2026-12,https://creativecommons.org/licenses/by/4.0/
