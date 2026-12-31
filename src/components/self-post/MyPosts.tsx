@@ -176,7 +176,7 @@ function PostRow({ post, onChanged }: { post: PostSummary; onChanged: (p: PostSu
           {post.status === "live" && viewHref ? (
             <Button asChild size="sm" variant="ghost"><a href={viewHref} target="_blank" rel="noopener noreferrer">{t("selfPost.dash.view", "View")}<ExternalLink aria-hidden="true" /><span className="sr-only">{t("selfPost.newTab", "(opens in a new tab)")}</span></a></Button>
           ) : null}
-          {post.status === "draft" || post.status === "live" || post.status === "waiting_review" || post.status === "rejected" ? (
+          {(post.status === "draft" || post.status === "live" || post.status === "waiting_review" || post.status === "rejected") && post.pendingKind !== "renewal" ? (
             <Button asChild size="sm" variant="secondary"><Link to={editHref}><PencilLine aria-hidden="true" />{post.status === "draft" ? t("selfPost.dash.continue", "Continue") : t("selfPost.dash.edit", "Edit")}</Link></Button>
           ) : null}
           {renew.can ? (
@@ -188,10 +188,10 @@ function PostRow({ post, onChanged }: { post: PostSummary; onChanged: (p: PostSu
           {post.status === "waiting_review" || (post.status === "live" && post.pendingKind) ? (
             <Button size="sm" variant="ghost" onClick={() => void doWithdraw()} disabled={busy !== null}>
               {busy === "withdraw" ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-              {post.status === "live" ? t("selfPost.dash.dropEdit", "Drop the waiting change") : t("selfPost.dash.withdraw", "Back to draft")}
+              {post.status === "live" ? t("selfPost.dash.dropEdit", "Drop the waiting change") : post.pendingKind === "renewal" ? t("selfPost.dash.dropRenewal", "Cancel the renewal") : t("selfPost.dash.withdraw", "Back to draft")}
             </Button>
           ) : null}
-          {post.status === "live" || post.status === "suspended" ? (
+          {post.status === "live" || post.status === "waiting_review" ? (
             <Button size="sm" variant="ghost" onClick={() => { setReason(""); setClosing(true); }} disabled={busy !== null}>
               <XCircle aria-hidden="true" />{t("selfPost.dash.close", "Close")}
             </Button>

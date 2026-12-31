@@ -61,7 +61,8 @@
       "waitingNote": "La revisa una persona, normalmente en un día. Te enviaremos el resultado por correo.",
       "whoEmpty": "Nadie todavía. Confirma un correo de trabajo para publicar empleos y proyectos para un empleador.",
       "whoTitle": "Publicas como",
-      "withdraw": "Volver a borrador"
+      "withdraw": "Volver a borrador",
+      "dropRenewal": "Cancelar la renovación"
     },
     "done": {
       "another": "Publicar otra",

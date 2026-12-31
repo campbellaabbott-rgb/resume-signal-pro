@@ -18,13 +18,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { SELF_POST_OPEN, SELF_POST_PROJECTS_OPEN } from "@/config/self-post";
-import { failureOf, selfPost, setSelfPostTransport, type MeAnswer, type StatusAnswer } from "@/lib/self-post/api";
+import { failureOf, selfPost, setSelfPostTransport, type MeAnswer, type SelfPostErrorCode, type StatusAnswer } from "@/lib/self-post/api";
 
 export type AccessState =
   | { phase: "closed" }
   | { phase: "loading" }
   | { phase: "signedOut"; status: StatusAnswer }
-  | { phase: "error" }
+  | { phase: "error"; code?: SelfPostErrorCode }
   | { phase: "ready"; status: StatusAnswer; me: MeAnswer };
 
 const DEMO_KEY = "rb-self-post-demo";
@@ -82,7 +82,11 @@ export function useSelfPostAccess(): AccessState & { reload: () => void } {
       if (me.ok) setState({ phase: "ready", status: st.data, me: me.data });
       else if (failureOf(me).kind === "signedOut") setState({ phase: "signedOut", status: st.data });
       else if (failureOf(me).kind === "unavailable" || failureOf(me).kind === "closed") setState({ phase: "closed" });
-      else setState({ phase: "error" });
+      else {
+        // A refusal of the poster (paused account, blocked domain) is said as itself, never as "try again".
+        const f = failureOf(me);
+        setState(f.kind === "refused" ? { phase: "error", code: f.code } : { phase: "error" });
+      }
     })();
     return () => { cancelled = true; };
   }, [attempt, authLoading, signedIn, demo]);

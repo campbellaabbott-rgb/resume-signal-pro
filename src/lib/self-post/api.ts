@@ -264,7 +264,8 @@ export function readAnswer<T>(answer: TransportAnswer): SelfPostResult<T> {
   }
   const code = codeOf(body);
   // Not deployed (Supabase answers 404 for an unknown function), never arrived, or the relay failed.
-  if (status === 0 || ((status === 404 || status === 502 || status === 503) && code === undefined)) return { ok: false, kind: "unavailable" };
+  // Supabase's own gateway answers with its own codes (NOT_FOUND, BOOT_ERROR): anything not ours there is "not deployed".
+  if (status === 0 || ((status === 404 || status === 502 || status === 503) && !isCode(code))) return { ok: false, kind: "unavailable" };
   if (status === 401) return { ok: false, kind: "signedOut" };
   if (code === "self_post_closed") return { ok: false, kind: "closed" };
   if (isCode(code) && status >= 400 && status < 500) {

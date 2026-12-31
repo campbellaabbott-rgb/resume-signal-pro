@@ -61,7 +61,8 @@
       "waitingNote": "Une personne la vérifie, généralement sous un jour. Nous vous envoyons le résultat par e-mail.",
       "whoEmpty": "Personne pour l'instant. Confirmez un e-mail professionnel pour publier des postes et des projets pour un employeur.",
       "whoTitle": "Vous publiez en tant que",
-      "withdraw": "Repasser en brouillon"
+      "withdraw": "Repasser en brouillon",
+      "dropRenewal": "Annuler le renouvellement"
     },
     "done": {
       "another": "Publier une autre annonce",

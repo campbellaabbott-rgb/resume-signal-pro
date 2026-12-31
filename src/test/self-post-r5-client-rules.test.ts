@@ -147,6 +147,11 @@ describe("the answer reader", () => {
   it("no function yet is unavailable, never a broken form", () => {
     for (const status of [0, 404, 502, 503]) expect(readAnswer({ status, body: null }).ok === false && (readAnswer({ status, body: null }) as { kind: string }).kind).toBe("unavailable");
   });
+  it("Supabase's own gateway answer for a missing or failed function is unavailable too", () => {
+    expect(readAnswer({ status: 404, body: { code: "NOT_FOUND", message: "Requested function was not found" } })).toEqual({ ok: false, kind: "unavailable" });
+    expect(readAnswer({ status: 503, body: { code: "BOOT_ERROR" } })).toEqual({ ok: false, kind: "unavailable" });
+    expect(readAnswer({ status: 404, body: { code: "not_found" } })).toMatchObject({ kind: "refused", code: "not_found" });
+  });
   it("401 is signed out; self_post_closed is closed; a known code is a refusal", () => {
     expect((readAnswer({ status: 401, body: {} }) as { kind: string }).kind).toBe("signedOut");
     expect((readAnswer({ status: 403, body: { code: "self_post_closed" } }) as { kind: string }).kind).toBe("closed");

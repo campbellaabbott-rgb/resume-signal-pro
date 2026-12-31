@@ -61,7 +61,8 @@
       "waitingNote": "Eine Person prüft die Anzeige, meist innerhalb eines Tages. Wir teilen Ihnen das Ergebnis per E-Mail mit.",
       "whoEmpty": "Noch niemand. Bestätigen Sie eine geschäftliche E-Mail-Adresse, um Stellen und Projekte für einen Arbeitgeber zu veröffentlichen.",
       "whoTitle": "Sie veröffentlichen als",
-      "withdraw": "Zurück zum Entwurf"
+      "withdraw": "Zurück zum Entwurf",
+      "dropRenewal": "Verlängerung zurückziehen"
     },
     "done": {
       "another": "Weitere Anzeige veröffentlichen",

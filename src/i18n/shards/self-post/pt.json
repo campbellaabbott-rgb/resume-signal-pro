@@ -61,7 +61,8 @@
       "waitingNote": "Uma pessoa analisa, geralmente em até um dia. Enviaremos o resultado por e-mail.",
       "whoEmpty": "Ninguém ainda. Confirme um e-mail de trabalho para publicar vagas e projetos por um empregador.",
       "whoTitle": "Você publica como",
-      "withdraw": "Voltar para rascunho"
+      "withdraw": "Voltar para rascunho",
+      "dropRenewal": "Cancelar a renovação"
     },
     "done": {
       "another": "Publicar outra",

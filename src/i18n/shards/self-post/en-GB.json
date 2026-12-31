@@ -61,7 +61,8 @@
       "waitingNote": "A person checks it, usually within a day. We email you the result.",
       "whoEmpty": "Nobody yet. Confirm a work email to post roles and projects for an employer.",
       "whoTitle": "You post as",
-      "withdraw": "Back to draft"
+      "withdraw": "Back to draft",
+      "dropRenewal": "Cancel the renewal"
     },
     "done": {
       "another": "Post another",

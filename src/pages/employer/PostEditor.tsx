@@ -32,7 +32,7 @@ import { VerifyDomain } from "@/components/self-post/VerifyDomain";
 import { IndividualSetup, TermsGate } from "@/components/self-post/IdentitySetup";
 import { safePublicPath } from "@/components/self-post/MyPosts";
 import { RULE_LABELS } from "@/components/self-post/labels";
-import { useRefusalText } from "@/components/self-post/refusal-text";
+import { REFUSAL_DEFAULTS, useRefusalText } from "@/components/self-post/refusal-text";
 import { switches, useSelfPostAccess } from "@/components/self-post/use-self-post-access";
 import { date as fmtDate } from "@/lib/format";
 import { emptyDraft, fromPostFields, parseAmount, REVIEWABLE_RULES, toPostFields, validateDraft, type PostDraft } from "@/lib/self-post/form";
@@ -53,13 +53,13 @@ export default function PostEditor() {
     <>
       <SEO title={editId ? t("selfPost.editor.seoEdit", "Edit your post | Resume Booster") : t("selfPost.editor.seoNew", "New post | Resume Booster")} description={t("selfPost.dash.seoDescription", "Manage the jobs and projects you post on Resume Booster.")} path={SELF_POST_PATHS.editor} noIndex />
       {access.phase === "ready"
-        ? <Editor me={access.me} status={access.status} editId={editId} kind={kindParam} />
+        ? <Editor key={`${editId ?? ""}|${kindParam}`} me={access.me} status={access.status} editId={editId} kind={kindParam} />
         : (
           <PageFrame eyebrow={t("selfPost.dash.eyebrow", "Employer")} title={kindParam === "project" ? t("selfPost.editor.titleProject", "Post a project") : t("selfPost.editor.titleRole", "Post a role")} narrow>
             {access.phase === "closed" ? <OpensSoon />
               : access.phase === "loading" ? <LoadingBlock />
               : access.phase === "signedOut" ? <SignInCard />
-              : <ErrorState title={t("selfPost.errors.loadTitle", "Your posts couldn't load")} body={t("selfPost.errors.loadBody", "Nothing was changed. Try again in a moment.")} onRetry={access.reload} live="assertive" />}
+              : <ErrorState title={t("selfPost.errors.loadTitle", "Your posts couldn't load")} body={access.code ? t(`selfPost.refusals.${access.code}`, REFUSAL_DEFAULTS[access.code]) : t("selfPost.errors.loadBody", "Nothing was changed. Try again in a moment.")} onRetry={access.code ? undefined : access.reload} live="assertive" />}
           </PageFrame>
         )}
     </>
@@ -104,6 +104,8 @@ function Editor({ me: initialMe, status, editId, kind: kindParam }: { me: MeAnsw
   const summaryRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstStep = useRef(true);
+  const autoStep = useRef(false);
+  const submitting = useRef(false);
 
   const termsOk = !!me.poster?.termsAccepted && me.poster.termsVersion === me.poster.currentTermsVersion;
   const ids = useMemo(() => identitiesOf(me, kind), [me, kind]);
@@ -130,6 +132,7 @@ function Editor({ me: initialMe, status, editId, kind: kindParam }: { me: MeAnsw
   // One identity and nothing to choose: skip straight to the form.
   useEffect(() => {
     if (editId || identity || step !== "who" || ids.length !== 1 || !ids[0].proofCurrent) return;
+    autoStep.current = true;
     setIdentity(ids[0]);
     setStep("form");
   }, [ids, identity, step, editId]);
@@ -137,6 +140,8 @@ function Editor({ me: initialMe, status, editId, kind: kindParam }: { me: MeAnsw
   // Each new step: its heading takes the focus (not on the first render).
   useEffect(() => {
     if (firstStep.current) { firstStep.current = false; return; }
+    // The skip past a lone identity on load is not a step the poster took.
+    if (autoStep.current) { autoStep.current = false; return; }
     headingRef.current?.focus();
     window.scrollTo({ top: 0 });
   }, [step]);
@@ -145,19 +150,22 @@ function Editor({ me: initialMe, status, editId, kind: kindParam }: { me: MeAnsw
   const errors = useMemo(() => validateDraft({ ...draft, kind }, ctx), [draft, kind, identity]); // eslint-disable-line react-hooks/exhaustive-deps
   const fullDraft = { ...draft, kind };
 
-  const save = async (): Promise<string | null> => {
-    setBusy("save");
+  const save = async (keepBusy = false): Promise<string | null> => {
+    setBusy(keepBusy ? "submit" : "save");
     setProblem(null);
     const r = await selfPost("draft-save", { ...(postId ? { postId } : {}), kind, domain: identity?.domain ?? null, fields: toPostFields(fullDraft) });
-    setBusy(null);
+    if (!keepBusy || !r.ok) setBusy(null);
     if (!r.ok) { setProblem(refusalText(r)); return null; }
     setPostId(r.data.postId);
     setSavedAt(r.data.savedAt);
     return r.data.postId;
   };
 
+  const clearRefusals = () => { setRefusals([]); setReviewNote(""); setReviewTried(false); };
+
   const toPreview = async () => {
     setShowAll(true);
+    clearRefusals();
     if (errors.length) {
       requestAnimationFrame(() => summaryRef.current?.focus());
       return;
@@ -168,13 +176,16 @@ function Editor({ me: initialMe, status, editId, kind: kindParam }: { me: MeAnsw
 
   const submit = async (reviewRequest?: { rules: string[]; note: string }) => {
     if (errors.length) { setStep("form"); setShowAll(true); return; }
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy("submit");
     setProblem(null);
-    const id = postId ?? (await save());
-    if (!id) { setBusy(null); return; }
+    const id = postId ?? (await save(true));
+    if (!id) { setBusy(null); submitting.current = false; return; }
     const fields = { ...toPostFields(fullDraft), ...(reviewRequest ? { reviewRequest } : {}) };
     const r = await selfPost("submit", { postId: id, fields, locale: lng });
     setBusy(null);
+    submitting.current = false;
     if (!r.ok) { setProblem(refusalText(r)); return; }
     if (r.data.outcome === "refused") {
       setRefusals(r.data.refusals);
@@ -238,7 +249,7 @@ function Editor({ me: initialMe, status, editId, kind: kindParam }: { me: MeAnsw
           <ul className="mt-5 grid gap-3 sm:grid-cols-2" role="list">
             {ids.map((i) => (
               <li key={i.domain ?? "individual"}>
-                <button type="button" disabled={!i.proofCurrent}
+                <button type="button" disabled={!i.proofCurrent} aria-pressed={identity?.domain === i.domain && identity?.kind === i.kind}
                   onClick={() => { setIdentity(i); setStep("form"); }}
                   className={cn("flex w-full items-start gap-3 rounded-2xl border bg-card p-4 text-left shadow-surface transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
                     identity?.domain === i.domain && identity?.kind === i.kind ? "border-primary" : "border-border hover:border-primary/40")}
@@ -342,7 +353,7 @@ function Editor({ me: initialMe, status, editId, kind: kindParam }: { me: MeAnsw
         <PostPreview draft={fullDraft} poster={identity} parsed={parsed} />
         {problem ? <p role="alert" className="text-sm text-destructive">{problem}</p> : null}
         <StickyBar>
-          <Button variant="ghost" onClick={() => setStep("form")} disabled={busy !== null}><ArrowLeft aria-hidden="true" />{t("selfPost.editor.backToEdit", "Edit")}</Button>
+          <Button variant="ghost" onClick={() => { clearRefusals(); setStep("form"); }} disabled={busy !== null}><ArrowLeft aria-hidden="true" />{t("selfPost.editor.backToEdit", "Edit")}</Button>
           <Button className="ml-auto" onClick={() => void submit()} disabled={busy !== null} data-submit="">
             {busy === "submit" ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {editing && editing.status === "live" ? t("selfPost.editor.submitEdit", "Save changes") : t("selfPost.editor.submit", "Submit post")}
@@ -370,9 +381,9 @@ function Editor({ me: initialMe, status, editId, kind: kindParam }: { me: MeAnsw
             : t("selfPost.done.waitingBody", "Our checks asked a person to look at it, usually within a day. Nobody can see it until then. We email you the result.")}
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
-          {result.outcome === "live" && view ? <Button asChild><a href={view}>{t("selfPost.done.view", "See your post")}</a></Button> : null}
+          {result.outcome === "live" && view ? <Button asChild><Link to={view}>{t("selfPost.done.view", "See your post")}</Link></Button> : null}
           <Button asChild variant="secondary"><Link to={SELF_POST_PATHS.dashboard}>{t("selfPost.editor.backToPosts", "Back to your posts")}</Link></Button>
-          <Button variant="ghost" onClick={() => { setDraft(emptyDraft(kind)); setPostId(null); setEditing(null); setResult(null); setShowAll(false); setRefusals([]); setStep(ids.length > 1 ? "who" : "form"); navigate(`${SELF_POST_PATHS.editor}?kind=${kind}`, { replace: true }); }}>
+          <Button variant="ghost" onClick={() => { setDraft(emptyDraft(kind)); setPostId(null); setEditing(null); setResult(null); setShowAll(false); clearRefusals(); setSavedAt(null); setProblem(null); setStep(ids.length > 1 ? "who" : "form"); navigate(`${SELF_POST_PATHS.editor}?kind=${kind}`, { replace: true }); }}>
             {t("selfPost.done.another", "Post another")}
           </Button>
         </div>

@@ -61,7 +61,8 @@
       "waitingNote": "Een medewerker controleert hem, meestal binnen een dag. Wij mailen u het resultaat.",
       "whoEmpty": "Nog niemand. Bevestig een werk-e-mailadres om vacatures en projecten voor een werkgever te plaatsen.",
       "whoTitle": "U plaatst als",
-      "withdraw": "Terug naar concept"
+      "withdraw": "Terug naar concept",
+      "dropRenewal": "Verlenging annuleren"
     },
     "done": {
       "another": "Nog een plaatsen",

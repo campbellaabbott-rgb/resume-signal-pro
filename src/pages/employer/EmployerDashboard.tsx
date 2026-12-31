@@ -20,6 +20,7 @@ import { MyPosts } from "@/components/self-post/MyPosts";
 import { VerifyDomain } from "@/components/self-post/VerifyDomain";
 import { IndividualSetup, TermsGate } from "@/components/self-post/IdentitySetup";
 import { switches, useSelfPostAccess } from "@/components/self-post/use-self-post-access";
+import { REFUSAL_DEFAULTS } from "@/components/self-post/refusal-text";
 import { date as fmtDate } from "@/lib/format";
 import { selfPost, type DomainClaim, type IndividualIdentity, type MeAnswer, type PostSummary } from "@/lib/self-post/api";
 import { SELF_POST_PATHS } from "@/config/self-post";
@@ -39,7 +40,7 @@ export default function EmployerDashboard() {
           : access.phase === "loading" ? <LoadingBlock />
           : access.phase === "signedOut" ? <SignInCard />
           : access.phase === "error" ? (
-            <ErrorState title={t("selfPost.errors.loadTitle", "Your posts couldn't load")} body={t("selfPost.errors.loadBody", "Nothing was changed. Try again in a moment.")} onRetry={access.reload} live="assertive" />
+            <ErrorState title={t("selfPost.errors.loadTitle", "Your posts couldn't load")} body={access.code ? t(`selfPost.refusals.${access.code}`, REFUSAL_DEFAULTS[access.code]) : t("selfPost.errors.loadBody", "Nothing was changed. Try again in a moment.")} onRetry={access.code ? undefined : access.reload} live="assertive" />
           ) : <Ready me={access.me} termsVersion={access.status.termsVersion} projectsOpen={access.status.projectsOpen && switches().projectsOpen} />}
       </PageFrame>
     </>

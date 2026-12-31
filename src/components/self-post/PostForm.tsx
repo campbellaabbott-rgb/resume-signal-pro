@@ -363,7 +363,7 @@ export function PostForm({ draft, onChange, errors, showAll, summaryRef, posterK
             <Textarea {...a} rows={12} value={draft.description} onChange={(e) => set("description", e.target.value)} onBlur={() => touch("description")} className="min-h-[16rem] font-[inherit]" />
           )}
         </Field>
-        <p className={cn("-mt-3 text-xs tabular-nums", descLen > descLimit.max || (touched.has("description") && descLen < descLimit.min) ? "text-destructive" : "text-muted-foreground")} aria-live="polite" data-description-count="">
+        <p className={cn("-mt-3 text-xs tabular-nums", descLen > descLimit.max || (touched.has("description") && descLen < descLimit.min) ? "text-destructive" : "text-muted-foreground")} data-description-count="">
           {t("selfPost.form.count", "{{n}} of {{min}}–{{max}} characters", { n: descLen.toLocaleString(lng), min: descLimit.min.toLocaleString(lng), max: descLimit.max.toLocaleString(lng) })}
         </p>
       </FormSection>
