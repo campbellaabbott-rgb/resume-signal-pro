@@ -15,11 +15,18 @@
  *                           an alert sign-up, a confirmed alert, a share, an
  *                           apply click and an account sign-up happened
  *
+ * Round 42 (migration 20261231050000): a landing-page row opens its top
+ * landing paths (by_path: up to 15, most visits first, then one row for the
+ * rest), counted on the same visits, so a family's paths add up to its row.
+ * A path is a page, never a person: no query string, every posting
+ * /jobs/posting/:id, every company /jobs/company/:company.
+ *
  * Beside them: what no visit of the window owns (unattributed), and the
  * alerts table's own count, which holds every sign-up whether or not the
  * browser recorded it. Every row the server knows is shown, zeros included:
  * a 0 is a count, "not available" is a view or a migration that is not live.
  */
+import { useState } from "react";
 import { fmt, obj, pct, rows, timeIn, type Query, type Row } from "./api";
 import { DataTable, Empty, Failed, Loading, Panel, StatValue, Unavailable, type Column } from "./ui";
 
@@ -55,8 +62,23 @@ export function notApplied(error: string | null): boolean {
   return /analytics_get_found/.test(error ?? "") && /could not find the function|does not exist|PGRST202/i.test(error ?? "");
 }
 
+/** A by_path row's page as the owner reads it: the rest row says how many pages it folds. */
+export function pathLabel(r: Row): string {
+  if (r.rest === true) return `${fmt(r.paths)} other ${r.paths === 1 ? "page" : "pages"}`;
+  return typeof r.path === "string" && r.path ? r.path : "(not recorded)";
+}
+
+/** One family's rows of by_path, in the server's order (most visits first, the rest last). */
+export function pathsOf(byPath: unknown, family: string): Row[] {
+  return rows(byPath).filter((r) => r.family === family);
+}
+
 export function GetFound({ v, days, onDays, tz, q }: { v: ViewState; days: GetFoundWindow; onDays: (d: GetFoundWindow) => void; tz: string; q: Query }) {
+  const [open, setOpen] = useState<string | null>(null);
   const d = obj(v.data);
+  const hasPaths = Array.isArray(d.by_path);
+  const perFamily = typeof d.paths_per_family === "number" ? d.paths_per_family : 15;
+  const pathCounts = obj(d.path_counts);
   const totals = obj(d.totals);
   const range = obj(d.range);
   const at = v.state === "ok" && d.as_of && !Number.isNaN(Date.parse(String(d.as_of))) ? new Date(String(d.as_of)) : null;
@@ -109,7 +131,37 @@ export function GetFound({ v, days, onDays, tz, q }: { v: ViewState; days: GetFo
           <section aria-label="By the page they landed on">
             <h4 className="text-xs font-semibold text-foreground mb-1">By the page they landed on</h4>
             <DataTable name="get_found_by_family" data={families} filterable={false}
-              columns={[{ key: "label", label: "Landing page" }, ...stageCols()]} caption="Visits by the kind of page they landed on, and what each did" />
+              columns={[{
+                key: "label", label: "Landing page",
+                render: (r: Row) => hasPaths && typeof r.visits === "number" && r.visits > 0 ? (
+                  <button type="button" aria-expanded={open === String(r.key)} data-gf-family-open={String(r.key)}
+                    onClick={() => setOpen(open === String(r.key) ? null : String(r.key))}
+                    className="text-left underline decoration-dotted underline-offset-2 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    {String(r.label ?? r.key)}
+                  </button>
+                ) : String(r.label ?? r.key),
+              }, ...stageCols()]} caption="Visits by the kind of page they landed on, and what each did" />
+            {hasPaths ? (
+              open && families.some((f) => String(f.key) === open) ? (
+                <div className="mt-2 rounded-lg border border-border p-2" data-gf-paths={open}>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <h5 className="text-xs font-semibold text-foreground">
+                      Top landing pages: {familyLabel[open] ?? open}{" "}
+                      <span className="font-normal text-muted-foreground" data-gf-paths-count>
+                        ({typeof pathCounts[open] === "number" && (pathCounts[open] as number) > perFamily ? `the ${fmt(perFamily)} with the most visits of ${fmt(pathCounts[open])}, then the rest as one row` : (() => { const n = typeof pathCounts[open] === "number" ? (pathCounts[open] as number) : pathsOf(d.by_path, open).length; return `${fmt(n)} ${n === 1 ? "path" : "paths"}`; })()}; the rows add up to the family's row; a posting is /jobs/posting/:id, a company /jobs/company/:company; no query string is kept)
+                      </span>
+                    </h5>
+                    <button type="button" onClick={() => setOpen(null)} className="text-xs text-muted-foreground hover:text-foreground" data-gf-paths-close>Close</button>
+                  </div>
+                  {pathsOf(d.by_path, open).length ? (
+                    <DataTable name={`get_found_paths_${open}`} data={pathsOf(d.by_path, open)} filterable={false}
+                      columns={[{ key: "path", label: "Landing path", render: pathLabel }, ...stageCols()]} caption={`Top landing paths of ${familyLabel[open] ?? open}`} />
+                  ) : <Empty text="No visit landed on this kind of page in this window." />}
+                </div>
+              ) : <p className="text-xs text-muted-foreground mt-1" data-gf-paths-hint>Choose a landing page with visits to see its top landing paths.</p>
+            ) : (
+              <p className="text-xs text-muted-foreground mt-1" data-gf-paths-off>Per-page rows are not available yet: the database does not list landing paths (migration 20261231050000 not applied).</p>
+            )}
           </section>
           <section aria-label="Referring sites">
             <h4 className="text-xs font-semibold text-foreground mb-1">
