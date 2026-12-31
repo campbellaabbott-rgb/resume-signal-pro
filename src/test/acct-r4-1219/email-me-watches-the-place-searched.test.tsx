@@ -149,7 +149,9 @@ describe("Jobs for you's \"Email me new matches like these\" saves the same plac
 describe("the digests list with the place they were given", () => {
   const src = (p: string) => fs.readFileSync(path.resolve(__dirname, "../../..", p), "utf8");
   it("job-alerts' send and send-search-digest pass location, country and work mode to the board's list", () => {
-    expect(src("supabase/functions/job-alerts/index.ts")).toMatch(/action: "list"[^}]*country: p\.country,[\s\S]{0,40}workMode: p\.workMode, location: p\.location/);
+    // Since accounts round 4 the send spreads alert.ts's alertBoardFilters, which names them.
+    expect(src("supabase/functions/job-alerts/index.ts")).toMatch(/action: "list", \.\.\.alertBoardFilters\(p\)/);
+    expect(src("supabase/functions/job-alerts/alert.ts")).toMatch(/country: p\.country, workMode: p\.workMode, location: p\.location/);
     const digest = src("supabase/functions/send-search-digest/index.ts");
     for (const f of ["location: p.location", "workMode: p.workMode", "country: p.country"]) expect(digest).toContain(f);
   });

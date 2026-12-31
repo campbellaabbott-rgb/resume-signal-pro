@@ -58,6 +58,8 @@
     },
     "posting": {
       "goneLink": "Get free email alerts for roles like this"
-    }
+    },
+    "sentTo": "Sent to {{email}}.",
+    "wrongAddress": "Wrong address?"
   }
 }

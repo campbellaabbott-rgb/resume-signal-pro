@@ -58,6 +58,8 @@
     },
     "posting": {
       "goneLink": "Kostenlose E-Mail-Alarme für Stellen wie diese"
-    }
+    },
+    "sentTo": "Gesendet an {{email}}.",
+    "wrongAddress": "Falsche Adresse?"
   }
 }

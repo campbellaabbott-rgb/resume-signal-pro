@@ -104,6 +104,7 @@ import { SimilarCompanies } from "@/components/jobs/SimilarCompanies";
 import { OlderRolesStillOpen } from "@/components/jobs/OlderRolesStillOpen";
 import { BoardLanderLinks } from "@/components/jobs/listing/BoardLanderLinks";
 import { JobAlertSignup, ShareSearchLink, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
+import { JOB_ALERT_ALL_FILTERS_ON } from "../../supabase/functions/job-alerts/all-filters-switch";
 import { useHoldBakedPage } from "@/lib/hold-baked-page";
 import type { TailoredResumeContent } from "@/components/TailoredResumeModal";
 import { Suspense, lazy } from "react";
@@ -8416,8 +8417,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // alert (job-alerts) takes the search words, fields, employers, ONE country,
   // ONE work mode and the place; every other active filter is named to the
   // reader before they subscribe, so a broader alert is never a surprise.
-  // Carrying every filter through job-alerts is a later growth round.
+  // CARRYING EVERY FILTER (accounts-tools round 4): with
+  // JOB_ALERT_ALL_FILTERS_ON the alert keeps every filter the board can send
+  // (job-alerts/alert.ts), so only Actively hiring, which no server
+  // predicate reads, is still named. Off, the six as before.
   const alertUncarried = useMemo(() => {
+    if (JOB_ALERT_ALL_FILTERS_ON) return activeFilters.filter((f) => f.key === "activelyHiring").map((f) => f.label);
     const oneCountry = /^[A-Za-z]{2}$/.test(country);
     const oneMode = /^(remote|hybrid|onsite)$/.test(workMode);
     return activeFilters
@@ -9902,6 +9907,27 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       country: one(country, /^[A-Za-z]{2}$/),
       workMode: one(workMode, /^(remote|hybrid|onsite)$/),
       location: location.trim() || undefined,
+      // EVERY FILTER ON SCREEN (round 4), the same values saveCurrentSearch
+      // saves for a member; kept by job-alerts only while
+      // JOB_ALERT_ALL_FILTERS_ON (otherwise dropped there, as before).
+      ...(JOB_ALERT_ALL_FILTERS_ON ? {
+        country: country || undefined,
+        workMode: workMode || ((remoteOnly && !workMode) ? "remote" : undefined),
+        companies: landerScope ?? (companies.length ? companies : undefined),
+        includeUncategorised: category && inclUncat ? true : undefined,
+        experience: experience || undefined,
+        employmentType: employmentType || undefined,
+        salaryFloor: salaryFloor || undefined,
+        maxAgeDays: Number(freshness) || undefined,
+        salaryCeiling: salaryCeiling || undefined,
+        payBasis: payBasis || undefined,
+        hasStatedPay: statedPayOnly || undefined,
+        includeUnstatedPay: includeUnstatedPay || undefined,
+        maxYears: maxYears || undefined,
+        department: department || undefined,
+        vendor: vendor || undefined,
+        excludeAgencies: hideAgencies || undefined,
+      } : {}),
     };
     const label = landerCompany && landerCompanyName
       ? t("jobAlerts.labelCompany", "jobs at {{company}}", { company: landerCompanyName })
