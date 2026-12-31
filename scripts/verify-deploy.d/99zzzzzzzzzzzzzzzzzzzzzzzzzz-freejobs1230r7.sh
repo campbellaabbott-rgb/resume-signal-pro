@@ -91,11 +91,13 @@ SERVE.forEach((k,i)=>{const li=rd("/tmp/vd_fj7_b_"+(i+1)+".json");const w=want.g
 out("INFO","FJ7-2 "+passN+" of "+SERVE.length+" boards matched their vendor; "+quiet+" had no role in the window at the read and serve none yet (each other board has its own line above)");
 if(!checked)out("INFO","FJ7-3 no served row of the new or moved boards to check yet");
 else out(badApply.length?"FAIL":"PASS","FJ7-3 "+(checked-badApply.length)+" of "+checked+" apply links are https on their vendor\x27s host or a host the read saw for their board"+(badApply.length?"; e.g. "+badApply.slice(0,3).join(" | "):""));
-const scoped=F.appended.filter((a)=>a.board);let merged=[];let read=0;
-scoped.forEach((a,i)=>{const li=rd("/tmp/vd_fj7_s_"+(i+1)+".json");if(!li||!Array.isArray(li.jobs)){out("FAIL","FJ7-6 "+a.board+" (bare token) list unreadable: "+JSON.stringify(li).slice(0,140));return;}read++;
+const scoped=F.appended.filter((a)=>a.board);let merged=[];let read=0;const empty=[];
+scoped.forEach((a,i)=>{const li=rd("/tmp/vd_fj7_s_"+(i+1)+".json");if(!li||!Array.isArray(li.jobs)){out("FAIL","FJ7-6 "+a.board+" (bare token) list unreadable: "+JSON.stringify(li).slice(0,140));return;}if(!li.jobs.length){empty.push(a.board);return;}read++;
   const src=a.key.slice(0,a.key.indexOf(":"));const bad=li.jobs.filter((j)=>j.company===a.name||j.source===src||String(j.id||"").startsWith(src+":"+a.board+":"));
   if(bad.length)merged.push(a.board+": "+bad.length+" row(s) of "+a.key+" on the bare token\x27s page, e.g. "+JSON.stringify(bad[0].company));});
-if(read)out(merged.length?"FAIL":"PASS","FJ7-6 "+read+" of "+scoped.length+" bare tokens a scoped board shares serve none of its rows"+(merged.length?": "+merged.slice(0,3).join(" | "):": no two employers merged"));
+if(empty.length)out("INFO","FJ7-6 "+empty.length+" bare token(s) serve no row, so they prove nothing about a merge: "+empty.join(", "));
+if(!read)out("INFO","FJ7-6 no bare token a scoped board shares serves a row yet: nothing to judge");
+else out(merged.length?"FAIL":"PASS","FJ7-6 "+read+" of "+scoped.length+" bare tokens a scoped board shares serve rows"+(merged.length?"; a scoped board\x27s rows sit on another employer\x27s page: "+merged.slice(0,3).join(" | "):", none of them the scoped board\x27s: no two employers merged"));
 ' "$VDFJ7_FX"
 fi
 VDFJ7_DIGEST_128=7519a1e69c38323c

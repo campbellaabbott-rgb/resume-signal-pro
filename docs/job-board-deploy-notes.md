@@ -31,9 +31,13 @@ Free jobs search, round 7, 2026-12-31 (feat/1230-free-jobs-search-r7), on .127. 
   challenge). Left out for the owner: ashby:nectar (it is the carried Nectar Social's board under a new name; the old name
   answered 404), to be carried as `board: "nectar"` on the existing ashby:nectar-social row.
 - layoff-filings ships the byte-identical copy as 2026-12-30.7. board-collisions and the Workday multi-site list
-  regenerate unchanged, so agent-mcp does not move. Known gap (agent-mcp, public-api; not in this build): the shared
-  application-form reader and agent-mcp's job-link still derive a vendor URL from the token, so a scoped board's
-  form read answers "not readable" and a pasted vendor link of one is not matched in the connector.
+  regenerate unchanged, so agent-mcp does not move. Known gap (review M1/L1, not in this build: the fix moves
+  _shared/application-form.ts and agent-mcp/job-link.ts, so agent-mcp's FN_BUILD in agent-mcp/index.ts, which another
+  claim holds): the shared application-form reader asks Greenhouse/BambooHR for the scoped key, so for the 2 Greenhouse
+  and 4 BambooHR scoped boards public-api /v1 and agent-mcp apply_myself say no form could be read; agent-mcp's
+  job-link turns a pasted Ashby/Greenhouse link of a scoped board into the unscoped id (not found). Seekers still
+  apply through each posting's own link; no carried board is affected. scripts/discovery/ats-move-detector.mjs reads
+  `board ?? token`; scripts/verify-all.mjs (held by another claim) still dedupes on the token.
 - Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r7.sh (FJ7-0..FJ7-6, FJ7-x); set
   VDFJ7_DEPLOYED_AT to the paste time. FJ7-4 checks status's catalogDigest is .128's (7519a1e69c38323c); FJ7-6 checks no
   scoped board's rows appear on the bare token's page.
