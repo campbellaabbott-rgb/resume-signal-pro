@@ -23,10 +23,10 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { CITY_PAGES, CITY_PAGE_PREFIX, cityPageListBody, cityPageFacetBody, cityPageOf, cityReadFrom, cityReadOrder, cityZipOnlyPlace, nextCityCache, parseCityPageBaked } from "@/data/city-pages";
+import { CITY_PAGES, CITY_PAGE_PREFIX, cityPageListBody, cityPageFacetBody, cityPageOf, cityReadFrom, cityReadOrder, cityZipOnlyPlace, nextCityCache, ownTownIn, parseCityPageBaked } from "@/data/city-pages";
 import {
   TOWN_PAGES, TOWN_PAGE_EN, TOWN_PAGE_MAX_SHARED, TOWN_PAGE_READS, TOWN_PAGE_READS_PER_TOWN, TOWN_PAGE_ROUTE, TOWN_PAGE_SLUGS,
-  parseTownPageBaked, townPageBakedScript, townPageOf, townPageRouteArmed, townPageState, townPagesOf, townPathOk, townSharedWithMetro,
+  parseTownPageBaked, townOpeningsHere, townPageBakedScript, townPageOf, townPageRouteArmed, townPageState, townPagesOf, townPathOk, townSharedWithMetro,
 } from "@/data/town-pages";
 import { parseZipTable } from "@/lib/zip-place";
 import { FIELD_CITY_PAIRS } from "@/data/field-city-landers";
@@ -119,6 +119,21 @@ describe("a town is read as a city page is", () => {
     expect(cityReadFrom(AURORA, 200, body, null, null, null)!.rows.map((r) => r.id)).not.toContain("greenhouse:acme4:904");
   });
 
+  it("a town page keeps only rows naming the town as its own: not North Bethesda, East Palo Alto or a glued name (review M2)", () => {
+    expect(ownTownIn("north bethesda, md", "bethesda, md")).toBe(false);
+    expect(ownTownIn("east palo alto, ca", "palo alto, ca")).toBe(false);
+    expect(ownTownIn("bethesda, md 20814", "bethesda, md")).toBe(true);
+    expect(ownTownIn("store 1139-bellevue square-ann-bellevue, wa 98004", "bellevue, wa")).toBe(true);
+    expect(ownTownIn("remote - bethesda, md", "bethesda, md")).toBe(true);
+    const bethesda = townPageOf("washington-dc", "bethesda-md")!;
+    const body = { total: 564, locationSearched: ["Bethesda, MD", "Bethesda, Maryland"], jobs: [row(1, "Bethesda, MD"), row(2, "North Bethesda, MD"), row(3, "Bethesda, Maryland")] };
+    const read = cityReadFrom(bethesda, 200, body, null, null, null, { ownTownOnly: true })!;
+    expect(read.rows.map((r) => r.place)).toEqual(["Bethesda, MD", "Bethesda, Maryland"]);
+    expect(read.asked).toBe(3);
+    // A city page keeps its round 16 rule.
+    expect(cityReadFrom(bethesda, 200, body)!.rows).toHaveLength(3);
+  });
+
   it("the ZIP reader: only a piece that names no town, never a label number, never Oregon's OR read as a list", () => {
     expect(cityZipOnlyPlace("60540", zipPlaceOf)).toEqual({ town: "Naperville", state: "IL" });
     expect(cityZipOnlyPlace("US-IL-60540", zipPlaceOf)).toEqual({ town: "Naperville", state: "IL" });
@@ -155,6 +170,12 @@ describe("the states, the rotation and the budget", () => {
     expect(TOWN_PAGE_MAX_SHARED).toBe(0.2);
     expect(townSharedWithMetro([], rows(3))).toBe(0);
     expect(townPageState(null, today, { indexed: true })).toBe("uncounted");
+    // The bar is on the town's own share of the board's count (review M1): 564 x 50/60 = 470.
+    expect(townOpeningsHere({ total: 564, sampled: 50, asked: 60 })).toBe(470);
+    expect(townPageState({ ...e, total: 564, sampled: 50, asked: 60 }, today, { indexed: true, rows: [] })).toBe("thin");
+    expect(townPageState({ ...e, total: 564, sampled: 56, asked: 60 }, today, { indexed: true, rows: [] })).toBe("indexed");
+    // A copy of a sibling indexed before it is a duplicate too.
+    expect(townPageState(e, today, { indexed: true, rows: [], siblings: [rows(25, 100), rows(25)] })).toBe("duplicate");
   });
 
   it("reads six towns a bake, the longest since asked first, and carries the rest", () => {

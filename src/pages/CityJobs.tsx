@@ -77,15 +77,20 @@ function useCityRead(c: CityPage | null): Loaded {
     Promise.all([
       invokeJobBoard<unknown>({ body: cityPageListBody(c) }),
       invokeJobBoard<unknown>({ body: cityPageFacetBody(c) }).catch(() => ({ data: null, error: true })),
-      // Round 19: a row that states only a ZIP is placed by the bake's Census table (on demand, never in the entry chunk).
-      loadZipTable().catch(() => null),
     ])
-      .then(([list, facet, table]) => {
+      .then(([list, facet]) => {
         if (!live) return;
         if (!list.error && cityAnswerUnfiltered(c, 200, list.data)) { setLoaded({ state: "unfiltered" }); return; }
-        const zipPlaceOf = table ? (zip: string) => { const i = table.zips.get(zip); return i === undefined ? null : table.places[i] ?? null; } : null;
-        const read = list.error ? null : cityReadFrom(c, 200, list.data, facet.error ? null : { status: 200, body: facet.data, on: day }, postingPagePath, zipPlaceOf);
+        const readWith = (zipPlaceOf: ((zip: string) => string | null) | null) => (list.error ? null : cityReadFrom(c, 200, list.data, facet.error ? null : { status: 200, body: facet.data, on: day }, postingPagePath, zipPlaceOf));
+        const read = readWith(null);
         setLoaded(read ? { state: "read", read, on: day } : { state: "failed" });
+        // Round 19: a row that states only a ZIP is placed by the bake's Census table once its chunk
+        // is in (on demand, never in the entry chunk); the page never waits for it (review M3).
+        if (read) loadZipTable().then((table) => {
+          if (!live || !table) return;
+          const again = readWith((zip) => { const i = table.zips.get(zip); return i === undefined ? null : table.places[i] ?? null; });
+          if (again && (again.zipNamed || JSON.stringify(again.places) !== JSON.stringify(read.places))) setLoaded({ state: "read", read: again, on: day });
+        }).catch(() => undefined);
       })
       .catch(() => { if (live) setLoaded({ state: "failed" }); });
     return () => { live = false; };

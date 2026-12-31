@@ -2416,7 +2416,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
         if (list.status !== 200 || !Array.isArray(list.body?.jobs)) { unread++; tried.add(town.path); continue; }
         let facet = null;
         try { facet = await askTown(D.cityPageFacetBody(town)); } catch { facet = null; }
-        const read = D.cityReadFrom(town, list.status, list.body, facet ? { ...facet, on: TODAY } : null, D.postingPagePath, zipPlaceOf);
+        const read = D.cityReadFrom(town, list.status, list.body, facet ? { ...facet, on: TODAY } : null, D.postingPagePath, zipPlaceOf, { ownTownOnly: true });
         if (read) reads.set(town.path, read);
         else { unread++; tried.add(town.path); }
       } catch { unread++; tried.add(town.path); }
@@ -2426,7 +2426,9 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
     const stateOf = new Map();
     for (const town of armed ? D.TOWN_PAGES : []) {
       const metroEntry = cityPageCache[town.parent.path];
-      const state = D.townPageState(townPageCache[town.path] ?? null, TODAY, { indexed: cityIndexedPaths.has(town.parent.path), rows: Array.isArray(metroEntry?.rows) ? metroEntry.rows : [] });
+      // Its siblings indexed before it, so of two towns with the same rows one stays.
+      const siblings = D.townPageSiblings(town).filter((t) => townIndexedPaths.has(t.path)).map((t) => townPageCache[t.path]?.rows ?? []);
+      const state = D.townPageState(townPageCache[town.path] ?? null, TODAY, { indexed: cityIndexedPaths.has(town.parent.path), rows: Array.isArray(metroEntry?.rows) ? metroEntry.rows : [], siblings });
       states[state]++;
       stateOf.set(town.path, state);
       if (state === "indexed") townIndexedPaths.add(town.path);

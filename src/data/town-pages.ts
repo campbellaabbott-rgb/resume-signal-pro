@@ -36,7 +36,7 @@
 // lists its indexed towns.
 import type { FieldCityMetro } from "./field-city-landers";
 import {
-  CITY_PAGES, CITY_PAGE_PREFIX, cityPageState, type CityCacheEntry, type CityEmployerShown, type CityPage, type CityPageState,
+  CITY_PAGES, CITY_PAGE_MIN_OPENINGS, CITY_PAGE_PREFIX, cityPageState, type CityCacheEntry, type CityEmployerShown, type CityPage, type CityPageState,
   type CityRead, type CityRow, parseCityPageBaked,
 } from "./city-pages";
 
@@ -126,11 +126,24 @@ export function townSharedWithMetro(townRows: ReadonlyArray<Pick<CityRow, "id">>
  */
 export type TownPageState = CityPageState | "duplicate" | "unlinked";
 
-export function townPageState(entry: CityCacheEntry | null | undefined, today: string, metro: { indexed: boolean; rows?: ReadonlyArray<Pick<CityRow, "id">> | null }): TownPageState {
+export function townPageState(entry: CityCacheEntry | null | undefined, today: string, metro: { indexed: boolean; rows?: ReadonlyArray<Pick<CityRow, "id">> | null; siblings?: ReadonlyArray<ReadonlyArray<Pick<CityRow, "id">>> }): TownPageState {
   const own = cityPageState(entry, today);
   if (own !== "indexed") return own;
+  // The bar on the town's own share of the board's count (review M1): the
+  // count times the share of the returned rows the page kept as the town's.
+  if (townOpeningsHere(entry!) < CITY_PAGE_MIN_OPENINGS) return "thin";
   if (!metro.indexed) return "unlinked";
-  return townSharedWithMetro(entry!.rows, metro.rows) > TOWN_PAGE_MAX_SHARED ? "duplicate" : "indexed";
+  if (townSharedWithMetro(entry!.rows, metro.rows) > TOWN_PAGE_MAX_SHARED) return "duplicate";
+  // Nor a copy of a sibling town indexed before it (multi-place rows, review L).
+  return (metro.siblings ?? []).some((rows) => townSharedWithMetro(entry!.rows, rows) > TOWN_PAGE_MAX_SHARED) ? "duplicate" : "indexed";
+}
+
+/** The board's count scaled by the share of its returned rows the page kept (all of it when the read does not say). */
+export function townOpeningsHere(entry: Pick<CityCacheEntry, "total" | "sampled" | "asked">): number {
+  const total = typeof entry.total === "number" ? entry.total : 0;
+  const asked = typeof entry.asked === "number" && entry.asked > 0 ? entry.asked : null;
+  const kept = typeof entry.sampled === "number" ? entry.sampled : null;
+  return asked && kept !== null ? Math.floor((total * Math.min(kept, asked)) / asked) : total;
 }
 
 /** A state whose read is printed: the bar cleared, or a count under it, or one kept off the index by the metro. */

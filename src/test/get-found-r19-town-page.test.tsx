@@ -75,7 +75,8 @@ describe("the town page in React", () => {
     expect(screen.getByRole("link", { name: "Registered Nurse 1" }).getAttribute("rel")).toBe("nofollow");
     expect(screen.getByRole("link", { name: "Healthcare & Clinical: 210" }).getAttribute("href")).toMatch(/^\/jobs\?.*location=Aurora/);
     expect(screen.getByRole("link", { name: "All jobs in Denver, CO" }).getAttribute("href")).toBe("/jobs/in/denver-co");
-    expect(robots()).toBeNull();
+    // Live, the app cannot know the metro's state or the shared rows: only the baked head may index (review L).
+    expect(robots()).toMatch(/^noindex/);
   });
 
   it("on a load of the baked file prints the bake's read and links, asks nothing, and leaves the robots to the baked head", async () => {

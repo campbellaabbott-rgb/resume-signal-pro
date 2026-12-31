@@ -29,11 +29,11 @@ import { invokeJobBoard } from "@/lib/invoke-job-board";
 import { cityBoardHead, type HeadT } from "@/lib/seo/board-heads";
 import {
   CITY_PAGE_EN, cityAnswerUnfiltered, cityCountText, cityFieldSearchHref, cityPageFacetBody, cityPageKey, cityPageListBody,
-  cityPageSearchHref, cityPageState, cityReadFrom,
+  cityPageSearchHref, cityReadFrom,
   type CityEmployerShown, type CityPageWord, type CityRead, type CityRow, type ZipPlaceOf,
 } from "@/data/city-pages";
 import {
-  TOWN_PAGE_DATA_ID, TOWN_PAGE_EN, parseTownPageBaked, townPageKey, townPageOf, townPagePrintable, townPageSiblings,
+  TOWN_PAGE_DATA_ID, TOWN_PAGE_EN, parseTownPageBaked, townPageKey, townPageOf, townPagePrintable, townPageSiblings, townPageState,
   type TownPage, type TownPageState, type TownPageWord,
 } from "@/data/town-pages";
 import { fieldCityPlace } from "@/data/field-city-landers";
@@ -65,11 +65,9 @@ const bakedFor = (t: TownPage | null): Loaded | null => {
   return b ? { state: "baked", page: b.state, read: b.read, on: b.at, metro: b.metro, towns: b.towns, employers: b.employers } : null;
 };
 
-/** The Census table's lookup, or null when its chunk does not load (a ZIP-only row is then not placed, as the bake would not without it). */
-const zipLookup = async (): Promise<ZipPlaceOf | null> => {
-  const table = await loadZipTable();
-  return table ? (zip: string) => { const i = table.zips.get(zip); return i === undefined ? null : table.places[i] ?? null; } : null;
-};
+/** The Census table's lookup once its chunk is in (null before): the page never waits for it (review M3). */
+const lookupOf = (table: Awaited<ReturnType<typeof loadZipTable>>): ZipPlaceOf | null =>
+  table ? (zip: string) => { const i = table.zips.get(zip); return i === undefined ? null : table.places[i] ?? null; } : null;
 
 function useTownRead(t: TownPage | null): Loaded {
   const [loaded, setLoaded] = useState<Loaded>(() => bakedFor(t) ?? { state: "loading" });
@@ -83,13 +81,15 @@ function useTownRead(t: TownPage | null): Loaded {
     Promise.all([
       invokeJobBoard<unknown>({ body: cityPageListBody(t) }),
       invokeJobBoard<unknown>({ body: cityPageFacetBody(t) }).catch(() => ({ data: null, error: true })),
-      zipLookup().catch(() => null),
     ])
-      .then(([list, facet, zipPlaceOf]) => {
+      .then(([list, facet]) => {
         if (!live) return;
         if (!list.error && cityAnswerUnfiltered(t, 200, list.data)) { setLoaded({ state: "unfiltered" }); return; }
-        const read = list.error ? null : cityReadFrom(t, 200, list.data, facet.error ? null : { status: 200, body: facet.data, on: day }, postingPagePath, zipPlaceOf);
+        const readWith = (zipPlaceOf: ZipPlaceOf | null) => (list.error ? null : cityReadFrom(t, 200, list.data, facet.error ? null : { status: 200, body: facet.data, on: day }, postingPagePath, zipPlaceOf, { ownTownOnly: true }));
+        const read = readWith(null);
         setLoaded(read ? { state: "read", read, on: day } : { state: "failed" });
+        // A row that states only a ZIP is placed once the Census table is in, as the bake places it.
+        if (read) loadZipTable().then((table) => { const z = lookupOf(table); const again = z && live ? readWith(z) : null; if (again && again.zipNamed) setLoaded({ state: "read", read: again, on: day }); }).catch(() => undefined);
       })
       .catch(() => { if (live) setLoaded({ state: "failed" }); });
     return () => { live = false; };
@@ -138,8 +138,10 @@ export default function TownJobs() {
     : loaded.state === "failed" ? "uncounted"
       : loaded.state === "unfiltered" ? "unfiltered"
         : loaded.state === "baked" ? loaded.page
-          : cityPageState(read ? { at: on ?? undefined, ...read } : null, todayUtc());
-  const noIndex = (loaded.state === "read" && state === "thin") || loaded.state === "unfiltered";
+          : townPageState(read ? { at: on ?? undefined, ...read } : null, todayUtc(), { indexed: true });
+  // Live (an SPA navigation, no baked file) the app cannot know whether the metro page is
+  // indexed or how many rows the two share, so only the baked file's head may index (review L).
+  const noIndex = loaded.state !== "baked";
   const indexed = state === "indexed";
   const printable = state !== null && townPagePrintable(state);
   const rows = printable && read ? read.rows : [];
