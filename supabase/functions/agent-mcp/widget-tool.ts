@@ -172,10 +172,12 @@ export function boardDiv(c: WidgetBoard): string {
 /**
  * The credit line every pasted code carries once, on the host's own page (src/lib/job-widget.ts widgetCredit,
  * English words): the brand linking to the job board, visible, rel="nofollow". A board from here is never on a
- * named list, so it never needs noreferrer.
+ * named list, so it never needs noreferrer. Its link carries the credit's campaign tag (get-found round 28,
+ * widgetCreditHref): utm_source=widget, utm_medium=widget, utm_campaign=credit, never the host's name.
  */
+export const WIDGET_CREDIT_HREF = `${WIDGET_ORIGIN}/jobs?utm_source=widget&utm_medium=widget&utm_campaign=credit`;
 export const WIDGET_CREDIT_LINE =
-  `<p class="resumebooster-credit" data-rb-credit="">Jobs from <a href="${WIDGET_ORIGIN}/jobs" rel="nofollow">Resume Booster</a></p>`;
+  `<p class="resumebooster-credit" data-rb-credit="">Jobs from <a href="${attr(WIDGET_CREDIT_HREF)}" rel="nofollow">Resume Booster</a></p>`;
 
 export const WIDGET_SCRIPT_TAG = `<script src="${WIDGET_ORIGIN}/embed.js" async referrerpolicy="no-referrer"></script>`;
 
@@ -201,6 +203,7 @@ export function widgetAnswer(boards: WidgetBoard[]): Record<string, unknown> {
       "Paste the code where the jobs should appear: in WordPress a Custom HTML block, in Squarespace a Code block, in Wix an Embed HTML element, " +
       "in Webflow an Embed element, or straight into the page's HTML. The <script> line is needed once per page however many boards it carries. " +
       "The code ends with one plain credit line, \"Jobs from Resume Booster\" (rel=\"nofollow\"); they may keep it or delete it, and the board works either way. " +
+      "Its link carries a tag (utm_campaign=credit) so the visits it sends are counted; the tag never holds their site's address. " +
       "Each board shows the newest matching roles from employers' own job boards, sizes itself, and updates on its own; " +
       "every role opens on resumebooster.work in a new tab, where the person applies on the employer's site.",
     tellThePerson: `Show them the code in a code block to copy, and the preview link${boards.length > 1 ? "s" : ""} to see ${boards.length > 1 ? "each board" : "the board"} first.`,

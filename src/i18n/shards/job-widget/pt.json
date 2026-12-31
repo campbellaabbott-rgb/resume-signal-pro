@@ -74,6 +74,7 @@
       "employersListLimits": "Este quadro mostra só vagas nos EUA. Ele avança com “Ver mais vagas” até {{max}} vagas e não tem alertas por e-mail. Adicione data-source=\"your-tag\" ao div para definir sua própria etiqueta neutra.",
       "credit": "Vagas de {{brand}}",
       "creditNote": "O código termina com uma linha simples na sua página, “{{credit}}”, com link para o nosso quadro de vagas. Ela tem rel=\"nofollow\": um crédito, não um voto que pedimos ao seu site. Mantenha ou apague; o quadro funciona do mesmo jeito.",
+      "creditTag": "O link dessa linha leva uma etiqueta (utm_campaign=credit), para podermos contar as visitas que ele traz. A etiqueta nunca contém o endereço do seu site.",
       "partnersTitle": "Para centros de emprego, bibliotecas, faculdades e programas de reintegração",
       "partnersLead": "Coloque no seu site um quadro para as pessoas que você atende: todos os empregadores, uma área, um lugar, ou só os membros da {{list}}. Escolha abaixo, veja a prévia, copie o código. Grátis, sem conta, nada para assinar.",
       "partnersBasis": "Um quadro de segunda chance lista empregadores que são membros da {{list}}, como a própria página de membros os nomeia. É o compromisso do empregador, não a promessa de nenhuma vaga: ainda pode haver verificação de antecedentes, e algumas funções têm limites legais.",

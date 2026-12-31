@@ -40,6 +40,7 @@ async function backfill(rows: Array<{ id: string; country: string | null; title:
     loadDynamicLight: async () => {},
     descBackfillBoards: () => [{ token: "acme", source: "greenhouse" }],
     greenhouseApi: (t: string) => ({ host: "boards-api.greenhouse.io", token: t }),
+    vendorBoard: (s: { token: string; board?: string }) => s.board ?? s.token, // board .128 (n2069)
     fetchWithTimeout: async () => new Response(JSON.stringify({ content: CONTENT })),
     htmlToText: (h: string) => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "),
     RAW_HTML_CAP: 100_000, STORED_DESC_CAP: 20_000,

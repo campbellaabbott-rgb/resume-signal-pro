@@ -30,7 +30,7 @@ vi.mock("@/components/Footer", () => ({ Footer: () => null }));
 
 import {
   DEFAULT_WIDGET, SECOND_CHANCE_HUB_PATH, SECOND_CHANCE_HUB_ROUTED, WIDGET_ATTRS, WIDGET_CREDIT_HREF, WIDGET_FIELDS,
-  parseWidgetParams, widgetCredit, widgetCreditHref, widgetEmbedSrc, widgetListBody, widgetSnippet,
+  parseWidgetParams, widgetCredit, widgetCreditHref, widgetCreditTarget, widgetEmbedSrc, widgetListBody, widgetSnippet,
 } from "@/lib/job-widget";
 import {
   READY_CITY_COUNTS, READY_CITY_FIELDS, READY_CITY_MIN_OPENINGS, READY_METROS, readyCityBoards, readyCityFields,
@@ -162,17 +162,20 @@ describe("the second-chance board's credit", () => {
     expect(SECOND_CHANCE_HUB_ROUTED, `App.tsx ${hubRouted ? "routes" : "does not route"} ${SECOND_CHANCE_HUB_PATH}: set SECOND_CHANCE_HUB_ROUTED to match`).toBe(hubRouted);
     const list = { ...DEFAULT_WIDGET, list: SCBC_LIST.id };
     const want = SECOND_CHANCE_HUB_ROUTED ? `${ORIGIN}${SECOND_CHANCE_HUB_PATH}` : WIDGET_CREDIT_HREF;
-    expect(widgetCreditHref(list)).toBe(want);
-    expect(widgetCredit(list)).toContain(`href="${want}"`);
+    // Round 28: the list's own tag, never a host.
+    const tag = "?utm_source=partner-sc&utm_medium=widget&utm_campaign=credit";
+    expect(widgetCreditHref(list)).toBe(`${want}${tag}`);
+    expect(widgetCredit(list)).toContain(`href="${want}${tag.replace(/&/g, "&amp;")}"`);
     expect(widgetCredit(list)).toContain('rel="nofollow noreferrer"');
   });
 
   it("goes to the hub only for the second-chance list, and only once it is routed", () => {
     const list = { list: SCBC_LIST.id };
-    expect(widgetCreditHref(list, true)).toBe(`${ORIGIN}/jobs/second-chance`);
-    expect(widgetCreditHref(list, false)).toBe(`${ORIGIN}/jobs`);
+    expect(widgetCreditTarget(list, true)).toBe(`${ORIGIN}/jobs/second-chance`);
+    expect(widgetCreditTarget(list, false)).toBe(`${ORIGIN}/jobs`);
     for (const c of [DEFAULT_WIDGET, { ...DEFAULT_WIDGET, field: "healthcare" as const, location: "Chicago, IL" }, { list: "not-a-list" }, { list: null }]) {
-      expect(widgetCreditHref(c, true)).toBe(WIDGET_CREDIT_HREF);
+      expect(widgetCreditTarget(c, true)).toBe(WIDGET_CREDIT_HREF);
+      expect(new URL(widgetCreditHref(c, true)).pathname).toBe("/jobs");
     }
   });
 });
@@ -227,9 +230,13 @@ describe("the builder page's city boards", () => {
   it("puts the preview's credit where the code's credit points", () => {
     page();
     fireEvent.change(screen.getByLabelText("Employers"), { target: { value: "scbc" } });
-    const href = document.querySelector("[data-widget-preview-credit] a")!.getAttribute("href");
-    expect(href).toBe(widgetCreditHref({ list: SCBC_LIST.id }));
-    expect(document.querySelector("[data-widget-code]")!.textContent).toContain(`href="${href}"`);
+    const href = document.querySelector("[data-widget-preview-credit] a")!.getAttribute("href")!;
+    // Round 28: the same address and tags, plus utm_content=builder_preview, so a click on our own page is not a partner's.
+    const url = new URL(href);
+    expect(url.searchParams.get("utm_content")).toBe("builder_preview");
+    url.searchParams.delete("utm_content");
+    expect(url.toString()).toBe(widgetCreditHref({ list: SCBC_LIST.id }));
+    expect(document.querySelector("[data-widget-code]")!.textContent).toContain(`href="${url.toString().replace(/&/g, "&amp;")}"`);
   });
 });
 

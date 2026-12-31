@@ -721,7 +721,7 @@ describe("a list board's controls: focus, the live region, variety, and where it
 describe("the code a partner pastes", () => {
   it("is the div with data-list and the script", () => {
     expect(widgetSnippet({ ...SC, location: "Houston, TX" }, "Jobs on Resume Booster")).toBe(
-      `<div class="resumebooster-jobs" data-location="Houston, TX" data-list="scbc">\n  <a href="https://resumebooster.work/jobs?location=Houston%2C+TX&amp;utm_source=partner-sc&amp;utm_medium=widget&amp;utm_campaign=job_board_widget" rel="nofollow noreferrer">Jobs on Resume Booster</a>\n</div>\n<p class="resumebooster-credit" data-rb-credit="">Jobs from <a href="https://resumebooster.work/jobs/second-chance" rel="nofollow noreferrer">Resume Booster</a></p>\n<script src="https://resumebooster.work/embed.js" async referrerpolicy="no-referrer"></script>`,
+      `<div class="resumebooster-jobs" data-location="Houston, TX" data-list="scbc">\n  <a href="https://resumebooster.work/jobs?location=Houston%2C+TX&amp;utm_source=partner-sc&amp;utm_medium=widget&amp;utm_campaign=job_board_widget" rel="nofollow noreferrer">Jobs on Resume Booster</a>\n</div>\n<p class="resumebooster-credit" data-rb-credit="">Jobs from <a href="https://resumebooster.work/jobs/second-chance?utm_source=partner-sc&amp;utm_medium=widget&amp;utm_campaign=credit" rel="nofollow noreferrer">Resume Booster</a></p>\n<script src="https://resumebooster.work/embed.js" async referrerpolicy="no-referrer"></script>`,
     );
   });
 
