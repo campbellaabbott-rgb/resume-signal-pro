@@ -12,6 +12,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { skipWithoutDist } from "./helpers/built-output";
 
 const ROOT = resolve(__dirname, "../..");
 const DIST = resolve(ROOT, "dist");
@@ -60,7 +61,7 @@ const htmlFiles = (dir: string): string[] =>
     return statSync(f).isDirectory() ? htmlFiles(f) : n.endsWith(".html") ? [f] : [];
   });
 
-describe.skipIf(!existsSync(join(DIST, "sitemap.xml")))("the built pages (dist)", () => {
+describe.skipIf(skipWithoutDist(existsSync(join(DIST, "sitemap.xml"))))("the built pages (dist)", () => {
   it("no built page prints a cluster of fewer than two languages", () => {
     for (const f of htmlFiles(DIST)) {
       const langs = new Set(alternates(readFileSync(f, "utf8")).map((a) => a.split(" ")[0]).filter((hl) => hl !== "x-default"));
