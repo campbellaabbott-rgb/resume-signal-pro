@@ -37,10 +37,12 @@ afterEach(cleanup);
 
 const HEADING = "Boards with the largest early-career share right now";
 
-/** How each language says "the best chance" / "the most chances" for a beginner. */
+/** How each language says "the best chance" / "the most chances" for a beginner.
+ *  "Second-chance" (and "fair-chance") is the name of a kind of hiring, not anyone's
+ *  odds: the footer links the /jobs/second-chance hub on every page. */
 const ODDS: Record<string, RegExp> = {
-  "en.json": /\bbest chance|\bchance\b/i,
-  "en-GB.json": /\bbest chance|\bchance\b/i,
+  "en.json": /\bbest chance|(?<!second-|fair-)\bchance\b/i,
+  "en-GB.json": /\bbest chance|(?<!second-|fair-)\bchance\b/i,
   "de.json": /\bChancen?\b/i,
   "es.json": /posibilidad/i,
   "fr.json": /\bchances?\b/i,
@@ -94,5 +96,7 @@ describe("the Entry-Level Index leaderboard", () => {
       "tl.json": "Kung saan pinakamalaki ang tsansa ng baguhan ngayon — nakaayos ayon sa bahagi",
     };
     for (const [file, text] of Object.entries(before)) expect(text, file).toMatch(ODDS[file]);
+    expect("Second-chance jobs", "the hiring term is not a reader's odds").not.toMatch(ODDS["en.json"]);
+    expect("your chance of an interview", "a bare chance still fails").toMatch(ODDS["en.json"]);
   });
 });

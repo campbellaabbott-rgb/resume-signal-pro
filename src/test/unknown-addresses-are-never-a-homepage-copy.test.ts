@@ -24,10 +24,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { scannerAddressScript } from "@/lib/scanner-address";
+import { FIELD_CITY_FIELDS, FIELD_CITY_METROS } from "@/data/field-city-landers";
 import { BOARD_CATEGORY_SLUGS } from "@/lib/job-board-categories";
 import { composeHtml } from "../../scripts/prerender-seo.mjs";
 import worker, {
-  ROUTES, SPLAT_ROUTES, FIELD_SLUGS, FALLBACK_MARKER, decide, hasRoute, isFallbackDocument, rewriteFallback,
+  ROUTES, SPLAT_ROUTES, FIELD_SLUGS, FIELD_CITY_FIELDS as FIELD_CITY_FIELDS_W, FIELD_CITY_METRO_SLUGS, FALLBACK_MARKER, decide, hasRoute, isFallbackDocument, rewriteFallback,
 } from "../../cloudflare/unknown-path-status/worker.mjs";
 
 const ROOT = resolve(__dirname, "../..");
@@ -82,6 +83,12 @@ describe("the worker's route table is the router's", () => {
 
   it("draws the same fields as the board", () => {
     expect([...FIELD_SLUGS]).toEqual([...BOARD_CATEGORY_SLUGS]);
+    // get-found round 5: the field x city pairs FieldCityJobs draws.
+    expect([...FIELD_CITY_FIELDS_W]).toEqual([...FIELD_CITY_FIELDS]);
+    expect([...FIELD_CITY_METRO_SLUGS]).toEqual(FIELD_CITY_METROS.map((m) => m.slug));
+    expect(hasRoute("/jobs/field/healthcare/chicago-il")).toBe(true);
+    expect(hasRoute("/jobs/field/legal/chicago-il")).toBe(false);
+    expect(hasRoute("/jobs/field/healthcare/gotham-ny")).toBe(false);
   });
 
   it("matches as React Router does: case, trailing slash, one segment per param", () => {

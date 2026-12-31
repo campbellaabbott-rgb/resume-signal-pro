@@ -69,6 +69,9 @@ export const SHARD_ROOT_KEYS: Readonly<Record<string, string>> = {
   "account-activity": "accountActivity",
   // The OAuth consent page's failure sentences (accounts-tools round 2, M24).
   "oauth-consent": "oauthConsentPage",
+  // The dated data studies on the data pages, their charts, methodology and
+  // "Cite this" (get found round 21, feat/1230-get-found-r21).
+  "data-study": "dataStudy",
 };
 
 export interface Shard {
