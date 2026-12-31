@@ -86,7 +86,9 @@ describe("an employer with no intel still gets its page", () => {
 
   it("and the same employer with intel states its places across its hiring system (positive control)", () => {
     const p = page(intelFor("andurilindustries"));
-    expect(p.title).toBe("Anduril Industries jobs: 801 open roles from their own hiring system");
+    // Get-found round 11: its own hiring system, and the read's fields (30) hold no more roles than the page counts (801).
+    expect(p.title).toBe("Anduril Industries jobs: 801 open roles in Engineering and more");
+    expect(page(null).title).toBe("Anduril Industries jobs: 801 open roles from their own hiring system");
     expect(p.content).toMatch(/The countries holding the most of its roles across Anduril Industries' hiring system/);
     expect(p.content).not.toMatch(/on this board:/);
   });

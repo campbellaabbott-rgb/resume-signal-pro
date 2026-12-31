@@ -90,7 +90,8 @@ describe("a company page carries what the board knows about that employer and no
 
   it("drops the catch-all bucket and empty rows from the facts", () => {
     const f = factsOf({ countries: [{ n: 0, country: "FR" }], categories: [{ n: 9, category: "other" }] });
-    expect(f).toEqual({ countries: [], fields: [], pay: null });
+    // get-found round 11: the read's own field total rides along ("other" counted, never named).
+    expect(f).toEqual({ countries: [], fields: [], fieldsMore: true, fieldsTotal: 9, pay: null });
     expect(landerHasOwnContent({ openings: [] })).toBe(false);
   });
 });
