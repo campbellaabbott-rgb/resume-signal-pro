@@ -161,6 +161,16 @@ describe("public/embed.js and a credit pasted before the tag", () => {
     expect(href("wrapped")).toBe(`${ORIGIN}/jobs`);
   });
 
+  it("tags a link put later into a credit that was already on the page", async () => {
+    document.body.innerHTML = `<div class="${WIDGET_CLASS}"></div><p data-rb-credit="" id="empty">Jobs from </p>`;
+    embed();
+    const a = document.createElement("a");
+    a.id = "filled"; a.setAttribute("href", `${ORIGIN}/jobs`); a.textContent = "Resume Booster";
+    document.getElementById("empty")!.appendChild(a);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(href("filled")).toBe(widgetCreditHref(DEFAULT_WIDGET));
+  });
+
   it("tags a credit drawn later, and a second run of the script tags nothing twice", async () => {
     document.body.innerHTML = `<div class="${WIDGET_CLASS}"></div>`;
     embed();

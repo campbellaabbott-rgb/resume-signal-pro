@@ -141,6 +141,8 @@
         var n = nodes[j];
         if (n.nodeType !== 1) continue;
         if (isCredit(n) || (n.querySelector && n.querySelector(".resumebooster-credit, [data-rb-credit]"))) return true;
+        // A link put into a credit that was already there (a page builder filling it in later).
+        if (n.closest && n.closest(".resumebooster-credit, [data-rb-credit]")) return true;
       }
     }
     return false;
