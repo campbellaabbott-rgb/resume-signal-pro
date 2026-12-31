@@ -16,11 +16,11 @@
   "lever.co 200": 19,
   "lever.co 404": 1
  },
- "inWindowBasis": "The date in the feed, as the readers store it: Greenhouse first_published, Lever createdAt, Ashby publishedAt, within the 30 days before the read. JazzHR and BambooHR lists carry no date (inWindow null). The board serves only roles first published inside the window (FRESH_WINDOW_DAYS), so a dated board with inWindow 0 (55 of the 140) serves nothing until it posts again; it is carried so its next postings are read.",
+ "inWindowBasis": "The date in the feed, as the readers store it: Greenhouse first_published, Lever createdAt, Ashby publishedAt, within the 30 days before the read. JazzHR and BambooHR lists carry no date (inWindow null). The board serves only roles first published inside the window (FRESH_WINDOW_DAYS), so a dated board with inWindow 0 (55 of the 141) serves nothing until it posts again; it is carried so its next postings are read.",
  "catalogue": {
   "before": 44634,
-  "appended": 140,
-  "after": 44774
+  "appended": 141,
+  "after": 44775
  },
  "repointed": [
   {
@@ -1586,6 +1586,18 @@
     "jobs.ashbyhq.com"
    ],
    "nameEvidence": "feed name 'Phase Biolabs'; website https://phasebiolabs.com; its one posting is from 2023-08-18, so it serves nothing until it posts again (carried like every dormant board); https://api.ashbyhq.com/posting-api/job-board/phasebiolabs"
+  },
+  {
+   "key": "greenhouse:eab",
+   "name": "EAB",
+   "total": 35,
+   "inWindow": 35,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "nameEvidence": "feed name 'EAB'; register 'EAB Global' (eab.com), whose careers page links this board; the company calls itself EAB; https://boards-api.greenhouse.io/v1/boards/eab/jobs",
+   "datesNote": "NOTE (owner 2026-12-30, 'Add EAB with a note'): on 2026-12-30, 29 of its 35 postings carried one first_published day (2026-12-08) and 30 one updated_at day (2026-12-14), which looks like a bulk re-publish, so their dates may be the re-publish day, not the original posting day. The catalogue has no per-board re-dated flag (AGE_UNDATED_VENDORS is vendor-wide and only sizes age bands), so the note is carried here, in sources.ts's comment and in round3.md only; the board serves those roles on first_published, and they leave the 30-day window together around 2027-01-07"
   }
  ],
  "notAdded": [
@@ -1596,10 +1608,6 @@
   {
    "key": "ashby:momentic",
    "why": "Momentic (3 open): its token is greenhouse:momentic's too (Momentic Studios, a different employer); token-keyed company pages would merge them. Waits for round 6"
-  },
-  {
-   "key": "greenhouse:eab",
-   "why": "EAB: 29 of its 35 postings carry first_published 2026-12-08 (and 30 share updated_at 2026-12-14): a bulk re-publish, so every role would be served as new and leave the window together. Its dates are not the employer's posting dates"
   },
   {
    "key": "repoint greenhouse:weave -> ashby:weave",

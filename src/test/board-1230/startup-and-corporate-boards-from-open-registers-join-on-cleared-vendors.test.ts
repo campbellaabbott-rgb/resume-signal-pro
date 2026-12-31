@@ -6,14 +6,13 @@
  * Owner, 2026-12-30: "We need to add more startup and corporate jobs", and only jobs that don't need permission.
  * Round 2b resolved the YC directory, the DOL LCA disclosure and the UK sponsor register to boards the catalogue did
  * not carry; round 3 re-read each once and ships only those on Greenhouse, Ashby, Lever, JazzHR and BambooHR:
- *  - 140 boards appended after .123's last (Instinct Science);
+ *  - 141 boards appended after .123's last (Instinct Science), EAB last, with a note that its dates look re-published;
  *  - 1 board repointed in place (Squire Technologies, lever:getsquire -> ashby:getsquire); the token stays, so the
  *    old vendor:token joins RETIRED_TWIN_KEYS (the token-keyed orphan prune cannot reach it);
  *  - left out, each with its reason in the fixture: UKG and Breezy (AT RISK in the legal ledger), Ashby tokens with a
  *    space (the reader cannot fetch them yet), tokens another employer already carries (company pages are keyed by
- *    token), a bulk re-published board whose dates are not real, and the Weave repoint (its Greenhouse board is still
- *    live).
- * The catalogue grows (44,634 -> 44,774), so the high-water never blocks the orphan prune.
+ *    token), and the Weave repoint (its Greenhouse board is still live).
+ * The catalogue grows (44,634 -> 44,775), so the high-water never blocks the orphan prune.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -140,8 +139,14 @@ describe("the appends", () => {
     for (const n of spaced) expect(BY_KEY.has(n.key), n.key).toBe(false);
   });
 
-  it("EAB's bulk re-publish stays out; nothing in notAdded is carried", () => {
-    expect(why("greenhouse:eab")).toMatch(/bulk re-publish/);
+  it("EAB joins last, and its entry carries the note that its dates look re-published (owner 2026-12-30)", () => {
+    expect(FX.appended.at(-1)?.key).toBe("greenhouse:eab");
+    expect(BY_KEY.get("greenhouse:eab")?.name).toBe("EAB");
+    expect((FX.appended.at(-1) as Board & { datesNote?: string }).datesNote).toMatch(/29 of its 35 postings carried one first_published day/);
+    expect(why("greenhouse:eab")).toBe("");
+  });
+
+  it("nothing in notAdded is carried", () => {
     for (const n of FX.notAdded) if (!n.key.startsWith("repoint ")) expect(BY_KEY.has(n.key), n.key).toBe(false);
   });
 

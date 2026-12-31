@@ -109,7 +109,7 @@ import {
 // boards, renames three namesakes and appends 17 boards after Parkland Health. 44,634 boards. The aliases copy drops
 // aoncorporation and names idex "Idex (France)".
 // 2026-12-30.3 (board .124, startup + corporate R3): the catalogue copy repoints Squire Technologies (lever -> ashby
-// getsquire) in place and appends 140 boards after .123's last. 44,774 boards.
+// getsquire) in place and appends 141 boards after .123's last (EAB last). 44,775 boards.
 export const BUILD_VERSION = "2026-12-30.3";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────

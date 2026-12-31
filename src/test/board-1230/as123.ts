@@ -3,7 +3,7 @@
  * src/test/board-1230/startup-and-corporate-boards-from-open-registers-join-on-cleared-vendors.test.ts) undone. Older
  * catalogue tests judge the catalogue through this before as122 and their own chain, so each stays a statement about the
  * build it describes. .124 does two things, and this undoes each exactly:
- *  - cuts the 140 boards appended after .123's last (throws when they are not the last boards);
+ *  - cuts the 141 boards appended after .123's last (throws when they are not the last boards);
  *  - puts the one repointed board (Squire Technologies) back on its old vendor and name, in place.
  * (Kept beside the round's test, not in src/test/helpers/, which this round does not edit.)
  */
@@ -36,6 +36,7 @@ export const APPENDED_124 = [
   "ashby:tuesday-labs", "ashby:tfc", "ashby:tekton-dynamics", "ashby:bootloop", "ashby:mux", "bamboohr:readyedu",
   "lever:Termius", "ashby:onechronos", "ashby:casco", "ashby:event-horizon-labs", "ashby:thundercompute",
   "ashby:misolabs", "ashby:tank-payments", "greenhouse:luminate", "ashby:snackpass", "ashby:phasebiolabs",
+  "greenhouse:eab",
 ] as const;
 
 /** [key in .124, the record it had in .123]. */
