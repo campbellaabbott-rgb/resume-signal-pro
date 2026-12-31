@@ -242,12 +242,44 @@ export function readBake(dist, { withHtml = false } = {}) {
   return { pages, sitemap, html };
 }
 
+/**
+ * THE APP'S EMPLOYER LINKS (get-found round 11). The bake publishes
+ * /landers.json (board token -> the employer page the app links, or null for
+ * the live board filtered to it; src/lib/seo/lander-manifest.ts), and every
+ * posting page's "All open roles at X" link takes the same answer. Before
+ * round 11 that answer was decided before the company pages' robots, and it
+ * named noindex company pages. Each non-null entry must be a page the bake
+ * wrote and indexed (no noindex, no canonical naming another page).
+ */
+export function manifestProblems(manifest, pages) {
+  const out = [];
+  if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) return out;
+  for (const [token, href] of Object.entries(manifest)) {
+    if (href === null) continue;
+    const p = typeof href === "string" ? sitePath(href) : null;
+    if (!p) out.push({ token, href, why: "is not an address on this site" });
+    else if (!pages.has(p)) out.push({ token, href, why: "which the bake did not write" });
+    else if (!isIndexed(p, pages.get(p))) out.push({ token, href, why: /\b(?:noindex|none)\b/i.test(pages.get(p).robots ?? "") ? "which is noindex" : "whose canonical names another page" });
+  }
+  return out;
+}
+
 /** The guard's verdict over a bake: the walk, the breadcrumb problems, and one list of failures. */
 export function judgeBake(dist, opts = {}) {
   const { pages, sitemap, html } = readBake(dist, { withHtml: true });
   const g = crawlGraph({ pages, sitemap, ...opts });
   const trails = [];
   for (const p of sitemap) if (html.has(p)) trails.push(...trailProblems(p, html.get(p)));
+  const manifestAt = join(dist, "landers.json");
+  let manifest = null;
+  const manifestBad = [];
+  if (!existsSync(manifestAt)) {
+    // A bake that wrote company pages always writes the app's answer too.
+    if (sitemap.some((p) => p.startsWith("/jobs/company/")) || [...pages.keys()].some((p) => p.startsWith("/jobs/company/"))) manifestBad.push({ token: "(none)", href: "/landers.json", why: "is missing, though the bake wrote company pages" });
+  } else {
+    try { manifest = JSON.parse(readFileSync(manifestAt, "utf8")); } catch { manifestBad.push({ token: "(all)", href: "/landers.json", why: "does not parse" }); }
+  }
+  manifestBad.push(...manifestProblems(manifest, pages));
   const failures = [
     ...g.unwritten.map((p) => `sitemap names ${p}, which the bake did not write`),
     ...g.sitemapNoindex.map((p) => `sitemap names ${p}, which is not indexable`),
@@ -260,14 +292,15 @@ export function judgeBake(dist, opts = {}) {
     ...g.toDottedBare.map((x) => `${x.from} links ${x.to} without its trailing slash, which the host answers 404`),
     ...g.linkHeavy.map((x) => `${x.path} carries ${x.links} followed links (ceiling ${DIRECTORY_PATHS.has(x.path) ? DIRECTORY_LINK_CEILING : opts.linkCeiling ?? LINK_CEILING})`),
     ...trails,
+    ...manifestBad.map((x) => (x.href === "/landers.json" ? `/landers.json ${x.why}` : `/landers.json names ${x.href} for ${x.token}, ${x.why}`)),
   ];
-  return { ...g, pagesWritten: pages.size, trails, failures };
+  return { ...g, pagesWritten: pages.size, trails, manifestBad, failures };
 }
 
 /** One line for a bake log. */
 export function summaryLine(v) {
   const hist = Object.entries(v.histogram).sort(([a], [b]) => (a === "unreached" ? 1 : b === "unreached" ? -1 : Number(a) - Number(b))).map(([d, n]) => `${d}:${n}`).join(" ");
-  return `crawl graph: ${v.sitemapCount} sitemap URLs, depth ${hist} (deepest ${v.maxDepth}, ceiling ${MAX_DEPTH}); ${v.orphans.length} orphan(s), ${v.unreachable.length} unreachable, ${v.toNoindex.length} indexed->noindex link(s), ${v.toUnwritten.length} link(s) to unwritten paths, ${v.trails.length} breadcrumb mismatch(es), ${v.linkHeavy.length} page(s) over the link ceiling`;
+  return `crawl graph: ${v.sitemapCount} sitemap URLs, depth ${hist} (deepest ${v.maxDepth}, ceiling ${MAX_DEPTH}); ${v.orphans.length} orphan(s), ${v.unreachable.length} unreachable, ${v.toNoindex.length} indexed->noindex link(s), ${v.toUnwritten.length} link(s) to unwritten paths, ${v.trails.length} breadcrumb mismatch(es), ${v.linkHeavy.length} page(s) over the link ceiling, ${(v.manifestBad ?? []).length} /landers.json employer link(s) to a page not indexed`;
 }
 
 // CLI: node scripts/crawl-graph-guard.mjs <dist> [--json]; exit 1 on any failure.
@@ -275,7 +308,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   const dist = process.argv[2] ?? "dist";
   const v = judgeBake(dist);
   if (process.argv.includes("--json")) {
-    console.log(JSON.stringify({ histogram: v.histogram, maxDepth: v.maxDepth, sitemapCount: v.sitemapCount, pagesWritten: v.pagesWritten, orphans: v.orphans, unreachable: v.unreachable, tooDeep: v.tooDeep, toNoindex: v.toNoindex, toUnwritten: v.toUnwritten.slice(0, 200), toUnwrittenCount: v.toUnwritten.length, trails: v.trails, linkHeavy: v.linkHeavy, failures: v.failures.length }, null, 1));
+    console.log(JSON.stringify({ histogram: v.histogram, maxDepth: v.maxDepth, sitemapCount: v.sitemapCount, pagesWritten: v.pagesWritten, orphans: v.orphans, unreachable: v.unreachable, tooDeep: v.tooDeep, toNoindex: v.toNoindex, toUnwritten: v.toUnwritten.slice(0, 200), toUnwrittenCount: v.toUnwritten.length, trails: v.trails, linkHeavy: v.linkHeavy, manifestBad: v.manifestBad, failures: v.failures.length }, null, 1));
   } else {
     console.log(summaryLine(v));
     for (const f of v.failures.slice(0, 80)) console.log(`  ${f}`);

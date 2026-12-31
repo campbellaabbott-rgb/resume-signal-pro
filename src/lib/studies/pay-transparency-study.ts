@@ -139,7 +139,7 @@ export function studyFormat(lang = "en-US") {
   return { fmt: (n: number) => count.format(n), pct: (n: number) => share.format(n / 100), num: (n: number) => one.format(n) };
 }
 
-// ---- The chart: horizontal bars on a fixed 0-100% scale ----
+// ---- The chart: horizontal bars on a fixed scale from 0 (0-100% unless a study names a lower end) ----
 // Single series (one hue, the reference palette's blue, validated light and
 // dark), 16px bars with a 4px rounded data-end and a square baseline, the
 // value at the tip, a dashed reference line at the all-postings share, and a
@@ -148,11 +148,17 @@ export function studyFormat(lang = "en-US") {
 // that did would make 22% look like nothing.
 const W = 680, LABEL_W = 210, PLOT_W = 400, ROW = 26, BAR = 16, TOP = 28, BOTTOM = 26;
 
-export function payStudyChartSvg(id: string, rows: StudyRow[], overallPct: number, title: string, desc: string, S: StudyStrings, lang = "en-US"): string {
+/** The axis ends a study chart may use (round 24): always from zero, four even steps to the end. */
+export const STUDY_AXIS_MAXES = [20, 40, 100] as const;
+/** The smallest allowed axis end that holds every bar (a share chart never starts above zero). */
+export const studyAxisMax = (pcts: number[]) => STUDY_AXIS_MAXES.find((m) => pcts.every((p) => p <= m)) ?? 100;
+
+export function payStudyChartSvg(id: string, rows: StudyRow[], overallPct: number | null, title: string, desc: string, S: StudyStrings, lang = "en-US", axisMax: number = 100): string {
   const { fmt, pct, num } = studyFormat(lang);
   const h = TOP + rows.length * ROW + BOTTOM;
-  const x = (p: number) => LABEL_W + (Math.max(0, Math.min(100, p)) / 100) * PLOT_W;
-  const grid = [0, 25, 50, 75, 100].map((g) =>
+  const top = (STUDY_AXIS_MAXES as readonly number[]).includes(axisMax) ? axisMax : 100;
+  const x = (p: number) => LABEL_W + (Math.max(0, Math.min(top, p)) / top) * PLOT_W;
+  const grid = [0, 1, 2, 3, 4].map((q) => (q * top) / 4).map((g) =>
     `<line x1="${x(g)}" x2="${x(g)}" y1="${TOP - 6}" y2="${h - BOTTOM}" stroke="currentColor" stroke-opacity="${g === 0 ? 0.45 : 0.12}" stroke-width="1"/>` +
     `<text x="${x(g)}" y="${h - BOTTOM + 16}" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity="0.7">${esc(pct(g))}</text>`).join("");
   const bars = rows.map((r, i) => {
@@ -161,7 +167,7 @@ export function payStudyChartSvg(id: string, rows: StudyRow[], overallPct: numbe
     const path = w > 0
       ? `<path class="rb-study-bar" d="M${x0},${y}H${x1 - rad}Q${x1},${y} ${x1},${y + rad}V${y + BAR - rad}Q${x1},${y + BAR} ${x1 - rad},${y + BAR}H${x0}Z"/>`
       : "";
-    const tip = fill(S.barTitle, { label: r.label, pct: num(r.payPct), n: fmt(r.total) });
+    const tip = fill(S.barTitle, { label: r.label, pct: num(r.payPct), n: fmt(r.total), k: r.payN === null ? "" : fmt(r.payN) });
     return `<g><title>${esc(tip)}</title><rect x="0" y="${TOP + i * ROW}" width="${W}" height="${ROW}" fill="transparent"/>` +
       `<text x="${LABEL_W - 10}" y="${y + BAR / 2 + 4}" text-anchor="end" font-size="12" fill="currentColor">${esc(r.label)}</text>${path}</g>`;
   }).join("");
@@ -171,8 +177,9 @@ export function payStudyChartSvg(id: string, rows: StudyRow[], overallPct: numbe
     const y = TOP + i * ROW + (ROW - BAR) / 2;
     return `<text x="${x(r.payPct) + 6}" y="${y + BAR / 2 + 4}" font-size="12" fill="currentColor" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="stroke:hsl(var(--background,0 0% 100%))">${esc(pct(r.payPct))}</text>`;
   }).join("");
-  const rx = x(overallPct);
-  const ref = `<line x1="${rx}" x2="${rx}" y1="${TOP - 6}" y2="${h - BOTTOM}" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="6 4"/>` +
+  // A part-to-whole chart (round 23's date classes) has no reference share: null draws no line.
+  const rx = overallPct === null ? 0 : x(overallPct);
+  const ref = overallPct === null ? "" : `<line x1="${rx}" x2="${rx}" y1="${TOP - 6}" y2="${h - BOTTOM}" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="6 4"/>` +
     `<text x="${rx}" y="${TOP - 10}" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity="0.8">${esc(fill(S.refLabel, { pct: num(overallPct) }))}</text>`;
   // On a narrow screen the chart scrolls sideways instead of shrinking its
   // 12px labels to 6px (review L6); the table under it carries every value.

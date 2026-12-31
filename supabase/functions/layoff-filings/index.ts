@@ -112,7 +112,9 @@ import {
 // getsquire) in place and appends 141 boards after .123's last (EAB last). 44,775 boards.
 // 2026-12-30.4 (board .125, free jobs search R3): the catalogue copy appends 48 boards from the UK register of licensed
 // sponsors after .124's last (Metric Search with the agency label). 44,823 boards.
-export const BUILD_VERSION = "2026-12-30.4";
+// 2026-12-30.5 (board .126, room): the catalogue copy's packed literals are template literals with raw record and field
+// separators, 132 KB less source; the 44,823 boards it decodes to are .125's, byte for byte.
+export const BUILD_VERSION = "2026-12-30.5";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────
 export const LAYOFF_LOOKBACK_DAYS = 90;
