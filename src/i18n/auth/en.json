@@ -93,7 +93,8 @@
       "label": "Password",
       "missing": "Enter a password.",
       "placeholder": "At least 8 characters",
-      "show": "Show password"
+      "show": "Show password",
+      "capsLock": "Caps Lock is on."
     },
     "privacy": "Privacy",
     "provider": {
@@ -125,7 +126,8 @@
       "toAccount": "Go to your account",
       "tooShort": "Use at least 8 characters.",
       "verify": "Continue",
-      "wrongPassword": "Wrong password?"
+      "wrongPassword": "Wrong password?",
+      "unsure": "The sign-in server didn't answer, so we can't tell whether your new password was saved. Check your connection and press Set new password again."
     },
     "return": {
       "failed": "Sign-in didn't finish. Please try again."
