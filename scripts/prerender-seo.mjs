@@ -1572,7 +1572,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         // thing this page exists to be careful about, off the back of a
         // decimal.
         { value: g && num(g.median_days_open) !== null ? `${g.median_days_open} days` : null,
-          label: `median age of an open posting, by the date the employer itself put on it${coverage !== null ? ` — ${coverage}% of postings state one and the rest are excluded from this median, never estimated` : ""}` },
+          label: `median age of an open posting, by the date the employer itself put on it${coverage !== null ? ` — ${coverage}% of postings state one and the rest are excluded from this median, never estimated` : ""}. Systems that rewrite or move that date when a posting is edited, reposted or republished (Breezy, Paylocity, UKG, USAJOBS, Ashby) are left out of the median too` },
       ], `Counted over the postings the board serves. ${gAt ? `Measured ${gAt}` : "Measured when this page was last built"}, ${C["refresh-ghost-stats"]}; the live page re-reads it when it opens in a browser.${gCarriedNote}`);
       // THE CLOSURE COUNT CARRIES THE DEPTH OF THE RECORD BESIDE IT, always.
       // A closure total from a young log reads as a rate to anyone who does
