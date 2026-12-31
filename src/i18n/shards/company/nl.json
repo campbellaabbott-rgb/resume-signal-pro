@@ -268,7 +268,18 @@
       "compareBasisWeekFloorGroup": "Minstens zoveel: op een van zijn borden was elke gelezen vacature zo nieuw. Gelezen {{ago}}",
       "compareAdded": "{{company}} toegevoegd aan de vergelijking",
       "compareRemoved": "{{company}} uit de vergelijking gehaald",
-      "compareCellLoading": "Wordt nog gelezen"
+      "compareCellLoading": "Wordt nog gelezen",
+      "compareKept": "U kunt tot {{max}} bedrijven vergelijken. {{company}} blijft bewaard: voeg het toe zodra u er een weghaalt.",
+      "compareAlready": "{{company}} staat al in de vergelijking",
+      "compareAddKept": "{{company}} toevoegen",
+      "compareDropKept": "{{company}} niet toevoegen",
+      "filteredBy": "Gefilterd op",
+      "filterChipQuery": "Naam: ‘{{q}}’",
+      "filterChipRemove": "Filter weghalen: {{filter}}",
+      "clearAll": "Alles wissen",
+      "noMatchTry": "Haal één filter weg:",
+      "noMatchWithout_one": "Zonder ‘{{filter}}’: {{n}} past",
+      "noMatchWithout_other": "Zonder ‘{{filter}}’: {{n}} passen"
     },
     "facts": {
       "countriesLabel": "De meeste vacatures in",

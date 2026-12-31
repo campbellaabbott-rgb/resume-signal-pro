@@ -268,7 +268,18 @@
       "compareBasisWeekFloorGroup": "कम से कम इतनी: इसके एक बोर्ड पर पढ़ी गई हर नौकरी इतनी ही नई थी। {{ago}} पढ़ी गईं",
       "compareAdded": "{{company}} तुलना में जोड़ी गई",
       "compareRemoved": "{{company}} तुलना से हटाई गई",
-      "compareCellLoading": "अभी पढ़ा जा रहा है"
+      "compareCellLoading": "अभी पढ़ा जा रहा है",
+      "compareKept": "आप ज़्यादा से ज़्यादा {{max}} कंपनियों की तुलना कर सकते हैं। {{company}} रखी गई है: एक हटाते ही इसे जोड़ें।",
+      "compareAlready": "{{company}} पहले से तुलना में है",
+      "compareAddKept": "{{company}} जोड़ें",
+      "compareDropKept": "{{company}} न जोड़ें",
+      "filteredBy": "फ़िल्टर",
+      "filterChipQuery": "नाम: “{{q}}”",
+      "filterChipRemove": "फ़िल्टर हटाएँ: {{filter}}",
+      "clearAll": "सब हटाएँ",
+      "noMatchTry": "एक फ़िल्टर हटाएँ:",
+      "noMatchWithout_one": "“{{filter}}” के बिना: {{n}} मेल खाती है",
+      "noMatchWithout_other": "“{{filter}}” के बिना: {{n}} मेल खाती हैं"
     },
     "facts": {
       "countriesLabel": "ज़्यादातर रोल यहाँ",

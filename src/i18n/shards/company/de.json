@@ -268,7 +268,18 @@
       "compareBasisWeekFloorGroup": "Mindestens so viele: Auf einer seiner Jobbörsen war jede gelesene Stelle so neu. Gelesen {{ago}}",
       "compareAdded": "{{company}} zum Vergleich hinzugefügt",
       "compareRemoved": "{{company}} aus dem Vergleich entfernt",
-      "compareCellLoading": "Wird noch gelesen"
+      "compareCellLoading": "Wird noch gelesen",
+      "compareKept": "Sie können bis zu {{max}} Unternehmen vergleichen. {{company}} bleibt vorgemerkt: Fügen Sie es hinzu, sobald Sie eines entfernen.",
+      "compareAlready": "{{company}} ist bereits im Vergleich",
+      "compareAddKept": "{{company}} hinzufügen",
+      "compareDropKept": "{{company}} nicht hinzufügen",
+      "filteredBy": "Gefiltert nach",
+      "filterChipQuery": "Name: „{{q}}“",
+      "filterChipRemove": "Filter entfernen: {{filter}}",
+      "clearAll": "Alle zurücksetzen",
+      "noMatchTry": "Nehmen Sie einen Filter heraus:",
+      "noMatchWithout_one": "Ohne „{{filter}}“: {{n}} Treffer",
+      "noMatchWithout_other": "Ohne „{{filter}}“: {{n}} Treffer"
     },
     "facts": {
       "countriesLabel": "Die meisten Stellen in",
