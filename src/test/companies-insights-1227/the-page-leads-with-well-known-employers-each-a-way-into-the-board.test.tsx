@@ -214,15 +214,15 @@ describe("a tile is a way into the board", () => {
     expect(o.querySelector("[data-directory-roles]")?.textContent).toBe("See open roles");
     expect(o.querySelector("[data-directory-roles]")?.getAttribute("aria-label")).toBe("See 229 open roles at OpenAI");
     expect(o.textContent).toMatch(/Counted .+ ago/);
-    // The counted time sits on the roles link's own line, at the tile's foot,
-    // so a tile without it keeps its figure level with its row-mates.
+    // The counted time sits right under the figure it dates (round 11); the
+    // tile's foot holds the roles link and the tile's actions.
     // A tile the list counted carries the list's count time.
     expect(tile("nvidia")!.querySelector("[data-known-counted]")?.textContent).toBe("Counted 20 min ago");
     const counted = o.querySelector("[data-known-counted]")!;
     expect(counted.className).toContain("whitespace-nowrap");
     expect(counted.className).not.toContain("truncate");
     expect(o.querySelector("[data-directory-roles]")!.className).toContain("whitespace-nowrap");
-    expect(counted.parentElement).toBe(o.querySelector("[data-directory-roles]")!.parentElement);
+    expect(counted.previousElementSibling).toBe(o.querySelector("[data-known-open]"));
     expect(o.querySelector("[data-known-hook]")!.compareDocumentPosition(o.querySelector("[data-known-open]")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

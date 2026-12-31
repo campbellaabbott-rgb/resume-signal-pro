@@ -4019,7 +4019,7 @@
     "verdictGo": "Vale aplicar agora",
     "verdictCaution": "Aplique com expectativas",
     "verdictNeutral": "O que os dados dizem",
-    "takedownsLast24h": "{{n}} vagas retiradas do ar nas últimas 24 horas",
+    "takedownsLast24h": "{{n}} vagas retiradas do ar pelos empregadores nas últimas 24 horas, removidas daqui para manter o quadro atualizado",
     "recheckLine": "feed mediano re-verificado há {{m}} min",
     "chipWeek": "Esta semana",
     "chipRemote": "Remoto",

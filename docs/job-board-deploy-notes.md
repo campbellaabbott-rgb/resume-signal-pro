@@ -8,6 +8,41 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.130
+
+Free jobs search, round 9 (R9-A), 2026-12-31 (feat/1231-free-jobs-search-r9), on .128. No migration, no catalogue change
+(sources.ts unchanged). .129 is reserved by the full-debug D1 patch (fix/1231-debug-d1-search, d1-01); whichever of the
+two lands second takes the next free number.
+- Recruitee's keyless /api/offers answers 401 from 2027-02-10 (docs.recruitee.com, read 2026-12-31). The `recruitee`
+  fetcher gains its career-site path (recruitee-page.ts; n2070, n2071): from 2027-02-03, or on the visit a board's API
+  first answers 401 or 410, it reads `https://{token}.recruitee.com/` and takes the PublicApp data-props' offers. The
+  posting id is the offer's externalId, which equals the API id (726/726 on 11 boards read 2026-12-31), so no id moves.
+  Until then the API read is as it was; any other refusal fails the board exactly as before.
+- Parity, offline over the round 8 raw page and 10 boards recorded 2026-12-31 (~/.config/resumebooster/free-jobs-search-1230/round9):
+  722 of 726 rows equal in every field normalizeRecruitee writes but the date, descriptions 726/726; the 4 are arsipa's
+  free-text place "Homeoffice", which the API carries and the page does not, so until 2027-03-01 a page reading of a
+  stored row's place is patched without a change-log entry. Department and country are read in the site's language
+  (the API names them in the company's language, not the offer's).
+- Size: the page is read as a stream to the attribute's close and the rest is cancelled; past MAX_RESPONSE_BYTES it is an
+  oversize deferral with no streamed form. Live: ballastnedam (140 offers) 2.25 MB, arsipa (123) 2.04 MB, livezoku 1.95 MB
+  (15 MB on the API); sportschuledefcon and sportakademiebaumann (oversize on the API today) stop at 4.0 MB.
+- Dates: the page states none. A stored row keeps its posted_at; an unstored offer with a tombstone takes its date; a new
+  offer is dated off its own /o/{slug} JobPosting datePosted (round 8 23/23, round 9 3/3 = the API's published_at day),
+  at most 10 a board a visit (3 at a time, each read to the end of its JSON-LD, 70-90 KB); the rest are left out of
+  that visit (not stored, so nothing closes, never dated today). On every Recruitee visit an aged offer that was never
+  stored gets a job_board_aged_out row with its date, so the switch spends no offer-page reads on the ~23 aged offers a
+  board carries; a stored row never gets one (its exit stays the ingest's to log). An offer page that gave no date waits
+  6 h and goes after untried offers; a page listing no offer while rows are stored fails the visit (rows stay).
+- A career page over the bound neither takes the slice's one streamed read nor waits for one (no streamed page form).
+- Shadow check (before the switch): one board's career page per 15 min per isolate is read beside its API and the id
+  sets compared into job_board_meta `recruitee_page_parity`; status.recruiteePage = { from, parity }.
+- Not moved: the application-questions read and _shared/application-form.ts still read /api/offers/{id}; after the API
+  ends they answer "unsupported". The dated tripwire (a-keyless-recruitee-read-needs-a-decision...) now exempts the
+  wired list read and still counts those two, red from 2027-01-15 without a decision.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1231r9.sh (FJ9-0..FJ9-3, FJ9-x); set
+  VDFJ9_DEPLOYED_AT to the paste time. FJ9-2 FAILs on any board whose page and API ids differ: hold the switch and look.
+- Upload tally (job-board/** + _shared/**): 4,286,788 -> 4,313,117 bytes (+26,329), 126,883 under the 4,440,000 trigger.
+
 ## 2026-09-09.128
 
 Free jobs search, round 7, 2026-12-31 (feat/1230-free-jobs-search-r7), on .127. No migration. Plan row 6 (BUILD):

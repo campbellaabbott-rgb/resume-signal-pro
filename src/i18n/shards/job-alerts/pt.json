@@ -58,6 +58,8 @@
     },
     "posting": {
       "goneLink": "Receba alertas grátis por e-mail de vagas como esta"
-    }
+    },
+    "sentTo": "Enviado para {{email}}.",
+    "wrongAddress": "Endereço errado?"
   }
 }

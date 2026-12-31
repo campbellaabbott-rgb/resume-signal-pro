@@ -58,6 +58,8 @@
     },
     "posting": {
       "goneLink": "Ontvang gratis e-mailalerts voor functies zoals deze"
-    }
+    },
+    "sentTo": "Verstuurd naar {{email}}.",
+    "wrongAddress": "Verkeerd adres?"
   }
 }
