@@ -85,7 +85,8 @@ describe("the growth tier past the ceiling", () => {
     expect(LANDER_GROWTH_MAX).toBe(2000);
     expect(LANDER_OPENINGS_READS).toBe(100);
     expect(LANDER_GROWTH_READS).toBeLessThan(LANDER_OPENINGS_READS);
-    expect(COMPANIES_DIRECTORY_MAX).toBeLessThan(DIRECTORY_LINK_CEILING);
+    // Round 14: the letter pages hold what /companies cannot; the room is D7's cap.
+    expect(COMPANIES_DIRECTORY_MAX).toBe(LANDER_GROWTH_MAX);
     const bake = readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8");
     expect(bake).toMatch(/BAKE_BOARD_CALL_BUDGET = 750\b/);
     expect(bake).toMatch(/growthMax: LANDER_GROWTH_MAX, admit: growthAdmit/);

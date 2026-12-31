@@ -96,6 +96,7 @@ const GuideArticle = lazy(() => import("./pages/GuideArticle"));
 const ScoreStudy = lazy(() => import("./pages/ScoreStudy"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Companies = lazy(() => import("./pages/Companies"));
+const CompaniesLetter = lazy(() => import("./pages/CompaniesLetter"));
 const MarketPulseConfirm = lazy(() => import("./pages/MarketPulseConfirm"));
 const FixPlanConfirm = lazy(() => import("./pages/FixPlanConfirm"));
 const EmailUnsubscribe = lazy(() => import("./pages/EmailUnsubscribe"));
@@ -214,6 +215,8 @@ const App = () => (
             <Route path="*" element={<ApiAddress />} />
           </Route>
           <Route path="/companies" element={<Companies />} />
+          {/* /companies/a … /z and /0-9: every indexed company page under one letter (get-found round 14). */}
+          <Route path="/companies/:letter" element={<CompaniesLetter />} />
           <Route path="/affiliates" element={<Affiliates />} />
           <Route path="/market-pulse/confirm" element={<MarketPulseConfirm />} />
           <Route path="/fix-plan/confirm" element={<FixPlanConfirm />} />

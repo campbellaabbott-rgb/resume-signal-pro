@@ -32,7 +32,9 @@ describe("/companies (SEO-F17)", () => {
   it("states the count its linked page states: pooled when the page pools, else the board's own", () => {
     const rows = from("// ---- /companies: the directory", "COMPANY_PAGE_COUNT = employersListed;");
     expect(rows).toContain("const pooledRow = pooledOpen(c);");
-    expect(rows).toContain("— ${fmt(pooledRow ? pooledRow.open : o)} open roles");
+    // Round 14: one row builder for /companies and its letter pages; the row's figure is the pooled one.
+    expect(rows).toContain("open: typeof o === \"number\" ? (pooledRow ? pooledRow.open : o) : null");
+    expect(rows).toContain("letterWords.openRoles(fmt(r.open))");
     expect(rows).not.toContain("— ${fmt(o)} open roles");
     const page = from("const pageOf = (c, info, robots, canonicalTo = null) => {", "});");
     expect(page).toContain("openN: pooled ? pooled.open : openN");

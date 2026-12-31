@@ -80,6 +80,7 @@ export const ROUTE_EVENTS: Record<string, string> = {
   "/about": "page events",
   "/v1": "page events",
   "/companies": BOARD,
+  "/companies/:letter": "page events; clicks into each company page",
   "/affiliates": "page events",
   "/market-pulse/confirm": "page events",
   "/fix-plan/confirm": "page events",

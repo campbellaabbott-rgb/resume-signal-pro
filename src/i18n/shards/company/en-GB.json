@@ -369,6 +369,26 @@
       "showAll_one": "Show the {{n}} older role",
       "showAll_other": "Show all {{n}} older roles",
       "linkTitle": "Opens the employer's own posting"
+    },
+    "letterPage": {
+      "otherLabel": "{{digits}} and others",
+      "title": "Companies Starting With {{letter}}: {{n}} With Open Roles",
+      "description": "The {{n}} companies whose name starts with {{letter}}, each with a page of its own listing the open roles read from its own hiring system.",
+      "descriptionOther": "The {{n}} companies whose name starts with a digit or another sign, each with a page of its own listing the open roles read from its own hiring system.",
+      "h1": "Companies starting with {{letter}}",
+      "intro": "{{n}} companies with a page of their own file under {{letter}}. Each page lists the roles its employer has open, read from the hiring system that published them; where a count is shown it was counted {{day}}.",
+      "introUndated": "{{n}} companies with a page of their own file under {{letter}}. Each page lists the roles its employer has open, read from the hiring system that published them.",
+      "crumbHome": "Home",
+      "crumbCompanies": "Companies",
+      "otherLetters": "Other letters",
+      "back": "Every company with a page, on the companies index",
+      "kindAgency": "a staffing agency",
+      "kindFederal": "the federal listing site",
+      "openRoles": "{{figure}} open roles",
+      "loading": "Reading the list…",
+      "noPage": "Too few companies file under {{letter}} for a page of their own; they are listed on the companies index.",
+      "seeAll": "All {{figure}} companies under {{letter}}",
+      "navLabel": "Companies A–Z"
     }
   }
 }
