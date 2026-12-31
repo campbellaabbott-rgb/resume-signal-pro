@@ -132,6 +132,10 @@ describe("a read is printed only for the places the board says it searched", () 
     expect(cityRowInState("TX - Dallas", "TX")).toBe(true);
     expect(cityRowInState("Winston-Salem, NC", "NC")).toBe(true);
     expect(cityRowInState("Charlotte, MI", "NC")).toBe(false);
+    // Review 2: a multi-place row keeps every metro it names; a lower-case word is not a state.
+    expect(cityRowInState("San Francisco, California; Seattle, Washington", "CA")).toBe(true);
+    expect(cityRowInState("Austin, TX or Denver, CO", "CO")).toBe(true);
+    expect(cityRowInState("Boston (Co-op)", "MA")).toBe(true);
   });
 
   it("confirms a city only by its whole name, and names each nearby town once (review L8, L6)", () => {
@@ -139,6 +143,7 @@ describe("a read is printed only for the places the board says it searched", () 
     const jobs = [listRow(1, { location: "Charlotte, NC" })];
     expect(cityAnswerUnfiltered(charlotte, 200, { total: 9, jobs, locationSearched: ["Charlottesville"] })).toBe(true);
     expect(cityAnswerUnfiltered(charlotte, 200, { total: 9, jobs, locationSearched: ["NC - Charlotte", "Charlotte, NC"] })).toBe(false);
+    expect(cityAnswerUnfiltered(charlotte, 200, { total: 9, jobs, locationSearched: ["Charlotte (NC)"] })).toBe(false);
     expect(cityTownNames(["Round Rock", "Bastrop, TX", "Bastrop, Texas", "TX - Bastrop", "Winston-Salem", "Highlands Ranch"])).toEqual(["Round Rock", "Bastrop", "Winston-Salem", "Highlands Ranch"]);
   });
 

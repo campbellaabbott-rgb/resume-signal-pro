@@ -208,7 +208,7 @@ export function cityPlaceConfirmed(c: CityPage, body: unknown): boolean {
   if (!body || typeof body !== "object") return false;
   const b = body as Record<string, unknown>;
   if (Array.isArray(b.ignoredFilters) && b.ignoredFilters.length > 0) return false;
-  const own = new RegExp(`(?:^|[\\s,-])${escRe(c.metro.city.toLowerCase())}(?:$|[\\s,-])`);
+  const own = new RegExp(`(?<![a-z])${escRe(c.metro.city.toLowerCase())}(?![a-z])`);
   return citySearchedNames(b.locationSearched).some((n) => own.test(n));
 }
 
@@ -232,20 +232,20 @@ const US_STATES: Readonly<Record<string, string>> = {
  * is exactly a state is read as one.)
  */
 export function cityRowInState(place: string, state: string): boolean {
-  const parts = place.split(/[,\u2013\u2014|/()-]/).map((p) => p.trim()).filter(Boolean);
+  const parts = place.split(/[,;\u2013\u2014|/()-]|\s+(?:or|and)\s+/i).map((p) => p.trim()).filter(Boolean);
   const own = state.toUpperCase();
   let named = false;
   let ours = false;
   for (const part of parts.slice(1)) {
     const code = part.toUpperCase();
     const byName = Object.keys(US_STATES).find((k) => US_STATES[k].toLowerCase() === part.toLowerCase());
-    const hit = /^[A-Za-z]{2}$/.test(part) && US_STATES[code] ? code : byName ?? null;
+    const hit = /^[A-Z]{2}$/.test(part) && US_STATES[code] ? code : byName ?? null;
     if (!hit) continue;
     named = true;
     if (hit === own) ours = true;
   }
   // A leading "TX - Dallas" spells the state first.
-  const lead = parts[0] && /^[A-Za-z]{2}$/.test(parts[0]) && US_STATES[parts[0].toUpperCase()] ? parts[0].toUpperCase() : null;
+  const lead = parts[0] && /^[A-Z]{2}$/.test(parts[0]) && US_STATES[parts[0].toUpperCase()] ? parts[0].toUpperCase() : null;
   if (lead) { named = true; if (lead === own) ours = true; }
   return !named || ours;
 }
