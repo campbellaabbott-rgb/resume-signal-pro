@@ -45,8 +45,8 @@ export const payStudyCsvPath = (e: PayStudyEdition) => `/data/pay-transparency-$
 
 /**
  * The licence the data pages' figures carry (owner decision SEO-F24,
- * 2026-11-18: CC BY 4.0; the bake's DATA_LICENSE). The CSV is those figures
- * as a file; round21.md asks the owner to confirm it covers the file too.
+ * 2026-11-18: CC BY 4.0, the bake's DATA_LICENSE, which covers "the aggregate
+ * figures the five data pages publish"). The CSV is those figures as a file.
  */
 export const PAY_STUDY_LICENCE = "https://creativecommons.org/licenses/by/4.0/";
 // (Held equal to scripts/prerender-seo.mjs's DATA_LICENSE by the round-21 test.)

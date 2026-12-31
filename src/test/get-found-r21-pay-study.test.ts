@@ -140,7 +140,8 @@ describe("the charts", () => {
   });
   it("leave small systems off the chart and say so, while the table and CSV keep them", () => {
     const small = payStudySystems(E).filter((s) => s.total < PAY_STUDY_CHART_MIN);
-    if (small.length) {
+    expect(small.length).toBeGreaterThan(0);
+    {
       expect(svgs[1]).not.toContain(`>${small[0].label}<`);
       expect(text(html)).toContain(`${small.length} hiring system`);
       expect(payStudyCsv(E)).toContain(`,hiring_system,${small[0].key},`);

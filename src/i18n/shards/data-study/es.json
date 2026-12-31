@@ -20,7 +20,7 @@
     "colStatePay": "Indican salario",
     "colPostings": "Ofertas",
     "colStateMode": "Indican modalidad",
-    "otherNote": "«Otros» reúne las {{n}} ofertas que nuestro clasificador de títulos no asigna a ningún área.",
+    "otherNote": "«Other» reúne las {{n}} ofertas que nuestro clasificador de títulos no asigna a ningún área.",
     "smallSystemsOne": "1 sistema de contratación con menos de {{min}} ofertas queda fuera del gráfico; está en la tabla y en el CSV.",
     "smallSystemsMany": "{{count}} sistemas de contratación con menos de {{min}} ofertas quedan fuera del gráfico; están en la tabla y en el CSV.",
     "methodHeading": "Metodología",
