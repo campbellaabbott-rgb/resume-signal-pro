@@ -24,6 +24,7 @@ import { SimilarCompaniesView, type SimilarRow } from "@/components/jobs/Similar
 import { invokeJobBoard } from "@/lib/invoke-job-board";
 import { boardBudgetRefusal } from "@/lib/board-budget";
 import { useCompanyBoardHref } from "@/lib/seo/lander-manifest";
+import { PostAJobLink } from "@/components/self-post/PostAJobLink";
 
 /** Folded for a name match: lower case, no accents, letters and digits only ("Domino's" -> "dominos"). */
 const fold = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
@@ -176,6 +177,12 @@ export function CompanyEmptyState({ model, token, boardReadAt, similar = [], onW
       <Link to="/jobs" className="inline-block text-sm text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary">
         {t("companyProfile.zero.allRoles", "Search all open roles")}
       </Link>
+      {/* Self-posting's entry (design 2026-12-31 §2.1): only where a claim is
+          offered (never an agency, USAJOBS or a collided board), and nothing
+          at all while posting is closed. */}
+      {model.sections.claim && name && !model.name.generic ? (
+        <p><PostAJobLink variant="hiring" company={name} /></p>
+      ) : null}
     </section>
   );
 }
