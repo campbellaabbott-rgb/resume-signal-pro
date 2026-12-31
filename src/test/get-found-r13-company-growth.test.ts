@@ -25,7 +25,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DIRECTORY_LINK_CEILING, directoryProblems, judgeBake, pageFacts } from "../../scripts/crawl-graph-guard.mjs";
 import {
-  COMPANIES_DIRECTORY_MAX, LANDER_GROWTH_MAX, LANDER_GROWTH_READS, LANDER_MIN_OPENINGS, LANDER_OPENINGS_READS,
+  COMPANIES_DIRECTORY_MAX, LANDER_GROWTH_LIVE, LANDER_GROWTH_MAX, LANDER_GROWTH_READS, LANDER_MIN_OPENINGS, LANDER_OPENINGS_READS,
   companyDirectoryOverflow, growthCandidatesOf, landerFieldLinks, listingReadOrder, selectLanders,
 } from "../../scripts/prerender-pages.mjs";
 import { BOARD_CATEGORY_SLUGS } from "@/lib/job-board-categories";
@@ -145,6 +145,9 @@ describe("the guard reads /companies", () => {
 
 let OUT = "";
 let LOG = "";
+/** The same seed baked with the switch as committed: the dry run. */
+let DRY = "";
+let DRY_LOG = "";
 /** Boards ranked past 500 seeded with a listing of 5 openings (admit), and with 2 (thin: never chosen). */
 const GROWN = new Set<string>();
 const THIN = new Set<string>();
@@ -184,16 +187,55 @@ beforeAll(() => {
     intel[c.token] = { categories: Array.from({ length: n }, (_, k) => ({ category: BOARD_CATEGORY_SLUGS[(i + k * 5) % BOARD_CATEGORY_SLUGS.length], n: n - k })), countries: [{ country: "US", n: 3 }], open_by_source: [] };
   });
   writeFileSync(join(OUT, "intel-in.json"), JSON.stringify(intel));
-  LOG = execFileSync("node", [join(ROOT, "scripts/prerender-seo.mjs")], {
+  const bake = (out: string, live: boolean) => execFileSync("node", [join(ROOT, "scripts/prerender-seo.mjs")], {
     cwd: ROOT,
-    env: { ...process.env, PRERENDER_OUT: OUT, PRERENDER_OFFLINE: "1", PRERENDER_LEDGER_IN: join(OUT, "ledger-in.json"), PRERENDER_INTEL_IN: join(OUT, "intel-in.json"), VITE_SUPABASE_URL: "", VITE_SUPABASE_PUBLISHABLE_KEY: "" },
+    env: { ...process.env, PRERENDER_OUT: out, PRERENDER_OFFLINE: "1", PRERENDER_LEDGER_IN: join(OUT, "ledger-in.json"), PRERENDER_INTEL_IN: join(OUT, "intel-in.json"), PRERENDER_GROWTH_REPORT: join(out, "growth-dry-run.json"), PRERENDER_GROWTH_LIVE: live ? "1" : "", VITE_SUPABASE_URL: "", VITE_SUPABASE_PUBLISHABLE_KEY: "" },
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
     maxBuffer: 64 * 1024 * 1024,
   });
-}, 300_000);
+  LOG = bake(OUT, true);
+  DRY = mkdtempSync(join(tmpdir(), "company-r13-dry-"));
+  mkdirSync(join(DRY, "dist"), { recursive: true });
+  copyFileSync(join(ROOT, "index.html"), join(DRY, "dist", "index.html"));
+  DRY_LOG = bake(DRY, false);
+}, 600_000);
 afterAll(() => {
-  if (OUT && OUT.startsWith(tmpdir())) rmSync(OUT, { recursive: true, force: true });
+  for (const d of [OUT, DRY]) if (d && d.startsWith(tmpdir())) rmSync(d, { recursive: true, force: true });
+});
+
+describe("the switch defaults to a dry run (owner decision D7: dry-run first)", () => {
+  it("is off as committed, and only an offline test bake can turn it on", () => {
+    expect(LANDER_GROWTH_LIVE).toBe(false);
+    const bake = readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8");
+    expect(bake).toMatch(/const GROWTH_LIVE = LANDER_GROWTH_LIVE === true \|\| \(OFFLINE && process\.env\.PRERENDER_GROWTH_LIVE === "1"\);/);
+    expect(bake).toMatch(/const LANDERS = landersWith\(GROWTH_LIVE\);/);
+  });
+
+  it("the dry run writes no growth page as indexed, and reports the ones it would choose", () => {
+    const sm = readFileSync(join(DRY, "dist", "sitemap.xml"), "utf8");
+    const indexed = [...sm.matchAll(/<loc>[^<]*\/jobs\/company\/([^<]+?)\/?<\/loc>/g)].map((m) => decodeURIComponent(m[1]));
+    // Past the ceiling only what was there before the tier: the page indexable today (a D7 hold).
+    expect(indexed.filter((t) => !TOP500.has(t) && t !== KEPT_TODAY)).toEqual([]);
+    expect(indexed.filter((t) => GROWN.has(t))).toEqual([]);
+    // A once-published board's carried page may be written, as before the
+    // tier (SEO-002), and then it is noindex: none is written indexable.
+    const written = [...GROWN].filter((t) => existsSync(join(DRY, "dist", `jobs/company/${t}.html`)));
+    expect(written.filter((t) => !/noindex/.test(pageFacts(readFileSync(join(DRY, "dist", `jobs/company/${t}.html`), "utf8")).robots ?? ""))).toEqual([]);
+    // And a page indexable today keeps its place (D7).
+    expect(indexed).toContain(KEPT_TODAY);
+    expect(indexed.length).toBeGreaterThan(480);
+    const dir = pageFacts(readFileSync(join(DRY, "dist", "companies.html"), "utf8"));
+    expect([...GROWN].filter((t) => dir.followed.has(`/jobs/company/${t}`))).toEqual([]);
+    expect(judgeBake(join(DRY, "dist")).failures).toEqual([]);
+    const m = /company growth DRY RUN \(LANDER_GROWTH_LIVE is false in scripts\/prerender-pages\.mjs\): (\d+) board\(s\)/.exec(DRY_LOG);
+    expect(Number(m?.[1])).toBeGreaterThan(40);
+    const report = JSON.parse(readFileSync(join(DRY, "growth-dry-run.json"), "utf8"));
+    expect(report.wouldChoose.length).toBe(Number(m?.[1]));
+    expect(report.wouldDrop).toEqual([]);
+    expect(report.wouldChoose.map((x: { path: string }) => x.path)).toContain(`/jobs/company/${[...GROWN].find((t) => sitemapCompanies().includes(t))}`);
+    expect(LOG).not.toMatch(/company growth DRY RUN/);
+  });
 });
 
 const dist = () => join(OUT, "dist");

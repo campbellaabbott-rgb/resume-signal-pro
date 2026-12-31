@@ -23,12 +23,13 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, realpa
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
+import { tmpdir } from "node:os";
 import {
   PRERENDER_LEDGER_PATH, POSTING_STUB_KEEP_DAYS, callBudget, companyLanderPage, contentFingerprint, landerFacts, LANDER_MIN_OPENINGS, landerHasOwnContent, landerRobots, landerThinBreaker,
   bakeLanders, D7_TRUSTED_COMPANY_TOKENS, employerBoardsOf, employerPageOf, pooledMembersOf, carrySitemaps, pageLastmod, postingCarryBase, postingCheckState, postingFreshBudget, freshPoolOrder, postingFreshNameReason, postingPoolWalksOn, postingRowEligible, postingStubEntry, postingStubPage, keptPostingStub, postingStubPageBasis, withRetiredMark,
   LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, landerFieldCounts, listedCountry, companiesLlmsLine, readCompanyIntel, readLanderGrowth, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead,
   breadcrumbNavHtml,
-  LANDER_GROWTH_MAX, LANDER_GROWTH_READS, COMPANIES_DIRECTORY_MAX, growthCandidatesOf, listingReadOrder, companyDirectoryOverflow,
+  LANDER_GROWTH_MAX, LANDER_GROWTH_LIVE, LANDER_GROWTH_READS, COMPANIES_DIRECTORY_MAX, growthCandidatesOf, listingReadOrder, companyDirectoryOverflow,
 } from "./prerender-pages.mjs";
 // The once-published pages, the ceiling, the dates and the duplicate groups
 // (SEO-002, SEO-025, SEO-036 and decision 5 of the design upgrade's README).
@@ -3232,16 +3233,38 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     const l = landerOpenings({ cached: OPENINGS_IN[c.token], today: TODAY });
     return l.answered && landerHasOwnContent({ openings: l.openings });
   };
-  const LANDERS = bakeLanders(Array.isArray(boardFacets?.companiesFacet) ? boardFacets.companiesFacet : [], {
+  // THE SWITCH (prerender-pages.mjs LANDER_GROWTH_LIVE, false = dry run).
+  // An offline test bake may turn it on with PRERENDER_GROWTH_LIVE=1; a
+  // production bake reads only the constant.
+  const GROWTH_LIVE = LANDER_GROWTH_LIVE === true || (OFFLINE && process.env.PRERENDER_GROWTH_LIVE === "1");
+  const landersWith = (growth) => bakeLanders(Array.isArray(boardFacets?.companiesFacet) ? boardFacets.companiesFacet : [], {
     D, openOf: openRolesOf, nameOf: (c) => bakeEmployerName(c.token, c.name, NAME_PARTS).name,
     keep: INDEXABLE_TODAY_TOKENS, pin: new Set(D7_TRUSTED_COMPANY_TOKENS), demand: DEMAND_BOARDS,
-    growthMax: LANDER_GROWTH_MAX, admit: growthAdmit,
+    ...(growth ? { growthMax: LANDER_GROWTH_MAX, admit: growthAdmit } : {}),
   });
+  const LANDERS = landersWith(GROWTH_LIVE);
+  if (!GROWTH_LIVE) {
+    // THE DRY RUN: the boards the tier would add (the verdict would still
+    // judge each: listing, intel, thin, duplicate, name), written nowhere a
+    // crawler reads: the log and a report file outside dist.
+    const chosenNow = new Set(LANDERS.map((c) => c.token));
+    const liveSet = landersWith(true);
+    const liveTokens = new Set(liveSet.map((c) => c.token));
+    const would = liveSet.filter((c) => c.growth && !chosenNow.has(c.token));
+    // What the switch would take away: a board chosen now that the live tier would not choose (none expected; said out loud for the sign-off).
+    const wouldDrop = LANDERS.filter((c) => !liveTokens.has(c.token));
+    console.log(`[prerender-seo] company growth DRY RUN (LANDER_GROWTH_LIVE is false in scripts/prerender-pages.mjs): ${would.length} board(s) past the 500-board ceiling would be chosen (each still judged on its own listing, intel, thin, duplicate, name and directory room)${would.length ? `: ${would.slice(0, 40).map((c) => `/jobs/company/${c.token} (${c.name}, ${c.open ?? "?"} open)`).join(", ")}${would.length > 40 ? ", …" : ""}` : ""}; none is written, indexed, in the sitemap or on /companies this bake; ${wouldDrop.length} board(s) chosen now the live tier would not choose${wouldDrop.length ? `: ${wouldDrop.slice(0, 20).map((c) => `/jobs/company/${c.token}`).join(", ")}` : ""}`);
+    try {
+      const reportAt = resolve(process.env.PRERENDER_GROWTH_REPORT || join(tmpdir(), "rb-company-growth-dry-run.json"));
+      writeFileSync(reportAt, JSON.stringify({ builtAt: TODAY, facetsSource, growthMax: LANDER_GROWTH_MAX, wouldChoose: would.map((c) => ({ path: `/jobs/company/${c.token}`, name: c.name, open: c.open, indexableToday: INDEXABLE_TODAY_TOKENS.has(c.token) })), wouldDrop: wouldDrop.map((c) => ({ path: `/jobs/company/${c.token}`, name: c.name, open: c.open, indexableToday: INDEXABLE_TODAY_TOKENS.has(c.token) })) }, null, 1));
+      console.log(`[prerender-seo] company growth DRY RUN report: ${reportAt}`);
+    } catch (e) { console.warn(`[prerender-seo] company growth DRY RUN report not written: ${e?.message || e}`); }
+  }
   /** The boards ranked inside the growth tier with no page yet: the growth reads' candidates, largest first. */
   const GROWTH_CANDIDATES = growthCandidatesOf(Array.isArray(boardFacets?.companiesFacet) ? boardFacets.companiesFacet : [], new Set(LANDERS.map((c) => c.token)), {
     openOf: openRolesOf, growthMax: LANDER_GROWTH_MAX, skip: (c) => !printable(c) || D.isCollidedToken(c.token),
   });
-  console.log(`[prerender-seo] company growth (D7 cap ${LANDER_GROWTH_MAX.toLocaleString("en-US")}): ${LANDERS.length} board(s) chosen, ${LANDERS.filter((c) => c.growth).length} of them past the 500-board ceiling (${LANDERS.filter((c) => c.growth && !INDEXABLE_TODAY_TOKENS.has(c.token) && !D7_TRUSTED_COMPANY_TOKENS.includes(c.token)).length} new: a listing read within the cache's age holds ${LANDER_MIN_OPENINGS}+ openings of its own; the D7 holds and demand boards are counted on their own lines); ${GROWTH_CANDIDATES.length} more ranked inside ${LANDER_GROWTH_MAX.toLocaleString("en-US")} wait for a listing read (at most ${LANDER_GROWTH_READS} a bake)`);
+  console.log(`[prerender-seo] company growth${GROWTH_LIVE ? "" : " (dry run: pages as before the tier)"} (D7 cap ${LANDER_GROWTH_MAX.toLocaleString("en-US")}): ${LANDERS.length} board(s) chosen, ${LANDERS.filter((c) => c.growth).length} of them past the 500-board ceiling (${LANDERS.filter((c) => c.growth && !INDEXABLE_TODAY_TOKENS.has(c.token) && !D7_TRUSTED_COMPANY_TOKENS.includes(c.token)).length} new: a listing read within the cache's age holds ${LANDER_MIN_OPENINGS}+ openings of its own; the D7 holds and demand boards are counted on their own lines); ${GROWTH_CANDIDATES.length} more ranked inside ${LANDER_GROWTH_MAX.toLocaleString("en-US")} wait for a listing read (at most ${LANDER_GROWTH_READS} a bake)`);
   {
     const plain = new Set(bakeLanders(Array.isArray(boardFacets?.companiesFacet) ? boardFacets.companiesFacet : [], { D, openOf: openRolesOf, nameOf: (c) => bakeEmployerName(c.token, c.name, NAME_PARTS).name, demand: DEMAND_BOARDS }).map((c) => c.token));
     // OPP-1: the demand boards chosen above the ceiling, and the ones named that did not make their floor.
@@ -3635,7 +3658,10 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     // Get-found round 13: the chosen pages' missing or old listings first,
     // then growth candidates (at most LANDER_GROWTH_READS), then the rest of
     // the chosen pages oldest first: the same LANDER_OPENINGS_READS reads.
-    const toRead = supaUrl6 && supaKey6 ? listingReadOrder({ chosen: listedTokens, candidates: GROWTH_CANDIDATES, cache: landerOpeningsCache, today: TODAY }) : [];
+    // In the dry run the candidates get a third of that share (20 reads),
+    // so today's pages keep most of their refreshes while the cache warms
+    // for the day the switch flips (review 3).
+    const toRead = supaUrl6 && supaKey6 ? listingReadOrder({ chosen: listedTokens, candidates: GROWTH_CANDIDATES, cache: landerOpeningsCache, today: TODAY, candidateMax: GROWTH_LIVE ? LANDER_GROWTH_READS : Math.floor(LANDER_GROWTH_READS / 3) }) : [];
     const openingsReads = new Map();
     let openingsUnread = 0;
     for (let i = 0; i < toRead.length; i += 6) {

@@ -693,6 +693,16 @@ export const LANDER_KEEP_FLOOR_CAP = 120;
  */
 export const LANDER_GROWTH_MAX = 2000;
 /**
+ * THE GROWTH TIER'S SWITCH (owner decision D7: "dry-run first; no page
+ * indexable today drops out without owner sign-off"). false = DRY RUN: the
+ * bake chooses its pages exactly as before the tier (the 500-board ceiling and
+ * its D7 holds), and only logs and reports the growth pages it would choose
+ * ("company growth DRY RUN" in the bake log, the JSON at
+ * PRERENDER_GROWTH_REPORT, else the system temp folder). To turn the tier on
+ * after reading the dry run, the owner changes this one line to `true`.
+ */
+export const LANDER_GROWTH_LIVE = false;
+/**
  * Of each bake's LANDER_OPENINGS_READS listing reads, at most this many go to
  * growth candidates (ranked inside LANDER_GROWTH_MAX, no page yet), and only
  * after every chosen page whose listing is missing or older than
