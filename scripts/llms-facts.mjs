@@ -32,7 +32,7 @@
  *     the bake, a problem never blocks a publish. `--check DIR` exits 1 on any
  *     problem and writes nothing (for verify runs and CI).
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -91,6 +91,9 @@ export function readSources(llms) {
     mcpUrl: pick(/MCP server address \(Streamable HTTP\): (https:\/\/\S+?)(?=[\s,;)]|\.\s|$)/),
     apiUrl: pick(/API address: (https:\/\/\S+?)(?=[\s,;)]|\.\s|$)/),
     apiFreeKeys: /with free self-serve keys/.test(t),
+    apiReadOnly: /A read-only JSON API/.test(t),
+    pricesBelow: /Prices and limits are below and on/.test(t),
+    threeHosts: /steps are for Claude, ChatGPT and Claude Code/.test(t),
     addToClaude: pick(/Add to Claude in one step: (https:\/\/claude\.ai\/\S+?)(?=\s)/),
     addToClaudeDoes: pick(/Add to Claude in one step: https:\/\/claude\.ai\/\S+ (opens Claude's custom-connector dialog[^;.]*; you confirm it there)/),
     registry: pick(/listed in the official MCP registry as (work\.[A-Za-z0-9.-]+\/[A-Za-z0-9-]+)/),
@@ -123,28 +126,35 @@ export function keyFactsBlock(llms, { where = IN_LLMS } = {}) {
   if (s.tools.length) {
     const tools = s.tools.map(([p, what]) => `${what} (${SITE}${p})`);
     const list = tools.length > 1 ? `${tools.slice(0, -1).join(", ")} and ${tools[tools.length - 1]}` : tools[0];
-    lines.push(`- Free tools: ${list}.${s.pricingLinked ? ` Prices and daily limits: ${SITE}/pricing.` : ""}`);
+    lines.push(`- Free tools: ${list}.${s.pricingLinked && s.pricesBelow ? ` Prices and daily limits: ${SITE}/pricing.` : ""}`);
   }
   if (s.mcpUrl) {
     const reach = s.reach
       ? ` The server searches ${fmt(s.reach.searched)} of the ${fmt(s.reach.of)} open postings (counted ${s.reach.at} UTC).`
       : "";
     const chatgpt = s.chatgptFreeCannot != null ? ` ChatGPT's free plan cannot add a custom connector${s.chatgptFreeCannot}${s.claudeFreeCan ? "; Claude's free plan can" : ""}.` : "";
-    lines.push(`- Your own AI: Claude, ChatGPT and Claude Code can search the board through the MCP server at ${s.mcpUrl}${s.registry ? ` (official MCP registry name ${s.registry})` : ""}${s.agentsLinked ? `; setup at ${SITE}/agents` : ""}.${reach}${chatgpt}`);
+    lines.push(`- Your own AI: ${s.threeHosts ? "Claude, ChatGPT and Claude Code can search the board" : "your AI can search the board"} through the MCP server at ${s.mcpUrl}${s.registry ? ` (official MCP registry name ${s.registry})` : ""}${s.agentsLinked ? `; setup at ${SITE}/agents` : ""}.${reach}${chatgpt}`);
   }
   if (s.addToClaude && s.addToClaudeDoes) lines.push(`- Add to Claude: ${s.addToClaude} ${s.addToClaudeDoes}.`);
-  if (s.apiUrl) lines.push(`- Data API: a read-only JSON API at ${s.apiUrl}${s.apiFreeKeys ? " with free self-serve keys" : ""}${s.dataApiLinked ? `; documentation at ${SITE}/data-api` : ""}.`);
+  if (s.apiUrl) lines.push(`- Data API: a${s.apiReadOnly ? " read-only" : ""} JSON API at ${s.apiUrl}${s.apiFreeKeys ? " with free self-serve keys" : ""}${s.dataApiLinked ? `; documentation at ${SITE}/data-api` : ""}.`);
   return `${lines.join("\n")}\n`;
 }
 
 /** Put (or replace) the block before the file's first "## " heading. */
 export function withKeyFacts(text, block) {
   const re = new RegExp(`^${KEY_FACTS_HEAD}(?: [^\\n]*)?\\n[\\s\\S]*?(?=\\n## |$(?![\\s\\S]))`, "m");
-  let t = re.test(text) ? text.replace(re, "").replace(/\n{3,}(?=## )/, "\n\n") : text;
+  let t = text;
+  const old = re.exec(text);
+  if (old) {
+    // Collapse only the gap the removed block leaves, nothing elsewhere.
+    const head = text.slice(0, old.index).replace(/\n+$/, "\n\n");
+    const tail = text.slice(old.index + old[0].length).replace(/^\n+/, "");
+    t = `${head}${tail}`;
+  }
   if (!block) return t;
   const at = t.search(/^## /m);
   if (at < 0) return `${t.replace(/\n*$/, "\n\n")}${block}`;
-  return `${t.slice(0, at)}${block}\n${t.slice(at)}`;
+  return `${t.slice(0, at).replace(/\n+$/, "\n\n")}${block}\n${t.slice(at)}`;
 }
 
 /** Both files, rewritten from llms.txt's own sentences. llms-full gets the block only when its own headline reads the same. */
@@ -156,7 +166,8 @@ export function restateFactFiles({ llms, llmsFull }) {
   if (typeof llmsFull === "string") {
     const full = fullAnchor(llmsFull);
     const same = anchor && full && full.total === anchor.total && full.boards === anchor.boards && full.asOf === anchor.asOf;
-    out.llmsFull = withKeyFacts(restateExploreBoards(llmsFull, anchor), same ? keyFactsBlock(nextLlms, { where: IN_FULL }) : "");
+    // Nothing in llms-full is restated from llms.txt unless both read the same.
+    out.llmsFull = same ? withKeyFacts(restateExploreBoards(llmsFull, anchor), keyFactsBlock(nextLlms, { where: IN_FULL })) : withKeyFacts(llmsFull, "");
   }
   return out;
 }
@@ -221,13 +232,16 @@ const TOTAL_FIGS = [
  * Everything wrong with the fact files, as sentences. `pages` maps a path to
  * its baked HTML ("/", "/agents", "/data-api", "/jobs"); `exists(path)` says
  * whether the build wrote that page; `sitemapPaths` is the built sitemap's.
- * `requireAnchor: false` is for an offline bake (CI), which keeps the
- * committed floor headline on purpose: the figure checks then have nothing to
- * compare with, and the structural checks still run.
+ * `requireAnchor: false` is for an offline bake (CI): its headline is not
+ * this build's reading, so the figure checks are skipped and the structural
+ * checks (addresses, listed pages, sitemap claim, AI tools) still run.
  */
 export function llmsFactProblems({ llms, llmsFull = "", pages = {}, exists = null, sitemapPaths = null, requireAnchor = true }) {
   const problems = [];
-  const anchor = boardAnchor(llms);
+  // Structural checks only when the bake was offline: its llms.txt headline
+  // is whatever public/llms.txt carried (the committed floor, or a reading a
+  // local live bake wrote back there), not this build's reading.
+  const anchor = requireAnchor ? boardAnchor(llms) : null;
   if (!anchor && requireAnchor) {
     problems.push("llms.txt: the headline is not an exact dated board reading (this bake did not restate it from a live read), so its figures may disagree with the pages");
   }
@@ -299,7 +313,8 @@ export function llmsFactProblems({ llms, llmsFull = "", pages = {}, exists = nul
 export function distHas(dist, path) {
   if (path === "/") return existsSync(join(dist, "index.html"));
   const parts = path.split("/").filter(Boolean);
-  return existsSync(join(dist, ...parts, "index.html")) || existsSync(join(dist, ...parts) + ".html") || existsSync(join(dist, ...parts));
+  const isFile = (f) => { try { return statSync(f).isFile(); } catch { return false; } };
+  return isFile(join(dist, ...parts, "index.html")) || isFile(join(dist, ...parts) + ".html") || isFile(join(dist, ...parts));
 }
 
 export function sitemapPathsOf(xml) {

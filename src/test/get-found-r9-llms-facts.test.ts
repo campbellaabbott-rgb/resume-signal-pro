@@ -117,6 +117,10 @@ describe("the Key facts block", () => {
     const again = F.restateFactFiles({ llms: out.llms, llmsFull: out.llmsFull });
     expect(again.llms).toBe(out.llms);
     expect(again.llmsFull).toBe(out.llmsFull);
+    // Only the gap the block leaves is collapsed; other blank runs stay.
+    const spaced = BAKED.replace("## Rules for AI agents", "\n\n## Rules for AI agents");
+    const once = F.restateFactFiles({ llms: spaced }).llms;
+    expect(F.restateFactFiles({ llms: once }).llms).toBe(once);
   });
 
   it("goes into llms-full.txt only when its own board sentence reads the same, saying its lines come from /llms.txt", () => {
@@ -133,6 +137,8 @@ describe("the Key facts block", () => {
     const noFit = BAKED.replace(/Free deterministic resume-fit scoring against any posting/, "Resume-fit scoring");
     expect(F.keyFactsBlock(noFit)).not.toContain("résumé-fit scoring");
     expect(F.keyFactsBlock(BAKED.replace(/with free self-serve keys/g, "with keys"))).not.toContain("free self-serve keys");
+    expect(F.keyFactsBlock(BAKED.replace(/A read-only JSON API/g, "A JSON API"))).not.toContain("read-only");
+    expect(F.keyFactsBlock(BAKED.replace(/steps are for Claude, ChatGPT and Claude Code/g, "steps are elsewhere"))).toContain("your AI can search the board");
     const code = readFileSync(join(ROOT, "scripts/llms-facts.mjs"), "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
     // No count of postings or boards is written into the module.
     expect(code).not.toMatch(/\b\d{1,3},\d{3}\b/);
@@ -201,6 +207,9 @@ describe("the guard", () => {
   it("names a headline that is not an exact dated reading, unless told the bake was offline", () => {
     expect(F.llmsFactProblems({ llms: TEMPLATE }).join("\n")).toMatch(/headline is not an exact dated board reading/);
     expect(F.llmsFactProblems({ llms: TEMPLATE, requireAnchor: false }).join("\n")).not.toMatch(/headline/);
+    // An offline bake of a public/llms.txt a local live bake left exact: not
+    // this build's reading, so no figure is judged against it.
+    expect(F.llmsFactProblems({ llms: good.llms, pages: { ...PAGES, "/jobs": JOBS.replace(/28,623/g, "28,400") }, requireAnchor: false })).toEqual([]);
   });
 });
 
