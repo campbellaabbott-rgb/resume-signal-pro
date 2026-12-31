@@ -1356,7 +1356,22 @@ export const llmsTxtCompaniesCount = (text, count) => String(text).replace(
  * `copy` carries the SPA's own English for the hub and the banner (the
  * company string shard), so the two runtimes say the same words.
  */
+/**
+ * THE VISIBLE BREADCRUMB TRAIL every baked page prints (prerender-seo.mjs
+ * breadcrumbNav calls this): each step a link but the last, " / " between.
+ * The opening tag is matched as written by verify-deploy and by
+ * scripts/crawl-graph-guard.mjs, which holds each trail equal to the page's
+ * BreadcrumbList (get-found round 7).
+ */
+export const breadcrumbNavHtml = (parts, esc) =>
+  `<nav class="text-xs text-muted-foreground mb-4">${parts
+    .map((p, i) => (p.href && i < parts.length - 1 ? `<a href="${p.href}" class="hover:text-foreground">${esc(p.name)}</a>` : `<span class="text-foreground">${esc(p.name)}</span>`))
+    .join(" / ")}</nav>`;
+
 export const LANDER_KIND_COPY = {
+  // The trail React's CompanyBreadcrumb prints (companyProfile.breadcrumbJobs, .breadcrumbCompanies).
+  crumbJobs: "Jobs",
+  crumbCompanies: "Companies",
   usajobsH1: "Federal openings listed on USAJOBS",
   usajobsSubtitle: "USAJOBS lists openings from many US federal agencies; each role names its agency.",
   usajobsCap: "Up to {{cap}} results per query; not every federal opening.",
@@ -1515,6 +1530,16 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
             <p>${hasN ? `${fmt(openN)} roles on ${esc(poss)} board${counted}` : `Roles on ${esc(poss)} board`}, read from its own hiring system${sys}. Applying happens on ${esc(poss)} site.${hasN ? windowRule(`${esc(nm)} has not taken down`) : noCount}</p>`
         : `<h1>Open roles at ${esc(nm)}</h1>
             <p>${hasN ? `${fmt(openN)} open ${esc(nm)} roles${pooled ? ` across ${boards} of ${esc(poss)} hiring-system boards` : ""}${counted}` : `Open ${esc(nm)} roles`}, read from ${esc(poss)} own hiring system${pooled ? "s" : ""}${sys}${nameShared ? `: this is ${esc(poss)} board “${esc(siteLabel)}”, and another board under the same name, which we cannot tie to this one, has a page of its own` : ""}. Applying happens on ${esc(poss)} own site.${hasN ? windowRule(`${esc(nm)} has not taken down`) : noCount}</p>`;
+  // ONE TRAIL, ON THE PAGE AND IN ITS MARKUP (get-found round 7): Jobs /
+  // Companies / the employer, as React's CompanyBreadcrumb prints it over this
+  // page ("USAJOBS" on the federal listing site, the collision heading on a
+  // name two hiring systems share). The markup used to say "Job board / X
+  // jobs" beside no visible trail at all.
+  const trail = [
+    { name: C.crumbJobs, href: "/jobs", path: "/jobs" },
+    { name: C.crumbCompanies, href: "/companies", path: "/companies" },
+    { name: collided ? String(collision.h1) : usajobs ? "USAJOBS" : nm, path: href },
+  ];
   const browse = usajobs ? "Browse every federal opening listed on USAJOBS on the live board" : collided ? "Browse the roles on these boards on the live board" : agency ? `Browse every role ${esc(nm)} lists on the live board` : `Browse all ${esc(nm)} openings on the live board`;
   const pageName = collided ? String(collision.h1) : usajobs ? C.usajobsH1 : agency ? `Roles listed by ${nm}` : `Open roles at ${nm}`;
   return {
@@ -1524,6 +1549,7 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
     title,
     description,
     content: `
+            ${breadcrumbNavHtml(trail, esc)}
             ${lead}
             ${factsHtml}
             <p><a href="${href}">${browse}</a> — filter by role, location, experience, and remote, and check any posting against your resume with the <a href="/resume-checker">free resume scan</a> before you spend an application on it.</p>
@@ -1551,10 +1577,7 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
     }, {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Job board", item: `${site}/jobs` },
-        { "@type": "ListItem", position: 2, name: usajobs ? "USAJOBS listings" : collided ? String(collision.h1) : `${nm} jobs`, item: `${site}${href}` },
-      ],
+      itemListElement: trail.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: `${site}${it.path}` })),
     }],
   };
 }
