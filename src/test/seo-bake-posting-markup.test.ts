@@ -173,7 +173,8 @@ describe("SEO-035: a location that ends in another country's name is not the row
     expect(postingJsonLd(row({ location: "Lagos, LA, Nigeria", country: "US", workMode: null }), DESC, { site: SITE, now: NOW, ignoreCountryMismatch: true })).toBeTruthy();
     const bake = readFileSync(resolve(__dirname, "../../scripts/prerender-seo.mjs"), "utf8");
     expect(bake).toMatch(/if \(!path \|\| \(!shape && !\(\(mismatchOnly \|\| nameOnly\) && carried\)\)\) \{/);
-    expect(bake).toMatch(/jsonLd: \[\.\.\.\(ld \? \[ld\] : \[\]\), \{/);
+    // Since get-found round 7 the trail is breadcrumbLd(trail), the array the visible trail prints.
+    expect(bake).toMatch(/jsonLd: \[\.\.\.\(ld \? \[ld\] : \[\]\), breadcrumbLd\(trail\)\]/);
   });
   it("leaves a row whose last segment is its own country, a state, or a US territory alone", () => {
     expect(postingCountryMismatch({ location: "Atlanta, Georgia", country: "US" })).toBe(false);

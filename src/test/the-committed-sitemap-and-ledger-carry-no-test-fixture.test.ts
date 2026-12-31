@@ -40,7 +40,7 @@ const isFixturePath = (path: string) => { const t = tokenOf(path); return t !== 
 const norm = (path: string) => path.replace(/^https?:\/\/[^/]+/, "").replace(/\/+$/, "") || "/";
 
 type LedgerEntry = { state?: string; seed?: boolean; token?: string } | null;
-type Ledger = { postings?: Record<string, LedgerEntry>; companies?: Record<string, LedgerEntry>; openings?: Record<string, unknown>; pages?: Record<string, unknown> };
+type Ledger = { postings?: Record<string, LedgerEntry>; companies?: Record<string, LedgerEntry>; openings?: Record<string, unknown>; pages?: Record<string, unknown>; fieldCities?: Record<string, { rows?: Array<{ id?: string; token?: string | null }> } | null> };
 
 /** Every fixture address the files carry that is not a once-published, seeded, non-live stub. */
 function fixtureLeaks({ sitemapXml, ledger, oncePublished }: { sitemapXml: string; ledger: Ledger; oncePublished: Set<string> }): string[] {
@@ -54,6 +54,13 @@ function fixtureLeaks({ sitemapXml, ledger, oncePublished }: { sitemapXml: strin
       if (!fixture) continue;
       if (!oncePublished.has(norm(path))) leaks.push(`ledger ${section} names ${path}, which was never published`);
       else if (e?.seed !== true || e?.state === "live") leaks.push(`ledger ${section} holds ${path} as ${e?.state ?? "no state"}${e?.seed === true ? "" : " without seed"}`);
+    }
+  }
+  // The "<field> jobs in <city>" counts (get-found round 5): a row a fixture board carries was never read from the live board.
+  for (const [path, e] of Object.entries(ledger.fieldCities ?? {})) {
+    for (const r of e?.rows ?? []) {
+      const token = r?.token ?? String(r?.id ?? "").split(":")[1] ?? "";
+      if (token && isFixtureToken(token)) leaks.push(`ledger fieldCities ${path} carries a row from ${token}`);
     }
   }
   for (const section of ["openings", "pages"] as const) {
@@ -89,6 +96,14 @@ describe("the committed sitemap and ledger carry no test fixture", () => {
 
   it("positive control: once-published fixture stubs, seeded and not live, pass", () => {
     expect(fixtureLeaks({ sitemapXml: "<urlset><url><loc>https://resumebooster.work/jobs</loc></url></urlset>", ledger: okLedger, oncePublished: once })).toEqual([]);
+  });
+
+  it("a field x city count carrying a fixture board's row fails (get-found round 5)", () => {
+    const ledger: Ledger = { fieldCities: { "/jobs/field/healthcare/chicago-il": { rows: [{ id: "greenhouse:acmehealth:1", token: "acmehealth" }, { id: "greenhouse:acme7:2" }] } } };
+    expect(fixtureLeaks({ sitemapXml: "", ledger, oncePublished: once })).toEqual([
+      "ledger fieldCities /jobs/field/healthcare/chicago-il carries a row from acmehealth",
+      "ledger fieldCities /jobs/field/healthcare/chicago-il carries a row from acme7",
+    ]);
   });
 
   it("a fixture address in the sitemap fails, even a once-published one", () => {

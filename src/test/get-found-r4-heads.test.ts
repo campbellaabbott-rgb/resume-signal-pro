@@ -166,7 +166,7 @@ describe("the bake builds those heads with the same builders, and prints the sam
   const bake = read("scripts/prerender-seo.mjs");
   it("writes each field page's head from fieldBoardHead and its H1 from the key React prints", () => {
     expect(bake).toMatch(/const head = D\.fieldBoardHead\(\{[\s\S]{0,700}roles: D\.fieldHeadRoles\(slug, roleLinks\.map\(\(r\) => r\.role\)\)/);
-    expect(bake).toMatch(/path: `\/jobs\/field\/\$\{slug\}`,\s*title: head\.title,[\s\S]{0,1500}?description: head\.description,\s*content: `\s*<h1>\$\{esc\(enT\("jobsPage\.landerH1"/);
+    expect(bake).toMatch(/path: `\/jobs\/field\/\$\{slug\}`,\s*title: head\.title,[\s\S]{0,1500}?description: head\.description,\s*content: `\s*(?:\$\{breadcrumbNav\([^\n]*\)\}\s*)?<h1>\$\{esc\(enT\("jobsPage\.landerH1"/);
     // React's H1 for a field page is the same key (src/pages/Jobs.tsx).
     expect(read("src/pages/Jobs.tsx")).toMatch(/t\("jobsPage\.landerH1", "Live \{\{category\}\} jobs"/);
   });

@@ -1,0 +1,97 @@
+// @vitest-environment node
+/**
+ * THE ENTRIES WAITING FOR THE NEXT PUBLISH KEEP THE HOUSE RULES.
+ *
+ * On 2026-12-31 the site still served what the changelog of 27 December
+ * describes: job-board 2026-09-09.119, layoff-filings 2026-12-27.1,
+ * send-search-digest 2026-12-25.1, and crawler pages without the 30 December
+ * titles. The changes merged since then are not live, so by the standing rule
+ * (2026-10-10: an entry only for a change that is live and checked live) they
+ * get no entry yet. Their eight entries wait in
+ * docs/changelog-pending/dec31-merged-since-dec27.json, dated DATE_OF_DEPLOY,
+ * for scripts/apply-pending-changelog.mjs to apply once the publish verifies:
+ *   - the new look, and the job board's first job higher on the screen (194);
+ *   - the Companies page: well-known employers first, tile figures, rails (195, 198, 204, 209);
+ *   - 163 employers' own boards joining and 11 closed ones leaving (191, 205, 213, 215);
+ *   - erase and export, My activity, reminders, Today to 2,000 rows (197, 200);
+ *   - the free scan's reasons, a kept résumé, Markdown download (206);
+ *   - the Docs section and its connector page (187);
+ *   - the second-chance board for partner sites (193);
+ *   - near-miss values from an AI assistant read as the nearest real one (192).
+ * Left out, as no seeker would notice them: search-engine work (201, 210, 214),
+ * owner analytics and dashboard (183, 196, 208), the copy audit (188), the
+ * dated constants (190), the outlook reader and the degree column, which no
+ * page reads yet (199, 203).
+ * Held here: the file applies cleanly (in memory, nothing written), and every
+ * entry keeps the nine-language rules of the 27 December test.
+ * Whoever applies it checks each claim live first, drops any entry whose
+ * change is not served, and writes that day's verify section.
+ */
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { LOCALES, applyPending } from "../../../scripts/apply-pending-changelog.mjs";
+
+const ROOT = resolve(__dirname, "../../..");
+const read = (p: string) => {
+  try {
+    return readFileSync(resolve(ROOT, p), "utf8");
+  } catch {
+    return null;
+  }
+};
+const PENDING = JSON.parse(read("docs/changelog-pending/dec31-merged-since-dec27.json")!);
+type Text = { title: string; description: string };
+type Entry = { key: string; category: string } & Record<string, Text | string>;
+const ENTRIES = PENDING.entries as Entry[];
+
+const OTHERS = ["de", "es", "fr", "hi", "nl", "pt", "tl"];
+const OTHER_AI = /Cursor|Gemini|Copilot|OpenAI|Anthropic|\bGPT\b|GPT-|Perplexity|Mistral|Llama|Grok|Claude|ChatGPT/;
+const quotesIn = (s: string) => s.replace(/(?<=\p{L})[’'](?=\p{L})/gu, "").match(/[“”„«»"‘’‚‹›]/g) ?? [];
+const INTERNAL = /(?<!\p{L})(PR|build|round \d|Workday|digest|aria)(?!\p{L})|#\d|job-fit|job-board|job-alerts|send-search-digest|fit-score|agent-mcp|application-fit|x-fn-build|supabase|migration|localStorage|\.tsx?(?!\p{L})|\.json|\.ics|src\/|skeleton|toast|chunk/iu;
+const GERMAN_DU = /\b(du|dich|dir|dein|deine|deinen|deinem|deiner|deines)\b/i;
+
+function checkLanguages(e: Entry) {
+  const get = (l: string) => e[l] as Text;
+  const all = (l: string) => `${get(l).title} ${get(l).description}`;
+  for (const l of LOCALES) {
+    expect(get(l)?.title?.length, `${e.key} ${l}`).toBeGreaterThan(20);
+    expect(get(l)?.description?.length, `${e.key} ${l}`).toBeGreaterThan(200);
+    expect(all(l), `${e.key} ${l}`).not.toMatch(/DATE_OF_DEPLOY|\{\{/);
+    expect(all(l), `${e.key} ${l}`).not.toMatch(OTHER_AI);
+    expect(quotesIn(all(l)), `${e.key} ${l}`).toEqual([]);
+    expect(all(l), `${e.key} ${l}`).not.toMatch(INTERNAL);
+  }
+  expect(all("de"), `${e.key} de`).not.toMatch(GERMAN_DU);
+  expect(all("de"), `${e.key} de`).toMatch(/\b(Sie|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihnen)\b/);
+  const gb = (s: string) => s.replace(/Résumés/g, "CVs").replace(/résumés/g, "CVs").replace(/Résumé/g, "CV").replace(/résumé/g, "CV");
+  for (const f of ["title", "description"] as const) {
+    expect(get("en-GB")[f], `${e.key} en-GB ${f}`).toBe(gb(get("en")[f]));
+    for (const l of OTHERS) expect(get(l)[f], `${e.key} ${l} ${f}`).not.toBe(get("en")[f]);
+  }
+  expect(all("en-GB").replace(/Resume Booster/g, ""), e.key).not.toMatch(/résumé|resume/i);
+  expect(all("en").replace(/Resume Booster/g, ""), e.key).not.toMatch(/resume/i);
+  expect((all("hi").match(/[ऀ-ॿ]/g) ?? []).length, e.key).toBeGreaterThan(150);
+}
+
+describe("the entries waiting for the next publish", () => {
+  it("wait undated, eight of them, and apply cleanly to today's changelog (in memory)", () => {
+    expect(PENDING.date).toBe("DATE_OF_DEPLOY");
+    expect(ENTRIES).toHaveLength(8);
+    const r = applyPending({ pending: PENDING, date: "2027-01-02", read });
+    expect(r.error, String(r.error)).toBeUndefined();
+  });
+
+  it.each(ENTRIES.map((e) => [e.key, e] as const))("%s keeps the nine-language rules", (_k, e) => {
+    checkLanguages(e);
+  });
+
+  it("say the numbers the merged work carries, and only those", () => {
+    const en = Object.fromEntries(ENTRIES.map((e) => [e.key, (e.en as Text).description]));
+    expect(en.oneHundredSixtyThreeMoreEmployersOwnJobBoardsAndElevenClosedOnesGone).toMatch(/163 employers.*Five employers.*11 boards.*three/s);
+    expect(en.downloadOrEraseYourDataSeeYourOwnActivityAndSetRemindersOnSavedJobs).toMatch(/up to 2,000 saved jobs/);
+    expect(en.downloadOrEraseYourDataSeeYourOwnActivityAndSetRemindersOnSavedJobs).toMatch(/no reminder email is sent/);
+    expect(en.aiAssistantSearchesNoLongerFailOnANearlyRightValue).toMatch(/69 of 505/);
+    expect(en.partnerSitesCanShowABoardOfSecondChanceEmployersJobs).toMatch(/background check may still apply/);
+  });
+});
