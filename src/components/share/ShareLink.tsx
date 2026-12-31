@@ -36,7 +36,7 @@
  * writer's job_board rule admits (track-ab-event/allowlist.ts), and the mirror
  * puts them on the owner dashboard's funnel-events and event-name views.
  */
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Link2, Mail, Share2 } from "lucide-react";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
@@ -146,11 +146,8 @@ export default function ShareLink({ hash, url: pageUrl, family, title, onShared,
       : t("siteShell.share.emailBody", "I found this on Resume Booster and thought of you:"),
     sharedLinkHere(hash, pageUrl, family),
   );
-  // The href is read again on the click itself, so it is the link as it is now.
-  const onEmail = (e: MouseEvent<HTMLAnchorElement>) => {
-    e.currentTarget.href = emailHref();
-    record("email");
-  };
+  // The href re-renders with the page's address; the click only counts.
+  const onEmail = () => record("email");
 
   const copy = async (url: string) => {
     const ok = await copyToClipboard(url);

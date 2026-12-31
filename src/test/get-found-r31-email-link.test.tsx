@@ -80,6 +80,13 @@ describe("mailtoFor", () => {
     expect(f.body).toBe("J'ai trouvé ceci :\r\n\r\nhttps://resumebooster.work/x");
   });
 
+  it("a title cut mid-emoji upstream (a lone surrogate) does not throw", () => {
+    const link = "https://resumebooster.work/jobs/a/1";
+    expect(() => mailtoFor("Nurse \ud83d", "x", link)).not.toThrow();
+    expect(parse(mailtoFor("Nurse \ud83d", "x", link)).subject).toBe("Nurse \ufffd");
+    expect(() => mailtoFor("\ude00 Nurse", "x \ud83d", link)).not.toThrow();
+  });
+
   it("folds control characters and runs of space in the title", () => {
     expect(parse(mailtoFor("  A\r\nB\t C ", "x", "https://resumebooster.work/")).subject).toBe("A B C");
   });

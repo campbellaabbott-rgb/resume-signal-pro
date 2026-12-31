@@ -91,7 +91,9 @@ export async function copyToClipboard(text: string): Promise<boolean> {
  *
  * LENGTH-SAFE: some mail handlers refuse or cut a mailto: past ~2,000
  * characters. The subject is cut first (by whole characters, with an
- * ellipsis), then the line before the link; the link itself is never cut.
+ * ellipsis), then the line before the link; the link itself is never cut
+ * (a canonical path is far shorter; were one ever longer, the href is the
+ * link alone and over the limit, never a cut link).
  */
 export const MAILTO_MAX = 2000;
 /** The longest subject kept, in characters (code points). */
@@ -104,7 +106,10 @@ const cut = (s: string, max: number): string => {
 
 /** The mailto: href for a page: subject = its title, body = `intro`, a blank line, `link`. */
 export function mailtoFor(subject: string, intro: string, link: string): string {
-  const clean = (s: string) => String(s ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+  // A lone surrogate (a title cut mid-emoji upstream) would make encodeURIComponent throw.
+  const whole = (s: string) => String(s ?? "").replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, "\ufffd");
+  const clean = (s: string) => whole(s).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+  link = whole(link);
   const href = (subj: string, line: string) => {
     const body = line ? `${line}\r\n\r\n${link}` : link;
     const parts = [] as string[];
