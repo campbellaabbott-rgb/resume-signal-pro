@@ -127,7 +127,7 @@ describe("the file", () => {
     expect(sql).toMatch(/^DO \$check\$/m);
     const ledgerText = readFileSync(resolve(__dirname, "../../docs/deploy-ledger.json"), "utf8");
     const ledger = JSON.parse(ledgerText);
-    expect(ledger.migrationOrder["20261231090000"].afterMigrations).toEqual(["20261231060000"]);
+    expect(ledger.migrationOrder["20261231090000"].afterMigrations).toEqual(["20261231070000"]);
     expect(ledgerText.match(/"20261231090000": \{/g)).toHaveLength(1);
   });
 });

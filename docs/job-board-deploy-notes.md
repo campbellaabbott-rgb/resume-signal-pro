@@ -8,6 +8,30 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.127
+
+Free jobs search, round 6, 2026-12-31 (feat/1230-free-jobs-search-r6), on .126. No migration. Owner 2026-12-30: add every
+board readable without permission ("I want jobs added assume you have space").
+- 356 boards appended after Metric Search (.126's last), so no board's place moves: H-1B LCA (FY2024-FY2025) and PERM
+  filers' own boards found by round 5 (US Department of Labor disclosure files, public domain), on cleared vendors only:
+  Greenhouse 88 (944 open / 349 in the 30-day window), Ashby 43 (391 / 170), Lever 34 (217 / 57), JazzHR 107 (1,208
+  open, undated) and BambooHR 84 (441, undated). 3,201 open, 576 in the window at the re-read; 45 dated boards had none
+  in the window and serve nothing until they post. 44,823 -> 45,179 boards (src/test/fixtures/board-1230-free-jobs-search-r6.json).
+- Packed in .126's raw-separator form; E-gineering and Techstra Solutions (staffing firms) last as object rows with the
+  agency label (catalogue agencies 168 -> 170). Sahaj Software and The Behavioural Insights Team ride Greenhouse's EU host
+  (eu~ tokens), as Virgin Active and Nesta do.
+- Each board was re-read once live on 2026-12-31 (one reader per vendor host, >= 1.1 s apart, every list read 200, no 429 or
+  challenge; two first tries at a mistyped Greenhouse EU API host did not resolve, the retries on boards.eu.greenhouse.io
+  read 200); the same-day-share and no-real-roles checks passed again and none went dark. Left out for the owner:
+  Warner Music Group's Lever board (lever:wmg; the employer of the carried Workday WMG sites), Iron Bow Technologies
+  (greenhouse:ironbowtechnologies; every apply link is on a HubSpot sandbox site) and round 5's 25 bulk re-publish boards. Nothing repointed, renamed or removed; RETIRED_TWIN_KEYS unchanged.
+- layoff-filings ships the byte-identical copy as 2026-12-30.6. board-collisions and the Workday multi-site list
+  regenerate unchanged, so agent-mcp does not move.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r6.sh (FJ6-0..FJ6-5, FJ6-x); set
+  VDFJ6_DEPLOYED_AT to the paste time. FJ6-4 checks status's catalogDigest is .127's (924be033da6eb7d3); FJ6-3 refuses sandbox/staging apply hosts.
+- Upload tally (job-board/** + _shared/**): 4,273,946 -> 4,284,556 bytes (+10,610, ~30 B a board), 155,444 under the
+  4,440,000 trigger.
+
 ## 2026-09-09.126
 
 Free jobs search, round 4, 2026-12-31 (feat/1230-free-jobs-search-r4), on .125. No migration. Room, not boards: the owner

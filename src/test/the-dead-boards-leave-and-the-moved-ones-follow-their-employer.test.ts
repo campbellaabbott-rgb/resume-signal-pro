@@ -50,6 +50,7 @@ import { as121 } from "./board-1230/as121";
 import { as122, twins122 } from "./board-1230/as122";
 import { as123, twins123 } from "./board-1230/as123";
 import { as124 } from "./board-1230/as124";
+import { as126 } from "./board-1230/as126";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
@@ -74,7 +75,7 @@ const ROW_A = (JSON.parse(read("src/test/fixtures/board-103-row-a-2026-11-17.jso
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const tokenOf = (k: string) => k.slice(k.indexOf(":") + 1);
 /** The catalogue as .103 left it: .104's manifest undone. */
-const BOARDS = as103(as121(as122(as123(as124(JOB_SOURCES)))).map((s) => ({ key: key(s), name: s.name })));
+const BOARDS = as103(as121(as122(as123(as124(as126(JOB_SOURCES))))).map((s) => ({ key: key(s), name: s.name })));
 const KEYS = BOARDS.map((b) => b.key);
 const HAS = new Set(KEYS);
 const TOKENS = new Set(KEYS.map(tokenOf));
