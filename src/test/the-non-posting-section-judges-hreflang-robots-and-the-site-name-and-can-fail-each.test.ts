@@ -162,7 +162,7 @@ describe("the files as they ship: N8, N9 and N10 PASS, and nothing FAILs", () =>
   it("prints PASS for N8, N9 and N10 and no FAIL anywhere", () => {
     expect(fails(lines), show(lines)).toEqual([]);
     for (const c of ["N8", "N9", "N10"]) expect(verdicts(lines, c), `${c}\n${show(lines)}`).toEqual(["PASS"]);
-    expect(line(lines, "N9")).toMatch(/none of its 16 groups opens with a line allowing the whole site, and every one disallows \/admin\/claims, \/auth, \/account/);
+    expect(line(lines, "N9")).toMatch(/none of its 19 groups opens with a line allowing the whole site, and every one disallows \/admin\/claims, \/auth, \/account/);
     expect(line(lines, "N10")).toMatch(/"Resume Booster", gives site\.test as its alternateName/);
   });
   it("reads every alternate of every sampled cluster page, each once, robots.txt once, and only with GETs of the site", () => {
@@ -190,7 +190,7 @@ describe("the files as they stood before this change: N8 PASS, N9 FAIL, N10 FAIL
     expect(ROBOTS_BEFORE).not.toBe(ROBOTS);
     expect(WEBSITE_LD_BEFORE).not.toBe(WEBSITE_LD);
     expect(verdicts(lines, "N8"), show(lines)).toEqual(["PASS"]);
-    expect(line(lines, "N9"), show(lines)).toMatch(/^FAIL {2}N9 robots\.txt: 15 of its 16 groups open with a line allowing the whole site \(Googlebot, Bingbot, /);
+    expect(line(lines, "N9"), show(lines)).toMatch(/^FAIL {2}N9 robots\.txt: 18 of its 19 groups open with a line allowing the whole site \(Googlebot, Bingbot, /);
     expect(line(lines, "N9")).toMatch(/Googlebot allows \/admin\/claims by the longest match/);
     expect(line(lines, "N10"), show(lines)).toMatch(/^FAIL {2}N10 \/'s WebSite node gives no alternateName naming site\.test \(it has null\)/);
   });
@@ -261,7 +261,7 @@ describe("N9 FAILs a robots.txt that lets a reader in", () => {
     const opened = ROBOTS.replace("User-agent: GPTBot\n", "User-agent: GPTBot\nAllow: /\n");
     expect(opened).not.toBe(ROBOTS);
     const l = line(run(goodSite({ robots: opened })).lines, "N9");
-    expect(l).toMatch(/^FAIL {2}N9 robots\.txt: 1 of its 16 groups open with a line allowing the whole site \(GPTBot\), and 3 reading\(s\) of \/admin\/claims, \/auth, \/account come out allowed; e\.g\. GPTBot allows \/admin\/claims by the first match/);
+    expect(l).toMatch(/^FAIL {2}N9 robots\.txt: 1 of its 19 groups open with a line allowing the whole site \(GPTBot\), and 3 reading\(s\) of \/admin\/claims, \/auth, \/account come out allowed; e\.g\. GPTBot allows \/admin\/claims by the first match/);
     expect(l).not.toMatch(/by the longest match/);
   });
   it("the * group without /admin/ is caught by both readings", () => {
@@ -269,13 +269,13 @@ describe("N9 FAILs a robots.txt that lets a reader in", () => {
     const noAdmin = ROBOTS.slice(0, at) + ROBOTS.slice(at).replace("Disallow: /admin/\n", "");
     expect(noAdmin).not.toBe(ROBOTS);
     const l = line(run(goodSite({ robots: noAdmin })).lines, "N9");
-    expect(l).toMatch(/^FAIL {2}N9 robots\.txt: 0 of its 16 groups .*2 reading\(s\) .*\* allows \/admin\/claims by the longest match; \* allows \/admin\/claims by the first match$/);
+    expect(l).toMatch(/^FAIL {2}N9 robots\.txt: 0 of its 19 groups .*2 reading\(s\) .*\* allows \/admin\/claims by the longest match; \* allows \/admin\/claims by the first match$/);
   });
   it("a robots.txt with no * group FAILs, though every group it does hold is sound", () => {
     const at = ROBOTS.indexOf("User-agent: *\n");
     expect(at).toBeGreaterThan(0);
     const noStar = ROBOTS.slice(0, at);
-    expect(line(run(goodSite({ robots: noStar })).lines, "N9")).toMatch(/^FAIL {2}N9 robots\.txt: none of its 15 group\(s\) names \*, so a reader no group names may read \/admin\/claims, \/auth, \/account/);
+    expect(line(run(goodSite({ robots: noStar })).lines, "N9")).toMatch(/^FAIL {2}N9 robots\.txt: none of its 18 group\(s\) names \*, so a reader no group names may read \/admin\/claims, \/auth, \/account/);
     const oneBot = "User-agent: meta-externalagent\nDisallow: /\n";
     expect(line(run(goodSite({ robots: oneBot })).lines, "N9")).toMatch(/^FAIL {2}N9 robots\.txt: none of its 1 group\(s\) names \*/);
   });
