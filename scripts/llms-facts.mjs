@@ -67,28 +67,38 @@ export function restateExploreBoards(text, anchor) {
   return text.replace(EXPLORE, `across all ${fmt(anchor.boards)} company job boards on the board (as of ${anchor.asOf})`);
 }
 
-/** The values the Key facts block is built from, each read from a sentence the bake wrote. */
+/**
+ * The values the Key facts block is built from, each read from a sentence the
+ * bake wrote. A claim is carried only while its source sentence is there: a
+ * tool, a "free", a dialog's behaviour, a date on an outside source.
+ */
 export function readSources(llms) {
   const t = llms ?? "";
   const pick = (re) => re.exec(t)?.[1] ?? null;
   const reach = /Your AI searches (\d[\d,]*) of the (\d[\d,]*) open postings: [^.]+\. Counted ([^.]+?) UTC\./.exec(t);
-  const linked = (p) => t.includes(`](${SITE}${p})`) || t.includes(`](${SITE}${p}#`);
+  const linked = (p) => t.includes(`](${SITE}${p})`) || t.includes(`](${SITE}${p}#`) || t.includes(`${SITE}${p} `);
+  const tools = [
+    // [page, source sentence, what the block says]
+    ["/resume-checker", /free diagnostic resume scanner/i, /Free scan requires no signup/.test(t) ? "a résumé scanner, no signup" : "a résumé scanner"],
+    ["/jobs", /Free deterministic resume-fit scoring against any posting/, "résumé-fit scoring against any posting"],
+    ["/builder", /Free structured builder with professionally typeset PDF and DOCX export/, "a résumé builder with PDF and DOCX export"],
+  ];
   return {
     anchor: boardAnchor(t),
+    whatItIs: /A live job board of jobs straight from employers' own hiring systems/.test(t),
+    searchFree: /Free, signed out: search the board/.test(t),
     sources: pick(/own hiring system \(([^)]+)\), not copied from other job boards/),
     mcpUrl: pick(/MCP server address \(Streamable HTTP\): (https:\/\/\S+?)(?=[\s,;)]|\.\s|$)/),
     apiUrl: pick(/API address: (https:\/\/\S+?)(?=[\s,;)]|\.\s|$)/),
+    apiFreeKeys: /with free self-serve keys/.test(t),
     addToClaude: pick(/Add to Claude in one step: (https:\/\/claude\.ai\/\S+?)(?=\s)/),
+    addToClaudeDoes: pick(/Add to Claude in one step: https:\/\/claude\.ai\/\S+ (opens Claude's custom-connector dialog[^;.]*; you confirm it there)/),
     registry: pick(/listed in the official MCP registry as (work\.[A-Za-z0-9.-]+\/[A-Za-z0-9-]+)/),
     reach: reach ? { searched: num(reach[1]), of: num(reach[2]), at: reach[3] } : null,
     neverSubmits: /Resume Booster never submits an application for anyone/.test(t),
-    chatgptFreeCannot: /ChatGPT Free cannot add a custom connector/.test(t),
+    chatgptFreeCannot: pick(/ChatGPT Free cannot add a custom connector( \([^)]*\))?/) ?? (/ChatGPT Free cannot add a custom connector/.test(t) ? "" : null),
     claudeFreeCan: /Claude's free plan can add one/.test(t),
-    tools: [
-      ["/resume-checker", "a résumé scanner"],
-      ["/jobs", "résumé-fit scoring against any posting"],
-      ["/builder", "a résumé builder with PDF and DOCX export"],
-    ].filter(([p]) => linked(p) || (p === "/resume-checker" && t.includes(`${SITE}/resume-checker`))),
+    tools: tools.filter(([p, src]) => linked(p) && src.test(t)).map(([p, , what]) => [p, what]),
     pricingLinked: linked("/pricing"),
     agentsLinked: linked("/agents"),
     dataApiLinked: linked("/data-api"),
@@ -96,18 +106,17 @@ export function readSources(llms) {
 }
 
 const KEY_FACTS_HEAD = "## Key facts";
+const IN_LLMS = "each line restates a sentence further down this file";
+const IN_FULL = "each line restates a sentence of /llms.txt";
 
 /** The block, or "" when the file holds no exact dated board reading. */
-export function keyFactsBlock(llms) {
+export function keyFactsBlock(llms, { where = IN_LLMS } = {}) {
   const s = readSources(llms);
   if (!s.anchor) return "";
   const a = s.anchor;
-  const lines = [
-    `${KEY_FACTS_HEAD} (each line restates a sentence further down this file; figures as of ${a.asOf})`,
-    "",
-    `- What it is: Resume Booster (${SITE}) is a free job board of live postings read from employers' own hiring systems, with free résumé tools.`,
-    `- Size: ${fmt(a.total)} open postings on ${fmt(a.boards)} company job boards with roles open, as of ${a.asOf}. It counts boards, not employers: one employer can run several boards.`,
-  ];
+  const lines = [`${KEY_FACTS_HEAD} (${where}; figures as of ${a.asOf})`, ""];
+  if (s.whatItIs) lines.push(`- What it is: Resume Booster (${SITE}) is a live job board of jobs straight from employers' own hiring systems${s.searchFree ? "; searching it is free, with no account" : ""}.`);
+  lines.push(`- Size: ${fmt(a.total)} openings on ${fmt(a.boards)} company job boards, as of ${a.asOf}.`);
   if (s.sources) {
     lines.push(`- Where the jobs come from: each employer's own hiring system (${s.sources}), not copied from other job boards.${s.neverSubmits ? " You apply on the employer's own site; Resume Booster never submits an application for anyone." : ""}`);
   }
@@ -117,19 +126,20 @@ export function keyFactsBlock(llms) {
     lines.push(`- Free tools: ${list}.${s.pricingLinked ? ` Prices and daily limits: ${SITE}/pricing.` : ""}`);
   }
   if (s.mcpUrl) {
-    const reach = s.reach && s.reach.of === a.total
-      ? ` It searches ${fmt(s.reach.searched)} of the ${fmt(s.reach.of)} open postings (counted ${s.reach.at} UTC).`
+    const reach = s.reach
+      ? ` The server searches ${fmt(s.reach.searched)} of the ${fmt(s.reach.of)} open postings (counted ${s.reach.at} UTC).`
       : "";
-    lines.push(`- Your own AI: Claude, ChatGPT and Claude Code can search the board through the MCP server at ${s.mcpUrl}${s.registry ? ` (official MCP registry name ${s.registry})` : ""}${s.agentsLinked ? `; setup at ${SITE}/agents` : ""}.${s.chatgptFreeCannot ? ` ChatGPT's free plan cannot add a custom connector${s.claudeFreeCan ? "; Claude's free plan can" : ""}.` : ""}${reach}`);
+    const chatgpt = s.chatgptFreeCannot != null ? ` ChatGPT's free plan cannot add a custom connector${s.chatgptFreeCannot}${s.claudeFreeCan ? "; Claude's free plan can" : ""}.` : "";
+    lines.push(`- Your own AI: Claude, ChatGPT and Claude Code can search the board through the MCP server at ${s.mcpUrl}${s.registry ? ` (official MCP registry name ${s.registry})` : ""}${s.agentsLinked ? `; setup at ${SITE}/agents` : ""}.${reach}${chatgpt}`);
   }
-  if (s.addToClaude) lines.push(`- Add to Claude: ${s.addToClaude} opens Claude's custom-connector dialog with the address filled in; you confirm it there.`);
-  if (s.apiUrl) lines.push(`- Data API: a read-only JSON API at ${s.apiUrl} with free self-serve keys${s.dataApiLinked ? `; documentation at ${SITE}/data-api` : ""}.`);
+  if (s.addToClaude && s.addToClaudeDoes) lines.push(`- Add to Claude: ${s.addToClaude} ${s.addToClaudeDoes}.`);
+  if (s.apiUrl) lines.push(`- Data API: a read-only JSON API at ${s.apiUrl}${s.apiFreeKeys ? " with free self-serve keys" : ""}${s.dataApiLinked ? `; documentation at ${SITE}/data-api` : ""}.`);
   return `${lines.join("\n")}\n`;
 }
 
 /** Put (or replace) the block before the file's first "## " heading. */
 export function withKeyFacts(text, block) {
-  const re = new RegExp(`${KEY_FACTS_HEAD}[^\\n]*\\n[\\s\\S]*?(?=\\n## |$)`);
+  const re = new RegExp(`^${KEY_FACTS_HEAD}(?: [^\\n]*)?\\n[\\s\\S]*?(?=\\n## |$(?![\\s\\S]))`, "m");
   let t = re.test(text) ? text.replace(re, "").replace(/\n{3,}(?=## )/, "\n\n") : text;
   if (!block) return t;
   const at = t.search(/^## /m);
@@ -146,7 +156,7 @@ export function restateFactFiles({ llms, llmsFull }) {
   if (typeof llmsFull === "string") {
     const full = fullAnchor(llmsFull);
     const same = anchor && full && full.total === anchor.total && full.boards === anchor.boards && full.asOf === anchor.asOf;
-    out.llmsFull = withKeyFacts(restateExploreBoards(llmsFull, anchor), same ? block : "");
+    out.llmsFull = withKeyFacts(restateExploreBoards(llmsFull, anchor), same ? keyFactsBlock(nextLlms, { where: IN_FULL }) : "");
   }
   return out;
 }
@@ -186,21 +196,25 @@ export const OTHER_AI_TOOLS = /\b(?:Gemini|Copilot|Grok|DeepSeek|Le Chat|Meta AI
 export function listedPaths(text, { full = false } = {}) {
   const out = new Set();
   const re = full
-    ? /^- [^:\n]+: (https:\/\/resumebooster\.work(?:\/[A-Za-z0-9._~/-]*)?)/gm
-    : /\]\((https:\/\/resumebooster\.work(?:\/[^)#?\s]*)?)[)#?]/g;
+    ? /^- [^:\n]+: (https:\/\/resumebooster\.work(?:\/[A-Za-z0-9._~/-]*)?)(\{)?/gm
+    : /\]\((https:\/\/resumebooster\.work(?:\/[^)#?\s{]*)?)(\{)?/g;
   let m;
   while ((m = re.exec(text ?? ""))) {
+    // A templated address (/roles/{slug}) names a family of pages, not a page.
+    if (m[2]) continue;
     const p = (m[1].slice(SITE.length).replace(/[.,;:]+$/, "").replace(/\/+$/, "")) || "/";
-    if (!p.includes("{")) out.add(p);
+    out.add(p);
   }
   return [...out];
 }
 
-const BOARDS_FIG = /(\d[\d,]*)(\+?) company job boards/g;
+const BOARDS_FIG = /(\d[\d,]*)(\+?) (?:company job boards|companies on the board)/g;
+// The board reading's own sentences. The connector's reach ("of the N open
+// postings") is a separate read with its own time; it is judged against the
+// baked /agents page, not against this reading.
 const TOTAL_FIGS = [
-  /(\d[\d,]*)(\+?) openings from/g,
+  /(\d[\d,]*)(\+?) openings (?:from|on)/g,
   /(\d[\d,]*)(\+?) live postings from/g,
-  /of the (\d[\d,]*)(\+?) open postings/g,
 ];
 
 /**
@@ -259,12 +273,6 @@ export function llmsFactProblems({ llms, llmsFull = "", pages = {}, exists = nul
   const dataApi = pages["/data-api"];
   if (dataApi != null && s.apiUrl && !pageText(dataApi).includes(s.apiUrl.replace(/\/v1$/, ""))) problems.push(`llms.txt: the API address ${s.apiUrl} is not on the baked /data-api page`);
   if (anchor) {
-    const home = pages["/"];
-    if (home != null) {
-      for (const m of pageText(home).matchAll(/(\d[\d,]*) open postings\s*·?\s*counted (\d{1,2} [A-Z][a-z]{2} \d{4})/g)) {
-        if (m[2] === pageDay(anchor.asOf) && num(m[1]) !== anchor.total) problems.push(`the homepage prints "${m[1]} open postings" counted ${m[2]}; llms.txt says ${fmt(anchor.total)} as of the same day`);
-      }
-    }
     const jobs = pages["/jobs"];
     if (jobs != null) {
       for (const m of pageText(jobs).matchAll(BOARDS_FIG)) {

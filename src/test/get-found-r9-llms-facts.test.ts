@@ -19,7 +19,12 @@ import * as F from "../../scripts/llms-facts.mjs";
 import { skipWithoutDist } from "./helpers/built-output";
 
 const ROOT = resolve(__dirname, "../..");
-const TEMPLATE = readFileSync(join(ROOT, "public/llms.txt"), "utf8");
+// The checked-in file, with its headline put back to the floor form it is
+// committed in: a local live bake writes the restated headline back to
+// public/llms.txt, and these tests must not depend on whether one ran.
+const TEMPLATE = readFileSync(join(ROOT, "public/llms.txt"), "utf8")
+  .replace(/[\d,]+\+? openings from [\d,]+\+? company job boards(?: \(as of [^)]*\))?/, "950,000+ openings from 29,000+ company job boards (as of 2026-10-18)")
+  .replace(/across all [\d,]+\+?( company job boards on the board)(?: \(as of [^)]*\))?/, "across all 29,000+$1");
 const MCP = /MCP server address \(Streamable HTTP\): (\S+)/.exec(TEMPLATE)![1];
 const API = /API address: (\S+)/.exec(TEMPLATE)![1];
 
@@ -38,6 +43,7 @@ const FULL = [
   "## Prices and limits (as of 2026-10-26)",
   "",
   `- MCP server for AI agents: https://resumebooster.work/agents — address ${MCP}. Cursor pagination and ETags.`,
+  "- Role keyword pages (166): https://resumebooster.work/roles/{slug} — each title's core skills.",
   "",
 ].join("\n");
 const AGENTS = `<html><body><h1>Connect your agent</h1><p>Your AI searches 728,058 of the 801,783 open postings.</p><code>${MCP}</code><p>registry name work.resumebooster/jobs</p></body></html>`;
@@ -94,13 +100,15 @@ describe("the Key facts block", () => {
 
   it("states what the site is, its dated size, where jobs come from, the free tools, the MCP server and the API", () => {
     expect(block).toMatch(/^## Key facts .*as of 2026-12-29\)/);
-    expect(block).toContain("801,783 open postings on 28,623 company job boards with roles open, as of 2026-12-29");
+    expect(block).toContain("801,783 openings on 28,623 company job boards, as of 2026-12-29");
+    expect(block).toContain("live job board of jobs straight from employers' own hiring systems; searching it is free, with no account");
     expect(block).toMatch(/each employer's own hiring system \(Workday[^)]*\), not copied from other job boards/);
     expect(block).toContain("Resume Booster never submits an application for anyone");
     expect(block).toContain("https://resumebooster.work/resume-checker");
     expect(block).toContain(`MCP server at ${MCP}`);
     expect(block).toContain(`JSON API at ${API}`);
-    expect(block).toContain("It searches 728,058 of the 801,783 open postings (counted 29 Dec 2026, 19:31 UTC)");
+    expect(block).toContain("The server searches 728,058 of the 801,783 open postings (counted 29 Dec 2026, 19:31 UTC)");
+    expect(block).toMatch(/ChatGPT's free plan cannot add a custom connector \(OpenAI's pricing page, read [^)]+\); Claude's free plan can\./);
   });
 
   it("sits before the first section, once, and a second run changes nothing", () => {
@@ -111,8 +119,8 @@ describe("the Key facts block", () => {
     expect(again.llmsFull).toBe(out.llmsFull);
   });
 
-  it("goes into llms-full.txt only when its own board sentence reads the same", () => {
-    expect(out.llmsFull).toContain("## Key facts");
+  it("goes into llms-full.txt only when its own board sentence reads the same, saying its lines come from /llms.txt", () => {
+    expect(out.llmsFull).toContain("## Key facts (each line restates a sentence of /llms.txt;");
     const other = F.restateFactFiles({ llms: BAKED, llmsFull: FULL.replace("801,783 live postings", "800,000 live postings") });
     expect(other.llmsFull).not.toContain("## Key facts");
   });
@@ -121,6 +129,10 @@ describe("the Key facts block", () => {
     const noApi = BAKED.replace(/API address: \S+/, "API address withheld");
     expect(F.keyFactsBlock(noApi)).not.toContain("Data API:");
     expect(F.keyFactsBlock(TEMPLATE)).toBe("");
+    // A tool is named only while the sentence that offers it is there.
+    const noFit = BAKED.replace(/Free deterministic resume-fit scoring against any posting/, "Resume-fit scoring");
+    expect(F.keyFactsBlock(noFit)).not.toContain("résumé-fit scoring");
+    expect(F.keyFactsBlock(BAKED.replace(/with free self-serve keys/g, "with keys"))).not.toContain("free self-serve keys");
     const code = readFileSync(join(ROOT, "scripts/llms-facts.mjs"), "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
     // No count of postings or boards is written into the module.
     expect(code).not.toMatch(/\b\d{1,3},\d{3}\b/);
@@ -143,10 +155,11 @@ describe("the guard", () => {
 
   it("fails a floor beside the exact reading, as the served file had it", () => {
     expect(run({ llms: BAKED }).join("\n")).toMatch(/"26,000\+ company job boards" is a floor beside the exact reading of 28,623/);
+    expect(run({ llms: `${good.llms}\nacross all 26,000+ companies on the board` }).join("\n")).toMatch(/"26,000\+ companies on the board" is a floor/);
   });
 
   it("fails a board count or a total that disagrees with the headline, in either file", () => {
-    expect(run({ llms: good.llms.replace("28,623 company job boards with roles open", "28,000 company job boards with roles open") }).join("\n")).toMatch(/"28,000 company job boards" disagrees/);
+    expect(run({ llms: good.llms.replace("28,623 company job boards, as of", "28,000 company job boards, as of") }).join("\n")).toMatch(/"28,000 company job boards" disagrees/);
     expect(run({ llmsFull: good.llmsFull!.replace("801,783 live postings", "799,000 live postings") }).join("\n")).toMatch(/llms-full\.txt: "799,000 live postings from" disagrees/);
     expect(run({ llmsFull: good.llmsFull!.replace("right now (as of 2026-12-29)", "right now (as of 2026-12-28)") }).join("\n")).toMatch(/dated 2026-12-28/);
   });
@@ -159,9 +172,11 @@ describe("the guard", () => {
     expect(run({ llms: withAdd }).join("\n")).toMatch(/Add to Claude link the baked \/agents page does not carry/);
   });
 
-  it("fails a homepage or /jobs figure that disagrees on the same day, and not one from another day", () => {
-    expect(run({ pages: { ...PAGES, "/": HOME.replace("801,783", "790,000") } }).join("\n")).toMatch(/homepage prints "790,000 open postings"/);
-    expect(run({ pages: { ...PAGES, "/": HOME.replace("801,783", "790,000").replace("29 Dec", "28 Dec") } })).toEqual([]);
+  it("fails an exact /jobs board figure that disagrees, and leaves the connector's own read to /agents", () => {
+    // The reach total is a separate read with its own time: it is judged
+    // against /agents, never against the board reading.
+    const otherRead = good.llms.replace(/728,058 of the 801,783 open postings/g, "728,000 of the 801,500 open postings");
+    expect(run({ llms: otherRead, pages: { ...PAGES, "/agents": AGENTS.replace("728,058 of the 801,783", "728,000 of the 801,500") } })).toEqual([]);
     expect(run({ pages: { ...PAGES, "/jobs": JOBS.replace(/28,623/g, "28,000") } }).join("\n")).toMatch(/\/jobs prints "28,000 company job boards"/);
   });
 
@@ -169,6 +184,9 @@ describe("the guard", () => {
     const missing = new Set(["/explore"]);
     const exists = (p: string) => !missing.has(p);
     expect(run({ exists }).join("\n")).toMatch(/lists \/explore, a page this build did not write/);
+    // A templated address names a family of pages, not the index above it.
+    expect(F.listedPaths(FULL, { full: true })).not.toContain("/roles");
+    expect(F.listedPaths("- [x](https://resumebooster.work/roles/{slug})")).toEqual([]);
     expect(run({ exists: () => true, sitemapPaths: ["/", "/terms"] })).toEqual([]);
     expect(run({ exists: (p: string) => p !== "/terms", sitemapPaths: ["/", "/terms"] }).join("\n")).toMatch(/every sitemap page is prerendered; 1 are not \(\/terms\)/);
   });
