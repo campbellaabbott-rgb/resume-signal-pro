@@ -8,7 +8,7 @@
  *
  * MEASURING: every link carries data-company-click (the row's token),
  * data-company-click-kind (roles | field | profile) and
- * data-company-click-section (known | all | insight | rail; a rail tile adds data-company-rail, the rail id), so a click counter that
+ * data-company-click-section (known | all | insight | rail | compare; a rail tile adds data-company-rail, the rail id), so a click counter that
  * reads data-* attributes can count which employers send seekers to the
  * board. No tracking code runs here.
  */
@@ -20,7 +20,7 @@ import { count as fmtCount } from "@/lib/format";
 import { tPlural } from "@/lib/company/plural";
 import { rolesHref, type BoardFacts, type DirectoryRow } from "./directory-model";
 
-export type ClickSection = "known" | "all" | "insight" | "rail";
+export type ClickSection = "known" | "all" | "insight" | "rail" | "compare";
 
 export const clickAttrs = (token: string, kind: "roles" | "field" | "profile", section: ClickSection) => ({
   "data-company-click": token,

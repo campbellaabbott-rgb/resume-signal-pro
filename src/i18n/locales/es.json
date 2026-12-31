@@ -4019,7 +4019,7 @@
     "verdictGo": "Vale la pena aplicar ya",
     "verdictCaution": "Aplica con expectativas",
     "verdictNeutral": "Lo que dicen los datos",
-    "takedownsLast24h": "{{n}} ofertas retiradas en las últimas 24 horas",
+    "takedownsLast24h": "{{n}} ofertas retiradas por sus empresas en las últimas 24 horas, quitadas del tablón para mantenerlo actualizado",
     "recheckLine": "feed mediano re-verificado hace {{m}} min",
     "chipWeek": "Esta semana",
     "chipRemote": "Remoto",

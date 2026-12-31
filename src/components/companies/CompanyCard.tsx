@@ -23,6 +23,7 @@ import { MOSTLY_SHARE, TILE_MIN_READ, isMost, rolesHref, type BoardFacts, type B
 import { CompanyLogo } from "./CompanyLogo";
 import { TileInsights } from "./TileInsights";
 import { RoleLinks, clickAttrs, type ClickSection } from "./RoleLinks";
+import { TileActions } from "./TileActions";
 
 const CompanyDetails = lazy(() => import("./CompanyDetails"));
 
@@ -136,6 +137,7 @@ export function CompanyCard({ row, facts, growth, layoff, field = null, factsUna
         <RoleLinks row={row} facts={read} section={section} field={field} figure={openFigure} countShown={!field && row.open !== null} />
       </div>
       <div className="relative z-10 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
         {!row.collided ? (
           <button
             type="button"
@@ -151,6 +153,8 @@ export function CompanyCard({ row, facts, growth, layoff, field = null, factsUna
               : t("companyProfile.directory.more", "More about {{company}}", { company: row.name })}
           </button>
         ) : null}
+        <span className="ml-auto"><TileActions row={row} /></span>
+        </div>
         {open && !row.collided ? (
           <div id={detailsId} className="mt-3 border-t border-border pt-3">
             <Suspense fallback={<Skeleton className="h-16 w-full" />}>

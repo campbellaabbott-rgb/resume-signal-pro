@@ -31,6 +31,9 @@ const VERB_KEYS = [
   "agentState.sender-offline",
   "agentControls.pause.active",
   "agentControls.pause.resumeNow",
+  "accountView.ssResume",
+  "accountView.ssResumeAria",
+  "accountView.alertResumeAria",
 ];
 
 /**

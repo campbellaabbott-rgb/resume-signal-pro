@@ -71,6 +71,18 @@ const SEED = `
   CREATE TABLE public.search_digest_sent (search_id uuid, posting_id text);
 `;
 
+const LATER_SCHEMA = `
+  CREATE TABLE IF NOT EXISTS public.job_alerts (id uuid PRIMARY KEY, email text, params jsonb, label text, locale text,
+    status text, created_at timestamptz, confirmed_at timestamptz, last_sent_at timestamptz, last_attempted_at timestamptz);
+  ALTER TABLE public.user_job_searches ADD COLUMN IF NOT EXISTS locale text, ADD COLUMN IF NOT EXISTS last_seen_at timestamptz,
+    ADD COLUMN IF NOT EXISTS digest_cadence text, ADD COLUMN IF NOT EXISTS fit_threshold integer, ADD COLUMN IF NOT EXISTS digest_opt_in boolean,
+    ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now(), ADD COLUMN IF NOT EXISTS digest_last_sent_at timestamptz,
+    ADD COLUMN IF NOT EXISTS digest_attempted_at timestamptz;
+  REVOKE INSERT, UPDATE ON public.user_job_searches FROM PUBLIC, anon, authenticated;
+  GRANT INSERT (user_id, name, params, digest_opt_in, fit_threshold, digest_cadence, locale, last_seen_at) ON public.user_job_searches TO authenticated;
+  GRANT UPDATE (user_id, name, params, digest_opt_in, fit_threshold, digest_cadence, locale, last_seen_at) ON public.user_job_searches TO authenticated;
+`;
+
 let pg: PGlite;
 let client: PgSupabase;
 let search: EdgeHandler;
@@ -84,6 +96,10 @@ const asked: string[] = [];
 beforeAll(async () => {
   pg = new PGlite({ parsers: { 1184: iso } });
   await bootMailDoorDb({ db: pg, seed: SEED });
+  // 20261230130000 redefines the saved-search claim in the file that also gives job_alerts
+  // (20261208100000) its pause and rhythm columns, and checks the columns a signed-in reader may
+  // write: the reduced schema gets that table and those columns, written as production has them.
+  await pg.exec(LATER_SCHEMA);
   for (const f of LATER_CLAIMS) await pg.exec(readFileSync(resolve(MIG_DIR, f), "utf8"));
   client = new PgSupabase(pg);
   const g = globalThis as Record<string, unknown>;
