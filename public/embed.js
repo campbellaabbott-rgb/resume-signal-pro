@@ -47,7 +47,9 @@
  *   https://resumebooster.work/jobs?utm_source=widget&utm_medium=widget&utm_campaign=credit
  * (a second-chance board's: /jobs/second-chance?utm_source=partner-sc&...).
  * A credit copied before version 3 links the bare address; this script adds
- * the same tags to it, and only to a credit link whose address is exactly
+ * the credit tags to it (utm_source "widget" for /jobs, "partner-sc" for the
+ * second-chance hub: a board's own data-source tag is not carried back onto an
+ * old credit), and only to a credit link whose address is exactly
  * https://resumebooster.work/jobs or https://resumebooster.work/jobs/second-chance.
  * A credit the site owner pointed elsewhere, or gave its own query, is left
  * as written. The tag never names the page: the source is "widget" or the
@@ -129,6 +131,19 @@
         } catch (e) { /* leave it */ }
       }
     }
+  }
+
+  /** Whether a mutation batch added a credit (or something holding one): only then is the page looked at again. */
+  function creditAdded(records) {
+    for (var i = 0; i < records.length; i++) {
+      var nodes = records[i].addedNodes || [];
+      for (var j = 0; j < nodes.length; j++) {
+        var n = nodes[j];
+        if (n.nodeType !== 1) continue;
+        if (isCredit(n) || (n.querySelector && n.querySelector(".resumebooster-credit, [data-rb-credit]"))) return true;
+      }
+    }
+    return false;
   }
 
   function host() {
@@ -301,7 +316,7 @@
     }
     if (removed) prune();
     quietCredits();
-    tagCredits();
+    if (creditAdded(records)) tagCredits();
   }
   var watcher = null;
   function watch() {

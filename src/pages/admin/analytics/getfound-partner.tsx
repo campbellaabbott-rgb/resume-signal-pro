@@ -57,8 +57,8 @@ export function PartnerCredit({ d }: { d: Record<string, unknown> }) {
       </section>
       <section aria-label="Pages showing a board" className="rounded-lg border border-border p-2 text-xs" data-gf-embeds>
         <h4 className="font-semibold text-foreground mb-1">Pages showing a board</h4>
-        <p className="text-muted-foreground mb-1">Each time a board's frame drew itself on someone's page. A page view on their site, not a visit to ours, so it is in no count above. Partner sites are the referring hosts of general boards; a second-chance or tagged board, and the builder's own preview, send none. A floor: a frame loads only near the screen, and records only where analytics runs.</p>
-        <p data-gf-embeds-totals>Frame loads {n("frame_loads", em)}, browsers {n("browsers", em)}, partner sites {n("partner_hosts", em)}, loads with no referrer {n("no_referrer_loads", em)}, searches in a frame {n("searches_in_frames", em)}.</p>
+        <p className="text-muted-foreground mb-1">Times a board's frame drew itself on someone's page, once per tab visit (reloads and further pages in the same tab are one). A page view on their site, not a visit to ours, so it is in no count above. Partner sites are the referring hosts of general boards; a second-chance or tagged board sends none; a preview link opened from an assistant, a search or a social page is no partner page. A floor: a frame loads only near the screen, and records only where analytics runs.</p>
+        <p data-gf-embeds-totals>Frame loads {n("frame_loads", em)}, browsers {n("browsers", em)}, partner sites {n("partner_hosts", em)}, loads with no referrer {n("no_referrer_loads", em)}, preview links opened elsewhere {n("not_partner_loads", em)}, searches in a frame {n("searches_in_frames", em)}.</p>
         {frameHosts.length ? (
           <ul className="mt-1 space-y-0.5" data-gf-embeds-hosts>
             {frameHosts.map((r) => <li key={String(r.host)}>{String(r.host)}: {fmt(r.frame_loads)}</li>)}

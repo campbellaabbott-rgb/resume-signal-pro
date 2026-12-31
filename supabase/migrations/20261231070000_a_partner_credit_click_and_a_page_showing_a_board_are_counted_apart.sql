@@ -30,10 +30,12 @@
 --       so it is left out of every visit count (totals, by_group, by_family,
 --       by_path, by_host) and counted here: frame_loads, browsers,
 --       searches_in_frames, partner_hosts (distinct referring hosts of a
---       general board's frame: how many partner sites showed a board), by_host,
---       and no_referrer_loads (quiet boards, the builder's preview, a preview
---       link opened on its own). A floor: a frame loads only near the screen
---       and records only where analytics runs.
+--       general board's frame read as another site: how many partner sites
+--       showed a board), by_host, no_referrer_loads (quiet boards) and
+--       not_partner_loads (a preview link opened from an assistant, a search
+--       or a social page). One row per frame visit (a tab's visit id), not per
+--       load. A floor: a frame loads only near the screen and records only
+--       where analytics runs.
 --
 -- WHO CAN CALL. The service role only, as before.
 --
@@ -148,10 +150,16 @@ BEGIN
      WHERE s.kept AND NOT s.embed
   ), frames AS (
     -- Round 28: pages showing a board. One row per frame visit begun in the range (the same first-row
-    -- basis and filters); its host is the referrer the frame got: a general board's partner page
-    -- (the origin only, the browser's default policy). A quiet board (a list or its own tag) and the
-    -- builder's own preview send none: '(no referrer)'. A frame's own searches are counted here only.
-    SELECT s.session_id, s.actor, coalesce(public.analytics_referrer_host(s.ref), '(no referrer)') AS fhost,
+    -- basis and filters; a visit id lasts a tab's 30 idle minutes, so reloads and a partner's further
+    -- pages in the same tab are one row). Its host is the referrer the frame got: a general board's
+    -- partner page (the origin only, the browser's default policy) when the browser read it as another
+    -- site (source class referral). A quiet board (a list or its own tag) sends none: '(no referrer)'.
+    -- A preview link opened on its own from an assistant, a search or social page is no partner page:
+    -- '(not a partner page)'. A frame's own searches are counted here only.
+    SELECT s.session_id, s.actor,
+           CASE WHEN public.analytics_referrer_host(s.ref) IS NULL THEN '(no referrer)'
+                WHEN s.grp <> 'other_site' OR public.analytics_referrer_host(s.ref) = 'resumebooster.work' THEN '(not a partner page)'
+                ELSE public.analytics_referrer_host(s.ref) END AS fhost,
            coalesce(p.searched, false) AS searched
       FROM starts s LEFT JOIN per p USING (session_id)
      WHERE s.kept AND s.embed
@@ -280,7 +288,7 @@ BEGIN
         'by_source', (SELECT coalesce(jsonb_agg(jsonb_build_object('source', t.src, 'visits', t.visits, 'alert_signups', t.alerted, 'applied', t.applied)
                         ORDER BY t.visits DESC, t.src), '[]'::jsonb)
                         FROM (SELECT src, count(*) AS visits, count(*) FILTER (WHERE alerted) AS alerted, count(*) FILTER (WHERE applied) AS applied
-                                FROM vis WHERE credit GROUP BY src) t),
+                                FROM vis WHERE credit GROUP BY src ORDER BY count(*) DESC, src LIMIT v_lim) t),
         'by_referring_host', (SELECT coalesce(jsonb_agg(jsonb_build_object('host', t.h, 'visits', t.visits) ORDER BY t.visits DESC, t.h), '[]'::jsonb)
                         FROM (SELECT coalesce(public.analytics_referrer_host(s.ref), '(none)') AS h, count(*) AS visits
                                 FROM vis v JOIN starts s ON s.session_id = v.session_id WHERE v.credit GROUP BY 1
@@ -289,8 +297,9 @@ BEGIN
     -- Round 28: pages showing a board (frame loads), apart from every visit count above.
     'embeds', (SELECT jsonb_build_object(
         'frame_loads', count(*), 'browsers', count(DISTINCT actor), 'searches_in_frames', count(*) FILTER (WHERE searched),
-        'partner_hosts', count(DISTINCT fhost) FILTER (WHERE fhost <> '(no referrer)'),
+        'partner_hosts', count(DISTINCT fhost) FILTER (WHERE fhost NOT IN ('(no referrer)', '(not a partner page)')),
         'no_referrer_loads', count(*) FILTER (WHERE fhost = '(no referrer)'),
+        'not_partner_loads', count(*) FILTER (WHERE fhost = '(not a partner page)'),
         'by_host', (SELECT coalesce(jsonb_agg(jsonb_build_object('host', t.fhost, 'frame_loads', t.n) ORDER BY t.n DESC, t.fhost), '[]'::jsonb)
                       FROM (SELECT fhost, count(*) AS n FROM frames GROUP BY fhost ORDER BY count(*) DESC, fhost LIMIT v_lim) t))
         FROM frames),
@@ -355,7 +364,7 @@ BEGIN
       'humans', CASE WHEN v_humans THEN 'bots left out' ELSE 'bots included' END,
       'unattributed', 'events, not visits: the filters are read on each event''s own row',
       'partner_credit', 'visits that landed from a partner''s credit line (utm_medium=widget, utm_campaign=credit), a subset of by_group''s partner row; the builder page''s own preview (utm_content=builder_preview) is builder_preview_clicks, not a credit visit; the source is the link''s utm_source, never a host',
-      'embeds', 'session_starts of a board''s frame (/embed/jobs): a page showing a board, not a visit, so left out of every visit count and counted here; partner_hosts: distinct referring hosts of a general board''s frame (a quiet board and the builder preview send none); a frame loads only when near the screen and only where analytics runs, so it is a floor',
+      'embeds', 'session_starts of a board''s frame (/embed/jobs): a page showing a board, not a visit, so left out of every visit count and counted here; partner_hosts: distinct referring hosts of a general board''s frame read as another site (a quiet board sends none: no_referrer_loads; a preview link opened from an assistant, search or social page is not_partner_loads; the builder page''s own preview is part of the builder page''s visit); one row per frame visit (a tab''s visit id), not per load; a frame loads only when near the screen and only where analytics runs, so it is a floor',
       'paths', 'by_path: each family''s landing pages from the same visits, normalised (lower case; no query string, fragment or trailing slash; a posting is /jobs/posting/:id, a company /jobs/company/:company, a referral link /r/:code; a slug that is not plain letters, digits and dashes is :other or :slug; a page the site does not route is (unrouted page)); the top paths_per_family per family, the rest as one row, so each family''s paths sum to its row',
       'alerts_table', 'job_alerts rows by created_at (and confirmed_at) in the range, written by the site (connector rows apart), by the page each was made on; the dashboard''s filters do not apply'));
 END;

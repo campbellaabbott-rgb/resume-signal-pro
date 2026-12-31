@@ -21,7 +21,7 @@ const ANSWER = {
     by_referring_host: [{ host: "(none)", visits: 1 }, { host: "partner.example", visits: 1 }],
   },
   embeds: {
-    frame_loads: 4, browsers: 4, searches_in_frames: 1, partner_hosts: 2, no_referrer_loads: 1,
+    frame_loads: 4, browsers: 4, searches_in_frames: 1, partner_hosts: 2, no_referrer_loads: 1, not_partner_loads: 0,
     by_host: [{ host: "a.example", frame_loads: 2 }, { host: "(no referrer)", frame_loads: 1 }, { host: "b.example", frame_loads: 1 }],
   },
 };

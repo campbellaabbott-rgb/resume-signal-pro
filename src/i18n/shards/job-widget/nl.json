@@ -74,7 +74,7 @@
       "employersListLimits": "Deze vacaturebank toont alleen vacatures in de VS. Hij bladert met ‘Meer vacatures tonen’ tot {{max}} vacatures en heeft geen e-mailmeldingen. Voeg data-source=\"your-tag\" toe aan de div om je eigen neutrale tag in te stellen.",
       "credit": "Vacatures van {{brand}}",
       "creditNote": "De code eindigt met één gewone regel op uw pagina, ‘{{credit}}’, met een link naar onze vacaturebank. Die heeft rel=\"nofollow\": een vermelding, geen stem die we van uw site vragen. Houd hem of verwijder hem; de vacaturebank werkt hoe dan ook.",
-      "creditTag": "De link in die regel heeft een label (utm_campaign=credit), zodat we de bezoeken kunnen tellen die hij oplevert. Het label bevat nooit het adres van je site.",
+      "creditTag": "De link in die regel heeft een label (utm_campaign=credit), zodat we de bezoeken kunnen tellen die hij oplevert. Het label bevat nooit het adres van uw site.",
       "partnersTitle": "Voor werkpleinen, bibliotheken, hogescholen en re-integratieprogramma's",
       "partnersLead": "Zet een vacaturebank op uw site voor de mensen die u helpt: alle werkgevers, één vakgebied, één plaats, of alleen de leden van de {{list}}. Kies hieronder, bekijk het voorbeeld, kopieer de code. Gratis, geen account, niets te tekenen.",
       "partnersBasis": "Een tweedekansvacaturebank toont werkgevers die lid zijn van de {{list}}, zoals de eigen ledenpagina ze noemt. Dat is de toezegging van de werkgever, geen belofte van een baan: er kan nog steeds een antecedentenonderzoek zijn, en voor sommige functies gelden wettelijke grenzen.",

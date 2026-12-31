@@ -12,8 +12,9 @@
 #   GF28-3  WITH THE OWNER'S PASSWORD ONLY (RB_ADMIN_KEY in the environment of
 #           the person running this; never written anywhere): get_found for the
 #           last 7 days carries partner_credit and embeds; credit visits +
-#           board-link visits + builder-preview clicks = the Partner sites row;
-#           no credit source holds a dot (never a host). Without it: INFO.
+#           board-link visits + builder-preview clicks = the Partner sites row
+#           (a credit source not shaped like a tag is said as INFO: anyone can
+#           hand-make such a link). Without it: INFO.
 #
 # READ-ONLY. GETs and OPTIONS, and with the password one dashboard read (the
 # key goes to curl on a file descriptor, never on its command line).
@@ -50,8 +51,8 @@ if(!d.partner_credit||!d.embeds){console.log("FAIL  GF28-3 get_found has no part
 const pc=d.partner_credit,em=d.embeds,bad=[];
 const partner=(d.by_group||[]).find((g)=>g.key==="partner")||{visits:0};
 if(Number(pc.visits)+Number(pc.board_link_visits)+Number(pc.builder_preview_clicks)!==Number(partner.visits))bad.push("credit+links+preview "+(Number(pc.visits)+Number(pc.board_link_visits)+Number(pc.builder_preview_clicks))+" vs partner row "+partner.visits);
-if((pc.by_source||[]).some((r)=>String(r.source).includes(".")))bad.push("a credit source holds a dot");
-console.log((bad.length?"FAIL":"PASS")+"  GF28-3 last 7 days: "+pc.visits+" credit visit(s) of "+partner.visits+" partner; "+em.frame_loads+" frame load(s) on "+em.partner_hosts+" partner site(s)"+(bad.length?"; "+bad.join("; "):""));'
+const odd=(pc.by_source||[]).filter((r)=>!/^[a-z0-9-]{1,32}$/.test(String(r.source))).length;
+console.log((bad.length?"FAIL":"PASS")+"  GF28-3 last 7 days: "+pc.visits+" credit visit(s) of "+partner.visits+" partner; "+em.frame_loads+" frame load(s) on "+em.partner_hosts+" partner site(s)"+(odd?"; INFO "+odd+" credit source(s) not shaped like a tag (an edited or hand-made link)":"")+(bad.length?"; "+bad.join("; "):""));'
 else
   echo "INFO  GF28-3 needs RB_ADMIN_KEY in this shell and analytics-dashboard.2026-12-31.1 or later"
 fi

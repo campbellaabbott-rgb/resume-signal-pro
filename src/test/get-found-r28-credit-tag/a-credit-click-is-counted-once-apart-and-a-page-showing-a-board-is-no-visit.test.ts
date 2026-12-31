@@ -20,7 +20,8 @@
  *   organic                 /jobs from a search engine, searches
  *   credit begun before the range (its reload inside is not a visit)
  *   frames (added later)    a.example x2 (one searches), b.example x1, one
- *                           with no referrer (a quiet board), one bot frame
+ *                           with no referrer (a quiet board), a preview link
+ *                           opened from claude.ai (no partner page), one bot frame
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
@@ -76,6 +77,8 @@ visit(FRAMES, "/embed/jobs", ["board_search"], { cls: "referral", ref: "https://
 visit(FRAMES, "/embed/jobs/", [], { cls: "referral", ref: "https://a.example/", inColumns: true });
 visit(FRAMES, "/Embed/jobs?host=b.example", [], { cls: "referral", ref: "https://b.example/" });
 visit(FRAMES, "/embed/jobs", [], { cls: "direct" });
+// The connector's preview link opened from an assistant: no partner page (review M1).
+visit(FRAMES, "/embed/jobs", [], { cls: "ai", ref: "https://claude.ai/", inColumns: true });
 visit(FRAMES, "/embed/jobs", [], { cls: "referral", ref: "https://c.example/", inColumns: true, bot: true });
 
 let db: PGlite;
@@ -188,15 +191,15 @@ describe("pages showing a board", () => {
 
   it("are counted as frame loads with the partner sites that showed one", () => {
     expect(withFrames.embeds).toEqual({
-      frame_loads: 4, browsers: 4, searches_in_frames: 1, partner_hosts: 2, no_referrer_loads: 1,
-      by_host: [{ host: "a.example", frame_loads: 2 }, { host: "(no referrer)", frame_loads: 1 }, { host: "b.example", frame_loads: 1 }],
+      frame_loads: 5, browsers: 5, searches_in_frames: 1, partner_hosts: 2, no_referrer_loads: 1, not_partner_loads: 1,
+      by_host: [{ host: "a.example", frame_loads: 2 }, { host: "(no referrer)", frame_loads: 1 }, { host: "(not a partner page)", frame_loads: 1 }, { host: "b.example", frame_loads: 1 }],
     });
     expect(after.embeds.frame_loads).toBe(0);
   });
 
   it("count bots only when Humans only is off", async () => {
     const all = await G({ humans_only: false });
-    expect(all.embeds.frame_loads).toBe(5);
+    expect(all.embeds.frame_loads).toBe(6);
     expect(all.embeds.partner_hosts).toBe(3);
   });
 

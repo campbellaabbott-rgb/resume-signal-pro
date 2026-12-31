@@ -146,6 +146,21 @@ describe("public/embed.js and a credit pasted before the tag", () => {
     expect(href("np")).toBe(`${ORIGIN}/jobs`);
   });
 
+  it("looks at the page again only when a mutation adds a credit", async () => {
+    document.body.innerHTML = `<div class="${WIDGET_CLASS}"></div>`;
+    embed();
+    // An untagged credit that is already there is changed by hand after the first scan, then an unrelated node is added.
+    const p = document.createElement("p");
+    p.innerHTML = `<span class="resumebooster-credit"><a id="wrapped" href="${ORIGIN}/jobs">Resume Booster</a></span>`;
+    document.body.appendChild(p);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(href("wrapped")).toBe(widgetCreditHref(DEFAULT_WIDGET));
+    document.getElementById("wrapped")!.setAttribute("href", `${ORIGIN}/jobs`);
+    document.body.appendChild(document.createElement("div"));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(href("wrapped")).toBe(`${ORIGIN}/jobs`);
+  });
+
   it("tags a credit drawn later, and a second run of the script tags nothing twice", async () => {
     document.body.innerHTML = `<div class="${WIDGET_CLASS}"></div>`;
     embed();
