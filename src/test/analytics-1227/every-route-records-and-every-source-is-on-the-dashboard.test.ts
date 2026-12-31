@@ -55,6 +55,7 @@ export const ROUTE_EVENTS: Record<string, string> = {
   "/jobs/field/:category": BOARD,
   "/jobs/field/:category/:city": BOARD,
   "/jobs/in/:city": BOARD,
+  "/jobs/in/:city/:town": BOARD,
   "/jobs/remote": BOARD,
   "/jobs/entry-level": BOARD,
   "/jobs/part-time": BOARD,
