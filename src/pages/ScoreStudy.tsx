@@ -11,6 +11,7 @@ import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { SEO } from "@/components/seo/SEO";
 import { PageJsonLd } from "@/components/seo/PageJsonLd";
+import ShareLink from "@/components/share/ShareLink";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -164,6 +165,8 @@ export default function ScoreStudy() {
             scans per score band, industry and experience level
             {basisLine && <span data-study-basis className="block mt-1">{basisLine}</span>}
           </p>
+          {/* The site's share control (get found round 30): this study's canonical, clean. */}
+          <ShareLink className="mb-8" />
 
           <section className="rounded-2xl border border-primary/25 bg-primary/5 p-5 mb-8">
             <h2 className="text-sm font-semibold text-foreground mb-1.5">The short answer</h2>

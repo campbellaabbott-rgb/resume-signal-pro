@@ -25,6 +25,28 @@
       "errors": "Journal des erreurs",
       "healthCheck": "État du système",
       "scanMetrics": "Indicateurs d'analyse"
+    },
+    "share": {
+      "group": "Partager cette page",
+      "copy": "Copier le lien",
+      "copied": "Copié",
+      "copiedSaid": "Lien copié",
+      "native": "Partager…",
+      "failed": "Impossible de copier le lien. Il est sélectionné dans le champ ci-dessous : copiez-le depuis celui-ci.",
+      "manualLabel": "Lien vers cette page",
+      "failedShort": "Impossible de copier le lien",
+      "email": "Envoyer par e-mail",
+      "emailHint": "(ouvre votre application de messagerie)",
+      "emailBody": "J'ai trouvé ceci sur Resume Booster et j'ai pensé à toi :",
+      "emailBodyPosting": "J'ai trouvé cette offre d'emploi sur Resume Booster et j'ai pensé à toi :"
+    },
+    "alert": {
+      "labelRemoteUs": "offres en télétravail aux États-Unis",
+      "labelRemote": "offres en télétravail",
+      "labelFieldIn": "offres en {{field}} à {{place}}",
+      "labelIn": "offres à {{place}}",
+      "nameRole": "Recevez des alertes gratuites par e-mail pour le poste de votre choix",
+      "poolCut": "Cette alerte suit les 12 premiers des {{n}} sites d'emploi de cet employeur."
     }
   }
 }
