@@ -685,7 +685,31 @@ export const LANDER_KEEP_FLOOR = 50;
 /** At most this many such pages above the ceiling, so the set cannot creep without bound. */
 export const LANDER_KEEP_FLOOR_CAP = 120;
 
-export function selectLanders(companyFacet, { openOf, displayName = (c) => c.name.trim(), unreadable = () => false, max = 500, min = 8, keep = null, keepRatio = 0.5, keepFloor = LANDER_KEEP_FLOOR, keepFloorCap = LANDER_KEEP_FLOOR_CAP, pin = null, demand = null, demandMin = 50, demandCap = 40 }) {
+/**
+ * THE D7 CAP (owner decision D7, 2026-10-11: "up to 2,000 indexed via a
+ * tightened gate"). The plain ceiling (`max`, 500) chose the boards by open
+ * roles alone; past it a board joins only through the growth tier
+ * (selectLanders `growthMax` + `admit`), never on its count alone.
+ */
+export const LANDER_GROWTH_MAX = 2000;
+/**
+ * Of each bake's LANDER_OPENINGS_READS listing reads, at most this many go to
+ * growth candidates (ranked inside LANDER_GROWTH_MAX, no page yet), and only
+ * after every chosen page whose listing is missing or older than
+ * LANDER_OPENINGS_MAX_AGE_DAYS (listingReadOrder). No new board call: the same
+ * reads, the same budget.
+ */
+export const LANDER_GROWTH_READS = 60;
+/**
+ * The most company pages /companies may link (and so the most the bake
+ * indexes): the directory's own link ceiling (scripts/crawl-graph-guard.mjs
+ * DIRECTORY_LINK_CEILING, 1,200) less the page's other links with room. Past
+ * it a page new to the index waits (companyDirectoryOverflow) rather than
+ * become a page no directory links.
+ */
+export const COMPANIES_DIRECTORY_MAX = 1100;
+
+export function selectLanders(companyFacet, { openOf, displayName = (c) => c.name.trim(), unreadable = () => false, max = 500, min = 8, keep = null, keepRatio = 0.5, keepFloor = LANDER_KEEP_FLOOR, keepFloorCap = LANDER_KEEP_FLOOR_CAP, pin = null, demand = null, demandMin = 50, demandCap = 40, growthMax = 0, admit = null }) {
   const size = (c) => (typeof c.open === "number" ? c.open : (c.count ?? 0));
   const ranked = (Array.isArray(companyFacet) ? companyFacet : [])
     // Tilde is allowed: Oracle/Workday compound tokens (tenant~dc~site) are
@@ -712,7 +736,37 @@ export function selectLanders(companyFacet, { openOf, displayName = (c) => c.nam
   const inSet = (set, c) => !!(set && typeof set.has === "function" && set.has(c.token));
   const isKept = (c) => inSet(keep, c);
   const isPinned = (c) => inSet(pin, c);
-  if (((keep && keep.size) || (pin && pin.size)) && ranked.length > max && chosen.length) {
+  /** The boards the growth tier added (marked `growth` on the answer). */
+  const growthTokens = new Set();
+  // THE GROWTH TIER (get-found round 13): past the plain ceiling, up to
+  // `growthMax` boards in all, a board ranked inside the first `growthMax`
+  // joins when it is pinned, indexable today (`keep`), or `admit` says its own
+  // listing already shows openings of its own (the bake: a young listing read
+  // with LANDER_MIN_OPENINGS rows or more and a printable name). A count alone
+  // never makes a page. With room past the ceiling, nothing indexable today
+  // has to displace a new board, so the swap below does not run.
+  const growing = growthMax > max;
+  // A board indexable today needs the same evidence, or the keep floor's
+  // open roles (keepFloor), as it did past the old ceiling (review M2): the
+  // tier never holds a small page indexable today that the floor let go.
+  const admitted = (c) => typeof admit === "function" && !!admit(c);
+  const isGrowthIn = (c) => isPinned(c) || admitted(c) || (isKept(c) && (openOf(c) ?? c.count ?? 0) >= keepFloor);
+  if (growing) {
+    const have = new Set(chosen.map((c) => c.token));
+    const inRank = new Set(ranked.slice(0, growthMax).map((c) => c.token));
+    const extra = ranked.filter((c) => !have.has(c.token) && (isPinned(c) || (inRank.has(c.token) && isGrowthIn(c))))
+      .sort((a, b) => Number(isPinned(b)) - Number(isPinned(a)));
+    const room = Math.max(0, growthMax - chosen.length);
+    const pinned = extra.filter(isPinned);
+    const rest = extra.filter((c) => !isPinned(c)).slice(0, Math.max(0, room - pinned.length));
+    if (pinned.length || rest.length) {
+      const grown = new Set([...pinned, ...rest].map((c) => c.token));
+      chosen = [...chosen, ...ranked.filter((c) => grown.has(c.token))]
+        .sort((a, b) => (openOf(b) ?? b.count ?? 0) - (openOf(a) ?? a.count ?? 0));
+      for (const t of grown) growthTokens.add(t);
+    }
+  }
+  if (!growing && ((keep && keep.size) || (pin && pin.size)) && ranked.length > max && chosen.length) {
     const cut = openOf(chosen[chosen.length - 1]) ?? chosen[chosen.length - 1].count ?? 0;
     const held = ranked.slice(max)
       .filter((c) => isPinned(c) || (isKept(c) && (openOf(c) ?? c.count ?? 0) >= cut * keepRatio))
@@ -758,7 +812,7 @@ export function selectLanders(companyFacet, { openOf, displayName = (c) => c.nam
     .map((c) => {
       const open = openOf(c);
       const name = displayName(c);
-      return { token: c.token, name, stored: c.name.trim(), open: typeof open === "number" ? open : null, count: typeof c.count === "number" ? c.count : null, unreadable: !!unreadable(c, name), ...(isDemand(c) ? { demand: true } : {}) };
+      return { token: c.token, name, stored: c.name.trim(), open: typeof open === "number" ? open : null, count: typeof c.count === "number" ? c.count : null, unreadable: !!unreadable(c, name), ...(isDemand(c) ? { demand: true } : {}), ...(growthTokens.has(c.token) ? { growth: true } : {}) };
     });
   const nameKey = (c) => c.name.toLowerCase().replace(/\s+/g, " ").trim();
   const groupKey = (c) => `${bakeEmployerKey(c.token)}\u0000${nameKey(c)}`;
@@ -862,7 +916,7 @@ export function employerPageOf(landers, token) {
  * and a board whose printed name is still its tenant code gets a page that is
  * never indexable.
  */
-export const bakeLanders = (companyFacet, { D, openOf, max, min, nameOf = null, keep = null, pin = null, demand = null }) => selectLanders(companyFacet, {
+export const bakeLanders = (companyFacet, { D, openOf, max, min, nameOf = null, keep = null, pin = null, demand = null, growthMax = 0, admit = null }) => selectLanders(companyFacet, {
   openOf,
   // SEO-006: `nameOf` is the bake's repaired name (scripts/prerender-names.mjs
   // bakeEmployerName: "Chubb External" prints as "Chubb"); the code-shape test
@@ -875,7 +929,66 @@ export const bakeLanders = (companyFacet, { D, openOf, max, min, nameOf = null, 
   ...(pin ? { pin } : {}),
   // OPP-1: the demand boards, with their own floor and cap (src/data/demand-employers.ts).
   ...(demand ? { demand, demandMin: D.DEMAND_EMPLOYER_MIN_OPEN ?? 50, demandCap: D.DEMAND_EMPLOYER_CAP ?? 40 } : {}),
+  // Get-found round 13: the growth tier past the plain ceiling.
+  ...(growthMax ? { growthMax, admit } : {}),
 });
+
+/**
+ * THE BOARDS WAITING FOR THE GROWTH TIER (get-found round 13): ranked inside
+ * the first `growthMax` by open roles (at least `min`, the order and filter
+ * selectLanders uses), with no page this bake. Their listing is what admits
+ * them (selectLanders `admit`), so they are the growth reads' candidates,
+ * largest first. `skip` drops a board the bake would never index (a tenant
+ * code or a name the gate refuses). Pure.
+ */
+export function growthCandidatesOf(companyFacet, chosenTokens, { openOf, min = 8, growthMax = LANDER_GROWTH_MAX, skip = () => false }) {
+  const have = chosenTokens instanceof Set ? chosenTokens : new Set(chosenTokens ?? []);
+  return (Array.isArray(companyFacet) ? companyFacet : [])
+    .filter((c) => c && typeof c.token === "string" && /^[A-Za-z0-9._~-]+$/.test(c.token)
+      && typeof c.name === "string" && c.name.trim()
+      && (typeof openOf(c) === "number" ? openOf(c) >= min : (typeof c.count === "number" && c.count >= min)))
+    .sort((a, b) => (openOf(b) ?? b.count ?? 0) - (openOf(a) ?? a.count ?? 0))
+    .slice(0, Math.max(0, growthMax))
+    .filter((c) => !have.has(c.token) && !skip(c))
+    .map((c) => c.token);
+}
+
+/**
+ * WHICH LISTINGS A BAKE READS (get-found round 13). First every chosen page's
+ * board with no listing young enough to print (never read, or older than
+ * `maxAgeDays`), in the bake's order; then at most `candidateMax` growth
+ * candidates with none, largest first; then the chosen pages' young listings,
+ * oldest first (openingsToRead's order). `max` reads in all, the same number
+ * as before: a candidate's read admits it on the next bake (a new page waits
+ * a bake, as round 11's verdict has it). Pure.
+ */
+export function listingReadOrder({ chosen, candidates = [], cache, today, max = LANDER_OPENINGS_READS, candidateMax = LANDER_GROWTH_READS, maxAgeDays = LANDER_OPENINGS_MAX_AGE_DAYS }) {
+  const c = cache && typeof cache === "object" ? cache : {};
+  const young = (t) => !!youngEntry(c[t], today, maxAgeDays);
+  const chosenList = Array.isArray(chosen) ? chosen : [];
+  const stale = chosenList.filter((t) => !young(t));
+  const seen = new Set(chosenList);
+  const wanting = (Array.isArray(candidates) ? candidates : []).filter((t) => !seen.has(t) && !young(t)).slice(0, Math.max(0, candidateMax));
+  const refresh = openingsToRead({ tokens: chosenList.filter(young), cache: c, today, max: chosenList.length, maxAgeDays });
+  return [...stale, ...wanting, ...refresh].slice(0, Math.max(0, max));
+}
+
+/**
+ * THE DIRECTORY'S ROOM (get-found round 13). /companies links every indexable
+ * company page, under a link ceiling; a page the directory cannot list would
+ * be indexed and linked from nowhere it can be found. When the indexable set
+ * is larger than `cap`, the pages NEW to the index (not indexable today: D7)
+ * go first, the fewest open roles first, until it fits. Returns the tokens to
+ * mark noindex this bake. Pure.
+ */
+export function companyDirectoryOverflow({ indexable, cap = COMPANIES_DIRECTORY_MAX, wasIndexable = () => false, openOf = () => 0 }) {
+  const list = [...(indexable ?? [])];
+  const over = list.length - Math.max(0, cap);
+  if (over <= 0) return [];
+  return list.filter((t) => !wasIndexable(t))
+    .sort((a, b) => (openOf(a) ?? 0) - (openOf(b) ?? 0) || String(a).localeCompare(String(b)))
+    .slice(0, over);
+}
 
 /**
  * Rule 1 of the posting rule (which rows may get a page and job markup) lives
@@ -1209,6 +1322,19 @@ export function landerBoardFacts(intel, { countryName, fieldLabel }) {
   const countries = intel.board_countries.filter((r) => ok(r, "country")).slice(0, 3)
     .map((r) => ({ code: r.country, name: countryName(r.country) })).filter((r) => r.name);
   return { open, fields: named.map(({ slug, label }) => ({ slug, label })), fieldsTotal, fieldsMore: fieldsTotal < open, countries };
+}
+
+/**
+ * THE FIELD PAGES A COMPANY PAGE LINKS (get-found round 13): the board's own
+ * fields when the read carries them (round 12), else the read's. The field
+ * pages list an employer only under one of these (the bake's fieldEmployers),
+ * so every field page that lists a company is linked back from it.
+ */
+export function landerFieldLinks(facts, { boardShown = true } = {}) {
+  // The board's own fields only when the page prints them (data-board-fields,
+  // review L8): a link never names a field the page does not.
+  const own = boardShown && facts?.board && Array.isArray(facts.board.fields) && facts.board.fields.length ? facts.board.fields : null;
+  return (own ?? (Array.isArray(facts?.fields) ? facts.fields : [])).filter((x) => x && typeof x.slug === "string" && x.label);
 }
 
 /** A field an employer page's board holds roles in, with its count: the board's own (round 12) when the read has it, else the read's. */
@@ -1576,6 +1702,13 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
     ? `
             <p data-board-fields="">On this board alone, the fields holding the most of its roles: ${boardOwn.fields.map((x) => `<a href="${href}?category=${encodeURIComponent(x.slug)}" rel="nofollow">${esc(x.label)}</a>`).join(", ")}${boardOwn.countries?.length ? `; the countries holding the most of them: ${boardOwn.countries.map((x) => `<a href="${href}?country=${encodeURIComponent(x.code)}" rel="nofollow">${esc(x.name)}</a>`).join(", ")}` : ""}.</p>`
     : "";
+  // Get-found round 13: the field pages this page links are the ones whose
+  // employer lists can name it (landerFieldLinks: the board's own fields on a
+  // read that carries them).
+  const linkFields = landerFieldLinks(facts, { boardShown: !!boardFieldsHtml });
+  const fieldLinksHtml = linkFields.length
+    ? `<p>Every employer's openings in ${linkFields.length === 1 ? "that field" : "those fields"}: ${linkFields.map((x) => `<a href="/jobs/field/${encodeURIComponent(x.slug)}">${esc(x.label)} jobs</a>`).join(" · ")}.</p>`
+    : "";
   const factsHtml = [
     answerHtml,
     facts?.countries?.length
@@ -1585,7 +1718,7 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
     facts?.fields?.length
       ? `<h2>${fieldsHead}</h2>
             <p>The fields holding the most of its roles ${factsScope}: ${facts.fields.map((x) => `<a href="${href}?category=${encodeURIComponent(x.slug)}" rel="nofollow">${esc(x.label)}</a>`).join(", ")}. Fields are our own sorting of each posting's title, never a label the employer applied.</p>${boardFieldsHtml}
-            <p>Every employer's openings in ${facts.fields.length === 1 ? "that field" : "those fields"}: ${facts.fields.map((x) => `<a href="/jobs/field/${encodeURIComponent(x.slug)}">${esc(x.label)} jobs</a>`).join(" · ")}.</p>`
+            ${fieldLinksHtml}`
       : "",
     // GEO-3: React's pay line, under its gate and in its words, dated the day the bake read it.
     landerPayHtml(facts?.pay ?? null, { openN: hasN ? openN : null, readOn: intelOn, esc, copy: C }),

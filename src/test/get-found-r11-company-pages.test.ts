@@ -194,6 +194,8 @@ describe("the guard reads /landers.json", () => {
       writeFileSync(join(dir, "index.html"), `<html><head></head><body><div id="root"><a href="/jobs/company/acme3">x</a></div></body></html>`);
       mkdirSync(join(dir, "jobs", "company"), { recursive: true });
       writeFileSync(join(dir, "jobs", "company", "acme3.html"), `<html><head></head><body><div id="root"><a href="/">home</a></div></body></html>`);
+      // Round 13: an indexed company page is listed on /companies too.
+      writeFileSync(join(dir, "companies.html"), `<html><head></head><body><div id="root"><a href="/jobs/company/acme3">x</a></div></body></html>`);
       writeFileSync(join(dir, "sitemap.xml"), `<urlset><url><loc>${SITE}/</loc></url><url><loc>${SITE}/jobs/company/acme3</loc></url></urlset>`);
       expect(judgeBake(dir).failures).toEqual(["/landers.json is missing, though the bake wrote company pages"]);
       writeFileSync(join(dir, "landers.json"), "{not json");
