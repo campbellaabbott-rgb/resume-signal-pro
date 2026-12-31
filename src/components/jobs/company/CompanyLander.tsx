@@ -38,6 +38,10 @@ import { tPlural } from "@/lib/company/plural";
 import { CompanyHeader, openRolesBasis, openRolesSplit, type WorkModeSplit } from "./CompanyHeader";
 import { CollisionBoardsPanel, CollisionHeader } from "./CollisionHeader";
 import { UsajobsHubHeader } from "./UsajobsHubHeader";
+import ShareLink, { sharedLinkHere } from "@/components/share/ShareLink";
+import { copyToClipboard } from "@/components/share/share-url";
+import { toast } from "@/hooks/use-toast";
+import { landerManifestSettled, useCompanyBoardHref } from "@/lib/seo/lander-manifest";
 import { CompanyEmptyState } from "./CompanyEmptyState";
 import { AboutEmployerAccordion, AboutEmployerRail, type AboutEmployerProps, type CompanyProfileData } from "./AboutEmployer";
 import type { HiringRecordInput } from "./HiringRecordCard";
@@ -80,8 +84,45 @@ export interface CompanyLanderHeaderProps {
   boardsInPanel?: boolean;
 }
 
-/** The header region: the variant's own header. */
+/**
+ * The header region: the variant's own header, then the site's share control
+ * (get found round 30), the same as on every page people pass on. An uncarried
+ * name draws no control; a board the bake wrote no page for keeps only its space.
+ *
+ * THE ⋯ MENU'S "Copy link" COPIES THE SAME LINK. Its fallback copied
+ * window.location.href: the address bar, with a search (?q=), an open posting
+ * or a campaign tag in it. Unless the page hands its own, the menu now copies
+ * the canonical the head wrote, clean (share-url.ts), and says when the
+ * clipboard refused, with the link to copy by hand.
+ */
 export function CompanyLanderHeader(p: CompanyLanderHeaderProps) {
+  const { t } = useTranslation();
+  // Only a company page the bake wrote is passed on: an unbaked board's address
+  // serves crawlers and link previews the homepage. Until the landers manifest
+  // answers, the row's space stands in (no shift either way). The page passed
+  // on is the one the manifest names: a secondary board's is its primary's,
+  // the canonical the bake wrote, also after an in-app navigation.
+  const boardHref = useCompanyBoardHref();
+  const writtenPage = landerManifestSettled() ? boardHref(p.token) : "";
+  const written = writtenPage.startsWith("/jobs/company/");
+  const pageUrl = written ? writtenPage : null;
+  const copyCanonical = () => {
+    const url = sharedLinkHere(null, pageUrl);
+    void copyToClipboard(url).then((ok) => toast(ok
+      ? { title: t("companyProfile.actions.copied", "Link copied") }
+      : { title: t("siteShell.share.failedShort", "Couldn't copy the link"), description: <span className="select-all break-all font-mono text-xs">{url}</span> }));
+  };
+  const header = <CompanyLanderHeaderOf {...p} onCopyLink={p.onCopyLink ?? copyCanonical} />;
+  if (p.model.variant === "uncarried") return header;
+  return (
+    <>
+      {header}
+      <ShareLink className="mb-4" hidden={!written} url={pageUrl} />
+    </>
+  );
+}
+
+function CompanyLanderHeaderOf(p: CompanyLanderHeaderProps) {
   if (p.model.variant === "collision") {
     return <CollisionHeader token={p.token} boards={p.model.boards} labelOf={p.labelOf} onShowOnly={p.onShowOnly} onWatch={p.onWatch} onCopyLink={p.onCopyLink} boardsInPanel={p.boardsInPanel} />;
   }
