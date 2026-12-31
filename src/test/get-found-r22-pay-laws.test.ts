@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { render } from "@testing-library/react";
 import {
-  PAY_LAWS_LATEST, PAY_PLACE_READINGS, lawAppliesOn, payLawCounts, payLawRows, payLawsCsv, payLawsCsvPath,
+  PAY_LAWS_EDITIONS, PAY_LAWS_LATEST, PAY_PLACE_READINGS, lawAppliesOn, payLawCounts, payLawRows, payLawsCsv, payLawsCsvPath,
   payLawsHtml, payLawsDatasetLd, payPlaceHtml, payPlaceSplit, payPlaceCsv, PAY_LAWS_LICENCE, type PayPlaceReading,
 } from "@/lib/studies/pay-laws-study";
 import { PayTransparencyStudy } from "@/components/studies/PayTransparencyStudy";
@@ -17,7 +17,8 @@ import { PayTransparencyStudy } from "@/components/studies/PayTransparencyStudy"
 const root = join(__dirname, "..", "..");
 const shardDir = join(root, "src", "i18n", "shards", "data-study");
 const EN = JSON.parse(readFileSync(join(shardDir, "en.json"), "utf8")).dataStudy as Record<string, string>;
-const L = PAY_LAWS_LATEST;
+// Pinned to the December 2026 table (round 25): its rows are named below, and a later table must not move them.
+const L = PAY_LAWS_EDITIONS.find((x) => x.edition === "2026-12") ?? PAY_LAWS_LATEST;
 const html = payLawsHtml(L, EN);
 const text = (h: string) => h.replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 const ISO = /^\d{4}-\d{2}-\d{2}$/;

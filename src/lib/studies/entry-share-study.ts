@@ -37,9 +37,10 @@
 //
 // Every number printed comes from those files, a share computed from them, a
 // constant declared below, or a count of rows: nothing is typed. Pure.
-import edition202612 from "@/data/studies/entry-share-2026-12.json";
+import { ENTRY_BANDS_FILES, ENTRY_SHARE_FILES } from "@/data/studies/editions";
 import { BOARD_CATEGORY_LABELS } from "@/lib/board-category-labels";
 import { PAY_STUDY_FINDING_MIN, PAY_STUDY_LICENCE, payStudyChartSvg, studyAxisMax, studyFormat, type StudyRow, type StudyStrings } from "@/lib/studies/pay-transparency-study";
+import { editionsBlockHtml, fieldMoves, olderEditions, pointsDelta, sameBasis, type EditionChanges } from "@/lib/studies/study-editions";
 
 export interface EntryShareEdition {
   edition: string;
@@ -51,7 +52,16 @@ export interface EntryShareEdition {
     fields: { refreshed_at: string; read_at: string; facets_carried: boolean; categories: Record<string, number> };
     label_audit: Array<{ at: string; sampled: number; entry_checked: number; entry_contradicted: number }>;
   };
+  /**
+   * The rules the figures were counted under, stored by the capture (round
+   * 25), so an edition is compared only with one counted the same way.
+   * Editions stored before then carry none and use RULES_BEFORE_CAPTURE.
+   */
+  rules?: EntryShareRules;
 }
+
+/** The counting rules an edition names (see the constants below). */
+export interface EntryShareRules { entry_years_max: number; audit_years: number; window_days: number; cache_field_limit: number }
 
 /** A stored answer of the owner's read-only SQL (r24/owner-entry-bands.sql). Counts only, one instant. */
 export interface EntryBandReading {
@@ -63,10 +73,11 @@ export interface EntryBandReading {
   fields: Array<{ category: string; postings: number; entry: number; mid: number; senior: number; expert: number; unspecified: number; entry_with_description: number; entry_contradicted: number }>;
 }
 
-export const ENTRY_SHARE_EDITIONS: readonly EntryShareEdition[] = [edition202612 as EntryShareEdition];
+/** The editions, newest first, from the generated registry (round 25): a new month is a stored file, never a typed import. */
+export const ENTRY_SHARE_EDITIONS: readonly EntryShareEdition[] = ENTRY_SHARE_FILES as readonly EntryShareEdition[];
 export const ENTRY_SHARE_LATEST: EntryShareEdition = ENTRY_SHARE_EDITIONS[0];
 /** The owner's band readings, newest first. Empty until round 24's SQL is run. */
-export const ENTRY_BAND_READINGS: readonly EntryBandReading[] = [];
+export const ENTRY_BAND_READINGS: readonly EntryBandReading[] = ENTRY_BANDS_FILES as readonly EntryBandReading[];
 
 export const ENTRY_SHARE_PATH = "/entry-level-index";
 export const entryShareAnchor = (e: EntryShareEdition) => `study-${e.edition}`;
@@ -270,7 +281,7 @@ function fieldsTable(rows: EntryFieldRow[], S: StudyStrings, lang: string): stri
  * The study section, as HTML. `S` is the data-study shard's "dataStudy"
  * object. Returns "" when the edition cannot be drawn (it prints nothing rather than a gap).
  */
-export function entryShareHtml(e: EntryShareEdition, S: StudyStrings, opts: { site?: string; lang?: string; bands?: EntryBandReading | null } = {}): string {
+export function entryShareHtml(e: EntryShareEdition, S: StudyStrings, opts: { site?: string; lang?: string; bands?: EntryBandReading | null; editions?: readonly EntryShareEdition[] } = {}): string {
   if (!entryShareDrawable(e)) return "";
   const rows = entryShareFields(e);
   const drawn = rows.filter((r) => r.pct !== null);
@@ -345,9 +356,68 @@ ${li("entryL1")}${li("entryL2")}${li("entryL6")}${li("entryL3")}${li("entryL4")}
 <p class="text-sm mb-2"><a href="${esc(entryShareCsvPath(e))}" download class="text-primary underline font-semibold">${esc(fill(S.download, { edition: edName }))}</a> <span class="text-muted-foreground">(CSV, ${esc(fill(S.rows, { n: fmt(1 + rows.length + (un ? 1 : 0)) }))})</span></p>
 <p class="text-sm text-muted-foreground mb-2">${esc(S.entryDatasetNote)} <a href="${ENTRY_SHARE_LICENCE}" rel="license" class="text-primary underline">CC BY 4.0</a>.</p>
 <h3 class="text-lg font-semibold mt-6 mb-2">${esc(S.citeHeading)}</h3>
-<p class="text-sm" data-cite="entry-share-${esc(e.edition)}">${esc(fill(S.entryCite, { edition: edName, measured: entryShareMeasuredDay(e), url: pageUrl }))}</p>
+<p class="text-sm" data-cite="entry-share-${esc(e.edition)}">${esc(fill(S.entryCite, { edition: edName, measured: entryShareMeasuredDay(e), url: pageUrl }))}</p>${entryShareEditionsHtml(e, S, { site, lang, editions: opts.editions })}
 </div>
 </section>`;
+}
+
+// ---- Earlier editions (round 25) ----
+/** The rules in force when the 2026-12 edition was stored (before the capture recorded them). */
+export const RULES_BEFORE_CAPTURE: EntryShareRules = { entry_years_max: 2, audit_years: 3, window_days: 30, cache_field_limit: 12 };
+/** The rules this build counts under, as the capture stores them. */
+export const ENTRY_SHARE_RULES: EntryShareRules = { entry_years_max: ENTRY_YEARS_MAX, audit_years: ENTRY_AUDIT_YEARS, window_days: ENTRY_SHARE_WINDOW_DAYS, cache_field_limit: ENTRY_CACHE_FIELD_LIMIT };
+
+/**
+ * What an edition is counted over: its sources, its rules, the fields making
+ * up the total, and the fields the cache split (its top fields move month to
+ * month; a different split set is a different basis).
+ */
+export function entryShareBasis(e: EntryShareEdition) {
+  return {
+    source: e.source,
+    rules: e.rules ?? RULES_BEFORE_CAPTURE,
+    fields: Object.keys(e.reading.fields.categories ?? {}).sort(),
+    split: Object.keys(e.reading.entry.by_category ?? {}).sort(),
+  };
+}
+
+/** The earlier-editions block under edition `e` ("" when `e` has no earlier edition). Refused editions are never compared. */
+export function entryShareEditionsHtml(e: EntryShareEdition, S: StudyStrings, opts: { site?: string; lang?: string; editions?: readonly EntryShareEdition[] } = {}): string {
+  const older = olderEditions(e, opts.editions ?? ENTRY_SHARE_EDITIONS);
+  if (!older.length) return "";
+  const site = opts.site ?? "https://resumebooster.work";
+  const lang = opts.lang ?? "en-US";
+  const { fmt, pct, signed } = studyFormat(lang);
+  const prev = older[0];
+  const prevName = entryShareEditionName(prev, lang);
+  let changes: EditionChanges;
+  if (entryShareDrawable(prev) && sameBasis(entryShareBasis(prev), entryShareBasis(e))) {
+    const a = entryShareOverall(prev), b = entryShareOverall(e);
+    const rows = (x: EntryShareEdition) => entryShareFields(x).filter((r) => r.key !== "other" && r.pct !== null).map((r) => ({ key: r.key, label: r.label, pct: r.pct!, n: r.postings }));
+    const mv = fieldMoves(rows(prev), rows(e), ENTRY_SHARE_FINDING_MIN);
+    changes = {
+      kind: "compared", heading: fill(S.changesHeading, { prev: prevName }), note: S.changesNote,
+      lines: [
+        fill(S.entryChangeShare, { from: pct(a.pct), to: pct(b.pct), delta: signed(pointsDelta(a.pct, b.pct)) }),
+        fill(S.entryChangeTotal, { from: fmt(a.open), to: fmt(b.open) }),
+        ...(mv.up ? [fill(S.changeFieldUp, { min: fmt(ENTRY_SHARE_FINDING_MIN), label: mv.up.label, from: pct(mv.up.from), to: pct(mv.up.to), delta: signed(mv.up.delta) })] : []),
+        ...(mv.down ? [fill(S.changeFieldDown, { min: fmt(ENTRY_SHARE_FINDING_MIN), label: mv.down.label, from: pct(mv.down.from), to: pct(mv.down.to), delta: signed(mv.down.delta) })] : []),
+      ],
+    };
+  } else {
+    changes = { kind: "basis_changed", heading: fill(S.changesHeading, { prev: prevName }), text: fill(S.basisChanged, { prev: prevName }) };
+  }
+  // An earlier edition the builder would refuse is listed with its CSV and citation, but no figure.
+  const stubs = older.map((x) => {
+    const name = entryShareEditionName(x, lang);
+    const o = entryShareOverall(x);
+    return {
+      anchor: entryShareAnchor(x), edition: x.edition, csvPath: entryShareCsvPath(x), csvLabel: S.editionCsv,
+      headline: entryShareDrawable(x) ? fill(S.entryEditionHeadline, { edition: name, measured: entryShareMeasuredDay(x), pct: pct(o.pct), total: fmt(o.open) }) : name,
+      cite: fill(S.entryCite, { edition: name, measured: entryShareMeasuredDay(x), url: `${site}${ENTRY_SHARE_PATH}#${entryShareAnchor(x)}` }),
+    };
+  });
+  return editionsBlockHtml({ key: `entry-share-${e.edition}`, heading: S.editionsHeading, intro: S.editionsIntro, stubs, changes });
 }
 
 /** The edition as its own schema.org Dataset; every field is true of the CSV. */

@@ -15,9 +15,10 @@
 // reader without JS, a crawler and a screen reader all get every value.
 //
 // Pure: no DOM, no network, no import.meta.
-import edition202612 from "@/data/studies/pay-transparency-2026-12.json";
+import { PAY_TRANSPARENCY_FILES } from "@/data/studies/editions";
 import { foldToBoardCategories } from "@/lib/board-category-labels";
 import { systemLabel } from "@/lib/listing/apply-url";
+import { editionsBlockHtml, fieldMoves, olderEditions, pointsDelta, sameBasis, signedFormat, type EditionChanges } from "@/lib/studies/study-editions";
 
 export interface PayStudyEdition {
   edition: string;
@@ -34,8 +35,12 @@ export interface PayStudyEdition {
   };
 }
 
-/** The editions, newest first. A new month is a new JSON file added here. */
-export const PAY_STUDY_EDITIONS: readonly PayStudyEdition[] = [edition202612 as PayStudyEdition];
+/**
+ * The editions, newest first. A new month is a new JSON file stored by
+ * scripts/data-study-capture.mjs, which regenerates the registry this reads
+ * (src/data/studies/editions.ts, round 25): no edition is typed here.
+ */
+export const PAY_STUDY_EDITIONS: readonly PayStudyEdition[] = PAY_TRANSPARENCY_FILES as readonly PayStudyEdition[];
 export const PAY_STUDY_LATEST: PayStudyEdition = PAY_STUDY_EDITIONS[0];
 
 /** The page the study lives on, and the CSV's path under public/. */
@@ -136,7 +141,7 @@ export function studyFormat(lang = "en-US") {
   const count = new Intl.NumberFormat(safe);
   const share = new Intl.NumberFormat(safe, { style: "percent", maximumFractionDigits: 1 });
   const one = new Intl.NumberFormat(safe, { maximumFractionDigits: 1 });
-  return { fmt: (n: number) => count.format(n), pct: (n: number) => share.format(n / 100), num: (n: number) => one.format(n) };
+  return { fmt: (n: number) => count.format(n), pct: (n: number) => share.format(n / 100), num: (n: number) => one.format(n), signed: signedFormat(safe) };
 }
 
 // ---- The chart: horizontal bars on a fixed scale from 0 (0-100% unless a study names a lower end) ----
@@ -201,7 +206,7 @@ function valuesTable(rows: StudyRow[], firstCol: string, S: StudyStrings, withMo
  * object; `lang` names the edition's month. Returns "" when the edition lacks
  * the figures the section is made of (it prints nothing rather than a gap).
  */
-export function payStudyHtml(e: PayStudyEdition, S: StudyStrings, opts: { site?: string; lang?: string } = {}): string {
+export function payStudyHtml(e: PayStudyEdition, S: StudyStrings, opts: { site?: string; lang?: string; editions?: readonly PayStudyEdition[] } = {}): string {
   const site = opts.site ?? "https://resumebooster.work";
   const all = payStudyOverall(e);
   const fields = payStudyFields(e);
@@ -268,9 +273,60 @@ ${li("l1")}${li("l2")}${li("l3")}${li("l4")}${li("l5")}
 <p class="text-sm mb-2"><a href="${esc(csv)}" download class="text-primary underline font-semibold">${esc(fill(S.download, { edition: edName }))}</a> <span class="text-muted-foreground">(CSV, ${esc(fill(S.rows, { n: fmt(1 + fields.length + systems.length) }))})</span></p>
 <p class="text-sm text-muted-foreground mb-2">${esc(S.datasetNote)} <a href="${PAY_STUDY_LICENCE}" rel="license" class="text-primary underline">CC BY 4.0</a>.</p>
 <h3 class="text-lg font-semibold mt-6 mb-2">${esc(S.citeHeading)}</h3>
-<p class="text-sm" data-cite="${esc(e.edition)}">${esc(fill(S.cite, { edition: edName, measured: payStudyMeasuredDay(e), url: pageUrl }))}</p>
+<p class="text-sm" data-cite="${esc(e.edition)}">${esc(fill(S.cite, { edition: edName, measured: payStudyMeasuredDay(e), url: pageUrl }))}</p>${payStudyEditionsHtml(e, S, { site, lang, editions: opts.editions })}
 </div>
 </section>`;
+}
+
+// ---- Earlier editions (round 25) ----
+/**
+ * What an edition's figures are counted over. Two editions are compared only
+ * when these are equal: the same source, and the same fields and hiring
+ * systems making up the total (a system added or gone changes the
+ * denominator, so a share's move would not be a change in employers).
+ */
+export function payStudyBasis(e: PayStudyEdition) {
+  return {
+    source: e.source,
+    fields: e.reading.pay.categories.map((c) => c.category).sort(),
+    systems: e.reading.coverage.by_source.map((r) => r.source).sort(),
+  };
+}
+
+/** The earlier-editions block under edition `e` ("" when `e` has no earlier edition). */
+export function payStudyEditionsHtml(e: PayStudyEdition, S: StudyStrings, opts: { site?: string; lang?: string; editions?: readonly PayStudyEdition[] } = {}): string {
+  const older = olderEditions(e, opts.editions ?? PAY_STUDY_EDITIONS);
+  if (!older.length) return "";
+  const site = opts.site ?? "https://resumebooster.work";
+  const lang = opts.lang ?? "en-US";
+  const { fmt, pct, signed } = studyFormat(lang);
+  const prev = older[0];
+  const prevName = payStudyEditionName(prev, lang);
+  let changes: EditionChanges;
+  if (sameBasis(payStudyBasis(prev), payStudyBasis(e))) {
+    const a = payStudyOverall(prev), b = payStudyOverall(e);
+    const rows = (x: PayStudyEdition) => payStudyFields(x).filter((r) => r.key !== "other").map((r) => ({ key: r.key, label: r.label, pct: r.payPct, n: r.total }));
+    const mv = fieldMoves(rows(prev), rows(e), PAY_STUDY_FINDING_MIN);
+    const lines = [
+      fill(S.payChangeShare, { from: pct(a.payPct), to: pct(b.payPct), delta: signed(pointsDelta(a.payPct, b.payPct)) }),
+      fill(S.payChangeTotal, { from: fmt(a.total), to: fmt(b.total) }),
+      ...(mv.up ? [fill(S.changeFieldUp, { min: fmt(PAY_STUDY_FINDING_MIN), label: mv.up.label, from: pct(mv.up.from), to: pct(mv.up.to), delta: signed(mv.up.delta) })] : []),
+      ...(mv.down ? [fill(S.changeFieldDown, { min: fmt(PAY_STUDY_FINDING_MIN), label: mv.down.label, from: pct(mv.down.from), to: pct(mv.down.to), delta: signed(mv.down.delta) })] : []),
+    ];
+    changes = { kind: "compared", heading: fill(S.changesHeading, { prev: prevName }), lines, note: S.changesNote };
+  } else {
+    changes = { kind: "basis_changed", heading: fill(S.changesHeading, { prev: prevName }), text: fill(S.basisChanged, { prev: prevName }) };
+  }
+  const stubs = older.map((x) => {
+    const o = payStudyOverall(x);
+    const name = payStudyEditionName(x, lang);
+    return {
+      anchor: payStudyAnchor(x), edition: x.edition, csvPath: payStudyCsvPath(x), csvLabel: S.editionCsv,
+      headline: fill(S.payEditionHeadline, { edition: name, measured: payStudyMeasuredDay(x), pct: pct(o.payPct), total: fmt(o.total) }),
+      cite: fill(S.cite, { edition: name, measured: payStudyMeasuredDay(x), url: `${site}${PAY_STUDY_PATH}#${payStudyAnchor(x)}` }),
+    };
+  });
+  return editionsBlockHtml({ key: `pay-${e.edition}`, heading: S.editionsHeading, intro: S.editionsIntro, stubs, changes });
 }
 
 /**

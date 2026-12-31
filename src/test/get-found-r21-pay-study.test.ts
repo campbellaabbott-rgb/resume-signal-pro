@@ -17,7 +17,8 @@ import { PayTransparencyStudy } from "@/components/studies/PayTransparencyStudy"
 const root = join(__dirname, "..", "..");
 const shardDir = join(root, "src", "i18n", "shards", "data-study");
 const EN = JSON.parse(readFileSync(join(shardDir, "en.json"), "utf8")).dataStudy as Record<string, string>;
-const E = PAY_STUDY_LATEST;
+// Pinned to the December 2026 edition (round 25): its figures are typed below, and a later month must not move them.
+const E = PAY_STUDY_EDITIONS.find((x) => x.edition === "2026-12") ?? PAY_STUDY_LATEST;
 const html = payStudyHtml(E, EN);
 const text = (h: string) => h.replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 

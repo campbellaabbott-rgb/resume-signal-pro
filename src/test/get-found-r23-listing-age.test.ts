@@ -27,7 +27,8 @@ import { workdayPostedDays } from "../../supabase/functions/job-board/normalize"
 const root = join(__dirname, "..", "..");
 const shardDir = join(root, "src", "i18n", "shards", "data-study");
 const EN = JSON.parse(readFileSync(join(shardDir, "en.json"), "utf8")).dataStudy as Record<string, string>;
-const E = LISTING_AGE_LATEST;
+// Pinned to the December 2026 edition (round 25): its figures are typed below, and a later month must not move them.
+const E = LISTING_AGE_EDITIONS.find((x) => x.edition === "2026-12") ?? LISTING_AGE_LATEST;
 const html = listingAgeHtml(E, EN);
 const text = (h: string) => h.replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 const r1 = (n: number, of: number) => Math.round((1000 * n) / of) / 10;
