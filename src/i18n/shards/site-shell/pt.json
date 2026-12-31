@@ -25,6 +25,20 @@
       "errors": "Registro de erros",
       "healthCheck": "Verificação do sistema",
       "scanMetrics": "Métricas de análise"
+    },
+    "share": {
+      "group": "Compartilhar esta página",
+      "copy": "Copiar link",
+      "copied": "Copiado",
+      "copiedSaid": "Link copiado",
+      "native": "Compartilhar…",
+      "failed": "Não foi possível copiar o link. Ele está selecionado na caixa abaixo: copie-o de lá.",
+      "manualLabel": "Link para esta página",
+      "failedShort": "Não foi possível copiar o link",
+      "email": "Enviar por e-mail",
+      "emailHint": "(abre seu app de e-mail)",
+      "emailBody": "Encontrei isto no Resume Booster e lembrei de você:",
+      "emailBodyPosting": "Encontrei esta vaga no Resume Booster e lembrei de você:"
     }
   }
 }

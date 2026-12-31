@@ -25,6 +25,20 @@
       "errors": "Foutenlogboek",
       "healthCheck": "Systeemcontrole",
       "scanMetrics": "Scanstatistieken"
+    },
+    "share": {
+      "group": "Deze pagina delen",
+      "copy": "Link kopiëren",
+      "copied": "Gekopieerd",
+      "copiedSaid": "Link gekopieerd",
+      "native": "Delen…",
+      "failed": "De link kon niet worden gekopieerd. Hij is geselecteerd in het vak hieronder: kopieer hem daaruit.",
+      "manualLabel": "Link naar deze pagina",
+      "failedShort": "De link kon niet worden gekopieerd",
+      "email": "Mailen",
+      "emailHint": "(opent je e-mailapp)",
+      "emailBody": "Ik vond dit op Resume Booster en dacht aan jou:",
+      "emailBodyPosting": "Ik vond deze vacature op Resume Booster en dacht aan jou:"
     }
   }
 }
