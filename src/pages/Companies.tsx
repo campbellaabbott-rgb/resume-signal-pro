@@ -59,6 +59,9 @@ import { WELL_KNOWN, type KnownCategory } from "@/components/companies/well-know
 import { DirectoryGlance } from "@/components/companies/DirectoryGlance";
 import { DirectoryTable } from "@/components/companies/DirectoryTable";
 import { CompanyLetterNav } from "@/components/companies/CompanyLetterNav";
+import { CompareTray } from "@/components/companies/CompareTray";
+import { CompareContext, type CompareApi } from "@/components/companies/TileActions";
+import { COMPARE_MAX, compareKey, toggleCompare } from "@/components/companies/compare-model";
 import { useBoardCounts, useBoardGrowth, useDirectoryFacts, useFieldBoards } from "@/components/companies/use-directory-facts";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 import {
@@ -171,6 +174,13 @@ export default function Companies() {
   const [knownCategory, setKnownCategory] = useState<KnownCategory | "">("");
   // The directory below as cards (default) or as a table for comparing.
   const [view, setView] = useState<"cards" | "table">("cards");
+  // COMPARE (round 11): up to COMPARE_MAX rows, in the order chosen; their facts are read at render.
+  const [compare, setCompare] = useState<DirectoryRow[]>([]);
+  const compareApi: CompareApi = useMemo(() => ({
+    has: (token) => compare.some((r) => compareKey(r) === token),
+    toggle: (row) => setCompare((list) => toggleCompare(list, row).list),
+    full: compare.length >= COMPARE_MAX,
+  }), [compare]);
 
   useEffect(() => {
     let cancelled = false;
@@ -479,7 +489,7 @@ export default function Companies() {
             </ul>
           ) : null}
           {companies.length > 0 && (
-            <>
+            <CompareContext.Provider value={compareApi}>
               {railsShown ? <CategoryRails rails={rails} featured /> : null}
               {showKnown ? (
                 <KnownEmployers
@@ -619,7 +629,12 @@ export default function Companies() {
                   </div>
                 ) : null}
               </section>
-            </>
+              <CompareTray
+                subjects={compare.map((row) => ({ row, facts: field ? fieldFacts.get(row.token) ?? factsFor(row.scope) : factsFor(row.scope), countedAt }))}
+                onRemove={(token) => setCompare((list) => list.filter((r) => compareKey(r) !== token))}
+                onClear={() => setCompare([])}
+              />
+            </CompareContext.Provider>
           )}
         </div>
       </main>
