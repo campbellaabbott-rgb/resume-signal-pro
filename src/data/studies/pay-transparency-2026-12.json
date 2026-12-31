@@ -1,0 +1,271 @@
+{
+ "_note": "A stored reading: the answer of the public get_transparency_cache RPC (the row /pay-transparency and the bake read), captured once, verbatim except pay.top_companies (per-board rows this study does not print; the full answer is kept with the round's notes). Never edit by hand; a new edition is a new file.",
+ "edition": "2026-12",
+ "source": "get_transparency_cache",
+ "captured_at": "2026-12-31T01:35:40Z",
+ "reading": {
+  "pay": {
+   "overall": {
+    "total": 794783,
+    "pay_pct": 32.9
+   },
+   "categories": [
+    {
+     "total": 10223,
+     "pay_pct": 48.1,
+     "category": "education"
+    },
+    {
+     "total": 123440,
+     "pay_pct": 44.6,
+     "category": "healthcare"
+    },
+    {
+     "total": 8359,
+     "pay_pct": 39.0,
+     "category": "legal"
+    },
+    {
+     "total": 7517,
+     "pay_pct": 36.3,
+     "category": "product"
+    },
+    {
+     "total": 134041,
+     "pay_pct": 35.9,
+     "category": "operations"
+    },
+    {
+     "total": 7830,
+     "pay_pct": 34.8,
+     "category": "science"
+    },
+    {
+     "total": 7489,
+     "pay_pct": 34.8,
+     "category": "security"
+    },
+    {
+     "total": 5843,
+     "pay_pct": 34.2,
+     "category": "admin"
+    },
+    {
+     "total": 3531,
+     "pay_pct": 32.8,
+     "category": "design"
+    },
+    {
+     "total": 15042,
+     "pay_pct": 32.7,
+     "category": "marketing"
+    },
+    {
+     "total": 65239,
+     "pay_pct": 32.3,
+     "category": "hospitality_retail"
+    },
+    {
+     "total": 9815,
+     "pay_pct": 30.1,
+     "category": "people_hr"
+    },
+    {
+     "total": 70717,
+     "pay_pct": 29.7,
+     "category": "engineering"
+    },
+    {
+     "total": 35980,
+     "pay_pct": 28.6,
+     "category": "finance"
+    },
+    {
+     "total": 174880,
+     "pay_pct": 27.9,
+     "category": "other"
+    },
+    {
+     "total": 7894,
+     "pay_pct": 27.9,
+     "category": "data_ai"
+    },
+    {
+     "total": 74812,
+     "pay_pct": 27.5,
+     "category": "sales"
+    },
+    {
+     "total": 32131,
+     "pay_pct": 22.2,
+     "category": "customer"
+    }
+   ]
+  },
+  "coverage": {
+   "overall": {
+    "pay_n": 261541,
+    "total": 794783,
+    "mode_n": 213702,
+    "pay_pct": 32.9,
+    "mode_pct": 26.9
+   },
+   "by_source": [
+    {
+     "pay_n": 131330,
+     "total": 360950,
+     "mode_n": 80912,
+     "source": "workday",
+     "pay_pct": 36.4,
+     "mode_pct": 22.4
+    },
+    {
+     "pay_n": 12267,
+     "total": 109779,
+     "mode_n": 32967,
+     "source": "oracle",
+     "pay_pct": 11.2,
+     "mode_pct": 30.0
+    },
+    {
+     "pay_n": 7863,
+     "total": 69156,
+     "mode_n": 14277,
+     "source": "smartrecruiters",
+     "pay_pct": 11.4,
+     "mode_pct": 20.6
+    },
+    {
+     "pay_n": 24298,
+     "total": 50391,
+     "mode_n": 6406,
+     "source": "greenhouse",
+     "pay_pct": 48.2,
+     "mode_pct": 12.7
+    },
+    {
+     "pay_n": 23371,
+     "total": 47849,
+     "mode_n": 2469,
+     "source": "paylocity",
+     "pay_pct": 48.8,
+     "mode_pct": 5.2
+    },
+    {
+     "pay_n": 9041,
+     "total": 26919,
+     "mode_n": 16954,
+     "source": "ukg",
+     "pay_pct": 33.6,
+     "mode_pct": 63.0
+    },
+    {
+     "pay_n": 4083,
+     "total": 20214,
+     "mode_n": 4288,
+     "source": "workable",
+     "pay_pct": 20.2,
+     "mode_pct": 21.2
+    },
+    {
+     "pay_n": 8311,
+     "total": 16874,
+     "mode_n": 15209,
+     "source": "ashby",
+     "pay_pct": 49.3,
+     "mode_pct": 90.1
+    },
+    {
+     "pay_n": 654,
+     "total": 12781,
+     "mode_n": 5475,
+     "source": "teamtailor",
+     "pay_pct": 5.1,
+     "mode_pct": 42.8
+    },
+    {
+     "pay_n": 4736,
+     "total": 12771,
+     "mode_n": 308,
+     "source": "jazzhr",
+     "pay_pct": 37.1,
+     "mode_pct": 2.4
+    },
+    {
+     "pay_n": 6405,
+     "total": 11871,
+     "mode_n": 1810,
+     "source": "breezy",
+     "pay_pct": 54.0,
+     "mode_pct": 15.2
+    },
+    {
+     "pay_n": 6704,
+     "total": 10581,
+     "mode_n": 247,
+     "source": "adp",
+     "pay_pct": 63.4,
+     "mode_pct": 2.3
+    },
+    {
+     "pay_n": 5563,
+     "total": 9724,
+     "mode_n": 9695,
+     "source": "lever",
+     "pay_pct": 57.2,
+     "mode_pct": 99.7
+    },
+    {
+     "pay_n": 1819,
+     "total": 8724,
+     "mode_n": 270,
+     "source": "bamboohr",
+     "pay_pct": 20.9,
+     "mode_pct": 3.1
+    },
+    {
+     "pay_n": 3370,
+     "total": 8180,
+     "mode_n": 8180,
+     "source": "recruitee",
+     "pay_pct": 41.2,
+     "mode_pct": 100.0
+    },
+    {
+     "pay_n": 8035,
+     "total": 8053,
+     "mode_n": 8053,
+     "source": "usajobs",
+     "pay_pct": 99.8,
+     "mode_pct": 100.0
+    },
+    {
+     "pay_n": 3054,
+     "total": 5667,
+     "mode_n": 5667,
+     "source": "pinpoint",
+     "pay_pct": 53.9,
+     "mode_pct": 100.0
+    },
+    {
+     "pay_n": 570,
+     "total": 4113,
+     "mode_n": 329,
+     "source": "personio",
+     "pay_pct": 13.9,
+     "mode_pct": 8.0
+    },
+    {
+     "pay_n": 67,
+     "total": 186,
+     "mode_n": 186,
+     "source": "rippling",
+     "pay_pct": 36.0,
+     "mode_pct": 100.0
+    }
+   ]
+  },
+  "computed_at": "2026-12-31T00:37:00.038738+00:00",
+  "stale_parts": []
+ }
+}
