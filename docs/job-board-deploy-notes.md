@@ -8,6 +8,17 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.132
+
+Free jobs search, round 11, 2026-12-31 (feat/1231-free-jobs-search-r11), on .130 (r9) with origin/main merged. No migration,
+no catalogue change (sources.ts unchanged). .131 is the parked JOIN reader (feat/1231-free-jobs-search-r10, held: join.com
+blocked the reader); .129 was reserved for the D1 patch. Whichever lands later takes the next free number.
+- The application-questions action's Recruitee read goes through _shared/recruitee-offer.ts (n2072): the offer's own page
+  first, the keyless /api/offers/{id} only when the page gives nothing and the API is not gone. Same answer shape.
+  Page = API on 25 of 25 offers read 2026-12-31 (round11/parity.py).
+- Carries _shared/application-form.ts and _shared/vendor-boards.ts (public-api 2026-12-31.1, agent-mcp 2026-12-31.3 take
+  the same change); job-board's own readers already ask vendorBoard(s) since .128.
+
 ## 2026-09-09.130
 
 Free jobs search, round 9 (R9-A), 2026-12-31 (feat/1231-free-jobs-search-r9), on .128. No migration, no catalogue change

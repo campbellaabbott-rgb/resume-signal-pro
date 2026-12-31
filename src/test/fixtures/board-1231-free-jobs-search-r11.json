@@ -1,0 +1,3565 @@
+{
+ "read": "2026-12-31T21:33Z..21:37Z, one reader, >=3.2 s apart, 57 requests all 200 (round11/requests.tsv)",
+ "offers": [
+  {
+   "token": "alliade",
+   "id": "2792846",
+   "slug": "coordinator-nachtzorg-drachten",
+   "site": "Alliade",
+   "page": {
+    "externalId": 2792846,
+    "id": 2137855,
+    "slug": "coordinator-nachtzorg-drachten",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Coördinator (nacht)zorg - Drachten"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7887074,
+      "kind": "date",
+      "position": 1,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Geboortedatum",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7887075,
+      "kind": "string",
+      "position": 2,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Straatnaam",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7887076,
+      "kind": "number",
+      "position": 3,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Huisnummer",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7887077,
+      "kind": "string",
+      "position": 4,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Toevoeging",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7887078,
+      "kind": "string",
+      "position": 5,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Postcode (1234 AB)",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7887079,
+      "kind": "string",
+      "position": 6,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Woonplaats",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7887080,
+      "kind": "string",
+      "position": 7,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Wat is je meest relevante opleiding?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7887081,
+      "kind": "boolean",
+      "position": 8,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Heb je ervaring met Triple C?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7887082,
+      "kind": "text",
+      "position": 9,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Waarom wil je bij ons komen werken?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7887083,
+      "kind": "number",
+      "position": 10,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Werk je al bij Alliade? Vul je personeelsnummer in.",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2792846,
+    "slug": "coordinator-nachtzorg-drachten",
+    "title": "Coördinator (nacht)zorg - Drachten",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 3547784,
+      "position": 1,
+      "kind": "date",
+      "required": false,
+      "body": "Geboortedatum",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 3547785,
+      "position": 2,
+      "kind": "string",
+      "required": false,
+      "body": "Straatnaam",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4140951,
+      "position": 3,
+      "kind": "number",
+      "required": false,
+      "body": "Huisnummer",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4140952,
+      "position": 4,
+      "kind": "string",
+      "required": false,
+      "body": "Toevoeging",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 3547786,
+      "position": 5,
+      "kind": "string",
+      "required": false,
+      "body": "Postcode (1234 AB)",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 3547787,
+      "position": 6,
+      "kind": "string",
+      "required": true,
+      "body": "Woonplaats",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 3547788,
+      "position": 7,
+      "kind": "string",
+      "required": true,
+      "body": "Wat is je meest relevante opleiding?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 3547790,
+      "position": 8,
+      "kind": "boolean",
+      "required": false,
+      "body": "Heb je ervaring met Triple C?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 3547789,
+      "position": 9,
+      "kind": "text",
+      "required": true,
+      "body": "Waarom wil je bij ons komen werken?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4083740,
+      "position": 10,
+      "kind": "number",
+      "required": false,
+      "body": "Werk je al bij Alliade? Vul je personeelsnummer in.",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "alliade",
+   "id": "2793354",
+   "slug": "verpleegkundig-centralist-nachtzorg-beetsterzwaag-1",
+   "site": "Alliade",
+   "page": {
+    "externalId": 2793354,
+    "id": 2137829,
+    "slug": "verpleegkundig-centralist-nachtzorg-beetsterzwaag-1",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Verpleegkundig centralist nachtzorg - Beetsterzwaag"
+     }
+    },
+    "openQuestions": []
+   },
+   "api": {
+    "id": 2793354,
+    "slug": "verpleegkundig-centralist-nachtzorg-beetsterzwaag-1",
+    "title": "Verpleegkundig centralist nachtzorg - Beetsterzwaag",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": []
+   }
+  },
+  {
+   "token": "alliade",
+   "id": "2892340",
+   "slug": "zorgcoordinator-heerenveen-6",
+   "site": "Alliade",
+   "page": {
+    "externalId": 2892340,
+    "id": 2146903,
+    "slug": "zorgcoordinator-heerenveen-6",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Zorgcoördinator - Heerenveen"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7912614,
+      "kind": "date",
+      "position": 1,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Geboortedatum",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7912615,
+      "kind": "string",
+      "position": 2,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Straatnaam",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7912616,
+      "kind": "number",
+      "position": 3,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Huisnummer",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7912617,
+      "kind": "string",
+      "position": 4,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Toevoeging",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7912618,
+      "kind": "string",
+      "position": 5,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Postcode (1234 AB)",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7912619,
+      "kind": "string",
+      "position": 6,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Woonplaats",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7912620,
+      "kind": "string",
+      "position": 7,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Wat is je meest relevante opleiding?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7912621,
+      "kind": "boolean",
+      "position": 8,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Beschik je over eigen vervoer?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7912622,
+      "kind": "boolean",
+      "position": 9,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Heb je een geldige BIG-registratie?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7912623,
+      "kind": "text",
+      "position": 10,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Waarom wil je bij ons komen werken?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7912624,
+      "kind": "number",
+      "position": 11,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Werk je al bij Alliade? Vul je personeelsnummer in.",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2892340,
+    "slug": "zorgcoordinator-heerenveen-6",
+    "title": "Zorgcoördinator - Heerenveen",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 3608721,
+      "position": 1,
+      "kind": "date",
+      "required": false,
+      "body": "Geboortedatum",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 3608722,
+      "position": 2,
+      "kind": "string",
+      "required": false,
+      "body": "Straatnaam",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4140927,
+      "position": 3,
+      "kind": "number",
+      "required": false,
+      "body": "Huisnummer",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4140945,
+      "position": 4,
+      "kind": "string",
+      "required": false,
+      "body": "Toevoeging",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4140947,
+      "position": 5,
+      "kind": "string",
+      "required": false,
+      "body": "Postcode (1234 AB)",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 3608724,
+      "position": 6,
+      "kind": "string",
+      "required": true,
+      "body": "Woonplaats",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 3608725,
+      "position": 7,
+      "kind": "string",
+      "required": true,
+      "body": "Wat is je meest relevante opleiding?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 3608726,
+      "position": 8,
+      "kind": "boolean",
+      "required": true,
+      "body": "Beschik je over eigen vervoer?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 3608728,
+      "position": 9,
+      "kind": "boolean",
+      "required": true,
+      "body": "Heb je een geldige BIG-registratie?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 3608727,
+      "position": 10,
+      "kind": "text",
+      "required": true,
+      "body": "Waarom wil je bij ons komen werken?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4083739,
+      "position": 11,
+      "kind": "number",
+      "required": false,
+      "body": "Werk je al bij Alliade? Vul je personeelsnummer in.",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "arsipa",
+   "id": "2833323",
+   "slug": "projektmanager-tech-rollout-ginisuite-wmd",
+   "site": "Arsipa GmbH",
+   "page": {
+    "externalId": 2833323,
+    "id": 2104767,
+    "slug": "projektmanager-tech-rollout-ginisuite-wmd",
+    "primaryLangCode": "de",
+    "langCodes": [
+     "de"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "de": {
+      "title": "Projektmanager Tech Rollout - ginisuite (w/m/d)"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7780713,
+      "kind": "single_choice",
+      "position": 1,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Wie gut sind Deine Deutschkenntnisse?",
+        "options": [
+         "Muttersprache",
+         "C1 - C2",
+         "B1 - B2",
+         "A1 - A2"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7780714,
+      "kind": "boolean",
+      "position": 2,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Befindet sich Dein Wohnsitz bzw. Dein geplanter Arbeitsort in Deutschland?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7780715,
+      "kind": "single_choice",
+      "position": 3,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Bist Du bereit, für gelegentliche Termine bei unseren Tochtergesellschaften innerhalb Deutschlands zu reisen?",
+        "options": [
+         "Ja",
+         "Ja, nach Absprache",
+         "Nein"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7780716,
+      "kind": "single_choice",
+      "position": 4,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Wie viele Jahre Berufserfahrung hast Du im IT-Projektmanagement oder in der Implementierung von Softwarelösungen?",
+        "options": [
+         "Weniger als 1 Jahr",
+         "1-2 Jahre",
+         "3-4 Jahre",
+         "Mehr als 4 Jahre"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7780717,
+      "kind": "single_choice",
+      "position": 5,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Hast Du bereits Software-Rollouts oder IT-Systemeinführungen über mehrere Standorte oder Gesellschaften hinweg gesteuert?",
+        "options": [
+         "Ja, eigenverantwortlich",
+         "Ja, unterstützend",
+         "Nein, bisher nicht"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7780718,
+      "kind": "multi_choice",
+      "position": 6,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Mit welchen der folgenden Themen hast Du bereits praktische Erfahrung?",
+        "options": [
+         "Datenmigration und Field Mapping",
+         "ERP-/CRM-/SaaS-Implementierungen",
+         "Schnittstellen und Systemintegration",
+         "Testmanagement und Go-live",
+         "Hypercare und Stabilisierung",
+         "Keine der genannten Erfahrungen"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7780719,
+      "kind": "string",
+      "position": 7,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Wie ist Deine aktuelle Verfügbarkeit/Kündigungsfrist?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7780720,
+      "kind": "salary",
+      "position": 8,
+      "required": true,
+      "options": {
+       "currency": "EUR"
+      },
+      "translations": {
+       "de": {
+        "body": "Wie hoch sind Deine Mindest-Gehaltsvorstellung (Jahresbrutto) für diese Position?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7780721,
+      "kind": "salary",
+      "position": 9,
+      "required": true,
+      "options": {
+       "currency": "EUR"
+      },
+      "translations": {
+       "de": {
+        "body": "Wie hoch sind Deine Wunsch-Gehaltsvorstellung (Jahresbrutto) für diese Position?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7780722,
+      "kind": "string",
+      "position": 10,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Über welches Stellenportal hast Du diese Stelle entdeckt?",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2833323,
+    "slug": "projektmanager-tech-rollout-ginisuite-wmd",
+    "title": "Projektmanager Tech Rollout - ginisuite (w/m/d)",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 4515882,
+      "position": 1,
+      "kind": "single_choice",
+      "required": true,
+      "body": "Wie gut sind Deine Deutschkenntnisse?",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Muttersprache"
+       },
+       {
+        "body": "C1 - C2"
+       },
+       {
+        "body": "B1 - B2"
+       },
+       {
+        "body": "A1 - A2"
+       }
+      ]
+     },
+     {
+      "id": 4515883,
+      "position": 2,
+      "kind": "boolean",
+      "required": true,
+      "body": "Befindet sich Dein Wohnsitz bzw. Dein geplanter Arbeitsort in Deutschland?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4515986,
+      "position": 3,
+      "kind": "single_choice",
+      "required": true,
+      "body": "Bist Du bereit, für gelegentliche Termine bei unseren Tochtergesellschaften innerhalb Deutschlands zu reisen?",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Ja"
+       },
+       {
+        "body": "Ja, nach Absprache"
+       },
+       {
+        "body": "Nein"
+       }
+      ]
+     },
+     {
+      "id": 4515884,
+      "position": 4,
+      "kind": "single_choice",
+      "required": true,
+      "body": "Wie viele Jahre Berufserfahrung hast Du im IT-Projektmanagement oder in der Implementierung von Softwarelösungen?",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Weniger als 1 Jahr"
+       },
+       {
+        "body": "1-2 Jahre"
+       },
+       {
+        "body": "3-4 Jahre"
+       },
+       {
+        "body": "Mehr als 4 Jahre"
+       }
+      ]
+     },
+     {
+      "id": 4515944,
+      "position": 5,
+      "kind": "single_choice",
+      "required": true,
+      "body": "Hast Du bereits Software-Rollouts oder IT-Systemeinführungen über mehrere Standorte oder Gesellschaften hinweg gesteuert?",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Ja, eigenverantwortlich"
+       },
+       {
+        "body": "Ja, unterstützend"
+       },
+       {
+        "body": "Nein, bisher nicht"
+       }
+      ]
+     },
+     {
+      "id": 4515947,
+      "position": 6,
+      "kind": "multi_choice",
+      "required": true,
+      "body": "Mit welchen der folgenden Themen hast Du bereits praktische Erfahrung?",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Datenmigration und Field Mapping"
+       },
+       {
+        "body": "ERP-/CRM-/SaaS-Implementierungen"
+       },
+       {
+        "body": "Schnittstellen und Systemintegration"
+       },
+       {
+        "body": "Testmanagement und Go-live"
+       },
+       {
+        "body": "Hypercare und Stabilisierung"
+       },
+       {
+        "body": "Keine der genannten Erfahrungen"
+       }
+      ]
+     },
+     {
+      "id": 4515886,
+      "position": 7,
+      "kind": "string",
+      "required": true,
+      "body": "Wie ist Deine aktuelle Verfügbarkeit/Kündigungsfrist?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4515887,
+      "position": 8,
+      "kind": "salary",
+      "required": true,
+      "body": "Wie hoch sind Deine Mindest-Gehaltsvorstellung (Jahresbrutto) für diese Position?",
+      "options": {
+       "currency": "EUR"
+      },
+      "open_question_options": []
+     },
+     {
+      "id": 4515888,
+      "position": 9,
+      "kind": "salary",
+      "required": true,
+      "body": "Wie hoch sind Deine Wunsch-Gehaltsvorstellung (Jahresbrutto) für diese Position?",
+      "options": {
+       "currency": "EUR"
+      },
+      "open_question_options": []
+     },
+     {
+      "id": 4515889,
+      "position": 10,
+      "kind": "string",
+      "required": true,
+      "body": "Über welches Stellenportal hast Du diese Stelle entdeckt?",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "arsipa",
+   "id": "2854479",
+   "slug": "arbeitsmedizinische-assistenz-medizinische-fachangestellte-wmd-19",
+   "site": "Arsipa GmbH",
+   "page": {
+    "externalId": 2854479,
+    "id": 2120776,
+    "slug": "arbeitsmedizinische-assistenz-medizinische-fachangestellte-wmd-19",
+    "primaryLangCode": "de",
+    "langCodes": [
+     "de"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "de": {
+      "title": "Arbeitsmedizinische Assistenz / Medizinische Fachangestellte (w/m/d)"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7833701,
+      "kind": "multi_choice",
+      "position": 1,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Über welche medizinische Qualifikation verfügst Du?",
+        "options": [
+         "Abgeschlossene Ausbildung als Medizinische Fachangestellte (MFA)",
+         "Abgeschlossene vergleichbare medizinische Ausbildung",
+         "Medizinische Ausbildung kurz vor dem Abschluss",
+         "Keine der genannten Qualifikationen"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7833702,
+      "kind": "single_choice",
+      "position": 2,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Wie gut sind Deine Deutschkenntnisse?",
+        "options": [
+         "Muttersprache / C2",
+         "C1",
+         "B2",
+         "B1",
+         "A2 oder darunter"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7833703,
+      "kind": "boolean",
+      "position": 3,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Bist Du bereit, überwiegend Kundentermine innerhalb Kölns wahrzunehmen?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7833704,
+      "kind": "multi_choice",
+      "position": 4,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "In welchen medizinischen Tätigkeitsbereichen hast Du bereits praktische Erfahrung gesammelt?",
+        "options": [
+         "Arbeitsmedizinische Vorsorge und Eignungsuntersuchungen",
+         "Blutentnahmen",
+         "Impfungen und Impfassistenz",
+         "Praxisorganisation und Terminmanagement",
+         "Medizinische Dokumentation und Praxissoftware",
+         "Bisher keine praktische Erfahrung in diesen Bereichen"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7833705,
+      "kind": "boolean",
+      "position": 5,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Verfügst Du bereits über eine aktuell gültige Sicherheitsüberprüfung der Stufe Ü3 (SÜ3)? (Diese ist nicht zwingend erforderlich)",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7833706,
+      "kind": "number",
+      "position": 6,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Wie hoch ist Deine Mindest-Gehaltsvorstellung? (Bruttojahresgehalt)",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7833707,
+      "kind": "number",
+      "position": 7,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Wie hoch ist Deine Wunsch-Gehaltsvorstellung? (Bruttojahresgehalt)",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7833708,
+      "kind": "string",
+      "position": 8,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Wie ist Deine Verfügbarkeit / Kündigungsfrist?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7833709,
+      "kind": "string",
+      "position": 9,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Über welches Stellenportal hast Du diese Stelle entdeckt?",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2854479,
+    "slug": "arbeitsmedizinische-assistenz-medizinische-fachangestellte-wmd-19",
+    "title": "Arbeitsmedizinische Assistenz / Medizinische Fachangestellte (w/m/d)",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 4550153,
+      "position": 1,
+      "kind": "multi_choice",
+      "required": true,
+      "body": "Über welche medizinische Qualifikation verfügst Du?",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Abgeschlossene Ausbildung als Medizinische Fachangestellte (MFA)"
+       },
+       {
+        "body": "Abgeschlossene vergleichbare medizinische Ausbildung"
+       },
+       {
+        "body": "Medizinische Ausbildung kurz vor dem Abschluss"
+       },
+       {
+        "body": "Keine der genannten Qualifikationen"
+       }
+      ]
+     },
+     {
+      "id": 4550154,
+      "position": 2,
+      "kind": "single_choice",
+      "required": true,
+      "body": "Wie gut sind Deine Deutschkenntnisse?",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Muttersprache / C2"
+       },
+       {
+        "body": "C1"
+       },
+       {
+        "body": "B2"
+       },
+       {
+        "body": "B1"
+       },
+       {
+        "body": "A2 oder darunter"
+       }
+      ]
+     },
+     {
+      "id": 4550155,
+      "position": 3,
+      "kind": "boolean",
+      "required": true,
+      "body": "Bist Du bereit, überwiegend Kundentermine innerhalb Kölns wahrzunehmen?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4550157,
+      "position": 4,
+      "kind": "multi_choice",
+      "required": true,
+      "body": "In welchen medizinischen Tätigkeitsbereichen hast Du bereits praktische Erfahrung gesammelt?",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Arbeitsmedizinische Vorsorge und Eignungsuntersuchungen"
+       },
+       {
+        "body": "Blutentnahmen"
+       },
+       {
+        "body": "Impfungen und Impfassistenz"
+       },
+       {
+        "body": "Praxisorganisation und Terminmanagement"
+       },
+       {
+        "body": "Medizinische Dokumentation und Praxissoftware"
+       },
+       {
+        "body": "Bisher keine praktische Erfahrung in diesen Bereichen"
+       }
+      ]
+     },
+     {
+      "id": 4550158,
+      "position": 5,
+      "kind": "boolean",
+      "required": true,
+      "body": "Verfügst Du bereits über eine aktuell gültige Sicherheitsüberprüfung der Stufe Ü3 (SÜ3)? (Diese ist nicht zwingend erforderlich)",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4550159,
+      "position": 6,
+      "kind": "number",
+      "required": true,
+      "body": "Wie hoch ist Deine Mindest-Gehaltsvorstellung? (Bruttojahresgehalt)",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4550160,
+      "position": 7,
+      "kind": "number",
+      "required": true,
+      "body": "Wie hoch ist Deine Wunsch-Gehaltsvorstellung? (Bruttojahresgehalt)",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4550161,
+      "position": 8,
+      "kind": "string",
+      "required": true,
+      "body": "Wie ist Deine Verfügbarkeit / Kündigungsfrist?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4550162,
+      "position": 9,
+      "kind": "string",
+      "required": true,
+      "body": "Über welches Stellenportal hast Du diese Stelle entdeckt?",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "arsipa",
+   "id": "2886138",
+   "slug": "medizinische-fachangestellte-wmd-23",
+   "site": "Arsipa GmbH",
+   "page": {
+    "externalId": 2886138,
+    "id": 2140897,
+    "slug": "medizinische-fachangestellte-wmd-23",
+    "primaryLangCode": "de",
+    "langCodes": [
+     "de"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "de": {
+      "title": "Medizinische Fachangestellte (w/m/d)"
+     }
+    },
+    "openQuestions": []
+   },
+   "api": {
+    "id": 2886138,
+    "slug": "medizinische-fachangestellte-wmd-23",
+    "title": "Medizinische Fachangestellte (w/m/d)",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": []
+   }
+  },
+  {
+   "token": "ballastnedam",
+   "id": "2887331",
+   "slug": "projectinkoper-bouw",
+   "site": "Ballast Nedam",
+   "page": {
+    "externalId": 2887331,
+    "id": 2142098,
+    "slug": "projectinkoper-bouw",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Projectinkoper Bouw"
+     }
+    },
+    "openQuestions": []
+   },
+   "api": {
+    "id": 2887331,
+    "slug": "projectinkoper-bouw",
+    "title": "Projectinkoper Bouw",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": []
+   }
+  },
+  {
+   "token": "ballastnedam",
+   "id": "2892193",
+   "slug": "werkvoorbereider-gww-9",
+   "site": "Ballast Nedam",
+   "page": {
+    "externalId": 2892193,
+    "id": 2146812,
+    "slug": "werkvoorbereider-gww-9",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Werkvoorbereider GWW"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7912392,
+      "kind": "legal",
+      "position": 1,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "<p>Ik heb de <a href=\"https://www.ballast-nedam.nl/privacyverklaring-ballast-nedam\" target=\"_blank\" rel=\"noopener\">privacyverklaring</a> gelezen en ga hiermee akkoord.</p>",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2892193,
+    "slug": "werkvoorbereider-gww-9",
+    "title": "Werkvoorbereider GWW",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 4594921,
+      "position": 1,
+      "kind": "legal",
+      "required": true,
+      "body": "<p>Ik heb de <a href=\"https://www.ballast-nedam.nl/privacyverklaring-ballast-nedam\" target=\"_blank\" rel=\"noopener\">privacyverklaring</a> gelezen en ga hiermee akkoord.</p>",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "ballastnedam",
+   "id": "2892236",
+   "slug": "werkvoorbereider-gww-10",
+   "site": "Ballast Nedam",
+   "page": {
+    "externalId": 2892236,
+    "id": 2146817,
+    "slug": "werkvoorbereider-gww-10",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Werkvoorbereider GWW"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7912408,
+      "kind": "legal",
+      "position": 1,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "<p>Ik heb de <a href=\"https://www.ballast-nedam.nl/privacyverklaring-ballast-nedam\" target=\"_blank\" rel=\"noopener\">privacyverklaring</a> gelezen en ga hiermee akkoord.</p>",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2892236,
+    "slug": "werkvoorbereider-gww-10",
+    "title": "Werkvoorbereider GWW",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 4594971,
+      "position": 1,
+      "kind": "legal",
+      "required": true,
+      "body": "<p>Ik heb de <a href=\"https://www.ballast-nedam.nl/privacyverklaring-ballast-nedam\" target=\"_blank\" rel=\"noopener\">privacyverklaring</a> gelezen en ga hiermee akkoord.</p>",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "basalt",
+   "id": "1918071",
+   "slug": "stagevacature-basalt",
+   "site": "Basalt",
+   "page": {
+    "externalId": 1918071,
+    "id": 1293575,
+    "slug": "stagevacature-basalt",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "required",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Kom jij stagelopen bij Basalt?"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7173022,
+      "kind": "string",
+      "position": 4,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Voor welk leerjaar ben je op zoek naar een stage?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 6170134,
+      "kind": "date",
+      "position": 3,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Per wanneer ben je op zoek naar een stage?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 5166216,
+      "kind": "infobox",
+      "position": 2,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "<p>Staat er voor jouw opleiding geen optie tussen, dan betekent dit dat er afspraken zijn met een onderwijsinstelling, er geen vacature is óf dat de vacature al is vervuld. Helaas kunnen we op dit moment dan niets voor je betekenen. In april en oktober verschijnen er weer nieuwe vacatures.</p>",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 5166217,
+      "kind": "boolean",
+      "position": 5,
+      "required": true,
+      "options": {
+       "length": 120
+      },
+      "translations": {
+       "nl": {
+        "body": "Zijn er directe familieleden werkzaam bij Basalt (partners, ouders, kinderen, broers/zussen)?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 5166215,
+      "kind": "multi_choice",
+      "position": 1,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Op welke stageplaats solliciteer je?",
+        "options": [
+         "Geneeskunde",
+         "Logopedie (jaar 1, 2, 3 of 4) Leiden Volwassenenrevalidatie",
+         "Fysiotherapie (jaar 4) Den Haag Volwassenenrevalidatie",
+         "Maatschappelijk werk (jaar 3) Den Haag Volwassenenrevalidatie",
+         "Kinderfysiotherapie (post hbo) Den Haag Kinderrevalidatie",
+         "Bewegingstechnologie Den Haag",
+         "Communication &amp; Multimedia Design Den Haag",
+         "Human Technology Interaction Den Haag",
+         "Keukenassistent/ Medewerker Foodservice",
+         "Zorgtechnologie Den Haag",
+         "ICT (mbo niveau 4) Den Haag",
+         "ICT Software Development",
+         "Anders"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 1918071,
+    "slug": "stagevacature-basalt",
+    "title": "Kom jij stagelopen bij Basalt?",
+    "options_cv": "required",
+    "options_cover_letter": "required",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 2837574,
+      "position": 1,
+      "kind": "multi_choice",
+      "required": true,
+      "body": "Op welke stageplaats solliciteer je?",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Geneeskunde"
+       },
+       {
+        "body": "Logopedie (jaar 1, 2, 3 of 4) Leiden Volwassenenrevalidatie"
+       },
+       {
+        "body": "Fysiotherapie (jaar 4) Den Haag Volwassenenrevalidatie"
+       },
+       {
+        "body": "Maatschappelijk werk (jaar 3) Den Haag Volwassenenrevalidatie"
+       },
+       {
+        "body": "Kinderfysiotherapie (post hbo) Den Haag Kinderrevalidatie"
+       },
+       {
+        "body": "Bewegingstechnologie Den Haag"
+       },
+       {
+        "body": "Communication &amp; Multimedia Design Den Haag"
+       },
+       {
+        "body": "Human Technology Interaction Den Haag"
+       },
+       {
+        "body": "Keukenassistent/ Medewerker Foodservice"
+       },
+       {
+        "body": "Zorgtechnologie Den Haag"
+       },
+       {
+        "body": "ICT (mbo niveau 4) Den Haag"
+       },
+       {
+        "body": "ICT Software Development"
+       },
+       {
+        "body": "Anders"
+       }
+      ]
+     },
+     {
+      "id": 2837572,
+      "position": 2,
+      "kind": "infobox",
+      "required": false,
+      "body": "<p>Staat er voor jouw opleiding geen optie tussen, dan betekent dit dat er afspraken zijn met een onderwijsinstelling, er geen vacature is óf dat de vacature al is vervuld. Helaas kunnen we op dit moment dan niets voor je betekenen. In april en oktober verschijnen er weer nieuwe vacatures.</p>",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 3472424,
+      "position": 3,
+      "kind": "date",
+      "required": true,
+      "body": "Per wanneer ben je op zoek naar een stage?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4173750,
+      "position": 4,
+      "kind": "string",
+      "required": true,
+      "body": "Voor welk leerjaar ben je op zoek naar een stage?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 2837575,
+      "position": 5,
+      "kind": "boolean",
+      "required": true,
+      "body": "Zijn er directe familieleden werkzaam bij Basalt (partners, ouders, kinderen, broers/zussen)?",
+      "options": {
+       "length": 120
+      },
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "basalt",
+   "id": "2888718",
+   "slug": "fysiotherapeut-kliniek-en-polikliniek",
+   "site": "Basalt",
+   "page": {
+    "externalId": 2888718,
+    "id": 2143334,
+    "slug": "fysiotherapeut-kliniek-en-polikliniek",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "required",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Fysiotherapeut Kliniek en Polikliniek"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7903838,
+      "kind": "multi_choice",
+      "position": 1,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "In welke werklocaties heb je interesse? Zo kunnen we je op de hoogte stellen van vergelijkbare vacatures op andere locaties.",
+        "options": [
+         "Leiden",
+         "Alphen aan den Rijn",
+         "Den Haag",
+         "Gouda",
+         "Zoetermeer",
+         "Delft",
+         "Benader mij niet voor andere vacatures."
+        ]
+       }
+      }
+     },
+     {
+      "id": 7903839,
+      "kind": "boolean",
+      "position": 2,
+      "required": true,
+      "options": {
+       "length": 120
+      },
+      "translations": {
+       "nl": {
+        "body": "Ben je momenteel al werkzaam bij Basalt?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7903840,
+      "kind": "boolean",
+      "position": 3,
+      "required": true,
+      "options": {
+       "length": 120
+      },
+      "translations": {
+       "nl": {
+        "body": "Zijn er directe familieleden werkzaam bij Basalt (partners, ouders, kinderen, broers/zussen)?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7903841,
+      "kind": "string",
+      "position": 4,
+      "required": false,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Ben je door een medewerker van Basalt op deze vacature gewezen en zo ja, door wie?",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2888718,
+    "slug": "fysiotherapeut-kliniek-en-polikliniek",
+    "title": "Fysiotherapeut Kliniek en Polikliniek",
+    "options_cv": "required",
+    "options_cover_letter": "required",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 4590419,
+      "position": 1,
+      "kind": "multi_choice",
+      "required": false,
+      "body": "In welke werklocaties heb je interesse? Zo kunnen we je op de hoogte stellen van vergelijkbare vacatures op andere locaties.",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Leiden"
+       },
+       {
+        "body": "Alphen aan den Rijn"
+       },
+       {
+        "body": "Den Haag"
+       },
+       {
+        "body": "Gouda"
+       },
+       {
+        "body": "Zoetermeer"
+       },
+       {
+        "body": "Delft"
+       },
+       {
+        "body": "Benader mij niet voor andere vacatures."
+       }
+      ]
+     },
+     {
+      "id": 4590420,
+      "position": 2,
+      "kind": "boolean",
+      "required": true,
+      "body": "Ben je momenteel al werkzaam bij Basalt?",
+      "options": {
+       "length": 120
+      },
+      "open_question_options": []
+     },
+     {
+      "id": 4590421,
+      "position": 3,
+      "kind": "boolean",
+      "required": true,
+      "body": "Zijn er directe familieleden werkzaam bij Basalt (partners, ouders, kinderen, broers/zussen)?",
+      "options": {
+       "length": 120
+      },
+      "open_question_options": []
+     },
+     {
+      "id": 4590422,
+      "position": 4,
+      "kind": "string",
+      "required": false,
+      "body": "Ben je door een medewerker van Basalt op deze vacature gewezen en zo ja, door wie?",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "bergmanclinics",
+   "id": "2870708",
+   "slug": "planner-planbureau-b",
+   "site": "Bergman Clinics Nederland B.V.",
+   "page": {
+    "externalId": 2870708,
+    "id": 2141748,
+    "slug": "planner-planbureau-b",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Planner planbureau B"
+     }
+    },
+    "openQuestions": []
+   },
+   "api": {
+    "id": 2870708,
+    "slug": "planner-planbureau-b",
+    "title": "Planner planbureau B",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": []
+   }
+  },
+  {
+   "token": "bergmanclinics",
+   "id": "2875326",
+   "slug": "optometrist-56",
+   "site": "Bergman Clinics Nederland B.V.",
+   "page": {
+    "externalId": 2875326,
+    "id": 2136428,
+    "slug": "optometrist-56",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "optional",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Optometrist"
+     }
+    },
+    "openQuestions": []
+   },
+   "api": {
+    "id": 2875326,
+    "slug": "optometrist-56",
+    "title": "Optometrist",
+    "options_cv": "optional",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": []
+   }
+  },
+  {
+   "token": "cmcom",
+   "id": "2889109",
+   "slug": "pricing-commercial-models-manager",
+   "site": "CM.com",
+   "page": {
+    "externalId": 2889109,
+    "id": 2143890,
+    "slug": "pricing-commercial-models-manager",
+    "primaryLangCode": "en",
+    "langCodes": [
+     "en"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "en": {
+      "title": "Pricing & Commercial Models Manager"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7905455,
+      "kind": "boolean",
+      "position": 1,
+      "required": true,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "Do you live within reasonable commuting distance of one of the offices listed in the job description, as CM.com is an office-first company?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7905456,
+      "kind": "single_choice",
+      "position": 2,
+      "required": true,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "Do you currently have the legal right to work in the Netherlands without the need for visa sponsorship now or in the future?\n\n",
+        "options": [
+         "Yes, I am authorized to work in the Netherlands without sponsorship",
+         "No, I require visa sponsorship to work in the Netherlands"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7905457,
+      "kind": "multi_choice",
+      "position": 3,
+      "required": true,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "Please rate your proficiency in English:",
+        "options": [
+         "A1 - Beginner",
+         "A2 - Elementary",
+         "B1 - Intermediate",
+         "B2 - Advanced",
+         "C1 - Operational",
+         "C2 - Native Proficiency"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7905458,
+      "kind": "infobox",
+      "position": 4,
+      "required": false,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "<p>At CM.com, our credo has remained unchanged since 1999: <em>\"Do what you love, do what you're good at, and contribute\". </em> In line with this philosophy, and as a replacement for the traditional motivation letter, we kindly ask you to answer the following three questions:<br /></p>\n\n",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7905459,
+      "kind": "text",
+      "position": 5,
+      "required": false,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "How can we help you to ensure that, one year from now, you are still doing work that you love?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7905460,
+      "kind": "text",
+      "position": 6,
+      "required": false,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "What skills, talents, or strengths do you excel at in your work?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7905461,
+      "kind": "text",
+      "position": 7,
+      "required": false,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "Imagine yourself one year into this role at CM.com: What meaningful contributions have you made, and how have you made an impact?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7905462,
+      "kind": "legal",
+      "position": 8,
+      "required": true,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "<p>I agree with the <a href=\"https://www.cm.com/cdn/web/en/file/cmcom-recruitment-privacy-policy.pdf\" target=\"_blank\" rel=\"noopener\">Recruitment Privacy Policy</a> of CM.com Netherlands B.V. to confirm my application.</p>",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2889109,
+    "slug": "pricing-commercial-models-manager",
+    "title": "Pricing & Commercial Models Manager",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 4188369,
+      "position": 1,
+      "kind": "boolean",
+      "required": true,
+      "body": "Do you live within reasonable commuting distance of one of the offices listed in the job description, as CM.com is an office-first company?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4188370,
+      "position": 2,
+      "kind": "single_choice",
+      "required": true,
+      "body": "Do you currently have the legal right to work in the Netherlands without the need for visa sponsorship now or in the future?\n\n",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Yes, I am authorized to work in the Netherlands without sponsorship"
+       },
+       {
+        "body": "No, I require visa sponsorship to work in the Netherlands"
+       }
+      ]
+     },
+     {
+      "id": 4188371,
+      "position": 3,
+      "kind": "multi_choice",
+      "required": true,
+      "body": "Please rate your proficiency in English:",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "A1 - Beginner"
+       },
+       {
+        "body": "A2 - Elementary"
+       },
+       {
+        "body": "B1 - Intermediate"
+       },
+       {
+        "body": "B2 - Advanced"
+       },
+       {
+        "body": "C1 - Operational"
+       },
+       {
+        "body": "C2 - Native Proficiency"
+       }
+      ]
+     },
+     {
+      "id": 4188372,
+      "position": 4,
+      "kind": "infobox",
+      "required": false,
+      "body": "<p>At CM.com, our credo has remained unchanged since 1999: <em>\"Do what you love, do what you're good at, and contribute\". </em> In line with this philosophy, and as a replacement for the traditional motivation letter, we kindly ask you to answer the following three questions:<br /></p>\n\n",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4188373,
+      "position": 5,
+      "kind": "text",
+      "required": false,
+      "body": "How can we help you to ensure that, one year from now, you are still doing work that you love?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4188374,
+      "position": 6,
+      "kind": "text",
+      "required": false,
+      "body": "What skills, talents, or strengths do you excel at in your work?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4188375,
+      "position": 7,
+      "kind": "text",
+      "required": false,
+      "body": "Imagine yourself one year into this role at CM.com: What meaningful contributions have you made, and how have you made an impact?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4188376,
+      "position": 8,
+      "kind": "legal",
+      "required": true,
+      "body": "<p>I agree with the <a href=\"https://www.cm.com/cdn/web/en/file/cmcom-recruitment-privacy-policy.pdf\" target=\"_blank\" rel=\"noopener\">Recruitment Privacy Policy</a> of CM.com Netherlands B.V. to confirm my application.</p>",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "cmcom",
+   "id": "2889514",
+   "slug": "client-representative-1",
+   "site": "CM.com",
+   "page": {
+    "externalId": 2889514,
+    "id": 2144141,
+    "slug": "client-representative-1",
+    "primaryLangCode": "en",
+    "langCodes": [
+     "en"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "en": {
+      "title": "Client Representative"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7906335,
+      "kind": "boolean",
+      "position": 1,
+      "required": true,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "Do you live within reasonable commuting distance of one of the offices listed in the job description, as CM.com is an office-first company?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7906336,
+      "kind": "single_choice",
+      "position": 2,
+      "required": true,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "Do you currently have the legal right to work in the Netherlands without the need for visa sponsorship now or in the future?\n\n",
+        "options": [
+         "Yes, I am authorized to work in the Netherlands without sponsorship",
+         "No, I require visa sponsorship to work in the Netherlands"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7906337,
+      "kind": "multi_choice",
+      "position": 3,
+      "required": true,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "Please rate your proficiency in English:",
+        "options": [
+         "A1 - Beginner",
+         "A2 - Elementary",
+         "B1 - Intermediate",
+         "B2 - Advanced",
+         "C1 - Operational",
+         "C2 - Native Proficiency"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7906338,
+      "kind": "infobox",
+      "position": 4,
+      "required": false,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "<p>At CM.com, our credo has remained unchanged since 1999: <em>\"Do what you love, do what you're good at, and contribute\". </em> In line with this philosophy, and as a replacement for the traditional motivation letter, we kindly ask you to answer the following three questions:<br /></p>\n\n",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7906339,
+      "kind": "text",
+      "position": 5,
+      "required": false,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "How can we help you to ensure that, one year from now, you are still doing work that you love?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7906340,
+      "kind": "text",
+      "position": 6,
+      "required": false,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "What skills, talents, or strengths do you excel at in your work?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7906341,
+      "kind": "text",
+      "position": 7,
+      "required": false,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "Imagine yourself one year into this role at CM.com: What meaningful contributions have you made, and how have you made an impact?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7906342,
+      "kind": "legal",
+      "position": 8,
+      "required": true,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "<p>I agree with the <a href=\"https://www.cm.com/cdn/web/en/file/cmcom-recruitment-privacy-policy.pdf\" target=\"_blank\" rel=\"noopener\">Recruitment Privacy Policy</a> of CM.com Netherlands B.V. to confirm my application.</p>",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2889514,
+    "slug": "client-representative-1",
+    "title": "Client Representative",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 4188369,
+      "position": 1,
+      "kind": "boolean",
+      "required": true,
+      "body": "Do you live within reasonable commuting distance of one of the offices listed in the job description, as CM.com is an office-first company?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4188370,
+      "position": 2,
+      "kind": "single_choice",
+      "required": true,
+      "body": "Do you currently have the legal right to work in the Netherlands without the need for visa sponsorship now or in the future?\n\n",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Yes, I am authorized to work in the Netherlands without sponsorship"
+       },
+       {
+        "body": "No, I require visa sponsorship to work in the Netherlands"
+       }
+      ]
+     },
+     {
+      "id": 4188371,
+      "position": 3,
+      "kind": "multi_choice",
+      "required": true,
+      "body": "Please rate your proficiency in English:",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "A1 - Beginner"
+       },
+       {
+        "body": "A2 - Elementary"
+       },
+       {
+        "body": "B1 - Intermediate"
+       },
+       {
+        "body": "B2 - Advanced"
+       },
+       {
+        "body": "C1 - Operational"
+       },
+       {
+        "body": "C2 - Native Proficiency"
+       }
+      ]
+     },
+     {
+      "id": 4188372,
+      "position": 4,
+      "kind": "infobox",
+      "required": false,
+      "body": "<p>At CM.com, our credo has remained unchanged since 1999: <em>\"Do what you love, do what you're good at, and contribute\". </em> In line with this philosophy, and as a replacement for the traditional motivation letter, we kindly ask you to answer the following three questions:<br /></p>\n\n",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4188373,
+      "position": 5,
+      "kind": "text",
+      "required": false,
+      "body": "How can we help you to ensure that, one year from now, you are still doing work that you love?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4188374,
+      "position": 6,
+      "kind": "text",
+      "required": false,
+      "body": "What skills, talents, or strengths do you excel at in your work?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4188375,
+      "position": 7,
+      "kind": "text",
+      "required": false,
+      "body": "Imagine yourself one year into this role at CM.com: What meaningful contributions have you made, and how have you made an impact?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4188376,
+      "position": 8,
+      "kind": "legal",
+      "required": true,
+      "body": "<p>I agree with the <a href=\"https://www.cm.com/cdn/web/en/file/cmcom-recruitment-privacy-policy.pdf\" target=\"_blank\" rel=\"noopener\">Recruitment Privacy Policy</a> of CM.com Netherlands B.V. to confirm my application.</p>",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "cornelissentransportbv",
+   "id": "2842034",
+   "slug": "vrachtwagenchauffeur-brood-3",
+   "site": "Cornelissen Transport B.V.",
+   "page": {
+    "externalId": 2842034,
+    "id": 2109882,
+    "slug": "vrachtwagenchauffeur-brood-3",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "optional",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Vrachtwagenchauffeur Brood"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7799085,
+      "kind": "multi_choice",
+      "position": 1,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Je bent in het bezit van rijbewijs:",
+        "options": [
+         "C",
+         "CE",
+         "B en ik wil mijn vrachtwagenrijbewijs halen"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7799086,
+      "kind": "boolean",
+      "position": 2,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Ben je in het bezit van Code 95?",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2842034,
+    "slug": "vrachtwagenchauffeur-brood-3",
+    "title": "Vrachtwagenchauffeur Brood",
+    "options_cv": "optional",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 2674364,
+      "position": 1,
+      "kind": "multi_choice",
+      "required": true,
+      "body": "Je bent in het bezit van rijbewijs:",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "C"
+       },
+       {
+        "body": "CE"
+       },
+       {
+        "body": "B en ik wil mijn vrachtwagenrijbewijs halen"
+       }
+      ]
+     },
+     {
+      "id": 2674427,
+      "position": 2,
+      "kind": "boolean",
+      "required": true,
+      "body": "Ben je in het bezit van Code 95?",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "cornelissentransportbv",
+   "id": "2842059",
+   "slug": "truckdriver-bread",
+   "site": "Cornelissen Transport B.V.",
+   "page": {
+    "externalId": 2842059,
+    "id": 2109893,
+    "slug": "truckdriver-bread",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "optional",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Truckdriver bread"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7799127,
+      "kind": "multi_choice",
+      "position": 1,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Je bent in het bezit van rijbewijs:",
+        "options": [
+         "C",
+         "CE",
+         "B en ik wil mijn vrachtwagenrijbewijs halen"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7799128,
+      "kind": "boolean",
+      "position": 2,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Ben je in het bezit van Code 95?",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2842059,
+    "slug": "truckdriver-bread",
+    "title": "Truckdriver bread",
+    "options_cv": "optional",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 2674364,
+      "position": 1,
+      "kind": "multi_choice",
+      "required": true,
+      "body": "Je bent in het bezit van rijbewijs:",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "C"
+       },
+       {
+        "body": "CE"
+       },
+       {
+        "body": "B en ik wil mijn vrachtwagenrijbewijs halen"
+       }
+      ]
+     },
+     {
+      "id": 2674427,
+      "position": 2,
+      "kind": "boolean",
+      "required": true,
+      "body": "Ben je in het bezit van Code 95?",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "cornelissentransportbv",
+   "id": "2889334",
+   "slug": "transportplanner-3",
+   "site": "Cornelissen Transport B.V.",
+   "page": {
+    "externalId": 2889334,
+    "id": 2143979,
+    "slug": "transportplanner-3",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Transportplanner"
+     }
+    },
+    "openQuestions": []
+   },
+   "api": {
+    "id": 2889334,
+    "slug": "transportplanner-3",
+    "title": "Transportplanner",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": []
+   }
+  },
+  {
+   "token": "lefebvresdu",
+   "id": "2786850",
+   "slug": "ai-engineer-agentic-ai",
+   "site": "Lefebvre Sdu",
+   "page": {
+    "externalId": 2786850,
+    "id": 2063260,
+    "slug": "ai-engineer-agentic-ai",
+    "primaryLangCode": "en",
+    "langCodes": [
+     "en"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "en": {
+      "title": "AI Engineer (Agentic AI)"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7761948,
+      "kind": "string",
+      "position": 4,
+      "required": true,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "Please share your salary expectations (if it is outside the mentioned salary range, we cannot proceed) :",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7761914,
+      "kind": "text",
+      "position": 3,
+      "required": true,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "Please explain your experience in Agentic AI. Experience with structured outputs of  OpenAI, pydantic models, langchain/langgraph and LLMs is a must. Please explain your experience in these areas as well in short below:",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7653624,
+      "kind": "boolean",
+      "position": 1,
+      "required": true,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "Do you currently live in The Netherlands? To be eligible for this role, you must have a valid work permit and accommodation in the Netherlands, preferably within 60 km of Voorburg. The role requires working onsite at our office two days per week, and we cover travel expenses for commutes of up to 60 km. Please also note that all interviews take place onsite at our office in Voorburg; online interviews are unfortunately not possible.",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7653147,
+      "kind": "string",
+      "position": 2,
+      "required": true,
+      "options": {},
+      "translations": {
+       "en": {
+        "body": "Please tell us in which city of the Netherlands you live? ",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2786850,
+    "slug": "ai-engineer-agentic-ai",
+    "title": "AI Engineer (Agentic AI)",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 4443606,
+      "position": 1,
+      "kind": "boolean",
+      "required": true,
+      "body": "Do you currently live in The Netherlands? To be eligible for this role, you must have a valid work permit and accommodation in the Netherlands, preferably within 60 km of Voorburg. The role requires working onsite at our office two days per week, and we cover travel expenses for commutes of up to 60 km. Please also note that all interviews take place onsite at our office in Voorburg; online interviews are unfortunately not possible.",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4443345,
+      "position": 2,
+      "kind": "string",
+      "required": true,
+      "body": "Please tell us in which city of the Netherlands you live? ",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4509219,
+      "position": 3,
+      "kind": "text",
+      "required": true,
+      "body": "Please explain your experience in Agentic AI. Experience with structured outputs of  OpenAI, pydantic models, langchain/langgraph and LLMs is a must. Please explain your experience in these areas as well in short below:",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4509226,
+      "position": 4,
+      "kind": "string",
+      "required": true,
+      "body": "Please share your salary expectations (if it is outside the mentioned salary range, we cannot proceed) :",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "lefebvresdu",
+   "id": "2842806",
+   "slug": "senior-devops-engineer-3",
+   "site": "Lefebvre Sdu",
+   "page": {
+    "externalId": 2842806,
+    "id": 2110614,
+    "slug": "senior-devops-engineer-3",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl",
+     "en"
+    ],
+    "fields": {
+     "coverLetter": "required",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Senior DevOps Engineer"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7803063,
+      "kind": "string",
+      "position": 3,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Please share your salary expectations (monthly bruto salary expectations based on 36 hours) : ",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7801353,
+      "kind": "text",
+      "position": 1,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Omschrijf jouw ervaring met Helm &amp; Infrastructure as Code in een paar regels.",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7801354,
+      "kind": "boolean",
+      "position": 2,
+      "required": true,
+      "options": {},
+      "translations": {
+       "nl": {
+        "body": "Woon en werk je op dit moment in Nederland? ",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2842806,
+    "slug": "senior-devops-engineer-3",
+    "title": "Senior DevOps Engineer",
+    "options_cv": "required",
+    "options_cover_letter": "required",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 4532502,
+      "position": 1,
+      "kind": "text",
+      "required": true,
+      "body": "Omschrijf jouw ervaring met Helm &amp; Infrastructure as Code in een paar regels.",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4532503,
+      "position": 2,
+      "kind": "boolean",
+      "required": true,
+      "body": "Woon en werk je op dit moment in Nederland? ",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4533353,
+      "position": 3,
+      "kind": "string",
+      "required": true,
+      "body": "Please share your salary expectations (monthly bruto salary expectations based on 36 hours) : ",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "lefebvresdu",
+   "id": "2874172",
+   "slug": "interim-programmamanager",
+   "site": "Lefebvre Sdu",
+   "page": {
+    "externalId": 2874172,
+    "id": 2135417,
+    "slug": "interim-programmamanager",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Interim Programmamanager (Rechtsorde & Uitgevers)"
+     }
+    },
+    "openQuestions": []
+   },
+   "api": {
+    "id": 2874172,
+    "slug": "interim-programmamanager",
+    "title": "Interim Programmamanager (Rechtsorde & Uitgevers)",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": []
+   }
+  },
+  {
+   "token": "lister",
+   "id": "2890691",
+   "slug": "persoonlijk-begeleider-gebiedsteam-utrecht-zuid-5",
+   "site": "Lister",
+   "page": {
+    "externalId": 2890691,
+    "id": 2145353,
+    "slug": "persoonlijk-begeleider-gebiedsteam-utrecht-zuid-5",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Persoonlijk Begeleider | Gebiedsteam Utrecht Zuid"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7908253,
+      "kind": "file",
+      "position": 1,
+      "required": false,
+      "options": {
+       "length": 120
+      },
+      "translations": {
+       "nl": {
+        "body": "Upload hier je motivatiebrief.",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7908254,
+      "kind": "boolean",
+      "position": 2,
+      "required": true,
+      "options": {
+       "length": 120
+      },
+      "translations": {
+       "nl": {
+        "body": "Heb je een afgeronde hbo-opleiding?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7908255,
+      "kind": "legal",
+      "position": 3,
+      "required": true,
+      "options": {
+       "length": 120
+      },
+      "translations": {
+       "nl": {
+        "body": "Wij hechten grote waarde aan je privacy. Wij gaan dan ook uiterst zorgzaam om met je gegevens. Deze gegevens zullen door ons vertrouwelijk worden behandeld en uitsluitend worden gebruikt voor werving- en selectiedoeleinden. Wij zullen geen informatie verstrekken aan derden, tenzij wij daartoe op grond van de wet verplicht zijn. Door het versturen van het sollicitatieformulier ga je ermee akkoord dat je persoonsgegevens worden verwerkt door onze organisatie en worden opgenomen in onze database.",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2890691,
+    "slug": "persoonlijk-begeleider-gebiedsteam-utrecht-zuid-5",
+    "title": "Persoonlijk Begeleider | Gebiedsteam Utrecht Zuid",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 756228,
+      "position": 1,
+      "kind": "file",
+      "required": false,
+      "body": "Upload hier je motivatiebrief.",
+      "options": {
+       "length": 120
+      },
+      "open_question_options": []
+     },
+     {
+      "id": 756226,
+      "position": 2,
+      "kind": "boolean",
+      "required": true,
+      "body": "Heb je een afgeronde hbo-opleiding?",
+      "options": {
+       "length": 120
+      },
+      "open_question_options": []
+     },
+     {
+      "id": 756225,
+      "position": 3,
+      "kind": "legal",
+      "required": true,
+      "body": "Wij hechten grote waarde aan je privacy. Wij gaan dan ook uiterst zorgzaam om met je gegevens. Deze gegevens zullen door ons vertrouwelijk worden behandeld en uitsluitend worden gebruikt voor werving- en selectiedoeleinden. Wij zullen geen informatie verstrekken aan derden, tenzij wij daartoe op grond van de wet verplicht zijn. Door het versturen van het sollicitatieformulier ga je ermee akkoord dat je persoonsgegevens worden verwerkt door onze organisatie en worden opgenomen in onze database.",
+      "options": {
+       "length": 120
+      },
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "lister",
+   "id": "2890692",
+   "slug": "persoonlijk-begeleider-utrecht-lunetten-1",
+   "site": "Lister",
+   "page": {
+    "externalId": 2890692,
+    "id": 2145354,
+    "slug": "persoonlijk-begeleider-utrecht-lunetten-1",
+    "primaryLangCode": "nl",
+    "langCodes": [
+     "nl"
+    ],
+    "fields": {
+     "coverLetter": "optional",
+     "cv": "required",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "nl": {
+      "title": "Persoonlijk Begeleider | Utrecht Lunetten"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7908256,
+      "kind": "file",
+      "position": 1,
+      "required": false,
+      "options": {
+       "length": 120
+      },
+      "translations": {
+       "nl": {
+        "body": "Upload hier je motivatiebrief.",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7908257,
+      "kind": "boolean",
+      "position": 2,
+      "required": true,
+      "options": {
+       "length": 120
+      },
+      "translations": {
+       "nl": {
+        "body": "Heb je een afgeronde hbo-opleiding?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7908258,
+      "kind": "legal",
+      "position": 3,
+      "required": true,
+      "options": {
+       "length": 120
+      },
+      "translations": {
+       "nl": {
+        "body": "Wij hechten grote waarde aan je privacy. Wij gaan dan ook uiterst zorgzaam om met je gegevens. Deze gegevens zullen door ons vertrouwelijk worden behandeld en uitsluitend worden gebruikt voor werving- en selectiedoeleinden. Wij zullen geen informatie verstrekken aan derden, tenzij wij daartoe op grond van de wet verplicht zijn. Door het versturen van het sollicitatieformulier ga je ermee akkoord dat je persoonsgegevens worden verwerkt door onze organisatie en worden opgenomen in onze database.",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2890692,
+    "slug": "persoonlijk-begeleider-utrecht-lunetten-1",
+    "title": "Persoonlijk Begeleider | Utrecht Lunetten",
+    "options_cv": "required",
+    "options_cover_letter": "optional",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 756228,
+      "position": 1,
+      "kind": "file",
+      "required": false,
+      "body": "Upload hier je motivatiebrief.",
+      "options": {
+       "length": 120
+      },
+      "open_question_options": []
+     },
+     {
+      "id": 756226,
+      "position": 2,
+      "kind": "boolean",
+      "required": true,
+      "body": "Heb je een afgeronde hbo-opleiding?",
+      "options": {
+       "length": 120
+      },
+      "open_question_options": []
+     },
+     {
+      "id": 756225,
+      "position": 3,
+      "kind": "legal",
+      "required": true,
+      "body": "Wij hechten grote waarde aan je privacy. Wij gaan dan ook uiterst zorgzaam om met je gegevens. Deze gegevens zullen door ons vertrouwelijk worden behandeld en uitsluitend worden gebruikt voor werving- en selectiedoeleinden. Wij zullen geen informatie verstrekken aan derden, tenzij wij daartoe op grond van de wet verplicht zijn. Door het versturen van het sollicitatieformulier ga je ermee akkoord dat je persoonsgegevens worden verwerkt door onze organisatie en worden opgenomen in onze database.",
+      "options": {
+       "length": 120
+      },
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "vebegofacilityservices3",
+   "id": "2894308",
+   "slug": "reinigungskraft-mwd-flughafen-dortmund-wochenende-abends",
+   "site": "Vebego Facility Services Germany",
+   "page": {
+    "externalId": 2894308,
+    "id": 2148171,
+    "slug": "reinigungskraft-mwd-flughafen-dortmund-wochenende-abends",
+    "primaryLangCode": "de",
+    "langCodes": [
+     "de"
+    ],
+    "fields": {
+     "coverLetter": "off",
+     "cv": "optional",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "de": {
+      "title": "Reinigungskraft (m/w/d) | Flughafen Dortmund | Wochenende abends"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7917804,
+      "kind": "multi_choice",
+      "position": 1,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Wie gut sprichst du Deutsch",
+        "options": [
+         "Sehr gut (C1|C2)",
+         "Sprechen und Verstehen funktioniert ganz gut (B1|B2)",
+         "Ich verstehe schon sehr gut, beim Sprechen fühle ich mich nicht so sicher (A2)",
+         "Ich brauche Hilfe bei der Übersetzung (nicht besser als A1)"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7917805,
+      "kind": "string",
+      "position": 2,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Bitte nenne uns deinen Wohnort",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7917806,
+      "kind": "boolean",
+      "position": 3,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Hast du schon mal einen Job als Reinigungskraft ausgeführt?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7917807,
+      "kind": "single_choice",
+      "position": 4,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Wie bist du auf diese Stellenanzeige aufmerksam geworden?",
+        "options": [
+         "Indeed",
+         "Karriereseite Vebego",
+         "Agentur für Arbeit",
+         "(Ebay) Kleinanzeigen",
+         "ChatGPT",
+         "KI-Chatbot",
+         "Sonstige"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7917808,
+      "kind": "legal",
+      "position": 5,
+      "required": false,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "<p><strong>Bewerberpool (freiwillig):</strong> Ich willige ein, dass meine Bewerbungsunterlagen über das aktuelle Bewerbungsverfahren hinaus im Bewerberpool gespeichert werden und ich bei passenden Stellenangeboten kontaktiert werden darf. Meine Einwilligung kann ich jederzeit mit Wirkung für die Zukunft widerrufen,</p>",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2894308,
+    "slug": "reinigungskraft-mwd-flughafen-dortmund-wochenende-abends",
+    "title": "Reinigungskraft (m/w/d) | Flughafen Dortmund | Wochenende abends",
+    "options_cv": "optional",
+    "options_cover_letter": "off",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 4597289,
+      "position": 1,
+      "kind": "multi_choice",
+      "required": true,
+      "body": "Wie gut sprichst du Deutsch",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Sehr gut (C1|C2)"
+       },
+       {
+        "body": "Sprechen und Verstehen funktioniert ganz gut (B1|B2)"
+       },
+       {
+        "body": "Ich verstehe schon sehr gut, beim Sprechen fühle ich mich nicht so sicher (A2)"
+       },
+       {
+        "body": "Ich brauche Hilfe bei der Übersetzung (nicht besser als A1)"
+       }
+      ]
+     },
+     {
+      "id": 4597290,
+      "position": 2,
+      "kind": "string",
+      "required": true,
+      "body": "Bitte nenne uns deinen Wohnort",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4597291,
+      "position": 3,
+      "kind": "boolean",
+      "required": true,
+      "body": "Hast du schon mal einen Job als Reinigungskraft ausgeführt?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4597294,
+      "position": 4,
+      "kind": "single_choice",
+      "required": true,
+      "body": "Wie bist du auf diese Stellenanzeige aufmerksam geworden?",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Indeed"
+       },
+       {
+        "body": "Karriereseite Vebego"
+       },
+       {
+        "body": "Agentur für Arbeit"
+       },
+       {
+        "body": "(Ebay) Kleinanzeigen"
+       },
+       {
+        "body": "ChatGPT"
+       },
+       {
+        "body": "KI-Chatbot"
+       },
+       {
+        "body": "Sonstige"
+       }
+      ]
+     },
+     {
+      "id": 4597295,
+      "position": 5,
+      "kind": "legal",
+      "required": false,
+      "body": "<p><strong>Bewerberpool (freiwillig):</strong> Ich willige ein, dass meine Bewerbungsunterlagen über das aktuelle Bewerbungsverfahren hinaus im Bewerberpool gespeichert werden und ich bei passenden Stellenangeboten kontaktiert werden darf. Meine Einwilligung kann ich jederzeit mit Wirkung für die Zukunft widerrufen,</p>",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  },
+  {
+   "token": "vebegofacilityservices3",
+   "id": "2894320",
+   "slug": "reinigungskraft-mwd-917",
+   "site": "Vebego Facility Services Germany",
+   "page": {
+    "externalId": 2894320,
+    "id": 2148173,
+    "slug": "reinigungskraft-mwd-917",
+    "primaryLangCode": "de",
+    "langCodes": [
+     "de"
+    ],
+    "fields": {
+     "coverLetter": "off",
+     "cv": "optional",
+     "phone": "required",
+     "photo": "off",
+     "salutation": "off",
+     "title": "off"
+    },
+    "status": "published",
+    "translations": {
+     "de": {
+      "title": "Reinigungskraft (m/w/d)"
+     }
+    },
+    "openQuestions": [
+     {
+      "id": 7917814,
+      "kind": "multi_choice",
+      "position": 1,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Wie gut sprichst du Deutsch",
+        "options": [
+         "Sehr gut (C1|C2)",
+         "Sprechen und Verstehen funktioniert ganz gut (B1|B2)",
+         "Ich verstehe schon sehr gut, beim Sprechen fühle ich mich nicht so sicher (A2)",
+         "Ich brauche Hilfe bei der Übersetzung (nicht besser als A1)"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7917815,
+      "kind": "string",
+      "position": 2,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Bitte nenne uns deinen Wohnort",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7917816,
+      "kind": "boolean",
+      "position": 3,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Hast du schon mal einen Job als Reinigungskraft ausgeführt?",
+        "options": []
+       }
+      }
+     },
+     {
+      "id": 7917817,
+      "kind": "single_choice",
+      "position": 4,
+      "required": true,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "Wie bist du auf diese Stellenanzeige aufmerksam geworden?",
+        "options": [
+         "Indeed",
+         "Karriereseite Vebego",
+         "Agentur für Arbeit",
+         "(Ebay) Kleinanzeigen",
+         "ChatGPT",
+         "KI-Chatbot",
+         "Sonstige"
+        ]
+       }
+      }
+     },
+     {
+      "id": 7917818,
+      "kind": "legal",
+      "position": 5,
+      "required": false,
+      "options": {},
+      "translations": {
+       "de": {
+        "body": "<p><strong>Bewerberpool (freiwillig):</strong> Ich willige ein, dass meine Bewerbungsunterlagen über das aktuelle Bewerbungsverfahren hinaus im Bewerberpool gespeichert werden und ich bei passenden Stellenangeboten kontaktiert werden darf. Meine Einwilligung kann ich jederzeit mit Wirkung für die Zukunft widerrufen,</p>",
+        "options": []
+       }
+      }
+     }
+    ]
+   },
+   "api": {
+    "id": 2894320,
+    "slug": "reinigungskraft-mwd-917",
+    "title": "Reinigungskraft (m/w/d)",
+    "options_cv": "optional",
+    "options_cover_letter": "off",
+    "options_photo": "off",
+    "open_questions": [
+     {
+      "id": 4597297,
+      "position": 1,
+      "kind": "multi_choice",
+      "required": true,
+      "body": "Wie gut sprichst du Deutsch",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Sehr gut (C1|C2)"
+       },
+       {
+        "body": "Sprechen und Verstehen funktioniert ganz gut (B1|B2)"
+       },
+       {
+        "body": "Ich verstehe schon sehr gut, beim Sprechen fühle ich mich nicht so sicher (A2)"
+       },
+       {
+        "body": "Ich brauche Hilfe bei der Übersetzung (nicht besser als A1)"
+       }
+      ]
+     },
+     {
+      "id": 4597298,
+      "position": 2,
+      "kind": "string",
+      "required": true,
+      "body": "Bitte nenne uns deinen Wohnort",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4597299,
+      "position": 3,
+      "kind": "boolean",
+      "required": true,
+      "body": "Hast du schon mal einen Job als Reinigungskraft ausgeführt?",
+      "options": {},
+      "open_question_options": []
+     },
+     {
+      "id": 4597302,
+      "position": 4,
+      "kind": "single_choice",
+      "required": true,
+      "body": "Wie bist du auf diese Stellenanzeige aufmerksam geworden?",
+      "options": {},
+      "open_question_options": [
+       {
+        "body": "Indeed"
+       },
+       {
+        "body": "Karriereseite Vebego"
+       },
+       {
+        "body": "Agentur für Arbeit"
+       },
+       {
+        "body": "(Ebay) Kleinanzeigen"
+       },
+       {
+        "body": "ChatGPT"
+       },
+       {
+        "body": "KI-Chatbot"
+       },
+       {
+        "body": "Sonstige"
+       }
+      ]
+     },
+     {
+      "id": 4597303,
+      "position": 5,
+      "kind": "legal",
+      "required": false,
+      "body": "<p><strong>Bewerberpool (freiwillig):</strong> Ich willige ein, dass meine Bewerbungsunterlagen über das aktuelle Bewerbungsverfahren hinaus im Bewerberpool gespeichert werden und ich bei passenden Stellenangeboten kontaktiert werden darf. Meine Einwilligung kann ich jederzeit mit Wirkung für die Zukunft widerrufen,</p>",
+      "options": {},
+      "open_question_options": []
+     }
+    ]
+   }
+  }
+ ]
+}

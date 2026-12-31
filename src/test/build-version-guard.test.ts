@@ -1726,7 +1726,10 @@ const PINNED = {
   // 2026-09-09.130 (free jobs search R9-A, feat/1231-free-jobs-search-r9): Recruitee's career-site path (recruitee-page.ts),
   // the keyless API kept until 2027-02-03 or its first 401/410. sources.ts and the catalog unchanged. .129 is held by the
   // full-debug D1 patch (fix/1231-debug-d1-search); whichever lands second takes the next free number.
-  buildVersion: "2026-09-09.130",
+  // 2026-09-09.132 (free jobs search R11, feat/1231-free-jobs-search-r11): the application-questions action reads a
+  // Recruitee offer's own page first (_shared/recruitee-offer.ts). sources.ts and the catalog unchanged. .131 is the
+  // parked JOIN reader (feat/1231-free-jobs-search-r10).
+  buildVersion: "2026-09-09.132",
 };
 
 /**
