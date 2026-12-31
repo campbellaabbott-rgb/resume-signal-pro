@@ -27,6 +27,17 @@
  * the rest as one row; they add up to the kind's row). Without the migration
  * the report says the paths are not listed yet.
  *
+ * Round 43 (migration 20261231060000, analytics-dashboard 2026-12-31.2): WEEK
+ * ON WEEK, the get_found_week view (analytics_get_found_week) to the same
+ * moment: per source group and per landing family, this 7 days against the 7
+ * before (the same visit-once basis), the change as a count, and a percent
+ * only on a base of 20 or more (the server's min_base; the TOTALS change
+ * column keeps the same rule); then the referring hosts new this week (host
+ * only; none of the 28 days before this week came from it). Without the view
+ * or the migration the report says the comparison is not available yet.
+ *   --json week.json [prev.json] [28d.json] [wow.json]   the fourth file is
+ *       the get_found_week answer.
+ *
  * Every number is a visit counted once; the definitions are the panel's
  * (src/pages/admin/analytics/getfound.tsx) and the reader's comment.
  */
@@ -90,14 +101,36 @@ export function pathLabelOf(r) {
   return r && typeof r.path === "string" && r.path ? r.path : "(not recorded)";
 }
 
-const change = (a, b) => (typeof a !== "number" || typeof b !== "number" ? "—" : b === 0 ? (a === 0 ? "0" : "new") : `${a >= b ? "+" : "−"}${Math.abs(((a - b) / b) * 100).toFixed(0)}%`);
+/** The smallest week-before count a percent is given on (the server's min_base); under it, the change is a count. */
+export const MIN_BASE = 20;
+const signed = (n, digits = 0) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: digits })}`;
+/** Two counts: a percent on a base of MIN_BASE or more, else the change as a count ("+3", never "+100%"). */
+export const change = (a, b) => (typeof a !== "number" || typeof b !== "number" ? "—" : b >= MIN_BASE ? a === b ? "0%" : `${a > b ? "+" : "−"}${Math.abs(((a - b) / b) * 100).toFixed(0)}%` : signed(a - b));
+/** One of get_found_week's compared numbers: the change as a count, then the server's percent when it gave one. */
+export function changeOf(c) {
+  if (!c || typeof c !== "object" || typeof c.change !== "number") return "—";
+  return typeof c.pct === "number" ? `${signed(c.change)} (${signed(c.pct, 1)}%)` : signed(c.change);
+}
+
+/** get_found_week's answer inside whatever wrapped it, or null when it is not one. */
+export function weekAnswerOf(raw) {
+  let x = raw;
+  try { if (typeof x === "string") x = JSON.parse(x); } catch { return null; }
+  if (Array.isArray(x) && x.length === 1) x = x[0];
+  if (x && typeof x === "object" && x.data && typeof x.data === "object" && x.data.this_week) x = x.data;
+  if (x && typeof x === "object" && !x.this_week) {
+    const inner = Object.values(x).find((v) => v && typeof v === "object" && v.this_week) ?? Object.values(x).find((v) => typeof v === "string" && v.includes('"this_week"'));
+    try { if (inner) x = typeof inner === "string" ? JSON.parse(inner) : inner; } catch { return null; }
+  }
+  return x && typeof x === "object" && x.this_week && x.totals ? x : null;
+}
 
 /**
  * The report. `week` is required; `prev` (the 7 days before) and `month` (28
  * days) are shown where given. Rows are the server's, in its order, zeros
  * included: a 0 is a count, and a part the server did not send is said so.
  */
-export function formatReport({ week, prev = null, month = null }, { tz = "America/New_York", hostRows = 15 } = {}) {
+export function formatReport({ week, prev = null, month = null, wow = null, wowError = null }, { tz = "America/New_York", hostRows = 15 } = {}) {
   const out = [];
   const w = answerOf(week);
   const p = prev ? answerOf(prev) : null;
@@ -147,6 +180,8 @@ export function formatReport({ week, prev = null, month = null }, { tz = "Americ
     }
   }
 
+  formatWeekOnWeek(out, wow, wowError, tz);
+
   const hosts = Array.isArray(w.by_host) ? w.by_host : [];
   const hostCount = typeof w.hosts === "number" ? w.hosts : hosts.length;
   out.push(`REFERRING SITES (last 7 days; ${hosts.length > hostRows ? `the ${hostRows} with the most visits of ${fmt(hostCount)}` : hosts.length < hostCount ? `the ${hosts.length} with the most visits of ${fmt(hostCount)}` : fmt(hostCount)}; (none) is no referrer, a partner is named by its widget's tag)`);
@@ -175,6 +210,38 @@ export function formatReport({ week, prev = null, month = null }, { tz = "Americ
   return out.join("\n") + "\n";
 }
 
+const WOW_STAGES = [["visits", "Visits"], ["alert_signups", "Alert sign-ups"], ["alert_confirmed", "Confirmed"], ["applied", "Apply clicks"]];
+
+/** Round 43: the WEEK ON WEEK block and the new referring hosts, from get_found_week's answer. */
+function formatWeekOnWeek(out, wow, wowError, tz) {
+  const x = wow ? weekAnswerOf(wow) : null;
+  const min = x && typeof x.min_base === "number" ? x.min_base : MIN_BASE;
+  out.push(`WEEK ON WEEK (the last 7 days against the 7 before; each a visit counted once in its own window; the change is a count, with a percent only when the week before had at least ${min}; this week's Confirmed reads low while its late sign-ups await their mail)`);
+  if (!x) {
+    out.push(`  not compared yet: ${wowError ?? "no get_found_week answer (analytics-dashboard 2026-12-31.2 and migration 20261231060000)"}`);
+    out.push("");
+    return;
+  }
+  out.push(`  this week ${when(x.this_week?.from, tz)} to ${when(x.this_week?.to, tz)}; the week before ${when(x.week_before?.from, tz)} to ${when(x.week_before?.to, tz)}`);
+  out.push("");
+  const head = (label) => [label, ...WOW_STAGES.flatMap(([, l]) => [l, "before", "change"])];
+  const line = (label, r) => [label, ...WOW_STAGES.flatMap(([k]) => [fmt(r?.[k]?.this), fmt(r?.[k]?.prev), changeOf(r?.[k])])];
+  out.push(table(head(""), [line("Totals", x.totals)]));
+  out.push("");
+  for (const [title, key, label] of [["WEEK ON WEEK BY WHERE THEY CAME FROM", "by_group", "Source"], ["WEEK ON WEEK BY THE PAGE THEY LANDED ON", "by_family", "Landing page"]]) {
+    out.push(title);
+    const r = Array.isArray(x[key]) ? x[key] : null;
+    out.push(r ? table(head(label), r.map((y) => line(y.label ?? y.key, y))) : "  the server sent no rows for this part");
+    out.push("");
+  }
+  const hosts = Array.isArray(x.new_hosts) ? x.new_hosts : [];
+  const n = typeof x.new_hosts_count === "number" ? x.new_hosts_count : null;
+  const rowsAll = typeof x.new_host_rows === "number" ? x.new_host_rows : hosts.length;
+  out.push(`NEW REFERRING HOSTS THIS WEEK (host only; no visit of the 28 days before this week came from it; ${n === null ? "—" : `${fmt(n)} ${n === 1 ? "host" : "hosts"}, ${fmt(x.new_host_visits)} ${x.new_host_visits === 1 ? "visit" : "visits"}`}${hosts.length < rowsAll ? `; the ${hosts.length} rows with the most visits of ${fmt(rowsAll)}` : ""})`);
+  out.push(hosts.length ? table(["Host", "Source", "Visits"], hosts.map((h) => [h.host, h.group_label ?? h.group, fmt(h.visits)])) : "  none: every referring host this week was seen in the 28 days before");
+  out.push("");
+}
+
 // ── fetching ────────────────────────────────────────────────────────────────
 function publicKey(root) {
   const env = readFileSync(resolve(root, ".env"), "utf8");
@@ -183,7 +250,7 @@ function publicKey(root) {
   return m[1].replace(/"/g, "").trim();
 }
 
-async function viaFunction(win, filter, root) {
+async function viaFunction(win, filter, root, view = "get_found") {
   const admin = process.env.RB_ADMIN_KEY;
   if (!admin) throw new Error("set RB_ADMIN_KEY in this shell (the owner's admin key; it is never written to a file), or use --db or --json");
   const base = process.env.SUPABASE_URL ?? "https://bwhdazbotpblihdxcmho.supabase.co";
@@ -191,7 +258,7 @@ async function viaFunction(win, filter, root) {
   const r = await fetch(`${base}/functions/v1/analytics-dashboard`, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}`, "x-admin-key": admin },
-    body: JSON.stringify({ view: "get_found", from: win.from, to: win.to, filter, args: { limit: 50 } }),
+    body: JSON.stringify({ view, from: win.from, to: win.to, filter, args: { limit: 50 } }),
   });
   const body = await r.json().catch(() => null);
   if (!r.ok) throw new Error(`analytics-dashboard answered ${r.status}: ${body?.error ?? "no body"}`);
@@ -211,10 +278,12 @@ export function pgEnvOf(url) {
   return env;
 }
 
-function viaDb(win, filter) {
+function viaDb(win, filter, view = "get_found") {
   const url = process.env.SUPABASE_DB_URL;
   if (!url) throw new Error("set SUPABASE_DB_URL for --db");
-  const sql = `SELECT public.analytics_get_found('${win.from}'::timestamptz, '${win.to}'::timestamptz, '${JSON.stringify(filter).replace(/'/g, "''")}'::jsonb, 50)`;
+  const f = `'${JSON.stringify(filter).replace(/'/g, "''")}'::jsonb`;
+  const sql = view === "get_found_week" ? `SELECT public.analytics_get_found_week('${win.to}'::timestamptz, ${f})`
+    : `SELECT public.analytics_get_found('${win.from}'::timestamptz, '${win.to}'::timestamptz, ${f}, 50)`;
   // Three -c in one session: only the SELECT prints a row (-q -t), on psql 9.6 and later. libpq
   // expands a URL only as a dbname argument, so it is split into the PG* variables here and its
   // password is never on the command line.
@@ -232,12 +301,14 @@ async function main(argv) {
   if (jsonAt >= 0) {
     const files = argv.slice(jsonAt + 1).filter((a) => !a.startsWith("--") && a !== tz);
     if (!files.length) throw new Error("--json needs at least the last 7 days' file");
-    const [week, prev, month] = files.map((f) => readFileSync(f, "utf8"));
-    parts = { week, prev: prev ?? null, month: month ?? null };
+    const [week, prev, month, wow] = files.map((f) => readFileSync(f, "utf8"));
+    parts = { week, prev: prev ?? null, month: month ?? null, wow: wow ?? null, wowError: wow ? null : "no fourth file (the get_found_week answer) was given" };
   } else {
     const [w, p, m] = windowsAt(Date.now());
-    const get = argv.includes("--db") ? async (x) => viaDb(x, filter) : (x) => viaFunction(x, filter, root);
+    const get = argv.includes("--db") ? async (x, view) => viaDb(x, filter, view) : (x, view) => viaFunction(x, filter, root, view);
     parts = { week: await get(w), prev: await get(p), month: await get(m) };
+    // Round 43: to the same moment as the last 7 days. A server or database without it is said in the report.
+    try { parts.wow = await get(w, "get_found_week"); } catch (e) { parts.wow = null; parts.wowError = e instanceof Error ? e.message : String(e); }
   }
   process.stdout.write(formatReport(parts, { tz }));
 }
