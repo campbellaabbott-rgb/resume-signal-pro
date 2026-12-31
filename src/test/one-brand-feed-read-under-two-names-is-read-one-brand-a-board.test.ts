@@ -32,6 +32,7 @@ import { JOB_SOURCES as COPY } from "../../supabase/functions/layoff-filings/boa
 import { as122 } from "./board-1230/as122";
 import { as123 } from "./board-1230/as123";
 import { as124 } from "./board-1230/as124";
+import { as126 } from "./board-1230/as126";
 import { codeOf } from "./helpers/strip-comments";
 import * as L from "../../scripts/deploy-ledger.mjs";
 
@@ -65,7 +66,7 @@ describe("the catalogue: five Reyes boards, each one brand of the shared feed", 
 
   it("the two carried boards keep their catalogue places and names; the three new ones come after JPMorgan Chase", () => {
     // The places are .122's: .123 prunes eleven boards ahead of some of them (board-1230/as122.ts undoes that round).
-    const AT122 = as122(as123(as124(JOB_SOURCES)));
+    const AT122 = as122(as123(as124(as126(JOB_SOURCES))));
     const at = (t: string) => AT122.findIndex((s) => s.token === t);
     // .102 retired 25 boards ahead of these places (17 before Martin Brower) and appended Convergint after Reyes.
     // .103 took 342 more out (board-103-catalogue-2026-11-17.json's left102), 302 of them before Martin Brower:
