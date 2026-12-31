@@ -23,7 +23,11 @@ export const LIMITS = {
   codePerAddress: ["sp-code-addr", 3, 60],
   codePerAccount: ["sp-code-acct", 5, 1440],
   codePerNetwork: ["sp-code-net", 20, 60],
-  codeOverall: ["sp-code-all", 300, 1440],
+  // An alarm-sized ceiling, not the throttle (review 6): 300 let ~60 free accounts stop every verification for a day.
+  codeOverall: ["sp-code-all", 5000, 1440],
+  // Every code guess, counted atomically before it is compared (review 1), and confirms per account.
+  domainTries: ["sp-dom-tries", 5, 30],
+  confirmPerAccount: ["sp-confirm-acct", 30, 60],
   // submissions: create/edit/renew (§4)
   submitPerAccount: ["sp-submit-acct", 20, 60],
   submitPerNetwork: ["sp-submit-net", 60, 60],

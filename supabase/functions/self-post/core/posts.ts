@@ -30,7 +30,7 @@ import {
   SELF_POST_TERMS_VERSION, SITE, AI_WORK_TYPES, TEST_AUTHOR, TEST_DOMAIN, TEST_TOKEN,
 } from "./config.ts";
 import { type Caller, type Deps, Refusal, Unavailable, logEvent, mailFooter, nowIso, queueMail, refuse, secretOf, take } from "./ctx.ts";
-import type { Row } from "./db.ts";
+import type { Filter, Row } from "./db.ts";
 import { finalHost, gatherFacts, type Who } from "./facts.ts";
 import { payColumns, projectExtrasProblem, readFields, type ServerFields } from "./fields.ts";
 import { mailLocale, statusMail } from "./mail-copy.ts";
@@ -210,15 +210,21 @@ export async function draftSave(deps: Deps, caller: Caller, body: Row, flags: { 
   await take(deps, LIMITS.draftPerAccount, caller.user.id);
   if (JSON.stringify(body.fields ?? {}).length > MAX_DRAFT_BYTES) throw refuse(400, "bad_request", { field: "fields" });
   if (body.postId !== undefined && body.postId !== null) {
-    const { post } = await access(deps, caller, body.postId);
+    const { post, role } = await access(deps, caller, body.postId);
+    // The form copy is the author's own (review 8): a colleague edits by submitting.
+    if (role !== "author") throw refuse(403, "bad_request", { reason: "author_only" });
     const fields = readFields(body.fields, post.kind);
     const patch: Row = { draft: draftOf(fields) };
     // A draft may still move to another domain the author holds a current proof at.
     if (post.status === "draft" && typeof body.domain === "string" && post.domain && body.domain !== post.domain) {
       const claim = await currentClaim(deps, caller.user.id, body.domain);
+      const [e] = await deps.db.select("self_post_employers", "status", [["domain", "eq", claim.domain]]);
+      if (!e) throw refuse(404, "not_found");
+      if (e.status === "banned") throw refuse(403, "domain_banned");
       patch.domain = claim.domain;
     }
-    const [row] = await deps.db.update("self_posts", patch, [["id", "eq", post.id]]);
+    const [row] = await deps.db.update("self_posts", patch, unchanged(post));
+    if (!row) throw changedMeanwhile();
     return { postId: post.id, savedAt: row?.updated_at ?? nowIso(deps) };
   }
   const kind: PostKind = body.kind === "project" ? "project" : body.kind === "role" ? "role" : (() => { throw refuse(400, "bad_request", { field: "kind" }); })();
@@ -312,6 +318,16 @@ function stateOf(post: Row, revs: Row[], expiryDays: number): PostState {
   };
 }
 
+/**
+ * The post exactly as it was read (review 3): a move written while the owner removed or suspended the post,
+ * or while another submission moved it, matches no row and is answered 409, never written over it.
+ */
+function unchanged(post: Row): Filter[] {
+  const same = (c: string): Filter => (post[c] === null || post[c] === undefined ? [c, "is", null] : [c, "eq", post[c]]);
+  return [["id", "eq", post.id], ["status", "eq", post.status], same("live_rev"), same("pending_rev"), ["renewals", "eq", post.renewals ?? 0]];
+}
+const changedMeanwhile = () => refuse(409, "bad_request", { reason: "the post changed while this was sent: load it again" });
+
 /** The one update that moves a post: status, revisions and dates together. */
 function patchFor(post: Row, s: PostState, nowIsoStr: string): Row {
   const patch: Row = {
@@ -344,7 +360,8 @@ async function storeRevision(deps: Deps, caller: Caller, a: Access, fields: Serv
     checks: out.results,
     checks_version: out.version,
     outcome,
-    review_note: fields.reviewRequest?.note ? fields.reviewRequest.note.slice(0, 1_000) : null,
+    // The note stays in fields.reviewRequest only, which delete-account can redact; R1 freezes review_note (review 4).
+    review_note: null,
     submitted_by: caller.user.id,
     submitted_as: a.role === "author" ? "poster" : "colleague",
   };
@@ -536,12 +553,16 @@ export async function submit(deps: Deps, caller: Caller, body: Row, flags: { pro
   let after = a.post;
   if (t.ok) {
     const patch = { ...patchFor(a.post, t.state, now), draft: {} };
-    [after] = await deps.db.update("self_posts", patch, [["id", "eq", a.post.id]]);
+    [after] = await deps.db.update("self_posts", patch, unchanged(a.post));
+    if (!after) throw changedMeanwhile();
     await logEvent(deps, { post_id: a.post.id, domain: a.post.domain, user_id: caller.user.id, actor: a.role === "author" ? "poster" : "colleague", action: submission, from_status: startStatus, to_status: t.state.status, reason_code: outcome });
     await project(deps, a.post, after);
   } else {
     // Refused (or not allowed now): the post is unchanged; the form keeps what was sent.
-    if (startStatus === "draft" || startStatus === "rejected") [after] = await deps.db.update("self_posts", { draft: draftOf(fields) }, [["id", "eq", a.post.id]]);
+    if (a.role === "author" && (startStatus === "draft" || startStatus === "rejected")) {
+      const [kept] = await deps.db.update("self_posts", { draft: draftOf(fields) }, unchanged(a.post));
+      if (kept) after = kept;
+    }
     await logEvent(deps, { post_id: a.post.id, domain: a.post.domain, user_id: caller.user.id, actor: a.role === "author" ? "poster" : "colleague", action: `${submission}_refused`, from_status: startStatus, to_status: startStatus, reason_code: outcome, note: whyNot(t) });
     if (outcome !== "refused") throw refuse(409, "bad_request", { reason: whyNot(t) });
   }
@@ -579,7 +600,8 @@ export async function renew(deps: Deps, caller: Caller, body: Row, flags: { proj
   const t = nextState(stateOf(a.post, await revisions(deps, [a.post.id]), 30), { type: "renew", rev, verdict: VERDICT[outcome], now, proofCurrent: true });
   let after = a.post;
   if (t.ok) {
-    [after] = await deps.db.update("self_posts", patchFor(a.post, t.state, now), [["id", "eq", a.post.id]]);
+    [after] = await deps.db.update("self_posts", patchFor(a.post, t.state, now), unchanged(a.post));
+    if (!after) throw changedMeanwhile();
     await logEvent(deps, { post_id: a.post.id, domain: a.post.domain, user_id: caller.user.id, actor: a.role === "author" ? "poster" : "colleague", action: "renewal", from_status: a.post.status, to_status: t.state.status, reason_code: outcome });
     await project(deps, a.post, after);
   } else {
@@ -598,7 +620,8 @@ async function simpleMove(deps: Deps, caller: Caller, a: Access, event: PostEven
   const t = nextState(stateOf(a.post, revs, 30), event);
   if (!t.ok) throw refuse(409, "bad_request", { reason: whyNot(t) });
   const now = nowIso(deps);
-  const [after] = await deps.db.update("self_posts", patchFor(a.post, t.state, now), [["id", "eq", a.post.id]]);
+  const [after] = await deps.db.update("self_posts", patchFor(a.post, t.state, now), unchanged(a.post));
+  if (!after) throw changedMeanwhile();
   await logEvent(deps, { post_id: a.post.id, domain: a.post.domain, user_id: caller.user.id, actor: a.role === "author" ? "poster" : "colleague", action, from_status: a.post.status, to_status: t.state.status, reason_code: event.type === "close" ? event.reason : null });
   await project(deps, a.post, after);
   return { post: await summaryOf(deps, after, caller.user.id) };
@@ -617,6 +640,8 @@ export async function close(deps: Deps, caller: Caller, body: Row): Promise<Row>
 export async function withdraw(deps: Deps, caller: Caller, body: Row): Promise<Row> {
   const a = await access(deps, caller, body.postId);
   await activePoster(deps, caller.user.id);
+  // Colleagues may edit, renew and close (design L3); withdrawing is the author's (review 8).
+  if (a.role !== "author") throw refuse(403, "bad_request", { reason: "author_only" });
   return await simpleMove(deps, caller, a, { type: "withdraw" }, "withdraw");
 }
 
@@ -640,7 +665,7 @@ export async function getPost(deps: Deps, caller: Caller, body: Row): Promise<Ro
   const a = await access(deps, caller, body.postId);
   const revs = await revisions(deps, [a.post.id]);
   const names = await namesFor(deps, [a.post]);
-  const draft = a.post.draft && typeof a.post.draft === "object" && Object.keys(a.post.draft).length ? a.post.draft : null;
+  const draft = a.role === "author" && a.post.draft && typeof a.post.draft === "object" && Object.keys(a.post.draft).length ? a.post.draft : null;
   const newest = revs[0];
   const pending = revs.find((r) => r.rev === a.post.pending_rev);
   const shown = draft ?? stripMeta((pending ?? newest)?.fields);

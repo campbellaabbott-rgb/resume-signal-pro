@@ -26,7 +26,7 @@ export interface Deps {
 export interface User {
   id: string;
   email: string | null;
-  identities?: Array<{ provider?: string | null; identity_data?: Record<string, unknown> | null }> | null;
+  identities?: Array<{ provider?: string | null; identity_data?: Record<string, unknown> | null; last_sign_in_at?: string | null }> | null;
 }
 
 export interface Caller {

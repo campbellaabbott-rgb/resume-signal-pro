@@ -31,7 +31,7 @@ import { DbError } from "../../supabase/functions/self-post/core/db";
 import type { Deps } from "../../supabase/functions/self-post/core/ctx";
 import { fetchChain } from "../../supabase/functions/self-post/core/fetch-chain";
 import { relistProject } from "../../supabase/functions/self-post/core/posts";
-import { judgeWorkAddress, underPrivateSuffix } from "../../supabase/functions/self-post/core/verify";
+import { googleWorkspaceProof, judgeWorkAddress, underPrivateSuffix } from "../../supabase/functions/self-post/core/verify";
 import * as CONFIG from "../../supabase/functions/self-post/core/config";
 import * as FORM from "@/lib/self-post/form";
 import { TERMS_VERSION } from "@/config/terms";
@@ -356,6 +356,26 @@ describe("a work address", () => {
     expect((await call("verify-confirm", { purpose: "domain", domain: "kim-widgets.com", code }, { as: "kim" })).json.code, "the right code after five wrong ones").toBe("code_tries");
   });
 
+  it("parallel guesses cannot beat the five tries: each guess is counted before it is compared", async () => {
+    expect((await call("verify-request", { purpose: "domain", email: "kim@kim-tools.com", displayName: "Kim Tools", isAgency: false, locale: "en" }, { as: "kim" })).status).toBe(200);
+    const code = (await lastCode("kim@kim-tools.com"))!;
+    const wrong = Array.from({ length: 12 }, (_, i) => String((Number(code) + 1 + i) % 1_000_000).padStart(6, "0"));
+    const answers = await Promise.all(wrong.map((c) => call("verify-confirm", { purpose: "domain", domain: "kim-tools.com", code: c }, { as: "kim" })));
+    expect(answers.filter((a) => a.json.code === "code_wrong").length).toBeLessThanOrEqual(5);
+    expect((await call("verify-confirm", { purpose: "domain", domain: "kim-tools.com", code }, { as: "kim" })).json.code).toBe("code_tries");
+  });
+
+  it("the Workspace shortcut needs this session's own Google sign-in, read from the parsed amr", () => {
+    const now = Math.floor(clock / 1000);
+    const google = (lastSignIn: number) => ({ id: "u", email: null, identities: [{ provider: "google", last_sign_in_at: new Date(lastSignIn * 1000).toISOString(), identity_data: { email: "jo@acme.com", email_verified: true, custom_claims: { hd: "acme.com" } } }] });
+    const oauth = jwtFor("u", { iat: now, amr: [{ method: "oauth", timestamp: now }] });
+    const password = jwtFor("u", { iat: now, amr: [{ method: "password", timestamp: now }], user_metadata: { x: { method: "oauth" } } });
+    expect(googleWorkspaceProof(google(now - 5), oauth, "jo@acme.com", "acme.com")).toBe(true);
+    expect(googleWorkspaceProof(google(now - 5), password, "jo@acme.com", "acme.com"), "a planted metadata string").toBe(false);
+    expect(googleWorkspaceProof(google(now - 400 * 86_400), oauth, "jo@acme.com", "acme.com"), "a Google identity from long ago").toBe(false);
+    expect(googleWorkspaceProof(google(now - 5), oauth, "jo@acme.com", "other.com")).toBe(false);
+  });
+
   it("three codes an hour to one address, then rate_limited", async () => {
     const ask = () => call("verify-request", { purpose: "domain", email: "kim@kim-widgets.com", displayName: "Kim Widgets", isAgency: false, locale: "en" }, { as: "kim" });
     // one was sent in the test above; two more pass, the fourth is refused (the limiter has no clock in the stand-in)
@@ -481,6 +501,39 @@ describe("a carried employer's role goes live at once", () => {
     const c = await call("close", { postId: d.json.postId, reason: "filled" }, { as: "jo" });
     expect(c.json.post).toMatchObject({ status: "closed", closeReason: "filled", publicPath: null });
     expect((await call("close", { postId: d.json.postId, reason: "filled" }, { as: "jo" })).status, "closed twice").toBe(409);
+  });
+});
+
+describe("a move races nothing", () => {
+  it("a submit that lands after the owner suspended the post writes nothing and answers 409", async () => {
+    const fields = { ...ROLE_FIELDS, title: "Field Robotics Engineer" };
+    const d = await call("draft-save", { kind: "role", domain: "acme-robotics.com", fields }, { as: "jo" });
+    expect((await call("submit", { postId: d.json.postId, fields }, { as: "jo" })).json.outcome).toBe("live");
+    // The owner suspends it while the next edit is being checked.
+    const racing: Deps = { ...deps, db: { ...db, update: async (t, patch, f) => {
+      if (t === "self_posts" && "status" in patch) {
+        await pg.exec("RESET ROLE");
+        await pg.query("UPDATE public.self_posts SET status = 'suspended' WHERE id = $1", [d.json.postId]);
+        await pg.exec("SET ROLE service_role");
+      }
+      return db.update(t, patch, f);
+    } } };
+    const res = await makeHandler(racing)(new Request("http://x/self-post", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${jwtFor(USERS.jo.id)}` }, body: JSON.stringify({ action: "submit", postId: d.json.postId, fields: { ...fields, benefitsLine: "Dental" } }) }));
+    expect(res.status).toBe(409);
+    expect((await q1<Row>("SELECT status FROM public.self_posts WHERE id = $1", [d.json.postId])).status).toBe("suspended");
+  });
+
+  it("a colleague can see a post but neither its author's draft nor a withdraw", async () => {
+    // kim proves acme-robotics.com too
+    expect((await call("verify-request", { purpose: "domain", email: "kim@acme-robotics.com", displayName: "Acme Robotics", isAgency: false, locale: "en" }, { as: "kim" })).status).toBe(200);
+    const code = await lastCode("kim@acme-robotics.com");
+    expect((await call("verify-confirm", { purpose: "domain", domain: "acme-robotics.com", code }, { as: "kim" })).status).toBe(200);
+    const theirs = (await call("my-posts", {}, { as: "kim" })).json.posts.filter((p: Row) => !p.byMe && p.domain === "acme-robotics.com");
+    expect(theirs.length).toBeGreaterThan(0);
+    const one = theirs[0];
+    expect((await call("get-post", { postId: one.id }, { as: "kim" })).status).toBe(200);
+    expect((await call("draft-save", { postId: one.id, fields: {} }, { as: "kim" })).status).toBe(403);
+    expect((await call("withdraw", { postId: one.id }, { as: "kim" })).status).toBe(403);
   });
 });
 

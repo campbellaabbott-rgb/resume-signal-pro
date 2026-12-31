@@ -33,6 +33,7 @@ import { codeMail, mailLocale } from "./mail-copy.ts";
 import { DAY_MS, employerToken, hmacHex, individualToken, maskEmail, sameHex, sha256Hex, sixDigitCode } from "./util.ts";
 import type { Row } from "./db.ts";
 import { carriedCandidates } from "./carried.ts";
+import { jwtClaims } from "../../_shared/website-session.ts";
 import { rdapCreated } from "./fetch-chain.ts";
 
 /** Second-level labels under a country code that the ICANN section uses (co.uk, com.au, gob.mx …). */
@@ -76,10 +77,19 @@ export function judgeWorkAddress(raw: unknown): AddressVerdict {
  * sign-in, the Google identity verified exactly this address, and its
  * Workspace hosted-domain claim is the domain. A stored proof never counts.
  */
-export function googleWorkspaceProof(user: Caller["user"], amrOauth: boolean, email: string, domain: string): boolean {
-  if (!amrOauth) return false;
+export function googleWorkspaceProof(user: Caller["user"], jwt: string, email: string, domain: string): boolean {
+  // The session's own amr (parsed, never a text search: user_metadata rides in the same token) says oauth,
+  // and the Google identity was signed in to for THIS session (review 2): a stored identity from a job
+  // left long ago never proves the address again.
+  const claims = jwtClaims(jwt);
+  const amr = Array.isArray(claims?.amr) ? claims!.amr as Array<{ method?: unknown }> : [];
+  if (!amr.some((m) => m && typeof m === "object" && m.method === "oauth")) return false;
+  const iat = Number(claims?.iat);
+  if (!Number.isFinite(iat)) return false;
   return (user.identities ?? []).some((i) => {
     if (i?.provider !== "google") return false;
+    const signedIn = Date.parse(String(i.last_sign_in_at ?? ""));
+    if (!Number.isFinite(signedIn) || signedIn < (iat - 120) * 1000) return false;
     const d = (i.identity_data ?? {}) as Record<string, unknown>;
     const verified = d.email_verified === true || d.email_verified === "true";
     const claims = (d.custom_claims ?? {}) as Record<string, unknown>;
@@ -89,6 +99,8 @@ export function googleWorkspaceProof(user: Caller["user"], amrOauth: boolean, em
 }
 
 const codeHash = (deps: Deps, scope: string, code: string) => hmacHex(secretOf(deps), `self-post-code:${scope}:${code}`);
+/** An address's keyed fingerprint (never a plain hash a guess could be matched against). */
+const emailKey = (deps: Deps, email: string) => hmacHex(secretOf(deps), `self-post-email:${email}`);
 
 export const proofCurrent = (claim: Row | null | undefined, nowMs: number): boolean =>
   !!claim && claim.status === "verified" && !claim.anonymised_at && Number.isFinite(Date.parse(String(claim.verified_at ?? ""))) &&
@@ -148,8 +160,7 @@ export async function verifyRequestDomain(deps: Deps, caller: Caller, body: Row)
   }
 
   // The Workspace shortcut: verified at once, no code, no mail.
-  const amrOauth = /"method"\s*:\s*"oauth"/.test(jwtPayloadText(caller.jwt));
-  if (googleWorkspaceProof(caller.user, amrOauth, v.email, v.domain)) {
+  if (googleWorkspaceProof(caller.user, caller.jwt, v.email, v.domain)) {
     const row = await upsertClaim(deps, caller.user.id, v, displayName, body.isAgency, { status: "verified", verified_at: nowIso(deps), verified_by: "provider", code_hash: null, code_expires_at: null, code_tries: 0 }, claim);
     await ensureEmployer(deps, v.domain, displayName, body.isAgency, caller.user.id);
     await logEvent(deps, { domain: v.domain, user_id: caller.user.id, actor: "poster", action: "domain_verified", reason_code: "provider" });
@@ -176,14 +187,6 @@ export async function verifyRequestDomain(deps: Deps, caller: Caller, body: Row)
   return { sent: true, domain: v.domain, resendAfterSec: RESEND_AFTER_SEC, codeExpiresInMin: CODE_MINUTES };
 }
 
-function jwtPayloadText(jwt: string): string {
-  try {
-    const b64 = String(jwt).split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    return new TextDecoder().decode(Uint8Array.from(atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4)), (c) => c.charCodeAt(0)));
-  } catch {
-    return "";
-  }
-}
 
 async function upsertClaim(deps: Deps, userId: string, v: { email: string; domain: string }, displayName: string, isAgency: boolean, patch: Row, existing: Row | undefined): Promise<Row> {
   const base = { work_email: v.email, requested_display_name: displayName, requested_is_agency: isAgency, updated_at: nowIso(deps), ...patch };
@@ -207,6 +210,18 @@ export async function verifyConfirmDomain(deps: Deps, caller: Caller, body: Row)
   if (claim && Number(claim.code_tries) >= CODE_TRIES) throw refuse(400, "code_tries");
   if (!claim || !claim.code_hash) throw refuse(400, "code_expired");
   if (!Number.isFinite(Date.parse(String(claim.code_expires_at))) || Date.parse(claim.code_expires_at) <= deps.now().getTime()) throw refuse(400, "code_expired");
+  await take(deps, LIMITS.confirmPerAccount, caller.user.id);
+  // The try is spent BEFORE the comparison, atomically (review 1): parallel guesses each take a count,
+  // and the sixth is refused whatever the code_tries column was read as.
+  try {
+    await take(deps, LIMITS.domainTries, `${claim.id}:${Date.parse(claim.code_expires_at)}`);
+  } catch (e) {
+    if (e instanceof Refusal) {
+      await deps.db.update("self_post_domains", { code_tries: CODE_TRIES, code_hash: null }, [["id", "eq", claim.id], ["code_hash", "eq", claim.code_hash]]);
+      throw refuse(400, "code_tries");
+    }
+    throw e;
+  }
   const want = await codeHash(deps, claim.id, code);
   if (!sameHex(want, String(claim.code_hash))) {
     // Counted only against the value read: two guesses racing cannot both be the "first".
@@ -320,7 +335,13 @@ export async function verifyRequestIndividual(deps: Deps, caller: Caller, body: 
   const code = sixDigitCode();
   const nonce = crypto.randomUUID();
   const expires = new Date(deps.now().getTime() + CODE_MINUTES * 60_000).toISOString();
-  const pending = { n: nonce, h: await codeHash(deps, `ind:${caller.user.id}:${nonce}`, code), exp: expires, e: await sha256Hex(`email:${email}`), name, profile };
+  // Nothing personal goes in the append-only trail (review 5): the code's and the address's keyed hashes only.
+  // The name and link wait on the poster row, whose columns delete-account clears; an individual who already
+  // has a public name keeps it until the new code is typed.
+  const pending = { n: nonce, h: await codeHash(deps, `ind:${caller.user.id}:${nonce}`, code), exp: expires, e: await emailKey(deps, email) };
+  if (!poster.individual_token) {
+    await deps.db.update("self_post_posters", { individual_name: name, individual_profile_url: profile, updated_at: nowIso(deps) }, [["user_id", "eq", caller.user.id]]);
+  }
   const mail = codeMail(loc, { who: maskEmail(email), target: null, code, minutes: CODE_MINUTES }, mailFooter());
   const queued = await queueMail(deps, { to: email, ...mail, label: "self-post-code", idempotencyKey: `sp-ind:${nonce}` });
   if (!queued) {
@@ -350,7 +371,7 @@ export async function verifyConfirmIndividual(deps: Deps, caller: Caller, body: 
   const used = await deps.db.select("self_post_events", "id", [["user_id", "eq", caller.user.id], ["action", "in", ["individual_verified", "individual_code_spent"]], ["id", "gt", sent.id]], { limit: 1 });
   if (used.length) throw refuse(400, "code_expired");
   const { email } = accountAddress(caller);
-  if (!sameHex(await sha256Hex(`email:${email}`), String(p.e))) throw refuse(400, "code_expired");
+  if (!sameHex(await emailKey(deps, email), String(p.e))) throw refuse(400, "code_expired");
   try {
     await take(deps, ["sp-ind-tries", CODE_TRIES, CODE_MINUTES], `${caller.user.id.slice(0, 36)}:${String(p.n).slice(0, 20)}`);
   } catch (e) {
@@ -368,7 +389,7 @@ export async function verifyConfirmIndividual(deps: Deps, caller: Caller, body: 
     token = token ?? individualToken();
     try {
       [row] = await deps.db.update("self_post_posters", {
-        individual_token: token, individual_name: String(p.name), individual_profile_url: p.profile ?? null,
+        individual_token: token, individual_name: poster?.individual_name ?? null, individual_profile_url: poster?.individual_profile_url ?? null,
         individual_email_proven_at: now, updated_at: now,
       }, [["user_id", "eq", caller.user.id]]);
     } catch (e) {
@@ -386,7 +407,7 @@ export async function individualProvenEmail(deps: Deps, caller: Caller): Promise
   const v = await lastEvent(deps, caller.user.id, "individual_verified");
   const email = String(caller.user.email ?? "").trim().toLowerCase();
   if (!v || !email) return null;
-  return sameHex(await sha256Hex(`email:${email}`), String(v.note ?? "")) ? email : null;
+  return sameHex(await emailKey(deps, email), String(v.note ?? "")) ? email : null;
 }
 
 export async function individualView(deps: Deps, caller: Caller, poster: Row): Promise<Row> {

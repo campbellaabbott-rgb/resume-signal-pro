@@ -89,6 +89,7 @@ const SEED = `
     ('${POST}', '0123456789', 'role', 'company', 'acme.com', '${USER}', '2026-12-31'),
     ('${DRAFT}', '0123456788', 'role', 'company', 'acme.com', '${USER}', '2026-12-31'),
     ('${THEIRS}', '0123456787', 'role', 'company', 'acme.com', '${OTHER}', '2026-12-31');
+  UPDATE public.self_posts SET draft = '{"title":"Draft","apply":{"email":"jo@acme.com"}}' WHERE id = '${DRAFT}';
   INSERT INTO public.self_post_revisions (post_id, kind, rev, fields, outcome, pay_min, pay_max, pay_currency, pay_period, submitted_by, submitted_as) VALUES
     ('${POST}', 'role', 1, '{"title":"Engineer","description":"Build things.","apply":{"email":"jo@acme.com"},"reviewRequest":{"rules":["M1"],"note":"call me on 555"}}', 'clean', 1, 2, 'USD', 'year', '${USER}', 'poster'),
     ('${THEIRS}', 'role', 1, '{"title":"Other","description":"Theirs.","apply":{"email":"kim@acme.com"}}', 'clean', 1, 2, 'USD', 'year', '${OTHER}', 'poster'),
@@ -122,7 +123,7 @@ describe("a deleted account's self-posting", () => {
     expect({ posts: await count("self_posts"), revs: await count("self_post_revisions"), claims: await count("self_post_domains"), reports: await count("self_post_reports") }).toEqual(before);
 
     expect(await one("SELECT status, close_reason, closed_at IS NOT NULL AS closed FROM public.self_posts WHERE id = $1", [POST])).toEqual({ status: "closed", close_reason: "no_longer", closed: true });
-    expect((await one("SELECT status FROM public.self_posts WHERE id = $1", [DRAFT]))!.status).toBe("draft");
+    expect(await one("SELECT status, draft FROM public.self_posts WHERE id = $1", [DRAFT])).toEqual({ status: "draft", draft: {} });
     expect((await one("SELECT status FROM public.self_posts WHERE id = $1", [THEIRS]))!.status, "a colleague's post was closed").toBe("live");
 
     expect(await one("SELECT anonymised_at IS NOT NULL AS a, locale FROM public.self_post_posters WHERE user_id = $1", [USER])).toEqual({ a: true, locale: null });

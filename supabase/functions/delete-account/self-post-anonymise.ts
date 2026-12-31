@@ -8,6 +8,7 @@
  *   1. its live and waiting posts are CLOSED (reason no_longer): they leave the
  *      board (R1 drops rb_projects rows itself; job-board is asked to drop
  *      the roles, and its pass-end reconcile does it anyway);
+ *      every post's form copy (draft) is emptied;
  *   2. the poster row: anonymised_at, the individual name, profile link and
  *      locale cleared (the individual token stays: a closed post's link
  *      still resolves to "closed");
@@ -82,6 +83,10 @@ export async function anonymiseSelfPosting(
         await admin.from("self_post_events").insert({ post_id: p.id, domain: p.domain ?? null, user_id: userId, actor: "system", action: "close", from_status: p.status, to_status: "closed", reason_code: "account_deleted" });
       }
     }
+
+    // 1b. Every post's form copy (it can hold an apply address and a review note): emptied.
+    const { error: draftErr } = await admin.from("self_posts").update({ draft: {} }).eq("author_user_id", userId);
+    check(draftErr, "drafts");
 
     // 2. The poster.
     const { error: posterErr } = await admin.from("self_post_posters")
