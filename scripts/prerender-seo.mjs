@@ -26,7 +26,7 @@ import { dirname, join, resolve } from "node:path";
 import {
   PRERENDER_LEDGER_PATH, POSTING_STUB_KEEP_DAYS, callBudget, companyLanderPage, contentFingerprint, landerFacts, LANDER_MIN_OPENINGS, landerHasOwnContent, landerRobots, landerThinBreaker,
   bakeLanders, D7_TRUSTED_COMPANY_TOKENS, employerBoardsOf, employerPageOf, pooledMembersOf, carrySitemaps, pageLastmod, postingCarryBase, postingCheckState, postingFreshBudget, freshPoolOrder, postingFreshNameReason, postingPoolWalksOn, postingRowEligible, postingStubEntry, postingStubPage, keptPostingStub, postingStubPageBasis, withRetiredMark,
-  LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, companiesLlmsLine, readCompanyIntel, readLanderGrowth, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead,
+  LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, landerFieldCounts, listedCountry, companiesLlmsLine, readCompanyIntel, readLanderGrowth, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead,
   breadcrumbNavHtml,
 } from "./prerender-pages.mjs";
 // The once-published pages, the ceiling, the dates and the duplicate groups
@@ -3559,6 +3559,21 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       for (const [t, j] of intelRead) intelOf.set(t, j);
       if (intelSkipped) console.warn(`[prerender-seo] company intel: stopped early (deadline or repeated failures) — ${intelSkipped} of ${intelAsked.length} employer pages state no places or fields this bake`);
     }
+    // A SEEDED INTEL READ FOR AN OFFLINE BAKE (get-found round 12), honoured
+    // only under PRERENDER_OFFLINE=1, as PRERENDER_LEDGER_IN is: a test bake
+    // can hold the head gates on real files, with and without the board's own
+    // keys. A production bake never reads it.
+    if (OFFLINE && process.env.PRERENDER_INTEL_IN) {
+      try {
+        const seededIntel = JSON.parse(readFileSync(resolve(process.env.PRERENDER_INTEL_IN), "utf8"));
+        let seededN = 0;
+        for (const c of intelAsked) {
+          const j = seededIntel?.[c.token];
+          if (j && typeof j === "object" && !Array.isArray(j)) { intelOf.set(c.token, j); seededN++; }
+        }
+        console.log(`[prerender-seo] company intel: seeded offline for ${seededN} of ${intelAsked.length} employer pages`);
+      } catch (e) { console.warn(`[prerender-seo] company intel: the offline seed did not read (${e?.message || e})`); }
+    }
     // "IS {X} HIRING?" (SEO audit 2026-11-28, upgrade 7): get_company_growth
     // for every lander token in ONE call, from growthBudget (boardBudget's
     // reserved read). Rows are keyed by their own company_token and a page
@@ -3605,7 +3620,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           let j = null;
           try { j = await r.json(); } catch { j = null; }
           const rows = openingsFromList(r.status, j);
-          if (rows) openingsReads.set(t, rows.map((x) => ({ id: x.id, title: x.title.slice(0, 140), place: x.place.slice(0, 80) })));
+          if (rows) openingsReads.set(t, rows.map((x) => ({ id: x.id, title: x.title.slice(0, 140), place: x.place.slice(0, 80), ...(x.country ? { country: x.country } : {}) })));
           else openingsUnread++;
         } catch { openingsUnread++; }
       }));
@@ -4336,7 +4351,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         if (job.token) {
           if (!postingsByToken.has(job.token)) postingsByToken.set(job.token, []);
           // The field and the date ride along for the field pages (SEO-018).
-          postingsByToken.get(job.token).push({ id: job.id, path, title, place, category: typeof job.category === "string" ? job.category : null, postedAt: typeof job.postedAt === "string" ? job.postedAt : null, company: nm });
+          postingsByToken.get(job.token).push({ id: job.id, path, title, place, category: typeof job.category === "string" ? job.category : null, postedAt: typeof job.postedAt === "string" ? job.postedAt : null, company: nm, country: listedCountry(job.country) });
         }
         // `carried` says which side of rule 3 the page came from: re-checked
         // from what the live site published, or new under postingFreshBudget.
@@ -4693,7 +4708,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         const drift = candidates.filter((c) => (!thinBreaker && isThin(COMPANY_VERDICT.landerInfo.get(c.token)) !== isThin(landerInfo.get(c.token)))
           || (!dupeBreaker && COMPANY_VERDICT.dupes.has(c.token) !== finalDupes.has(c.token)));
         const fieldTitled = LANDERS.filter((c) => indexable.has(c.token) && / open roles in /.test(pageOf(c, landerInfo.get(c.token), null).title)).length;
-        console.log(`[prerender-seo] company verdict: decided before the posting loop; ${indexable.size} indexable, the only company pages any posting, table or /landers.json links; ${fieldTitled} of them name their top field in the title (the intel read's total no more than the page's count); ${drift.length} page(s) whose final text (with this bake's posting rows) the thin or duplicate rule would have judged otherwise, kept under the earlier verdict${drift.length ? `: ${drift.slice(0, 20).map((c) => c.token).join(", ")}` : ""}`);
+        console.log(`[prerender-seo] company verdict: decided before the posting loop; ${indexable.size} indexable, the only company pages any posting, table or /landers.json links; ${fieldTitled} of them name their top field in the title (the board's own fields where the intel read carries them, else an own-system board's; the fields' total no more than the page's count); ${LANDERS.filter((c) => indexable.has(c.token) && landerInfo.get(c.token)?.facts?.board).length} indexable pages' reads carry the board's own fields; ${drift.length} page(s) whose final text (with this bake's posting rows) the thin or duplicate rule would have judged otherwise, kept under the earlier verdict${drift.length ? `: ${drift.slice(0, 20).map((c) => c.token).join(", ")}` : ""}`);
         // The verdict judges without the posting rows, so it can only be
         // stricter: a page indexable on the live site today that it demoted,
         // whose final text would have kept its index, is said out loud.
@@ -4713,9 +4728,10 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       // name two hiring systems carry.
       for (const c of LANDERS) {
         if (!indexable.has(c.token) || landerKindOf(c.token) !== "employer" || D.isCollidedToken(c.token)) continue;
-        const intel = intelOf.get(c.token);
-        for (const r of Array.isArray(intel?.categories) ? intel.categories : []) {
-          if (!r || typeof r.category !== "string" || r.category === "other" || typeof r.n !== "number" || r.n <= 0) continue;
+        // The board's own fields when the read carries them (get-found round
+        // 12): a Workday site is listed under its own fields with its own
+        // counts, not its whole tenant's.
+        for (const r of landerFieldCounts(intelOf.get(c.token))) {
           if (!fieldEmployers.has(r.category)) fieldEmployers.set(r.category, []);
           fieldEmployers.get(r.category).push({ token: c.token, name: c.name, n: r.n, href: landerPath(c.token) });
         }
