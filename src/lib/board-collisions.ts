@@ -129,7 +129,7 @@ const ROWS: ReadonlyArray<readonly [token: string, boards: ReadonlyArray<readonl
   ["psv", [["recruitee", "PSV"], ["teamtailor", "PSV"]]],
   ["pubnub", [["greenhouse", "PubNub"], ["pinpoint", "Pubnub"]]],
   ["pulse", [["ashby", "Pulse"], ["greenhouse", "Pulse Healthcare"]]],
-  ["pylon", [["ashby", "Pylon"], ["teamtailor", "Pylon-konserni"]]],
+  ["pylon", [["ashby", "Pylon Lending"], ["teamtailor", "Pylon-konserni"]]],
   ["raft", [["bamboohr", "Raft"], ["greenhouse", "Raft Company Website"]]],
   ["realeyes", [["bamboohr", "Realeyes"], ["personio", "Realeyes"]]],
   ["rebtel", [["greenhouse", "Majority"], ["teamtailor", "Rebtel"]]],
