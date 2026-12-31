@@ -291,12 +291,15 @@ describe("no page is written until the router can show it", () => {
     expect(bake).toMatch(/let fieldCityCache = ledgerIn && ledgerIn\.fieldCities/);
     // Every page hands React the read it printed; a 429 stops every later ask; the sitemap ratchet leaves these pages out.
     expect(bake).toMatch(/headData: D\.fieldCityBakedScript\(\{ path: pair\.path, state,/);
-    expect(bake).toMatch(/if \(refused \|\| !fieldCityBudget\.take\(\)\)/);
+    // Round 18: a 429 earlier in the bake (boardRefusal) stops it too.
+    expect(bake).toMatch(/if \(refused \|\| boardRefusal\.by \|\| !fieldCityBudget\.take\(\)\)/);
     expect(bake).toMatch(/const standing = \(u\) => !u\.includes\(`\$\{D\.POSTING_PATH_PREFIX\}\/`\) && !\/\\\/jobs\\\/field\\\/\[\^\/\]\+\\\/\[\^\/<\]\+\\\/\?\$\/\.test\(u\)/);
     // No job markup on these pages: the STOP switch's pages are the posting pages alone.
     // Since round 7 the reads run before the posting pages (a posting links its
     // pair when the pair is indexed), so the two halves are held apart.
-    const reads = bake.slice(bake.indexOf("const order = armed"), bake.indexOf("return { armed, reads, order, unread, refused, states };"));
+    // (Round 18 moved the city block, whose reads also start "const order = armed", above this one.)
+    const readsAt = bake.indexOf("const order = armed && supaUrl7");
+    const reads = bake.slice(readsAt, bake.indexOf("return { armed, reads, order, unread, refused, refusedBefore, states };", readsAt));
     const writes = bake.slice(bake.indexOf("// ---- field x city pages: the writes ----"), bake.indexOf("[prerender-seo] field x city pages"));
     expect(reads.length).toBeGreaterThan(200);
     expect(writes.length).toBeGreaterThan(2000);

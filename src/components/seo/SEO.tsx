@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { publicPath } from "@/lib/public-href";
@@ -6,6 +6,7 @@ import { supersedePrerenderedTags } from "@/lib/prerendered-head";
 import { bakedHeadFor, supersedeBakedTitleAndShareTags } from "./baked-head";
 import { supersedeBakedJsonLd } from "./PageJsonLd";
 import { shareCardFor } from "../../../scripts/share-cards.mjs";
+import { publishPageAddress } from "../share/page-address";
 
 const SITE = "https://resumebooster.work";
 
@@ -67,6 +68,24 @@ export function SEO({ title, description, path, image, noIndex, canonicalPath, p
     supersedeBakedTitleAndShareTags();
     supersedeBakedJsonLd();
   }, [url, shownDescription, shownTitle]);
+  // THE ADDRESS A SHARE PASSES ON (get found round 30): this head's canonical,
+  // and whether this address is a page of its own, for the page's share
+  // control (src/components/share/ShareLink.tsx), withdrawn when the page goes.
+  // NOT ITS OWN PAGE when React says noindex, or when the bake wrote this
+  // address as a stub or a duplicate (its baked head is not indexable) and the
+  // page names no other canonical: the robots tag the bake wrote stands there,
+  // and a share would pass on a noindex URL. A page that names its twin
+  // (canonicalPath) shares the twin. Published before paint (layout effect),
+  // and again when the address changes under the same canonical.
+  const bakedForPath = bakedHeadFor(path);
+  const namesTwin = !!canonicalPath && publicPath(canonicalPath) !== publicPath(path);
+  const notOwnPage = !!noIndex || (!!bakedForPath && !bakedForPath.indexable && !namesTwin);
+  let here = "";
+  try { here = window.location.pathname; } catch { /* no window */ }
+  useLayoutEffect(
+    () => publishPageAddress({ url, noIndex: notOwnPage, title: shownTitle, pathname: here }),
+    [url, notOwnPage, shownTitle, here],
+  );
   return (
     <Helmet>
       <title>{shownTitle}</title>

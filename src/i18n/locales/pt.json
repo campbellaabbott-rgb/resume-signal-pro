@@ -191,7 +191,8 @@
       "secondChanceJobs": "Empregadores de segunda chance",
       "esResumeChecker": "Revisar currículum gratis (en español)"
     },
-    "jobsByType": "Vagas por tipo"
+    "jobsByType": "Vagas por tipo",
+    "jobsByCity": "Vagas por cidade"
   },
   "howItWorks": {
     "badge": "Análise com IA",
@@ -4800,6 +4801,40 @@
         "countLine": "{{exact}} vagas ativas nos EUA cujo empregador diz que não é preciso diploma, contadas em {{day}}. Cada uma é lida do sistema de recrutamento que a publicou, e você se candidata no site do próprio empregador.",
         "means": "Sem diploma aqui significa que o empregador diz isso com as próprias palavras: \"no degree required\", \"high school diploma or equivalent\" ou experiência no lugar de um diploma. Uma vaga que não diz não está aqui."
       }
+    },
+    "cityPage": {
+      "seoTitle": "Vagas em {{place}}",
+      "seoTitleCount": "{{n}} vagas em {{place}}",
+      "seoTitleFields": "{{n}} vagas em {{place}}: {{fields}} e mais",
+      "seoDescription": "Vagas ao vivo em {{place}}, lidas dos sistemas de recrutamento dos próprios empregadores: as mais recentes, as principais áreas e quem mais contrata.",
+      "seoDescriptionCount": "{{exact}} vagas ao vivo em {{place}}, {{countsDay}}: as mais recentes, as principais áreas e quem mais contrata.",
+      "h1": "Vagas em {{place}}",
+      "crumb": "{{place}}",
+      "counted": "contadas em {{day}}",
+      "countLine": "{{exact}} vagas ao vivo em {{place}}, contadas em {{day}}. Cada uma é lida do sistema de recrutamento que a publicou, e você se candidata no site do próprio empregador.",
+      "floor": "O quadro parou de contar em {{exact}}, então isso é um mínimo, não uma contagem.",
+      "towns": "Correspondência com o local informado em cada vaga: {{city}} e as cidades próximas que o quadro conta com ela ({{towns}}).",
+      "places": "Onde estão as {{sampled}} vagas mais recentes",
+      "placeItem": "{{town}}: {{n}}",
+      "fields": "Principais áreas em {{place}}",
+      "fieldsNote": "Vagas em cada área, contadas em {{day}} com o próprio filtro de área do quadro para {{place}}. Uma vaga que o quadro não classifica em nenhuma área está no total, não aqui.",
+      "fieldItem": "{{category}}: {{exact}}",
+      "fieldPage": "Vagas de {{category}} em {{place}}",
+      "fieldSearch": "Vagas de {{category}} em {{place}} no quadro ao vivo",
+      "employers": "Empregadores com mais das {{sampled}} vagas mais recentes",
+      "employerItem": "{{name}}: {{n}} delas",
+      "newest": "As {{shown}} mais recentes, alternando entre empregadores",
+      "matched": "Vagas que corresponderam",
+      "posted": "publicada em {{day}}",
+      "seeAll": "Ver todas as {{exact}} no quadro ao vivo, com todos os filtros",
+      "search": "Buscar vagas em {{place}} no quadro ao vivo",
+      "thin": "Vagas que correspondiam a {{place}} quando esta página foi contada ({{day}}): {{exact}}. O quadro ao vivo tem todas as vagas.",
+      "uncounted": "As vagas daqui não foram contadas recentemente. Busque vagas em {{place}} no quadro ao vivo.",
+      "unfiltered": "O quadro não confirmou que buscou em {{place}} na última contagem desta página, então ela não lista nada: uma lista de outro lugar não seria o que esta página diz ser.",
+      "otherCities": "Vagas em outras cidades",
+      "byCity": "Vagas por cidade",
+      "allInCity": "Todas as vagas em {{place}}",
+      "loading": "Lendo as vagas…"
     }
   },
   "accountPage": {

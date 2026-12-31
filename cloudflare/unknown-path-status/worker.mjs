@@ -40,11 +40,11 @@
 export const ROUTES = [
   "/", "/auth", "/account", "/agent", "/shortlist", "/success", "/product-success", "/payment-failed",
   "/terms", "/jobs", "/jobs/remote", "/jobs/entry-level", "/jobs/part-time", "/jobs/second-chance", "/jobs/no-degree",
-  "/jobs/field/:category", "/jobs/field/:category/:city", "/jobs/company/:companyToken",
+  "/jobs/field/:category", "/jobs/field/:category/:city", "/jobs/in/:city", "/jobs/company/:companyToken",
   "/jobs/posting/:source/:token/:key", "/jobs/posting/:id", "/explore", "/ghost-job-index",
   "/entry-level-index", "/hiring-trends", "/data-api", "/agents", "/agents/pass", "/oauth/consent",
   "/mcp", "/docs", "/docs/mcp", "/pay-transparency", "/privacy", "/pricing", "/methodology", "/about", "/v1",
-  "/companies", "/affiliates", "/market-pulse/confirm", "/fix-plan/confirm", "/email/unsubscribe",
+  "/companies", "/companies/:letter", "/affiliates", "/market-pulse/confirm", "/fix-plan/confirm", "/email/unsubscribe",
   "/job-alerts", "/job-board-widget", "/embed/jobs", "/alerts/confirm", "/r/:code",
   "/dev/checkout-test", "/analytics", "/errors", "/admin/claims", "/admin/analytics",
   "/health-check", "/scan-metrics", "/trust", "/builder", "/changelog", "/freelance-boost",
@@ -81,6 +81,34 @@ export const FIELD_CITY_METRO_SLUGS = [
   "atlanta-ga", "boston-ma", "seattle-wa", "austin-tx", "denver-co", "san-francisco-ca",
 ];
 
+/**
+ * The city pages /jobs/in/:city draws (get-found rounds 16-17, 58): CITY_PAGE_SLUGS of
+ * src/data/city-pages.ts, mirrored (the unknown-addresses test holds them
+ * equal). CityJobs draws the not-found page at any other city.
+ */
+export const CITY_PAGE_SLUGS = [
+  "new-york-ny", "los-angeles-ca", "chicago-il", "houston-tx", "phoenix-az", "dallas-tx",
+  "atlanta-ga", "boston-ma", "seattle-wa", "austin-tx", "denver-co", "san-francisco-ca",
+  "nashville-tn", "charlotte-nc", "san-diego-ca", "miami-fl", "philadelphia-pa", "pittsburgh-pa",
+  "san-jose-ca", "raleigh-nc", "minneapolis-mn", "detroit-mi",
+  // get-found round 17
+  "washington-dc", "las-vegas-nv", "san-antonio-tx", "columbus-oh", "indianapolis-in", "tampa-fl",
+  "cincinnati-oh", "orlando-fl", "louisville-ky", "richmond-va", "fort-worth-tx", "jacksonville-fl",
+  "portland-or", "tucson-az", "omaha-ne", "salt-lake-city-ut", "st-louis-mo", "memphis-tn",
+  "oklahoma-city-ok", "santa-clara-ca", "kansas-city-mo", "albuquerque-nm", "milwaukee-wi", "plano-tx",
+  "baltimore-md", "boise-id", "birmingham-al", "sacramento-ca", "irving-tx", "cleveland-oh",
+  "irvine-ca", "sunnyvale-ca", "hartford-ct", "new-orleans-la", "durham-nc", "buffalo-ny",
+];
+
+/**
+ * The letters /companies/:letter draws (get-found round 14): COMPANY_LETTER_SLUGS
+ * of src/lib/company/letters.ts, mirrored (the round 14 test holds them
+ * equal). CompaniesLetter draws the not-found page at any other value; a real
+ * letter too small for a page of its own has no baked file and answers 200
+ * noindex, as an unbaked real route does.
+ */
+export const COMPANY_LETTER_SLUGS = [..."abcdefghijklmnopqrstuvwxyz", "0-9"];
+
 /** Only the fallback document carries the bake's fallback script (composeHtml, isFallback). */
 export const FALLBACK_MARKER = '<script>if(location.pathname!=="/"';
 
@@ -101,6 +129,8 @@ export const hasRoute = (pathname) => {
     if (parts.every((part, i) => part.startsWith(":") || part === segs[i])) {
       if (route === "/jobs/field/:category" && !FIELD_SLUGS.includes(segs[2])) continue;
       if (route === "/jobs/field/:category/:city" && !(FIELD_CITY_FIELDS.includes(segs[2]) && FIELD_CITY_METRO_SLUGS.includes(segs[3]))) continue;
+      if (route === "/jobs/in/:city" && !CITY_PAGE_SLUGS.includes(segs[2])) continue;
+      if (route === "/companies/:letter" && !COMPANY_LETTER_SLUGS.includes(segs[1])) continue;
       return true;
     }
   }

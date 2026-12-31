@@ -394,3 +394,38 @@ export function demandHubBoardHead(o: {
     description: snip(counted, bare, firstSentence(bare, "")),
   };
 }
+
+/**
+ * A city page's head (/jobs/in/<city>; get-found round 16). `defaults` is the
+ * page's English (src/data/city-pages.ts CITY_PAGE_EN), the keys
+ * jobsPage.cityPage.*. `n` is the title's claim ("10,000+" for a floor the
+ * board capped, "7,700+" for a margined exact count), `exact` the count as the
+ * body prints it, `countsDay` the dated clause and `fields` the labels of the
+ * top fields the body lists, largest first. Built up to SERP_TITLE_MAX and
+ * BOARD_DESCRIPTION_MAX, never cut.
+ */
+export function cityBoardHead(o: {
+  place: string;
+  t: HeadT;
+  defaults: { seoTitle: string; seoTitleCount: string; seoTitleFields: string; seoDescription: string; seoDescriptionCount: string };
+  n?: string | null;
+  exact?: string | null;
+  countsDay?: string | null;
+  fields?: readonly string[] | null;
+}): BoardHead {
+  const { t, place, defaults } = o;
+  const v = { place, n: o.n, exact: o.exact, countsDay: o.countsDay };
+  const k = (leaf: string) => `jobsPage.cityPage.${leaf}`;
+  const fields = (o.fields ?? []).filter((f) => typeof f === "string" && f.trim()).slice(0, 2);
+  const fieldTitle = (m: number) => (o.n && fields.length >= m && m > 0
+    ? [t(k("seoTitleFields"), defaults.seoTitleFields, { ...v, fields: fields.slice(0, m).join(", ") })]
+    : []);
+  const countTitle = o.n ? t(k("seoTitleCount"), defaults.seoTitleCount, v) : "";
+  const bareTitle = t(k("seoTitle"), defaults.seoTitle, v);
+  const counted = o.exact && o.countsDay ? t(k("seoDescriptionCount"), defaults.seoDescriptionCount, v) : "";
+  const bare = t(k("seoDescription"), defaults.seoDescription, v);
+  return {
+    title: fitTo(SERP_TITLE_MAX, ...fieldTitle(2), ...fieldTitle(1), countTitle, bareTitle),
+    description: snip(counted, bare, firstSentence(bare, place)),
+  };
+}
