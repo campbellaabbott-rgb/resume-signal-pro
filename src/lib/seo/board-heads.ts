@@ -412,10 +412,15 @@ export function cityBoardHead(o: {
   exact?: string | null;
   countsDay?: string | null;
   fields?: readonly string[] | null;
+  /** The key group the five lines are read from: the city pages' own, or a town page's (get-found round 19, "jobsPage.townPage"). */
+  keys?: "jobsPage.cityPage" | "jobsPage.townPage";
+  /** More values the lines may name (a town page's {{metro}}). */
+  vars?: Record<string, string>;
 }): BoardHead {
   const { t, place, defaults } = o;
-  const v = { place, n: o.n, exact: o.exact, countsDay: o.countsDay };
-  const k = (leaf: string) => `jobsPage.cityPage.${leaf}`;
+  const v = { ...(o.vars ?? {}), place, n: o.n, exact: o.exact, countsDay: o.countsDay };
+  const group = o.keys ?? "jobsPage.cityPage";
+  const k = (leaf: string) => `${group}.${leaf}`;
   const fields = (o.fields ?? []).filter((f) => typeof f === "string" && f.trim()).slice(0, 2);
   const fieldTitle = (m: number) => (o.n && fields.length >= m && m > 0
     ? [t(k("seoTitleFields"), defaults.seoTitleFields, { ...v, fields: fields.slice(0, m).join(", ") })]
