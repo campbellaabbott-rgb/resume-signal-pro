@@ -223,7 +223,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!FEED[vendor]) { console.error("--vendor greenhouse|lever|ashby"); process.exit(2); }
     const cat = JSON.parse(readFileSync(arg("catalog"), "utf8")).filter((s) => s.source === vendor && !s.host).slice(offset, offset + limit);
     for (const s of cat) {
-      const r = await get(FEED[vendor](s.token));
+      // Board .128: a source-scoped company key (`${board}-${source}`) is read under its vendor name `board`.
+      const r = await get(FEED[vendor](s.board ?? s.token));
       if (r.verdict !== "ok") { appendFileSync(out, JSON.stringify({ key: `${vendor}:${s.token}`, name: s.name, state: r.verdict }) + "\n"); if (r.verdict === "challenge" || r.verdict === "stopped") { console.error(`STOP ${vendor}: ${r.verdict}`); process.exit(3); } continue; }
       const c = feedCount(vendor, r.status, r.body);
       if (c.state !== "live") appendFileSync(out, JSON.stringify({ key: `${vendor}:${s.token}`, name: s.name, ...c }) + "\n");

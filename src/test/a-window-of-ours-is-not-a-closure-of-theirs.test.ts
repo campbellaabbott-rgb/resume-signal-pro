@@ -143,6 +143,7 @@ async function probe(
     fetchWithTimeout: async () => { throw new Error("a membership vendor must not hit a per-job endpoint"); },
     greenhouseApi: () => ({ host: "x", token: "y" }),
     leverApi: () => ({ host: "x", token: "y" }),
+    vendorBoard: (s: { token: string; board?: string }) => s.board ?? s.token,
     workdayCxsUrl: () => null,
   });
   const first = await fn(src, opts.ask, null);
@@ -183,6 +184,7 @@ describe("a window of ours is not a closure of theirs", () => {
       fetchWithTimeout: async (u: string) => ({ status: u.includes("dead") ? 404 : 200, ok: !u.includes("dead") }),
       greenhouseApi: (t: string) => ({ host: "boards-api.greenhouse.io", token: t }),
       leverApi: (t: string) => ({ host: "api.lever.co", token: t }),
+      vendorBoard: (s: { token: string; board?: string }) => s.board ?? s.token,
       workdayCxsUrl: () => null,
     });
     const gh = { name: "Acme", source: "greenhouse", token: "acme" };

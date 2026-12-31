@@ -345,7 +345,8 @@ const PINNED = {
   // and `u` refuses a record that is not three fields. catalogSize and catalogHash below are UNCHANGED from .125's
   // (c30d951302ced3b2 was .125's sourcesHash), the proof no board moved.
   // 2026-09-09.127: 356 boards appended in that form (free jobs search R6; 4211cc34c797066e was .126's sourcesHash).
-  sourcesHash: "654a550bb68b43fd",
+  // 2026-09-09.128: JobSource gains `board` and 16 boards are appended (free jobs search R7; 654a550bb68b43fd was .127's).
+  sourcesHash: "07bde8138d93e80d",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -427,8 +428,13 @@ const PINNED = {
   // 45,179 since 2026-09-09.127, UP 356: free jobs search R6 (src/test/fixtures/board-1230-free-jobs-search-r6.json).
   // 356 boards of H-1B LCA / PERM filers on cleared vendors are appended after Metric Search (E-gineering and Techstra
   // Solutions last, with the agency label); no board's place moves (4be904129e963e68 was .125/.126's catalogHash).
-  catalogSize: 45_179,
-  catalogHash: "b49f9f81d1022129",
+  // 45,195 since 2026-09-09.128, UP 16: free jobs search R7 (src/test/fixtures/board-1230-free-jobs-search-r7.json).
+  // 12 boards whose vendor name another entry carries join under source-scoped company keys (`${board}-${source}`, with
+  // `board` as an object row) and 4 spaced Ashby boards as a new packed literal, all after Techstra Solutions; no board's
+  // place, token or field moves (b49f9f81d1022129 was .127's catalogHash; this fingerprint does not read `board`, which
+  // src/test/board-1230/a-board-another-system-names-joins-under-its-own-company-key.test.ts pins).
+  catalogSize: 45_195,
+  catalogHash: "0a7831ed750db61d",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1714,7 +1720,10 @@ const PINNED = {
   // changes this constant and adds status's catalogDigest (sha256 of the decoded catalogue, once an isolate).
   // 2026-09-09.127 (free jobs search R6, feat/1230-free-jobs-search-r6): catalogue only (sources.ts CHANGED,
   // catalogSize 45,179, above); index.ts changes only this constant.
-  buildVersion: "2026-09-09.127",
+  // 2026-09-09.128 (free jobs search R7, feat/1230-free-jobs-search-r7): source-scoped company keys. sources.ts CHANGED
+  // (catalogSize 45,195, above); index.ts asks Greenhouse, Lever, Ashby and BambooHR for vendorBoard(s) (normalize.ts),
+  // vendors/jazzhr.ts and id-resolve.ts read `board`; no carried board has one, so every carried read is as it was.
+  buildVersion: "2026-09-09.128",
 };
 
 /**

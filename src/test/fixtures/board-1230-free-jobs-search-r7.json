@@ -1,0 +1,459 @@
+{
+ "build": "2026-09-09.128",
+ "readOn": "2026-12-31",
+ "why": "Plan row 6 (free jobs search round 7, BUILD): a board whose name another hiring system already carries as a token is carried under the source-scoped company key `${board}-${source}`, with `board` naming what the vendor is asked for. Every carried board keeps its token, so no company page moves; the boards held only for a token collision (free jobs rounds 3 and 5, startup-corporate rounds 2 and 3) and the four Ashby boards whose names hold a space were re-read once live and join.",
+ "base": {
+  "catalogSize": 45179,
+  "appendedAfter": "jazzhr:techstrasolutions"
+ },
+ "catalogue": {
+  "before": 45179,
+  "appended": 16,
+  "after": 45195
+ },
+ "bytes": {
+  "sourcesBefore": 1767448,
+  "sourcesAfter": 1769076,
+  "uploadBefore": 4284556,
+  "uploadAfter": 4286788,
+  "trigger": 4440000
+ },
+ "requests": {
+  "greenhouse.io 200": 5,
+  "ashbyhq.com 200": 11,
+  "ashbyhq.com 404": 1,
+  "applytojob.com 200": 2,
+  "bamboohr.com 200": 4
+ },
+ "scopedKey": "`${board}-${source}`",
+ "urlProof": {
+  "carriedBoards": 45179,
+  "tokensUnchanged": true,
+  "anyCarriedFieldChanged": false,
+  "collisionRowsBefore": 137,
+  "collisionRowsAfter": 137
+ },
+ "repointed": [],
+ "retiredTwinKeysAdded": [],
+ "appended": [
+  {
+   "key": "ashby:Protex AI",
+   "name": "Protex AI",
+   "readAs": "ashby:Protex AI",
+   "total": 25,
+   "inWindow": 5,
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "sameDayShare": "3/25 on 2026-10-16",
+   "newest": "2026-12-23",
+   "nameEvidence": "startup-corporate round 3 (held for the space in the token); https://api.ashbyhq.com/posting-api/job-board/Protex%20AI",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:37.299Z"
+  },
+  {
+   "key": "ashby:Trexo Robotics",
+   "name": "Trexo Robotics",
+   "readAs": "ashby:Trexo Robotics",
+   "total": 5,
+   "inWindow": 5,
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "sameDayShare": "2/5 on 2026-12-08",
+   "newest": "2026-12-21",
+   "nameEvidence": "startup-corporate round 3 (held for the space in the token); https://api.ashbyhq.com/posting-api/job-board/Trexo%20Robotics",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:38.852Z"
+  },
+  {
+   "key": "ashby:Kobalt Labs",
+   "name": "Kobalt Labs",
+   "readAs": "ashby:Kobalt Labs",
+   "total": 9,
+   "inWindow": 4,
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "sameDayShare": "3/9 on 2026-09-15",
+   "newest": "2026-12-08",
+   "nameEvidence": "startup-corporate round 3 (held for the space in the token); bamboohr:kobalt ('Kobalt Security Inc.') is another employer; https://api.ashbyhq.com/posting-api/job-board/Kobalt%20Labs",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:40.449Z"
+  },
+  {
+   "key": "ashby:Ricursive Intelligence",
+   "name": "Ricursive Intelligence",
+   "readAs": "ashby:Ricursive Intelligence",
+   "total": 15,
+   "inWindow": 1,
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "sameDayShare": "3/15 on 2026-01-19",
+   "newest": "2026-12-07",
+   "nameEvidence": "startup-corporate round 3 (held for the space in the token); https://api.ashbyhq.com/posting-api/job-board/Ricursive%20Intelligence",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:42.006Z"
+  },
+  {
+   "key": "ashby:REGENT-ashby",
+   "name": "REGENT Craft",
+   "readAs": "ashby:REGENT",
+   "total": 85,
+   "inWindow": 27,
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "board": "REGENT",
+   "sharesBoardNameWith": [
+    "greenhouse:regent"
+   ],
+   "sharesBoardNameWithNames": [
+    "Regent"
+   ],
+   "sameDayShare": "14/85 on 2026-12-05",
+   "newest": "2026-12-23",
+   "nameEvidence": "round 5 (H-1B LCA / PERM): filing employer 'REGENT Craft Inc.'; feed name 'REGENT'; named with the filing's 'Craft' because greenhouse:regent ('Regent') is another employer; https://api.ashbyhq.com/posting-api/job-board/REGENT",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:29.419Z"
+  },
+  {
+   "key": "bamboohr:modus-bamboohr",
+   "name": "Modus Digital",
+   "readAs": "bamboohr:modus",
+   "total": 2,
+   "inWindow": null,
+   "applyHosts": [
+    "modus.bamboohr.com"
+   ],
+   "board": "modus",
+   "sharesBoardNameWith": [
+    "ashby:modus"
+   ],
+   "sharesBoardNameWithNames": [
+    "Modus"
+   ],
+   "nameEvidence": "round 5: filing employer 'Modus Associates LLC'; feed name 'Modus Digital'; https://modus.bamboohr.com/careers/list",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:29.495Z"
+  },
+  {
+   "key": "jazzhr:system1-jazzhr",
+   "name": "System1 Group",
+   "readAs": "jazzhr:system1",
+   "total": 6,
+   "inWindow": null,
+   "applyHosts": [
+    "system1.applytojob.com"
+   ],
+   "board": "system1",
+   "sharesBoardNameWith": [
+    "lever:system1"
+   ],
+   "sharesBoardNameWithNames": [
+    "System1"
+   ],
+   "nameEvidence": "round 5: filing employer 'System1 Research, Inc.'; feed name 'System1 Group' (research roles); lever:system1 is System1 (marketing), another employer; https://system1.applytojob.com/apply/",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:29.408Z"
+  },
+  {
+   "key": "bamboohr:pivotal-bamboohr",
+   "name": "Pivotal Life Sciences",
+   "readAs": "bamboohr:pivotal",
+   "total": 1,
+   "inWindow": null,
+   "applyHosts": [
+    "pivotal.bamboohr.com"
+   ],
+   "board": "pivotal",
+   "sharesBoardNameWith": [
+    "lever:pivotal"
+   ],
+   "sharesBoardNameWithNames": [
+    "Pivotal"
+   ],
+   "nameEvidence": "round 5: filing employer 'Pivotal Life Sciences Holdings, LLC'; feed name 'Pivotal'; named with the filing's 'Life Sciences' because lever:pivotal ('Pivotal') is another employer; https://pivotal.bamboohr.com/careers/list",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:31.433Z"
+  },
+  {
+   "key": "jazzhr:rpm-jazzhr",
+   "name": "RPM Freight Systems",
+   "readAs": "jazzhr:rpm",
+   "total": 14,
+   "inWindow": null,
+   "applyHosts": [
+    "rpm.applytojob.com"
+   ],
+   "board": "rpm",
+   "sharesBoardNameWith": [
+    "bamboohr:rpm"
+   ],
+   "sharesBoardNameWithNames": [
+    "Rpm"
+   ],
+   "nameEvidence": "round 5: filing employer 'RPM Freight Systems, LLC dba RPM' (logistics roles); bamboohr:rpm ('Rpm') is another employer; https://rpm.applytojob.com/apply/",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:31.175Z"
+  },
+  {
+   "key": "ashby:apollo-ashby",
+   "name": "Apollo.io",
+   "readAs": "ashby:apollo",
+   "total": 28,
+   "inWindow": 10,
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "board": "apollo",
+   "sharesBoardNameWith": [
+    "pinpoint:apollo"
+   ],
+   "sharesBoardNameWithNames": [
+    "Apollo | Apollo"
+   ],
+   "sameDayShare": "2/28 on 2026-09-10",
+   "newest": "2026-12-22",
+   "nameEvidence": "startup-corporate round 2: Apollo.io's own careers page lists Ashby 'apollo'; pinpoint:apollo ('Apollo | Apollo') is another employer; https://api.ashbyhq.com/posting-api/job-board/apollo",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:32.563Z"
+  },
+  {
+   "key": "greenhouse:forvismazars-greenhouse",
+   "name": "Forvis Mazars Germany",
+   "readAs": "greenhouse:forvismazars",
+   "total": 81,
+   "inWindow": 19,
+   "applyHosts": [
+    "karriere-de.forvismazars.com"
+   ],
+   "board": "forvismazars",
+   "sharesBoardNameWith": [
+    "bamboohr:forvismazars",
+    "recruitee:forvismazars"
+   ],
+   "sharesBoardNameWithNames": [
+    "Forvis Mazars Holding (Thailand) Ltd.",
+    "Forvis Mazars Ireland Limited"
+   ],
+   "sameDayShare": "13/81 on 2026-12-11",
+   "newest": "2026-12-30",
+   "nameEvidence": "startup-corporate round 2b: Forvis Mazars; every role is German ('all genders') and applies on karriere-de.forvismazars.com, so 'Forvis Mazars Germany'; bamboohr:forvismazars (Thailand) and recruitee:forvismazars (Ireland) are other member firms; https://boards-api.greenhouse.io/v1/boards/forvismazars/jobs",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:29.403Z"
+  },
+  {
+   "key": "ashby:momentic-ashby",
+   "name": "Momentic",
+   "readAs": "ashby:momentic",
+   "total": 2,
+   "inWindow": 0,
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "board": "momentic",
+   "sharesBoardNameWith": [
+    "greenhouse:momentic"
+   ],
+   "sharesBoardNameWithNames": [
+    "Momentic Studios"
+   ],
+   "sameDayShare": "1/2 on 2026-10-25",
+   "newest": "2026-10-27",
+   "nameEvidence": "startup-corporate round 3: Momentic (AI testing); greenhouse:momentic is Momentic Studios, another employer; https://api.ashbyhq.com/posting-api/job-board/momentic",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:34.121Z"
+  },
+  {
+   "key": "ashby:weave-ashby",
+   "name": "Weave Communications",
+   "readAs": "ashby:weave",
+   "total": 18,
+   "inWindow": 8,
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "board": "weave",
+   "sharesBoardNameWith": [
+    "greenhouse:weave"
+   ],
+   "sharesBoardNameWithNames": [
+    "Weave"
+   ],
+   "sameDayShare": "2/18 on 2026-04-02",
+   "newest": "2026-12-29",
+   "nameEvidence": "startup-corporate round 3: getweave.com's own board; postings say 'Weave - Headquarters (Lehi, UT)' (Weave Communications); greenhouse:weave's two postings say 'At Weave, our mission is to evolve how therapeutic knowledge is captured ... throughout drug development', another employer; https://api.ashbyhq.com/posting-api/job-board/weave",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:35.668Z"
+  },
+  {
+   "key": "greenhouse:greenpeace-greenhouse",
+   "name": "Greenpeace USA",
+   "readAs": "greenhouse:greenpeace",
+   "total": 1,
+   "inWindow": 0,
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "board": "greenpeace",
+   "sharesBoardNameWith": [
+    "bamboohr:greenpeace"
+   ],
+   "sharesBoardNameWithNames": [
+    "GREENPEACE SEA FOUNDATION"
+   ],
+   "sameDayShare": "1/1 on 2026-11-16",
+   "newest": "2026-11-16",
+   "nameEvidence": "free jobs round 3: the posting opens 'ABOUT GREENPEACE' and is located in US states (Greenpeace USA); bamboohr:greenpeace is GREENPEACE SEA FOUNDATION, another office; https://boards-api.greenhouse.io/v1/boards/greenpeace/jobs",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:30.961Z"
+  },
+  {
+   "key": "bamboohr:applied-bamboohr",
+   "name": "Motion Applied",
+   "readAs": "bamboohr:applied",
+   "total": 13,
+   "inWindow": null,
+   "applyHosts": [
+    "applied.bamboohr.com"
+   ],
+   "board": "applied",
+   "sharesBoardNameWith": [
+    "ashby:applied"
+   ],
+   "sharesBoardNameWithNames": [
+    "Applied Intuition"
+   ],
+   "nameEvidence": "free jobs round 3: Motion Applied (motorsport sensors; 'Technical Account Manager - Motorsport'); ashby:applied is Applied Intuition, another employer; https://applied.bamboohr.com/careers/list",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:33.541Z"
+  },
+  {
+   "key": "bamboohr:verto-bamboohr",
+   "name": "Verto Education",
+   "readAs": "bamboohr:verto",
+   "total": 8,
+   "inWindow": null,
+   "applyHosts": [
+    "verto.bamboohr.com"
+   ],
+   "board": "verto",
+   "sharesBoardNameWith": [
+    "ashby:verto"
+   ],
+   "sharesBoardNameWithNames": [
+    "Verto"
+   ],
+   "nameEvidence": "free jobs round 3: Verto Education (faculty roles); ashby:verto is Verto, another employer; https://verto.bamboohr.com/careers/list",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass",
+    "stale": "pass",
+    "sandboxApplyHost": "pass",
+    "duplicateEmployerStem": "pass"
+   },
+   "readAt": "2026-12-31T13:19:35.633Z"
+  }
+ ],
+ "notAdded": [
+  {
+   "key": "ashby:nectar",
+   "why": "same employer as the carried ashby:nectar-social ('Nectar Social'): ashby:nectar's postings describe Nectar's 'AI-native social operating system', and api.ashbyhq.com answered 404 for nectar-social at the read (2026-12-31T13:20:57Z). Adding it as a second company page would split one employer; owner: carry it as `board: \"nectar\"` on the existing nectar-social row (its company page keeps /jobs/company/nectar-social), next ship round"
+  }
+ ],
+ "ownerDecides": [
+  "ashby:nectar"
+ ]
+}

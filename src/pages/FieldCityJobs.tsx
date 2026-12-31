@@ -23,6 +23,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SEO } from "@/components/seo/SEO";
+import ShareLink from "@/components/share/ShareLink";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import NotFound from "@/pages/NotFound";
@@ -37,6 +38,7 @@ import {
 import { postingEmployer, postingPagePath, postingPathParts, postingText } from "@/components/jobs/posting-page";
 import { isUnreviewedTenantName } from "@/lib/company-display";
 import { count as fmtCount } from "@/lib/format";
+import LanderAlert from "@/components/jobs/LanderAlert";
 import { CITY_PAGE_EN, cityPageForMetro, cityPageKey } from "@/data/city-pages";
 
 type Loaded =
@@ -161,6 +163,8 @@ export default function FieldCityJobs() {
             <span className="text-foreground">{place}</span>
           </nav>
           <h1 className="text-3xl font-bold">{tx("jobsPage.cityLanderH1", "{{category}} jobs in {{place}}", v)}</h1>
+          {/* The site's share control (get found round 30): this page's canonical, clean; only its space until the page is known indexed (never below the bar). */}
+          <ShareLink hidden={!indexed} />
           {loaded.state === "loading" ? (
             <p className="text-muted-foreground">{tx("jobsPage.cityLanderLoading", "Reading the openings…")}</p>
           ) : indexed ? (
@@ -198,6 +202,8 @@ export default function FieldCityJobs() {
               </>
             ) : null}
           </p>
+          {/* NEW JOBS FOR THIS PAIR, BY EMAIL (get-found round 32): the pair's own board request, once it has answered. */}
+          {state ? <LanderAlert body={fieldCityBoardBody(pair)} page={pair.path} fieldLabel={labelOf} className="my-6" /> : null}
           {sib.sameCity.length ? (
             <>
               <h2 className="text-xl font-semibold">{tx("jobsPage.cityLanderOtherFields", "Other fields in {{place}}", v)}</h2>

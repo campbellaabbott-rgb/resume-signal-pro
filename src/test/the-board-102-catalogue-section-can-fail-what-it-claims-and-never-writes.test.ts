@@ -50,6 +50,7 @@ import { APPENDED_123, PRUNED_123 } from "./board-1230/as122";
 import { APPENDED_124 } from "./board-1230/as123";
 import { APPENDED_125 } from "./board-1230/as124";
 import { APPENDED_127 } from "./board-1230/as126";
+import { APPENDED_128 } from "./board-1230/as127";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -266,7 +267,7 @@ describe("the section's keys are the catalogue's", () => {
     const rowA = JSON.parse(readFileSync(resolve(ROOT, "src/test/fixtures/board-103-row-a-2026-11-17.json"), "utf8")) as { added: unknown[] };
     expect(/const CATALOGUE=(\d+),/.exec(SECTION)?.[1]).toBe(String(f103.catalogue.before));
     expect(f103.catalogue.after + rowA.added.length).toBe(M104.base.catalogSize);
-    expect(M104.base.catalogSize + M104.appended.length - LEFT_104.length + M111.appended.length + M112.appended.length + M115.appended.length + M119.appended.length + M121.appended.length + APPENDED_122.length + APPENDED_123.length - PRUNED_123.length + APPENDED_124.length + APPENDED_125.length + APPENDED_127.length).toBe(JOB_SOURCES.length); // .111, .113, .115, .119, .121, .122, .123, .124, .125 and .127 append after .104 (helpers/board-111-demand.ts, board-112-more.ts); .123 also prunes eleven
+    expect(M104.base.catalogSize + M104.appended.length - LEFT_104.length + M111.appended.length + M112.appended.length + M115.appended.length + M119.appended.length + M121.appended.length + APPENDED_122.length + APPENDED_123.length - PRUNED_123.length + APPENDED_124.length + APPENDED_125.length + APPENDED_127.length + APPENDED_128.length).toBe(JOB_SOURCES.length); // .111, .113, .115, .119, .121, .122, .123, .124, .125 and .127 append after .104 (helpers/board-111-demand.ts, board-112-more.ts); .123 also prunes eleven
   });
 });
 
