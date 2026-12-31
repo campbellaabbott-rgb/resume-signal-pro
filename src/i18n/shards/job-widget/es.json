@@ -74,6 +74,7 @@
       "employersListLimits": "Esta bolsa solo muestra empleos en EE. UU. Avanza con «Ver más empleos» hasta {{max}} empleos y no tiene alertas por correo. Añade data-source=\"your-tag\" al div para poner tu propia etiqueta neutral.",
       "credit": "Empleos de {{brand}}",
       "creditNote": "El código termina con una línea sencilla en su página, «{{credit}}», que enlaza a nuestra bolsa de empleo. Lleva rel=\"nofollow\": es un crédito, no un voto que pedimos a su sitio. Puede dejarla o borrarla; la bolsa funciona igual.",
+      "creditTag": "El enlace de esa línea lleva una etiqueta (utm_campaign=credit) para que podamos contar las visitas que trae. La etiqueta nunca incluye la dirección de tu sitio.",
       "partnersTitle": "Para centros de empleo, bibliotecas, colleges y programas de reinserción",
       "partnersLead": "Ponga en su sitio una bolsa para las personas a las que atiende: todos los empleadores, un campo, un lugar, o solo los miembros de la {{list}}. Elíjala abajo, vea la vista previa y copie el código. Gratis, sin cuenta, nada que firmar.",
       "partnersBasis": "Una bolsa de segunda oportunidad muestra empleadores que son miembros de la {{list}}, tal como los nombra su propia página de miembros. Es el compromiso del empleador, no la promesa de ningún empleo: puede seguir habiendo una verificación de antecedentes, y algunos puestos tienen límites legales.",

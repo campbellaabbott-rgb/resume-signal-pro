@@ -49,7 +49,7 @@ const parse = (html: string) => {
 describe("the credit line", () => {
   it("is a visible paragraph whose only link is the brand, to the job board, nofollow", () => {
     const html = widgetCredit(DEFAULT_WIDGET);
-    expect(html).toBe(`<p class="resumebooster-credit" data-rb-credit="">Jobs from <a href="https://resumebooster.work/jobs" rel="nofollow">Resume Booster</a></p>`);
+    expect(html).toBe(`<p class="resumebooster-credit" data-rb-credit="">Jobs from <a href="https://resumebooster.work/jobs?utm_source=widget&amp;utm_medium=widget&amp;utm_campaign=credit" rel="nofollow">Resume Booster</a></p>`);
     const p = parse(html).firstElementChild as HTMLElement;
     expect(p.tagName).toBe("P");
     expect(p.hasAttribute("hidden")).toBe(false);
@@ -57,8 +57,8 @@ describe("the credit line", () => {
     const links = p.querySelectorAll("a");
     expect(links).toHaveLength(1);
     expect(links[0].textContent).toBe(WIDGET_BRAND);
-    expect(links[0].getAttribute("href")).toBe(WIDGET_CREDIT_HREF);
-    // A clean address: no tracking tags, no keyword path.
+    // The job board, no keyword path; round 28 (owner: "Carry a campaign tag"): the credit's own campaign tag.
+    expect(links[0].getAttribute("href")).toBe(`${WIDGET_CREDIT_HREF}?utm_source=widget&utm_medium=widget&utm_campaign=credit`);
     expect(WIDGET_CREDIT_HREF).toBe(`${ORIGIN}/jobs`);
   });
 
