@@ -99,8 +99,8 @@ describe("the panel's drill", () => {
     expect(pathLabelOf({ path: "/jobs" })).toBe("/jobs");
   });
 
-  it("needs no new function build: 2026-12-31.1 passes the answer through", () => {
-    expect(FN_BUILD).toBe("analytics-dashboard.2026-12-31.1");
+  it("needs no build of its own: 2026-12-31.1 passed the answer through, and round 43's 2026-12-31.2 still does", () => {
+    expect(FN_BUILD).toBe("analytics-dashboard.2026-12-31.2");
   });
 });
 

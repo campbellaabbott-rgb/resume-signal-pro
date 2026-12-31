@@ -58,7 +58,8 @@ describe("the get_found view", () => {
 
   it("is offered by build 2026-12-31.1, answers only the owner, and calls its reader with arguments the reader declares", async () => {
     expect(VIEWS as readonly string[]).toContain("get_found");
-    expect(FN_BUILD).toBe("analytics-dashboard.2026-12-31.1");
+    // Round 43 moved the build to 2026-12-31.2 (get_found_week); get_found is unchanged.
+    expect(FN_BUILD).toBe("analytics-dashboard.2026-12-31.2");
     const h = harness();
     expect((await h.post({ view: "get_found" }, "wrong")).status).toBe(401);
     expect(h.calls).toEqual([]);
@@ -203,7 +204,8 @@ describe("the weekly report", () => {
     expect(table(["a", "bb"], [["ccc", "1"]])).toBe("a    bb\nccc   1");
     const src = readFileSync(resolve(ROOT, "scripts/get-found-weekly-report.mjs"), "utf8");
     expect(src).toContain("BEGIN READ ONLY");
-    expect(src).toContain('view: "get_found"');
+    // Round 43: the view is a parameter whose default is get_found (get_found_week is asked for by name).
+    expect(src).toMatch(/view = "get_found"[,)]/);
     // The admin key comes from the shell only; nothing writes it.
     expect(src).not.toMatch(/writeFileSync|appendFileSync/);
     expect(src).not.toMatch(/ADMIN_DASHBOARD_PASSWORD/);
