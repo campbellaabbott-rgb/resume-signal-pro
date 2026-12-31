@@ -53,6 +53,7 @@ export const ROUTE_EVENTS: Record<string, string> = {
   "/terms": "page events",
   "/jobs": `${BOARD}; ${FIT}; ${TRACKER}; saved_search_created, alert_created / alert_not_created`,
   "/jobs/field/:category": BOARD,
+  "/jobs/field/:category/:city": BOARD,
   "/jobs/company/:companyToken": BOARD,
   "/jobs/posting/:source/:token/:key": `job page: ${BOARD}; ${FIT}; ${TRACKER}; copy / text_select length`,
   "/jobs/posting/:id": `job page: ${BOARD}; ${FIT}; ${TRACKER}`,
