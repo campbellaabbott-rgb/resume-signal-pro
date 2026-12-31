@@ -70,7 +70,7 @@ export default function AtsVendorGuide() {
       <main className="pt-20 pb-20">
         <div className="container max-w-3xl">
           <nav className="text-xs text-muted-foreground mb-4">
-            <Link to="/" className="hover:text-foreground">Home</Link> / <span className="text-foreground">ATS guides</span> / <span className="text-foreground">{data.name}</span>
+            <Link to="/" className="hover:text-foreground">Home</Link> / <span className="text-foreground">{data.name}</span>
           </nav>
           <h1 className="text-3xl md:text-4xl font-bold mb-3">{data.headline}</h1>
           <p className="text-muted-foreground mb-8">

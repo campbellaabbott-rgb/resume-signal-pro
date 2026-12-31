@@ -25,6 +25,15 @@ const prerenderSeo = (): Plugin => ({
     } catch {
       console.error("[critical-css] skipped: the baked pages wait for the stylesheet as before");
     }
+    // The fact files an answer engine quotes (llms.txt, llms-full.txt) carry
+    // one board count, a Key facts block read from their own sentences, and
+    // are judged against the baked pages (scripts/llms-facts.mjs, Get found
+    // round 9). Never blocks a publish either.
+    try {
+      execSync("node scripts/llms-facts.mjs", { stdio: "inherit" });
+    } catch {
+      console.error("[llms-facts] skipped: the fact files ship as the bake wrote them");
+    }
     // The bake is gated on being run as a script; a gate that did not open
     // exits 0 with an SPA-only dist and every prerendered page gone. That is
     // not blocked here (the never-block policy above stands) but it is never

@@ -19,6 +19,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { REDATING_SOURCES } from "@/lib/listing/age";
+import { SUPABASE_DEFAULTS } from "./helpers/supabase-defaults";
 import { FEED_DATE_MOVES_ON_EDIT, REPUBLISH_MOVES_DATE } from "../../supabase/functions/public-api/date-classes";
 
 vi.setConfig({ hookTimeout: 120_000, testTimeout: 60_000 });
@@ -40,9 +41,7 @@ const LIVE_WRITER = lift(LIVE, "CREATE OR REPLACE FUNCTION public.refresh_ghost_
 
 const SCHEMA = `
   SET TIME ZONE 'UTC';
-  CREATE ROLE anon NOLOGIN NOINHERIT; CREATE ROLE authenticated NOLOGIN NOINHERIT;
-  CREATE ROLE service_role NOLOGIN NOINHERIT BYPASSRLS;
-  GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+  ${SUPABASE_DEFAULTS}
   CREATE TABLE public.job_board_postings (
     id text PRIMARY KEY, source text NOT NULL, company_token text NOT NULL, company text NOT NULL DEFAULT '',
     posted_at timestamptz, effective_posted timestamptz, first_seen timestamptz NOT NULL DEFAULT now(),
