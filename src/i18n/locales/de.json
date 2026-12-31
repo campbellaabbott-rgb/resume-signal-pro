@@ -3982,7 +3982,7 @@
     "verdictGo": "Jetzt bewerben lohnt sich",
     "verdictCaution": "Mit Erwartungsmanagement bewerben",
     "verdictNeutral": "Was die Daten sagen",
-    "takedownsLast24h": "{{n}} Stellenanzeigen in den letzten 24 Stunden entfernt",
+    "takedownsLast24h": "{{n}} Stellenanzeigen in den letzten 24 Stunden von den Arbeitgebern entfernt und hier ausgeblendet, damit die Übersicht aktuell bleibt",
     "recheckLine": "Median-Feed vor {{m}} Min. re-geprüft",
     "chipWeek": "Diese Woche",
     "chipRemote": "Remote",
