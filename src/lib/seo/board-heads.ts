@@ -165,6 +165,34 @@ export function companyBoardHead(o: {
 }
 
 /**
+ * THE FACTS A BAKED COMPANY HEAD NAMED (get-found round 12). The bake writes
+ * them into the page's head (scripts/prerender-pages.mjs companyLanderPage,
+ * COMPANY_HEAD_FACTS_ID) only when its gate passed, because only the bake
+ * knows which read it held; `parseCompanyHeadFacts` hands them to
+ * companyBoardHead's `facts`, which then builds the baked head. Null for
+ * another page's script, a count that is not this page's, or anything
+ * malformed. React's company page does not call it yet (Jobs.tsx is held by
+ * another lane); round 12 ships the bake half and this reader.
+ */
+export const COMPANY_HEAD_FACTS_ID = "rb-company-head-facts";
+
+export type CompanyHeadFacts = { fields: string[]; fieldsMore: boolean; exact: boolean; countries: string[]; countedOn: string | null; readOn: string | null };
+
+export function parseCompanyHeadFacts(text: string | null | undefined, path: string, n: number | null): CompanyHeadFacts | null {
+  if (!text) return null;
+  let b: unknown;
+  try { b = JSON.parse(text); } catch { return null; }
+  if (!b || typeof b !== "object") return null;
+  const o = b as Record<string, unknown>;
+  const strings = (v: unknown) => (Array.isArray(v) && v.every((x) => typeof x === "string" && x) ? (v as string[]) : null);
+  const fields = strings(o.fields);
+  const countries = strings(o.countries ?? []);
+  const day = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+  if (o.path !== path || typeof o.n !== "number" || o.n !== n || !fields?.length || fields.length > 3 || !countries || countries.length > 3 || typeof o.exact !== "boolean") return null;
+  return { fields, fieldsMore: !o.exact, exact: o.exact, countries, countedOn: day(o.countedOn), readOn: day(o.readOn) };
+}
+
+/**
  * THE SERP TITLE BUDGET OF THE FIELD PAGES AND THE BOARD (get-found round 4,
  * 2026-12-30). A results page shows about 60 characters of a title; the 68
  * above is the company pages' older budget (their whole name stays). The field

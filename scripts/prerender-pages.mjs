@@ -1099,7 +1099,10 @@ export function pageLastmod({ fingerprint, prior, today, stated = null }) {
 // numbers are taken out, goes out as noindex.
 export const LANDER_OPENINGS_READS = 100;
 export const LANDER_OPENINGS_MAX_AGE_DAYS = 14;
-export const LANDER_OPENINGS_SHOWN = 10;
+// 30 rows a page (get-found round 12; round 1 #5: the pages listed 10 of
+// hundreds): one read each, as before, inside the board's anonymous page
+// ceiling of 60 rows, so the call count and BAKE_BOARD_CALL_BUDGET are unchanged.
+export const LANDER_OPENINGS_SHOWN = 30;
 export const LANDER_MIN_OPENINGS = 3;
 
 /**
@@ -1175,7 +1178,44 @@ export function landerFacts(intel, { countryName, fieldLabel }) {
   // And how many roles the read sorted into fields: a head names a field only
   // when the read counts no more roles than the page does (the read covers the
   // whole hiring system a board sits on; the pay line's `pooled` test).
-  return { countries, fields, fieldsMore: answeredRows.length > fields.length, fieldsTotal: answeredRows.reduce((t, r) => t + r.n, 0), pay: landerPayFloor(intel) };
+  return { countries, fields, fieldsMore: answeredRows.length > fields.length, fieldsTotal: answeredRows.reduce((t, r) => t + r.n, 0), pay: landerPayFloor(intel), board: landerBoardFacts(intel, { countryName, fieldLabel }) };
+}
+
+/**
+ * THE BOARD'S OWN FIELDS AND COUNTRIES, AND ITS OWN TOTAL (get-found round 12,
+ * migration 20261231030000): board_open, board_categories and board_countries
+ * count only the board's own open rows, where the rest of the answer reads the
+ * whole hiring system (every site of a Workday tenant). Null when the answer
+ * carries no such keys (a database the migration has not reached): the page
+ * then reads as round 11 left it. `fieldsTotal` is the roles the named fields
+ * hold; `fieldsMore` is true when the board holds roles outside them ("other",
+ * an unnamed field, a fourth field), which only the board's own total can say.
+ */
+/** Whether one get_company_intel answer carries the board's own keys (migration 20261231030000). */
+export const hasBoardKeys = (intel) => !!intel && Number.isInteger(intel.board_open) && intel.board_open >= 0 && Array.isArray(intel.board_categories) && Array.isArray(intel.board_countries);
+
+/** The share of a page's counted roles the board's own read must hold before the head names its fields. */
+export const BOARD_READ_COVERS = 0.9;
+
+export function landerBoardFacts(intel, { countryName, fieldLabel }) {
+  if (!hasBoardKeys(intel)) return null;
+  const open = intel.board_open;
+  const ok = (r, key) => r && typeof r[key] === "string" && r[key] && Number.isInteger(r.n) && r.n > 0;
+  const named = intel.board_categories.filter((r) => ok(r, "category") && r.category !== "other").slice(0, 3)
+    .map((r) => ({ slug: r.category, label: fieldLabel(r.category), n: r.n })).filter((r) => r.label);
+  const fieldsTotal = named.reduce((t, r) => t + r.n, 0);
+  // A read whose named fields hold more roles than its own total is no read.
+  if (fieldsTotal > open) return null;
+  const countries = intel.board_countries.filter((r) => ok(r, "country")).slice(0, 3)
+    .map((r) => ({ code: r.country, name: countryName(r.country) })).filter((r) => r.name);
+  return { open, fields: named.map(({ slug, label }) => ({ slug, label })), fieldsTotal, fieldsMore: fieldsTotal < open, countries };
+}
+
+/** A field an employer page's board holds roles in, with its count: the board's own (round 12) when the read has it, else the read's. */
+export function landerFieldCounts(intel) {
+  return (hasBoardKeys(intel) ? intel.board_categories : Array.isArray(intel?.categories) ? intel.categories : [])
+    .filter((r) => r && typeof r.category === "string" && r.category !== "other" && typeof r.n === "number" && r.n > 0)
+    .map((r) => ({ category: r.category, n: r.n }));
 }
 
 /**
@@ -1201,7 +1241,35 @@ export function openingsFromList(status, body) {
   return body.jobs
     .filter((r) => r && typeof r.id === "string" && r.id && typeof r.title === "string" && r.title.trim())
     .slice(0, LANDER_OPENINGS_SHOWN)
-    .map((r) => ({ id: r.id, title: r.title.trim(), place: typeof r.location === "string" ? r.location.trim() : "" }));
+    .map((r) => ({ id: r.id, title: r.title.trim(), place: typeof r.location === "string" ? r.location.trim() : "", ...(listedCountry(r.country) ? { country: listedCountry(r.country) } : {}) }));
+}
+
+/** A row's country as the board states it (a two-letter code), or null: never guessed from the place. */
+export const listedCountry = (c) => (typeof c === "string" && /^[A-Za-z]{2}$/.test(c.trim()) ? c.trim().toUpperCase() : null);
+
+/**
+ * THE ORDER A COMPANY PAGE LISTS ITS ROWS IN (get-found round 12): United
+ * States rows first (the board's own stated country, never a guess from the
+ * place), then every other row, each group by place (the place with the most
+ * rows first, a tie by which came first) and newest first inside a place, as
+ * the read returned them. A row with no stated country is in the second group,
+ * and a row with no stated place ends its group.
+ */
+export function groupListedRows(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  const out = [];
+  for (const us of [true, false]) {
+    const part = list.filter((r) => (r.country === "US") === us);
+    const places = new Map();
+    part.forEach((r, i) => {
+      const k = String(r.place ?? "").trim().toLowerCase();
+      if (!places.has(k)) places.set(k, { i, rows: [] });
+      places.get(k).rows.push(r);
+    });
+    // A row with no stated place goes after every named place.
+    for (const g of [...places.entries()].sort(([ka, a], [kb, b]) => (ka === "") - (kb === "") || b.rows.length - a.rows.length || a.i - b.i).map(([, g]) => g)) out.push(...g.rows);
+  }
+  return out;
 }
 
 const youngEntry = (e, today, maxAgeDays) => {
@@ -1234,7 +1302,8 @@ export function nextOpeningsCache({ prior, reads, tokens, today, maxAgeDays = LA
 
 /**
  * The openings one company page lists: the posting pages this bake wrote for
- * the employer first, then its listing from the cache, each linked to the
+ * the employer, then its listing from the cache, grouped by place
+ * (groupListedRows; inside a place the posting pages still come first), each linked to the
  * posting on the live board. `answered` is true only when there is a listing
  * young enough to print: a posting page or two with no listing read says
  * nothing about how many roles the employer lists.
@@ -1246,7 +1315,7 @@ export function landerOpenings({ postings = [], cached = null, today, maxAgeDays
   for (const p of postings) {
     if (out.length >= limit) break;
     if (p.id) ids.add(p.id);
-    out.push({ href: p.path, title: p.title, place: p.place ?? "" });
+    out.push({ href: p.path, title: p.title, place: p.place ?? "", country: listedCountry(p.country) });
   }
   // A LISTED ROW LINKS ONLY TO A PAGE THIS BAKE WROTE (SEO-005, S12-131). The
   // rows used to link /jobs?job=<id>: 4,655 such links on 488 indexable company
@@ -1261,9 +1330,9 @@ export function landerOpenings({ postings = [], cached = null, today, maxAgeDays
     // A listed row's title as the posting's own page prints it (`text` is
     // postingText): a feed that sent "KI &amp; Automatisierung" is printed with
     // one ampersand, not escaped a second time (B07, F08).
-    out.push({ href: typeof page === "string" && page.startsWith("/jobs/posting/") ? page : null, title: text(r.title), place: text(r.place ?? "") });
+    out.push({ href: typeof page === "string" && page.startsWith("/jobs/posting/") ? page : null, title: text(r.title), place: text(r.place ?? ""), country: listedCountry(r.country) });
   }
-  return { openings: out, at: e ? e.at : null, answered: !!e };
+  return { openings: groupListedRows(out), at: e ? e.at : null, answered: !!e };
 }
 
 /**
@@ -1284,6 +1353,9 @@ export function boardVendorOf(token, { ids = [], labelOf }) {
   if (/^recruiting2?~/.test(t)) return labelOf("ukg");
   return null;
 }
+
+/** The id of the company page's head-facts script (parsed by src/lib/seo/board-heads.ts parseCompanyHeadFacts). */
+export const COMPANY_HEAD_FACTS_ID = "rb-company-head-facts";
 
 /** True when a company page lists enough of its own openings to be a page of its own. */
 export const landerHasOwnContent = ({ openings }) => (openings?.length ?? 0) >= LANDER_MIN_OPENINGS;
@@ -1489,6 +1561,21 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
   // The ?country= and ?category= links serve this page's bytes with this
   // page's canonical (SEO audit 2026-12-06, upgrade 6): a person still gets the
   // filtered board, a crawler spends nothing on the copies.
+  // A SITE OF A WIDER HIRING SYSTEM NAMES ITS OWN FIELDS TOO (get-found round
+  // 12): the fields above are the whole system's (every site of the tenant);
+  // when the read carries the board's own (migration 20261231030000), a
+  // board with "~" says which fields and countries its own roles are in, so a
+  // field or country its head names is always one this page prints.
+  const boardOwn = facts?.board && typeof facts.board === "object" && Array.isArray(facts.board.fields) ? facts.board : null;
+  // On a board with no "~" the board's rows are the system's, but the two
+  // reads break a tie at third place apiece, so the board's own lists are
+  // printed there too whenever they name anything the system's lists do not.
+  const sameNames = (a, b, k) => (a ?? []).map((x) => x[k]).join("\u0000") === (b ?? []).map((x) => x[k]).join("\u0000");
+  const boardDiffers = !!boardOwn && (!sameNames(boardOwn.fields, facts?.fields, "slug") || !sameNames(boardOwn.countries, facts?.countries, "code"));
+  const boardFieldsHtml = !usajobs && !agency && !collided && (String(token).includes("~") || boardDiffers) && boardOwn?.fields?.length
+    ? `
+            <p data-board-fields="">On this board alone, the fields holding the most of its roles: ${boardOwn.fields.map((x) => `<a href="${href}?category=${encodeURIComponent(x.slug)}" rel="nofollow">${esc(x.label)}</a>`).join(", ")}${boardOwn.countries?.length ? `; the countries holding the most of them: ${boardOwn.countries.map((x) => `<a href="${href}?country=${encodeURIComponent(x.code)}" rel="nofollow">${esc(x.name)}</a>`).join(", ")}` : ""}.</p>`
+    : "";
   const factsHtml = [
     answerHtml,
     facts?.countries?.length
@@ -1497,14 +1584,14 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
       : "",
     facts?.fields?.length
       ? `<h2>${fieldsHead}</h2>
-            <p>The fields holding the most of its roles ${factsScope}: ${facts.fields.map((x) => `<a href="${href}?category=${encodeURIComponent(x.slug)}" rel="nofollow">${esc(x.label)}</a>`).join(", ")}. Fields are our own sorting of each posting's title, never a label the employer applied.</p>
+            <p>The fields holding the most of its roles ${factsScope}: ${facts.fields.map((x) => `<a href="${href}?category=${encodeURIComponent(x.slug)}" rel="nofollow">${esc(x.label)}</a>`).join(", ")}. Fields are our own sorting of each posting's title, never a label the employer applied.</p>${boardFieldsHtml}
             <p>Every employer's openings in ${facts.fields.length === 1 ? "that field" : "those fields"}: ${facts.fields.map((x) => `<a href="/jobs/field/${encodeURIComponent(x.slug)}">${esc(x.label)} jobs</a>`).join(" · ")}.</p>`
       : "",
     // GEO-3: React's pay line, under its gate and in its words, dated the day the bake read it.
     landerPayHtml(facts?.pay ?? null, { openN: hasN ? openN : null, readOn: intelOn, esc, copy: C }),
     openings.length
       ? `<h2>${usajobs ? "Openings listed on USAJOBS" : collided ? "Openings on these boards" : agency ? `Roles listed by ${esc(nm)}` : `Openings at ${esc(nm)}`}</h2>
-            <p>${openingsAt ? `From ${collided ? "these boards' listing" : `${esc(poss)} listing`} on this board, read ${esc(openingsAt)}, newest first` : `${collided ? "Openings" : `${esc(poss)} openings`} with a page of their own on this site`}; the live board ${RECHECK_CLAUSE}. A role with a page of its own on this site is linked; every role opens on <a href="${href}">the live board</a>.</p>
+            <p>${openingsAt ? `From ${collided ? "these boards' listing" : `${esc(poss)} listing`} on this board, read ${esc(openingsAt)}: ${openings.some((o) => o.country === "US") && openings.some((o) => o.country !== "US") ? "roles in the United States first, then the rest, " : ""}grouped by place; within a place, roles with a page of their own on this site first, then the listing's newest first` : `${collided ? "Openings" : `${esc(poss)} openings`} with a page of their own on this site`}; the live board ${RECHECK_CLAUSE}. A role with a page of its own on this site is linked; every role opens on <a href="${href}">the live board</a>.</p>
             <ul>${openings.map(openingRow).join("")}</ul>`
       : "",
     freshnessHtml,
@@ -1529,11 +1616,23 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
   // only for a board that is its own hiring system (no "~"), this employer's
   // primary page, and a read whose three fields hold no more roles than the
   // page counts; "in <field>" alone only when those fields hold every one.
+  // THE BOARD'S OWN FIELDS (get-found round 12): when the read carries the
+  // board's own total and fields (migration 20261231030000, `facts.board`),
+  // the head names the board's own top field on any board, a Workday or
+  // Oracle site included: those counts are this board's rows and no other
+  // site's. "in <field>" alone only when that one field holds every role the
+  // board counts and the page counts. A read without them is round 11's gate.
+  // The board's read must cover at least BOARD_READ_COVERS of the roles the
+  // page counts: fields sorted from a much smaller read are not these roles'.
   const ownSystem = !String(token).includes("~") && token === primaryToken;
-  const sameScope = ownSystem && hasN && typeof facts?.fieldsTotal === "number" && facts.fieldsTotal > 0 && facts.fieldsTotal <= openN;
-  const topField = !usajobs && !agency && !collided && !nameShared && !pooled && sameScope && facts?.fields?.length ? facts.fields[0].label : null;
+  const board = facts?.board && typeof facts.board === "object" ? facts.board : null;
+  const headFacts = board
+    ? (token === primaryToken && hasN && board.open > 0 && board.open >= BOARD_READ_COVERS * openN && board.fieldsTotal > 0 && board.fieldsTotal <= openN ? board : null)
+    : (ownSystem && hasN && typeof facts?.fieldsTotal === "number" && facts.fieldsTotal > 0 && facts.fieldsTotal <= openN ? facts : null);
+  const topField = !usajobs && !agency && !collided && !nameShared && !pooled && headFacts?.fields?.length ? headFacts.fields[0].label : null;
+  const fieldExact = !!topField && headFacts.fields.length === 1 && !headFacts.fieldsMore && headFacts.fieldsTotal === openN && (!board || board.open === openN);
   const fieldTitles = topField
-    ? (facts.fields.length === 1 && !facts.fieldsMore && facts.fieldsTotal === openN
+    ? (fieldExact
       ? [`${nm} jobs: ${fmt(openN)} open roles in ${topField}`]
       : [`${nm} jobs: ${fmt(openN)} open roles in ${topField} and more`])
     : [];
@@ -1562,8 +1661,8 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
   // The count with its day, then the fields and countries the same read
   // ranks first (get-found round 11): every figure and name is this bake's
   // own read, the day is the count's.
-  const fieldNames = topField ? facts.fields.map((x) => x.label).join(", ") : "";
-  const countryNames = topField && facts.countries?.length ? facts.countries.map((x) => x.name).join(", ") : "";
+  const fieldNames = topField ? headFacts.fields.map((x) => x.label).join(", ") : "";
+  const countryNames = topField && headFacts.countries?.length ? headFacts.countries.map((x) => x.name).join(", ") : "";
   // One day for the whole sentence: the count's, and only when the fields and
   // countries were read that same day (a count from the stored snapshot is older).
   const countedDay = typeof countedOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(countedOn) && countedOn === intelOn ? countedOn : null;
@@ -1614,8 +1713,20 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
   ];
   const browse = usajobs ? "Browse every federal opening listed on USAJOBS on the live board" : collided ? "Browse the roles on these boards on the live board" : agency ? `Browse every role ${esc(nm)} lists on the live board` : `Browse all ${esc(nm)} openings on the live board`;
   const pageName = collided ? String(collision.h1) : usajobs ? C.usajobsH1 : agency ? `Roles listed by ${nm}` : `Open roles at ${nm}`;
+  // THE HEAD'S FACTS, HANDED TO THE REACT PAGE (get-found round 12): only the
+  // bake knows which read passed the gate above, so it writes what the title
+  // and description named into the page's head; React's companyBoardHead
+  // (src/lib/seo/board-heads.ts, parseCompanyHeadFacts) builds the same head
+  // from it. None when the head names no field.
+  const headFactsData = topField
+    ? `<script type="application/json" id="${COMPANY_HEAD_FACTS_ID}">${JSON.stringify({
+      path: `/jobs/company/${token}`, n: openN, fields: headFacts.fields.map((x) => x.label), exact: fieldExact,
+      countries: countryNames ? headFacts.countries.map((x) => x.name) : [], countedOn: countedDay, readOn: countedDay ? intelOn : null,
+    }).replace(/</g, "\\u003c")}</script>`
+    : null;
   return {
     path: `/jobs/company/${token}`,
+    ...(headFactsData ? { headData: headFactsData } : {}),
     canonical: nameShared ? null : canonicalTo ? `/jobs/company/${canonicalTo}` : isPrimary ? null : `/jobs/company/${primaryToken}`,
     robots: nameShared ? "noindex, follow" : canonicalTo ? null : isPrimary ? robots : null,
     title,
