@@ -148,7 +148,7 @@ export function GetFound({ v, days, onDays, tz, q }: { v: ViewState; days: GetFo
                     <h5 className="text-xs font-semibold text-foreground">
                       Top landing pages: {familyLabel[open] ?? open}{" "}
                       <span className="font-normal text-muted-foreground" data-gf-paths-count>
-                        ({typeof pathCounts[open] === "number" && (pathCounts[open] as number) > perFamily ? `the ${fmt(perFamily)} with the most visits of ${fmt(pathCounts[open])}, then the rest as one row` : `${fmt(pathCounts[open] ?? pathsOf(d.by_path, open).length)}`}; the rows add up to the family's row; a posting is /jobs/posting/:id, a company /jobs/company/:company; no query string is kept)
+                        ({typeof pathCounts[open] === "number" && (pathCounts[open] as number) > perFamily ? `the ${fmt(perFamily)} with the most visits of ${fmt(pathCounts[open])}, then the rest as one row` : (() => { const n = typeof pathCounts[open] === "number" ? (pathCounts[open] as number) : pathsOf(d.by_path, open).length; return `${fmt(n)} ${n === 1 ? "path" : "paths"}`; })()}; the rows add up to the family's row; a posting is /jobs/posting/:id, a company /jobs/company/:company; no query string is kept)
                       </span>
                     </h5>
                     <button type="button" onClick={() => setOpen(null)} className="text-xs text-muted-foreground hover:text-foreground" data-gf-paths-close>Close</button>

@@ -75,7 +75,7 @@ describe("the panel's drill", () => {
     fireEvent.click(p.querySelector('[data-gf-family-open="posting"]') as HTMLElement);
     await waitFor(() => expect(p.querySelector('[data-gf-paths="posting"]')).toBeTruthy());
     expect(p.querySelector('[data-gf-paths="field_city"]')).toBeNull();
-    expect(text(p.querySelector('[data-gf-paths="posting"] [data-gf-paths-count]'))).toMatch(/^\(1;/);
+    expect(text(p.querySelector('[data-gf-paths="posting"] [data-gf-paths-count]'))).toMatch(/^\(1 path;/);
     fireEvent.click(p.querySelector("[data-gf-paths-close]") as HTMLElement);
     await waitFor(() => expect(p.querySelector("[data-gf-paths]")).toBeNull());
   });
@@ -113,6 +113,8 @@ describe("the weekly report", () => {
     expect(out).toMatch(/3 other pages\s+5\s+5/);
     expect(out).toContain("Postings: 10 visits on 1 path");
     expect(out).not.toContain("City pages: 0 visits");
+    // Without path_counts the count is the rows' own, and one is "path".
+    expect(formatReport({ week: { data: { ...ANSWER, path_counts: undefined } } })).toContain("Postings: 10 visits on 1 path\n");
   });
 
   it("says the paths are not listed yet when the reader has none", () => {

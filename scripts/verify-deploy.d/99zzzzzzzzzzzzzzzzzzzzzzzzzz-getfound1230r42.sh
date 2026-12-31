@@ -10,7 +10,8 @@
 #   GF42-2  WITH THE OWNER'S PASSWORD ONLY (RB_ADMIN_KEY in the environment of
 #           the person running this; never written anywhere): get_found for the
 #           last 7 days carries by_path, every family's paths sum to its row
-#           (visits, alert sign-ups, confirmed, shared, apply clicks), and no
+#           (every stage: visits, searched, alert sign-ups, confirmed, shared,
+#           apply clicks, account sign-ups), and no
 #           path holds a query string, an @ or a percent sign. Without it: INFO.
 #
 # READ-ONLY. GET probes (PostgREST runs a GET in a read-only transaction) and,
@@ -36,7 +37,7 @@ if(!Array.isArray(d.by_path)){console.log("FAIL  GF42-2 get_found has no by_path
 const bad=[];
 for(const f of d.by_family||[]){
   const mine=d.by_path.filter((x)=>x.family===f.key);
-  for(const k of ["visits","alert_signups","alert_confirmed","shared","applied"]){
+  for(const k of ["visits","searched","alert_signups","alert_confirmed","shared","applied","signed_up"]){
     const s=mine.reduce((a,x)=>a+Number(x[k]||0),0);
     if(s!==Number(f[k]))bad.push(f.key+" "+k+" "+s+" vs "+f[k]);
   }

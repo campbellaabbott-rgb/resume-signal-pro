@@ -139,7 +139,8 @@ export function formatReport({ week, prev = null, month = null }, { tz = "Americ
     const counts = w.path_counts && typeof w.path_counts === "object" ? w.path_counts : {};
     for (const f of fams) {
       const mine = w.by_path.filter((x) => x.family === f.key);
-      out.push(`${f.label ?? f.key}: ${fmt(f.visits)} visits on ${fmt(counts[f.key] ?? mine.length)} ${counts[f.key] === 1 ? "path" : "paths"}`);
+      const n = typeof counts[f.key] === "number" ? counts[f.key] : mine.length;
+      out.push(`${f.label ?? f.key}: ${fmt(f.visits)} visits on ${fmt(n)} ${n === 1 ? "path" : "paths"}`);
       out.push(table(["Landing path", ...STAGES.map(([, l]) => l), "Sign-ups ÷ visits"],
         mine.map((x) => [pathLabelOf(x), ...STAGES.map(([k]) => fmt(x[k])), pct(x.alert_signups, x.visits)])));
       out.push("");
