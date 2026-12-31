@@ -288,6 +288,9 @@ export function planArrival(opts: {
   const listed = listedRowFor(asked, listRows, groupOf);
   // A name equal to the board's own address is no name (r12 review L2).
   const name = listed?.name ?? (askedName === asked ? "" : askedName);
+  // Already compared, under its own token or its row's, even with no name from the address (review L4).
+  const have = base.rows.find((r) => r.token === asked || r.scope.includes(asked) || (listed !== undefined && compareKey(r) === compareKey(listed)));
+  if (have) return { ...none, said: "already", name: have.name };
   const one = seedCompare([{ token: listed?.token ?? asked, name, scope: listed ? listed.scope : [asked] }], listRows, collided, groupOf);
   const row = one.rows[0];
   if (!row) return none;

@@ -185,7 +185,8 @@ const chipXCls = "inline-flex h-6 w-6 shrink-0 items-center justify-center round
  * saying by what; this row names every filter on (the field included), each
  * removable on its own, with "Clear all" at its end. It is not drawn when no
  * filter is on. Removing a chip hands focus to the next chip, else Clear all's
- * place moves to the search box's.
+ * Clear all hands it to the toolbar's first select (review L8: the comment
+ * said the search box).
  */
 export function ActiveFilterChips({ filters, active, field, fieldName, onFilters, onField, onClear }: {
   filters: DirectoryFilters;
@@ -212,7 +213,7 @@ export function ActiveFilterChips({ filters, active, field, fieldName, onFilters
       <span className="mr-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground" id="directory-filtered-by">
         {t("companyProfile.directory.filteredBy", "Filtered by")}
       </span>
-      <ul className="contents" aria-labelledby="directory-filtered-by">
+      <ul role="list" className="contents" aria-labelledby="directory-filtered-by">
         {chips.map((c, i) => (
           <li key={c.id} className={chipCls} data-filter-chip={c.id}>
             <span className="truncate">{c.label}</span>
@@ -242,6 +243,20 @@ export function ActiveFilterChips({ filters, active, field, fieldName, onFilters
 }
 
 /**
+ * The empty card unmounts once the list has rows, taking the pressed button
+ * with it (review M1): focus moves to the first filter chip still on, else
+ * the list's heading, never to the page's body.
+ */
+export function focusAfterEmpty(): void {
+  setTimeout(() => {
+    const chip = document.querySelector<HTMLElement>("[data-filter-chip] button");
+    if (chip) { chip.focus(); return; }
+    const h = document.getElementById("directory-all");
+    if (h) { if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1"); h.focus(); }
+  }, 0);
+}
+
+/**
  * NOTHING MATCHES: SAY WHICH FILTER IS IN THE WAY (round 13). For each
  * filter on, how many of the companies read so far match without it, over
  * the same rows and rules as the match line; a removal that brings back none
@@ -267,7 +282,7 @@ export function NoMatchSuggestions({ filters, suggestions, onFilters }: {
                 <li key={filter.key}>
                   <button
                     type="button"
-                    onClick={() => onFilters(filter.without)}
+                    onClick={() => { onFilters(filter.without); focusAfterEmpty(); }}
                     className="inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-background px-2.5 py-1 text-sm text-foreground hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11"
                     data-no-match-without={filter.key}
                   >

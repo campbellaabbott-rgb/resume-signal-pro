@@ -50,7 +50,7 @@ import { Info, LayoutGrid, SearchX, Table2 } from "lucide-react";
 import { isCollidedToken } from "@/lib/board-collisions";
 import { useEmployerLayoffFilings } from "@/components/jobs/LayoffFilingLine";
 import { CompanyCard } from "@/components/companies/CompanyCard";
-import { ActiveFilterChips, CompanySearch, DirectoryControls, NoMatchSuggestions } from "@/components/companies/DirectoryControls";
+import { ActiveFilterChips, CompanySearch, DirectoryControls, NoMatchSuggestions, focusAfterEmpty } from "@/components/companies/DirectoryControls";
 import { DirectoryInsights } from "@/components/companies/DirectoryInsights";
 import { KnownEmployers } from "@/components/companies/KnownEmployers";
 import { CategoryRails } from "@/components/companies/CategoryRails";
@@ -442,11 +442,15 @@ export default function Companies() {
   // Not the name search: without it the list reads another window of rows, so
   // a count over this one would not be what the reader then sees.
   // A removal that leaves a name search alone reads every row by name, as the list then does.
-  const nameOnlyViews = (): RowView[] => [...searchViews, ...listRows.map((r) => ({ row: r, facts: factsFor(r.scope) ?? null, growth: growth.byToken[r.token] ?? null }))];
+  const viewOf = (r: DirectoryRow): RowView => ({ row: r, facts: factsFor(r.scope) ?? null, growth: growth.byToken[r.token] ?? null });
+  const nameOnlyViews = (): RowView[] => [...searchViews, ...listRows.map(viewOf)];
+  // A removal that leaves no filter at all shows the list without the tiles' rows (review L5).
+  const unfilteredViews = (): RowView[] => listRows.filter((r) => !r.scope.some((tok) => knownSet.has(tok))).slice(0, limit).map(viewOf);
   const withoutOne = shown.length === 0 && !field
     ? filtersOn.filter((a) => a.key !== "query").map((a) => {
         const leavesNameOnly = a.without.query.trim() !== "" && !factFiltersActive(a.without) && !a.without.growing;
-        return { filter: a, n: matchesWithout(leavesNameOnly ? nameOnlyViews() : [...searchViews, ...views], a) };
+        const leavesNone = !filtersActive(a.without);
+        return { filter: a, n: matchesWithout(leavesNone ? unfilteredViews() : leavesNameOnly ? nameOnlyViews() : [...searchViews, ...views], a) };
       })
     : [];
   const insightViews = field ? [] : distinctViews([...knownViews, ...views]);
@@ -717,7 +721,7 @@ export default function Companies() {
                     <p className="font-medium">{t("companyProfile.directory.noMatch", "No company read so far matches these filters.")}</p>
                     <NoMatchSuggestions filters={filters} suggestions={withoutOne} onFilters={setFilters} />
                     <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1">
-                      <button type="button" className="text-primary underline underline-offset-2 coarse:min-h-11" onClick={clearAll} data-directory-clear="">
+                      <button type="button" className="text-primary underline underline-offset-2 coarse:min-h-11" onClick={() => { clearAll(); focusAfterEmpty(); }} data-directory-clear="">
                         {t("companyProfile.directory.clearFilters", "Clear filters")}
                       </button>
                       {searching ? (
@@ -751,7 +755,8 @@ export default function Companies() {
                   setCompare((list) => list.filter((r) => compareKey(r) !== token));
                   if (gone) setCompareSaid(t("companyProfile.directory.compareRemoved", "{{company}} removed from the comparison", { company: gone.name }));
                 }}
-                onClear={() => setCompare([])}
+                // Clear means the whole comparison, a company kept for later included (review L2).
+                onClear={() => { setCompare([]); setCompareKept(null); }}
                 kept={compareKept && compare.length < COMPARE_MAX ? compareKept.row : null}
                 onAddKept={addKept}
                 onDropKept={() => setCompareKept(null)}

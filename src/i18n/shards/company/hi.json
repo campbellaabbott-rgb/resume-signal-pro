@@ -273,7 +273,7 @@
       "compareAlready": "{{company}} पहले से तुलना में है",
       "compareAddKept": "{{company}} जोड़ें",
       "compareDropKept": "{{company}} न जोड़ें",
-      "filteredBy": "फ़िल्टर",
+      "filteredBy": "लगे फ़िल्टर",
       "filterChipQuery": "नाम: “{{q}}”",
       "filterChipRemove": "फ़िल्टर हटाएँ: {{filter}}",
       "clearAll": "सब हटाएँ",

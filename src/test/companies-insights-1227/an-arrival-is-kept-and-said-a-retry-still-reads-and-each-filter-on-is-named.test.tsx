@@ -80,6 +80,11 @@ describe("a company arriving from its own page (r12 review L4)", () => {
     expect(p.rows).toHaveLength(1);
   });
 
+  it("already compared is said even when the address carries no name (review L4)", () => {
+    const p = planArrival({ stored: [{ token: "smallco", name: "Small Co", scope: ["smallco"] }], asked: "smallco", askedName: "smallco", listRows: list, collided: never });
+    expect(p).toMatchObject({ said: "already", name: "Small Co" });
+  });
+
   it("says nothing for a board with no name from data", () => {
     expect(planArrival({ stored: [], asked: "x~wd5", askedName: "x~wd5", listRows: [], collided: never })).toMatchObject({ said: null, rows: [] });
     expect(planArrival({ stored: [], asked: "", askedName: "", listRows: list, collided: never }).said).toBeNull();
@@ -154,6 +159,16 @@ describe("the page", () => {
     expect(document.querySelector("[data-compare-said]")!.textContent).toBe("Dart added to the comparison");
   });
 
+  it("Clear empties the comparison and the company kept for it (review L2)", async () => {
+    window.sessionStorage.setItem(COMPARE_STORE_KEY, JSON.stringify([{ token: "acme", name: "Acme", scope: ["acme"] }, { token: "bolt", name: "Bolt", scope: ["bolt"] }, { token: "cora", name: "Cora", scope: ["cora"] }]));
+    rpc.mockImplementation(async (fn: string, args?: Record<string, unknown>) => (fn === "get_company_directory_facts" ? { data: ((args?.p_tokens as string[]) ?? []).map((t) => fact(t)) } : { data: [] }));
+    invoke.mockResolvedValue({ data: LIST, error: null });
+    render(<MemoryRouter initialEntries={["/companies?compare=dart&name=Dart"]}><Companies /></MemoryRouter>);
+    await waitFor(() => expect(document.querySelector('[data-compare-chip="cora"]')).not.toBeNull(), SLOW);
+    fireEvent.click(document.querySelector("[data-compare-clear]")!);
+    await waitFor(() => expect(document.querySelector("[data-compare-tray]")).toBeNull());
+  });
+
   it("says an arrival already compared", async () => {
     window.sessionStorage.setItem(COMPARE_STORE_KEY, JSON.stringify([{ token: "acme", name: "Acme", scope: ["acme"] }]));
     rpc.mockImplementation(async (fn: string, args?: Record<string, unknown>) => (fn === "get_company_directory_facts" ? { data: ((args?.p_tokens as string[]) ?? []).map((t) => fact(t)) } : { data: [] }));
@@ -223,6 +238,8 @@ describe("each filter on is named (round 13 UI)", () => {
     expect(document.querySelector('[data-no-match-without="pay"]')!.textContent).toBe("Without “State pay on most roles”: 1 match");
     fireEvent.click(document.querySelector('[data-no-match-without="pay"]')!);
     await waitFor(() => expect(document.querySelector("[data-directory-empty]")).toBeNull());
+    // The pressed button left with the empty card: focus goes to the chip still on, not the body (review M1).
+    await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toBe("Remove filter: Have remote roles"));
     expect((screen.getByLabelText("State pay on most roles") as HTMLInputElement).checked).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Remove filter: Have remote roles" }));
     await waitFor(() => expect(document.querySelector("[data-directory-active-filters]")).toBeNull());

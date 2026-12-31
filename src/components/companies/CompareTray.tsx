@@ -199,7 +199,7 @@ export function CompareTray({ subjects, onRemove, onClear, kept = null, onAddKep
                 </button>
                 <button
                   type="button"
-                  onClick={() => { onDropKept?.(); focusSoon("[data-compare-open]"); }}
+                  onClick={() => { onDropKept?.(); focusSoon(count > 0 ? "[data-compare-open]" : `[data-compare-toggle="${CSS.escape(kept.token)}"], [data-directory-search] input`); }}
                   aria-label={t("companyProfile.directory.compareDropKept", "Don't add {{company}}", { company: kept.name })}
                   className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-8 coarse:w-8"
                   data-compare-kept-drop=""
