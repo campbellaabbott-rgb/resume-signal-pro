@@ -46,7 +46,7 @@ export function compareRowLabel(t: TFunction, id: CompareRowId, lang: string): s
   const days = (d: number) => fmtCount(d, { lng: lang });
   switch (id) {
     case "open": return t("companyProfile.directory.compareRowOpen", "Open roles on our board");
-    case "field": return t("companyProfile.directory.compareRowField", "Hires most for");
+    case "field": return t("companyProfile.directory.compareRowField", "Most often posts for");
     case "remote": return t("companyProfile.directory.compareRowRemote", "Remote roles");
     case "pay": return t("companyProfile.directory.compareRowPay", "Roles stating pay");
     case "week": return t("companyProfile.directory.compareRowWeek", "Posted in the last {{days}} days", { days: days(7) });
@@ -76,7 +76,10 @@ export function compareCellText(t: TFunction, c: CompareCell, lang: string): { v
     case "week":
       return {
         value: fmtCount(c.k, { lng: lang, floor: c.floor }),
-        basis: c.floor
+        // A pooled floor is one board's: only that board's every read role was this new.
+        basis: c.floor && c.pooled
+          ? t("companyProfile.directory.compareBasisWeekFloorGroup", "At least this many: on one of its boards every role read was this new. Read {{ago}}", { ago: fmtAgo(c.at, { lng: lang }) })
+          : c.floor
           ? t("companyProfile.directory.compareBasisWeekFloor", "At least this many: every role read was this new. Read {{ago}}", { ago: fmtAgo(c.at, { lng: lang }) })
           : read(c),
       };
@@ -120,6 +123,22 @@ export function CompareTray({ subjects, onRemove, onClear }: {
   const ready = count >= COMPARE_MIN;
   // The dialog closes by itself when fewer than two companies are left in it.
   const shown = open && ready;
+  // FOCUS IS NEVER DROPPED (review M6): a removed chip hands focus to the next chip's
+  // Remove button, else the previous one, else Compare; emptying the tray hands it back
+  // to the company's own toggle on its tile.
+  const focusSoon = (sel: string) => setTimeout(() => document.querySelector<HTMLElement>(sel)?.focus(), 0);
+  const remove = (token: string) => {
+    const keys = subjects.map((x) => compareKey(x.row));
+    const at = keys.indexOf(token);
+    const next = keys[at + 1] ?? keys[at - 1];
+    onRemove(token);
+    focusSoon(next ? `[data-compare-chip="${CSS.escape(next)}"] button` : `[data-compare-toggle="${CSS.escape(token)}"]`);
+  };
+  const clear = () => {
+    const first = subjects[0] ? compareKey(subjects[0].row) : null;
+    onClear();
+    if (first) focusSoon(`[data-compare-toggle="${CSS.escape(first)}"]`);
+  };
   if (count === 0) return null;
   const cols = subjects.map(compareColumn);
   const rows = compareRowsShown(cols);
@@ -127,7 +146,8 @@ export function CompareTray({ subjects, onRemove, onClear }: {
     <>
       <section
         aria-labelledby={`${id}-h`}
-        className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-3xl rounded-2xl border border-border-strong bg-card/95 p-3 shadow-overlay backdrop-blur supports-[backdrop-filter]:bg-card/80 max-sm:inset-x-3 max-sm:bottom-24 sm:p-3.5"
+        className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-3xl rounded-2xl border border-border-strong bg-card/95 p-3 shadow-overlay backdrop-blur supports-[backdrop-filter]:bg-card/80 max-sm:inset-x-3 max-sm:bottom-24 sm:right-24 sm:p-3.5 lg:right-4"
+        style={{ marginBottom: "var(--consent-banner-h, 0px)" }}
         data-compare-tray=""
       >
         <h2 id={`${id}-h`} className="sr-only">{t("companyProfile.directory.compareTrayTitle", "Companies to compare")}</h2>
@@ -143,7 +163,7 @@ export function CompareTray({ subjects, onRemove, onClear }: {
                 <span className="truncate">{s.row.name}</span>
                 <button
                   type="button"
-                  onClick={() => onRemove(compareKey(s.row))}
+                  onClick={() => remove(compareKey(s.row))}
                   aria-label={t("companyProfile.directory.compareRemove", "Remove {{company}} from the comparison", { company: s.row.name })}
                   className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-8 coarse:w-8"
                 >
@@ -153,7 +173,7 @@ export function CompareTray({ subjects, onRemove, onClear }: {
             ))}
           </ul>
           <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 sm:order-3">
-            <Button type="button" variant="ghost" size="sm" onClick={onClear} data-compare-clear="">
+            <Button type="button" variant="ghost" size="sm" onClick={clear} data-compare-clear="">
               {t("companyProfile.directory.compareClear", "Clear")}
             </Button>
             {/* aria-disabled, not disabled: the button keeps focus and its hint is still read. */}

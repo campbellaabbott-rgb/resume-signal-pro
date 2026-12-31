@@ -9,7 +9,14 @@
  *  - SIGNED OUT: the no-account email alert (job-alerts subscribe, one
  *    confirmation link, then mail only on a day new roles appear), set to the
  *    employer's boards; the function keys it by address and sorted boards, so
- *    the same employer followed twice is one alert.
+ *    the same employer followed twice from this page is one alert. The
+ *    company page's own box sends only its page's board, so for an employer
+ *    with several boards the two keys differ until that page sends its whole
+ *    scope (Jobs.tsx is held; companies-1231/r11/jobs-follow-dedup.patch).
+ *
+ * A HELD WATCH THAT MAILS NOTHING IS SWITCHED ON, not claimed. A watch saved
+ * before the digest flag existed covers the boards but sends no email; the
+ * click is the ask, so it is opted into the daily mail and reads "saved".
  *
  * NO SECOND WATCH FOR THE SAME BOARDS. The saved-search table is unique on
  * (user_id, name), and the name carries the company's display name, which can
@@ -63,10 +70,17 @@ export async function followSignedIn(db: Db, opts: { userId: string; name: strin
   const scope = params.companies ?? [params.company];
   const table = () => db.from("user_job_searches");
   try {
-    const { data: held, error: readErr } = await table().select("name, params").eq("user_id", opts.userId).limit(500);
+    const { data: held, error: readErr } = await table().select("name, params, digest_opt_in").eq("user_id", opts.userId).limit(500);
     if (readErr) return "failed";
-    const rows = (Array.isArray(held) ? held : []) as Array<{ name?: unknown; params?: unknown }>;
-    if (alreadyFollowing(rows, scope)) return "exists";
+    const rows = (Array.isArray(held) ? held : []) as Array<{ name?: unknown; params?: unknown; digest_opt_in?: unknown }>;
+    if (alreadyFollowing(rows.filter((r) => r.digest_opt_in === true), scope)) return "exists";
+    const silent = rows.find((r) => typeof r.name === "string" && alreadyFollowing([r], scope));
+    if (silent) {
+      const on = (cadence: boolean) => table().update({ digest_opt_in: true, ...(cadence ? { digest_cadence: "daily" } : {}) }).eq("user_id", opts.userId).eq("name", silent.name);
+      let { error: onErr } = (await on(true)) as { error?: { message?: string } | null };
+      if (onErr && /digest_cadence/.test(onErr.message ?? "")) ({ error: onErr } = (await on(false)) as { error?: { message?: string } | null });
+      return onErr ? "failed" : "saved";
+    }
     const insert = (cadence: boolean) => writeWithDigestLocale(opts.language, (lang) => table().insert({
       user_id: opts.userId,
       name: opts.name,

@@ -229,7 +229,7 @@
       "railEntryNote_one": "{{n}} role na pang-baguhan sa {{read}} pinakabago nito",
       "railEntryNote_other": "{{n}} role na pang-baguhan sa {{read}} pinakabago nito",
       "compareRowOpen": "Bukas na trabaho sa aming board",
-      "compareRowField": "Pinakamaraming hina-hire sa",
+      "compareRowField": "Pinakamadalas mag-post sa",
       "compareRowRemote": "Mga remote na trabaho",
       "compareRowPay": "Mga trabahong may sahod na nakasaad",
       "compareRowWeek": "Na-post sa nakalipas na {{days}} araw",
@@ -262,7 +262,10 @@
       "compareToggle": "Ihambing ang {{company}}",
       "compareFull": "Hanggang {{max}} kumpanya lang ang maihahambing. Mag-alis muna ng isa.",
       "follow": "I-follow",
-      "followLabel": "I-follow ang {{company}}: kunin ang mga bago nitong trabaho"
+      "followLabel": "I-follow ang {{company}}: kunin ang mga bago nitong trabaho",
+      "compareBasisWeekFloorGroup": "Hindi bababa rito: sa isa sa mga board nito, ganito kabago ang bawat trabahong binasa. Binasa {{ago}}",
+      "compareAdded": "Idinagdag ang {{company}} sa paghahambing",
+      "compareRemoved": "Inalis ang {{company}} sa paghahambing"
     },
     "facts": {
       "countriesLabel": "Karamihan ng role sa",

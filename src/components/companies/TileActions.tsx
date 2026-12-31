@@ -7,7 +7,7 @@
  *
  * A full comparison refuses a fourth company rather than drop one the reader
  * chose; the toggle then says why in its own description, and the page's
- * live region says it once.
+ * status region (Companies.tsx) says each add, removal and refusal once.
  */
 import { createContext, useContext, useId } from "react";
 import { useTranslation } from "react-i18next";
@@ -38,7 +38,7 @@ export function TileActions({ row }: { row: DirectoryRow }) {
         aria-pressed={on}
         aria-disabled={blocked || undefined}
         aria-describedby={blocked ? `${id}-full` : undefined}
-        onClick={() => { if (!blocked) api.toggle(row); }}
+        onClick={() => api.toggle(row)}
         aria-label={t("companyProfile.directory.compareToggle", "Compare {{company}}", { company: row.name })}
         title={t("companyProfile.directory.compareOpen", "Compare")}
         className={`inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-11 coarse:w-11 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${

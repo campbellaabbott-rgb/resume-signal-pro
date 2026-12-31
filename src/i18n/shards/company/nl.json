@@ -229,7 +229,7 @@
       "railEntryNote_one": "{{n}} vacature voor starters van de {{read}} nieuwste",
       "railEntryNote_other": "{{n}} vacatures voor starters van de {{read}} nieuwste",
       "compareRowOpen": "Openstaande vacatures op ons bord",
-      "compareRowField": "Neemt vooral aan in",
+      "compareRowField": "Plaatst het vaakst in",
       "compareRowRemote": "Vacatures op afstand",
       "compareRowPay": "Vacatures met salaris",
       "compareRowWeek": "Geplaatst in de afgelopen {{days}} dagen",
@@ -262,7 +262,10 @@
       "compareToggle": "{{company}} vergelijken",
       "compareFull": "U kunt tot {{max}} bedrijven vergelijken. Haal er eerst een weg.",
       "follow": "Volgen",
-      "followLabel": "{{company}} volgen: nieuwe vacatures ontvangen"
+      "followLabel": "{{company}} volgen: nieuwe vacatures ontvangen",
+      "compareBasisWeekFloorGroup": "Minstens zoveel: op een van zijn borden was elke gelezen vacature zo nieuw. Gelezen {{ago}}",
+      "compareAdded": "{{company}} toegevoegd aan de vergelijking",
+      "compareRemoved": "{{company}} uit de vergelijking gehaald"
     },
     "facts": {
       "countriesLabel": "De meeste vacatures in",

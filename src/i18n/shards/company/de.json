@@ -229,7 +229,7 @@
       "railEntryNote_one": "{{n}} Stelle für Berufseinsteiger unter seinen {{read}} neuesten",
       "railEntryNote_other": "{{n}} Stellen für Berufseinsteiger unter seinen {{read}} neuesten",
       "compareRowOpen": "Offene Stellen auf unserer Jobbörse",
-      "compareRowField": "Stellt am meisten ein in",
+      "compareRowField": "Schreibt am häufigsten aus in",
       "compareRowRemote": "Remote-Stellen",
       "compareRowPay": "Stellen mit Gehaltsangabe",
       "compareRowWeek": "In den letzten {{days}} Tagen ausgeschrieben",
@@ -262,7 +262,10 @@
       "compareToggle": "{{company}} vergleichen",
       "compareFull": "Sie können bis zu {{max}} Unternehmen vergleichen. Entfernen Sie zuerst eines.",
       "follow": "Folgen",
-      "followLabel": "{{company}} folgen: neue Stellen erhalten"
+      "followLabel": "{{company}} folgen: neue Stellen erhalten",
+      "compareBasisWeekFloorGroup": "Mindestens so viele: Auf einer seiner Jobbörsen war jede gelesene Stelle so neu. Gelesen {{ago}}",
+      "compareAdded": "{{company}} zum Vergleich hinzugefügt",
+      "compareRemoved": "{{company}} aus dem Vergleich entfernt"
     },
     "facts": {
       "countriesLabel": "Die meisten Stellen in",

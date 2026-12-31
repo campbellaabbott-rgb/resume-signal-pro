@@ -229,7 +229,7 @@
       "railEntryNote_one": "{{n}} early-career role of its {{read}} newest",
       "railEntryNote_other": "{{n}} early-career roles of its {{read}} newest",
       "compareRowOpen": "Open roles on our board",
-      "compareRowField": "Hires most for",
+      "compareRowField": "Most often posts for",
       "compareRowRemote": "Remote roles",
       "compareRowPay": "Roles stating pay",
       "compareRowWeek": "Posted in the last {{days}} days",
@@ -262,7 +262,10 @@
       "compareToggle": "Compare {{company}}",
       "compareFull": "You can compare up to {{max}} companies. Remove one first.",
       "follow": "Follow",
-      "followLabel": "Follow {{company}}: get its new roles"
+      "followLabel": "Follow {{company}}: get its new roles",
+      "compareBasisWeekFloorGroup": "At least this many: on one of its boards every role read was this new. Read {{ago}}",
+      "compareAdded": "{{company}} added to the comparison",
+      "compareRemoved": "{{company}} removed from the comparison"
     },
     "facts": {
       "countriesLabel": "Most roles in",

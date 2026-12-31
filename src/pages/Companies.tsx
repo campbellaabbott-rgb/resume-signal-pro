@@ -176,11 +176,22 @@ export default function Companies() {
   const [view, setView] = useState<"cards" | "table">("cards");
   // COMPARE (round 11): up to COMPARE_MAX rows, in the order chosen; their facts are read at render.
   const [compare, setCompare] = useState<DirectoryRow[]>([]);
+  // What the comparison just did, said once in an always-present status region (review L4).
+  const [compareSaid, setCompareSaid] = useState("");
   const compareApi: CompareApi = useMemo(() => ({
     has: (token) => compare.some((r) => compareKey(r) === token),
-    toggle: (row) => setCompare((list) => toggleCompare(list, row).list),
+    toggle: (row) => {
+      // From the list as it is now, so two quick presses in one render both count.
+      let next = toggleCompare(compare, row);
+      setCompare((list) => (next = toggleCompare(list, row)).list);
+      setCompareSaid(next.refused
+        ? t("companyProfile.directory.compareFull", "You can compare up to {{max}} companies. Remove one first.", { max: fmtCount(COMPARE_MAX, { lng: lang }) })
+        : next.added
+          ? t("companyProfile.directory.compareAdded", "{{company}} added to the comparison", { company: row.name })
+          : t("companyProfile.directory.compareRemoved", "{{company}} removed from the comparison", { company: row.name }));
+    },
     full: compare.length >= COMPARE_MAX,
-  }), [compare]);
+  }), [compare, t, lang]);
 
   useEffect(() => {
     let cancelled = false;
@@ -630,10 +641,16 @@ export default function Companies() {
                 ) : null}
               </section>
               <CompareTray
-                subjects={compare.map((row) => ({ row, facts: field ? fieldFacts.get(row.token) ?? factsFor(row.scope) : factsFor(row.scope), countedAt }))}
-                onRemove={(token) => setCompare((list) => list.filter((r) => compareKey(r) !== token))}
+                // A field-mode answer is one board's: only a single-board row may take it (review M7).
+                subjects={compare.map((row) => ({ row, facts: field && row.scope.length === 1 ? fieldFacts.get(row.token) ?? factsFor(row.scope) : factsFor(row.scope), countedAt }))}
+                onRemove={(token) => {
+                  const gone = compare.find((r) => compareKey(r) === token);
+                  setCompare((list) => list.filter((r) => compareKey(r) !== token));
+                  if (gone) setCompareSaid(t("companyProfile.directory.compareRemoved", "{{company}} removed from the comparison", { company: gone.name }));
+                }}
                 onClear={() => setCompare([])}
               />
+              <p role="status" className="sr-only" data-compare-said="">{compareSaid}</p>
             </CompareContext.Provider>
           )}
         </div>

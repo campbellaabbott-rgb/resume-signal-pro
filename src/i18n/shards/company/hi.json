@@ -229,7 +229,7 @@
       "railEntryNote_one": "इसके {{read}} सबसे नए रोल में से {{n}} शुरुआती करियर रोल",
       "railEntryNote_other": "इसके {{read}} सबसे नए रोल में से {{n}} शुरुआती करियर रोल",
       "compareRowOpen": "हमारे बोर्ड पर खुली नौकरियाँ",
-      "compareRowField": "सबसे ज़्यादा भर्ती",
+      "compareRowField": "सबसे ज़्यादा पोस्टिंग",
       "compareRowRemote": "रिमोट नौकरियाँ",
       "compareRowPay": "वेतन बताने वाली नौकरियाँ",
       "compareRowWeek": "पिछले {{days}} दिनों में पोस्ट की गईं",
@@ -262,7 +262,10 @@
       "compareToggle": "{{company}} की तुलना करें",
       "compareFull": "आप ज़्यादा से ज़्यादा {{max}} कंपनियों की तुलना कर सकते हैं। पहले एक हटाएँ।",
       "follow": "फ़ॉलो करें",
-      "followLabel": "{{company}} को फ़ॉलो करें: इसकी नई नौकरियाँ पाएँ"
+      "followLabel": "{{company}} को फ़ॉलो करें: इसकी नई नौकरियाँ पाएँ",
+      "compareBasisWeekFloorGroup": "कम से कम इतनी: इसके एक बोर्ड पर पढ़ी गई हर नौकरी इतनी ही नई थी। {{ago}} पढ़ी गईं",
+      "compareAdded": "{{company}} तुलना में जोड़ी गई",
+      "compareRemoved": "{{company}} तुलना से हटाई गई"
     },
     "facts": {
       "countriesLabel": "ज़्यादातर रोल यहाँ",

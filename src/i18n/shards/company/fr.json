@@ -244,7 +244,7 @@
       "railEntryNote_many": "{{n}} postes pour débutants parmi ses {{read}} offres les plus récentes",
       "railEntryNote_other": "{{n}} postes pour débutants parmi ses {{read}} offres les plus récentes",
       "compareRowOpen": "Offres ouvertes sur notre tableau",
-      "compareRowField": "Recrute surtout en",
+      "compareRowField": "Publie surtout en",
       "compareRowRemote": "Offres en télétravail",
       "compareRowPay": "Offres indiquant le salaire",
       "compareRowWeek": "Publiées ces {{days}} derniers jours",
@@ -278,7 +278,10 @@
       "compareToggle": "Comparer {{company}}",
       "compareFull": "Vous pouvez comparer jusqu’à {{max}} entreprises. Retirez-en une d’abord.",
       "follow": "Suivre",
-      "followLabel": "Suivre {{company}} : recevoir ses nouvelles offres"
+      "followLabel": "Suivre {{company}} : recevoir ses nouvelles offres",
+      "compareBasisWeekFloorGroup": "Au moins autant : sur l’un de ses tableaux, chaque offre lue était aussi récente. Lues {{ago}}",
+      "compareAdded": "{{company}} ajoutée à la comparaison",
+      "compareRemoved": "{{company}} retirée de la comparaison"
     },
     "facts": {
       "countriesLabel": "La plupart des postes en",

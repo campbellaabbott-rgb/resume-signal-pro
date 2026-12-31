@@ -122,15 +122,28 @@ describe("choosing companies", () => {
     const off = screen.getByRole("button", { name: "Compare D" });
     expect(off.getAttribute("aria-disabled")).toBe("true");
     expect(document.getElementById(off.getAttribute("aria-describedby")!)!.textContent).toBe("You can compare up to 3 companies. Remove one first.");
+    // The click still reaches the page, which refuses it and says so (toggleCompare's `refused`).
     fireEvent.click(off);
-    expect(toggle).not.toHaveBeenCalled();
+    expect(toggle).toHaveBeenLastCalledWith(expect.objectContaining({ token: "d" }));
     fireEvent.click(on);
-    expect(toggle).toHaveBeenCalledTimes(1);
+    expect(toggle).toHaveBeenCalledTimes(2);
   });
 
   it("a tile drawn outside the page has no actions", () => {
     render(<MemoryRouter><TileActions row={row("a")} /></MemoryRouter>);
     expect(document.querySelector("[data-tile-actions]")).toBeNull();
+  });
+});
+
+describe("a pooled floor", () => {
+  it("says the floor is one board's, as the tile does", async () => {
+    const { compareCellText } = await import("@/components/companies/CompareTray");
+    const i18n = (await import("i18next")).default;
+    const t = i18n.t.bind(i18n) as never;
+    const at = ago(1);
+    expect(compareCellText(t, { kind: "week", k: 400, floor: true, pooled: true, n: 800, at }, "en").basis).toMatch(/^At least this many: on one of its boards every role read was this new/);
+    expect(compareCellText(t, { kind: "week", k: 400, floor: true, pooled: false, n: 400, at }, "en").basis).toMatch(/^At least this many: every role read was this new/);
+    expect(compareCellText(t, { kind: "week", k: 400, floor: true, pooled: true, n: 800, at }, "en").value).toBe("400+");
   });
 });
 
@@ -161,7 +174,7 @@ describe("the tray and the table", () => {
     expect(within(table).getByRole("columnheader", { name: "Bolt" })).toBeTruthy();
     expect(within(table).getAllByRole("columnheader")).toHaveLength(2);
     expect(within(table).getAllByRole("rowheader").map((h) => h.textContent)).toEqual([
-      "Open roles on our board", "Hires most for", "Remote roles", "Roles stating pay", "Posted in the last 7 days",
+      "Open roles on our board", "Most often posts for", "Remote roles", "Roles stating pay", "Posted in the last 7 days",
       "Posted pay, a year", "Early-career roles", "Newest role posted", "Most roles in", "Our daily count, 30 days",
     ]);
     const cell = (rid: string, i: number) => dialog.querySelectorAll(`[data-compare-row="${rid}"] [data-compare-cell]`)[i] as HTMLElement;
@@ -183,11 +196,11 @@ describe("the tray and the table", () => {
 
 describe("follow, signed in: the company page's own watch, never a second", () => {
   type Call = { op: string; arg?: unknown };
-  const fakeDb = (held: Array<{ name: string; params: unknown }>, insertError: { code?: string; message?: string } | null = null) => {
+  const fakeDb = (held: Array<{ name: string; params: unknown; digest_opt_in?: boolean }>, insertError: { code?: string; message?: string } | null = null) => {
     const calls: Call[] = [];
     const chain = (op: string, result: unknown) => {
       const c: Record<string, unknown> = {};
-      for (const m of ["eq", "limit", "select"]) c[m] = (arg?: unknown) => { calls.push({ op: `${op}.${m}`, arg }); return c; };
+      for (const m of ["eq", "limit", "select"]) c[m] = (...arg: unknown[]) => { calls.push({ op: `${op}.${m}`, arg }); return c; };
       (c as { then: unknown }).then = (res: (v: unknown) => unknown) => Promise.resolve(result).then(res);
       return c;
     };
@@ -206,9 +219,17 @@ describe("follow, signed in: the company page's own watch, never a second", () =
   });
 
   it("a held plain watch over these boards (under any name) answers 'already' and writes nothing", async () => {
-    const { db, calls } = fakeDb([{ name: "New roles at NVIDIA Corporation", params: { company: "nvidia" } }]);
+    const { db, calls } = fakeDb([{ name: "New roles at NVIDIA Corporation", params: { company: "nvidia" }, digest_opt_in: true }]);
     expect(await followSignedIn(db, { userId: "u", name: "New roles at NVIDIA", row: NVIDIA, language: "en" })).toBe("exists");
     expect(calls.some((c) => c.op === "insert" || c.op === "update")).toBe(false);
+  });
+
+  it("a held watch that mails nothing is switched on to the daily mail, never claimed as already followed", async () => {
+    const { db, calls } = fakeDb([{ name: "New roles at NVIDIA Corporation", params: { company: "nvidia" }, digest_opt_in: false }]);
+    expect(await followSignedIn(db, { userId: "u", name: "New roles at NVIDIA", row: NVIDIA, language: "en" })).toBe("saved");
+    expect(calls.filter((c) => c.op === "insert")).toHaveLength(0);
+    expect(calls.filter((c) => c.op === "update").map((c) => c.arg)).toEqual([{ digest_opt_in: true, digest_cadence: "daily" }]);
+    expect(calls.filter((c) => c.op === "update.eq").map((c) => c.arg)).toEqual([["user_id", "u"], ["name", "New roles at NVIDIA Corporation"]]);
   });
 
   it("a saved search with other filters is not a watch, so it does not count as following", () => {

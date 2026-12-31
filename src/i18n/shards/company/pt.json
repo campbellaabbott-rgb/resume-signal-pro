@@ -244,7 +244,7 @@
       "railEntryNote_many": "{{n}} vagas de início de carreira das suas {{read}} mais recentes",
       "railEntryNote_other": "{{n}} vagas de início de carreira das suas {{read}} mais recentes",
       "compareRowOpen": "Vagas abertas no nosso quadro",
-      "compareRowField": "Contrata mais em",
+      "compareRowField": "Publica mais em",
       "compareRowRemote": "Vagas remotas",
       "compareRowPay": "Vagas que informam o salário",
       "compareRowWeek": "Publicadas nos últimos {{days}} dias",
@@ -278,7 +278,10 @@
       "compareToggle": "Comparar {{company}}",
       "compareFull": "Você pode comparar até {{max}} empresas. Tire uma primeiro.",
       "follow": "Seguir",
-      "followLabel": "Seguir {{company}}: receber as novas vagas"
+      "followLabel": "Seguir {{company}}: receber as novas vagas",
+      "compareBasisWeekFloorGroup": "Pelo menos estas: em um dos seus quadros todas as vagas lidas eram tão novas. Lidas {{ago}}",
+      "compareAdded": "{{company}} adicionada à comparação",
+      "compareRemoved": "{{company}} retirada da comparação"
     },
     "facts": {
       "countriesLabel": "A maioria das vagas em",
