@@ -389,7 +389,7 @@ export function nextCityCache(prior: Record<string, CityCacheEntry | undefined> 
     const fresh = reads.get(c.path);
     if (fresh) {
       const carryFields = !fresh.fields && e && Array.isArray(e.fields) && young(e.fieldsOn, today);
-      out[c.path] = { at: today, ...fresh, ...(carryFields ? { fields: e!.fields, fieldsOn: e!.fieldsOn } : {}) };
+      out[c.path] = { ...fresh, at: today, ...(carryFields ? { fields: e!.fields, fieldsOn: e!.fieldsOn } : {}) };
       continue;
     }
     if (unfiltered.has(c.path)) { out[c.path] = { unfilteredAt: today }; continue; }
