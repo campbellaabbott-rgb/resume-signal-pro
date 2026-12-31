@@ -25,6 +25,16 @@
       "errors": "Journal des erreurs",
       "healthCheck": "État du système",
       "scanMetrics": "Indicateurs d'analyse"
+    },
+    "share": {
+      "group": "Partager cette page",
+      "copy": "Copier le lien",
+      "copied": "Copié",
+      "copiedSaid": "Lien copié",
+      "native": "Partager…",
+      "failed": "Impossible de copier le lien. Il est sélectionné dans le champ ci-dessous : copiez-le depuis celui-ci.",
+      "manualLabel": "Lien vers cette page",
+      "failedShort": "Impossible de copier le lien"
     }
   }
 }

@@ -25,6 +25,16 @@
       "errors": "Error log",
       "healthCheck": "Health check",
       "scanMetrics": "Scan metrics"
+    },
+    "share": {
+      "group": "Share this page",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "copiedSaid": "Link copied",
+      "native": "Share…",
+      "failed": "Couldn't copy the link. It is selected in the box below: copy it from there.",
+      "manualLabel": "Link to this page",
+      "failedShort": "Couldn't copy the link"
     }
   }
 }

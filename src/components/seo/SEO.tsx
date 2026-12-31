@@ -6,6 +6,7 @@ import { supersedePrerenderedTags } from "@/lib/prerendered-head";
 import { bakedHeadFor, supersedeBakedTitleAndShareTags } from "./baked-head";
 import { supersedeBakedJsonLd } from "./PageJsonLd";
 import { shareCardFor } from "../../../scripts/share-cards.mjs";
+import { publishPageAddress } from "../share/page-address";
 
 const SITE = "https://resumebooster.work";
 
@@ -67,6 +68,14 @@ export function SEO({ title, description, path, image, noIndex, canonicalPath, p
     supersedeBakedTitleAndShareTags();
     supersedeBakedJsonLd();
   }, [url, shownDescription, shownTitle]);
+  // THE ADDRESS A SHARE PASSES ON (get found round 30): this head's canonical,
+  // and whether it is noindex, for the page's share control
+  // (src/components/share/ShareLink.tsx), withdrawn when the page goes.
+  useEffect(() => {
+    let pathname = "";
+    try { pathname = window.location.pathname; } catch { /* no window */ }
+    return publishPageAddress({ url, noIndex: !!noIndex, title: shownTitle, pathname });
+  }, [url, noIndex, shownTitle]);
   return (
     <Helmet>
       <title>{shownTitle}</title>

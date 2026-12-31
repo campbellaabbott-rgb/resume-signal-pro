@@ -38,6 +38,9 @@ import { tPlural } from "@/lib/company/plural";
 import { CompanyHeader, openRolesBasis, openRolesSplit, type WorkModeSplit } from "./CompanyHeader";
 import { CollisionBoardsPanel, CollisionHeader } from "./CollisionHeader";
 import { UsajobsHubHeader } from "./UsajobsHubHeader";
+import ShareLink, { sharedLinkHere } from "@/components/share/ShareLink";
+import { copyToClipboard } from "@/components/share/share-url";
+import { toast } from "@/hooks/use-toast";
 import { CompanyEmptyState } from "./CompanyEmptyState";
 import { AboutEmployerAccordion, AboutEmployerRail, type AboutEmployerProps, type CompanyProfileData } from "./AboutEmployer";
 import type { HiringRecordInput } from "./HiringRecordCard";
@@ -80,8 +83,36 @@ export interface CompanyLanderHeaderProps {
   boardsInPanel?: boolean;
 }
 
-/** The header region: the variant's own header. */
+/**
+ * The header region: the variant's own header, then the site's share control
+ * (get found round 30), the same as on every page people pass on. A page whose
+ * head is noindex (an uncarried name) draws no control.
+ *
+ * THE ⋯ MENU'S "Copy link" COPIES THE SAME LINK. Its fallback copied
+ * window.location.href: the address bar, with a search (?q=), an open posting
+ * or a campaign tag in it. Unless the page hands its own, the menu now copies
+ * the canonical the head wrote, clean (share-url.ts), and says when the
+ * clipboard refused, with the link to copy by hand.
+ */
 export function CompanyLanderHeader(p: CompanyLanderHeaderProps) {
+  const { t } = useTranslation();
+  const copyCanonical = () => {
+    const url = sharedLinkHere();
+    void copyToClipboard(url).then((ok) => toast(ok
+      ? { title: t("companyProfile.actions.copied", "Link copied") }
+      : { title: t("siteShell.share.failedShort", "Couldn't copy the link"), description: <span className="select-all break-all font-mono text-xs">{url}</span> }));
+  };
+  const header = <CompanyLanderHeaderOf {...p} onCopyLink={p.onCopyLink ?? copyCanonical} />;
+  if (p.model.variant === "uncarried") return header;
+  return (
+    <>
+      {header}
+      <ShareLink className="mb-4" />
+    </>
+  );
+}
+
+function CompanyLanderHeaderOf(p: CompanyLanderHeaderProps) {
   if (p.model.variant === "collision") {
     return <CollisionHeader token={p.token} boards={p.model.boards} labelOf={p.labelOf} onShowOnly={p.onShowOnly} onWatch={p.onWatch} onCopyLink={p.onCopyLink} boardsInPanel={p.boardsInPanel} />;
   }
