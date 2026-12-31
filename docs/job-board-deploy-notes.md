@@ -14,7 +14,8 @@ Free jobs search, round 3, 2026-12-31 (feat/1230-free-jobs-search-r3), on .124. 
 board readable without permission, "I want jobs added assume you have space". Round 2
 (~/.config/resumebooster/free-jobs-search-1230/round2/round2.md) worked 6,183 more names of the UK register of licensed
 sponsors (OGL v3) to 48 uncarried boards on cleared vendors; round 3 re-read each once live on 2026-12-31
-(src/test/fixtures/board-1230-free-jobs-search-r3.json; vendor public APIs only, no 429 or challenge) and ships all 48.
+(src/test/fixtures/board-1230-free-jobs-search-r3.json; vendor public APIs and the vendors' public board pages, Virgin
+Active and Nesta on both Greenhouse hosts; no 429 or challenge) and ships all 48.
 Catalogue only: sources.ts and this constant. 44,775 -> 44,823 boards.
 - 48 boards appended after EAB: 9 Greenhouse, 12 Ashby, 4 Lever, 10 JazzHR, 13 BambooHR. 783 open at the read; 214 in the
   30-day window on the dated feeds (592 open there); 191 open on the undated JazzHR and BambooHR lists, which serve on
@@ -23,13 +24,15 @@ Catalogue only: sources.ts and this constant. 44,775 -> 44,823 boards.
 - Virgin Active and Nesta live on Greenhouse's EU host (job-boards.eu.greenhouse.io): they are carried as
   greenhouse:eu~virginactivelimited and greenhouse:eu~nesta, like the catalogue's other EU boards (the US API answered
   with the same posting ids, but the eu~ form is the one the reader and the posting-page fallback expect).
-- Metric Search is a recruitment agency: it is the one object-literal row, with agency: true, and comes last.
+- Metric Search is a recruitment agency: it is the one object-literal row, with agency: true, and comes last (the
+  catalogue's agencies: 167 -> 168). 2 of its 9 postings are stale 'Summer 2024' roles; its BambooHR list is undated, so
+  they serve on their first-seen date until the agency takes them down.
 - Round 2's two new checks ran on every dated board: no add is a bulk re-publish (no day holds more than half of a board
   of 3+ postings; each board's largest same-day share is in the fixture) and none is general/speculative applications
   only. Round 2's two bulk re-publishes, Noventiq and Consilio, are NOT added and wait for the owner (EAB was added in
   .124 on the owner's word; that is not extended without asking).
 - Names hand-checked: legal suffixes dropped (STARLIMS, Tait & Associates, Panterra Global, Guaranty Trust Bank (UK),
-  Torrent Pharma UK), casing (EquiLend, JERA Nex), namesakes (Columbus Global, not the carried Columbus State/Hospice;
+  Torrent Pharma UK), casing (EquiLend, JERA Nex, essensys), namesakes (Columbus Global, not the carried Columbus State/Hospice;
   Tait & Associates is the US firm, not the register's Tait Europe; Retail Insight is not greenhouse:retailinsights;
   JERA Nex is not recruitee:jeranexbp, the JERA Nex bp joint venture).
 - Nothing repointed, renamed or removed; RETIRED_TWIN_KEYS unchanged. board-collisions.ts regenerates unchanged (no new

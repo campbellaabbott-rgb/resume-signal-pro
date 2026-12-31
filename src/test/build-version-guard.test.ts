@@ -339,7 +339,7 @@ const PINNED = {
   // employers' names, and 29 boards are appended after row A (the five
   // Workable recruitment firms back as agencies, Lyzr, Opplane and Sharegain
   // with a Teamtailor host). layoff-filings carries the copy as 2026-11-19.1.
-  sourcesHash: "c30d951302ced3b2",
+  sourcesHash: "069b565f361845da",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -418,7 +418,7 @@ const PINNED = {
   // 48 boards from the UK register of licensed sponsors are appended after EAB (Metric Search last, with the agency
   // label); no board's place moves.
   catalogSize: 44_823,
-  catalogHash: "4be904129e963e68",
+  catalogHash: "68faea9a4cdb70bf",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts

@@ -7,7 +7,7 @@
   "catalogSize": 44775,
   "appendedAfter": "greenhouse:eab"
  },
- "why": "Owner, 2026-12-30: add every board readable without permission (\"I want jobs added assume you have space\"). Free jobs search round 2 (~/.config/resumebooster/free-jobs-search-1230/round2/round2.md) worked 6,183 more names of the UK Home Office register of licensed sponsors (OGL v3) to 48 uncarried boards on Greenhouse, Ashby, Lever, JazzHR and BambooHR. Round 3 re-read each once live on 2026-12-31 (vendor public APIs only, one reader per host, no 429 or challenge), applied round 2's two new checks (same-day share, no real roles) to every board, and ships all 48.",
+ "why": "Owner, 2026-12-30: add every board readable without permission (\"I want jobs added assume you have space\"). Free jobs search round 2 (~/.config/resumebooster/free-jobs-search-1230/round2/round2.md) worked 6,183 more names of the UK Home Office register of licensed sponsors (OGL v3) to 48 uncarried boards on Greenhouse, Ashby, Lever, JazzHR and BambooHR. Round 3 re-read each once live on 2026-12-31 (vendor public APIs and the vendors' public board pages; Virgin Active and Nesta on both Greenhouse hosts; one reader per host, no 429 or challenge), applied round 2's two new checks (same-day share, no real roles) to every board, and ships all 48.",
  "requests": {
   "greenhouse.io 200": 26,
   "ashbyhq.com 200": 24,
@@ -306,7 +306,7 @@
    "applyHosts": [
     "tait.applytojob.com"
    ],
-   "nameEvidence": "feed name 'Tait & Associates, Inc. - Career Page'; register domain tait.com; linked from own site (tait.com, domain low-title); name: the US firm TAIT & Associates (its board's own name, 'Tait & Associates, Inc.'), not Tait Europe Limited, the register's row; no UK-register attribution; https://tait.applytojob.com/apply/",
+   "nameEvidence": "feed name 'Tait & Associates, Inc. - Career Page'; linked from own site (tait.com, domain low-title); name: the US firm TAIT & Associates (its board's own name, 'Tait & Associates, Inc.'), not Tait Europe Limited, the register's row; no UK-register attribution; https://tait.applytojob.com/apply/",
    "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
   },
   {
@@ -527,14 +527,14 @@
   },
   {
    "key": "bamboohr:essensys",
-   "name": "Essensys",
+   "name": "essensys",
    "total": 1,
    "inWindow": null,
    "list": "uk",
    "applyHosts": [
     "essensys.bamboohr.com"
    ],
-   "nameEvidence": "feed name 'BambooHR'; slug guess verified by exact-name (feed 'Essensys'), no resolved domain; https://essensys.bamboohr.com/careers/list",
+   "nameEvidence": "feed name 'BambooHR'; slug guess verified by exact-name (feed 'Essensys'), no resolved domain; name: the company's own lower-case styling (essensys.tech; register row 'Essensys (UK) Limited T/A essensys'); its one role is in Bucharest, so the identity rests on the token and the exact name; https://essensys.bamboohr.com/careers/list",
    "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does"
   },
   {
@@ -606,7 +606,7 @@
    "applyHosts": [
     "metricsearch.bamboohr.com"
    ],
-   "nameEvidence": "feed name 'BambooHR'; slug guess verified by exact-name (feed 'Metric Search'), no resolved domain; name: a recruitment agency (its board lists its own consultant roles); carried with the agency label; https://metricsearch.bamboohr.com/careers/list",
+   "nameEvidence": "feed name 'BambooHR'; slug guess verified by exact-name (feed 'Metric Search'), no resolved domain; name: a recruitment agency (its board lists its own consultant roles); carried with the agency label. 2 of its 9 undated postings are 'Summer 2024' roles (stale), which will serve on their first-seen date; https://metricsearch.bamboohr.com/careers/list",
    "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
    "agency": true
   }
