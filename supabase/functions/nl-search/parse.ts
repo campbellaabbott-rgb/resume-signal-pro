@@ -532,9 +532,20 @@ export function validateParse(parsed: Record<string, unknown>): NlParse {
   // (review of the D1 change). Kept when q is only the field's own words ("healthcare" + healthcare): that is the
   // field the reader asked for, not a role.
   if (typeof filters.q === "string" && typeof filters.category === "string" && !qIsTheField(filters.q, filters.category)) {
-    const { category: _field, ...rest } = filters;
-    void _field;
-    return finish(rest, dropped, parsed);
+    const { category: field, ...rest } = filters;
+    // The model's own chip for the field goes with it: the page builds "Read as:" from `interpreted` when nothing
+    // was dropped, and a "Data & AI" chip there would state a filter the board never applied (re-review, live
+    // interpreted ["Remote","Entry-level","Data & AI"]). A chip goes when it has a word of the field's that q does not.
+    const fieldWords = new Set(String(field).toLowerCase().split(/[,_\s]+/).filter(Boolean));
+    const qWords = new Set(String(filters.q).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
+    const chips = Array.isArray(parsed.interpreted)
+      ? parsed.interpreted.filter((c) => {
+        if (typeof c !== "string") return false;
+        const words = c.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+        return !words.some((w) => (fieldWords.has(w) || fieldWords.has(w.replace(/s$/, ""))) && !qWords.has(w));
+      })
+      : parsed.interpreted;
+    return finish(rest, dropped, { ...parsed, interpreted: chips });
   }
   return finish(filters, dropped, parsed);
 }

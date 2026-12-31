@@ -22,6 +22,12 @@ describe("a field the parser sets", () => {
     // `dropped` prints "isn't a value that filter takes" on the page (Jobs.tsx nlDropped): not for this.
     expect(r.dropped).toEqual([]);
   });
+  it("takes the model's chip for it along, so \"Read as:\" never states it (the live interpreted array)", () => {
+    const r = validateParse({ q: "data analyst", category: "data_ai", experience: "entry", remote: true, maxAgeDays: 7, interpreted: ["Remote", "Entry-level", "Data & AI", "Data Analyst", "Posted this week"] });
+    expect(r.interpreted).toEqual(["Remote", "Entry-level", "Data Analyst", "Posted this week"]);
+    const n = validateParse({ q: "nurse", category: "healthcare", hasStatedPay: true, location: "New York City", interpreted: ["Nurse roles", "Healthcare", "New York City", "Salary listed"] });
+    expect(n.interpreted).toEqual(["Nurse roles", "New York City", "Salary listed"]);
+  });
   it("is kept when q is only the field's own words", () => {
     expect(validateParse({ q: "healthcare jobs", category: "healthcare" }).filters).toEqual({ q: "healthcare jobs", category: "healthcare" });
   });
