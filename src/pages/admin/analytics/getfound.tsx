@@ -1,0 +1,158 @@
+/**
+ * WHERE VISITORS COME FROM AND WHAT THEY DO (get-found round 41).
+ *
+ * The "get_found" view (analytics_get_found, migration 20261231040000) over
+ * its own window, the last 7 or the last 28 days to the moment it was asked
+ * (never the page's range, so the weekly report and this panel can be read
+ * side by side). The unit is a visit, counted once:
+ *
+ *   by where it came from   search engines, AI assistants, social, partner
+ *                           sites (job-widget links), shared links, email,
+ *                           paid, other sites, direct, and the referring hosts
+ *   by the page it landed on  home, the board, postings, company, field,
+ *                           field × city, city, hubs, studies, alert pages
+ *   per row                 visits, people, then the visits in which a search,
+ *                           an alert sign-up, a confirmed alert, a share, an
+ *                           apply click and an account sign-up happened
+ *
+ * Beside them: what no visit of the window owns (unattributed), and the
+ * alerts table's own count, which holds every sign-up whether or not the
+ * browser recorded it. Every row the server knows is shown, zeros included:
+ * a 0 is a count, "not available" is a view or a migration that is not live.
+ */
+import { fmt, obj, pct, rows, timeIn, type Query, type Row } from "./api";
+import { DataTable, Empty, Failed, Loading, Panel, StatValue, Unavailable, type Column } from "./ui";
+
+export interface ViewState { state: "loading" | "ok" | "failed" | "unavailable" | "idle"; data: unknown; error: string | null; reload: () => void }
+
+/** The two windows the panel and the weekly report read. */
+export const GET_FOUND_WINDOWS = [7, 28] as const;
+export type GetFoundWindow = (typeof GET_FOUND_WINDOWS)[number];
+
+/** The window's query: the last `days` days to `toMs`, with the page's filters (bots left out unless the page says otherwise). */
+export function getFoundQuery(q: Query, days: GetFoundWindow, toMs: number): Query {
+  return { from: new Date(toMs - days * 86_400_000).toISOString(), to: new Date(toMs).toISOString(), filter: q.filter };
+}
+
+const STAGES: Array<{ key: string; label: string; def: string }> = [
+  { key: "searched", label: "Searched", def: "visits with a board search the visitor ran" },
+  { key: "alert_signups", label: "Alert sign-ups", def: "visits in which the server accepted a job-alert sign-up" },
+  { key: "alert_confirmed", label: "Confirmed", def: "of those, visits whose sign-up a confirmation in the same browser followed" },
+  { key: "shared", label: "Shared", def: "visits with a Copy link, Share or Email it" },
+  { key: "applied", label: "Apply clicks", def: "visits with a click out to an employer's application" },
+  { key: "signed_up", label: "Account sign-ups", def: "visits with an account sign-up" },
+];
+
+const stageCols = (): Column[] => [
+  { key: "visits", label: "Visits", numeric: true },
+  { key: "people", label: "People", numeric: true },
+  ...STAGES.map((s) => ({ key: s.key, label: s.label, numeric: true })),
+  { key: "signup_rate", label: "Sign-ups ÷ visits", numeric: true, render: (r: Row) => pct(r.alert_signups, r.visits) },
+  { key: "confirm_rate", label: "Confirmed ÷ sign-ups", numeric: true, render: (r: Row) => pct(r.alert_confirmed, r.alert_signups) },
+];
+
+export function notApplied(error: string | null): boolean {
+  return /analytics_get_found/.test(error ?? "") && /could not find the function|does not exist|PGRST202/i.test(error ?? "");
+}
+
+export function GetFound({ v, days, onDays, tz, q }: { v: ViewState; days: GetFoundWindow; onDays: (d: GetFoundWindow) => void; tz: string; q: Query }) {
+  const d = obj(v.data);
+  const totals = obj(d.totals);
+  const range = obj(d.range);
+  const at = v.state === "ok" && d.as_of && !Number.isNaN(Date.parse(String(d.as_of))) ? new Date(String(d.as_of)) : null;
+  const hosts = rows(d.by_host);
+  const hostCount = typeof d.hosts === "number" ? d.hosts : hosts.length;
+  const un = obj(d.unattributed);
+  const alerts = obj(d.alerts_table);
+  const families = rows(d.by_family);
+  const familyLabel = Object.fromEntries(families.map((f) => [String(f.key), String(f.label ?? f.key)]));
+  const visits = typeof totals.visits === "number" ? totals.visits : null;
+  const picker = (
+    <div role="group" aria-label="Window" className="inline-flex rounded-md border border-border overflow-hidden" data-gf-window>
+      {GET_FOUND_WINDOWS.map((n) => (
+        <button key={n} type="button" aria-pressed={days === n} onClick={() => onDays(n)}
+          className={`h-7 px-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${days === n ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted"}`}>
+          {n} days
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <Panel id="get-found" title="Where visitors come from and what they do" at={at} actions={picker}
+      definition={`Each visit counted once, under where it came from and the page it landed on (its first session_start in the window; a visit begun earlier belongs to its own window). Per row: visits, people (a member, else a browser; one person can make several visits), then the visits in which each step happened: ${STAGES.map((s) => `${s.label.toLowerCase()} (${s.def})`).join("; ")}. A confirmation goes to the latest sign-up before it in the same browser, so it is never counted twice. The dashboard's filters apply; bots are left out unless Humans only is off.`}
+      basis={["own window: last 7 or 28 days", "a visit counted once", q.filter.humans_only === false ? "bots included" : "Humans only"]}>
+      {v.state === "loading" || v.state === "idle" ? <Loading rows={4} /> : v.state === "unavailable" ? (
+        <Unavailable view="get_found" text="Not available yet: the server does not offer this view (analytics-dashboard 2026-12-31.1 or later). This panel fills in by itself once it does." />
+      ) : notApplied(v.error) ? (
+        <Unavailable view="get_found" text="Not available yet: the database does not hold analytics_get_found (migration 20261231040000 not applied)." />
+      ) : v.state === "failed" ? <Failed error={v.error ?? "failed"} onRetry={v.reload} /> : (
+        <div className="space-y-4">
+          <p className="text-xs text-muted-foreground" data-gf-range>
+            {timeIn(range.from, tz, false)} to {timeIn(range.to, tz, false)}
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2" data-gf-totals>
+            {[{ key: "visits", label: "Visits" }, { key: "people", label: "People" }, ...STAGES].map((s) => (
+              <div key={s.key} className="rounded-lg border border-border p-2" data-gf-total={s.key}>
+                <p className="text-xs text-muted-foreground">{s.label}</p>
+                <StatValue value={typeof totals[s.key] === "number" ? (totals[s.key] as number) : null} state={typeof totals[s.key] === "number" ? "ok" : "absent"} className="text-lg" />
+              </div>
+            ))}
+          </div>
+          {visits === 0 ? <Empty text="No visit began in this window. Every count below is 0." /> : null}
+          <section aria-label="By where they came from">
+            <h4 className="text-xs font-semibold text-foreground mb-1">By where they came from</h4>
+            <DataTable name="get_found_by_group" data={rows(d.by_group)} filterable={false}
+              columns={[{ key: "label", label: "Source" }, ...stageCols()]} caption="Visits by where they came from, and what each did" />
+          </section>
+          <section aria-label="By the page they landed on">
+            <h4 className="text-xs font-semibold text-foreground mb-1">By the page they landed on</h4>
+            <DataTable name="get_found_by_family" data={families} filterable={false}
+              columns={[{ key: "label", label: "Landing page" }, ...stageCols()]} caption="Visits by the kind of page they landed on, and what each did" />
+          </section>
+          <section aria-label="Referring sites">
+            <h4 className="text-xs font-semibold text-foreground mb-1">
+              Referring sites <span className="font-normal text-muted-foreground" data-gf-hosts>({hosts.length < hostCount ? `the ${fmt(hosts.length)} with the most visits of ${fmt(hostCount)}` : `${fmt(hostCount)}`}; a partner site is named by its widget's tag, (none) is no referrer)</span>
+            </h4>
+            {hosts.length ? (
+              <DataTable name="get_found_by_host" data={hosts}
+                columns={[{ key: "group_label", label: "Source" }, { key: "host", label: "Host" }, { key: "visits", label: "Visits", numeric: true }, { key: "people", label: "People", numeric: true },
+                  { key: "alert_signups", label: "Alert sign-ups", numeric: true }, { key: "alert_confirmed", label: "Confirmed", numeric: true }, { key: "shared", label: "Shared", numeric: true }, { key: "applied", label: "Apply clicks", numeric: true }]} />
+            ) : <Empty text="No visit in this window had a referring site or a widget tag." />}
+          </section>
+          <div className="grid md:grid-cols-2 gap-3">
+            <section aria-label="Not in a visit of this window" className="rounded-lg border border-border p-2 text-xs" data-gf-unattributed>
+              <h4 className="font-semibold text-foreground mb-1">Not in a visit of this window</h4>
+              <p className="text-muted-foreground mb-1">Steps recorded in the window whose visit began before it, or that carry no visit id; and confirmations no sign-up in the window could be joined to (another browser, an earlier sign-up, or a visitor recorded without a stored id). Counted apart, never added to a row above.</p>
+              <ul className="space-y-0.5">
+                {[["searched", "Searches"], ["alert_signups", "Alert sign-ups"], ["shared", "Shares"], ["applied", "Apply clicks"], ["signed_up", "Account sign-ups"], ["confirmations", "Confirmations not joined"], ["confirmations_joined", "Confirmations joined to a sign-up above"]].map(([k, label]) => (
+                  <li key={k} data-gf-un={k}>{label}: <span className="tabular-nums text-foreground">{fmt(un[k])}</span></li>
+                ))}
+              </ul>
+            </section>
+            <section aria-label="The alerts table's own count" className="rounded-lg border border-border p-2 text-xs" data-gf-alerts-table>
+              <h4 className="font-semibold text-foreground mb-1">The alerts table's own count</h4>
+              {alerts.available === true ? (
+                <>
+                  <p className="text-muted-foreground mb-1">job_alerts rows in the window: every sign-up, whether or not the browser recorded it, by the page it was made on (the latest, when one address asked again for the same search), which is not always the page the visit landed on.</p>
+                  <p data-gf-alerts-totals>Created <span className="tabular-nums text-foreground">{fmt(alerts.created)}</span>, of them confirmed since <span className="tabular-nums text-foreground">{fmt(alerts.created_then_confirmed)}</span> ({pct(alerts.created_then_confirmed, alerts.created)}); confirmed in the window <span className="tabular-nums text-foreground">{fmt(alerts.confirmed_in_range)}</span></p>
+                  {rows(alerts.by_page_family).length ? (
+                    <ul className="mt-1 space-y-0.5" data-gf-alerts-pages>
+                      {rows(alerts.by_page_family).map((r) => (
+                        <li key={String(r.family)}>{familyLabel[String(r.family)] ?? String(r.family)}: {fmt(r.created)} created, {fmt(r.created_then_confirmed)} confirmed</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </>
+              ) : <p className="text-muted-foreground" data-gf-alerts-off>Not read: {String(alerts.reason ?? "the server did not say")}.</p>}
+            </section>
+          </div>
+          {rows(d.alert_surfaces).length ? (
+            <p className="text-xs text-muted-foreground" data-gf-surfaces>
+              Alert sign-ups by the box they came from (visits, all of the window's): {rows(d.alert_surfaces).map((r) => `${String(r.surface)} ${fmt(r.visits)}`).join(" · ")}
+            </p>
+          ) : null}
+        </div>
+      )}
+    </Panel>
+  );
+}

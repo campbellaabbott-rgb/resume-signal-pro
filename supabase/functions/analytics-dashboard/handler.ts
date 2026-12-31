@@ -13,7 +13,10 @@
 // 2026-12-29.2: search_callers "all" passes through (round 3: searches are people's by default).
 // 2026-12-30.1: outcomes (round 6: each outcome the dashboard shows against its own table), asked for
 // on its own by the Data quality panel, not in "all".
-export const FN_BUILD = "analytics-dashboard.2026-12-30.1";
+// 2026-12-31.1: get_found (get-found round 41: visits by where they came from and the page they landed on,
+// and per page family visits -> alert sign-ups -> confirmed, shares, apply clicks), asked for on its own by
+// the Sources section's panel and by scripts/get-found-weekly-report.mjs, not in "all".
+export const FN_BUILD = "analytics-dashboard.2026-12-31.1";
 
 export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -34,7 +37,7 @@ export interface Deps {
 }
 
 export const VIEWS = ["all", "overview", "top", "funnel", "retention", "searches", "paths", "frustration", "health", "agents", "actors", "timeline", "existing", "insights", "live", "lookup", "raw", "quality", "rollup_check",
-  "series", "cohorts", "zero_searches", "pages", "session_lengths", "sessions", "conversion", "journeys", "freshness", "raw_page", "capture", "outcomes"] as const;
+  "series", "cohorts", "zero_searches", "pages", "session_lengths", "sessions", "conversion", "journeys", "freshness", "raw_page", "capture", "outcomes", "get_found"] as const;
 export type View = (typeof VIEWS)[number];
 export const DIMS = ["route", "element", "name", "referrer", "source_class", "utm_source", "utm_medium", "utm_campaign", "country", "device", "browser", "os", "language", "timezone", "screen", "target_id", "landing"] as const;
 export const CONVERSION_DIMS = ["source_class", "country", "device", "landing", "utm_source", "utm_medium", "utm_campaign", "referrer", "browser", "os", "language"] as const;
@@ -177,6 +180,7 @@ export function makeHandler(deps: Deps) {
       case "freshness": return call("analytics_freshness", {});
       case "capture": return call("analytics_capture", { p_from: range.from, p_to: range.to });
       case "outcomes": return call("analytics_outcomes_reconcile", { p_from: range.from, p_to: range.to });
+      case "get_found": return call("analytics_get_found", { ...base, p_limit: limit });
       case "raw_page": {
         const name = typeof a.name === "string" && /^[a-z][a-z0-9_.:-]{0,63}$/.test(a.name) ? a.name : null;
         const beforeAt = typeof a.before_at === "string" && !Number.isNaN(Date.parse(a.before_at)) ? a.before_at : null;

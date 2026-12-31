@@ -5,7 +5,7 @@ import { adminKeyAccepted, adminKeyRefusal } from "../_shared/admin-key.ts";
 import { FN_BUILD, makeHandler } from "./handler.ts";
 
 // The deploy ledger reads a function's build from its index.ts; this line names it and holds it to handler.ts.
-if (FN_BUILD !== "analytics-dashboard.2026-12-30.1") throw new Error(`analytics-dashboard: index.ts names another build than handler.ts (${FN_BUILD})`);
+if (FN_BUILD !== "analytics-dashboard.2026-12-31.1") throw new Error(`analytics-dashboard: index.ts names another build than handler.ts (${FN_BUILD})`);
 
 // Made on the first call that needs it, so a preflight never builds a client.
 const makeClient = () => createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
