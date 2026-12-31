@@ -123,7 +123,13 @@ const LIVE_COMPANY_FILE = "20261207151000_a_company_curve_takes_no_more_boards_t
 // shape file. A check below computes all three from the migration lane rather
 // than trusting any constant.
 const WATCH_FLOOR_CATEGORY_FILE = "20261002121843_a_field_pools_only_the_roles_whose_whole_thirty_days_we_could_see.sql";
-const LIVE_CATEGORY_FILE = "20261112192500_a_role_that_came_back_is_no_fill_in_the_field_pool.sql";
+// MOVED AGAIN 2026-12-30 (Lovable Cloud cost round 2), the category curve
+// alone: re-issued with its live arm held once and every output unchanged
+// (the pglite guard the-field-curve-reads-each-live-role-once compares the two
+// definitions), its contract restated with one sentence appended. No
+// catalogue drop, so `shape` stays put; every day-30 property pinned here is
+// carried verbatim.
+const LIVE_CATEGORY_FILE = "20261230190000_the_field_curve_reads_each_live_role_once.sql";
 /** The re-issues that repeat the observability table's DDL without owning it. */
 const WATCH_FLOOR_FILES = [
   WATCH_FLOOR_COMPANY_FILE,
