@@ -54,6 +54,7 @@ export const ROUTES = [
   "/fr/normes-cv/:country", "/de/lebenslauf-standards/:country", "/pt/padroes-cv/:country",
   "/nl/cv-normen/:country", "/guides", "/guides/:slug", "/research/ats-score-benchmarks",
   "/resume-checker", "/ats-resume-test", "/resume-score", "/es/revisar-curriculum",
+  "/post-a-job", "/employer", "/employer/post",
 ];
 
 /** Routes with a splat child in App.tsx (`<Route path="/v1"><Route path="*" …/>`): every path below them renders a page. */
