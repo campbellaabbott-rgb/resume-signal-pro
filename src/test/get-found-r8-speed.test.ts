@@ -4,7 +4,9 @@
  * Measured first (~/.config/resumebooster/get-found-1230/round8.md): the four
  * templates (/, /jobs, a posting, an employer page) already paint from their
  * own HTML with the critical CSS inline and the stylesheet off the critical
- * path, request no web font, and carry no image. What the repo cannot measure
+ * path, never preload a font (the self-hosted faces are inline and
+ * font-display optional, so text paints in the fallback at once), and carry
+ * no image. What the repo cannot measure
  * is where real visitors' slow paints, shifts and taps come from, so the field
  * vitals now carry it (src/lib/web-vitals.ts, "WHERE EACH METRIC CAME FROM").
  * These tests hold that attribution to its rules (tag and id only, never
@@ -279,10 +281,17 @@ describe.skipIf(skipWithoutDist(BUILT))("the built templates (dist guard)", () =
     }
     expect(missing).toEqual([]);
   });
-  it("no baked template asks for a web font (text paints in the local fallback at once)", () => {
+  it("no baked template blocks text on a web font (no font preload or font link, every face font-display optional)", () => {
+    // The faces are declared inline in the head, self-hosted and optional
+    // (seo-speed-fonts-never-block-the-first-paint): text lays out in the
+    // metric-matched fallback at once and a late face never swaps in. What
+    // would block or shift text is a preloaded font, a font stylesheet or a
+    // face that may swap.
     for (const f of pages()) {
       const head = readFileSync(f, "utf8").split("</head>")[0];
-      expect(head, f).not.toMatch(/rel="?preload"?[^>]*as="?font|fonts\.googleapis|fonts\.gstatic|\.woff2?\b/);
+      expect(head, f).not.toMatch(/rel="?preload"?[^>]*as="?font|fonts\.googleapis|fonts\.gstatic|<link\b[^>]*\.woff2?\b/);
+      const faces = [...head.matchAll(/@font-face\s*\{[^}]*\}/g)].map((m) => m[0]).filter((face) => /url\(/.test(face));
+      for (const face of faces) expect(face, f).toMatch(/font-display:\s*optional/);
     }
   });
 });
