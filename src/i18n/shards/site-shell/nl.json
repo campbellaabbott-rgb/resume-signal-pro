@@ -25,6 +25,16 @@
       "errors": "Foutenlogboek",
       "healthCheck": "Systeemcontrole",
       "scanMetrics": "Scanstatistieken"
+    },
+    "share": {
+      "group": "Deze pagina delen",
+      "copy": "Link kopiëren",
+      "copied": "Gekopieerd",
+      "copiedSaid": "Link gekopieerd",
+      "native": "Delen…",
+      "failed": "De link kon niet worden gekopieerd. Hij is geselecteerd in het vak hieronder: kopieer hem daaruit.",
+      "manualLabel": "Link naar deze pagina",
+      "failedShort": "De link kon niet worden gekopieerd"
     }
   }
 }
