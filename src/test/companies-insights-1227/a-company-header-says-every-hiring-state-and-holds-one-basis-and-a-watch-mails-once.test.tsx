@@ -220,6 +220,9 @@ describe("the answer line never flips its basis while the page loads", () => {
     await waitFor(() => expect(screen.getAllByText(/Analyst 1/).length).toBeGreaterThan(0), SLOW);
     const line = () => container.querySelector("[data-company-answer]")?.textContent ?? "";
     expect(line(), "the list's figure was dated by its answer while the read stamp was on its way").not.toMatch(/counted/);
+    // The line's place is held meanwhile (review M1), in the header and above the list.
+    expect(container.querySelector("[data-company-answer-reserve]"), "the header line's place was not held").not.toBeNull();
+    expect(container.querySelector("[data-company-results-reserve]"), "the results line would pop in and push the list down").not.toBeNull();
     release({ data: [{ company_token: A, open_roles: 12, observability_bucket: "full_read", feed_state: "ok", tracking_days: 40 }], error: null });
     await waitFor(() => expect(line()).toMatch(/read 39 min ago/), SLOW);
     expect(line()).not.toMatch(/counted/);
@@ -242,6 +245,16 @@ describe("the answer line's date is the figure's basis, muted and never broken i
   it("a zero page's answer has no basis to split", () => {
     const { container } = header(buildLanderModel(input({ listTotal: 0, feedTotal: 0 })), null);
     expect(container.querySelector("[data-company-answer-basis]")).toBeNull();
+  });
+});
+
+describe("a hiring record that never answers does not blank the figure (review M2)", () => {
+  it("after the rail's wait the list's figure prints, dated by its answer", async () => {
+    rpcAnswer = (fn) => fn === "get_company_fill_curve" ? new Promise(() => {}) : Promise.resolve({ data: [], error: null });
+    const { container } = mountEmployersPage();
+    await waitFor(() => expect(screen.getAllByText(/Analyst 1/).length).toBeGreaterThan(0), SLOW);
+    await waitFor(() => expect(container.querySelector("[data-company-answer]")?.textContent ?? "").toMatch(/roles dated in the last 30 days · counted/), SLOW);
+    expect(container.querySelector("[data-company-results]")).not.toBeNull();
   });
 });
 

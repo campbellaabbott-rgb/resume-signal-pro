@@ -186,7 +186,10 @@ export function CompanyResultsLine({ model, shown, matching, boardReadAt }: {
   const total: { value: number; floor: boolean } | null = model.visitorFiltered ? (matching ?? null) : (model.openRoles as OpenRolesValue | null);
   // While the list loads the line keeps its place (R9): it used to appear
   // above the first card and push the list down when the reply landed.
-  if ((!total || shown <= 0) && !model.nameSettled) {
+  // So does a list that answered while its figure waits for the board's read
+  // stamp (round 14, lander-model boardReadSettled): the figure is coming.
+  const figureWaiting = !total && model.answerable && !model.visitorFiltered && model.variant !== "zero";
+  if (((!total || shown <= 0) && !model.nameSettled) || figureWaiting) {
     return <p aria-hidden="true" className="text-meta min-h-[2lh] sm:min-h-[1lh]" data-company-results-reserve="" />;
   }
   if (!total || shown <= 0) return null;

@@ -5913,8 +5913,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // both exist and mail twice. A held plain watch over these boards that
     // already mails answers "already watching" here too.
     try {
-      const { data: held } = await searchesTable().select("name, params, digest_opt_in").eq("user_id", session.user.id).limit(500);
-      const rows = (Array.isArray(held) ? held : []) as Array<{ params?: unknown; digest_opt_in?: unknown }>;
+      const { data: held, error: heldErr } = await searchesTable().select("name, params, digest_opt_in").eq("user_id", session.user.id).limit(500);
+      // An unread list proves nothing either way: the insert below still runs.
+      const rows = (heldErr || !Array.isArray(held) ? [] : held) as Array<{ params?: unknown; digest_opt_in?: unknown }>;
       if (alreadyFollowing(rows.filter((r) => r.digest_opt_in === true), landerScope ?? [landerCompany])) {
         toast({ title: boardsNamed
           ? t("jobsPage.watchExistsBoards", "You're already watching boards named “{{token}}”.", { token: landerCompany })
@@ -7749,6 +7750,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     }
     return best;
   }, [jobs, landerCompany, hiringCurve]);
+  // The read stamp waits for the hiring record, but never longer than the
+  // rail does (RAIL_SETTLE_MAX_MS): a record that never answers leaves the
+  // list's figure dated by its answer, not blank (round 14 review M2).
+  const boardReadWaitOver = useRailSettled(curveSettled, landerCompany ?? "");
   // The hiring system of the board's rows, when they all share one.
   const landerSource = useMemo(() => {
     if (!landerCompany) return null;
@@ -7826,7 +7831,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       listAnsweredAt,
       // This board's read stamp comes only with the hiring record (feedReadStatable):
       // until it settles, the list's figure waits rather than flip its basis.
-      boardReadSettled: curveSettled,
+      boardReadSettled: boardReadWaitOver,
       boardTotal: curveAnsweredAt === null ? undefined : hiringCurve
         ? { total: hiringCurve.feed_total, readAt: hiringCurve.feed_read_at, state: hiringCurve.feed_state, capped: hiringCurve.feed_capped, bucket: hiringCurve.observability_bucket, trackingDays: hiringCurve.tracking_days }
         : null,
@@ -7837,7 +7842,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     });
   }, [landerCompany, landerStoredName, data, hiringCurve, landerFeedTotal, curveAnsweredAt, landerBoardReadAt, landerSource, jobs,
     landerCollision, loading, error, budgetRefusal, landerRecord, landerGrowthVerdict, landerLayoffFilings, landerVisitorFilters, listAnsweredAt,
-    landerReplyCurrent, landerUncarried, landerScope, curveSettled]);
+    landerReplyCurrent, landerUncarried, landerScope, boardReadWaitOver]);
   const onCompanyPage = !!landerCompany && !!landerModel;
   // THE HEADER'S HIRING STATE, THE OTHER TWO OF THREE (companies round 14).
   // The yes is the chip; a read board that did not clear the bar and a board

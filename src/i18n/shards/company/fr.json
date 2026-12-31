@@ -477,7 +477,7 @@
     },
     "railLoading": "Chargement de ce que nous savons de cet employeur",
     "hiringState": {
-      "noGrowth": "Pas de hausse au-delà de notre seuil : son site n'a pas diffusé à la fois {{minNet}}+ postes et {{minRate}} %+ de plus qu'il y a {{days}} jours, et nous n'avons vu aucune tendance de postes retirés restés retirés.",
+      "noGrowth": "Pas de hausse au-delà de notre seuil : son site n'a pas diffusé à la fois {{minNet}}+ postes de plus et {{minRate}} %+ de plus qu'il y a {{days}} jours, et nous n'avons vu aucune tendance de postes retirés restés retirés.",
       "unknown": "Pas encore de mesure du recrutement : {{reason}}. Une lacune de nos données, pas une mesure de leur recrutement.",
       "closesUnread": "nous ne pouvons pas encore lire de tendance de postes retirés restés retirés"
     }

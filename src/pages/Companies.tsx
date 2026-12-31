@@ -184,6 +184,7 @@ export default function Companies() {
   const setCompareSaid = (text: string) => setSaid((x) => ({ text, n: x.n + 1 }));
   // A company that arrived from its own page while the comparison was full,
   // kept for when a place frees (round 13, r12 review L4).
+  const keptEffectRan = useRef(false);
   const [compareKept, setCompareKept] = useState<{ row: DirectoryRow; fromFacts: boolean } | null>(null);
   // Round 12: companies brought in from their own page or this tab's last
   // comparison that the list does not carry; their open figure is the facts
@@ -314,6 +315,9 @@ export default function Companies() {
   // The kept company is this tab's too (round 14, r13 review L3): a visit to a
   // company page and back offers it again.
   useEffect(() => {
+    // The first run holds the first render's null: the seeding effect wrote
+    // the plan's kept company itself, and this would erase it (review L5).
+    if (!keptEffectRan.current) { keptEffectRan.current = true; return; }
     if (!compareSeeded.current) return;
     writeStoredKept(typeof window !== "undefined" ? window.sessionStorage : null, compareKept?.row ?? null);
   }, [compareKept]);

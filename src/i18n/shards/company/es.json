@@ -477,7 +477,7 @@
     },
     "railLoading": "Cargando lo que sabemos de este empleador",
     "hiringState": {
-      "noGrowth": "Sin subida por encima de nuestro umbral: su portal no publicó a la vez {{minNet}}+ vacantes y un {{minRate}} %+ más que {{days}} días antes, y no vimos un patrón de vacantes retiradas que siguieran retiradas.",
+      "noGrowth": "Sin subida por encima de nuestro umbral: su portal no publicó a la vez {{minNet}}+ vacantes más y un {{minRate}} %+ más que {{days}} días antes, y no vimos un patrón de vacantes retiradas que siguieran retiradas.",
       "unknown": "Aún no hay lectura de contratación: {{reason}}. Es un hueco en nuestro registro, no una lectura de su contratación.",
       "closesUnread": "aún no podemos leer un patrón de vacantes retiradas que sigan retiradas"
     }

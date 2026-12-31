@@ -477,8 +477,8 @@
     },
     "railLoading": "Carregando o que sabemos sobre este empregador",
     "hiringState": {
-      "noGrowth": "Sem subida acima do nosso limiar: o portal não publicou ao mesmo tempo {{minNet}}+ vagas e {{minRate}}%+ a mais do que {{days}} dias antes, e não vimos um padrão de vagas retiradas que ficaram retiradas.",
-      "unknown": "Ainda sem leitura de contratação: {{reason}}. Uma lacuna no nosso registo, não uma leitura da sua contratação.",
+      "noGrowth": "Sem subida acima do nosso limiar: o portal não publicou ao mesmo tempo {{minNet}}+ vagas a mais e {{minRate}}%+ a mais do que {{days}} dias antes, e não vimos um padrão de vagas retiradas que ficaram retiradas.",
+      "unknown": "Ainda sem leitura de contratação: {{reason}}. Uma lacuna no nosso registro, não uma leitura da sua contratação.",
       "closesUnread": "ainda não conseguimos ler um padrão de vagas retiradas que ficam retiradas"
     }
   }
