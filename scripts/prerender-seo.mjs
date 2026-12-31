@@ -987,6 +987,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
 export { PAY_STUDY_LATEST, payStudyHtml, payStudyDatasetLd } from "../src/lib/studies/pay-transparency-study";
 export { default as DATA_STUDY_EN } from "../src/i18n/shards/data-study/en.json";
 export { PAY_LAWS_LATEST, PAY_PLACE_READINGS, payLawsHtml, payLawsDatasetLd } from "../src/lib/studies/pay-laws-study";
+export { LISTING_AGE_LATEST, LISTING_AGE_BAND_READINGS, listingAgeHtml, listingAgeDatasetLd } from "../src/lib/studies/listing-age-study";
+export { ENTRY_SHARE_LATEST, ENTRY_BAND_READINGS, entryShareHtml, entryShareDatasetLd } from "../src/lib/studies/entry-share-study";
 `));
   const bundle = OUT ? join(OUT, ".prerender-data.mjs") : join(root, "scripts", ".prerender-data.mjs");
   execSync(`npx esbuild "${entry}" --bundle --format=esm --outfile="${bundle}" --log-level=error`, { cwd: root, stdio: "inherit" });
@@ -5652,6 +5654,7 @@ export { PAY_LAWS_LATEST, PAY_PLACE_READINGS, payLawsHtml, payLawsDatasetLd } fr
           ${DATA_FIGURES.ghost.html}
           ${howToCite("Ghost Job Index", "/ghost-job-index", DATA_FIGURES.ghost.modified)}
           <p><a href="/jobs">Browse the live board</a> — or check any posting against your resume with the <a href="/resume-checker">free resume scan</a> first.</p>
+          ${D.listingAgeHtml(D.LISTING_AGE_LATEST, D.DATA_STUDY_EN.dataStudy, { site: SITE, bands: D.LISTING_AGE_BAND_READINGS[0] ?? null })}
         `,
         jsonLd: [datasetLd({
           // Brand-qualified (SEO-028): "The Ghost Job Index" is another site's name too.
@@ -5661,7 +5664,11 @@ export { PAY_LAWS_LATEST, PAY_PLACE_READINGS, payLawsHtml, payLawsDatasetLd } fr
           description: `A live measure of job-posting freshness computed from official company job boards: open roles, posting age by the employer's stated date, takedowns logged over 90 days (a takedown is never called a hire), and ${RECHECK_FRESH ? "a daily re-check of sampled postings against the employers' own systems" : `a re-check of sampled postings against the employers' own systems, ${RECHECK_SCHEDULE}`}.`,
           path: "/ghost-job-index",
           modified: DATA_FIGURES.ghost.modified,
-        }), dataPageCrumbsLd("Ghost Job Index", "/ghost-job-index")],
+        }),
+        // The dated listing-age study (get found round 23): its own Dataset,
+        // fixed to its stored reading, with the CSV as a free DataDownload.
+        D.listingAgeDatasetLd(D.LISTING_AGE_LATEST, SITE, ORG_ID(SITE)),
+        dataPageCrumbsLd("Ghost Job Index", "/ghost-job-index")],
       });
     }
 
@@ -5689,6 +5696,7 @@ export { PAY_LAWS_LATEST, PAY_PLACE_READINGS, payLawsHtml, payLawsDatasetLd } fr
           ${DATA_FIGURES.entry.html}
           ${howToCite("Entry-Level Index", "/entry-level-index", DATA_FIGURES.entry.modified)}
           <p><a href="/jobs?experience=entry">Browse all entry-level openings</a>, check the <a href="/hiring-trends">weekly hiring trends</a>, or scan your resume against any posting with the <a href="/resume-checker">free resume scan</a>.</p>
+          ${D.entryShareHtml(D.ENTRY_SHARE_LATEST, D.DATA_STUDY_EN.dataStudy, { site: SITE, bands: D.ENTRY_BAND_READINGS[0] ?? null })}
         `,
         jsonLd: [datasetLd({
           name: "Resume Booster Entry-Level Index",
@@ -5697,7 +5705,11 @@ export { PAY_LAWS_LATEST, PAY_PLACE_READINGS, payLawsHtml, payLawsDatasetLd } fr
           description: "Early-career openings counted from official company job boards, by our classification of each posting's own title and stated requirements, with the job boards ranked by the share of their open roles that are early-career.",
           path: "/entry-level-index",
           modified: DATA_FIGURES.entry.modified,
-        }), dataPageCrumbsLd("Entry-Level Index", "/entry-level-index")],
+        }),
+        // The dated entry-level-share-by-field study (get found round 24): its
+        // own Dataset, fixed to its stored reading, with the CSV as a free DataDownload.
+        D.entryShareDatasetLd(D.ENTRY_SHARE_LATEST, SITE, ORG_ID(SITE)),
+        dataPageCrumbsLd("Entry-Level Index", "/entry-level-index")],
       });
     }
 
