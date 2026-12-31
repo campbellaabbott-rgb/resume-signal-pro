@@ -22,6 +22,11 @@
  *   --tz <zone>   the zone dates are written in (default America/New_York)
  *   --all         bots included (default: bots left out, as on the dashboard)
  *
+ * Round 42 (migration 20261231050000): under the landing pages, each one's top
+ * landing paths for the last 7 days (by_path: up to 15 per kind of page, then
+ * the rest as one row; they add up to the kind's row). Without the migration
+ * the report says the paths are not listed yet.
+ *
  * Every number is a visit counted once; the definitions are the panel's
  * (src/pages/admin/analytics/getfound.tsx) and the reader's comment.
  */
@@ -79,6 +84,12 @@ export function table(head, body) {
   return all.map((r) => r.map((c, i) => (i === 0 ? c.padEnd(w[i]) : c.padStart(w[i]))).join("  ").trimEnd()).join("\n");
 }
 
+/** A by_path row's page: the rest row says how many pages it folds. */
+export function pathLabelOf(r) {
+  if (r && r.rest === true) return `${fmt(r.paths)} other ${r.paths === 1 ? "page" : "pages"}`;
+  return r && typeof r.path === "string" && r.path ? r.path : "(not recorded)";
+}
+
 const change = (a, b) => (typeof a !== "number" || typeof b !== "number" ? "—" : b === 0 ? (a === 0 ? "0" : "new") : `${a >= b ? "+" : "−"}${Math.abs(((a - b) / b) * 100).toFixed(0)}%`);
 
 /**
@@ -117,6 +128,23 @@ export function formatReport({ week, prev = null, month = null }, { tz = "Americ
   };
   breakdown("BY WHERE THEY CAME FROM", "by_group", "Source");
   breakdown("BY THE PAGE THEY LANDED ON", "by_family", "Landing page");
+
+  out.push("TOP LANDING PATHS (last 7 days; per kind of page with a visit, most visits first, the rest as one row; they add up to the kind's row; a posting is /jobs/posting/:id, a company /jobs/company/:company, no query string is kept)");
+  if (!Array.isArray(w.by_path)) {
+    out.push("  not listed yet: the reader has no by_path (migration 20261231050000 not applied)");
+    out.push("");
+  } else {
+    const fams = (Array.isArray(w.by_family) ? w.by_family : []).filter((f) => typeof f.visits === "number" && f.visits > 0);
+    if (!fams.length) { out.push("  no visit in this window"); out.push(""); }
+    const counts = w.path_counts && typeof w.path_counts === "object" ? w.path_counts : {};
+    for (const f of fams) {
+      const mine = w.by_path.filter((x) => x.family === f.key);
+      out.push(`${f.label ?? f.key}: ${fmt(f.visits)} visits on ${fmt(counts[f.key] ?? mine.length)} ${counts[f.key] === 1 ? "path" : "paths"}`);
+      out.push(table(["Landing path", ...STAGES.map(([, l]) => l), "Sign-ups ÷ visits"],
+        mine.map((x) => [pathLabelOf(x), ...STAGES.map(([k]) => fmt(x[k])), pct(x.alert_signups, x.visits)])));
+      out.push("");
+    }
+  }
 
   const hosts = Array.isArray(w.by_host) ? w.by_host : [];
   const hostCount = typeof w.hosts === "number" ? w.hosts : hosts.length;
