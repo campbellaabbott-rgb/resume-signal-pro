@@ -1,0 +1,39 @@
+edition,measured_at,dimension,key,label,postings,pay_stated_postings,pay_stated_pct,mode_stated_postings,mode_stated_pct,source_url,licence
+2026-12,2026-12-31T00:37:00Z,all,all,All postings,794783,261541,32.9,213702,26.9,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,education,Education,10223,,48.1,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,healthcare,Healthcare & Clinical,123440,,44.6,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,legal,Legal & Compliance,8359,,39,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,product,Product,7517,,36.3,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,operations,Operations & Logistics,134041,,35.9,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,science,Science & Research,7830,,34.8,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,security,Security & Cybersecurity,7489,,34.8,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,admin,Administrative,5843,,34.2,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,design,Design,3531,,32.8,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,marketing,Marketing & Comms,15042,,32.7,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,hospitality_retail,Hospitality & Retail,65239,,32.3,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,people_hr,HR & Recruiting,9815,,30.1,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,engineering,Engineering & IT,70717,,29.7,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,finance,Finance & Accounting,35980,,28.6,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,data_ai,Data & AI,7894,,27.9,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,sales,Sales & Partnerships,74812,,27.5,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,customer,Customer Service & Support,32131,,22.2,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,field,other,Other,174880,,27.9,,,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,usajobs,USAJOBS,8053,8035,99.8,8053,100,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,adp,ADP Workforce Now,10581,6704,63.4,247,2.3,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,lever,Lever,9724,5563,57.2,9695,99.7,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,breezy,Breezy,11871,6405,54,1810,15.2,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,pinpoint,Pinpoint,5667,3054,53.9,5667,100,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,ashby,Ashby,16874,8311,49.3,15209,90.1,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,paylocity,Paylocity,47849,23371,48.8,2469,5.2,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,greenhouse,Greenhouse,50391,24298,48.2,6406,12.7,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,recruitee,Recruitee,8180,3370,41.2,8180,100,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,jazzhr,JazzHR,12771,4736,37.1,308,2.4,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,workday,Workday,360950,131330,36.4,80912,22.4,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,rippling,Rippling,186,67,36,186,100,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,ukg,UKG Pro Recruiting,26919,9041,33.6,16954,63,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,bamboohr,BambooHR,8724,1819,20.9,270,3.1,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,workable,Workable,20214,4083,20.2,4288,21.2,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,personio,Personio,4113,570,13.9,329,8,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,smartrecruiters,SmartRecruiters,69156,7863,11.4,14277,20.6,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,oracle,Oracle,109779,12267,11.2,32967,30,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
+2026-12,2026-12-31T00:37:00Z,hiring_system,teamtailor,Teamtailor,12781,654,5.1,5475,42.8,https://resumebooster.work/pay-transparency#study-2026-12,https://creativecommons.org/licenses/by/4.0/
