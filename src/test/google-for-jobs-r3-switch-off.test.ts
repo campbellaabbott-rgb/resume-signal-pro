@@ -85,7 +85,8 @@ describe("one builder of JobPosting, one door to a page, and the switch on the d
   it("the bake puts `ld`, never the shape, into a page, and its readiness pass writes nothing into dist/", () => {
     const bake = readFileSync(join(ROOT, "scripts/prerender-seo.mjs"), "utf8");
     expect(bake).toMatch(/const ld = shape \? D\.postingJsonLd\(job, description, \{ site: SITE \}\) : null;/);
-    expect(bake).toMatch(/jsonLd: \[\.\.\.\(ld \? \[ld\] : \[\]\), \{/);
+    // Since get-found round 7 the posting's other block is breadcrumbLd(trail).
+    expect(bake).toMatch(/jsonLd: \[\.\.\.\(ld \? \[ld\] : \[\]\), breadcrumbLd\(trail\)\]/);
     expect(bake).not.toMatch(/jsonLd: \[[^\]]*shape/);
     // The readiness pass returns counts; the one file it reaches is the report, refused under dist/.
     const at = bake.indexOf("const reportPath = process.env.PRERENDER_G4J_REPORT");
