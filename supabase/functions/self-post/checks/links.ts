@@ -1,0 +1,205 @@
+/**
+ * Apply-link and description-link rules (design §4 A1-A9, review H2/H4/L5/M9). Pure: the fetch
+ * (safeFetch, ≤3 redirects, meta-refresh and inline `location=` hops, two user agents) is R2/R8's
+ * job; its result arrives as `ApplyFetch`. A link we cannot judge is flagged, never passed.
+ */
+import { ATS_HOSTS, atsTenant, CHAT_HOSTS, formHost, hostIn, hostIs, normHost, OWN_HOSTS, SHORTENER_HOSTS, USER_CONTENT_HOSTS } from "./hosts.ts";
+import { foldText, nameKey } from "./normalize.ts";
+import { editDistance } from "./similar.ts";
+import type { ApplyFetch, Evidence, Outcome, RuleResult } from "./types.ts";
+
+export interface ParsedLink {
+  raw: string;
+  url: URL | null;
+  host: string;
+  path: string;
+  /** A1 problems: the shapes phishing links take. */
+  shape: string[];
+}
+
+/** WHATWG parse (what a browser does with the href), plus the shapes A1 refuses. */
+export function parseLink(raw: string): ParsedLink {
+  const s = String(raw ?? "").trim();
+  const shape: string[] = [];
+  if (/[\u0000-\u001f\u007f\s]/.test(s)) shape.push("whitespace-or-control");
+  if (/^(?:javascript|data|vbscript|file|blob):/i.test(s)) shape.push("script-scheme");
+  let url: URL | null = null;
+  try { url = new URL(s); } catch { shape.push("unparseable"); }
+  if (!url) return { raw: s, url, host: "", path: "", shape };
+  const host = normHost(url.hostname);
+  if (url.protocol !== "https:") shape.push("not-https");
+  if (url.username || url.password) shape.push("userinfo");
+  // A raw `@` before the path is userinfo even where a parser read it otherwise (`https://a.com\@b.com`).
+  const authority = s.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split(/[/?#]/)[0];
+  if (authority.includes("@") && !shape.includes("userinfo")) shape.push("userinfo");
+  if (url.port && url.port !== "443") shape.push("port");
+  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) || host.startsWith("[") || /^[0-9a-f:]+$/i.test(host) && host.includes(":")) shape.push("ip-literal");
+  if (!host.includes(".")) shape.push("no-dot-host");
+  if (host.split(".").some((l) => l.startsWith("xn--"))) shape.push("punycode");
+  return { raw: s, url, host, path: url.pathname, shape };
+}
+
+const A1_REFUSE = new Set(["whitespace-or-control", "script-scheme", "unparseable", "not-https", "userinfo", "port", "ip-literal", "no-dot-host"]);
+
+/** Links written in a description: full URLs, `www.` hosts, and bare hosts of the A2/A3/A6 lists (`wa.me/…`, `bit.ly/…`). */
+export function linksInText(text: string): { links: string[]; bareRisky: Array<{ raw: string; host: string }> } {
+  const t = String(text ?? "").normalize("NFKC").replace(/[\u200B-\u200F\u2060\uFEFF\u00AD]/g, "");
+  const links = [...t.matchAll(/\b(?:https?|ftp|javascript|data):\/\/?[^\s<>"')\]]+|\bwww\.[^\s<>"')\]]+/gi)].map((m) => m[0].replace(/[.,;:!?]+$/, ""));
+  const bareRisky: Array<{ raw: string; host: string }> = [];
+  const folded = foldText(t).replace(/\s*\.\s*(?=(?:me|ly|gg|co|com|gle|ee|im|to)\b)/g, ".");
+  for (const m of folded.matchAll(/(?<![\w@.-])((?:[a-z0-9-]+\.)+[a-z]{2,})(?:\/[^\s<>"')\]]*)?/g)) {
+    const host = m[1];
+    if (hostIn(host, SHORTENER_HOSTS) || hostIn(host, CHAT_HOSTS) || formHost(host, (m[0].slice(host.length) || "/"))) bareRisky.push({ raw: m[0], host });
+  }
+  return { links, bareRisky };
+}
+
+function r(rule: string, outcome: Outcome, evidence: Evidence[]): RuleResult {
+  return { rule, outcome, evidence };
+}
+
+export interface LinkRuleInput {
+  applyUrl?: string;
+  description: string;
+  /** The post's registrable domain (company/agency); undefined for individuals. */
+  domain?: string;
+  displayName: string;
+  fetch?: ApplyFetch;
+}
+
+/** Does `host` belong to the poster's registrable domain? */
+export function onDomain(host: string, domain: string | undefined): boolean {
+  return Boolean(domain) && hostIs(host, domain!);
+}
+
+/** A5: does an ATS tenant slug resemble the employer (display name or domain label)? */
+export function tenantResembles(tenant: string, displayName: string, domain?: string): boolean {
+  const t = nameKey(tenant.replace(/[-_]+/g, " "));
+  if (t.length < 2) return false;
+  const keys = [nameKey(displayName), domain ? nameKey(domain.split(".")[0]) : ""].filter((k) => k.length >= 2);
+  for (const k of keys) {
+    if (t.includes(k) || k.includes(t)) return true;
+    const d = editDistance(t, k);
+    if (d <= Math.max(1, Math.floor(Math.min(t.length, k.length) / 5))) return true;
+  }
+  return false;
+}
+
+export function linkRules(input: LinkRuleInput): { results: RuleResult[]; plainTextLinks: string[] } {
+  const results: RuleResult[] = [];
+  const plainTextLinks: string[] = [];
+  const a1: Evidence[] = [], a1f: Evidence[] = [], a2: Evidence[] = [], a3: Evidence[] = [], a4r: Evidence[] = [], a4f: Evidence[] = [], a5: Evidence[] = [], a6: Evidence[] = [], a7: Evidence[] = [], a9: Evidence[] = [];
+
+  const hostChecks = (p: ParsedLink, where: string) => {
+    const sh = hostIn(p.host, SHORTENER_HOSTS);
+    if (sh) a2.push({ detail: `${where}: shortener ${sh}`, match: p.raw.slice(0, 120) });
+    const ch = hostIn(p.host, CHAT_HOSTS);
+    if (ch) a3.push({ detail: `${where}: chat app ${ch}`, match: p.raw.slice(0, 120) });
+    const fh = formHost(p.host, p.path);
+    if (fh) a6.push({ detail: `${where}: form host ${fh}`, match: p.raw.slice(0, 120) });
+    return Boolean(sh || ch);
+  };
+
+  // ── the apply URL ──
+  if (input.applyUrl !== undefined) {
+    const p = parseLink(input.applyUrl);
+    for (const s of p.shape) if (A1_REFUSE.has(s)) a1.push({ detail: `apply: ${s}`, match: p.raw.slice(0, 120) });
+    hostChecks(p, "apply");
+    if (hostIn(p.host, OWN_HOSTS)) a4r.push({ detail: "apply: resumebooster.work is never the apply host", match: p.host });
+
+    const f = input.fetch;
+    if (!f) {
+      a7.push({ detail: "apply page not fetched (fail closed)" });
+    } else {
+      // A fetch of some other URL (a stale result, an edit that changed the link) proves nothing about this one.
+      if (String(f.requested ?? "").trim() !== p.raw) a7.push({ detail: "the fetch result is for a different URL than the apply link", match: String(f.requested ?? "").slice(0, 120) });
+      if (!f.ok || (f.httpStatus !== undefined && f.httpStatus >= 400)) a7.push({ detail: `apply page fetch failed${f.httpStatus ? ` (HTTP ${f.httpStatus})` : ""}${f.error ? `: ${f.error}` : ""}` });
+      const chain = (f.chain?.length ? f.chain : [f.requested]).map(parseLink);
+      // Every hop: a redirect through a shortener or into a chat app is the same trick as linking it.
+      chain.slice(1).forEach((hop, i) => {
+        hostChecks(hop, `redirect hop ${i + 1}`);
+        if (hop.shape.includes("userinfo") || hop.shape.includes("ip-literal") || hop.shape.includes("script-scheme")) a1f.push({ detail: `redirect hop ${i + 1}: ${hop.shape.join(",")}`, match: hop.raw.slice(0, 120) });
+      });
+      const fin = chain[chain.length - 1];
+      if (fin && fin.host) {
+        if (fin.shape.includes("not-https")) a1f.push({ detail: "final page is not https", match: fin.raw.slice(0, 120) });
+        if (fin.shape.includes("punycode")) a4f.push({ detail: "final host is an internationalised (punycode) name", match: fin.host });
+        if (hostIn(fin.host, OWN_HOSTS)) a4r.push({ detail: "final host is resumebooster.work", match: fin.host });
+        else if (onDomain(fin.host, input.domain)) { /* the employer's own site */ }
+        else if (hostIn(fin.host, ATS_HOSTS)) {
+          const tenant = atsTenant(fin.host, fin.path);
+          if (tenant === null) a5.push({ detail: `ATS tenant not readable on ${fin.host}`, match: fin.raw.slice(0, 120) });
+          else if (!tenantResembles(tenant, input.displayName, input.domain)) a5.push({ detail: `ATS tenant "${tenant}" does not match the employer`, match: fin.raw.slice(0, 120) });
+        } else if (hostIn(fin.host, USER_CONTENT_HOSTS)) a4f.push({ detail: `final host is a user-content host (${hostIn(fin.host, USER_CONTENT_HOSTS)})`, match: fin.host });
+        else a4f.push({ detail: `final host ${fin.host} is neither ${input.domain ?? "the poster's domain"} nor a known applicant-tracking system`, match: fin.host });
+      } else if (f.ok) a7.push({ detail: "fetch result names no final URL" });
+      if (f.cloaked) a9.push({ detail: "the page served to a browser differs from the one served to the checker (cloaking)" });
+      // A9 page content: the off-site half of a scam (form fields asking SSN/bank/card/ID upload; M1-M5 phrases).
+      const fields = (f.formFields ?? []).map((x) => foldText(x)).join(" | ");
+      const FIELD_ASK = /\b(?:ssn|social security|national insurance|ni number|national id|aadhaa?r|pan|sin\b|tax id|bank|routing|iban|sort code|account number|card number|credit card|debit card|cvv|cvc|expiry|expiration|passport|driver'?s? licen[cs]e|id (?:upload|front|back|photo|scan)|selfie|upload (?:your )?id|date of birth|dob|mother'?s maiden|pin\b|otp)\b/;
+      const fm = FIELD_ASK.exec(fields);
+      if (fm) a9.push({ detail: "the apply form asks for identity or bank data", match: fm[0] });
+    }
+  }
+
+  // ── description links (review M9): A1-A3 refuse shapes are refused; a link that fails anything is rendered as text ──
+  const { links, bareRisky } = linksInText(input.description);
+  for (const raw of links) {
+    const p = parseLink(/^www\./i.test(raw) ? `https://${raw}` : raw);
+    let bad = false;
+    const hard = p.shape.filter((s) => ["script-scheme", "userinfo", "ip-literal", "port"].includes(s));
+    if (hard.length) { a1.push({ detail: `description link: ${hard.join(",")}`, match: p.raw.slice(0, 120) }); bad = true; }
+    if (p.shape.includes("not-https") || p.shape.includes("punycode") || p.shape.includes("unparseable")) bad = true;
+    if (hostChecks(p, "description link")) bad = true;
+    if (formHost(p.host, p.path)) bad = true;
+    if (hostIn(p.host, OWN_HOSTS)) bad = true;
+    if (bad) plainTextLinks.push(raw);
+  }
+  for (const b of bareRisky) {
+    if (links.some((l) => l.toLowerCase().includes(b.host))) continue;
+    const p = parseLink(`https://${b.raw}`);
+    hostChecks(p, "description text");
+    plainTextLinks.push(b.raw);
+  }
+
+  results.push(r("A1", a1.length ? "refuse" : a1f.length ? "flag" : "pass", [...a1, ...a1f]));
+  results.push(r("A2", a2.length ? "refuse" : "pass", a2));
+  results.push(r("A3", a3.length ? "refuse" : "pass", a3));
+  results.push(r("A4", a4r.length ? "refuse" : a4f.length ? "flag" : "pass", [...a4r, ...a4f]));
+  results.push(r("A5", a5.length ? "flag" : "pass", a5));
+  results.push(r("A6", a6.length ? "flag" : "pass", a6));
+  results.push(r("A7", a7.length ? "flag" : "pass", a7));
+  results.push(r("A9", a9.length ? "flag" : "pass", a9));
+  return { results, plainTextLinks: [...new Set(plainTextLinks)] };
+}
+
+/** Count of links for Q1 (≤ 5). */
+export function linkCount(description: string): number {
+  return linksInText(description).links.length;
+}
+
+export interface EmailRuleInput {
+  email?: string;
+  posterKind: "company" | "agency" | "individual";
+  domain?: string;
+  provenEmail?: string;
+  facts?: { registrableDomain: string; freeMail: boolean; disposable: boolean };
+}
+
+/** A8: the apply/respond address. */
+export function emailRule(input: EmailRuleInput): RuleResult {
+  if (input.email === undefined) return r("A8", "pass", []);
+  const e = String(input.email).trim().toLowerCase();
+  // ^[^?&#\s]+@host$: no header injection through mailto (review M8).
+  if (!/^[^?&#\s@"<>,;:\\()[\]]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(e)) return r("A8", "refuse", [{ detail: "the address is not a plain email address", match: e.slice(0, 120) }]);
+  const f = input.facts;
+  if (!f) return r("A8", "flag", [{ detail: "address facts not gathered (fail closed)", match: e }]);
+  if (f.disposable) return r("A8", "refuse", [{ detail: "a disposable mailbox", match: e }]);
+  if (input.posterKind === "individual") {
+    if (input.provenEmail && e === input.provenEmail.trim().toLowerCase()) return r("A8", "pass", []);
+    return r("A8", "flag", [{ detail: "not the individual's proven address", match: e }]);
+  }
+  if (f.freeMail) return r("A8", "refuse", [{ detail: "free webmail is not the employer's address", match: e }]);
+  if (input.domain && f.registrableDomain === input.domain) return r("A8", "pass", []);
+  return r("A8", "flag", [{ detail: `address domain ${f.registrableDomain} is not ${input.domain ?? "the post's domain"}`, match: e }]);
+}
