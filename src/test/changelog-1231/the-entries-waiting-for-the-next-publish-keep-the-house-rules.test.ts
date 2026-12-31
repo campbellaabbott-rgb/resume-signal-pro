@@ -24,6 +24,22 @@
  * page reads yet (199, 203).
  * Held here: the file applies cleanly (in memory, nothing written), and every
  * entry keeps the nine-language rules of the 27 December test.
+ * Eight more were added the same day for what merged after them (sixteen in
+ * all; the count pinned below moved from 8 to 16 for that reason alone):
+ *   - pages for 58 US cities and 12 towns near them, and the footer row (get found 16-19);
+ *   - field-in-a-city pages and the remote, entry-level, part-time and second-chance pages (5, 6);
+ *   - the Companies A to Z letter pages (13-15);
+ *   - the pay transparency study and laws table (21, 22, 25);
+ *   - the listing-age and entry-level studies and the ghost index median fix (23, 24);
+ *   - copy link, email it and share pictures (29-31);
+ *   - ready-made city boards and the visible credit for partner sites (26, 27);
+ *   - 48 employers' own boards found through the UK register of licensed sponsors.
+ * Left out, as no seeker would notice them or they are not yet on any page:
+ * the crawl links and guards (7, 11, 12, 18), field data on page speed (8),
+ * the facts files for AI answer engines (9), language links for search engines
+ * (35), the owner's traffic dashboard (41-43), the smaller catalogue (free jobs
+ * search 4), the long-title snippet fix, and the job-alert box for these pages,
+ * whose component no page mounts yet (32).
  * Whoever applies it checks each claim live first, drops any entry whose
  * change is not served, and writes that day's verify section.
  */
@@ -75,9 +91,10 @@ function checkLanguages(e: Entry) {
 }
 
 describe("the entries waiting for the next publish", () => {
-  it("wait undated, eight of them, and apply cleanly to today's changelog (in memory)", () => {
+  it("wait undated, sixteen of them, and apply cleanly to today's changelog (in memory)", () => {
     expect(PENDING.date).toBe("DATE_OF_DEPLOY");
-    expect(ENTRIES).toHaveLength(8);
+    // 8 written first, 8 more for what merged after them (see the header).
+    expect(ENTRIES).toHaveLength(16);
     const r = applyPending({ pending: PENDING, date: "2027-01-02", read });
     expect(r.error, String(r.error)).toBeUndefined();
   });
