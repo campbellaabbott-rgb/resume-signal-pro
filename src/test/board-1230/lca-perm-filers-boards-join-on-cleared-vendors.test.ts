@@ -24,6 +24,7 @@ import { resolve } from "node:path";
 import { JOB_SOURCES } from "../../../supabase/functions/job-board/sources";
 import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/board-sources";
 import { APPENDED_127, as126 } from "./as126";
+import { APPENDED_128, as127 } from "./as127";
 import { as124 } from "./as124";
 import { CATALOG } from "../helpers/catalog";
 import { ashbyGate } from "../helpers/ashby-gate";
@@ -52,7 +53,10 @@ const LAYOFF_INDEX = readFileSync(resolve(ROOT, "supabase/functions/layoff-filin
 const listOf = (name: string) => [...(new RegExp(`const ${name}: readonly string\\[\\] = \\[([\\s\\S]*?)\\];`).exec(INDEX)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const BY_KEY = new Map(JOB_SOURCES.map((s) => [key(s), s]));
-const AT126 = as126(JOB_SOURCES);
+/** .128 (free jobs search R7) appends 16 boards after .127's last: the catalogue as .127 left it is judged here. */
+const AT127 = as127(JOB_SOURCES);
+const CATALOG_127 = CATALOG.slice(0, CATALOG.length - APPENDED_128.length);
+const AT126 = as126(AT127);
 const vendorOf = (k: string) => k.slice(0, k.indexOf(":"));
 const tokenOf = (k: string) => k.slice(k.indexOf(":") + 1);
 const bare = (t: string) => t.toLowerCase().replace(/^eu~/, "");
@@ -81,8 +85,8 @@ describe(".127 is .126 with the fixture's appends and nothing else", () => {
   });
 
   it("the whole catalogue decodes to .127's dump, the digest the verify section expects", () => {
-    expect(JOB_SOURCES.length).toBe(DUMP_127.boards);
-    expect(createHash("sha256").update(JSON.stringify(JOB_SOURCES)).digest("hex")).toBe(DUMP_127.sha256);
+    expect(AT127.length).toBe(DUMP_127.boards);
+    expect(createHash("sha256").update(JSON.stringify(AT127)).digest("hex")).toBe(DUMP_127.sha256);
     const vd = readFileSync(resolve(ROOT, "scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r6.sh"), "utf8");
     expect(vd).toContain(`VDFJ6_DIGEST_127=${DUMP_127.sha256.slice(0, 16)}`);
     expect(vd).toContain("board-1230-free-jobs-search-r6.json");
@@ -94,7 +98,7 @@ describe(".127 is .126 with the fixture's appends and nothing else", () => {
     expect(built.startsWith("2026-09-09.") && seq(built) >= seq(FX.build), built).toBe(true);
     const layoff = /export const BUILD_VERSION = "([^"]+)"/.exec(LAYOFF_INDEX)?.[1] ?? "";
     expect(layoff.startsWith("2026-12-30.") && seq(layoff) >= 6, `layoff-filings ships the copy as ${layoff}`).toBe(true);
-    expect(JOB_SOURCES.length).toBe(FX.catalogue.after);
+    expect(AT127.length).toBe(FX.catalogue.after);
     expect(FX.catalogue.before).toBe(FX.base.catalogSize);
     expect(FX.catalogue.before + FX.catalogue.appended).toBe(FX.catalogue.after);
     expect(FX.appended.length).toBe(FX.catalogue.appended);
@@ -120,7 +124,8 @@ describe(".127 is .126 with the fixture's appends and nothing else", () => {
 
   it("the bytes: about 30 a board, recorded before and after, and the upload stays under the trigger", () => {
     const now = statSync(resolve(ROOT, "supabase/functions/job-board/sources.ts")).size;
-    expect(now, "sources.ts is the size the fixture recorded").toBe(FX.bytes.sourcesAfter);
+    // .128 (free jobs search R7) appends after .127, so sources.ts has grown past the size .127 recorded.
+    expect(now, "sources.ts is at least the size the fixture recorded").toBeGreaterThanOrEqual(FX.bytes.sourcesAfter);
     const grew = FX.bytes.sourcesAfter - FX.bytes.sourcesBefore;
     expect(grew).toBeGreaterThan(0);
     expect(grew / FX.appended.length, "a packed board costs name + token + 4 bytes").toBeLessThan(40);
@@ -133,7 +138,7 @@ describe(".127 is .126 with the fixture's appends and nothing else", () => {
 describe("the appends", () => {
   it("are the last boards, in the fixture's order, under the fixture's names", () => {
     expect(APPENDED_127.length).toBe(356);
-    expect(JOB_SOURCES.slice(-FX.appended.length).map(key)).toEqual(FX.appended.map((a) => a.key));
+    expect(AT127.slice(-FX.appended.length).map(key)).toEqual(FX.appended.map((a) => a.key));
     for (const a of FX.appended) {
       const s = BY_KEY.get(a.key)!;
       expect(s.name, a.key).toBe(a.name);
@@ -148,7 +153,7 @@ describe("the appends", () => {
   });
 
   it("packed in .126's raw form, the two agencies last as labelled object rows; no other append is one", () => {
-    const tail = CATALOG.slice(-FX.appended.length);
+    const tail = CATALOG_127.slice(-FX.appended.length);
     expect(tail.map((e) => `${e.source}:${e.token}`)).toEqual(FX.appended.map((a) => a.key));
     expect(tail.filter((e) => e.form === "object").map((e) => `${e.source}:${e.token}`)).toEqual(["greenhouse:egineering", "jazzhr:techstrasolutions"]);
     expect(FX.appended.slice(-2).map((a) => a.key)).toEqual(["greenhouse:egineering", "jazzhr:techstrasolutions"]);

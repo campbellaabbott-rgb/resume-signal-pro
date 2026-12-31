@@ -15,6 +15,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { COMPANY_TOKEN_SHAPE, normalizeFilters } from "../../supabase/functions/job-board/filters";
 import { JOB_SOURCES } from "../../supabase/functions/job-board/sources";
+import { vendorBoard } from "../../supabase/functions/job-board/normalize";
 import { CATALOG } from "./helpers/catalog";
 import { codeOf } from "./helpers/strip-comments";
 
@@ -24,7 +25,9 @@ const CODE = codeOf(readFileSync(resolve(__dirname, "../../supabase/functions/jo
 const ashbyListUrl = (() => {
   const m = /s\.source === "ashby"\s*\?\s*(`https:\/\/api\.ashbyhq\.com\/posting-api\/job-board\/[^`]*`)/.exec(CODE);
   if (!m) throw new Error("listUrl's Ashby arm moved; re-point this test");
-  return new Function("s", `return ${m[1]};`) as (s: { token: string }) => string;
+  // Board .128: the arm asks for vendorBoard(s) (the token, or a source-scoped key's `board`; n2069).
+  const f = new Function("s", "vendorBoard", `return ${m[1]};`) as (s: { token: string; board?: string }, v: typeof vendorBoard) => string;
+  return (s: { token: string; board?: string }) => f(s, vendorBoard);
 })();
 
 describe("a spaced Ashby board is scoped by its own name", () => {
@@ -45,7 +48,7 @@ describe("a spaced Ashby board is scoped by its own name", () => {
 
   it("its list request sends the space encoded, and an unspaced token's request is unchanged", () => {
     expect(ashbyListUrl({ token: "Hippocratic AI" })).toBe("https://api.ashbyhq.com/posting-api/job-board/Hippocratic%20AI?includeCompensation=true");
-    for (const s of JOB_SOURCES.filter((x) => x.source === "ashby" && !x.token.includes(" "))) {
+    for (const s of JOB_SOURCES.filter((x) => x.source === "ashby" && !x.token.includes(" ") && x.board === undefined)) {
       expect(ashbyListUrl(s), s.token).toBe(`https://api.ashbyhq.com/posting-api/job-board/${s.token}?includeCompensation=true`);
     }
   });
