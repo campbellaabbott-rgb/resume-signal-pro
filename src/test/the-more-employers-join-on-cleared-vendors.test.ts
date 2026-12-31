@@ -25,16 +25,18 @@ import { M112, as111 } from "./helpers/board-112-more";
 import { as113 } from "./helpers/board-115-more";
 import { M111 } from "./helpers/board-111-demand";
 import { as121 } from "./board-1230/as121";
+import { as122, twins122 } from "./board-1230/as122";
 
 const ROOT = resolve(__dirname, "../..");
 const INDEX = codeOf(readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8"));
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 /** The catalogue .113 describes: .115's appends (helpers/board-115-more.ts) are undone. */
-const JOB_SOURCES = as113(as121(LIVE_SOURCES));
-const COPY = as113(as121(LIVE_COPY));
+const JOB_SOURCES = as113(as121(as122(LIVE_SOURCES)));
+const COPY = as113(as121(as122(LIVE_COPY)));
 const KEYS = JOB_SOURCES.map(key);
 const HAS = new Set(KEYS);
-const TWINS = JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(INDEX)?.[1] ?? ""}]`) as string[];
+/** RETIRED_TWIN_KEYS as .113 left it: .123's keys (board-1230/as122.ts) are cut from the end. */
+const TWINS = twins122(JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(INDEX)?.[1] ?? ""}]`) as string[]);
 /** The vendors the owner allows growth on, 2026-12-19. */
 const CLEAR = new Set(["greenhouse", "lever", "ashby", "workable", "teamtailor", "personio", "recruitee", "pinpoint", "jazzhr", "icims"]);
 const EXCLUDED = new Set(["workday", "oracle", "bamboohr", "smartrecruiters", "ukg", "breezy", "adp", "rippling", "paylocity"]);

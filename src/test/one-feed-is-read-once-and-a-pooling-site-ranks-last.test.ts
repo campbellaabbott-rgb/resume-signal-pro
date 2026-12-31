@@ -25,6 +25,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { JOB_SOURCES, ORACLE_CANONICAL_SITES, ORACLE_POOL_SITES } from "../../supabase/functions/job-board/sources";
 import { JOB_SOURCES as COPY } from "../../supabase/functions/layoff-filings/board-sources";
+import { as122 } from "./board-1230/as122";
 import { icimsOrgRefusal, icimsOrgScope, oracleReqKey, planOracleSubsiteVisit, rankOracleSites } from "../../supabase/functions/job-board/normalize";
 import { codeOf } from "./helpers/strip-comments";
 import * as L from "../../scripts/deploy-ledger.mjs";
@@ -33,7 +34,9 @@ vi.setConfig({ hookTimeout: 120_000, testTimeout: 60_000 });
 
 const ROOT = resolve(__dirname, "../..");
 type Src = (typeof JOB_SOURCES)[number] & { brand?: string; org?: string };
-const at = (t: string) => JOB_SOURCES.findIndex((s) => s.token === t);
+/** The places are .122's: .123 prunes eleven boards ahead of some of them (board-1230/as122.ts undoes that round). */
+const AT122 = as122(JOB_SOURCES);
+const at = (t: string) => AT122.findIndex((s) => s.token === t);
 const entry = (t: string) => JOB_SOURCES.find((s) => s.token === t) as Src | undefined;
 
 describe("iCIMS: each feed is read once, one brand or one hirer a board", () => {
@@ -68,8 +71,8 @@ describe("iCIMS: each feed is read once, one brand or one hirer a board", () => 
       [38394, "careers.pepco.com", "Potomac Electric Power Co", "PEPCO"],
       [40673, "careers.atlanticcityelectric.com", "Atlantic City Electric", "Atlantic City Electric"],
     ];
-    for (const [i, t, n, b] of placed) expect(JOB_SOURCES[i], t).toMatchObject({ source: "icims", token: t, name: n, brand: b });
-    expect(JOB_SOURCES.length).toBe(44_628); // .102: 25 out, Convergint appended; .103: 342 out, row A's 6 appended; .104: 2 out, 29 appended; .111 1 and .113 137 and .115 264 and .119 31 and .121 4 and .122 1 appended last
+    for (const [i, t, n, b] of placed) expect(AT122[i], t).toMatchObject({ source: "icims", token: t, name: n, brand: b });
+    expect(AT122.length).toBe(44_628); // .102: 25 out, Convergint appended; .103: 342 out, row A's 6 appended; .104: 2 out, 29 appended; .111 1 and .113 137 and .115 264 and .119 31 and .121 4 and .122 1 appended last
   });
 
   it("no Exelon brand board shares its printed name with another employer's board", () => {
