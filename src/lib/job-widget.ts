@@ -339,7 +339,7 @@ export const WIDGET_CREDIT_HREF = `${WIDGET_ORIGIN}/jobs`;
  * board-really-filters.test.tsx fails while the flag and the route disagree.
  */
 export const SECOND_CHANCE_HUB_PATH = "/jobs/second-chance";
-export const SECOND_CHANCE_HUB_ROUTED = false;
+export const SECOND_CHANCE_HUB_ROUTED = true;
 /** The list whose own page the hub is. */
 const SECOND_CHANCE_HUB_LIST = SCBC_LIST.id;
 
