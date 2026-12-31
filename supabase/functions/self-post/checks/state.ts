@@ -111,7 +111,7 @@ export function nextState(s: PostState, e: PostEvent): Transition {
       if (s.pendingRev === null) return no("nothing waiting");
       if (e.rev !== s.pendingRev) return no("pending revision changed since it was reviewed");
       // A renewal approved long after its window would hand out 30 fresh days to a stale post.
-      if (s.pendingKind === "renewal" && s.expiresAt && Date.parse(e.now) > Date.parse(s.expiresAt) + (RENEW_AFTER_DAYS + STALE_RENEWAL_DAYS) * DAY) return no("renewal request is stale: the poster renews again");
+      if (s.pendingKind === "renewal" && s.expiresAt && Date.parse(e.now) > Date.parse(s.expiresAt) + (RENEW_AFTER_DAYS + STALE_RENEWAL_DAYS) * DAY) return no("renewal request is stale: it lapses on the next expire sweep");
       if (s.status === "waiting_review") {
         if (s.pendingKind === "renewal") return done(renewed(s, s.pendingRev, e.now));
         return done(goLive(s, s.pendingRev, e.now));
@@ -136,6 +136,10 @@ export function nextState(s: PostState, e: PostEvent): Transition {
       return done({ ...s, status: "closed", pendingRev: null, pendingKind: null, closeReason: e.reason });
     }
     case "expire": {
+      // A renewal left waiting past the approval limit lapses, so the poster can post afresh.
+      if (s.status === "waiting_review" && s.pendingKind === "renewal" && s.expiresAt && Date.parse(e.now) > Date.parse(s.expiresAt) + (RENEW_AFTER_DAYS + STALE_RENEWAL_DAYS) * DAY) {
+        return done({ ...s, status: "expired", pendingRev: null, pendingKind: null });
+      }
       if (s.status !== "live") return no(`expire from ${s.status}`);
       if (!s.expiresAt || Date.parse(e.now) < Date.parse(s.expiresAt)) return no("not yet expired");
       // A renewal already waiting for the owner keeps waiting; the post leaves the board meanwhile.

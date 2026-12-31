@@ -41,6 +41,10 @@ export function parseLink(raw: string): ParsedLink {
 }
 
 /** Dot look-alikes written into text to dodge link detection: 。．｡ and "[.]", "(.)", "[dot]", "(dot)". */
+const FRAMEWORK_NAMES = new Set(["asp.net", "ado.net", "vb.net", "dot.net", "socket.io", "node.js", "vue.js", "next.js", "three.js", "chart.js", "d3.js", "express.js", "nuxt.js", "nest.js", "ember.js", "backbone.js", "p5.js", "tf.js", "ml5.js", "sails.js", "deno.land"]);
+/** Code and documentation hosts a project brief points at: shown as text, never "an off-site page". */
+const DOC_HOSTS = ["github.com", "gitlab.com", "bitbucket.org", "readthedocs.io", "readthedocs.org", "npmjs.com", "pypi.org", "developer.mozilla.org", "stackoverflow.com", "huggingface.co", "kaggle.com", "arxiv.org", "wikipedia.org"];
+const isDocHost = (h: string) => Boolean(hostIn(h, DOC_HOSTS)) || /^docs?\./.test(h) || /^developers?\./.test(h);
 const SPACED_TLDS = "com|net|org|io|ai|app|dev|xyz|site|online|info|biz|ru|cn|ly|gg";
 export function unmaskDots(t: string): string {
   return t.replace(/[\u3002\uFF0E\uFF61]/g, ".").replace(/\s?[[(](?:\.|dot)[\])]\s?/gi, ".")
@@ -57,7 +61,10 @@ const A1_REFUSE = new Set(["whitespace-or-control", "script-scheme", "unparseabl
 /** Links written in a description: full URLs, `www.` hosts, and bare hosts of the A2/A3/A6 lists (`wa.me/…`, `bit.ly/…`). */
 export function linksInText(text: string): { links: string[]; bareRisky: Array<{ raw: string; host: string }>; bareHosts: Array<{ raw: string; host: string; index: number }> } {
   const t = unmaskDots(String(text ?? "").normalize("NFKC").replace(/[\u200B-\u200F\u2060\uFEFF\u00AD]/g, ""));
-  const links = [...t.matchAll(/\b(?:https?|ftp):\/\/?[^\s<>"')\]]+|\b(?:javascript|data|vbscript):[^\s<>"']+|\b(?:tg|whatsapp|viber|skype|weixin|sgnl|threema):\/{0,2}[a-z0-9][^\s<>"')\]]*|\bwww\.[^\s<>"')\]]+|(?<![:\w/])\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+[^\s<>"')\]]*/gi)].map((m) => m[0].replace(/[.,;:!?]+$/, ""));
+  const linkMatches = [...t.matchAll(/\b(?:https?|ftp):\/\/?[^\s<>"')\]]+|\b(?:javascript|data|vbscript):[^\s<>"']+|\b(?:tg|whatsapp|viber|skype|weixin|sgnl|threema):\/{0,2}[a-z0-9][^\s<>"')\]]*|\bwww\.[^\s<>"')\]]+|(?<![:\w/])\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+[^\s<>"')\]]*/gi)];
+  const links = linkMatches.map((m) => m[0].replace(/[.,;:!?]+$/, ""));
+  const spans = linkMatches.map((m) => [m.index ?? 0, (m.index ?? 0) + m[0].length] as const);
+  const inLink = (i: number) => spans.some(([a, b]) => i >= a && i < b);
   const bareRisky: Array<{ raw: string; host: string }> = [];
   const folded = foldText(t).replace(/\s*\.\s*(?=(?:me|ly|gg|co|com|gle|ee|im|to)\b)/g, ".");
   for (const m of folded.matchAll(/(?<![\w@.-])((?:[a-z0-9-]+\.)+[a-z]{2,})(?:\/[^\s<>"')\]]*)?/g)) {
@@ -66,10 +73,13 @@ export function linksInText(text: string): { links: string[]; bareRisky: Array<{
   }
   // Every other bare host ("acme-onboarding.io/start"), outside full links and email addresses.
   const bareHosts: Array<{ raw: string; host: string; index: number }> = [];
-  for (const m of t.toLowerCase().matchAll(BARE_HOST)) {
-    if (links.some((l) => l.toLowerCase().includes(m[1]))) continue;
-    if (bareRisky.some((b) => b.host === m[1])) continue;
-    bareHosts.push({ raw: m[0], host: m[1], index: m.index ?? 0 });
+  for (const m of t.matchAll(BARE_HOST)) {
+    const host = m[1].toLowerCase();
+    if (inLink(m.index ?? 0)) continue;
+    if (bareRisky.some((b) => b.host === host)) continue;
+    // Framework names that end like a host ("ASP.NET", "Socket.IO") are not links.
+    if (FRAMEWORK_NAMES.has(host) || (!m[2] && /[A-Z]/.test(m[1]) && !/^www\./i.test(m[1]))) continue;
+    bareHosts.push({ raw: m[0].replace(/[.,;:!?]+$/, ""), host, index: m.index ?? 0 });
   }
   return { links, bareRisky, bareHosts };
 }
@@ -177,6 +187,7 @@ export function linkRules(input: LinkRuleInput): { results: RuleResult[]; plainT
 
   // ── description links (review M9): A1-A3 refuse shapes are refused; a link that fails anything is rendered as text ──
   const { links, bareRisky, bareHosts } = linksInText(input.description);
+  const linkHosts = new Set(links.map((l) => parseLink(/^www\./i.test(l) ? `https://${l}` : l.startsWith("//") ? `https:${l}` : l).host).filter(Boolean));
   const textForNear = unmaskDots(input.description);
   for (const raw of links) {
     const p = parseLink(/^www\./i.test(raw) ? `https://${raw}` : raw.startsWith("//") ? `https:${raw}` : raw);
@@ -196,9 +207,11 @@ export function linkRules(input: LinkRuleInput): { results: RuleResult[]; plainT
       // Not fetched in this round and not the poster's: it shows as text, and an ask beside it goes to the owner.
       bad = true;
       const at = Math.max(0, textForNear.indexOf(raw));
+      if (!isDocHost(p.host)) {
       const near = foldText(textForNear.slice(Math.max(0, at - 120), at));
       if (/\b(?:complete|fill\w*|submit|register|sign ?up|log ?in|download|install|onboard\w*|form|portal|apply|verif\w*|pay\w*|enter your|upload|click)\b/.test(near)) {
         a4f.push({ detail: "description sends applicants to a page that is neither the poster's domain nor an applicant-tracking system", match: p.raw.slice(0, 120) });
+      }
       }
     }
     if (bad) plainTextLinks.push(raw);
@@ -207,13 +220,15 @@ export function linkRules(input: LinkRuleInput): { results: RuleResult[]; plainT
   for (const b of bareHosts) {
     if (onDomain(b.host, input.domain) || hostIn(b.host, ATS_HOSTS)) continue;
     plainTextLinks.push(b.raw);
+    if (isDocHost(b.host)) continue;
     const near = foldText(textForNear.slice(Math.max(0, b.index - 120), b.index));
     if (/\b(?:at|on|via|visit|go to|open|here|link|portal|form)\s*:?\s*$/.test(near) && /\b(?:complete|fill\w*|submit|register|sign ?up|log ?in|download|install|onboard\w*|form|portal|apply|verif\w*|pay\w*|enter your|upload|click)\b/.test(near)) {
       a4f.push({ detail: "description sends applicants to a page that is neither the poster's domain nor an applicant-tracking system", match: b.raw.slice(0, 120) });
     }
   }
   for (const b of bareRisky) {
-    if (links.some((l) => l.toLowerCase().includes(b.host))) continue;
+    // Skipped only when it IS one of the written links (same host), never because some link's text contains it.
+    if (linkHosts.has(b.host)) continue;
     const p = parseLink(`https://${b.raw}`);
     hostChecks(p, "description text");
     plainTextLinks.push(b.raw);

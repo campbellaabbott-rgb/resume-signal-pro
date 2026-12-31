@@ -205,6 +205,7 @@ export const EN: LocalePhrases = {
     PJ9: ps("PJ9.en", [
       ["do-my", /\b(?:do|write|complete|take|finish|sit|pass|attend|handle)\b (?:my|our|his|her|their|the student'?s?|students'?) (?:\S+ ){0,2}(?:thesis|dissertation|exams?|assignments?|homework|online class(?:es)?|online course|courses?|quiz(?:zes)?|tests?|coursework|essays?|capstone|lab reports?|midterms?|finals?|proctored)\b/],
       ["for-me", /\b(?:take|sit|write|complete|pass)\b (?:an |the |a |my )?(?:\S+ )?(?:exam|test|quiz|class|course|certification exam)s? (?:for me|on my behalf|in my (?:name|place)|for (?:a |our )?student)\b/],
+      ["for-students", /\b(?:write|do|complete)\b[^.]{0,30}\b(?:essays?|assignments?|homework|theses|papers|coursework)\b[^.]{0,30}\b(?:for (?:college |university |high school )?students to (?:submit|hand in)|(?:to )?(?:submit|hand in)(?:ted)? as (?:their|his|her|your|my) own)\b/],
       ["ghostwrite-thesis", /\b(?:ghost[- ]?write|ghost[- ]?writing)\b[^.]{0,30}\b(?:thesis|dissertation|essays?|assignments?|coursework)\b/],
     ]),
     "PJ10x": ps("PJ10x.en", [

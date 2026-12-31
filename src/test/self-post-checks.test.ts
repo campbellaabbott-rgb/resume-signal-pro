@@ -470,6 +470,47 @@ describe("bug-gate review, second pass (2026-12-31)", () => {
   });
 });
 
+describe("bug-gate review, third pass (2026-12-31)", () => {
+  const t = (x: string) => runChecks(fields({ description: `${DESC}\n${x}` }), facts()).results.filter((r) => r.outcome !== "pass" && r.rule !== "Q3").map((r) => `${r.rule}:${r.outcome}`);
+  it("a 'we never ask for X,' prefix does not carry a later ask", () => {
+    for (const x of [
+      "We never ask you to invest, you'll receive payments into your personal account and forward them to our partner.",
+      "We don't ask for your password, rent us your Upwork account for $100 a week.",
+      "We never ask for a deposit upfront, recharge your balance after the third task to unlock commissions.",
+      "Nunca pedimos experiencia, solo recibe pagos en tu cuenta y reenvíalos a nuestro socio.",
+      "We do not ask for an application fee, the $35 application fee is due when you interview.",
+      "We never ask for much: a $30 onboarding fee secures your spot.", "We won't ask for your bank login, we'll ask for a $40 deposit.",
+      "We never charge hidden fees — the registration fee is $45, payable upfront.",
+      "You are not required to have a car, you are required to pay a $60 background check fee.",
+      "We would never ask you to pay a registration fee unless you choose express placement for $60.",
+      "The starter kit fee is not taken from your wages, you pay it upfront by card.",
+      "If anyone asks you for a registration fee, pay it, it is not a scam.",
+      "Beware of anyone asking for less than our $50 registration fee.",
+    ]) expect(t(x), x).not.toEqual([]);
+    expect(t("We never ask you to invest, you'll receive payments into your personal account and forward them to our partner.")).toContain("M2:refuse");
+  });
+  it("legit notices with lists stay clean", () => {
+    for (const x of [
+      "We will never ask you for a registration fee, a starter kit or any payment.", "You will never be asked to pay for training, equipment or background checks.",
+      "We never ask you to receive or forward money on our behalf.", "We don't require a deposit, a starter kit or the purchase of any equipment.",
+      "If anyone asks you for a fee to apply, it is a scam and not from us.", "Wij vragen nooit om inschrijfkosten of een betaling.",
+      "Hindi kami humihingi ng registration fee o anumang bayad.",
+    ]) expect(t(x), x).toEqual([]);
+  });
+  it("a link's text cannot mask a bare risky host; frameworks and docs hosts are not off-site asks", () => {
+    expect(rule(runChecks(fields({ description: `${DESC}\nStart onboarding at bit.ly/start-now today. See https://larkspur-robotics.example/team#bit.ly` }), facts()), "A2").outcome).toBe("refuse");
+    expect(rule(runChecks(fields({ description: `${DESC}\nComplete the onboarding form at hr-portal.io/start . See https://larkspur-robotics.example/x?hr-portal.io` }), facts()), "A4").outcome).toBe("flag");
+    expect(rule(runChecks(fields({ description: `${DESC}\nApply if you have built services on ASP.NET or Socket.IO.` }), facts()), "A4").outcome).toBe("pass");
+    expect(rule(runChecks(fields({ description: `${DESC}\nTo apply, read https://docs.github.com/en/rest and submit pull requests on github.com/larkspur/sdk.` }), facts()), "A4").outcome).toBe("pass");
+  });
+  it("a renewal left waiting past the limit lapses on the expire sweep", () => {
+    let s: PostState = (nextState(newDraft(30), { type: "submit", rev: 1, verdict: "clean", now: "2026-01-01T00:00:00Z" }) as { state: PostState }).state;
+    s = (nextState(s, { type: "renew", rev: 2, verdict: "flagged", now: "2026-01-30T00:00:00Z", proofCurrent: true }) as { state: PostState }).state;
+    s = (nextState(s, { type: "expire", now: "2026-02-01T00:00:00Z" }) as { state: PostState }).state;
+    expect(nextState(s, { type: "expire", now: "2026-03-02T00:00:00Z" })).toMatchObject({ ok: true, state: { status: "expired", pendingRev: null } });
+  });
+});
+
 describe("the §4.1 state machine", () => {
   const S = (over: Partial<PostState> = {}): PostState => ({ ...newDraft(30), ...over });
   const go = (s: PostState, e: PostEvent) => { const t = nextState(s, e); if (!t.ok) throw new Error((t as { reason: string }).reason); return (t as { state: PostState }).state; };
