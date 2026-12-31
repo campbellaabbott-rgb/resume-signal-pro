@@ -617,7 +617,7 @@ export function cityPlacesFrom(c: CityPage, rows: ReadonlyArray<Record<string, u
 /** The pieces of a stated place that names several ("Chicago, IL; Naperville, IL", "A · B"). */
 // ("or" in lower case only: "Hillsboro, OR 97123" is Oregon, not two places.)
 // ("OR"/"Or" split only before "<Town>, <State>": "Austin, TX OR Dallas, Texas", never "Hillsboro, OR 97123".)
-const statedPieces = (stated: string) => stated.split(/[;\u00b7\u2022|/]|\s+or\s+|\s+O[Rr]\s+(?=[A-Z][A-Za-z.'\- ]*,\s*[A-Z])/);
+const statedPieces = (stated: string) => stated.split(/[;\u00b7\u2022|/]|\s+or\s+|\s+O[Rr]\s+(?=(?:[A-Z][A-Za-z.'\-]*\s?)+,\s*(?:[A-Z]{2}\b|[A-Z][a-z]+))/);
 
 /**
  * Whether `name` (lower case) stands in `place` (lower case) as a town of its
