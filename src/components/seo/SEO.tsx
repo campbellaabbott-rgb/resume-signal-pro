@@ -5,6 +5,7 @@ import { publicPath } from "@/lib/public-href";
 import { supersedePrerenderedTags } from "@/lib/prerendered-head";
 import { bakedHeadFor, supersedeBakedTitleAndShareTags } from "./baked-head";
 import { supersedeBakedJsonLd } from "./PageJsonLd";
+import { shareCardFor } from "../../../scripts/share-cards.mjs";
 
 const SITE = "https://resumebooster.work";
 
@@ -42,7 +43,13 @@ interface SEOProps {
 // leaves both beside each other (see prerendered-head.ts).
 export function SEO({ title, description, path, image, noIndex, canonicalPath, preferBakedHead }: SEOProps) {
   const url = `${SITE}${publicPath(canonicalPath ?? path)}`;
-  const ogImage = image ?? `${SITE}/og-image.png`;
+  // THE PAGE FAMILY'S OWN SHARE CARD (get-found round 29): the same lookup
+  // the bake writes into the head a link preview reads, by the page's own
+  // path (as the bake keys it), with its alt text and size. An address no
+  // family claims keeps the static head's card, and so does a noindex page.
+  const card = shareCardFor(path, { live: !noIndex });
+  const ogImage = image ?? (card.id ? card.image : `${SITE}/og-image.png`);
+  const ogAlt = image ? null : card.alt;
   // Only an indexable page's own baked head is kept: a stub or a duplicate
   // pointing at its twin describes itself, not what React renders over it.
   // AND ONLY FOR A READER OF THE BAKE'S LANGUAGE: the bake writes English, and
@@ -71,11 +78,17 @@ export function SEO({ title, description, path, image, noIndex, canonicalPath, p
       <meta property="og:description" content={shownDescription} />
       <meta property="og:url" content={url} />
       <meta property="og:image" content={ogImage} />
+      {!image && <meta property="og:image:type" content={card.type} />}
+      {!image && <meta property="og:image:width" content={String(card.width)} />}
+      {!image && <meta property="og:image:height" content={String(card.height)} />}
+      {ogAlt && <meta property="og:image:alt" content={ogAlt} />}
 
       <meta name="twitter:title" content={shownTitle} />
       <meta name="twitter:description" content={shownDescription} />
       <meta name="twitter:url" content={url} />
+      <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:image" content={ogImage} />
+      {ogAlt && <meta name="twitter:image:alt" content={ogAlt} />}
     </Helmet>
   );
 }
