@@ -1951,16 +1951,26 @@ employer stored them; the API, and so the form, lists them by `position`
 
 The reader is handed its fetch. It reads the page only to the offer's
 closing brace (by 393 KB on every page measured; a page is up to 2.3 MB) and
-cancels the rest of the body. It answers the offer only when the page's
-offer has the posting's own externalId and slug. A page it does not know is
-null, never a guess. The order: the page first; the keyless API only when
-the page gave nothing and the API is not gone (before 2027-02-10, and until
-it answers 401 or 410 once in the isolate). A 429, a 5xx or no answer is
+cancels the rest of the body (the scan keeps its place between chunks). It
+answers the offer only when the page's offer has the posting's own
+externalId (a renamed slug still reads). A page it does not know is null,
+never a guess. The order: the page first; the keyless API only when the page
+gave nothing and the API is not gone for that tenant (before 2027-02-10, and
+until that tenant's API answers 401 or 410 in the isolate: per tenant, as
+job-board's list read keeps it, so one private tenant or archived offer does
+not switch the fallback off for every other). A 429, a 5xx or no answer is
 "busy", which the form reader reports as unreachable, as it always has.
 
-A redirect is followed once, and only to the same /o/{slug} on an https host
-that is a name, not a number (a tenant on its own domain), on the default
-port and with no credentials.
+Redirects (review M2, L1): the page read follows one, to an offer page
+/o/{any slug} (a tenant on its own domain, or a renamed slug); the API read
+follows one, to the same /api/offers/{id} on a recruitee.com host, as the old
+read (which followed redirects) did. Either only over https, on the default
+port, with no credentials, to a public DNS name: never a number, a trailing
+dot, a local suffix (localhost, local, internal, test, lan, home.arpa ...) or
+a wildcard-DNS name (nip.io, sslip.io).
+
+job-board's application-questions answer says which path served it (`from`:
+page or api), so the verify line can tell a page read from the fallback.
 ```
 
 ## s1124

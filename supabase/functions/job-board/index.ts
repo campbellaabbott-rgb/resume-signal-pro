@@ -9524,7 +9524,7 @@ async function handleRequest(req: Request): Promise<Response> {
           if (v === "required" || v === "optional") requirements.push(`${name} (${v})`);
         }
         // Rationale: docs/job-board-index-notes.md#t105-131
-        return json({ vendor: source, supported: true, questions, requirements });
+        return json({ vendor: source, supported: true, questions, requirements, from: read.from });
       }
 
       // Rationale: docs/job-board-index-notes.md#n276

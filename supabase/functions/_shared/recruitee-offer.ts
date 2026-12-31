@@ -50,34 +50,45 @@ export function decodeAttr(s: string): string {
     .replace(/&amp;/g, "&");
 }
 
+/** Where a scan of entity-encoded JSON stands: kept between chunks, so each chunk is scanned once. */
+export type ScanState = { i: number; depth: number; inStr: boolean };
+
 /**
- * Where the object opened at `open` (its "{") closes in entity-encoded JSON, or -1 while it has not.
- * Inside a string every quote is &quot; and an escaped one is \&quot;; braces are never encoded.
+ * Where the object opened at state.i (its "{") closes in entity-encoded JSON, or -1 while it has not; the state then
+ * stands where the scan stopped, before any reference the text cuts off. Inside a string every quote is &quot; and an
+ * escaped one is \&quot;; braces are never encoded.
  */
-export function objectEnd(raw: string, open: number): number {
-  let depth = 0;
-  let inStr = false;
-  for (let i = open; i < raw.length;) {
+export function scanObject(raw: string, st: ScanState): number {
+  for (let i = st.i; i < raw.length;) {
     const c = raw[i];
-    if (inStr && c === "\\") {
+    if (st.inStr && c === "\\") {
       // An escape takes the next character, or the whole reference that spells it.
       const n = raw[i + 1];
-      if (n === undefined) return -1;
+      if (n === undefined) { st.i = i; return -1; }
       if (n === "&") {
         const semi = raw.indexOf(";", i + 2);
-        if (semi < 0) return -1;
+        if (semi < 0) { st.i = i; return -1; }
         i = semi + 1;
       } else i += 2;
       continue;
     }
-    if (c === "&" && raw.startsWith("&quot;", i)) { inStr = !inStr; i += 6; continue; }
-    if (!inStr) {
-      if (c === "{") depth++;
-      else if (c === "}" && --depth === 0) return i + 1;
+    if (c === "&") {
+      if (raw.length - i < 6 && "&quot;".startsWith(raw.slice(i))) { st.i = i; return -1; }
+      if (raw.startsWith("&quot;", i)) { st.inStr = !st.inStr; i += 6; continue; }
+    }
+    if (!st.inStr) {
+      if (c === "{") st.depth++;
+      else if (c === "}" && --st.depth === 0) { st.i = i + 1; return i + 1; }
     }
     i++;
   }
+  st.i = raw.length;
   return -1;
+}
+
+/** scanObject from a fresh state: where the object opened at `open` closes, or -1. */
+export function objectEnd(raw: string, open: number): number {
+  return scanObject(raw, { i: open, depth: 0, inStr: false });
 }
 
 /** appConfig.offer's entity-encoded text, read off the stream; null on a page this does not know. */
@@ -87,6 +98,8 @@ export async function readOfferProps(body: ReadableStream<Uint8Array>, maxBytes 
   let text = "";
   let seen = 0;
   let from = -1; // where the props start, once seen
+  let open = -1;
+  let st: ScanState | null = null;
   try {
     for (;;) {
       const { value, done } = await reader.read();
@@ -100,12 +113,14 @@ export async function readOfferProps(body: ReadableStream<Uint8Array>, maxBytes 
         else text = text.slice(-PROPS_MARK.length);
       }
       if (from >= 0) {
-        const k = text.indexOf(OFFER_KEY);
         const close = text.indexOf('"'); // the attribute's own closing quote: the props ended
-        if (k >= 0 && (close < 0 || k < close)) {
-          const open = k + OFFER_KEY.length - 1;
-          const end = objectEnd(text, open);
-          if (end > 0 && (close < 0 || end <= close)) return text.slice(open, end);
+        if (!st) {
+          const k = text.indexOf(OFFER_KEY);
+          if (k >= 0 && (close < 0 || k < close)) { open = k + OFFER_KEY.length - 1; st = { i: open, depth: 0, inStr: false }; }
+        }
+        if (st) {
+          const end = scanObject(close < 0 ? text : text.slice(0, close), st);
+          if (end > 0) return text.slice(open, end);
         }
         if (close >= 0) return null;
       }
@@ -122,7 +137,7 @@ const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? 
 const setting = (v: unknown): string => (v === "required" || v === "optional" ? v : "off");
 
 /** The page's offer in the API's field names; null when it is not the one asked for or has a shape this does not know. */
-export function offerFromProps(offerJson: string, want: { id?: string | null; slug?: string | null }): RecruiteeOffer | null {
+export function offerFromProps(offerJson: string, want: { id?: string | null }): RecruiteeOffer | null {
   let o: J | null;
   try { o = obj(JSON.parse(decodeAttr(offerJson))); } catch { return null; }
   if (!o) return null;
@@ -130,7 +145,6 @@ export function offerFromProps(offerJson: string, want: { id?: string | null; sl
   const slug = str(o.slug) ?? "";
   if (!id || id === "NaN" || !slug) return null;
   if (want.id && want.id !== id) return null;
-  if (want.slug && want.slug !== slug) return null;
   const lang = str(o.primaryLangCode) ?? (Array.isArray(o.langCodes) ? str(o.langCodes[0]) : null);
   const trOf = (x: J | null): J => obj(obj(x?.translations)?.[lang ?? ""]) ?? {};
   const t = trOf(o);
@@ -165,14 +179,24 @@ const discard = (r: Response | null | undefined) => {
   try { void r?.body?.cancel().catch(() => {}); } catch { /* consumed or no body */ }
 };
 
-/** A redirect the reader follows: once, to the same /o/{slug} on an https host named, not numbered (a tenant on its own domain). */
-function sameOfferElsewhere(location: string | null, slug: string, base: string): string | null {
+/** A host a redirect may reach: a public DNS name, never a number, a local name or a trailing dot. */
+function publicHost(h: string): boolean {
+  if (!h.includes(".") || h.endsWith(".") || h.startsWith("[") || h.includes(":") || /^[\d.]+$/.test(h)) return false;
+  return !/(?:^|\.)(?:localhost|local|internal|test|invalid|example|home\.arpa|lan|intranet|corp)$/i.test(h) && !/\.nip\.io$|\.sslip\.io$/i.test(h);
+}
+
+/**
+ * A redirect the reader follows, once: https, the default port, no credentials, a public name, and a path `path`
+ * accepts: an offer page /o/{any slug} (a tenant on its own domain, or a renamed slug: the offer is matched by its id),
+ * or the same API path on a recruitee.com host.
+ */
+function redirectTo(location: string | null, base: string, path: (to: URL) => boolean): string | null {
   let to: URL;
   try { to = new URL(location ?? "", base); } catch { return null; }
   if (to.protocol !== "https:" || to.username || to.password || (to.port !== "" && to.port !== "443")) return null;
-  if (/^[\d.]+$/.test(to.hostname) || to.hostname.includes(":") || to.hostname.startsWith("[") || !to.hostname.includes(".")) return null;
-  return to.pathname.replace(/\/+$/, "") === `/o/${slug}` ? to.toString() : null;
+  return publicHost(to.hostname.toLowerCase()) && path(to) ? to.toString() : null;
 }
+const offerPath = (to: URL) => { const seg = to.pathname.split("/").filter(Boolean); return seg.length >= 2 && seg[0] === "o" && SLUG.test(seg[1]); };
 
 export type OfferRead =
   | { kind: "offer"; from: "page" | "api"; offer: RecruiteeOffer }
@@ -180,13 +204,13 @@ export type OfferRead =
   /** The host answered 429 or 5xx, or did not answer: a later try may differ. */
   | { kind: "busy" };
 
-/** Process-wide: the keyless API answered 401/410 once, so it is not asked again. */
-let apiGone = false;
-export function recruiteeApiGone(now = Date.now()): boolean {
-  return apiGone || now >= RECRUITEE_API_ENDS_AT;
+/** Tenants whose keyless API answered 401 or 410 in this isolate: not asked again (job-board keeps the same per-board set). */
+const API_GONE = new Set<string>();
+export function recruiteeApiGone(token: string, now = Date.now()): boolean {
+  return now >= RECRUITEE_API_ENDS_AT || API_GONE.has(token.toLowerCase());
 }
 /** Tests only. */
-export function resetRecruiteeApiGone(): void { apiGone = false; }
+export function resetRecruiteeApiGone(): void { API_GONE.clear(); }
 
 /**
  * The offer behind a posting: its own page first; the keyless API only when the page gave nothing and the API is not
@@ -203,24 +227,32 @@ export async function readRecruiteeOffer(
       const url = `https://${token.toLowerCase()}.recruitee.com/o/${slug}`;
       let res = await get(url, { redirect: "manual", headers: { accept: "text/html" } });
       if (res.status >= 300 && res.status < 400) {
-        const next = sameOfferElsewhere(res.headers.get("location"), slug, url);
+        const next = redirectTo(res.headers.get("location"), url, offerPath);
         discard(res);
         res = next ? await get(next, { redirect: "manual", headers: { accept: "text/html" } }) : res;
       }
       if (res.status === 429 || res.status >= 500) { busy = true; discard(res); }
       else if (res.status === 200 && res.body) {
         const props = await readOfferProps(res.body);
-        const offer = props ? offerFromProps(props, { id, slug }) : null;
+        const offer = props ? offerFromProps(props, { id }) : null;
         if (offer) return { kind: "offer", from: "page", offer };
       } else discard(res);
     } catch {
       busy = true;
     }
   }
-  if (recruiteeApiGone(now)) return busy ? { kind: "busy" } : { kind: "none" };
+  if (recruiteeApiGone(token, now)) return busy ? { kind: "busy" } : { kind: "none" };
   try {
-    const res = await get(`https://${token.toLowerCase()}.recruitee.com/api/offers/${id}`, { redirect: "manual" });
-    if (RECRUITEE_API_GONE.has(res.status)) { apiGone = true; discard(res); return busy ? { kind: "busy" } : { kind: "none" }; }
+    const apiUrl = `https://${token.toLowerCase()}.recruitee.com/api/offers/${id}`;
+    let res = await get(apiUrl, { redirect: "manual" });
+    if (res.status >= 300 && res.status < 400) {
+      // The old read followed redirects (a renamed tenant): one, to the same API path on a recruitee.com host.
+      const next = redirectTo(res.headers.get("location"), apiUrl, (to) => to.hostname.toLowerCase().endsWith(".recruitee.com") && to.pathname === `/api/offers/${id}`);
+      discard(res);
+      if (!next) return busy ? { kind: "busy" } : { kind: "none" };
+      res = await get(next, { redirect: "manual" });
+    }
+    if (RECRUITEE_API_GONE.has(res.status)) { API_GONE.add(token.toLowerCase()); discard(res); return busy ? { kind: "busy" } : { kind: "none" }; }
     if (res.status === 429 || res.status >= 500) { discard(res); return { kind: "busy" }; }
     if (res.status !== 200) { discard(res); return busy ? { kind: "busy" } : { kind: "none" }; }
     let j: J | null;

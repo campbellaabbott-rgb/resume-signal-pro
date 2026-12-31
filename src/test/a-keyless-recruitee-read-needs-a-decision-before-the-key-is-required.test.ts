@@ -61,10 +61,10 @@ const careerPathWired = (src: string) => {
 const offerPageWired = (src: string) => {
   const code = codeOf(src);
   const page = code.indexOf("readOfferProps(res.body)");
-  const gate = code.indexOf("if (recruiteeApiGone(now))");
+  const gate = code.indexOf("if (recruiteeApiGone(token, now))");
   const api = code.search(KEYLESS);
   return SHARED_ENDS_AT === RECRUITEE_API_ENDS_AT && RECRUITEE_API_GONE.has(401) && RECRUITEE_API_GONE.has(410)
-    && page >= 0 && gate > page && api > gate && /apiGone = true/.test(code);
+    && page >= 0 && gate > page && api > gate && /API_GONE\.add\(token\.toLowerCase\(\)\)/.test(code);
 };
 const uncovered = (f: string, src: string) => {
   const n = keylessReads(src);
@@ -102,8 +102,8 @@ describe("the matcher", () => {
     expect(uncovered("supabase/functions/job-board/index.ts", src.replace("|| RECRUITEE_API_GONE.has(token)", ""))).toBe(1);
     const shared = readFileSync(resolve(__dirname, "../..", "supabase/functions/_shared/recruitee-offer.ts"), "utf8");
     // Unwired (the API asked whatever the date, or never marked gone), the offer read counts again.
-    expect(uncovered("supabase/functions/_shared/recruitee-offer.ts", shared.replace("if (recruiteeApiGone(now))", "if (false)"))).toBe(1);
-    expect(uncovered("supabase/functions/_shared/recruitee-offer.ts", shared.replace("apiGone = true", "apiGone = false"))).toBe(1);
+    expect(uncovered("supabase/functions/_shared/recruitee-offer.ts", shared.replace("if (recruiteeApiGone(token, now))", "if (false)"))).toBe(1);
+    expect(uncovered("supabase/functions/_shared/recruitee-offer.ts", shared.replace("API_GONE.add(token.toLowerCase())", "void 0"))).toBe(1);
   });
 });
 

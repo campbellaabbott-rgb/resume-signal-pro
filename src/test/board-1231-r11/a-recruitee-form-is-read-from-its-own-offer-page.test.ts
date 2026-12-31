@@ -120,7 +120,7 @@ describe("the stream reader", () => {
     const props = await readOfferProps(body);
     expect(props).not.toBeNull();
     const fx = FX.offers.find((x) => x.id === "2842059")!;
-    const o = offerFromProps(props!, { id: fx.id, slug: fx.slug });
+    const o = offerFromProps(props!, { id: fx.id });
     expect(o?.id).toBe("2842059");
     expect(o?.open_questions.length).toBe(2);
     expect(state.cancelled).toBe(true);
@@ -143,12 +143,11 @@ describe("the stream reader", () => {
     expect(await readOfferProps(chunked(late, 65_536).body)).toBeNull();
   });
 
-  it("takes only the offer the posting names: another offer's id or slug is no form", () => {
+  it("takes only the offer the posting names: another offer's id is no form (a renamed slug still is)", () => {
     const fx = FX.offers[1];
     const raw = encodeAttr(JSON.stringify(fx.page));
-    expect(offerFromProps(raw, { id: fx.id, slug: fx.slug })?.id).toBe(fx.id);
-    expect(offerFromProps(raw, { id: "1", slug: fx.slug })).toBeNull();
-    expect(offerFromProps(raw, { id: fx.id, slug: "another-offer" })).toBeNull();
+    expect(offerFromProps(raw, { id: fx.id })?.id).toBe(fx.id);
+    expect(offerFromProps(raw, { id: "1" })).toBeNull();
     expect(offerFromProps(encodeAttr(JSON.stringify({ ...fx.page, openQuestions: undefined })), { id: fx.id })).toBeNull();
   });
 });
@@ -168,7 +167,9 @@ describe("the order and the fallback", () => {
   it("asks the API only when the page gave nothing, and never once it answered 401 or after 2027-02-10", async () => {
     const pageDown = fakeFetch({}, { [apiUrl(fx)]: jsonRes({ error: "Unauthorized" }, 401) });
     expect((await readRecruiteeOffer(fx.token, fx.id, applyUrl(fx), pageDown.f, TODAY)).kind).toBe("none");
-    expect(recruiteeApiGone(TODAY)).toBe(true);
+    expect(recruiteeApiGone(fx.token, TODAY)).toBe(true);
+    // Only that tenant: another tenant's API is still asked.
+    expect(recruiteeApiGone("another-tenant", TODAY)).toBe(false);
     const again = fakeFetch({}, { [apiUrl(fx)]: jsonRes({ offer: fx.api }) });
     expect((await readRecruiteeOffer(fx.token, fx.id, applyUrl(fx), again.f, TODAY)).kind).toBe("none");
     expect(again.calls.map((c) => c.url)).toEqual([pageUrl(fx)]);
@@ -180,6 +181,15 @@ describe("the order and the fallback", () => {
     const page = fakeFetch({ [pageUrl(fx)]: html(pageOf(fx)) }, {});
     const read = await readRecruiteeOffer(fx.token, fx.id, applyUrl(fx), page.f, RECRUITEE_API_ENDS_AT);
     expect(read.kind === "offer" && read.from).toBe("page");
+  });
+
+  it("the API read follows one redirect to the same offer on a recruitee.com host, as the old read did, and no other", async () => {
+    const moved = `https://${fx.token}-new.recruitee.com/api/offers/${fx.id}`;
+    const api = fakeFetch({}, { [apiUrl(fx)]: () => new Response(null, { status: 301, headers: { location: moved } }), [moved]: jsonRes({ offer: fx.api }) });
+    expect((await readRecruiteeOffer(fx.token, fx.id, null, api.f, TODAY)).kind).toBe("offer");
+    const off = fakeFetch({}, { [apiUrl(fx)]: () => new Response(null, { status: 301, headers: { location: `https://evil.example.org/api/offers/${fx.id}` } }) });
+    expect((await readRecruiteeOffer(fx.token, fx.id, null, off.f, TODAY)).kind).toBe("none");
+    expect(off.calls.length).toBe(1);
   });
 
   it("a posting with no stored link reads the API only, as before", async () => {
@@ -198,7 +208,7 @@ describe("the order and the fallback", () => {
     expect((await readRecruiteeOffer(fx.token, fx.id, applyUrl(fx), throwing, RECRUITEE_API_ENDS_AT)).kind).toBe("busy");
   });
 
-  it("follows one redirect to the same /o/{slug} on the tenant's own domain, and no other", async () => {
+  it("follows one redirect to an offer page on the tenant's own domain or a renamed slug, and no other", async () => {
     const own = `https://careers.example-employer.nl/o/${fx.slug}`;
     const moved = fakeFetch({
       [pageUrl(fx)]: () => new Response(null, { status: 301, headers: { location: own } }),
@@ -207,7 +217,17 @@ describe("the order and the fallback", () => {
     const read = await readRecruiteeOffer(fx.token, fx.id, applyUrl(fx), moved.f, RECRUITEE_API_ENDS_AT);
     expect(read.kind === "offer" && read.from).toBe("page");
     expect(moved.calls.every((c) => c.init?.redirect === "manual")).toBe(true);
-    for (const location of [`https://10.0.0.1/o/${fx.slug}`, `https://careers.example-employer.nl/o/another`, `http://careers.example-employer.nl/o/${fx.slug}`, `https://careers.example-employer.nl:8443/o/${fx.slug}`, `https://u:p@careers.example-employer.nl/o/${fx.slug}`]) {
+    const renamed = `https://${fx.token}.recruitee.com/o/${fx.slug}-renamed`;
+    const slugMoved = fakeFetch({
+      [pageUrl(fx)]: () => new Response(null, { status: 301, headers: { location: renamed } }),
+      [renamed]: html(pageOf(fx)),
+    }, {});
+    expect((await readRecruiteeOffer(fx.token, fx.id, applyUrl(fx), slugMoved.f, RECRUITEE_API_ENDS_AT)).kind).toBe("offer");
+    for (const location of [
+      `https://10.0.0.1/o/${fx.slug}`, `https://careers.example-employer.nl/v/${fx.slug}`, `http://careers.example-employer.nl/o/${fx.slug}`,
+      `https://careers.example-employer.nl:8443/o/${fx.slug}`, `https://u:p@careers.example-employer.nl/o/${fx.slug}`,
+      `https://localhost./o/${fx.slug}`, `https://jobs.internal/o/${fx.slug}`, `https://box.local/o/${fx.slug}`, `https://10.0.0.1.nip.io/o/${fx.slug}`,
+    ]) {
       const off = fakeFetch({ [pageUrl(fx)]: () => new Response(null, { status: 302, headers: { location } }) }, {});
       expect((await readRecruiteeOffer(fx.token, fx.id, applyUrl(fx), off.f, RECRUITEE_API_ENDS_AT)).kind, location).toBe("none");
       expect(off.calls.length, location).toBe(1);
@@ -227,7 +247,7 @@ describe("job-board's application-questions action reads the same shared offer",
     const src = readFileSync(resolve(__dirname, "../../../supabase/functions/job-board/index.ts"), "utf8");
     const at = src.indexOf('if (source === "recruitee") {\n        // Rationale: docs/job-board-index-notes.md#n2072');
     expect(at).toBeGreaterThan(0);
-    const branch = src.slice(at, src.indexOf("return json({ vendor: source, supported: true, questions, requirements });", at));
+    const branch = src.slice(at, src.indexOf("return json({ vendor: source, supported: true, questions, requirements, from: read.from });", at));
     expect(branch).toContain('.from("job_board_postings").select("apply_url").eq("id", id).maybeSingle()');
     expect(branch).toContain("readRecruiteeOffer(token, externalId,");
     expect(branch).not.toMatch(/api\/offers/);
