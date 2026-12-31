@@ -43,6 +43,9 @@
 --     domain, an individual post by an account with no individual token;
 --   * an rb_projects row whose budget, title, description, dates, name or
 --     token is not its post's live revision's and poster's.
+-- Nothing is ever deleted: delete-account (R2) anonymises posters, claims,
+-- reports and revision fields and closes live posts; it never DELETEs a post
+-- or a revision (foreign keys and a trigger refuse that).
 -- What it cannot refuse: the table owner can still disable or drop a trigger;
 -- the append-only promise holds for every role that writes through the API.
 --
@@ -210,6 +213,8 @@ CREATE TABLE IF NOT EXISTS public.self_post_revisions (
   decided_by text CHECK (decided_by IS NULL OR length(decided_by) <= 40),
   decided_at timestamptz,
   decision_reason text CHECK (decision_reason IS NULL OR length(decision_reason) <= 500),
+  -- delete-account's one permitted change: fields redacted once, never deleted.
+  anonymised_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (post_id, rev),
   CONSTRAINT self_post_revisions_of_a_post_of_its_kind FOREIGN KEY (post_id, kind) REFERENCES public.self_posts (id, kind),
@@ -224,7 +229,8 @@ CREATE TABLE IF NOT EXISTS public.self_post_revisions (
     OR (kind = 'project' AND pay_period IN ('fixed', 'hour', 'day'))),
   CONSTRAINT self_post_revisions_submitted_states_pay CHECK (outcome = 'refused' OR pay_min IS NOT NULL),
   CONSTRAINT self_post_revisions_only_flags_are_decided CHECK (decision IS NULL OR outcome = 'flagged'),
-  CONSTRAINT self_post_revisions_decision_dated CHECK ((decision IS NULL) = (decided_at IS NULL))
+  CONSTRAINT self_post_revisions_decision_dated CHECK ((decision IS NULL) = (decided_at IS NULL)),
+  CONSTRAINT self_post_revisions_decision_signed CHECK (decision IS NULL OR decided_by IS NOT NULL)
 );
 
 -- A post's live and pending revisions exist (MATCH SIMPLE: a NULL passes).
@@ -391,16 +397,40 @@ AS $$
 DECLARE
   v_agency boolean;
   v_token text;
+  v_status text;
   v_outcome text;
   v_decision text;
 BEGIN
-  -- Who may stand behind a post. A company or agency post is made by an account
-  -- holding a verified claim on its domain, and goes live only while some
-  -- account does (any current poster at the domain may renew: review L3); an
-  -- individual's post by an account holding an individual token. The owner's
-  -- test employer rb~test is made by the admin path, under no account's claim.
+  -- company <-> agency only: any other value (an individual's post under a
+  -- domain, a kind that does not exist) is left as it is, for the checks to refuse.
+  IF NEW.domain IS NOT NULL AND NEW.poster_kind IN ('company', 'agency') THEN
+    SELECT e.is_agency INTO v_agency FROM public.self_post_employers e WHERE e.domain = NEW.domain;
+    IF FOUND THEN
+      NEW.poster_kind := CASE WHEN v_agency THEN 'agency' ELSE 'company' END;
+    END IF;
+  END IF;
+
+  -- Who may stand behind a post.
+  --   * An individual's post: by an account holding an individual token.
+  --   * A company or agency post: made (or moved to another domain) by an
+  --     account holding a verified claim on that domain; live, renewed or given
+  --     a new live revision only while some account holds one (any current
+  --     poster at the domain may renew: review L3) and the employer is not
+  --     banned. The owner's test employer rb~test is made by the admin path
+  --     under no claim, and its posts never go live (status 'test').
+  --   * Author, kind and key never change; poster kind changes only between
+  --     company and agency (the employer's label).
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.author_user_id <> OLD.author_user_id OR NEW.kind <> OLD.kind OR NEW.key <> OLD.key THEN
+      RAISE EXCEPTION 'self_posts %: author, kind and key never change', NEW.id USING ERRCODE = '23514';
+    END IF;
+    IF NEW.poster_kind <> OLD.poster_kind
+       AND NOT (NEW.poster_kind IN ('company', 'agency') AND OLD.poster_kind IN ('company', 'agency')) THEN
+      RAISE EXCEPTION 'self_posts %: poster kind changes only between company and agency', NEW.id USING ERRCODE = '23514';
+    END IF;
+  END IF;
   IF NEW.domain IS NOT NULL THEN
-    SELECT e.token INTO v_token FROM public.self_post_employers e WHERE e.domain = NEW.domain;
+    SELECT e.token, e.status INTO v_token, v_status FROM public.self_post_employers e WHERE e.domain = NEW.domain;
   END IF;
   IF NEW.poster_kind = 'individual' THEN
     IF TG_OP = 'INSERT' AND NOT EXISTS (
@@ -408,15 +438,24 @@ BEGIN
        WHERE o.user_id = NEW.author_user_id AND o.individual_token IS NOT NULL AND o.anonymised_at IS NULL) THEN
       RAISE EXCEPTION 'self_posts: % holds no individual poster token', NEW.author_user_id USING ERRCODE = '23514';
     END IF;
-  ELSIF NEW.domain IS NOT NULL AND v_token IS DISTINCT FROM 'rb~test' THEN
-    IF TG_OP = 'INSERT' AND NOT EXISTS (
+  ELSIF NEW.domain IS NOT NULL AND v_token = 'rb~test' THEN
+    IF NEW.status = 'live' THEN
+      RAISE EXCEPTION 'self_posts %: a post of the test employer never goes live', NEW.id USING ERRCODE = '23514';
+    END IF;
+  ELSIF NEW.domain IS NOT NULL THEN
+    IF (TG_OP = 'INSERT' OR NEW.domain IS DISTINCT FROM OLD.domain) AND NOT EXISTS (
       SELECT 1 FROM public.self_post_domains d
        WHERE d.user_id = NEW.author_user_id AND d.domain = NEW.domain AND d.status = 'verified') THEN
       RAISE EXCEPTION 'self_posts: % holds no verified claim on %', NEW.author_user_id, NEW.domain USING ERRCODE = '23514';
     END IF;
-    IF NEW.status = 'live' AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'live' OR OLD.domain IS DISTINCT FROM NEW.domain)
-       AND NOT EXISTS (SELECT 1 FROM public.self_post_domains d WHERE d.domain = NEW.domain AND d.status = 'verified') THEN
-      RAISE EXCEPTION 'self_posts %: no account holds a verified claim on %', NEW.id, NEW.domain USING ERRCODE = '23514';
+    IF NEW.status = 'live' AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'live' OR OLD.domain IS DISTINCT FROM NEW.domain
+         OR OLD.live_rev IS DISTINCT FROM NEW.live_rev OR OLD.renewals <> NEW.renewals OR OLD.posted_at IS DISTINCT FROM NEW.posted_at) THEN
+      IF v_status = 'banned' THEN
+        RAISE EXCEPTION 'self_posts %: % is banned', NEW.id, NEW.domain USING ERRCODE = '23514';
+      END IF;
+      IF NOT EXISTS (SELECT 1 FROM public.self_post_domains d WHERE d.domain = NEW.domain AND d.status = 'verified') THEN
+        RAISE EXCEPTION 'self_posts %: no account holds a verified claim on %', NEW.id, NEW.domain USING ERRCODE = '23514';
+      END IF;
     END IF;
   END IF;
 
@@ -435,15 +474,6 @@ BEGIN
     END IF;
     IF OLD.posted_at IS NOT NULL AND (NEW.posted_at IS NULL OR (NEW.posted_at > OLD.posted_at AND NEW.renewals = OLD.renewals)) THEN
       RAISE EXCEPTION 'self_posts %: posted_at moves only with a renewal', NEW.id USING ERRCODE = '23514';
-    END IF;
-  END IF;
-
-  -- company <-> agency only: any other value (an individual's post under a
-  -- domain, a kind that does not exist) is left as it is, for the checks to refuse.
-  IF NEW.domain IS NOT NULL AND NEW.poster_kind IN ('company', 'agency') THEN
-    SELECT e.is_agency INTO v_agency FROM public.self_post_employers e WHERE e.domain = NEW.domain;
-    IF FOUND THEN
-      NEW.poster_kind := CASE WHEN v_agency THEN 'agency' ELSE 'company' END;
     END IF;
   END IF;
 
@@ -474,7 +504,10 @@ CREATE TRIGGER self_posts_keep_their_shape
   FOR EACH ROW EXECUTE FUNCTION public.self_posts_keep_their_shape();
 
 -- What was checked is what is kept: a revision's content never changes after
--- insert, and the owner decides a flagged one once.
+-- insert (but for delete-account redacting fields once, with anonymised_at), it
+-- is never deleted, and the owner decides a flagged one once. Deciding a pending
+-- revision and clearing self_posts.pending_rev belong in ONE transaction: until
+-- both change, every later write to the post fails the pending check.
 CREATE OR REPLACE FUNCTION public.self_post_revisions_keep_what_was_checked()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -486,14 +519,19 @@ BEGIN
     RAISE EXCEPTION 'self_post_revisions: a checked revision is kept: % refused', TG_OP USING ERRCODE = '42501';
   END IF;
   IF NEW.post_id IS DISTINCT FROM OLD.post_id OR NEW.rev IS DISTINCT FROM OLD.rev OR NEW.kind IS DISTINCT FROM OLD.kind
-     OR NEW.fields IS DISTINCT FROM OLD.fields OR NEW.outcome IS DISTINCT FROM OLD.outcome
+     OR (NEW.fields IS DISTINCT FROM OLD.fields AND NOT (OLD.anonymised_at IS NULL AND NEW.anonymised_at IS NOT NULL))
+     OR NEW.outcome IS DISTINCT FROM OLD.outcome
      OR NEW.checks IS DISTINCT FROM OLD.checks OR NEW.checks_version IS DISTINCT FROM OLD.checks_version
      OR NEW.apply_final_host IS DISTINCT FROM OLD.apply_final_host
      OR NEW.pay_min IS DISTINCT FROM OLD.pay_min OR NEW.pay_max IS DISTINCT FROM OLD.pay_max
-     OR NEW.pay_currency IS DISTINCT FROM OLD.pay_currency OR NEW.pay_period IS DISTINCT FROM OLD.pay_period THEN
+     OR NEW.pay_currency IS DISTINCT FROM OLD.pay_currency OR NEW.pay_period IS DISTINCT FROM OLD.pay_period
+     OR NEW.created_at IS DISTINCT FROM OLD.created_at OR NEW.submitted_by IS DISTINCT FROM OLD.submitted_by
+     OR NEW.submitted_as IS DISTINCT FROM OLD.submitted_as OR NEW.review_note IS DISTINCT FROM OLD.review_note
+     OR (OLD.anonymised_at IS NOT NULL AND NEW.anonymised_at IS DISTINCT FROM OLD.anonymised_at) THEN
     RAISE EXCEPTION 'self_post_revisions (%, %): a checked revision is never rewritten; submit a new one', OLD.post_id, OLD.rev USING ERRCODE = '42501';
   END IF;
-  IF OLD.decision IS NOT NULL AND (NEW.decision IS DISTINCT FROM OLD.decision OR NEW.decided_at IS DISTINCT FROM OLD.decided_at OR NEW.decided_by IS DISTINCT FROM OLD.decided_by) THEN
+  IF OLD.decision IS NOT NULL AND (NEW.decision IS DISTINCT FROM OLD.decision OR NEW.decided_at IS DISTINCT FROM OLD.decided_at
+     OR NEW.decided_by IS DISTINCT FROM OLD.decided_by OR NEW.decision_reason IS DISTINCT FROM OLD.decision_reason) THEN
     RAISE EXCEPTION 'self_post_revisions (%, %): already decided', OLD.post_id, OLD.rev USING ERRCODE = '42501';
   END IF;
   RETURN NEW;
@@ -509,8 +547,9 @@ CREATE TRIGGER self_post_revisions_no_truncate
   BEFORE TRUNCATE ON public.self_post_revisions
   FOR EACH STATEMENT EXECUTE FUNCTION public.self_post_revisions_keep_what_was_checked();
 
--- An employer's agency label is carried onto its posts and its listed projects
--- (a forced flip: catalogue, name screen or owner).
+-- An employer's agency label is carried onto its posts (a forced flip:
+-- catalogue, name screen or owner), and any change to its label, name, token
+-- or status unlists its projects.
 CREATE OR REPLACE FUNCTION public.self_post_employers_label_their_posts()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -520,18 +559,23 @@ AS $$
 DECLARE
   v_kind text := CASE WHEN NEW.is_agency THEN 'agency' ELSE 'company' END;
 BEGIN
-  UPDATE public.self_posts p SET poster_kind = v_kind
-   WHERE p.domain = NEW.domain AND p.poster_kind <> v_kind;
-  UPDATE public.rb_projects r SET poster_kind = v_kind, updated_at = now()
-   WHERE r.domain = NEW.domain AND r.poster_kind <> v_kind;
+  -- Every listed project of the employer leaves rb_projects (the function lists
+  -- it again under the new name, token or label; a held or banned employer's
+  -- stays off until the owner decides).
+  DELETE FROM public.rb_projects r WHERE r.domain = OLD.domain;
+  IF NEW.is_agency IS DISTINCT FROM OLD.is_agency THEN
+    UPDATE public.self_posts p SET poster_kind = v_kind
+     WHERE p.domain = NEW.domain AND p.poster_kind <> v_kind AND p.poster_kind IN ('company', 'agency');
+  END IF;
   RETURN NULL;
 END;
 $$;
 
 DROP TRIGGER IF EXISTS self_post_employers_label_their_posts ON public.self_post_employers;
 CREATE TRIGGER self_post_employers_label_their_posts
-  AFTER UPDATE OF is_agency ON public.self_post_employers
-  FOR EACH ROW WHEN (NEW.is_agency IS DISTINCT FROM OLD.is_agency)
+  AFTER UPDATE OF is_agency, display_name, token, status ON public.self_post_employers
+  FOR EACH ROW WHEN (NEW.is_agency IS DISTINCT FROM OLD.is_agency OR NEW.display_name IS DISTINCT FROM OLD.display_name
+                     OR NEW.token IS DISTINCT FROM OLD.token OR NEW.status IS DISTINCT FROM OLD.status)
   EXECUTE FUNCTION public.self_post_employers_label_their_posts();
 
 -- rb_projects holds a row only for a LIVE PROJECT, under that post's own key,
@@ -591,8 +635,10 @@ CREATE TRIGGER rb_projects_list_only_live_projects
   BEFORE INSERT OR UPDATE ON public.rb_projects
   FOR EACH ROW EXECUTE FUNCTION public.rb_projects_list_only_live_projects();
 
--- A project that stops being live leaves rb_projects in the same statement (a
--- shortened expiry too: the function lists it again under the new date).
+-- A project that stops being live leaves rb_projects in the same statement, and
+-- so does one whose shown facts change (a new live revision, a renewal, a
+-- shortened expiry, another domain or label): the function lists it again from
+-- the new state, so a listing never drifts from what was checked.
 CREATE OR REPLACE FUNCTION public.self_posts_unlist_a_project()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -607,11 +653,15 @@ $$;
 
 DROP TRIGGER IF EXISTS self_posts_unlist_a_project ON public.self_posts;
 CREATE TRIGGER self_posts_unlist_a_project
-  AFTER UPDATE OF status, kind, expires_at ON public.self_posts
-  FOR EACH ROW WHEN (NEW.status <> 'live' OR NEW.kind <> 'project' OR NEW.expires_at < OLD.expires_at)
+  AFTER UPDATE OF status, kind, expires_at, live_rev, posted_at, first_posted_at, renewals, domain, poster_kind ON public.self_posts
+  FOR EACH ROW WHEN (NEW.status <> 'live' OR NEW.kind <> 'project' OR NEW.expires_at < OLD.expires_at
+                     OR NEW.live_rev IS DISTINCT FROM OLD.live_rev OR NEW.posted_at IS DISTINCT FROM OLD.posted_at
+                     OR NEW.first_posted_at IS DISTINCT FROM OLD.first_posted_at OR NEW.renewals <> OLD.renewals
+                     OR NEW.domain IS DISTINCT FROM OLD.domain OR NEW.poster_kind <> OLD.poster_kind)
   EXECUTE FUNCTION public.self_posts_unlist_a_project();
 
--- An individual who is suspended or anonymised (delete-account) is unlisted at once.
+-- An individual who is suspended, anonymised (delete-account), renamed or
+-- deleted is unlisted at once.
 CREATE OR REPLACE FUNCTION public.self_post_posters_unlist_when_gone()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -633,6 +683,11 @@ CREATE TRIGGER self_post_posters_unlist_when_gone
     OR NEW.individual_token IS DISTINCT FROM OLD.individual_token
     OR NEW.individual_name IS DISTINCT FROM OLD.individual_name
     OR NEW.individual_profile_url IS DISTINCT FROM OLD.individual_profile_url))
+  EXECUTE FUNCTION public.self_post_posters_unlist_when_gone();
+DROP TRIGGER IF EXISTS self_post_posters_unlist_on_delete ON public.self_post_posters;
+CREATE TRIGGER self_post_posters_unlist_on_delete
+  AFTER DELETE ON public.self_post_posters
+  FOR EACH ROW WHEN (OLD.individual_token IS NOT NULL)
   EXECUTE FUNCTION public.self_post_posters_unlist_when_gone();
 
 -- ---------------------------------------------------------------- grants
@@ -673,6 +728,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.self_post_rules TO service_
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.rb_projects TO service_role;
 -- The audit trail: read and append, nothing else, even for the service role.
 GRANT SELECT, INSERT ON TABLE public.self_post_events TO service_role;
+REVOKE ALL ON SEQUENCE public.self_post_events_id_seq FROM service_role;
 GRANT USAGE, SELECT ON SEQUENCE public.self_post_events_id_seq TO service_role;
 
 -- rb_projects is the one table a client may read, and only rows not yet expired.
@@ -810,6 +866,28 @@ BEGIN
       RAISE EXCEPTION 'end state: public.% has no pinned search_path', f;
     END IF;
   END LOOP;
+
+  IF has_sequence_privilege('service_role', 'public.self_post_events_id_seq', 'UPDATE') THEN
+    RAISE EXCEPTION 'end state: the service role can reset the audit sequence';
+  END IF;
+
+  -- The rules that carry the design, by name (a table an older draft made
+  -- would skip CREATE TABLE IF NOT EXISTS and lack them).
+  SELECT count(*) INTO v_n FROM pg_constraint
+   WHERE conname IN ('self_posts_individual_has_no_domain', 'self_posts_individual_posts_projects_only',
+                     'self_posts_expiry_within_30_days', 'self_posts_expiry_within_its_renewals', 'self_posts_live_rev_exists',
+                     'self_posts_pending_rev_exists', 'self_post_revisions_submitted_states_pay', 'self_post_revisions_pay_sane',
+                     'self_post_revisions_pay_period_fits_kind', 'self_post_revisions_of_a_post_of_its_kind',
+                     'self_post_revisions_decision_signed', 'self_post_domains_address_at_domain', 'rb_projects_budget_sane',
+                     'rb_projects_individual_has_no_domain', 'rb_projects_expiry_within_30_days');
+  IF v_n <> 15 THEN
+    RAISE EXCEPTION 'end state: % of the 15 named self-post constraints exist', v_n;
+  END IF;
+  SELECT count(*) INTO v_n FROM information_schema.columns
+   WHERE table_schema = 'public' AND table_name = 'self_post_revisions' AND column_name = 'anonymised_at';
+  IF v_n <> 1 THEN
+    RAISE EXCEPTION 'end state: self_post_revisions.anonymised_at is missing';
+  END IF;
 
   -- No foreign key from any new table to auth.users (delete-account, review H3).
   IF EXISTS (

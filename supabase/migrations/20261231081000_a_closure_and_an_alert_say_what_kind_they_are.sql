@@ -41,6 +41,9 @@ BEGIN
 END;
 $$;
 
+-- The rest of the runner's transaction keeps its own lock timeout.
+RESET lock_timeout;
+
 -- -------------------------------------------------------------- end state
 -- Reads the catalogue only: no table row is read.
 DO $$

@@ -246,6 +246,24 @@ describe("constraints", () => {
     await db.exec(`UPDATE public.self_post_domains SET status = 'verified' WHERE user_id = '${USER}'`);
   });
 
+  it("a post keeps its author, kind and key, and an individual's post never becomes a company's", async () => {
+    const P7 = "00000000-0000-4000-8000-000000000008";
+    expect(await asService(db, postSql({ id: `'${P7}'`, key: "'7777777777'", kind: "'project'", poster_kind: "'individual'", domain: "NULL", author_user_id: `'${SOLO}'` }))).toBe("ok");
+    const go = (x: string) => asService(db, `UPDATE public.self_posts SET ${x} WHERE id = '${P7}'`);
+    expect(await go(`author_user_id = '${USER}'`)).toBe("23514");
+    expect(await go("key = '8888888888'")).toBe("23514");
+    expect(await go("kind = 'role', poster_kind = 'company', domain = 'acme.com'")).toBe("23514");
+    expect(await go("poster_kind = 'company', domain = 'acme.com'"), "individual to company").toBe("23514");
+  });
+
+  it("the owner's test employer never goes live", async () => {
+    const P8 = "00000000-0000-4000-8000-000000000009";
+    expect(await asService(db, postSql({ id: `'${P8}'`, key: "'9999999999'", author_user_id: `'${STRANGER}'`, domain: "'rb-test.invalid'", status: "'test'" }))).toBe("ok");
+    expect(await asService(db, revSql({ post_id: `'${P8}'` }))).toBe("ok");
+    const r = await asWhy(db, "service_role", `UPDATE public.self_posts SET ${LIVE_NOW}, live_rev = 1 WHERE id = '${P8}'`);
+    expect(r.message).toMatch(/never goes live/);
+  });
+
   it("a submitted revision always states a sane pay range", async () => {
     const cases: [Record<string, string>, string][] = [
       [{ pay_min: "NULL", pay_max: "NULL", pay_currency: "NULL", pay_period: "NULL" }, "clean without pay"],
@@ -284,6 +302,13 @@ describe("constraints", () => {
     expect(await asService(db, `UPDATE public.self_post_revisions SET decision = 'approved', decided_at = now(), decided_by = 'deadbeef' ${at(3)}`)).toBe("23514");
     expect(await asService(db, `UPDATE public.self_post_revisions SET decision = 'rejected', decided_at = now(), decided_by = 'deadbeef' ${at(4)}`)).toBe("ok");
     expect(await asService(db, `UPDATE public.self_post_revisions SET decision = 'approved' ${at(4)}`)).toBe("42501");
+    expect(await asService(db, `UPDATE public.self_post_revisions SET decision_reason = 'changed my mind' ${at(4)}`), "a decision's reason is kept").toBe("42501");
+    expect(await asService(db, revSql({ rev: "6", outcome: "'flagged'" }))).toBe("ok");
+    expect(await asService(db, `UPDATE public.self_post_revisions SET decision = 'approved', decided_at = now() ${at(6)}`), "a decision is signed").toBe("23514");
+    // delete-account's one permitted change: fields redacted once.
+    expect(await asService(db, `UPDATE public.self_post_revisions SET fields = '{}', anonymised_at = now() ${at(3)}`)).toBe("ok");
+    expect(await asService(db, `UPDATE public.self_post_revisions SET fields = '{"title":"back"}' ${at(3)}`), "and only once").toBe("42501");
+    expect(await asService(db, `UPDATE public.self_post_revisions SET anonymised_at = NULL ${at(3)}`)).toBe("42501");
   });
 
   it("only a clean or approved revision goes live, and a flagged one waits", async () => {
@@ -468,8 +493,38 @@ describe("rb_projects", () => {
     expect(await asService(db, projectRow({ ...company, display_name: "'Google'" }, PC)), "a name not the employer's").toBe("23514");
     expect(await asService(db, projectRow(company, PC))).toBe("ok");
     expect(await asService(db, `UPDATE public.self_post_employers SET is_agency = true, agency_basis = 'name_screen' WHERE domain = 'acme.com'`)).toBe("ok");
-    const { rows } = await db.query<{ poster_kind: string }>(`SELECT poster_kind FROM public.rb_projects WHERE id = '${PC}'`);
-    expect(rows[0].poster_kind).toBe("agency");
+    expect(await listed(), "a relabelled employer's project is unlisted").toEqual([]);
+    expect(await asService(db, projectRow(company, PC)), "and cannot come back under the old label").toBe("23514");
+    expect(await asService(db, projectRow({ ...company, poster_kind: "'agency'" }, PC))).toBe("ok");
+    expect(await asService(db, `UPDATE public.self_post_employers SET display_name = 'Acme Robotics Ltd' WHERE domain = 'acme.com'`)).toBe("ok");
+    expect(await listed(), "a renamed employer's project is unlisted").toEqual([]);
+    expect(await asService(db, projectRow({ ...company, poster_kind: "'agency'", display_name: "'Acme Robotics Ltd'" }, PC))).toBe("ok");
+  });
+
+  it("unlists a project given a new live revision, and lists it again only from that revision", async () => {
+    const NEW_FIELDS = `'${JSON.stringify({ title: "A bigger RAG search", description: DESC })}'`;
+    expect(await asService(db, revSql({ post_id: `'${PC}'`, rev: "2", kind: "'project'", fields: NEW_FIELDS, pay_min: "2500", pay_max: "4000", pay_period: "'fixed'" }))).toBe("ok");
+    expect(await asService(db, `UPDATE public.self_posts SET live_rev = 2 WHERE id = '${PC}'`)).toBe("ok");
+    expect(await listed()).toEqual([]);
+    const company = { key: "'pcpcpcpcpc'", token: "'rb~acme-com'", poster_kind: "'agency'", domain: "'acme.com'", display_name: "'Acme Robotics Ltd'" };
+    expect(await asService(db, projectRow(company, PC)), "the old revision's budget and title").toBe("23514");
+    expect(await asService(db, projectRow({ ...company, title: "'A bigger RAG search'", budget_min: "2500", budget_max: "4000" }, PC))).toBe("ok");
+  });
+
+  it("unlists a banned employer's projects, and a banned employer's post cannot renew", async () => {
+    expect(await asService(db, `UPDATE public.self_post_employers SET status = 'banned', banned_reason = 'test' WHERE domain = 'acme.com'`)).toBe("ok");
+    expect(await listed()).toEqual([]);
+    const r = await asWhy(db, "service_role", `UPDATE public.self_posts SET renewals = renewals + 1, posted_at = now(), expires_at = now() + interval '30 days' WHERE id = '${PC}'`);
+    expect(r.message).toMatch(/is banned/);
+    expect(await asService(db, `UPDATE public.self_post_employers SET status = 'active', banned_reason = NULL WHERE domain = 'acme.com'`)).toBe("ok");
+  });
+
+  it("unlists an individual whose poster row is deleted", async () => {
+    expect(await asService(db, `UPDATE public.self_posts SET status = 'live', posted_at = now() - interval '1 day', expires_at = now() + interval '20 days', renewals = 1 WHERE id = '${PJ}'`)).toBe("ok");
+    expect(await asService(db, projectRow({ renewals: "1" }))).toBe("ok");
+    expect(await listed()).toEqual(["pjpjpjpjpj"]);
+    await db.exec(`DELETE FROM public.self_post_posters WHERE user_id = '${SOLO}'`);
+    expect(await listed()).toEqual([]);
   });
 });
 
