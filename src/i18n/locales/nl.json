@@ -176,6 +176,7 @@
       "methodology": "Methodologie",
       "dataApi": "Wervingsdata en API",
       "agents": "Verbind je agent",
+      "docs": "Documentatie voor ontwikkelaars",
       "payTransparency": "Salaristransparantie-index",
       "ghostJobIndex": "Spookvacature-index",
       "hiringTrends": "Wekelijkse wervingstrends",
@@ -187,7 +188,8 @@
       "remoteJobs": "Remote vacatures",
       "entryLevelJobs": "Startersbanen",
       "partTimeJobs": "Parttime banen",
-      "secondChanceJobs": "Werkgevers die een tweede kans geven"
+      "secondChanceJobs": "Werkgevers die een tweede kans geven",
+      "esResumeChecker": "Revisar currículum gratis (en español)"
     },
     "jobsByType": "Banen per soort"
   },

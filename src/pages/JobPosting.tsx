@@ -73,9 +73,11 @@ import {
   postingPageDescription,
   postingPagePath,
   postingPageTitle,
+  postingTitleText,
   postingWithEmployerStatements,
   type PostingRow,
 } from "@/components/jobs/posting-page";
+import { POSTING_FIELD_CITY_ID, fieldCityPlace, parsePostingFieldCity } from "@/data/field-city-landers";
 import { possessive } from "@/lib/company-display";
 import { postingLiveness, shownPosting } from "@/lib/listing/liveness";
 import { listingEmployer } from "@/lib/listing/employer";
@@ -320,6 +322,14 @@ export default function JobPosting() {
     return p ? bakedHeadFor(p) : null;
   }, [id]);
   const bakeRetired = !!bakedHere && !bakedHere.indexable;
+  // THE "<FIELD> JOBS IN <CITY>" LINK THE BAKE WROTE (get-found round 7): only
+  // the bake knows whether the pair cleared the bar, so the page prints the
+  // link its baked file carries, and none on a navigation inside the app.
+  const bakedCityPair = useMemo(() => {
+    const p = id ? postingPagePath(id) : null;
+    if (!p || typeof document === "undefined") return null;
+    return parsePostingFieldCity(document.getElementById(POSTING_FIELD_CITY_ID)?.textContent ?? null, p);
+  }, [id]);
   const closedAtEmployer = bakedHere?.postingClosed === "employer";
   const bakeLd = useMemo(
     () => (live && job && dated && !bakeRetired ? postingJsonLd(job, description, { site: SITE }) : null),
@@ -597,7 +607,11 @@ export default function JobPosting() {
       <Header />
       <main id="main-content" tabIndex={-1} className="min-h-screen pb-20 pt-24 focus:outline-none">
         <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-          {/* Jobs › {Employer} › {Title}: where this posting sits, each step a link but the last. */}
+          {/* Jobs › {Employer} › {Title}: where this posting sits, each step a
+              link but the last. The employer is a step only when it has a page
+              of its own, the trail the baked page prints and its BreadcrumbList
+              states (get-found round 7); the employer's name still links its
+              profile from the posting itself. */}
           <nav aria-label={t("listing.page.breadcrumb", "Breadcrumb")} className="mb-6 text-sm">
             <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-muted-foreground">
               <li>
@@ -605,7 +619,7 @@ export default function JobPosting() {
                   {t("listing.page.jobs", "Jobs")}
                 </Link>
               </li>
-              {live && shown && company && shown.token && (
+              {live && shown && company && shown.token && !profileLink(shown.token).rel && (
                 <>
                   <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
                   <li className="min-w-0">
@@ -618,7 +632,7 @@ export default function JobPosting() {
               {live && shown?.title && (
                 <>
                   <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
-                  <li className="min-w-0 truncate text-foreground" aria-current="page">{shown.title}</li>
+                  <li className="min-w-0 truncate text-foreground" aria-current="page">{postingTitleText(shown.title)}</li>
                 </>
               )}
             </ol>
@@ -754,6 +768,22 @@ export default function JobPosting() {
                       field: t(`jobsPage.categories.${shown.category}`),
                     })}
                   </Link>
+                  {bakedCityPair && bakedCityPair.field === shown.category && (
+                    <>
+                      {" · "}
+                      <Link
+                        to={bakedCityPair.path}
+                        data-field-city-link=""
+                        className="text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary"
+                      >
+                        {t("jobsPage.cityLanderH1", {
+                          defaultValue: "{{category}} jobs in {{place}}",
+                          category: t(`jobsPage.categories.${shown.category}`),
+                          place: fieldCityPlace(bakedCityPair.metro),
+                        })}
+                      </Link>
+                    </>
+                  )}
                 </p>
               )}
 

@@ -294,8 +294,14 @@ describe("no page is written until the router can show it", () => {
     expect(bake).toMatch(/if \(refused \|\| !fieldCityBudget\.take\(\)\)/);
     expect(bake).toMatch(/const standing = \(u\) => !u\.includes\(`\$\{D\.POSTING_PATH_PREFIX\}\/`\) && !\/\\\/jobs\\\/field\\\/\[\^\/\]\+\\\/\[\^\/<\]\+\\\/\?\$\/\.test\(u\)/);
     // No job markup on these pages: the STOP switch's pages are the posting pages alone.
-    const block = bake.slice(bake.indexOf("const order = armed"), bake.indexOf("[prerender-seo] field x city pages"));
-    expect(block).not.toMatch(/JobPosting|postingJsonLd/);
+    // Since round 7 the reads run before the posting pages (a posting links its
+    // pair when the pair is indexed), so the two halves are held apart.
+    const reads = bake.slice(bake.indexOf("const order = armed"), bake.indexOf("return { armed, reads, order, unread, refused, states };"));
+    const writes = bake.slice(bake.indexOf("// ---- field x city pages: the writes ----"), bake.indexOf("[prerender-seo] field x city pages"));
+    expect(reads.length).toBeGreaterThan(200);
+    expect(writes.length).toBeGreaterThan(2000);
+    expect(reads).not.toMatch(/JobPosting|postingJsonLd/);
+    expect(writes).not.toMatch(/JobPosting|postingJsonLd/);
   });
 
   it("the page component is the one the route names, and React's rows link as the bake's do", () => {

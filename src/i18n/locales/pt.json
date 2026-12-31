@@ -176,6 +176,7 @@
       "methodology": "Metodologia",
       "dataApi": "Dados de contratação e API",
       "agents": "Conecte seu agente",
+      "docs": "Documentação para desenvolvedores",
       "payTransparency": "Índice de transparência salarial",
       "ghostJobIndex": "Índice de vagas fantasmas",
       "hiringTrends": "Tendências semanais de contratação",
@@ -187,7 +188,8 @@
       "remoteJobs": "Vagas remotas",
       "entryLevelJobs": "Vagas de nível inicial",
       "partTimeJobs": "Vagas de meio período",
-      "secondChanceJobs": "Empregadores de segunda chance"
+      "secondChanceJobs": "Empregadores de segunda chance",
+      "esResumeChecker": "Revisar currículum gratis (en español)"
     },
     "jobsByType": "Vagas por tipo"
   },

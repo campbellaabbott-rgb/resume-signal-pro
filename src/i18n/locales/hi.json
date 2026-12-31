@@ -176,6 +176,7 @@
       "methodology": "पद्धति",
       "dataApi": "भर्ती डेटा और API",
       "agents": "अपना एजेंट जोड़ें",
+      "docs": "डेवलपर दस्तावेज़",
       "payTransparency": "वेतन पारदर्शिता सूचकांक",
       "ghostJobIndex": "घोस्ट जॉब इंडेक्स",
       "hiringTrends": "साप्ताहिक भर्ती रुझान",
@@ -187,7 +188,8 @@
       "remoteJobs": "रिमोट नौकरियाँ",
       "entryLevelJobs": "एंट्री-लेवल नौकरियाँ",
       "partTimeJobs": "पार्ट-टाइम नौकरियाँ",
-      "secondChanceJobs": "सेकंड-चांस नियोक्ता"
+      "secondChanceJobs": "सेकंड-चांस नियोक्ता",
+      "esResumeChecker": "Revisar currículum gratis (en español)"
     },
     "jobsByType": "प्रकार के अनुसार नौकरियाँ"
   },

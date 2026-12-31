@@ -176,7 +176,7 @@ export default function DemandHubJobs({ slug }: { slug: string }) {
             </p>
           ) : null}
           {hub.slug === "entry-level" ? <p><Link to="/entry-level-index" className="text-primary hover:underline">{c("entryIndex")}</Link></p> : null}
-          {hub.slug === "second-chance" ? <p><Link to="/job-board-widget" className="text-primary hover:underline">{c("widget")}</Link></p> : null}
+          {hub.slug === "second-chance" ? <p><Link to="/job-board-widget" rel="nofollow" className="text-primary hover:underline">{c("widget")}</Link></p> : null}
           <h2 className="text-xl font-semibold">{c("other")}</h2>
           <p className="text-sm">
             {sib.flatMap((h, i) => {

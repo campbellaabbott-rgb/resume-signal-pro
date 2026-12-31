@@ -1,0 +1,268 @@
+// THE SITE AS A CRAWLER WALKS IT (get-found round 7, 2026-12-30). Pure
+// functions over the bake's own output: every page it wrote, the links each
+// page's body carries, and the sitemap it submitted. The same checks run on an
+// offline bake in CI (src/test/get-found-r7-crawl-graph.test.ts) and at the end
+// of every real bake, where they are logged, never fatal.
+//
+// What a search engine does with a sitemap URL depends on how it is linked:
+//   - depth: the fewest followed links from the home page. A page more than 3
+//     clicks deep is crawled late and ranked as unimportant;
+//   - an orphan: a sitemap URL no other indexed page links. It is known only
+//     from the sitemap, and judged as a page the site itself does not stand by;
+//   - a followed link from an indexed page to a page marked noindex (or one
+//     never written, which the host answers with a noindex fallback) spends the
+//     crawl on a page we ask not to be shown (rounds 5 and 6: below the bar a
+//     page is noindex AND linked from nowhere that is indexed);
+//   - a breadcrumb trail a person sees that disagrees with the BreadcrumbList
+//     the page's markup states (names or links): the markup must describe the
+//     trail on the page, not another one;
+//   - a page carrying more followed links than LINK_CEILING.
+// Only followed links count (rel=nofollow is not a path a crawler is asked to
+// take), only links inside the page's #root, and only this site's own paths.
+// The walk goes through indexed pages only: a noindex page is not a step.
+
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+import { decodeEntities } from "./seo-head-guard.mjs";
+
+export const SITE = "https://resumebooster.work";
+/** The most clicks from "/" a sitemap URL may sit at. */
+export const MAX_DEPTH = 3;
+/** The most distinct followed internal links one page may carry. */
+export const LINK_CEILING = 250;
+/**
+ * The two directories are what keeps every company and posting page two
+ * clicks from "/": /companies links every indexable company page (about 500)
+ * and /jobs every live posting page (at most 500). A list of the site's own
+ * pages under a heading is a directory, not link spam; their ceiling is the
+ * page caps' sum with room.
+ */
+export const DIRECTORY_LINK_CEILING = 1200;
+export const DIRECTORY_PATHS = new Set(["/companies", "/jobs"]);
+/** The visible trail breadcrumbNav writes (scripts/prerender-seo.mjs). Matched as written: verify-deploy reads the same opening. */
+export const VISIBLE_TRAIL_OPEN = '<nav class="text-xs text-muted-foreground mb-4">';
+
+/** A site path for an href, or null for another site, a fragment, mail or a script. Query and fragment dropped, trailing slash folded. */
+export function sitePath(href) {
+  let h = decodeEntities(String(href ?? "")).trim();
+  if (!h) return null;
+  if (h.startsWith(SITE)) h = h.slice(SITE.length) || "/";
+  if (!h.startsWith("/") || h.startsWith("//")) return null;
+  h = h.replace(/[?#].*$/, "");
+  if (h.length > 1) h = h.replace(/\/+$/, "");
+  return h || "/";
+}
+
+const attr = (tag, name) => {
+  const m = new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, "i").exec(tag);
+  return m ? (m[2] ?? m[3] ?? "") : null;
+};
+
+/** The #root body of a page (the shell's header, main and footer), scripts out. */
+export function bodyOf(html) {
+  const s = String(html ?? "");
+  const at = s.indexOf('<div id="root">');
+  return (at >= 0 ? s.slice(at) : s).replace(/<script[\s\S]*?<\/script>/gi, " ");
+}
+
+/** The breadcrumb trail a person sees: [{ name, path|null }], the last step unlinked, or null when the page shows none. */
+export function visibleTrail(html) {
+  const body = bodyOf(html);
+  // breadcrumbNav's trail, or a <nav aria-label="Breadcrumb"> list (the docs pages' DocsCrumbs).
+  const plain = body.indexOf(VISIBLE_TRAIL_OPEN);
+  const labelled = /<nav\b[^>]*aria-label="Breadcrumb"[^>]*>/i.exec(body);
+  const at = plain >= 0 && (!labelled || plain < labelled.index) ? plain : labelled ? labelled.index : -1;
+  if (at < 0) return null;
+  const open = at === plain ? VISIBLE_TRAIL_OPEN.length : labelled[0].length;
+  const end = body.indexOf("</nav>", at);
+  const inner = body.slice(at + open, end < 0 ? undefined : end);
+  const steps = [];
+  const text = (h) => decodeEntities(h.replace(/<[^>]+>/g, "")).trim();
+  for (const m of inner.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>|<span\b[^>]*>([\s\S]*?)<\/span>|<li\b[^>]*aria-current="page"[^>]*>([\s\S]*?)<\/li>/gi)) {
+    if (m[1] !== undefined) steps.push({ name: text(m[2]), path: sitePath(attr(`<a ${m[1]}>`, "href")) });
+    else steps.push({ name: text(m[3] ?? m[4]), path: null });
+  }
+  return steps;
+}
+
+/** Every BreadcrumbList the head states: [[{ name, path }]]. */
+export function markupTrails(html) {
+  const out = [];
+  for (const m of String(html ?? "").matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let j;
+    try { j = JSON.parse(m[1]); } catch { continue; }
+    const nodes = Array.isArray(j) ? j : Array.isArray(j?.["@graph"]) ? j["@graph"] : [j];
+    for (const n of nodes) {
+      if (n && n["@type"] === "BreadcrumbList" && Array.isArray(n.itemListElement)) {
+        out.push([...n.itemListElement].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((it) => ({ name: String(it.name ?? "").trim(), path: sitePath(typeof it.item === "string" ? it.item : it.item?.["@id"]) })));
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Where the visible trail and the markup disagree, as sentences; [] when they
+ * agree or the page has neither. Each step's name must be the same, and each
+ * linked step must link the markup's item for it; the last step is the page.
+ */
+export function trailProblems(path, html) {
+  const seen = visibleTrail(html);
+  const marked = markupTrails(html);
+  if (!seen && !marked.length) return [];
+  if (marked.length > 1) return [`${path}: ${marked.length} BreadcrumbList blocks`];
+  if (!seen) return [`${path}: a BreadcrumbList in the markup and no trail on the page`];
+  if (!marked.length) return [`${path}: a trail on the page and no BreadcrumbList`];
+  const m = marked[0];
+  if (seen.length !== m.length) return [`${path}: the page's trail has ${seen.length} steps (${seen.map((s) => s.name).join(" / ")}), the markup ${m.length} (${m.map((s) => s.name).join(" / ")})`];
+  const out = [];
+  seen.forEach((s, i) => {
+    if (s.name !== m[i].name) out.push(`${path}: step ${i + 1} reads "${s.name}" on the page and "${m[i].name}" in the markup`);
+    if (i < seen.length - 1 && s.path !== m[i].path) out.push(`${path}: step ${i + 1} links ${s.path ?? "nothing"} on the page and ${m[i].path} in the markup`);
+  });
+  const last = m[m.length - 1];
+  if (last && last.path !== path) out.push(`${path}: the markup's last step is ${last.path}, not this page`);
+  return out;
+}
+
+/** One page's facts: robots, canonical path, its followed and nofollow site links. */
+export function pageFacts(html) {
+  const s = String(html ?? "");
+  const robots = /<meta\s+name="robots"\s+content="([^"]*)"/i.exec(s)?.[1] ?? null;
+  const canonicalHref = /<link\s+rel="canonical"\s+href="([^"]*)"/i.exec(s)?.[1] ?? null;
+  const followed = new Set();
+  const nofollow = new Set();
+  for (const m of bodyOf(s).matchAll(/<a\b[^>]*>/gi)) {
+    const p = sitePath(attr(m[0], "href"));
+    if (!p) continue;
+    const rel = (attr(m[0], "rel") ?? "").toLowerCase();
+    (rel.split(/\s+/).includes("nofollow") ? nofollow : followed).add(p);
+  }
+  return { robots, canonical: canonicalHref ? sitePath(canonicalHref) : null, followed, nofollow };
+}
+
+/** Indexable: no noindex, and no canonical naming another page. */
+export const isIndexed = (path, f) => !!f && !/noindex/i.test(f.robots ?? "") && (!f.canonical || f.canonical === path);
+
+/**
+ * The walk. `pages`: Map(path -> pageFacts); `sitemap`: the paths it submits.
+ * Returns the depth of every reachable indexed page, and the problems.
+ */
+export function crawlGraph({ pages, sitemap, home = "/", maxDepth = MAX_DEPTH, linkCeiling = LINK_CEILING }) {
+  const indexed = (p) => isIndexed(p, pages.get(p));
+  const depth = new Map();
+  if (pages.has(home)) depth.set(home, 0);
+  const queue = pages.has(home) ? [home] : [];
+  while (queue.length) {
+    const at = queue.shift();
+    if (!indexed(at)) continue;
+    for (const to of pages.get(at).followed) {
+      if (depth.has(to) || !pages.has(to)) continue;
+      depth.set(to, depth.get(at) + 1);
+      queue.push(to);
+    }
+  }
+  const inlinks = new Map();
+  for (const [from, f] of pages) {
+    if (!indexed(from)) continue;
+    for (const to of f.followed) {
+      if (to === from) continue;
+      if (!inlinks.has(to)) inlinks.set(to, new Set());
+      inlinks.get(to).add(from);
+    }
+  }
+  const sm = [...new Set(sitemap)];
+  const unwritten = sm.filter((p) => !pages.has(p));
+  const sitemapNoindex = sm.filter((p) => pages.has(p) && !indexed(p));
+  const orphans = sm.filter((p) => p !== home && pages.has(p) && !(inlinks.get(p)?.size));
+  const unreachable = sm.filter((p) => pages.has(p) && !depth.has(p));
+  const tooDeep = sm.filter((p) => depth.has(p) && depth.get(p) > maxDepth).map((p) => ({ path: p, depth: depth.get(p) }));
+  const toNoindex = [];
+  const toUnwritten = [];
+  /** Followed links to a page whose canonical names another: allowed (the page exists for people), counted. */
+  const toCanonicalised = [];
+  const linkHeavy = [];
+  for (const [from, f] of pages) {
+    if (!indexed(from)) continue;
+    if (f.followed.size > (DIRECTORY_PATHS.has(from) ? DIRECTORY_LINK_CEILING : linkCeiling)) linkHeavy.push({ path: from, links: f.followed.size });
+    for (const to of f.followed) {
+      if (!pages.has(to)) toUnwritten.push({ from, to });
+      else if (/noindex/i.test(pages.get(to).robots ?? "")) toNoindex.push({ from, to });
+      else if (!indexed(to)) toCanonicalised.push({ from, to });
+    }
+  }
+  const histogram = {};
+  for (const p of sm) {
+    const d = depth.has(p) ? String(depth.get(p)) : "unreached";
+    histogram[d] = (histogram[d] ?? 0) + 1;
+  }
+  const maxSeen = Math.max(0, ...sm.filter((p) => depth.has(p)).map((p) => depth.get(p)));
+  return { depth, inlinks, histogram, maxDepth: maxSeen, sitemapCount: sm.length, unwritten, sitemapNoindex, orphans, unreachable, tooDeep, toNoindex, toUnwritten, toCanonicalised, linkHeavy };
+}
+
+/** Every page a bake wrote under `dist` (the <path>.html layout, and "/" from index.html), and its sitemap's paths. */
+export function readBake(dist, { withHtml = false } = {}) {
+  const pages = new Map();
+  const html = new Map();
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      const st = statSync(full);
+      if (st.isDirectory()) { walk(full); continue; }
+      if (!name.endsWith(".html")) continue;
+      const rel = relative(dist, full).split(sep).join("/");
+      // <path>/index.html is the same file as <path>.html; "/" is the root index.
+      if (rel !== "index.html" && rel.endsWith("/index.html")) continue;
+      const path = rel === "index.html" ? "/" : `/${rel.slice(0, -5)}`;
+      const text = readFileSync(full, "utf8");
+      pages.set(path, pageFacts(text));
+      if (withHtml) html.set(path, text);
+    }
+  };
+  walk(dist);
+  const xmlAt = join(dist, "sitemap.xml");
+  const xml = existsSync(xmlAt) ? readFileSync(xmlAt, "utf8") : "";
+  const sitemap = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => sitePath(m[1].trim())).filter(Boolean);
+  return { pages, sitemap, html };
+}
+
+/** The guard's verdict over a bake: the walk, the breadcrumb problems, and one list of failures. */
+export function judgeBake(dist, opts = {}) {
+  const { pages, sitemap, html } = readBake(dist, { withHtml: true });
+  const g = crawlGraph({ pages, sitemap, ...opts });
+  const trails = [];
+  for (const p of sitemap) if (html.has(p)) trails.push(...trailProblems(p, html.get(p)));
+  const failures = [
+    ...g.unwritten.map((p) => `sitemap names ${p}, which the bake did not write`),
+    ...g.sitemapNoindex.map((p) => `sitemap names ${p}, which is not indexable`),
+    ...g.orphans.map((p) => `${p} is an orphan: no indexed page links it`),
+    ...g.unreachable.filter((p) => !g.orphans.includes(p)).map((p) => `${p} cannot be reached from / through indexed pages`),
+    ...g.tooDeep.map((x) => `${x.path} is ${x.depth} clicks from /`),
+    ...g.toNoindex.map((x) => `${x.from} links ${x.to}, which is noindex`),
+    // No baked file: the host answers the address with the noindex fallback (round 2's worker).
+    ...g.toUnwritten.map((x) => `${x.from} links ${x.to}, which the bake did not write (a noindex fallback)`),
+    ...g.linkHeavy.map((x) => `${x.path} carries ${x.links} followed links (ceiling ${DIRECTORY_PATHS.has(x.path) ? DIRECTORY_LINK_CEILING : opts.linkCeiling ?? LINK_CEILING})`),
+    ...trails,
+  ];
+  return { ...g, pagesWritten: pages.size, trails, failures };
+}
+
+/** One line for a bake log. */
+export function summaryLine(v) {
+  const hist = Object.entries(v.histogram).sort(([a], [b]) => (a === "unreached" ? 1 : b === "unreached" ? -1 : Number(a) - Number(b))).map(([d, n]) => `${d}:${n}`).join(" ");
+  return `crawl graph: ${v.sitemapCount} sitemap URLs, depth ${hist} (deepest ${v.maxDepth}, ceiling ${MAX_DEPTH}); ${v.orphans.length} orphan(s), ${v.unreachable.length} unreachable, ${v.toNoindex.length} indexed->noindex link(s), ${v.toUnwritten.length} link(s) to unwritten paths, ${v.trails.length} breadcrumb mismatch(es), ${v.linkHeavy.length} page(s) over the link ceiling`;
+}
+
+// CLI: node scripts/crawl-graph-guard.mjs <dist> [--json]; exit 1 on any failure.
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const dist = process.argv[2] ?? "dist";
+  const v = judgeBake(dist);
+  if (process.argv.includes("--json")) {
+    console.log(JSON.stringify({ histogram: v.histogram, maxDepth: v.maxDepth, sitemapCount: v.sitemapCount, pagesWritten: v.pagesWritten, orphans: v.orphans, unreachable: v.unreachable, tooDeep: v.tooDeep, toNoindex: v.toNoindex, toUnwritten: v.toUnwritten.slice(0, 200), toUnwrittenCount: v.toUnwritten.length, trails: v.trails, linkHeavy: v.linkHeavy, failures: v.failures.length }, null, 1));
+  } else {
+    console.log(summaryLine(v));
+    for (const f of v.failures.slice(0, 80)) console.log(`  ${f}`);
+    if (v.failures.length > 80) console.log(`  … ${v.failures.length - 80} more`);
+  }
+  process.exit(v.failures.length ? 1 : 0);
+}

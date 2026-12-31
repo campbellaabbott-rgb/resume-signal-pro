@@ -27,6 +27,7 @@ import {
   PRERENDER_LEDGER_PATH, POSTING_STUB_KEEP_DAYS, callBudget, companyLanderPage, contentFingerprint, landerFacts, landerHasOwnContent, landerRobots, landerThinBreaker,
   bakeLanders, D7_TRUSTED_COMPANY_TOKENS, employerBoardsOf, employerPageOf, pooledMembersOf, carrySitemaps, pageLastmod, postingCarryBase, postingCheckState, postingFreshBudget, freshPoolOrder, postingFreshNameReason, postingPoolWalksOn, postingRowEligible, postingStubEntry, postingStubPage, keptPostingStub, postingStubPageBasis, withRetiredMark,
   LANDER_OPENINGS_READS, LANDER_OPENINGS_SHOWN, LLMS_TXT_COMPANIES, companiesLlmsLine, readCompanyIntel, readLanderGrowth, llmsTxtCompaniesCount, duplicateSkeletons, landerBreakers, landerOpenings, landerSkeleton, nextOpeningsCache, openingsFromList, openingsToRead,
+  breadcrumbNavHtml,
 } from "./prerender-pages.mjs";
 // The once-published pages, the ceiling, the dates and the duplicate groups
 // (SEO-002, SEO-025, SEO-036 and decision 5 of the design upgrade's README).
@@ -902,7 +903,7 @@ export { COMPETITORS, competitorWords } from "../src/data/competitors";
 export { FIELD_ROLES } from "../src/data/field-roles";
 export { FIELD_SEARCHED_FIRST, fieldHeadRoles } from "../src/data/field-search-roles";
 export { demandHubBoardHead, fieldBoardHead, fieldCityBoardHead, jobsBoardHead, jobsBoardPhrase } from "../src/lib/seo/board-heads";
-export { FIELD_CITY_PAIRS, FIELD_CITY_READS, FIELD_CITY_MIN_OPENINGS, FIELD_CITY_MIN_ROWS, fieldCityBoardBody, fieldCityPlace, fieldCityReadFrom, fieldCityBakedScript, fieldCityReadOrder, fieldCityRouteArmed, fieldCitySearchHref, fieldCitySiblings, fieldCityState, nextFieldCityCache } from "../src/data/field-city-landers";
+export { FIELD_CITY_PAIRS, FIELD_CITY_READS, FIELD_CITY_MIN_OPENINGS, FIELD_CITY_MIN_ROWS, fieldCityBoardBody, fieldCityPairForPosting, fieldCityPlace, postingFieldCityScript, fieldCityReadFrom, fieldCityBakedScript, fieldCityReadOrder, fieldCityRouteArmed, fieldCitySearchHref, fieldCitySiblings, fieldCityState, nextFieldCityCache } from "../src/data/field-city-landers";
 export { DEMAND_HUBS, DEMAND_HUB_READS, DEMAND_HUB_MIN_OPENINGS, DEMAND_HUB_MIN_ROWS, DEMAND_HUB_EN, DEMAND_HUB_COMMON_EN, SECOND_CHANCE_EMPLOYER_NAMES, SECOND_CHANCE_LIST, demandHubAnswerUnfiltered, demandHubBakedScript, demandHubBoardBody, demandHubCommonKey, demandHubCountText, demandHubKey, demandHubReadFrom, demandHubRouteArmed, demandHubSiblings, demandHubState, nextDemandHubCache } from "../src/data/demand-hubs";
 export { DEMAND_EMPLOYER_TOKENS, DEMAND_EMPLOYER_MIN_OPEN, DEMAND_EMPLOYER_CAP } from "../src/data/demand-employers";
 export { BOARD_CATEGORY_SLUGS, INDUSTRY_TO_CATEGORY } from "../src/lib/job-board-categories";
@@ -1040,7 +1041,13 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
   let ledgerIn = null;
   try { ledgerIn = liveLedgerText ? JSON.parse(liveLedgerText) : null; } catch { ledgerIn = null; }
   if (!ledgerIn || typeof ledgerIn !== "object") {
-    try { ledgerIn = JSON.parse(readFileSync(join(root, "public", PRERENDER_LEDGER_PATH.slice(1)), "utf8")); } catch { ledgerIn = null; }
+    // AN OFFLINE BAKE MAY READ A SEEDED COPY (get-found round 7): the crawl
+    // graph test hands it the committed ledger plus stored board reads, so the
+    // pages that depend on a read are written as the live reads left them,
+    // and the committed file is never rewritten to get there. Offline only: a
+    // real bake never reads it.
+    const seeded = OFFLINE && process.env.PRERENDER_LEDGER_IN ? resolve(process.env.PRERENDER_LEDGER_IN) : null;
+    try { ledgerIn = JSON.parse(readFileSync(seeded ?? join(root, "public", PRERENDER_LEDGER_PATH.slice(1)), "utf8")); } catch { ledgerIn = null; }
   }
   const ledgerSource = liveLedgerText && ledgerIn ? "live" : ledgerIn ? "committed" : "none";
   const priorPages = ledgerIn && ledgerIn.pages && typeof ledgerIn.pages === "object" ? ledgerIn.pages : {};
@@ -2181,10 +2188,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           <div class="mt-2">${chips(onet.technologies, "px-2.5 py-1 rounded-full border border-border text-xs text-foreground")}</div>
         </section>`
       : "";
-  const breadcrumbNav = (parts) =>
-    `<nav class="text-xs text-muted-foreground mb-4">${parts
-      .map((p, i) => (p.href && i < parts.length - 1 ? `<a href="${p.href}" class="hover:text-foreground">${esc(p.name)}</a>` : `<span class="text-foreground">${esc(p.name)}</span>`))
-      .join(" / ")}</nav>`;
+  const breadcrumbNav = (parts) => breadcrumbNavHtml(parts, esc);
   const breadcrumbLd = (items) => ({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -2572,8 +2576,10 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       // BREADCRUMBS IN THE MARKUP TOO (SEO-F18): the visible trail's middle
       // step has no page, so the markup names the two that do.
       jsonLd: [faqLd(data.behaviors), breadcrumbLd([{ name: "Home", path: "/" }, { name: data.name, path: `/ats/${vendor}` }])],
+      // The trail a person sees is the markup's (get-found round 7): the
+      // unlinked "ATS guides" step named a page that does not exist.
       content: `
-        ${breadcrumbNav([{ name: "Home", href: "/" }, { name: "ATS guides" }, { name: data.name }])}
+        ${breadcrumbNav([{ name: "Home", href: "/" }, { name: data.name }])}
         <h1 class="text-3xl font-bold mb-3">${esc(data.headline)}</h1>
         <p class="text-muted-foreground mb-8">These are documented parsing behaviors of ${esc(data.name)}, so you know what to check. Our free scan checks your own file for the layout problems a parser trips on: multiple columns and tables (on a PDF upload), tab-aligned text, symbol bullets, very long lines and non-standard section headings.</p>
         ${countLine ? `<p class="text-sm text-muted-foreground mb-8" data-ats-count="${esc(data.source)}">${esc(countLine)}</p>` : ""}
@@ -2775,7 +2781,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           mainEntityOfPage: `${SITE}/research/ats-score-benchmarks`,
         },
         // SEO-F18: the page's place in the site, as every other guide states it.
-        breadcrumbLd([{ name: "Home", path: "/" }, { name: "ATS score benchmarks", path: "/research/ats-score-benchmarks" }]),
+        // The visible trail's middle step, Guides, is a page: the markup names it too (get-found round 7).
+        breadcrumbLd([{ name: "Home", path: "/" }, { name: "Guides", path: "/guides" }, { name: "ATS score benchmarks", path: "/research/ats-score-benchmarks" }]),
         {
           "@context": "https://schema.org",
           "@type": "Dataset",
@@ -3247,6 +3254,8 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
       ...(cp.usajobs?.subtitle ? { usajobsSubtitle: cp.usajobs.subtitle } : {}),
       ...(cp.usajobs?.cap ? { usajobsCap: cp.usajobs.cap } : {}),
       usajobsCapValue: D.FEDERAL_LISTING_RESULT_CAP,
+      ...(typeof cp.breadcrumbJobs === "string" ? { crumbJobs: cp.breadcrumbJobs } : {}),
+      ...(typeof cp.breadcrumbCompanies === "string" ? { crumbCompanies: cp.breadcrumbCompanies } : {}),
       ...(cp.agency?.banner ? { agencyBanner: cp.agency.banner } : {}),
       // GEO-3: the Pay card's own English, so the bake's pay line is React's.
       ...(cp.pay?.title ? { payTitle: cp.pay.title } : {}),
@@ -3437,6 +3446,64 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     const off = unreadRuleOffNotice(CHECK_READS, CHECK_READS_AT);
     if (off) console.warn(`[prerender-seo] WARN ${off}`);
   }
+  // "<FIELD> JOBS IN <CITY>": THE READS AND THE STATES COME FIRST (get-found
+  // round 7). A posting page links its field x city page when that pair is
+  // indexed, and the posting pages are written long before the pairs' own
+  // pages, so which pairs clear the bar is decided here, before any page is
+  // written: the same reads, the same budget (fieldCityBudget), the same
+  // ledger cache. The pages themselves are still written with the field
+  // landers below. Nothing links a pair this set does not hold.
+  /** Field slug -> its "<field> jobs in <city>" pages that clear the bar this bake (get-found round 5), for the field page's list. */
+  const fieldCityIndexed = new Map();
+  /** Every "<field> jobs in <city>" path that clears the bar this bake: the only pairs any page links. */
+  const fieldCityIndexedPaths = new Set();
+  const fieldCityRun = await (async () => {
+    let appSource = "";
+    try { appSource = readFileSync(join(root, "src/App.tsx"), "utf8"); } catch { /* none */ }
+    const armed = D.fieldCityRouteArmed(appSource);
+    const envText7 = (() => { try { return readFileSync(join(root, ".env"), "utf8"); } catch { return ""; } })();
+    const grab7 = (k) => OFFLINE ? undefined : process.env[k] || (envText7.match(new RegExp(`^${k}=(.*)$`, "m")) || [])[1]?.trim().replace(/^["']|["']$/g, "");
+    const supaUrl7 = grab7("VITE_SUPABASE_URL");
+    const supaKey7 = grab7("VITE_SUPABASE_PUBLISHABLE_KEY");
+    const reads = new Map();
+    // Asked and not answered with a count (a refusal, a timeout, a capped or
+    // withheld count): stamped, so the pair waits its turn behind the rest
+    // instead of taking a read first in every bake.
+    const tried = new Set();
+    let unread = 0;
+    let refused = false;
+    const order = armed && supaUrl7 && supaKey7 ? D.fieldCityReadOrder(fieldCityCache) : [];
+    for (let i = 0; i < order.length && !refused; i += 4) {
+      await Promise.all(order.slice(i, i + 4).map(async (pair) => {
+        if (refused || !fieldCityBudget.take()) { unread++; return; }
+        try {
+          const r = await fetch(`${supaUrl7}/functions/v1/job-board`, {
+            method: "POST",
+            headers: { apikey: supaKey7, Authorization: `Bearer ${supaKey7}`, "Content-Type": "application/json", "x-rb-budget": "build" },
+            body: JSON.stringify(D.fieldCityBoardBody(pair)),
+            signal: AbortSignal.timeout(20000),
+          });
+          // A refusal stops the rest: the board said no, and no client is switched.
+          if (r.status === 429) refused = true;
+          let j = null;
+          try { j = await r.json(); } catch { j = null; }
+          const read = D.fieldCityReadFrom(r.status, j, pair.metro.city);
+          if (read) reads.set(pair.path, read);
+          else { unread++; tried.add(pair.path); }
+        } catch { unread++; tried.add(pair.path); }
+      }));
+    }
+    if (armed) fieldCityCache = D.nextFieldCityCache(fieldCityCache, reads, TODAY, tried);
+    const states = { indexed: 0, thin: 0, stale: 0, uncounted: 0 };
+    for (const pair of armed ? D.FIELD_CITY_PAIRS : []) {
+      const entry = fieldCityCache[pair.path] ?? null;
+      const state = D.fieldCityState(entry, entry?.at, TODAY);
+      states[state]++;
+      if (state === "indexed") fieldCityIndexed.set(pair.field, [...(fieldCityIndexed.get(pair.field) ?? []), pair]);
+      if (state === "indexed") fieldCityIndexedPaths.add(pair.path);
+    }
+    return { armed, reads, order, unread, refused, states };
+  })();
   {
     const envText5 = (() => { try { return readFileSync(join(root, ".env"), "utf8"); } catch { return ""; } })();
     const grab5 = (k) => OFFLINE ? undefined : process.env[k] || (envText5.match(new RegExp(`^${k}=(.*)$`, "m")) || [])[1]?.trim().replace(/^["']|["']$/g, "");
@@ -3878,6 +3945,21 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         const title = D.postingTitleText(job.title);
         const place = job.location ? D.postingText(job.location) : "";
         const lander = landerFor(job.token);
+        // THE LOOP, POSTING -> COMPANY -> FIELD -> CITY (get-found round 7): the
+        // employer's page, the field's page and, when the posting's stated place
+        // is one of the pairs' metros AND that pair cleared the bar this bake,
+        // its "<field> jobs in <city>" page. No pair below the bar is linked.
+        const cityPair = typeof job.category === "string" ? D.fieldCityPairForPosting(job.category, job.location) : null;
+        const cityLinked = cityPair && fieldCityIndexedPaths.has(cityPair.path) ? cityPair : null;
+        const fieldLabel = typeof job.category === "string" ? CATEGORY_LANDERS.find(([s]) => s === job.category)?.[1] ?? null : null;
+        // ONE TRAIL, ON THE PAGE AND IN ITS MARKUP (get-found round 7): Jobs /
+        // the employer (only when it has a page of its own) / the posting, the
+        // trail the React page prints over this one.
+        const trail = [
+          { name: enT("listing.page.jobs", "Jobs", {}), href: "/jobs", path: "/jobs" },
+          ...(lander && !nameRefused ? [{ name: nm, href: lander.href, path: lander.href }] : []),
+          { name: title, path },
+        ];
         // The page says Remote where the row is remote and names no place
         // below its country (SEO-003): a remote label that names a place is
         // that place. The markup says TELECOMMUTE only on the hiring system's
@@ -3923,8 +4005,9 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
             postingDescriptionsTaken.add(d);
             return d;
           })(),
+          ...(cityLinked ? { headData: D.postingFieldCityScript(path, cityLinked.path) } : {}),
           content: `
-            <p><a href="/jobs">All openings</a></p>
+            ${breadcrumbNav(trail)}
             <h1>${esc(title)}</h1>
             <p>${esc(nameRefused ? "The employer" : nm)}${place ? ` — ${esc(place)}` : ""}${remoteShown ? " — Remote" : ""}</p>
             ${typeLine ? `<p>${esc(typeLine)}</p>` : ""}
@@ -3938,7 +4021,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
               // CONTENT-N2: the posting's field lander, where the board has one.
               const f = typeof job.category === "string" ? CATEGORY_LANDERS.find(([s]) => s === job.category) : null;
               return f ? `<a href="/jobs/field/${f[0]}">More ${esc(f[1])} jobs</a> · ` : "";
-            })()}<a href="/jobs">Search the live board</a> · <a href="/resume-checker">Check your resume against this posting free</a></p>
+            })()}${cityLinked && fieldLabel ? `<a href="${cityLinked.path}">${esc(enT("jobsPage.cityLanderH1", "{{category}} jobs in {{place}}", { category: fieldLabel, place: D.fieldCityPlace(cityLinked.metro) }))}</a> · ` : ""}<a href="/jobs">Search the live board</a> · <a href="/resume-checker">Check your resume against this posting free</a></p>
             ${(() => {
               const more = relatedPostingLinks({ path, token: job.token ?? null, category: typeof job.category === "string" ? job.category : null }, liveBaked);
               return more.length ? `<h2>Other openings with a page of their own</h2>
@@ -3946,15 +4029,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
             })()}
             <p>${esc(ownSentence)}</p>
           `,
-          jsonLd: [...(ld ? [ld] : []), {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Job board", item: `${SITE}/jobs` },
-              ...(lander ? [{ "@type": "ListItem", position: 2, name: `${lander.name} jobs`, item: `${SITE}${lander.href}` }] : []),
-              { "@type": "ListItem", position: lander ? 3 : 2, name: title, item: `${SITE}${path}` },
-            ],
-          }],
+          jsonLd: [...(ld ? [ld] : []), breadcrumbLd(trail)],
         });
         postingPaths.push(path);
         // The homepage strip's candidates (B04, F07): a live page this bake
@@ -4182,8 +4257,6 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     // Noindex and canonical calls stay with the growth plan.
     /** Field slug -> the employers with an indexable page that carry the field's roles: { token, name, n, href }. */
     const fieldEmployers = new Map();
-    /** Field slug -> its "<field> jobs in <city>" pages that clear the bar this bake (get-found round 5), for the field page's list. */
-    const fieldCityIndexed = new Map();
     const writeFieldPages = () => {
       const entryByCat = statsCache?.entry_stats?.by_category && typeof statsCache.entry_stats.by_category === "object" ? statsCache.entry_stats.by_category : {};
       const entryAt = typeof statsCache?.computed_at === "string" ? String(statsCache.computed_at).slice(0, 10) : null;
@@ -4253,6 +4326,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           // own hiring system" was not true of every opening counted.
           description: head.description,
           content: `
+          ${breadcrumbNav([{ name: "Job board", href: "/jobs" }, { name: `${label} jobs` }])}
           <h1>${esc(enT("jobsPage.landerH1", "Live {{category}} jobs", { category: label }))}</h1>
           <p>${countPhrase[0].toUpperCase()}${countPhrase.slice(1)}${boardTotal && boardCompanies ? ` — part of ${fmt(boardTotal)} live postings across ${fmt(boardCompanies)} company job boards with open roles` : boardTotal ? ` — part of ${fmt(boardTotal)} live postings` : ""}, ${esc(COUNTS_BASIS)}. Every opening is ${BOARD_SOURCE_SENTENCE}. The hiring systems read are ${D.SERVING_SOURCE_LIST}, and applying happens on the employer's own site.</p>
           ${shares.length ? `<p>${shares.join(". ")}.</p>` : ""}
@@ -4277,14 +4351,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
             description: `Live ${label} openings, each read from the hiring system that published it.`,
             url: `${SITE}/jobs/field/${slug}`,
             isPartOf: websiteRef(SITE),
-          }, {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Job board", item: `${SITE}/jobs` },
-              { "@type": "ListItem", position: 2, name: `${label} jobs`, item: `${SITE}/jobs/field/${slug}` },
-            ],
-          }],
+          }, breadcrumbLd([{ name: "Job board", path: "/jobs" }, { name: `${label} jobs`, path: `/jobs/field/${slug}` }])],
         });
       }
     };
@@ -4738,51 +4805,10 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
     // listings a crawler read. The words are the main locale's
     // jobsPage.cityLander* keys, the ones the React page prints.
     {
-      let appSource = "";
-      try { appSource = readFileSync(join(root, "src/App.tsx"), "utf8"); } catch { /* none */ }
-      const armed = D.fieldCityRouteArmed(appSource);
-      const envText7 = (() => { try { return readFileSync(join(root, ".env"), "utf8"); } catch { return ""; } })();
-      const grab7 = (k) => OFFLINE ? undefined : process.env[k] || (envText7.match(new RegExp(`^${k}=(.*)$`, "m")) || [])[1]?.trim().replace(/^["']|["']$/g, "");
-      const supaUrl7 = grab7("VITE_SUPABASE_URL");
-      const supaKey7 = grab7("VITE_SUPABASE_PUBLISHABLE_KEY");
-      const reads = new Map();
-      // Asked and not answered with a count (a refusal, a timeout, a capped or
-      // withheld count): stamped, so the pair waits its turn behind the rest
-      // instead of taking a read first in every bake.
-      const tried = new Set();
-      let unread = 0;
-      let refused = false;
-      const order = armed && supaUrl7 && supaKey7 ? D.fieldCityReadOrder(fieldCityCache) : [];
-      for (let i = 0; i < order.length && !refused; i += 4) {
-        await Promise.all(order.slice(i, i + 4).map(async (pair) => {
-          if (refused || !fieldCityBudget.take()) { unread++; return; }
-          try {
-            const r = await fetch(`${supaUrl7}/functions/v1/job-board`, {
-              method: "POST",
-              headers: { apikey: supaKey7, Authorization: `Bearer ${supaKey7}`, "Content-Type": "application/json", "x-rb-budget": "build" },
-              body: JSON.stringify(D.fieldCityBoardBody(pair)),
-              signal: AbortSignal.timeout(20000),
-            });
-            // A refusal stops the rest: the board said no, and no client is switched.
-            if (r.status === 429) refused = true;
-            let j = null;
-            try { j = await r.json(); } catch { j = null; }
-            const read = D.fieldCityReadFrom(r.status, j, pair.metro.city);
-            if (read) reads.set(pair.path, read);
-            else { unread++; tried.add(pair.path); }
-          } catch { unread++; tried.add(pair.path); }
-        }));
-      }
-      if (armed) fieldCityCache = D.nextFieldCityCache(fieldCityCache, reads, TODAY, tried);
+      const { armed, reads, order, unread, refused, states } = fieldCityRun;
       const fmtN = (n) => Number(n).toLocaleString("en-US");
-      const states = { indexed: 0, thin: 0, stale: 0, uncounted: 0 };
       const labelOf = (slug) => CATEGORY_LANDERS.find(([s]) => s === slug)?.[1] ?? slug;
-      for (const pair of armed ? D.FIELD_CITY_PAIRS : []) {
-        const entry = fieldCityCache[pair.path] ?? null;
-        const state = D.fieldCityState(entry, entry?.at, TODAY);
-        states[state]++;
-        if (state === "indexed") fieldCityIndexed.set(pair.field, [...(fieldCityIndexed.get(pair.field) ?? []), pair]);
-      }
+      // ---- field x city pages: the writes ----
       for (const pair of armed ? D.FIELD_CITY_PAIRS : []) {
         const entry = fieldCityCache[pair.path] ?? null;
         const state = D.fieldCityState(entry, entry?.at, TODAY);
@@ -4815,7 +4841,11 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           const posted = r.postedOn ? ` · ${esc(enT("jobsPage.cityLanderPosted", "posted {{day}}", { day: r.postedOn }))}` : "";
           return `<li><a href="${D.postingPagePath(r.id)}" rel="nofollow">${esc(D.postingText(r.title))}</a>${tail ? ` — ${esc(tail)}` : ""}${posted}</li>`;
         };
-        const sib = D.fieldCitySiblings(pair);
+        // ONLY THE SIBLINGS THAT CLEAR THE BAR (get-found round 7): a pair
+        // below it is noindex, and an indexed page never links one. The React
+        // page reads the same list from the baked read (`linked`).
+        const sibAll = D.fieldCitySiblings(pair);
+        const sib = { sameCity: sibAll.sameCity.filter((p) => fieldCityIndexedPaths.has(p.path)), sameField: sibAll.sameField.filter((p) => fieldCityIndexedPaths.has(p.path)) };
         const searchHref = D.fieldCitySearchHref(pair);
         const lead = state === "indexed"
           ? `<p>${esc(enT("jobsPage.cityLanderCountLine", "{{exact}} live {{category}} openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.", { ...v, exact, day }))}</p>`
@@ -4837,7 +4867,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           ...(state === "indexed" ? {} : { robots: "noindex, follow" }),
           // The read this page prints, for the React page: on a load of this
           // file it prints the same read, state and day, not a newer one.
-          headData: D.fieldCityBakedScript({ path: pair.path, state, at: printable ? entry.at : null, read: printable ? { total: entry.total, rows: entry.rows, towns: Array.isArray(entry.towns) ? entry.towns : [] } : null }),
+          headData: D.fieldCityBakedScript({ path: pair.path, state, at: printable ? entry.at : null, read: printable ? { total: entry.total, rows: entry.rows, towns: Array.isArray(entry.towns) ? entry.towns : [] } : null, linked: [...sib.sameCity, ...sib.sameField].map((p) => p.path) }),
           content: `
           ${breadcrumbNav([{ name: crumbBoard, href: "/jobs" }, { name: crumbField, href: `/jobs/field/${pair.field}` }, { name: place }])}
           <h1>${esc(enT("jobsPage.cityLanderH1", "{{category}} jobs in {{place}}", v))}</h1>
@@ -4845,10 +4875,10 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           ${towns}
           ${list}
           <p><a href="${esc(searchHref)}">${esc(state === "indexed" ? enT("jobsPage.cityLanderSeeAll", "See all {{exact}} on the live board, with every filter", { exact }) : enT("jobsPage.cityLanderSearch", "Search the live board for {{category}} jobs in {{place}}", v))}</a> · <a href="/jobs/field/${pair.field}">${esc(enT("jobsPage.cityLanderFieldLink", "All {{category}} jobs, every place", v))}</a></p>
-          <h2>${esc(enT("jobsPage.cityLanderOtherFields", "Other fields in {{place}}", v))}</h2>
-          <p>${sib.sameCity.map(pairLink).join(" · ")}</p>
-          <h2>${esc(enT("jobsPage.cityLanderOtherCities", "{{category}} jobs in other cities", v))}</h2>
-          <p>${sib.sameField.map(pairLink).join(" · ")}</p>
+          ${sib.sameCity.length ? `<h2>${esc(enT("jobsPage.cityLanderOtherFields", "Other fields in {{place}}", v))}</h2>
+          <p>${sib.sameCity.map(pairLink).join(" · ")}</p>` : ""}
+          ${sib.sameField.length ? `<h2>${esc(enT("jobsPage.cityLanderOtherCities", "{{category}} jobs in other cities", v))}</h2>
+          <p>${sib.sameField.map(pairLink).join(" · ")}</p>` : ""}
         `,
           jsonLd: [
             ...(state === "indexed" ? [{
@@ -4970,7 +5000,9 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
           : "";
         const extraP = hub.slug === "entry-level"
           ? `<p><a href="/entry-level-index">${esc(cT("entryIndex"))}</a></p>`
-          : hub.slug === "second-chance" ? `<p><a href="/job-board-widget">${esc(cT("widget"))}</a></p>` : "";
+          // rel=nofollow: /job-board-widget has no baked page yet, so the host
+          // answers it with the noindex fallback (get-found round 7's guard).
+          : hub.slug === "second-chance" ? `<p><a href="/job-board-widget" rel="nofollow">${esc(cT("widget"))}</a></p>` : "";
         const sib = D.demandHubSiblings(hub).map((h) => `<a href="${h.path}">${esc(enT(D.demandHubKey(h, "h1"), D.DEMAND_HUB_EN[h.key].h1, {}))}</a>`).join(" · ");
         const h1 = wT("h1");
         write({
@@ -5856,6 +5888,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
         title: `${L.title} — Resume Booster`,
         description,
         content: `
+          ${breadcrumbNav([{ name: "Home", href: "/" }, { name: L.title }])}
           <h1 class="text-3xl font-bold mb-3">${esc(L.title)}</h1>
           <p class="text-sm text-muted-foreground mb-4">Last updated: ${esc(updated)}</p>
           ${partyLine ? `<p class="text-sm text-muted-foreground mb-4">${partyLine}</p>` : ""}
@@ -5958,7 +5991,7 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
             ${li(esc(hp(P.free.writing, { perDay: W.freePerToolPerDay }, "pricingPlans.free.writing")))}
             ${li(esc(hp(P.free.scansAccount, { n: D.PLAN_SIGNED_IN_SCANS_PER_DAY }, "pricingPlans.free.scansAccount")))}
           </ul>
-          <p class="mt-3"><a href="/auth?next=%2Fjobs" class="text-primary underline font-semibold">${esc(P.free.cta)}</a></p>
+          <p class="mt-3"><a href="/auth?next=%2Fjobs" rel="nofollow" class="text-primary underline font-semibold">${esc(P.free.cta)}</a></p>
           <p class="mt-1 text-xs text-muted-foreground">${hpLinks(P.free.fine, { link: "/jobs" })}</p>
         </section>
         <section class="mt-8" data-plan="full-analysis">
@@ -6813,6 +6846,25 @@ export { docsHubBakePage, docsMcpBakePage } from "../src/data/mcp-docs/bake";
   }
 
   console.log(`[prerender-seo] Wrote ${count} static HTML pages into dist/ (+ homepage fallback + llms-full.txt)`);
+
+  // THE SITE AS A CRAWLER WALKS IT (get-found round 7): depth from "/",
+  // orphans, followed links to noindex or unwritten pages, and trails that
+  // disagree with their BreadcrumbList, over the files this bake just wrote.
+  // Logged, never fatal: CI holds the offline bake to zero
+  // (src/test/get-found-r7-crawl-graph.test.ts); a live bake whose reads put
+  // a linked page under the bar says so here, by path.
+  try {
+    const { judgeBake, summaryLine } = await import("./crawl-graph-guard.mjs");
+    const v = judgeBake(dist);
+    console.log(`[prerender-seo] ${summaryLine(v)}`);
+    if (v.failures.length) {
+      console.warn(`[prerender-seo] WARN crawl graph: ${v.failures.length} problem(s):`);
+      for (const f of v.failures.slice(0, 40)) console.warn(`  ${f}`);
+      if (v.failures.length > 40) console.warn(`  … ${v.failures.length - 40} more`);
+    }
+  } catch (e) {
+    console.warn(`[prerender-seo] WARN crawl graph not judged: ${e?.message ?? e}`);
+  }
 } catch (err) {
   // Never block a publish: a failed prerender just means SPA-only pages,
   // which is the pre-existing status quo, not an outage.

@@ -104,7 +104,8 @@ export function CollisionHeader({ token, boards, labelOf, onShowOnly, onWatch, o
   const lang = i18n.language || "en";
   return (
     <header data-company-header="collision" className="mb-3 space-y-2 sm:mb-4 sm:space-y-3">
-      <CompanyBreadcrumb name={null} />
+      {/* The heading is the trail's last step, as the baked page and its BreadcrumbList name it (get-found round 7). */}
+      <CompanyBreadcrumb name={t("companyProfile.collision.h1", "Open roles on boards named “{{token}}”", { token })} />
       <h1 className="text-2xl font-semibold tracking-tight text-foreground break-words sm:text-3xl">
         {t("companyProfile.collision.h1", "Open roles on boards named “{{token}}”", { token })}
       </h1>

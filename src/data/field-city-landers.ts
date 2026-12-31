@@ -109,6 +109,27 @@ export function fieldCityPairOf(field: string | undefined, metroSlug: string | u
   return FIELD_CITY_PAIRS.find((p) => p.field === f && p.metro.slug === s) ?? null;
 }
 
+/**
+ * THE PAIR A POSTING BELONGS TO (get-found round 7): its field is one of the
+ * pairs' fields and its stated place IS the metro's city, as the employer
+ * wrote it: "Chicago, IL", "Chicago, IL, United States", "Chicago, Illinois"
+ * is not matched (a full state name is not the code the page is named by),
+ * nor a suburb ("Evanston, IL") the board would count with Chicago. Never a
+ * guess: a place that does not start with the city and its state code gets
+ * no pair. Null for a remote posting with no place.
+ */
+export function fieldCityPairForPosting(field: string | null | undefined, location: string | null | undefined): FieldCityPair | null {
+  const f = String(field ?? "");
+  const loc = String(location ?? "").trim();
+  if (!loc) return null;
+  for (const p of FIELD_CITY_PAIRS) {
+    if (p.field !== f) continue;
+    const head = `${p.metro.city}, ${p.metro.state}`;
+    if (loc === head || loc.startsWith(`${head},`) || loc.startsWith(`${head} `)) return p;
+  }
+  return null;
+}
+
 /** The place as a page prints it: "Chicago, IL". */
 export const fieldCityPlace = (m: FieldCityMetro) => `${m.city}, ${m.state}`;
 
@@ -232,6 +253,12 @@ export interface FieldCityBaked {
   state: FieldCityState;
   at: string | null;
   read: FieldCityRead | null;
+  /**
+   * The sibling pairs the baked page links (get-found round 7): only those
+   * that cleared the bar in the same bake. Absent on a file baked before
+   * round 7, and then the React page links every sibling, as it did.
+   */
+  linked?: string[];
 }
 
 /** The head script carrying a page's baked read; "<" escaped so no row text can close it. */
@@ -251,10 +278,35 @@ export function parseFieldCityBaked(text: string | null | undefined, path: strin
   const state = o.state as FieldCityState;
   const r = o.read as Record<string, unknown> | null;
   const printable = state === "indexed" || state === "thin";
-  if (!printable) return { path, state, at: null, read: null };
+  // Only pair addresses, and never the page itself.
+  const linked = Array.isArray(o.linked) ? { linked: (o.linked as unknown[]).filter((x): x is string => typeof x === "string" && x !== path && FIELD_CITY_PAIRS.some((p) => p.path === x)) } : {};
+  if (!printable) return { path, state, at: null, read: null, ...linked };
   if (typeof o.at !== "string" || !r || typeof r.total !== "number" || !Array.isArray(r.rows)) return null;
   const rows = (r.rows as unknown[]).filter((x): x is FieldCityRow => !!x && typeof (x as FieldCityRow).id === "string" && typeof (x as FieldCityRow).title === "string");
-  return { path, state, at: o.at, read: { total: r.total, rows, towns: Array.isArray(r.towns) ? (r.towns as unknown[]).filter((t): t is string => typeof t === "string") : [] } };
+  return { path, state, at: o.at, read: { total: r.total, rows, towns: Array.isArray(r.towns) ? (r.towns as unknown[]).filter((t): t is string => typeof t === "string") : [] }, ...linked };
+}
+
+/**
+ * A POSTING PAGE'S "<FIELD> JOBS IN <CITY>" LINK, HANDED TO THE REACT PAGE
+ * (get-found round 7): the bake links a posting's pair only when the pair
+ * cleared the bar in the same bake, and only the bake knows that, so it writes
+ * the pair's address into the posting's head; the React page prints the same
+ * link on a load of that file, and none otherwise.
+ */
+export const POSTING_FIELD_CITY_ID = "rb-posting-field-city";
+
+export const postingFieldCityScript = (postingPath: string, pairPath: string) =>
+  `<script type="application/json" id="${POSTING_FIELD_CITY_ID}">${JSON.stringify({ path: postingPath, pair: pairPath }).replace(/</g, "\\u003c")}</script>`;
+
+/** The pair the baked posting at `postingPath` links, or null (another page's script, a pair we do not know, no script). */
+export function parsePostingFieldCity(text: string | null | undefined, postingPath: string): FieldCityPair | null {
+  if (!text) return null;
+  let b: unknown;
+  try { b = JSON.parse(text); } catch { return null; }
+  if (!b || typeof b !== "object") return null;
+  const o = b as Record<string, unknown>;
+  if (o.path !== postingPath || typeof o.pair !== "string") return null;
+  return FIELD_CITY_PAIRS.find((p) => p.path === o.pair) ?? null;
 }
 
 /**

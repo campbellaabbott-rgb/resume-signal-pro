@@ -42,7 +42,7 @@ type Loaded =
   | { state: "loading" }
   | { state: "read"; read: FieldCityRead; on: string }
   | { state: "failed" }
-  | { state: "baked"; page: FieldCityState; read: FieldCityRead | null; on: string | null };
+  | { state: "baked"; page: FieldCityState; read: FieldCityRead | null; on: string | null; linked?: string[] };
 
 const todayUtc = () => new Date().toISOString().slice(0, 10);
 
@@ -57,7 +57,7 @@ export const resetFieldCityBakedForTests = () => { bakedText = undefined; };
 
 const bakedFor = (pair: FieldCityPair | null): Loaded | null => {
   const b = pair ? parseFieldCityBaked(bakedScriptText(), pair.path) : null;
-  return b ? { state: "baked", page: b.state, read: b.read, on: b.at } : null;
+  return b ? { state: "baked", page: b.state, read: b.read, on: b.at, ...(b.linked ? { linked: b.linked } : {}) } : null;
 };
 
 function useFieldCityRead(pair: FieldCityPair | null): Loaded {
@@ -128,7 +128,13 @@ export default function FieldCityJobs() {
     countsDay: indexed && on ? tx("jobsPage.cityLanderCounted", "counted {{day}}", { day: on }) : null,
     roles: indexed ? fieldHeadRoles(pair.field, named) : null,
   });
-  const sib = fieldCitySiblings(pair);
+  // On a load of the baked file, the siblings the bake linked: only those that
+  // cleared the bar (get-found round 7), so the page a crawler renders links
+  // no noindex pair. On a navigation inside the app there is no baked list,
+  // and every sibling is linked for the person reading.
+  const sibAll = fieldCitySiblings(pair);
+  const keep = loaded.state === "baked" && loaded.linked ? new Set(loaded.linked) : null;
+  const sib = keep ? { sameCity: sibAll.sameCity.filter((p) => keep.has(p.path)), sameField: sibAll.sameField.filter((p) => keep.has(p.path)) } : sibAll;
   const pairLink = (p: FieldCityPair) => (
     <Link key={p.path} to={p.path} className="text-primary hover:underline">
       {tx("jobsPage.cityLanderH1", "{{category}} jobs in {{place}}", { category: labelOf(p.field), place: fieldCityPlace(p.metro) })}
@@ -181,10 +187,18 @@ export default function FieldCityJobs() {
             {" · "}
             <Link to={`/jobs/field/${pair.field}`} className="text-primary hover:underline">{tx("jobsPage.cityLanderFieldLink", "All {{category}} jobs, every place", v)}</Link>
           </p>
-          <h2 className="text-xl font-semibold">{tx("jobsPage.cityLanderOtherFields", "Other fields in {{place}}", v)}</h2>
-          <p className="text-sm">{joined(sib.sameCity)}</p>
-          <h2 className="text-xl font-semibold">{tx("jobsPage.cityLanderOtherCities", "{{category}} jobs in other cities", v)}</h2>
-          <p className="text-sm">{joined(sib.sameField)}</p>
+          {sib.sameCity.length ? (
+            <>
+              <h2 className="text-xl font-semibold">{tx("jobsPage.cityLanderOtherFields", "Other fields in {{place}}", v)}</h2>
+              <p className="text-sm">{joined(sib.sameCity)}</p>
+            </>
+          ) : null}
+          {sib.sameField.length ? (
+            <>
+              <h2 className="text-xl font-semibold">{tx("jobsPage.cityLanderOtherCities", "{{category}} jobs in other cities", v)}</h2>
+              <p className="text-sm">{joined(sib.sameField)}</p>
+            </>
+          ) : null}
         </section>
       </main>
       <Footer />
