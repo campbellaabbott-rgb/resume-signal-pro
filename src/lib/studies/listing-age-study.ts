@@ -59,6 +59,8 @@ export interface ListingAgeBandReading {
   board_read_max_days: number;
   /** Postings dated past the window still awaiting the freshness sweep: they fall in no band. */
   stale_rows_in_postings: number;
+  /** Per system: boards read within board_read_max_days, of all its boards with a still-listed posting (review N1). */
+  boards: Record<string, { read: number; all: number }>;
   systems: Array<{ source: string; dated: number; d0_30: number; d31_60: number; d61_90: number }>;
 }
 
@@ -80,6 +82,8 @@ export const LISTING_AGE_WRITER_MAX_DAYS = 3;
 export const LISTING_AGE_BOARD_READ_MAX_DAYS = 3;
 /** A band reading is refused when rows awaiting the freshness sweep exceed this share of its dated listings. */
 export const LISTING_AGE_MAX_UNSWEPT_SHARE = 0.01;
+/** A system is counted only when at least this share of its boards were read within the gate (review N1). */
+export const LISTING_AGE_MIN_READ_SHARE = 0.8;
 /** A system is named in a band finding only with at least this many dated listings. */
 export const LISTING_AGE_BAND_MIN = 500;
 /** The bands' upper edges in days, as the SQL counts them: the search window, then to the oldest date kept. */
@@ -175,11 +179,16 @@ export function listingAgeBands(r: ListingAgeBandReading | null | undefined): Ag
   if (r.window_days !== LISTING_AGE_BAND_EDGES[0] || r.max_days !== LISTING_AGE_BAND_EDGES[2]) return null;
   // Counted with the board's own freshness gate per board, or not at all (review H3).
   if (r.board_read_max_days !== LISTING_AGE_BOARD_READ_MAX_DAYS || !isNum(r.stale_rows_in_postings)) return null;
+  if (!r.boards || typeof r.boards !== "object") return null;
+  const wellRead = (src: string) => {
+    const b = r.boards[src];
+    return !!b && isNum(b.read) && isNum(b.all) && b.all > 0 && b.read <= b.all && b.read >= LISTING_AGE_MIN_READ_SHARE * b.all;
+  };
   const floor = Math.max(r.min_postings, LISTING_AGE_BAND_MIN);
   const last = r.long_open_last_write ? Date.parse(r.long_open_last_write) : NaN;
   if (!Number.isFinite(last) || Date.parse(r.computed_at) - last > LISTING_AGE_WRITER_MAX_DAYS * 86_400_000) return null;
   const rows = (Array.isArray(r.systems) ? r.systems : [])
-    .filter((s) => typeof s.source === "string" && [s.dated, s.d0_30, s.d31_60, s.d61_90].every((n) => isNum(n) && n >= 0) && s.dated === s.d0_30 + s.d31_60 + s.d61_90 && s.dated >= floor)
+    .filter((s) => typeof s.source === "string" && [s.dated, s.d0_30, s.d31_60, s.d61_90].every((n) => isNum(n) && n >= 0) && s.dated === s.d0_30 + s.d31_60 + s.d61_90 && s.dated >= floor && wellRead(s.source))
     .map((s) => {
       const older = s.d31_60 + s.d61_90;
       return { key: s.source, label: systemLabel(s.source) ?? s.source, dated: s.dated, d0_30: s.d0_30, d31_60: s.d31_60, d61_90: s.d61_90, older, olderPct: share1(older, s.dated), dateClass: systemDateClass(s.source) };
@@ -252,7 +261,7 @@ export function listingAgeBandsHtml(r: ListingAgeBandReading | null | undefined,
   const ownPct = share1(ownOlder, ownDated);
   const chartRows: StudyRow[] = rows.map((b) => ({ key: b.key, label: b.label, total: b.dated, payPct: b.olderPct, payN: b.older, modePct: null, modeN: null }));
   const fig = payStudyChartSvg(`${anchor}-older`, chartRows, own.length ? ownPct : null, S.ageBandsFigTitle,
-    fill(S.ageBandsFigDesc, { measured, window: fmt(r.window_days), max: fmt(r.max_days) }),
+    fill(S.ageBandsFigDesc, { measured, window: fmt(r.window_days), max: fmt(r.max_days), days: fmt(r.board_read_max_days) }),
     { ...S, barTitle: S.ageBandsBarTitle, refLabel: S.ageBandsRefLabel }, lang);
   const body = rows.map((b) => `<tr><td class="py-1 pr-4">${esc(b.label)}</td>${[b.dated, b.d0_30, b.d31_60, b.d61_90].map((n) => `<td class="py-1 pr-4 text-right tabular-nums">${esc(fmt(n))}</td>`).join("")}<td class="py-1 text-right tabular-nums">${esc(pct(b.olderPct))}</td></tr>`).join("");
   const [e1, e2, e3] = LISTING_AGE_BAND_EDGES;
@@ -260,7 +269,7 @@ export function listingAgeBandsHtml(r: ListingAgeBandReading | null | undefined,
   const ashby = rows.find((b) => b.dateClass === "republish_moves_date");
   return `<div id="${esc(anchor)}" class="mt-8" data-bands="${esc(r.edition)}">
 <h3 class="text-lg font-semibold mb-2">${esc(fill(S.ageBandsHeading, { window: fmt(r.window_days) }))}</h3>
-${own.length ? `<p class="text-sm mb-2">${esc(fill(S.ageBandsFinding, { n: fmt(ownDated), k: fmt(ownOlder), pct: num(ownPct), systems: own.map((b) => b.label).join(", "), window: fmt(r.window_days), max: fmt(r.max_days), measured }))}</p>` : ""}
+${own.length ? `<p class="text-sm mb-2">${esc(fill(S.ageBandsFinding, { days: fmt(r.board_read_max_days), n: fmt(ownDated), k: fmt(ownOlder), pct: num(ownPct), systems: own.map((b) => b.label).join(", "), window: fmt(r.window_days), max: fmt(r.max_days), measured }))}</p>` : ""}
 <p class="text-sm text-muted-foreground mb-2">${esc(fill(S.ageBandsFloor, { max: fmt(r.max_days) }))}</p>
 ${ashby ? `<p class="text-sm text-muted-foreground mb-2">${esc(fill(S.ageBandsRepublish, { label: ashby.label }))}</p>` : ""}
 <figure class="mt-4"><figcaption class="text-base font-semibold mb-2">${esc(S.ageBandsFigTitle)}</figcaption>${fig}
@@ -332,7 +341,7 @@ ${li("ageM1", { measured })}${li("ageM2")}${li("ageM3")}${li("ageM4", { window: 
 </ul>
 <h3 class="text-lg font-semibold mt-6 mb-2">${esc(S.limitsHeading)}</h3>
 <ul class="list-disc pl-5 text-sm space-y-1">
-${li("ageL1")}${li("ageL2")}${li("ageL3")}${li("ageL4")}${li("ageL5")}
+${li("ageL1")}${li("ageL2", { window: fmt(win) })}${li("ageL3")}${li("ageL4")}${li("ageL5")}
 </ul>
 <h3 class="text-lg font-semibold mt-6 mb-2">${esc(S.datasetHeading)}</h3>
 <p class="text-sm mb-2"><a href="${esc(listingAgeCsvPath(e))}" download class="text-primary underline font-semibold">${esc(fill(S.download, { edition: edName }))}</a> <span class="text-muted-foreground">(CSV, ${esc(fill(S.rows, { n: fmt(1 + classes.length + systems.length) }))})</span></p>

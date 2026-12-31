@@ -22,6 +22,7 @@ import { ListingAgeStudy } from "@/components/studies/ListingAgeStudy";
 import {
   EMPLOYER_RELATIVE, FEED_DATE_MOVES_ON_EDIT, REPUBLISH_MOVES_DATE, dateClassOf,
 } from "../../supabase/functions/public-api/date-classes";
+import { workdayPostedDays } from "../../supabase/functions/job-board/normalize";
 
 const root = join(__dirname, "..", "..");
 const shardDir = join(root, "src", "i18n", "shards", "data-study");
@@ -80,10 +81,16 @@ describe("the date classes are the board's own listing rule", () => {
   it("the CSV's English class names are the page's", () => {
     for (const k of DATE_CLASS_ORDER) expect(DATE_CLASS_LABEL_EN[k]).toBe(EN[`ageClass_${k}`]);
   });
-  it("Workday's days-ago cap is the one the collector drops at (its code, not a comment)", () => {
-    const src = readFileSync(join(root, "supabase", "functions", "job-board", "normalize.ts"), "utf8");
-    const m = src.match(/^\s*const stale = days !== null && days > (\d+);/m);
-    expect(m?.[1]).toBe(String(EMPLOYER_RELATIVE_CAP_DAYS));
+  it("Workday's \"30+ days\" postings are past the window the collector drops at (its code, not a comment)", () => {
+    // "30+ Days Ago" reads as one day past the cap...
+    expect(workdayPostedDays("Posted 30+ Days Ago")).toBe(EMPLOYER_RELATIVE_CAP_DAYS + 1);
+    expect(workdayPostedDays(`Posted ${EMPLOYER_RELATIVE_CAP_DAYS} Days Ago`)).toBe(EMPLOYER_RELATIVE_CAP_DAYS);
+    // ...and the collector drops anything dated before the window, which is the reading's window
+    const idx = readFileSync(join(root, "supabase", "functions", "job-board", "index.ts"), "utf8");
+    expect((idx.match(/^const FRESH_WINDOW_DAYS = (\d+);/m) ?? [])[1]).toBe(String(E.reading.ghost_stats.open_window_days));
+    expect(EMPLOYER_RELATIVE_CAP_DAYS).toBe(E.reading.ghost_stats.open_window_days);
+    expect(idx).toMatch(/const freshCutoffMs = Date\.now\(\) - FRESH_WINDOW_DAYS \* 86_400_000;/);
+    expect(idx).toMatch(/^\s*if \(isDatedBefore\(posted, freshCutoffMs\)\) \{ agedOutIds\.add\(j\.id\); continue; \}/m);
   });
   it("a system with no dated posting is printed as having no date, not as its system's kind", () => {
     const rows = listingAgeSystems(E).filter((r) => r.dated === 0);
@@ -214,6 +221,7 @@ describe("the age bands wait for the owner's reading", () => {
     edition: "2027-01", computed_at: "2027-01-05T10:00:00Z", max_days: 90, window_days: 30, min_postings: 500,
     long_open_last_write: "2027-01-05T09:00:00Z",
     board_read_max_days: 3, stale_rows_in_postings: 0,
+    boards: { greenhouse: { read: 90, all: 100 }, workable: { read: 50, all: 50 }, ashby: { read: 40, all: 40 }, personio: { read: 10, all: 10 } },
     systems: [
       { source: "greenhouse", dated: 2000, d0_30: 1400, d31_60: 400, d61_90: 200 },
       { source: "workable", dated: 1000, d0_30: 900, d31_60: 60, d61_90: 40 },
@@ -236,8 +244,9 @@ describe("the age bands wait for the owner's reading", () => {
     expect(listingAgeBands(reading())!.map((r) => r.key)).toEqual(["greenhouse", "ashby", "workable"]);
     expect(t).toContain("a long-listed role is not a fake one");
     expect(t).toContain("leaves out talent-pool and open-application listings");
+    expect(t).toContain("boards read in the last 3 days");
     // every number in the bands part is a fixture value, a share of it, an edge or a date part
-    const ok = allowed("en", [700, 3000, 23.3, 2000, 1400, 400, 200, 600, 30, 1000, 900, 60, 40, 100, 10, 800, 700, 80, 20, 12.5, 0, 31, 61, 90, 2027]);
+    const ok = allowed("en", [700, 3000, 23.3, 2000, 1400, 400, 200, 600, 30, 1000, 900, 60, 40, 100, 10, 800, 700, 80, 20, 12.5, 0, 31, 61, 90, 2027, 3]);
     const strays = numsIn(strip(b)).filter((n) => !ok.has(n));
     expect(strays).toEqual([]);
     expect(listingAgeBandsCsv(reading()).trim().split("\n").length).toBe(4);
@@ -252,6 +261,10 @@ describe("the age bands wait for the owner's reading", () => {
     // counted without the board's per-board read gate, or with a large unswept backlog: refused
     expect(listingAgeBandsHtml(reading({ board_read_max_days: 7 }), EN)).toBe("");
     expect(listingAgeBandsHtml(reading({ stale_rows_in_postings: 100 }), EN)).toBe("");
+    // a system whose boards were mostly not read lately is left out; with none left to pool, nothing prints
+    const thin = reading({ boards: { greenhouse: { read: 50, all: 100 }, workable: { read: 50, all: 50 }, ashby: { read: 40, all: 40 }, personio: { read: 10, all: 10 } } });
+    expect(listingAgeBands(thin)!.map((r) => r.key)).toEqual(["ashby", "workable"]);
+    expect(listingAgeBandsHtml(reading({ boards: undefined as unknown as ListingAgeBandReading["boards"] }), EN)).toBe("");
     const bad = reading({ systems: [{ source: "greenhouse", dated: 2000, d0_30: 1400, d31_60: 400, d61_90: 100 }, { source: "workable", dated: 1000, d0_30: 900, d31_60: 60, d61_90: 40 }] });
     expect(listingAgeBandsHtml(bad, EN)).toBe("");
     expect([...LISTING_AGE_BAND_EDGES]).toEqual([30, 60, 90]);
