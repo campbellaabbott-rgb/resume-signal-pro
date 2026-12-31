@@ -16,10 +16,12 @@ import { as121 } from "../board-1230/as121";
 import { as122 } from "../board-1230/as122";
 import { as123 } from "../board-1230/as123";
 import { as124 } from "../board-1230/as124";
+import { as126 } from "../board-1230/as126";
+import { as127 } from "../board-1230/as127";
 
 /** The catalogue .121 describes: .122's one append (Parkland Health, src/test/board-1230/) is undone. */
-const JOB_SOURCES = as121(as122(as123(as124(LIVE_SOURCES))));
-const COPY = as121(as122(as123(as124(LIVE_COPY))));
+const JOB_SOURCES = as121(as122(as123(as124(as126(as127(LIVE_SOURCES))))));
+const COPY = as121(as122(as123(as124(as126(as127(LIVE_COPY))))));
 
 type Board = { source: string; token: string; name: string; host?: string; agency?: boolean };
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;

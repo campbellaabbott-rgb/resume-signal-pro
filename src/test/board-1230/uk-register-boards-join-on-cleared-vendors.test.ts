@@ -16,9 +16,11 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
-import { JOB_SOURCES } from "../../../supabase/functions/job-board/sources";
-import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/board-sources";
+import { JOB_SOURCES as LIVE_SOURCES } from "../../../supabase/functions/job-board/sources";
+import { JOB_SOURCES as LIVE_COPY } from "../../../supabase/functions/layoff-filings/board-sources";
 import { APPENDED_125, as124 } from "./as124";
+import { as126 } from "./as126";
+import { as127 } from "./as127";
 import { as123 } from "./as123";
 import { ashbyGate } from "../helpers/ashby-gate";
 import { EMPLOYER_ALIASES } from "../../../supabase/functions/job-board/employer-aliases";
@@ -39,6 +41,9 @@ type Fx = {
   ownerDecides: string[];
 };
 const FX = JSON.parse(readFileSync(resolve(__dirname, "../fixtures/board-1230-free-jobs-search-r3.json"), "utf8")) as Fx;
+/** The catalogue as .125/.126 left it: .127 (free jobs search R6, board-1230/as126.ts) is undone first. */
+const JOB_SOURCES = as126(as127(LIVE_SOURCES));
+const COPY = as126(as127(LIVE_COPY));
 const INDEX = readFileSync(resolve(__dirname, "../../../supabase/functions/job-board/index.ts"), "utf8");
 const listOf = (name: string) => [...(new RegExp(`const ${name}: readonly string\\[\\] = \\[([\\s\\S]*?)\\];`).exec(INDEX)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;

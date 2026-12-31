@@ -1079,13 +1079,16 @@ export function greenhouseApi(token: string): { host: string; token: string } {
     : { host: "boards-api.greenhouse.io", token };
 }
 
+/** What a board's hiring system calls it: `board` when the token is a source-scoped company key (n2069), else the token. */
+export const vendorBoard = (s: { token: string; board?: string }): string => s.board ?? s.token;
+
 export function leverApi(token: string): { host: string; token: string } {
   return token.startsWith("eu~")
     ? { host: "api.eu.lever.co", token: token.slice(3) }
     : { host: "api.lever.co", token };
 }
 
-export function normalizeGreenhouse(raw: { jobs?: GreenhouseJob[] }, company: string, token: string): JobPosting[] {
+export function normalizeGreenhouse(raw: { jobs?: GreenhouseJob[] }, company: string, token: string, board = token): JobPosting[] {
   // Rationale: docs/job-board-index-notes.md#n996
   const titlesPerUrl = new Map<string, Set<string>>();
   for (const j of raw.jobs ?? []) {
@@ -1095,9 +1098,9 @@ export function normalizeGreenhouse(raw: { jobs?: GreenhouseJob[] }, company: st
     titlesPerUrl.get(u)!.add(j.title ?? "");
   }
   // Rationale: docs/job-board-index-notes.md#n997
-  const euBoard = token.startsWith("eu~");
+  const euBoard = board.startsWith("eu~");
   const pageHost = euBoard ? "job-boards.eu.greenhouse.io" : "job-boards.greenhouse.io";
-  const pageToken = euBoard ? token.slice(3) : token;
+  const pageToken = euBoard ? board.slice(3) : board;
   return (raw.jobs ?? []).map((j) => {
     const location = stripCoordinateSuffix(j.location?.name ?? "");
     const indexUrl = (titlesPerUrl.get(j.absolute_url ?? "")?.size ?? 0) >= 5;
@@ -1538,7 +1541,7 @@ interface BambooJob {
   atsLocation?: { country?: string | null; state?: string | null; province?: string | null; city?: string | null };
 }
 
-export function normalizeBambooHR(raw: { result?: BambooJob[] }, company: string, token: string): JobPosting[] {
+export function normalizeBambooHR(raw: { result?: BambooJob[] }, company: string, token: string, board = token): JobPosting[] {
   return (raw.result ?? [])
     .map((j) => {
       const location = [
@@ -1561,7 +1564,7 @@ export function normalizeBambooHR(raw: { result?: BambooJob[] }, company: string
         category: categorize(j.jobOpeningName ?? "", j.departmentLabel),
         salary: null,
         employmentType: employmentTypeFromLabel(j.employmentStatusLabel),
-        applyUrl: safeUrl(`https://${token}.bamboohr.com/careers/${j.id}`),
+        applyUrl: safeUrl(`https://${board}.bamboohr.com/careers/${j.id}`),
       };
     })
     .filter((j) => j.applyUrl !== "");

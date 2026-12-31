@@ -8,6 +8,65 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.128
+
+Free jobs search, round 7, 2026-12-31 (feat/1230-free-jobs-search-r7), on .127. No migration. Plan row 6 (BUILD):
+"Ashby tokens with spaces + company-page key = source+token".
+- New JobSource field `board`: the board's own name on its hiring system, set only when another entry already carries
+  that name as a token. Such a board is catalogued under the source-scoped company key `${board}-${source}` (its posting
+  ids, company page /jobs/company/<key>, dedupe and orphan prune), and every Greenhouse, Lever, Ashby, BambooHR and
+  JazzHR reader asks the vendor for vendorBoard(s) (normalize.ts; n2069): listUrl, both normalizers' apply links, the
+  live check, the detail read, the description hop, the posted backfill, application questions, jazzhrHost and
+  id-resolve's link index. No carried board has `board`, so every carried read, token and company URL is as it was
+  (.128 with its 16 appends undone is .127 byte for byte; src/test/board-1230/as127.ts). The collision list
+  (src/lib/board-collisions.ts) stays the same 137 tokens: a scoped board never makes the carried employer's page a
+  collision page.
+- 16 boards appended after Techstra Solutions (.127's last), 313 open / 79 in the 30-day window at the re-read: the 12
+  held only for a token collision (REGENT Craft, Modus Digital, System1 Group, Pivotal Life Sciences, RPM Freight Systems,
+  Apollo.io, Forvis Mazars Germany, Momentic, Weave Communications, Greenpeace USA, Motion Applied, Verto Education) as
+  object rows with `board`, and the 4 Ashby boards named with a space (Protex AI, Trexo Robotics, Kobalt Labs, Ricursive
+  Intelligence) as a new packed literal (the list request has sent the space URL-encoded since .104). 45,179 -> 45,195
+  boards (src/test/fixtures/board-1230-free-jobs-search-r7.json).
+- Each was re-read once live on 2026-12-31 (one reader per vendor host, >= 1.5 s apart, 22 reads 200, 1 404, no 429 or
+  challenge). Left out for the owner: ashby:nectar (it is the carried Nectar Social's board under a new name; the old name
+  answered 404), to be carried as `board: "nectar"` on the existing ashby:nectar-social row.
+- layoff-filings ships the byte-identical copy as 2026-12-30.7. board-collisions and the Workday multi-site list
+  regenerate unchanged, so agent-mcp does not move. Known gap (review M1/L1, not in this build: the fix moves
+  _shared/application-form.ts and agent-mcp/job-link.ts, so agent-mcp's FN_BUILD in agent-mcp/index.ts, which another
+  claim holds): the shared application-form reader asks Greenhouse/BambooHR for the scoped key, so for the 2 Greenhouse
+  and 4 BambooHR scoped boards public-api /v1 and agent-mcp apply_myself say no form could be read; agent-mcp's
+  job-link turns a pasted Ashby/Greenhouse link of a scoped board into the unscoped id (not found). Seekers still
+  apply through each posting's own link; no carried board is affected. scripts/discovery/ats-move-detector.mjs reads
+  `board ?? token`; scripts/verify-all.mjs (held by another claim) still dedupes on the token.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r7.sh (FJ7-0..FJ7-6, FJ7-x); set
+  VDFJ7_DEPLOYED_AT to the paste time. FJ7-4 checks status's catalogDigest is .128's (7519a1e69c38323c); FJ7-6 checks no
+  scoped board's rows appear on the bare token's page.
+- Upload tally (job-board/** + _shared/**): 4,284,556 -> 4,286,788 bytes (+2,232), 153,212 under the 4,440,000 trigger.
+
+## 2026-09-09.127
+
+Free jobs search, round 6, 2026-12-31 (feat/1230-free-jobs-search-r6), on .126. No migration. Owner 2026-12-30: add every
+board readable without permission ("I want jobs added assume you have space").
+- 356 boards appended after Metric Search (.126's last), so no board's place moves: H-1B LCA (FY2024-FY2025) and PERM
+  filers' own boards found by round 5 (US Department of Labor disclosure files, public domain), on cleared vendors only:
+  Greenhouse 88 (944 open / 349 in the 30-day window), Ashby 43 (391 / 170), Lever 34 (217 / 57), JazzHR 107 (1,208
+  open, undated) and BambooHR 84 (441, undated). 3,201 open, 576 in the window at the re-read; 45 dated boards had none
+  in the window and serve nothing until they post. 44,823 -> 45,179 boards (src/test/fixtures/board-1230-free-jobs-search-r6.json).
+- Packed in .126's raw-separator form; E-gineering and Techstra Solutions (staffing firms) last as object rows with the
+  agency label (catalogue agencies 168 -> 170). Sahaj Software and The Behavioural Insights Team ride Greenhouse's EU host
+  (eu~ tokens), as Virgin Active and Nesta do.
+- Each board was re-read once live on 2026-12-31 (one reader per vendor host, >= 1.1 s apart, every list read 200, no 429 or
+  challenge; two first tries at a mistyped Greenhouse EU API host did not resolve, the retries on boards.eu.greenhouse.io
+  read 200); the same-day-share and no-real-roles checks passed again and none went dark. Left out for the owner:
+  Warner Music Group's Lever board (lever:wmg; the employer of the carried Workday WMG sites), Iron Bow Technologies
+  (greenhouse:ironbowtechnologies; every apply link is on a HubSpot sandbox site) and round 5's 25 bulk re-publish boards. Nothing repointed, renamed or removed; RETIRED_TWIN_KEYS unchanged.
+- layoff-filings ships the byte-identical copy as 2026-12-30.6. board-collisions and the Workday multi-site list
+  regenerate unchanged, so agent-mcp does not move.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r6.sh (FJ6-0..FJ6-5, FJ6-x); set
+  VDFJ6_DEPLOYED_AT to the paste time. FJ6-4 checks status's catalogDigest is .127's (924be033da6eb7d3); FJ6-3 refuses sandbox/staging apply hosts.
+- Upload tally (job-board/** + _shared/**): 4,273,946 -> 4,284,556 bytes (+10,610, ~30 B a board), 155,444 under the
+  4,440,000 trigger.
+
 ## 2026-09-09.126
 
 Free jobs search, round 4, 2026-12-31 (feat/1230-free-jobs-search-r4), on .125. No migration. Room, not boards: the owner
