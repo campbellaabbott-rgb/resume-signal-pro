@@ -111,7 +111,14 @@
     var quiet = listed || !!div.getAttribute("data-source");
     var h = quiet ? "" : host();
     // A quiet board's own links (the fallback, a credit moved inside) send no referrer either.
-    if (quiet) { var ql = div.getElementsByTagName("a"); for (var qi = 0; qi < ql.length; qi++) addRel(ql[qi], "noreferrer"); }
+    // So does every credit line on the page (it sits outside the div): a board made quiet by hand after copying
+    // a general board's code would otherwise keep a credit that names the page when clicked.
+    if (quiet) {
+      var ql = div.getElementsByTagName("a");
+      for (var qi = 0; qi < ql.length; qi++) addRel(ql[qi], "noreferrer");
+      var cr = document.getElementsByClassName("resumebooster-credit");
+      for (var ci = 0; ci < cr.length; ci++) { var cl = linksIn(cr[ci]); for (var cj = 0; cj < cl.length; cj++) addRel(cl[cj], "noreferrer"); }
+    }
     // The theme is always said, so the frame's first paint is already in it (the site's own default is dark).
     qs.push("theme=" + (String(div.getAttribute("data-theme") || "").toLowerCase() === "dark" ? "dark" : "light"));
     if (h) qs.push("host=" + encodeURIComponent(h));

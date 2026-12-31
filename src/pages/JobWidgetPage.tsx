@@ -24,7 +24,7 @@ import type { BoardCategorySlug } from "@/lib/job-board-categories";
 import {
   DEFAULT_WIDGET, EMBED_PATH, WIDGET_FIELDS, WIDGET_HEIGHT_MESSAGE, WIDGET_LIMIT_DEFAULT, WIDGET_LIST_ROWS_MAX, WIDGET_MAX_HEIGHT,
   WIDGET_BRAND, WIDGET_CREDIT_CLASS, WIDGET_CREDIT_DEFAULT, WIDGET_CREDIT_HREF,
-  widgetCredit, widgetCreditRel, widgetParams, widgetScriptTag, widgetSnippet, type WidgetConfig,
+  widgetCredit, widgetCreditRel, widgetCreditWords, widgetParams, widgetScriptTag, widgetSnippet, type WidgetConfig,
 } from "@/lib/job-widget";
 
 type Mode = "all" | "one" | "each";
@@ -127,8 +127,7 @@ export default function JobWidgetPage() {
   // The credit's words in the reader's language; widgetCredit keeps only the brand as the link.
   const creditText = t("jobWidget.page.credit", "Jobs from {{brand}}", { brand: WIDGET_BRAND });
   const code = snippetFor(mode, base, one, each, linkText, creditText);
-  const creditAt = creditText.indexOf(WIDGET_BRAND);
-  const creditWords = creditAt >= 0 ? creditText : WIDGET_CREDIT_DEFAULT;
+  const creditWords = widgetCreditWords(creditText);
   const creditSplit = creditWords.indexOf(WIDGET_BRAND);
 
   const previewSrc = useMemo(() => {

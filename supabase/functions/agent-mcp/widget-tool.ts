@@ -177,7 +177,7 @@ export function boardDiv(c: WidgetBoard): string {
 export const WIDGET_CREDIT_LINE =
   `<p class="resumebooster-credit" data-rb-credit="">Jobs from <a href="${WIDGET_ORIGIN}/jobs" rel="nofollow">Resume Booster</a></p>`;
 
-export const WIDGET_SCRIPT_TAG = `<script src="${WIDGET_ORIGIN}/embed.js" async></script>`;
+export const WIDGET_SCRIPT_TAG = `<script src="${WIDGET_ORIGIN}/embed.js" async referrerpolicy="no-referrer"></script>`;
 
 /** The whole code to paste: every board's div, the credit line once, then the script once (the builder page's snippetFor). */
 export function widgetCode(boards: WidgetBoard[]): string {

@@ -28,11 +28,11 @@ vi.mock("@/components/Footer", () => ({ Footer: () => null }));
 
 import {
   DEFAULT_WIDGET, WIDGET_BRAND, WIDGET_CLASS, WIDGET_CREDIT_DEFAULT, WIDGET_CREDIT_HREF, WIDGET_HEIGHT_MESSAGE,
-  widgetCredit, widgetCreditRel, widgetSnippet, type WidgetConfig,
+  widgetCredit, widgetCreditRel, widgetCreditWords, widgetScriptTag, widgetSnippet, type WidgetConfig,
 } from "@/lib/job-widget";
 import { SCBC_LIST } from "@/lib/second-chance-list";
 import JobWidgetPage, { snippetFor } from "@/pages/JobWidgetPage";
-import { WIDGET_CREDIT_LINE, widgetCode, readWidgetArgs } from "../../supabase/functions/agent-mcp/widget-tool";
+import { WIDGET_CREDIT_LINE, WIDGET_SCRIPT_TAG, widgetCode, readWidgetArgs } from "../../supabase/functions/agent-mcp/widget-tool";
 
 const ROOT = resolve(__dirname, "../..");
 const JS = readFileSync(resolve(ROOT, "public/embed.js"), "utf8");
@@ -82,6 +82,9 @@ describe("the credit line", () => {
     // Words without the brand, or with it twice, fall back to the English line.
     expect(widgetCredit(DEFAULT_WIDGET, "Best cheap jobs online")).toBe(widgetCredit(DEFAULT_WIDGET));
     expect(widgetCredit(DEFAULT_WIDGET, "Resume Booster Resume Booster")).toBe(widgetCredit(DEFAULT_WIDGET));
+    // The builder's preview uses the same words the code carries.
+    expect(widgetCreditWords("Resume Booster Resume Booster")).toBe(WIDGET_CREDIT_DEFAULT);
+    expect(widgetCreditWords("Jobs von Resume Booster")).toBe("Jobs von Resume Booster");
   });
 
   it("holds the brand once in every language, and the note quotes the line", () => {
@@ -125,6 +128,11 @@ describe("the code a site owner copies", () => {
   it("marks the div's own link nofollow, and noreferrer on a list board", () => {
     expect(widgetSnippet(DEFAULT_WIDGET, "Jobs", false)).toContain('rel="nofollow">Jobs</a>');
     expect(widgetSnippet({ ...DEFAULT_WIDGET, list: SCBC_LIST.id }, "Jobs", false)).toContain('rel="nofollow noreferrer">Jobs</a>');
+  });
+
+  it("loads the script without a referrer, so a page with a list board never names itself", () => {
+    expect(widgetScriptTag()).toBe('<script src="https://resumebooster.work/embed.js" async referrerpolicy="no-referrer"></script>');
+    expect(WIDGET_SCRIPT_TAG).toBe(widgetScriptTag());
   });
 
   it("is the same from the chat tool", () => {
@@ -174,6 +182,12 @@ describe("public/embed.js and the credit", () => {
     expect(old.hidden).toBe(true);
     expect(old.getAttribute("rel")).toBe("nofollow");
     expect(document.querySelector("iframe")!.style.visibility).toBe("visible");
+  });
+
+  it("a board made quiet by hand gives the page's credit line noreferrer too", () => {
+    document.body.innerHTML = `${widgetSnippet(DEFAULT_WIDGET, "Jobs", false).replace('class="resumebooster-jobs"', 'class="resumebooster-jobs" data-source="partner-x"')}\n${widgetCredit(DEFAULT_WIDGET)}`;
+    embed();
+    expect(document.querySelector(".resumebooster-credit a")!.getAttribute("rel")).toBe("nofollow noreferrer");
   });
 
   it("gives a quiet board's links noreferrer and keeps rel tokens already there", () => {

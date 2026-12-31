@@ -342,11 +342,16 @@ export function widgetCreditRel(c: Pick<WidgetConfig, "list" | "source">): strin
 /**
  * The credit line. `text` is the builder's words for it in the reader's
  * language and must hold the brand once ("Jobs from Resume Booster"); only
- * the brand is the link. Text without the brand falls back to the English.
+ * the brand is the link. Text without the brand, or with it twice, falls back
+ * to the English (widgetCreditWords: the builder's preview uses the same words).
  */
-export function widgetCredit(c: Pick<WidgetConfig, "list" | "source">, text = WIDGET_CREDIT_DEFAULT): string {
+export function widgetCreditWords(text: string): string {
   const at = text.indexOf(WIDGET_BRAND);
-  const words = at < 0 || text.indexOf(WIDGET_BRAND, at + 1) >= 0 ? WIDGET_CREDIT_DEFAULT : text;
+  return at < 0 || text.indexOf(WIDGET_BRAND, at + 1) >= 0 ? WIDGET_CREDIT_DEFAULT : text;
+}
+
+export function widgetCredit(c: Pick<WidgetConfig, "list" | "source">, text = WIDGET_CREDIT_DEFAULT): string {
+  const words = widgetCreditWords(text);
   const i = words.indexOf(WIDGET_BRAND);
   const link = `<a href="${attr(WIDGET_CREDIT_HREF)}" rel="${widgetCreditRel(c)}">${attr(WIDGET_BRAND)}</a>`;
   return `<p class="${WIDGET_CREDIT_CLASS}" data-rb-credit="">${attr(words.slice(0, i))}${link}${attr(words.slice(i + WIDGET_BRAND.length))}</p>`;
@@ -368,7 +373,12 @@ export function widgetSnippet(c: WidgetConfig, linkText: string, withScript = tr
   return withScript ? `${div}\n${widgetCredit(c, creditText)}\n${widgetScriptTag()}` : div;
 }
 
-/** The one script line a page needs, however many boards it carries. */
+/**
+ * The one script line a page needs, however many boards it carries. It sends
+ * no referrer (round 26 review): otherwise every page carrying a second-chance
+ * board would name itself in its request for the script. A general board still
+ * says its host in the frame's address, as it always has.
+ */
 export function widgetScriptTag(): string {
-  return `<script src="${WIDGET_ORIGIN}${EMBED_SCRIPT_PATH}" async></script>`;
+  return `<script src="${WIDGET_ORIGIN}${EMBED_SCRIPT_PATH}" async referrerpolicy="no-referrer"></script>`;
 }
