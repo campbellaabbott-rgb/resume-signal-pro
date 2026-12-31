@@ -307,9 +307,31 @@ export function directoryProblems(pages, sitemap) {
 }
 
 /** The guard's verdict over a bake: the walk, the breadcrumb problems, and one list of failures. */
+/**
+ * A STATIC FILE IS NOT A MISSING PAGE (get-found round 15). The data studies
+ * link their free CSVs (/data/pay-transparency-2026-12.csv); the bake writes
+ * no page there because the file is in public/, which the build copies into
+ * dist. A link to a non-HTML file counts as written when dist or public/
+ * holds that file; one that neither holds is still a failure.
+ */
+const PUBLIC_DIR = (() => {
+  try { return resolve(fileURLToPath(new URL(".", import.meta.url)), "..", "public"); } catch { return resolve(process.cwd(), "public"); }
+})();
+export const staticFileExists = (path, dist, publicDir = PUBLIC_DIR) => {
+  const p = String(path ?? "");
+  if (!/^\/[^?#]*\.[a-z0-9]{1,8}$/i.test(p) || /\.html?$/i.test(p) || p.includes("..")) return false;
+  let rel;
+  try { rel = decodeURIComponent(p.slice(1)); } catch { return false; }
+  // A file, never a folder: a dotted company token's folder exists when a
+  // deeper page was written under it (review L1).
+  const isFile = (f) => !!statSync(f, { throwIfNoEntry: false })?.isFile();
+  return isFile(join(dist, rel)) || (!!publicDir && isFile(join(publicDir, rel)));
+};
+
 export function judgeBake(dist, opts = {}) {
   const { pages, sitemap, html } = readBake(dist, { withHtml: true });
-  const g = crawlGraph({ pages, sitemap, ...opts });
+  const g0 = crawlGraph({ pages, sitemap, ...opts });
+  const g = { ...g0, toUnwritten: g0.toUnwritten.filter((x) => !staticFileExists(x.to, dist, opts.publicDir)) };
   const trails = [];
   for (const p of sitemap) if (html.has(p)) trails.push(...trailProblems(p, html.get(p)));
   const manifestAt = join(dist, "landers.json");

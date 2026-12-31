@@ -1445,6 +1445,49 @@ export function nextOpeningsCache({ prior, reads, tokens, today, maxAgeDays = LA
 }
 
 /**
+ * THE LISTING CACHE, PACKED FOR THE LEDGER (get-found round 15). Round 13
+ * measured the ledger heading for 5-6 MB at 1,100+ company pages, almost all
+ * of it these rows, and each row spelled its keys and its board's
+ * "<system>:<token>:" id prefix out in full. The ledger now writes an entry
+ * as { at, p, rows: [[idTail, title, place, country?], ...] }, `p` the id
+ * prefix every row of the entry shares (up to a ":"), and the reader expands
+ * it back to the very rows the bake read: nothing a later bake reads is
+ * dropped (id, title, place, the stated country), only spelled once. An entry
+ * whose rows are not plain {id, title, place, country?} objects is kept as it
+ * was, and an entry already in the object form (a ledger written before this
+ * round, a test's seed) reads unchanged.
+ */
+const PACKABLE_ROW_KEYS = new Set(["id", "title", "place", "country"]);
+const packableRow = (r) => r && typeof r === "object" && !Array.isArray(r) && typeof r.id === "string" && typeof r.title === "string" && typeof r.place === "string"
+  && (r.country === undefined || typeof r.country === "string") && Object.keys(r).every((k) => PACKABLE_ROW_KEYS.has(k));
+
+export function packOpeningsCache(cache) {
+  const out = {};
+  for (const [t, e] of Object.entries(cache && typeof cache === "object" ? cache : {})) {
+    if (!e || typeof e !== "object" || !Array.isArray(e.rows) || !e.rows.every(packableRow) || Object.keys(e).some((k) => k !== "at" && k !== "rows")) { out[t] = e; continue; }
+    let p = e.rows.length ? e.rows[0].id : "";
+    for (const r of e.rows) while (p && !r.id.startsWith(p)) p = p.slice(0, -1);
+    p = p.slice(0, p.lastIndexOf(":") + 1);
+    out[t] = { at: e.at, p, rows: e.rows.map((r) => (r.country === undefined ? [r.id.slice(p.length), r.title, r.place] : [r.id.slice(p.length), r.title, r.place, r.country])) };
+  }
+  return out;
+}
+
+export function unpackOpeningsCache(cache) {
+  const out = {};
+  for (const [t, e] of Object.entries(cache && typeof cache === "object" ? cache : {})) {
+    if (!e || typeof e !== "object" || !Array.isArray(e.rows) || typeof e.p !== "string" || !e.rows.every((r) => Array.isArray(r))) { out[t] = e; continue; }
+    out[t] = {
+      at: e.at,
+      rows: e.rows
+        .filter((r) => typeof r[0] === "string" && typeof r[1] === "string")
+        .map((r) => ({ id: e.p + r[0], title: r[1], place: typeof r[2] === "string" ? r[2] : "", ...(typeof r[3] === "string" ? { country: r[3] } : {}) })),
+    };
+  }
+  return out;
+}
+
+/**
  * The openings one company page lists: the posting pages this bake wrote for
  * the employer, then its listing from the cache, grouped by place
  * (groupListedRows; inside a place the posting pages still come first), each linked to the

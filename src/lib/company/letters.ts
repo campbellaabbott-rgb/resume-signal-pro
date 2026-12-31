@@ -36,6 +36,12 @@ export const COMPANIES_LETTER_PREVIEW = 12;
 export const COMPANIES_LETTER_DATA_ID = "rb-companies-letter";
 /** Every letter's rows, for an SPA navigation (no baked file in hand) and the /companies letter list. */
 export const COMPANIES_LETTERS_JSON = "/companies-letters.json";
+/**
+ * The letters alone (slug, count, has-a-page), no rows: what the /companies
+ * letter nav needs, a few hundred bytes where the whole file is ~190 KB at
+ * 2,000 company pages (round 14's L3; get-found round 15).
+ */
+export const COMPANIES_LETTERS_INDEX_JSON = "/companies-letters-index.json";
 
 export const companyLetterPath = (slug: string) => `/companies/${slug}`;
 export const isCompanyLetterSlug = (s: unknown): s is string => typeof s === "string" && COMPANY_LETTER_SLUGS.includes(s);
@@ -84,8 +90,13 @@ export function groupCompaniesByLetter<R extends { name: string }>(rows: readonl
   return { letters, bySlug: new Map(letters.map((l) => [l.slug, bySlug.get(l.slug)!])) };
 }
 
+/** Whether `count` takes the singular in `lang` (Intl's rule; English's when the language is unknown). */
+function pluralOne(lang: string, count: number): boolean {
+  try { return new Intl.PluralRules(lang).select(count) === "one"; } catch { return count === 1; }
+}
+
 /** What one letter page says: head, heading, intro and its labels. `n` and `day` arrive formatted. */
-export function companyLetterCopy({ slug, n, day, t }: { slug: string; n: string; day: string | null; t: HeadT }) {
+export function companyLetterCopy({ slug, n, day, t, lang = "en" }: { slug: string; n: string; day: string | null; t: HeadT; lang?: string }) {
   const letter = companyLetterLabel(slug, t);
   const v = { letter, n, day: day ?? "" };
   const other = slug === COMPANY_LETTER_OTHER;
@@ -105,7 +116,14 @@ export function companyLetterCopy({ slug, n, day, t }: { slug: string; n: string
     back: t("companyProfile.letterPage.back", "Every company with a page, on the companies index"),
     kindAgency: t("companyProfile.letterPage.kindAgency", "a staffing agency"),
     kindFederal: t("companyProfile.letterPage.kindFederal", "the federal listing site"),
-    openRoles: (figure: string) => t("companyProfile.letterPage.openRoles", "{{figure}} open roles", { figure }),
+    // One form per count (round 14's L4: "1 open roles"), chosen by the
+    // language's own plural rule; an unknown count reads as the plural.
+    // (es, fr, pt also carry a _many form, which i18next would pick for a
+    // million; it reads as their plural, so the plural is printed for it.)
+    openRoles: (figure: string, count?: number | null) =>
+      typeof count === "number" && pluralOne(lang, count)
+        ? t("companyProfile.letterPage.openRoles_one", "{{figure}} open role", { figure })
+        : t("companyProfile.letterPage.openRoles_other", "{{figure}} open roles", { figure }),
     loading: t("companyProfile.letterPage.loading", "Reading the list…"),
     readFailed: t("companyProfile.letterPage.readFailed", "The list could not be read just now; every company with a page is on the companies index.", v),
     noPage: t("companyProfile.letterPage.noPage", "Too few companies file under {{letter}} for a page of their own; they are listed on the companies index.", v),
@@ -182,4 +200,23 @@ export function loadCompanyLetters(fetcher: typeof fetch = fetch): Promise<Compa
   }
   return lettersFile;
 }
-export const resetCompanyLettersForTests = () => { lettersFile = null; };
+/** The letters' index, its own small file; null when it is missing or does not parse. */
+export interface CompanyLettersIndex { at: string | null; letters: CompanyLetterEntry[] }
+export function parseCompanyLettersIndex(json: unknown): CompanyLettersIndex | null {
+  const o = json as Record<string, unknown>;
+  if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+  const letters = cleanLetters(o.letters);
+  return letters.length ? { at: typeof o.at === "string" ? o.at : null, letters } : null;
+}
+let lettersIndex: Promise<CompanyLettersIndex | null> | null = null;
+export function loadCompanyLettersIndex(fetcher: typeof fetch = fetch): Promise<CompanyLettersIndex | null> {
+  if (!lettersIndex) {
+    lettersIndex = fetcher(COMPANIES_LETTERS_INDEX_JSON)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => parseCompanyLettersIndex(j))
+      .catch(() => null)
+      .then((f) => { if (!f) lettersIndex = null; return f; });
+  }
+  return lettersIndex;
+}
+export const resetCompanyLettersForTests = () => { lettersFile = null; lettersIndex = null; };

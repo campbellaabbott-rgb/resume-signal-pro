@@ -34,7 +34,7 @@ describe("/companies (SEO-F17)", () => {
     expect(rows).toContain("const pooledRow = pooledOpen(c);");
     // Round 14: one row builder for /companies and its letter pages; the row's figure is the pooled one.
     expect(rows).toContain("open: typeof o === \"number\" ? (pooledRow ? pooledRow.open : o) : null");
-    expect(rows).toContain("letterWords.openRoles(fmt(r.open))");
+    expect(rows).toContain("letterWords.openRoles(fmt(r.open), r.open)");
     expect(rows).not.toContain("— ${fmt(o)} open roles");
     const page = from("const pageOf = (c, info, robots, canonicalTo = null) => {", "});");
     expect(page).toContain("openN: pooled ? pooled.open : openN");
