@@ -17,6 +17,7 @@ import { readCachedFillCurve } from "@/lib/fill-curve-cache";
 import { VIZ_SERIES_A } from "@/components/DataViz";
 import { HowWeMeasure } from "@/components/HowWeMeasure";
 import { LayoffPartitionSection } from "@/components/ghost/LayoffPartitionSection";
+import { ListingAgeStudy } from "@/components/studies/ListingAgeStudy";
 // One declaration of the observation-window floor, in /jobs, read by every
 // surface that publishes a fourteen-day fill claim. Re-typing 21 here is how
 // this table and the board start disagreeing about which fields may speak.
@@ -1194,6 +1195,7 @@ export default function GhostJobIndex() {
               {stats?.posted_coverage_pct != null && (
                 <> — {Math.round(stats.posted_coverage_pct)}% of postings state one; the rest are excluded, never estimated</>
               )}
+              . Systems that rewrite or move that date when a posting is edited, reposted or republished are left out of the median too
             </div>
           </div>
         </div>
@@ -1870,6 +1872,8 @@ export default function GhostJobIndex() {
             </Link>
           </div>
         </div>
+        {/* The dated listing-age study (get found round 23): a stored reading, no takedown figure. */}
+        <ListingAgeStudy />
       </main>
       <Footer />
     </div>
