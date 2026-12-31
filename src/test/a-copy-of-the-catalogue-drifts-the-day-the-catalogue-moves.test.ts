@@ -86,7 +86,7 @@ describe("a copy of the catalogue drifts the day the catalogue moves", () => {
     for (const [, copy] of PAIRS) h.update(readFileSync(resolve(FN, copy)));
     const copyHash = h.digest("hex").slice(0, 16);
     const version = /export const BUILD_VERSION = "([^"]+)"/.exec(readFileSync(resolve(FN, "layoff-filings/index.ts"), "utf8"))?.[1];
-    const PINNED = { copyHash: "0e09b87f9ecd5cbc", version: "2026-12-30.1" };
+    const PINNED = { copyHash: "b6fdae929c630075", version: "2026-12-30.3" };
     expect(
       { copyHash, version },
       copyHash !== PINNED.copyHash && version === PINNED.version
@@ -123,7 +123,7 @@ describe("a copy of the catalogue drifts the day the catalogue moves", () => {
     const folderHash = h.digest("hex").slice(0, 16);
     const version = /export const BUILD_VERSION = "([^"]+)"/.exec(readFileSync(resolve(dir, "index.ts"), "utf8"))?.[1];
     expect(files.length, "the walk found the function's files").toBeGreaterThan(10);
-    const PINNED = { folderHash: "007fe3e25de548be", version: "2026-12-30.1" };
+    const PINNED = { folderHash: "661a9c03dd3834a8", version: "2026-12-30.3" };
     expect(
       { folderHash, version },
       folderHash !== PINNED.folderHash && version === PINNED.version
