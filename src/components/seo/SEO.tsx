@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { publicPath } from "@/lib/public-href";
 import { supersedePrerenderedTags } from "@/lib/prerendered-head";
-import { bakedHeadFor, supersedeBakedTitleAndShareTags } from "./baked-head";
+import { bakedHeadFor, supersedeBakedAlternates, supersedeBakedTitleAndShareTags } from "./baked-head";
 import { supersedeBakedJsonLd } from "./PageJsonLd";
 import { shareCardFor } from "../../../scripts/share-cards.mjs";
 import { publishPageAddress } from "../share/page-address";
@@ -67,6 +67,9 @@ export function SEO({ title, description, path, image, noIndex, canonicalPath, p
     supersedePrerenderedTags();
     supersedeBakedTitleAndShareTags();
     supersedeBakedJsonLd();
+    // The bake's hreflang links belong to the address the document was loaded
+    // at: after an in-app move they no longer describe the page (round 35).
+    supersedeBakedAlternates();
   }, [url, shownDescription, shownTitle]);
   // THE ADDRESS A SHARE PASSES ON (get found round 30): this head's canonical,
   // and whether this address is a page of its own, for the page's share

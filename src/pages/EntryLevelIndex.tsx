@@ -16,6 +16,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { GraduationCap, ShieldCheck, Briefcase, MapPin } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
+import ShareLink from "@/components/share/ShareLink";
+import { ENTRY_SHARE_LATEST, entryShareAnchor } from "@/lib/studies/entry-share-study";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -138,6 +140,8 @@ export default function EntryLevelIndex() {
           <GraduationCap className="w-6 h-6 text-primary" />
           <h1 className="text-3xl md:text-4xl font-bold">The Entry-Level Index</h1>
         </div>
+        {/* The site's share control (get found round 30): the page's canonical with the study edition's anchor. */}
+        <ShareLink className="mb-3" hash={entryShareAnchor(ENTRY_SHARE_LATEST)} />
         <p className="text-muted-foreground mb-1">
           "Entry-level, 5 years' experience required" is a running joke for a reason. This page counts the real thing:
           openings whose own titles and requirements say early-career — internships, junior, graduate, and 0–2 year roles —
