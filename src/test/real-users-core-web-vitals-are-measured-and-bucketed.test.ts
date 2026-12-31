@@ -82,9 +82,9 @@ describe("measuring in a browser", () => {
     listeners.pagehide.forEach((f) => f());
 
     expect(send).toHaveBeenCalledTimes(3);
-    expect(send).toHaveBeenCalledWith("lcp", 3100, "field");
-    expect(send).toHaveBeenCalledWith("cls", 0.04, "field");
-    expect(send).toHaveBeenCalledWith("inp", 320, "jobs");
+    expect(send).toHaveBeenCalledWith("lcp", 3100, "field", expect.any(Object));
+    expect(send).toHaveBeenCalledWith("cls", 0.04, "field", expect.any(Object));
+    expect(send).toHaveBeenCalledWith("inp", 320, "jobs", expect.any(Object));
   });
 
   // Owner 2026-12-27: sent everywhere; where a yes is required and none was

@@ -44,7 +44,7 @@ describe("BreadcrumbList (SEO-F18)", () => {
     expect(from("// ---- /ats/:vendor", "content: `")).toContain('breadcrumbLd([{ name: "Home", path: "/" }, { name: data.name, path: `/ats/${vendor}` }])');
   });
   it("on the score benchmark study", () => {
-    expect(from("// ---- /research/ats-score-benchmarks", "content: `")).toContain('breadcrumbLd([{ name: "Home", path: "/" }, { name: "ATS score benchmarks", path: "/research/ats-score-benchmarks" }])');
+    expect(from("// ---- /research/ats-score-benchmarks", "content: `")).toContain('breadcrumbLd([{ name: "Home", path: "/" }, { name: "Guides", path: "/guides" }, { name: "ATS score benchmarks", path: "/research/ats-score-benchmarks" }])');
   });
   it("on every translated CV page, as on the English ones", () => {
     const translated = from("// Localized pages per CV_LOCALES", "content: `");
