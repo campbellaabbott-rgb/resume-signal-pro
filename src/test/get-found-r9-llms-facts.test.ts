@@ -21,8 +21,12 @@ import { skipWithoutDist } from "./helpers/built-output";
 const ROOT = resolve(__dirname, "../..");
 // The checked-in file, with its headline put back to the floor form it is
 // committed in: a local live bake writes the restated headline back to
-// public/llms.txt, and these tests must not depend on whether one ran.
+// public/llms.txt, and these tests must not depend on whether one ran. The
+// same bake writes the Add to Claude sentence in while MCP_ADD_TO_CLAUDE_LIVE
+// is on (withAddToClaudeLine in scripts/prerender-seo.mjs); it is taken out
+// here too, and the test that wants it adds its own.
 const TEMPLATE = readFileSync(join(ROOT, "public/llms.txt"), "utf8")
+  .replace(/ Add to Claude in one step: \S+ opens Claude's custom-connector dialog with the name and the address filled in; you confirm it there\./g, "")
   .replace(/[\d,]+\+? openings from [\d,]+\+? company job boards(?: \(as of [^)]*\))?/, "950,000+ openings from 29,000+ company job boards (as of 2026-10-18)")
   .replace(/across all [\d,]+\+?( company job boards on the board)(?: \(as of [^)]*\))?/, "across all 29,000+$1");
 const MCP = /MCP server address \(Streamable HTTP\): (\S+)/.exec(TEMPLATE)![1];
