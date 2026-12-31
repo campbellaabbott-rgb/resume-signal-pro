@@ -98,7 +98,10 @@ describe("the other baked postings a posting page links", () => {
 describe("a company page and a posting page", () => {
   it("a company page links the landers of the fields holding most of its roles", () => {
     const pages = readFileSync(resolve(__dirname, "../../scripts/prerender-pages.mjs"), "utf8");
-    expect(pages).toMatch(/Every employer's openings in \$\{facts\.fields\.length === 1 \? "that field" : "those fields"\}: \$\{facts\.fields\.map\(\(x\) => `<a href="\/jobs\/field\/\$\{encodeURIComponent\(x\.slug\)\}">/);
+    // Get-found round 13: the line links landerFieldLinks(facts, …), the
+    // board's own fields when the page prints them, else the system's.
+    expect(pages).toMatch(/const linkFields = landerFieldLinks\(facts, /);
+    expect(pages).toMatch(/Every employer's openings in \$\{linkFields\.length === 1 \? "that field" : "those fields"\}: \$\{linkFields\.map\(\(x\) => `<a href="\/jobs\/field\/\$\{encodeURIComponent\(x\.slug\)\}">/);
   });
   it("a posting page links its field's lander", () => {
     expect(src).toMatch(/return f \? `<a href="\/jobs\/field\/\$\{f\[0\]\}">More \$\{esc\(f\[1\]\)\} jobs<\/a> · ` : "";/);
