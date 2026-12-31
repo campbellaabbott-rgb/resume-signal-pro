@@ -566,6 +566,8 @@ describe("TEETH: the scanner and the classifier can fail", () => {
     expect(c('const u = "https://api.lever.co/v0/postings/a"; // a URL a comment-stripper would cut')).toEqual(["api.lever.co"]);
     expect(c("const a = 1; // api.eu.lever.co")).toEqual(["api.eu.lever.co"]);
     expect(c('...u("84 Lumber\\v14\\vcareers.84lumber.com\\nAARP\\v14\\vcareers.aarp.org"),')).toEqual(["careers.84lumber.com", "careers.aarp.org"]);
+    // Board .126's spelling: a template literal with a raw line break between boards and a raw U+000B between fields.
+    expect(c("...u(`84 Lumber\u000b14\u000bcareers.84lumber.com\nAARP\u000b14\u000bcareers.aarp.org`),")).toEqual(["careers.84lumber.com", "careers.aarp.org"]);
     expect(c('const x = "myapi.lever.co";')).toEqual([]);
     expect(namedHosts(leadingCommentsGone('# curl https://api.lever.co/v0\ncurl -s "https://api.lever.co/v0/postings/x"', "hash"))).toEqual(["api.lever.co"]);
     expect(namedHosts(leadingCommentsGone("-- https://api.lever.co\nSELECT net.http_get('https://api.lever.co/v0');", "sql"))).toEqual(["api.lever.co"]);

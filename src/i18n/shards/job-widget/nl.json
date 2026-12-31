@@ -66,7 +66,13 @@
       "employersAll": "Alle werkgevers",
       "employersListNote": "Alleen werkgevers die lid zijn van de {{list}}, zoals de eigen pagina ze vermeldt: wij hebben er {{carried}} van. De vacaturebank laat altijd zien welke lijst het is en dat er nog steeds een antecedentenonderzoek kan plaatsvinden. De links dragen een neutrale bron, nooit de naam van je site.",
       "csp": "Stuurt je site een Content-Security-Policy, sta dan https://resumebooster.work toe in script-src en frame-src, anders verschijnt de vacaturebank niet.",
-      "employersListLimits": "Deze vacaturebank toont alleen vacatures in de VS. Hij bladert met ‘Meer vacatures tonen’ tot {{max}} vacatures en heeft geen e-mailmeldingen. Voeg data-source=\"your-tag\" toe aan de div om je eigen neutrale tag in te stellen."
+      "employersListLimits": "Deze vacaturebank toont alleen vacatures in de VS. Hij bladert met ‘Meer vacatures tonen’ tot {{max}} vacatures en heeft geen e-mailmeldingen. Voeg data-source=\"your-tag\" toe aan de div om je eigen neutrale tag in te stellen.",
+      "credit": "Vacatures van {{brand}}",
+      "creditNote": "De code eindigt met één gewone regel op uw pagina, ‘{{credit}}’, met een link naar onze vacaturebank. Die heeft rel=\"nofollow\": een vermelding, geen stem die we van uw site vragen. Houd hem of verwijder hem; de vacaturebank werkt hoe dan ook.",
+      "partnersTitle": "Voor werkpleinen, bibliotheken, hogescholen en re-integratieprogramma's",
+      "partnersLead": "Zet een vacaturebank op uw site voor de mensen die u helpt: alle werkgevers, één vakgebied, één plaats, of alleen de leden van de {{list}}. Kies hieronder, bekijk het voorbeeld, kopieer de code. Gratis, geen account, niets te tekenen.",
+      "partnersBasis": "Een tweedekansvacaturebank toont werkgevers die lid zijn van de {{list}}, zoals de eigen ledenpagina ze noemt. Dat is de toezegging van de werkgever, geen belofte van een baan: er kan nog steeds een antecedentenonderzoek zijn, en voor sommige functies gelden wettelijke grenzen.",
+      "partnersPrivacy": "Elke vacature opent op onze site in een nieuw tabblad, waar de persoon solliciteert op de pagina van de werkgever zelf. Een tweedekansvacaturebank vertelt ons nooit de naam van de site waarop hij staat."
     },
     "nav": "Vacaturebank voor je site",
     "list": {

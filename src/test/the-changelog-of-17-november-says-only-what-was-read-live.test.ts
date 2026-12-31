@@ -483,7 +483,8 @@ describe("what the entries name is what the site itself carries", () => {
     const READ: Record<string, string> = { transperfect: "TransPerfect", duravermeer: "Dura Vermeer", aaff: "aaff B.V.", tether: "Tether Operations Limited" };
     const sources = source("supabase/functions/job-board/sources.ts");
     for (const [token, name] of Object.entries(READ)) {
-      expect(sources, `${name} in the catalogue under ${token}`).toContain(`${name}\\v7\\v${token}`);
+      // Board .126 spells the packed separators raw (a U+000B between fields), where .125 wrote the escape \v.
+      expect(sources, `${name} in the catalogue under ${token}`).toContain(`${name}\u000b7\u000b${token}`);
       expect(employerName(token, name), token).toBe(name);
       for (const l of LOCALES) expect(SHARDS[l][OVERSIZE].description, `${l} ${name}`).toContain(name);
     }

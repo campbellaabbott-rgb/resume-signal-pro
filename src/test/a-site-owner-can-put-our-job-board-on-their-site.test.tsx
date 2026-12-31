@@ -115,7 +115,7 @@ describe("the code a site owner pastes", () => {
     expect(code.match(new RegExp(`class="${WIDGET_CLASS}"`, "g"))).toHaveLength(1);
     expect(code).not.toContain("data-field");
     expect(code.match(/<script /g)).toHaveLength(1);
-    expect(code).toContain('<script src="https://resumebooster.work/embed.js" async></script>');
+    expect(code).toContain('<script src="https://resumebooster.work/embed.js" async referrerpolicy="no-referrer"></script>');
   });
 
   it("is one div per specialty picked, and the script once", () => {
@@ -241,7 +241,7 @@ describe("the ready-made boards", () => {
     expect(cards[1].getAttribute("data-ready-board")).toBe("Second-chance employers (Second Chance Business Coalition)");
     const general = (cards[0].querySelector("textarea") as HTMLTextAreaElement).value;
     expect(general).not.toContain("data-field");
-    expect(general).toContain('<script src="https://resumebooster.work/embed.js" async></script>');
+    expect(general).toContain('<script src="https://resumebooster.work/embed.js" async referrerpolicy="no-referrer"></script>');
     const health = screen.getByLabelText("Healthcare & Clinical job board") as HTMLTextAreaElement;
     expect(health.readOnly).toBe(true);
     expect(health.value).toContain('data-field="healthcare"');
