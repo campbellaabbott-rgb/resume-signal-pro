@@ -25,6 +25,8 @@ export function routeChunkPrefix(path) {
   if (p === "/resume-checker" || p === "/ats-resume-test" || p === "/resume-score" || p === "/es/revisar-curriculum") return "Index";
   // A "<field> jobs in <city>" page (get-found round 5) is its own page, not the board.
   if (/^\/jobs\/field\/[^/]+\/[^/]+/.test(p)) return "FieldCityJobs";
+  // A demand hub (get-found round 6) is its own page too.
+  if (/^\/jobs\/(?:remote|entry-level|part-time|second-chance|no-degree)\/?$/.test(p)) return "DemandHubJobs";
   if (p === "/jobs" || p.startsWith("/jobs/field/") || p.startsWith("/jobs/company/")) return "Jobs";
   return null;
 }

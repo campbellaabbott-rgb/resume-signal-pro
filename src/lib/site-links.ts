@@ -86,6 +86,19 @@ export const FIELD_PAGE_LINKS: readonly SiteLink[] = [
   { to: "/jobs/field/admin", key: "jobsPage.categories.admin", fallback: "Administrative" },
 ];
 
+/**
+ * The demand hubs (get-found round 6, src/data/demand-hubs.ts
+ * DEMAND_HUBS_LINKED, which a test holds equal): one board filter each,
+ * linked from every page. The no-degree hub is not here: its filter is not
+ * live, and it is linked from nowhere until it is.
+ */
+export const JOB_HUB_LINKS: readonly SiteLink[] = [
+  { to: "/jobs/remote", key: "footer.links.remoteJobs", fallback: "Remote jobs" },
+  { to: "/jobs/entry-level", key: "footer.links.entryLevelJobs", fallback: "Entry-level jobs" },
+  { to: "/jobs/part-time", key: "footer.links.partTimeJobs", fallback: "Part-time jobs" },
+  { to: "/jobs/second-chance", key: "footer.links.secondChanceJobs", fallback: "Second-chance employers" },
+];
+
 /** The footer's bottom row: the price page, the board, what is new, and the two legal pages. */
 export const FOOTER_BOTTOM: readonly SiteLink[] = [
   { to: "/pricing", key: "footer.pricing", fallback: "Pricing" },
@@ -107,7 +120,7 @@ export const BAKED_FOOTER_EXTRA: readonly SiteLink[] = [
 ];
 
 /** Every link the app's footer renders, in its order. */
-export const APP_FOOTER_LINKS: readonly SiteLink[] = [FOOTER_EXPLORE_LINK, ...FOOTER_RESOURCES, ...FIELD_PAGE_LINKS, ...FOOTER_BOTTOM];
+export const APP_FOOTER_LINKS: readonly SiteLink[] = [FOOTER_EXPLORE_LINK, ...FOOTER_RESOURCES, ...FIELD_PAGE_LINKS, ...JOB_HUB_LINKS, ...FOOTER_BOTTOM];
 
 /** Every link the baked footer renders, in its order: the app's, then the crawler's extras. */
 export const BAKED_FOOTER_LINKS: readonly SiteLink[] = [...APP_FOOTER_LINKS, ...BAKED_FOOTER_EXTRA];

@@ -292,7 +292,7 @@ describe("no page is written until the router can show it", () => {
     // Every page hands React the read it printed; a 429 stops every later ask; the sitemap ratchet leaves these pages out.
     expect(bake).toMatch(/headData: D\.fieldCityBakedScript\(\{ path: pair\.path, state,/);
     expect(bake).toMatch(/if \(refused \|\| !fieldCityBudget\.take\(\)\)/);
-    expect(bake).toMatch(/const standing = \(u\) => !u\.includes\(`\$\{D\.POSTING_PATH_PREFIX\}\/`\) && !\/\\\/jobs\\\/field\\\/\[\^\/\]\+\\\/\[\^\/<\]\+\\\/\?\$\/\.test\(u\);/);
+    expect(bake).toMatch(/const standing = \(u\) => !u\.includes\(`\$\{D\.POSTING_PATH_PREFIX\}\/`\) && !\/\\\/jobs\\\/field\\\/\[\^\/\]\+\\\/\[\^\/<\]\+\\\/\?\$\/\.test\(u\)/);
     // No job markup on these pages: the STOP switch's pages are the posting pages alone.
     const block = bake.slice(bake.indexOf("const order = armed"), bake.indexOf("[prerender-seo] field x city pages"));
     expect(block).not.toMatch(/JobPosting|postingJsonLd/);

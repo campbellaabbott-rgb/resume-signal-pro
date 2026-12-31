@@ -114,8 +114,8 @@ export const DESCRIPTION_MIN = 50;
 export const DESCRIPTION_MAX = 160;
 /** The templates round 4 rebuilt hold the display budget itself. */
 export const STRICT_TITLE_MAX = 60;
-/** /jobs, the field pages and their "<field> jobs in <city>" pages (get-found round 5). */
-export const STRICT_TITLE_PATHS = /^\/jobs(?:\/field\/[a-z_]+(?:\/[a-z0-9-]+)?)?$/;
+/** /jobs, the field pages, their "<field> jobs in <city>" pages (get-found round 5) and the demand hubs (round 6). */
+export const STRICT_TITLE_PATHS = /^\/jobs(?:\/field\/[a-z_]+(?:\/[a-z0-9-]+)?|\/(?:remote|entry-level|part-time|second-chance|no-degree))?$/;
 /** A posting title made unique past the budget carries its mark in brackets (postingPageTitleAvoiding). */
 export const POSTING_TITLE_MAX = 90;
 
