@@ -355,6 +355,100 @@
     "detection": {
       "title": "Awtomatikong natukoy ang industriya — tama ba ito?",
       "body": "Binasa namin ang resume na ito bilang {{industry}} mula sa kaunting palatandaan. Kung mali iyon, piliin ang iyong larangan sa industry selector sa itaas: agad na sumusunod dito ang mga listahan ng keyword, ang mga tip at ang pagsasanay sa interview sa report na ito. Ang score, ang mga natuklasan at ang payo sa format ay mula sa scan na ito, isinulat para sa {{industry}}; mag-scan muli at isusulat ang mga ito para sa larangang pinili mo."
+    },
+    "refusal": {
+      "kept": "Nasa pahina pa rin ang iyong résumé.",
+      "stillFree": "Samantala, libre pa rin ang job board at ang mga job alert.",
+      "dailyUsed": "Nagamit mo na ang lahat ng {{limit}} libreng scan ngayong araw.",
+      "dailyReset": "Babalik ang mga ito sa loob ng mga {{hours}} oras.",
+      "dailyResetUnknown": "Babalik ang mga ito sa loob ng 24 oras.",
+      "dailySignIn": "May {{limit}} scan bawat araw ang libreng account.",
+      "dailyUnproven": "Magagamit ang Pro o mga scan credit sa address ng account na ito kapag nakumpirma na ang address: mag-sign in gamit ang Google sa address na iyon.",
+      "tooShortTitle": "Mukhang masyadong maikli ito para sa buong résumé",
+      "tooShortBody": "Kailangan ng scan ng hindi bababa sa {{min}} character, at {{count}} lang ang narito. I-paste ang buo mong résumé, o i-upload ang file.",
+      "tooLongBody": "I-paste lang ang iyong résumé, walang cover letter o job posting, at mag-scan ulit.",
+      "regionTitle": "Hindi available ang libreng scan sa iyong rehiyon",
+      "regionBody": "Hindi makakapag-scan mula sa kinaroroonan mo ngayon.",
+      "timeoutTitle": "Masyadong natagalan ang scan",
+      "timeoutBody": "Subukan ulit: kadalasang gumagana ang pangalawang subok.",
+      "networkTitle": "Naputol ang koneksyon",
+      "networkBody": "Hindi namin naabot ang scanner. Tingnan ang iyong koneksyon at subukan ulit.",
+      "outageTitle": "Nagkaproblema ang scanner",
+      "outageBody": "May nagkamali sa panig namin, hindi sa iyong résumé. Subukan ulit pagkalipas ng isang minuto.",
+      "tryAgain": "Subukan ulit",
+      "pasteShort": "Kailangan ng scan ng hindi bababa sa {{min}} character; {{count}} ang narito. I-paste ang buo mong résumé."
+    },
+    "upload": {
+      "noTextTitle": "Walang nakitang teksto sa file na iyon",
+      "noTextBody": "Kung scan o litrato ito, i-paste na lang ang teksto ng iyong résumé, o i-save ulit ito bilang .docx o PDF mula sa iyong editor.",
+      "timeoutTitle": "Masyadong natagalan ang pagbasa ng file",
+      "timeoutBody": "Subukan ulit ang file, o i-paste na lang ang teksto ng iyong résumé.",
+      "networkTitle": "Hindi nakarating ang upload",
+      "networkBody": "Tingnan ang iyong koneksyon at subukan ulit ang file, o i-paste na lang ang teksto ng iyong résumé.",
+      "busyTitle": "Abala ang tagabasa ng file",
+      "busyBody": "Subukan ulit pagkalipas ng isang minuto. Gumagana na ngayon ang pag-paste ng teksto ng iyong résumé.",
+      "failedTitle": "Hindi namin nabasa ang file na iyon",
+      "failedBody": "May nagkamali sa panig namin. Subukan ulit, o i-paste na lang ang teksto ng iyong résumé.",
+      "keptPrevious": "Nasa pahina pa rin ang dati mong résumé.",
+      "linkedinNotPdfTitle": "Hindi iyon PDF",
+      "linkedinNotPdfBody": "I-save ang iyong LinkedIn profile bilang PDF (More, tapos Save to PDF) at i-upload ang file na iyon, o i-paste ang teksto ng profile.",
+      "linkedinFailedTitle": "Hindi namin nabasa ang LinkedIn PDF na iyon",
+      "linkedinFailedBody": "Walang binago. Subukan ulit ang file, o i-paste na lang ang teksto ng iyong profile.",
+      "sheetWrongTypeTitle": "Hindi iyon spreadsheet",
+      "sheetWrongTypeBody": "Mag-upload ng .xlsx, .xls o .csv na file, o mag-paste ng isang job posting sa kahon.",
+      "sheetFailedTitle": "Hindi kami nakabasa ng mga job posting doon",
+      "sheetFailedBody": "Walang naidagdag sa job description. Tingnan kung may column ng mga job description ang file, o mag-paste ng isang posting sa kahon.",
+      "sheetNoJobsTitle": "Walang nakitang job posting",
+      "sheetNoJobsBody": "Wala kaming nakitang row na may job description. Mag-paste na lang ng isang posting sa kahon.",
+      "sheetLimitTitle": "Masyadong maraming spreadsheet import ngayong oras",
+      "sheetLimitBody": "Naabot na ng mga import mula sa iyong koneksyon ang limit kada oras. Subukan ulit pagkalipas ng mga isang oras, o mag-paste na ngayon ng isang job posting sa kahon."
+    },
+    "limitDialog": {
+      "stillFreeTitle": "Libre pa rin habang naghihintay ka",
+      "jobs": "Maghanap sa job board",
+      "alerts": "Kumuha ng mga job alert sa email"
+    },
+    "validation": {
+      "title": "Hindi namin masuri ang résumé na iyon"
+    },
+    "download": {
+      "button": "I-download bilang Markdown",
+      "copy": "Kopyahin bilang teksto",
+      "hint": "Itago ito, o buksan sa Claude o ChatGPT para ayusin ang mga dapat ayusin.",
+      "saved": "Na-save bilang {{name}}.",
+      "failed": "Hindi na-save ng browser na ito ang file. Subukan na lang ang \"Kopyahin bilang teksto\".",
+      "copied": "Nakopya. I-paste kahit saan mo gusto.",
+      "copyFailed": "Hinarang ng browser na ito ang pagkopya. Gamitin na lang ang \"I-download bilang Markdown\".",
+      "md": {
+        "title": "Ulat ng résumé scan",
+        "partial": "May kulang na bahagi ang ulat na ito dahil maagang natapos ang scan. Mag-scan ulit para sa buong ulat.",
+        "scoreHeading": "Iskor",
+        "score": "ATS score: {{score}}/100",
+        "band": "(malamang na saklaw {{low}}–{{high}})",
+        "projected": "Pagkatapos ng mga ayos sa ibaba: mga {{score}}",
+        "format": "Grado ng format: {{grade}}",
+        "strength": "Pinakamalakas na punto",
+        "fixFirst": "Ayusin muna ang mga ito",
+        "plan": "Plano ng pag-aayos",
+        "planMinutes": "Plano ng pag-aayos (mga {{minutes}} min)",
+        "minutes": "~{{minutes}} min",
+        "points": "+{{points}} pts",
+        "after": "tapos mga {{score}}",
+        "quickWins": "Mabilisang ayos",
+        "keywords": "Mga keyword na idadagdag",
+        "weakPhrases": "Mahihinang parirala",
+        "rewrites": "Mga bullet na isinulat muli",
+        "before": "Dati",
+        "afterLabel": "Ngayon",
+        "missing": "Mga kulang na seksyon",
+        "more": "…at {{count}} pa",
+        "empty": "Walang nakitang ililista ang scan.",
+        "footer": "Mula sa libreng résumé scan sa {{site}}. Buksan ang file na ito sa Claude o ChatGPT at humingi ng tulong sa mga ayos.",
+        "reportId": "Ulat {{id}}"
+      }
+    },
+    "landing": {
+      "faqTitle": "Mga karaniwang tanong"
     }
   }
 }

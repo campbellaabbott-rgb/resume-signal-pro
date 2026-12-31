@@ -60,6 +60,10 @@ import { CheckoutOverlay, type CheckoutStep } from "@/components/CheckoutOverlay
 import { FreeReportSignupNudge } from "@/components/FreeReportSignupNudge";
 import { checkoutRefusalOfBody } from "@/lib/checkout-refusal";
 import { useToast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
+import { scanRefusalCopy, uploadFailureCopy, type ScanRefusalInput } from "@/lib/scan-refusal";
+import { resumeFileKind } from "@/lib/upload-file-kind";
+import { DownloadReportButton } from "@/components/DownloadReportButton";
 import { useCurrency } from "@/hooks/use-currency";
 import { useScanCredits, creditSessions, CREDITS_UPDATED_EVENT } from "@/hooks/use-scan-credits";
 import { rememberPreStoredResume, forgetPreStoredResume, askToSignInFirst, checkoutPrefillEmail } from "@/hooks/use-product-checkout";
@@ -1048,15 +1052,20 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
 
   const handleFileSelect = async (file: File) => {
     // This read's number: a later pick or a Clear makes its answer stale.
-    const seq = ++parseSeqRef.current;
-    resumeSeqRef.current++;
-    setContactOnlyInHeader(false);
+    // Taken only once the file passes the size and kind checks below, so a
+    // refused file never cancels a read in progress (round 5 review L2).
+    let seq = parseSeqRef.current;
     const current = () => seq === parseSeqRef.current;
     // The file that did not become the page's résumé is dropped from the uploader too.
     const failUpload = () => {
       setSelectedFile(null);
       setUploadResetSignal((n) => n + 1);
     };
+    // A FILE THAT CANNOT BE READ CHANGES NOTHING (round 5, audit L18/L19):
+    // the size and the kind are checked before the page lets go of the
+    // résumé and report it holds. The kind is read from the name, any case,
+    // with the MIME type as the fallback ("CV.DOCX" with no MIME is a .docx).
+    const kind = resumeFileKind(file);
     // Fail fast on size before uploading anything — without this, an oversized
     // file uploads in full over the network only to be rejected by the server's
     // identical 10MB limit, wasting the user's time on a slow connection.
@@ -1069,6 +1078,41 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
       failUpload();
       return;
     }
+    // Unrecognized file type (e.g. legacy .doc, .rtf, .odt, .pages): said,
+    // and the résumé on the page stays.
+    if (!kind) {
+      toast({
+        title: t('homepage.toast.unsupportedFileType'),
+        description: t('homepage.toast.unsupportedFileTypeDescription'),
+        variant: "destructive",
+      });
+      failUpload();
+      return;
+    }
+    seq = ++parseSeqRef.current;
+    const resumeSeq = ++resumeSeqRef.current;
+    setContactOnlyInHeader(false);
+    // The résumé the page held before this file. A read that fails puts its
+    // text back (the report goes: a rescan of the same text is free from the
+    // scanner's cache), and the toast says so.
+    const previousText = resumeTextRef.current;
+    const previousMultiColumn = resumeMultiColumnDetected;
+    const failRead = (copy: { title: string; description: string }) => {
+      // Put back only if nothing replaced the résumé meanwhile (a paste, an
+      // edit, Clear): never an older résumé over newer text (review M2).
+      const kept = !!previousText.trim() && resumeSeq === resumeSeqRef.current;
+      toast({
+        title: copy.title,
+        description: kept ? `${copy.description} ${t('freeScanPage.upload.keptPrevious')}` : copy.description,
+        variant: "destructive",
+      });
+      failUpload();
+      if (kept) {
+        setResumeText(previousText);
+        setResumeMultiColumnDetected(previousMultiColumn);
+        saveResumeToSession(previousText);
+      }
+    };
 
     setSelectedFile(file);
     // The previous résumé is not the one on screen any more: nothing may be
@@ -1087,19 +1131,18 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
     // Track upload started in funnel
     trackUploadStarted(file.type);
 
-    if (file.type === "text/plain") {
+    if (kind === "txt") {
       // In the encoding it was saved in (S14X-283): Notepad's "Unicode" is
       // UTF-16, which a UTF-8 read turned into a NUL beside every letter, and
       // that was scanned. Text that is still not readable is refused.
       const { text, garbled } = await readTextFile(file);
       if (!current()) return;
       if (garbled) {
-        toast({
-          title: t('ingestParsers.refusal.txtUnreadable'),
-          description: t('ingestParsers.refusal.txtUnreadableDescription'),
-          variant: "destructive",
-        });
-        failUpload();
+        failRead({ title: t('ingestParsers.refusal.txtUnreadable'), description: t('ingestParsers.refusal.txtUnreadableDescription') });
+        return;
+      }
+      if (!text.trim()) {
+        failRead(uploadFailureCopy(t, { noText: true })!);
         return;
       }
       setResumeText(text);
@@ -1112,7 +1155,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
       return;
     }
 
-    if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+    if (kind === "pdf") {
       setIsLoading(true);
       try {
         const formData = new FormData();
@@ -1123,14 +1166,12 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
 
         if (result.error) {
           // A damaged file or an unreadable font says so in the visitor's
-          // language (S11-033, S11-035); anything else keeps the caller's words.
-          const copy = parseFailureCopy(t, result.errorBody);
-          toast({
-            title: copy?.title ?? result.error.title,
-            description: copy?.description ?? result.error.description,
-            variant: "destructive",
-          });
-          failUpload();
+          // language (S11-033, S11-035); a timeout, a dropped connection, a
+          // busy or broken parser and a file over the cap say what to try
+          // (round 5); anything else keeps the caller's words.
+          failRead(parseFailureCopy(t, result.errorBody)
+            ?? uploadFailureCopy(t, { httpStatus: result.httpStatus, errorCode: result.error.errorCode })
+            ?? { title: result.error.title, description: result.error.description });
           return;
         }
 
@@ -1150,29 +1191,21 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
             description: t('homepage.toast.pdfParsedSuccessDescription', { pages: data.pages }),
           });
         } else {
-          throw new Error(data?.error || "Failed to parse PDF");
+          // An answer with no text (audit L20: this threw "Failed to parse
+          // PDF", which reached the toast in English).
+          failRead(parseFailureCopy(t, data as Record<string, unknown>) ?? uploadFailureCopy(t, { noText: true })!);
         }
       } catch (error) {
         if (!current()) return;
         console.error("PDF parsing error:", error);
-        toast({
-          title: t('homepage.toast.pdfParsingFailed'),
-          description: error instanceof Error && error.message
-            ? error.message
-            : t('homepage.toast.pdfParsingFailedDescription'),
-          variant: "destructive",
-        });
-        failUpload();
+        failRead({ title: t('homepage.toast.pdfParsingFailed'), description: t('homepage.toast.pdfParsingFailedDescription') });
       } finally {
         if (current()) setIsLoading(false);
       }
       return;
     }
 
-    if (
-      file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-      file.name.toLowerCase().endsWith(".docx")
-    ) {
+    if (kind === "docx") {
       setIsLoading(true);
       try {
         const formData = new FormData();
@@ -1182,13 +1215,9 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         if (!current()) return;
 
         if (result.error) {
-          const copy = parseFailureCopy(t, result.errorBody);
-          toast({
-            title: copy?.title ?? result.error.title,
-            description: copy?.description ?? result.error.description,
-            variant: "destructive",
-          });
-          failUpload();
+          failRead(parseFailureCopy(t, result.errorBody)
+            ?? uploadFailureCopy(t, { httpStatus: result.httpStatus, errorCode: result.error.errorCode })
+            ?? { title: result.error.title, description: result.error.description });
           return;
         }
 
@@ -1207,34 +1236,47 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
             description: t('homepage.toast.docParsedSuccessDescription'),
           });
         } else {
-          throw new Error(data?.error || "Failed to parse DOCX");
+          failRead(parseFailureCopy(t, data as Record<string, unknown>) ?? uploadFailureCopy(t, { noText: true })!);
         }
       } catch (error) {
         if (!current()) return;
         console.error("DOCX parsing error:", error);
-        toast({
-          title: t('homepage.toast.docParsingFailed'),
-          description: error instanceof Error && error.message
-            ? error.message
-            : t('homepage.toast.docParsingFailedDescription'),
-          variant: "destructive",
-        });
-        failUpload();
+        failRead({ title: t('homepage.toast.docParsingFailed'), description: t('homepage.toast.docParsingFailedDescription') });
       } finally {
         if (current()) setIsLoading(false);
       }
       return;
     }
 
-    // Unrecognized file type (e.g. legacy .doc, .rtf, .odt, .pages) — none of the
-    // branches above match, so without this the file sits "selected" with no
-    // error and no text ever extracted, leaving the user stuck with no feedback.
+  };
+
+  // THE NEWEST handleFreeScan, for a toast's "Try again": the toast outlives
+  // the render that made it, and a retry must scan the résumé on the page
+  // now, never the one the failed scan was handed (round 5).
+  const freeScanAgainRef = useRef<(() => void) | null>(null);
+  // A REFUSED SCAN SAYS WHAT STOPPED IT (round 5, the "free-scan 429"): a
+  // busy model is "busy, try again in a minute", never the hourly upload
+  // sentence; the daily limit names its reset and what stays free; each
+  // says the résumé is kept and, where a retry can help, offers one.
+  // Returns whether the upgrade dialog should open (the daily limit only).
+  const toastScanRefusal = (input: ScanRefusalInput, resumeLength: number): boolean => {
+    const copy = scanRefusalCopy(t, input, { signedIn: !!session?.user, resumeLength });
     toast({
-      title: t('homepage.toast.unsupportedFileType'),
-      description: t('homepage.toast.unsupportedFileTypeDescription'),
+      title: copy.title,
+      description: copy.description,
       variant: "destructive",
+      ...(copy.retry
+        ? {
+            action: (
+              <ToastAction altText={t('freeScanPage.refusal.tryAgain')} onClick={() => freeScanAgainRef.current?.()}>
+                {t('freeScanPage.refusal.tryAgain')}
+              </ToastAction>
+            ),
+          }
+        : {}),
     });
-    failUpload();
+    if (copy.upsell) openRateLimitUpsell(copy.resetHours);
+    return copy.upsell;
   };
 
   const handleFreeScan = async (skipCacheArg?: unknown, jdOverride?: string) => {
@@ -1360,26 +1402,25 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         if (stale()) return;
         if (scanResult.error) {
           const failure = scanFailureKind(scanResult);
+          const refusal: ScanRefusalInput = {
+            httpStatus: scanResult.httpStatus,
+            body: scanResult.errorBody ?? null,
+            errorCode: scanResult.error.errorCode,
+            title: scanResult.error.title,
+            description: scanResult.error.description,
+          };
           if (failure === 'daily_limit') {
             const body = scanResult.errorBody ?? {};
             trackRateLimitError('free-keyword-scan', Number(body.scansUsed) || 0, Number(body.scansLimit) || scansPerDayFor(!!session?.user));
-            toast({
-              title: t('homepage.toast.dailyScanLimitReached'),
-              description: scanResult.error.description,
-              variant: "destructive",
-            });
-            openRateLimitUpsell(body.hoursUntilReset);
+            toastScanRefusal(refusal, contentToAnalyze.length);
             return;
           }
           if (failure === 'refused') {
             // A region, a too-short résumé, the hourly request budget or a
             // busy gateway: the primary's answer stands. The streaming fork is
             // never asked to do what the primary refused (defect sweep 2.05).
-            toast({
-              title: scanResult.error.title,
-              description: scanResult.error.description,
-              variant: "destructive",
-            });
+            // Said for what it is (round 5): the model's 429 is busy, not a limit.
+            toastScanRefusal(refusal, contentToAnalyze.length);
             return;
           }
 
@@ -1409,11 +1450,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
             result = asFallbackReport(streamResult);
           } else {
             trackApiError('free-keyword-scan', 500, scanResult.error.description);
-            toast({
-              title: scanResult.error.title,
-              description: scanResult.error.description,
-              variant: "destructive",
-            });
+            toastScanRefusal(refusal, contentToAnalyze.length);
             return;
           }
         }
@@ -1442,15 +1479,13 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
           };
         } else if (data?.rateLimited) {
           trackRateLimitError('free-keyword-scan', data.scansUsed, data.scansLimit);
-          toast({
-            title: t('homepage.toast.dailyScanLimitReached'),
-            description: data.error || `You've used all ${data.scansLimit ?? scansPerDayFor(!!session?.user)} free scans.`,
-            variant: "destructive",
-          });
-          openRateLimitUpsell(data.hoursUntilReset);
+          toastScanRefusal({ httpStatus: 429, body: data }, contentToAnalyze.length);
           return;
         } else {
-          throw new Error(data?.error || "Failed to analyze resume");
+          // An answer with no report: said as the scanner's problem, in the
+          // reader's language (it used to throw the server's English).
+          toastScanRefusal({ httpStatus: 500, body: data ?? null }, contentToAnalyze.length);
+          return;
         }
       }
 
@@ -1463,20 +1498,15 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
       // Those say to try again soon, with no upgrade pitch; only a spent day
       // (daily_scan_limit, or no code from an older scanner) opens the upsell.
       if (result?.rateLimited && (result as any).code && (result as any).code !== 'daily_scan_limit') {
-        const minutes = Math.max(1, Math.round(Number((result as any).retryAfterSeconds ?? 3600) / 60));
-        toast((result as any).code === 'rate_limited_budget'
-          ? { title: t('freeScanPage.toast.budgetTitle'), description: t('freeScanPage.toast.budgetBody', { minutes }), variant: "destructive" }
-          : { title: t('freeScanPage.toast.busyTitle'), description: t('freeScanPage.toast.busyBody'), variant: "destructive" });
+        // The fork's hourly budget or a busy analyser (its body has no status).
+        toastScanRefusal({ body: result as Record<string, unknown> }, contentToAnalyze.length);
         return;
       }
       if (result?.rateLimited) {
         trackRateLimitError('free-keyword-scan', (result as any).scansUsed, (result as any).scansLimit);
-        toast({
-          title: t('homepage.toast.dailyScanLimitReached'),
-          description: result.error || `You've used all your free scans. Resets in ~24 hours.`,
-          variant: "destructive",
-        });
-        openRateLimitUpsell((result as any).hoursUntilReset);
+        // A spent day, from either scanner: named in the reader's language,
+        // with its reset and what stays free (round 5).
+        toastScanRefusal({ body: { ...(result as Record<string, unknown>), code: 'daily_scan_limit' } }, contentToAnalyze.length);
         return;
       }
 
@@ -1631,23 +1661,35 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         // Scroll to results and track results viewed
         scrollToFreeResults(() => trackResultsViewed(result.atsScoreEstimate || 0));
       } else if (result) {
-        throw new Error(result.error || "Failed to analyze resume");
+        // A report-less answer from the fork (success: false, no limit).
+        toastScanRefusal({ body: result as Record<string, unknown> }, contentToAnalyze.length);
+        return;
       }
     } catch (error: any) {
       console.error("Free scan error:", error);
       if (stale()) return;
       // A failure whose message merely contains "rate" or "limit" is not the
       // daily limit (S14X-182): the limits arrive as answers above, never as
-      // a thrown message, so nothing here opens the upgrade dialog.
+      // a thrown message, so nothing here opens the upgrade dialog. The
+      // thrown message is code's English, not the reader's: the outage copy
+      // is said instead (round 5).
       toast({
-        title: t('homepage.toast.analysisFailed'),
-        description: error?.message || t('homepage.toast.tryAgain'),
+        title: t('freeScanPage.refusal.outageTitle'),
+        description: `${t('freeScanPage.refusal.outageBody')} ${t('freeScanPage.refusal.kept')}`,
         variant: "destructive",
+        action: (
+          <ToastAction altText={t('freeScanPage.refusal.tryAgain')} onClick={() => freeScanAgainRef.current?.()}>
+            {t('freeScanPage.refusal.tryAgain')}
+          </ToastAction>
+        ),
       });
     } finally {
       setIsFreeScanLoading(false);
     }
   };
+
+  // Never a second scan while one runs (review L3).
+  freeScanAgainRef.current = () => { if (!isFreeScanLoading) void handleFreeScan(); };
 
   // Handle job-specific analysis (free re-scan with job context)
   const handleJobAnalysis = async (jobTitle: string, jobCompany: string) => {
@@ -2570,6 +2612,11 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
                   keywords={(freeKeywordResult.keywords ?? []).map((k) => k.keyword)}
                 />
               </CardErrorBoundary>
+              {/* The report as a file the reader keeps (round 5): built on the
+                  device from this report, no server call. */}
+              <CardErrorBoundary section="report-download" fallback={<></>}>
+                <DownloadReportButton report={freeKeywordResult} />
+              </CardErrorBoundary>
               <ReportBoundary
                 resultKey={reportBoundaryKey}
                 onReanalyze={() => {
@@ -2760,7 +2807,9 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         {landing && (
           <section className="py-10 border-t border-border">
             <div className="container max-w-2xl">
-              <h2 className="text-2xl font-bold text-center mb-6">Common questions</h2>
+              {/* In the landing's language (audit M14): the Spanish landing
+                  showed this heading in English above Spanish answers. */}
+              <h2 className="text-2xl font-bold text-center mb-6">{t('freeScanPage.landing.faqTitle')}</h2>
               <div className="space-y-4">
                 {landing.faqs.map((f) => (
                   <div key={f.q} className="rounded-2xl border border-border bg-card p-5">
