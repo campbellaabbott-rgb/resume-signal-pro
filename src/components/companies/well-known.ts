@@ -58,7 +58,7 @@ export interface WellKnownEntry {
   name: string;
   category: KnownCategory;
   tier: 1 | 2;
-  /** STARTUP (round 10's "Startups hiring" rail): marked by hand, true only for a company that is
+  /** STARTUP (round 10's startup rail, titled "Tech companies hiring" since round 11): marked by hand, true only for a company that is
    *  privately held (not listed on any stock exchange), venture-backed, founded in STARTUP_FOUNDED_FROM
    *  (category-rails.ts) or later, and not part of another company (no parent company holding a large
    *  stake). Checked on STARTUP_CHECKED (category-rails.ts); a company that lists, is acquired or comes
