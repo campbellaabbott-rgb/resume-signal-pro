@@ -925,10 +925,10 @@ describe("(f2) CAP-8: one streamed read a slice, in either phase, after a heap p
   const a = CODE.indexOf("r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0, wdParts);");
   const block = CODE.slice(a, CODE.indexOf("if (r) fetchedInSlice += r.jobs.length;", a));
   const retry = block.slice(block.indexOf("if (!r && "));
-  const run = async (o: { source: string; hot?: boolean; streamedBefore?: number; heapMb?: number; light?: boolean }) => {
+  const run = async (o: { source: string; hot?: boolean; streamedBefore?: number; heapMb?: number; light?: boolean; pageMode?: boolean }) => {
     const calls: unknown[] = [];
     const fn = new Function(`${transformSync(`async function __retry(env) {
-      let r = null, failReason = "oversize 9.9MB", inFlightReserve = 0;
+      let r = null, failReason = env.pageMode ? "oversize 4.0MB (career page)" : "oversize 9.9MB", inFlightReserve = 0;
       const { s, reserve, sliceWallStart, freshCutoffMs, SLIM_SPECS, STREAM_READ_BUDGET_MS, SLICE_WALL_BUDGET_MS, HEAP_SOFT_LIMIT_MB, memStamp, isLight, lightOversize, inHotPhase, sliceReads, SLIM_ELEMENT_BYTES, SLIM_RETAINED_BYTES, WORKABLE_OVERSIZE_HELD, readWorkableBare, MAX_RESPONSE_BYTES } = env;
       let waits = false;
       const readOversizeBoard = async (...a) => { env.calls.push(a); return { jobs: [], raw: [] }; };
@@ -942,6 +942,7 @@ describe("(f2) CAP-8: one streamed read a slice, in either phase, after a heap p
       inHotPhase: o.hot === true, sliceReads: { streamed: o.streamedBefore ?? 0 },
       SLIM_ELEMENT_BYTES: num("SLIM_ELEMENT_BYTES"), SLIM_RETAINED_BYTES: num("SLIM_RETAINED_BYTES"),
       WORKABLE_OVERSIZE_HELD: new Set<string>(), readWorkableBare: async () => null, MAX_RESPONSE_BYTES: num("MAX_RESPONSE_BYTES"), calls,
+      pageMode: o.pageMode === true,
     });
     return { ...out, calls: calls.length };
   };
@@ -955,6 +956,14 @@ describe("(f2) CAP-8: one streamed read a slice, in either phase, after a heap p
     expect(second.streamed).toBe(1);
     expect(second.waits, "refused for want of the slice's stream, it waits for a cold slice's").toBe(true);
     expect(first.waits).toBe(false);
+  });
+
+  it("a Recruitee board read off its career page neither takes the slice's stream nor waits for one (round 9: no streamed page form)", async () => {
+    const page = await run({ source: "recruitee", pageMode: true });
+    expect(page.calls).toBe(0);
+    expect(page.streamed).toBe(0);
+    expect(page.waits, "a wait would hand it a later slice's stream for the same 4 MB failure").toBe(false);
+    expect((await run({ source: "recruitee" })).calls, "an API body over the bound still streams").toBe(1);
   });
 
   it("a hot-phase slice streams its one board too: a hot-tier board is visited only in the hot phase, so it has no other read", async () => {
