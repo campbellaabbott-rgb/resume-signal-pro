@@ -41,7 +41,18 @@ describe("an element is named by its tag and id only", () => {
     expect(d.length).toBeLessThanOrEqual(2 + 40);
     expect(d).not.toMatch(/secret|example|Jane|[<>"]/);
   });
-  it("anything that is not an element is null", () => {
+  it("an id that names a person or a row is folded, never sent (review M1)", () => {
+    const input = document.createElement("input");
+    input.id = "goal-3f2b9c1e-8a4d-4b6e-9f00-123456789abc";
+    expect(describeElement(input)).toBe("input#goal-*");
+    const row = document.createElement("div");
+    row.id = "app-row-48213977";
+    expect(describeElement(row)).toBe("div#app-row-*");
+    const hex = document.createElement("div");
+    hex.id = "fit-box-a1b2c3d4e5f6";
+    expect(describeElement(hex)).toBe("div#fit-box-*");
+  });
+    it("anything that is not an element is null", () => {
     expect(describeElement(null)).toBeNull();
     expect(describeElement(document.createTextNode("x"))).toBeNull();
     expect(describeElement({ nodeType: 1 })).toBeNull();
@@ -151,7 +162,42 @@ describe("each metric is sent with where it came from", () => {
     expect(send).toHaveBeenCalledWith("inp", 350, "company", { event: "click", el: "button#apply", delay: 120, proc: 180, pres: 50 });
   });
 
-  it("an attribution that cannot be read sends the value alone", async () => {
+  it("a page served by the fallback (meta but no baked markup, React straight into #root) reports app, not baked (review M2)", async () => {
+    vi.resetModules();
+    const { startWebVitals: start } = await import("@/lib/web-vitals");
+    const { win, emit, hide } = fakeBrowser(true);
+    const root = document.createElement("div");
+    root.id = "root";
+    const h1 = document.createElement("h1");
+    root.append(h1);
+    document.body.replaceChildren(root);
+    const send = vi.fn();
+    start(send, win as never);
+    emit("largest-contentful-paint", [{ startTime: 1200, element: h1 }]);
+    hide();
+    expect(send).toHaveBeenCalledWith("lcp", 1200, "company", { el: "h1", from: "app", kind: "text", ttfb: 413 });
+  });
+
+  it("an LCP whose node Chrome no longer returns (baked markup replaced) is sent as removed, named by the entry's id", async () => {
+    vi.resetModules();
+    const { startWebVitals: start } = await import("@/lib/web-vitals");
+    const { win, emit, hide } = fakeBrowser(true);
+    const root = document.createElement("div");
+    root.id = "root";
+    const mount = document.createElement("div");
+    mount.setAttribute("data-app-mount", "");
+    root.append(mount);
+    document.body.replaceChildren(root);
+    const send = vi.fn();
+    start(send, win as never);
+    emit("largest-contentful-paint", [{ startTime: 800, element: null, id: "board-heading" }]);
+    emit("event", [{ interactionId: 2, name: "click", startTime: 100, processingStart: 110, processingEnd: 190, duration: 88 }]);
+    hide();
+    expect(send).toHaveBeenCalledWith("lcp", 800, "company", { el: "#board-heading", from: "removed", kind: "text", ttfb: 413 });
+    expect(send).toHaveBeenCalledWith("inp", 88, "company", { event: "click", delay: 10, proc: 80, pres: 0 });
+  });
+
+    it("an attribution that cannot be read sends the value alone", async () => {
     vi.resetModules();
     const { startWebVitals: start } = await import("@/lib/web-vitals");
     const { win, emit, hide } = fakeBrowser(false);
@@ -195,7 +241,7 @@ describe("no image the app renders can shift the page (CLS)", () => {
     let seen = 0;
     for (const file of shippedTsx()) {
       const code = codeOf(readFileSync(file, "utf8"));
-      for (const m of code.matchAll(/<img\b[\s\S]*?\/?>/g)) {
+      for (const m of code.matchAll(/<img\b(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*\/?>/g)) {
         seen++;
         if (!/\bwidth=/.test(m[0]) || !/\bheight=/.test(m[0])) missing.push(`${file.slice(ROOT.length + 1)}: ${m[0].slice(0, 80)}`);
       }

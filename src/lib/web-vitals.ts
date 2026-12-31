@@ -108,7 +108,23 @@ export function describeElement(node: unknown): string | null {
   const el = node as { nodeType?: number; tagName?: unknown; id?: unknown } | null;
   if (!el || el.nodeType !== 1 || typeof el.tagName !== "string") return null;
   const tag = el.tagName.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 20);
-  const id = typeof el.id === "string" ? el.id.replace(/[^\w-]/g, "").slice(0, ID_MAX) : "";
+  return withId(tag, el.id);
+}
+
+/**
+ * `tag#id` with the id cleaned: only letters, digits, "_" and "-", and every
+ * run that could identify a person or a row (a UUID, a hex run of 8+, any 4+
+ * digits) folded to "*". The account pages key inputs by the user's id
+ * (input#goal-<uuid>); that never leaves the page.
+ */
+export function withId(tag: string, rawId: unknown): string {
+  const id = typeof rawId === "string"
+    ? rawId.replace(/[^\w-]/g, "")
+        .replace(/[0-9a-f]{8}(?:-?[0-9a-f]{4}){3}-?[0-9a-f]{12}/gi, "*")
+        .replace(/[0-9a-f]{8,}/gi, "*")
+        .replace(/\d{4,}/g, "*")
+        .slice(0, ID_MAX)
+    : "";
   return id ? `${tag}#${id}` : tag;
 }
 
@@ -118,7 +134,7 @@ export type VitalFrom = "baked" | "app" | "removed" | "other";
 export function elementFrom(node: unknown, prerendered: boolean): VitalFrom | null {
   const el = node as (Element & { isConnected?: boolean }) | null;
   if (!el || (el as { nodeType?: number }).nodeType !== 1 || typeof el.closest !== "function") return null;
-  if (el.isConnected === false) return "removed";
+  if (el.isConnected === false) return "removed"; // engines that keep a removed node's reference
   if (el.closest("[data-app-mount]")) return "app";
   if (el.closest("#root")) return prerendered ? "baked" : "app";
   return "other";
@@ -166,8 +182,13 @@ export function startWebVitals(send: Send = sendVital, win: (Window & typeof glo
   const supported = new Set<string>(win.PerformanceObserver.supportedEntryTypes ?? []);
   const landing = pageKindOf(win.location.pathname);
   const doc = win.document as Document | undefined;
+  // Baked = React was mounted BESIDE prerendered markup (keep-prerendered-page.ts
+  // adds [data-app-mount] only then). The fallback index.html carries the
+  // x-prerendered meta too but empties #root, so the meta alone would call the
+  // app's own elements baked. startWebVitals runs after createRoot, so the
+  // mount exists by now.
   let prerendered = false;
-  try { prerendered = !!doc?.querySelector?.('meta[name="x-prerendered"]'); } catch { /* read as unbaked */ }
+  try { prerendered = !!doc?.querySelector?.("[data-app-mount]"); } catch { /* read as unbaked */ }
   let ttfb: number | null = null;
   try {
     const nav = win.performance?.getEntriesByType?.("navigation")?.[0] as (PerformanceEntry & { responseStart?: number }) | undefined;
@@ -195,8 +216,18 @@ export function startWebVitals(send: Send = sendVital, win: (Window & typeof glo
 
   observe("largest-contentful-paint", (e) => {
     lcp = e.startTime;
-    const l = e as PerformanceEntry & { element?: unknown; url?: string };
-    lcpAt = safely(() => where({ el: describeElement(l.element), from: elementFrom(l.element, prerendered), kind: l.url ? "image" : "text", ttfb }));
+    const l = e as PerformanceEntry & { element?: unknown; url?: string; id?: string };
+    lcpAt = safely(() => {
+      // Chrome answers element null once the node has left the page (the baked
+      // markup React replaced); the entry's own id string survives.
+      const gone = l.element === null || l.element === undefined;
+      return where({
+        el: gone ? withId("", l.id) || null : describeElement(l.element),
+        from: gone ? (prerendered ? "removed" : null) : elementFrom(l.element, prerendered),
+        kind: l.url ? "image" : "text",
+        ttfb,
+      });
+    });
   });
   observe("layout-shift", (e) => {
     const s = e as PerformanceEntry & { value: number; hadRecentInput: boolean; sources?: ReadonlyArray<{ node?: unknown; previousRect?: DOMRectReadOnly; currentRect?: DOMRectReadOnly }> };
@@ -220,7 +251,7 @@ export function startWebVitals(send: Send = sendVital, win: (Window & typeof glo
           el: describeElement(ev.target),
           delay: Math.round(ps - ev.startTime),
           proc: Math.round(pe - ps),
-          pres: Math.round(ev.startTime + ev.duration - pe),
+          pres: Math.max(0, Math.round(ev.startTime + ev.duration - pe)),
         });
       });
       inp = { value: ev.duration, kind: pageKindOf(win.location.pathname), at };
