@@ -381,7 +381,8 @@
     "similar": {
       "openRolesAsOf_one": "{{n}} offene Stelle · Stand {{date}}",
       "openRolesAsOf_other": "{{n}} offene Stellen · Stand {{date}}",
-      "title": "Stellen auch in {{field}} (beliebiges Land)"
+      "title": "Stellen auch in {{field}} (beliebiges Land)",
+      "fieldLink": "Alle Stellen in {{field}} ansehen"
     },
     "subtitle": "Live-Jobs direkt aus dem eigenen Bewerbungssystem von {{company}}.",
     "subtitleGeneric": "Live-Jobs direkt aus dem eigenen Bewerbungssystem dieses Jobboards.",
