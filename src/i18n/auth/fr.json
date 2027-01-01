@@ -93,7 +93,8 @@
       "label": "Mot de passe",
       "missing": "Saisissez un mot de passe.",
       "placeholder": "Au moins 8 caractères",
-      "show": "Afficher le mot de passe"
+      "show": "Afficher le mot de passe",
+      "capsLock": "Le verrouillage des majuscules est activé."
     },
     "privacy": "Confidentialité",
     "provider": {
@@ -125,7 +126,8 @@
       "toAccount": "Aller à votre compte",
       "tooShort": "Utilisez au moins 8 caractères.",
       "verify": "Continuer",
-      "wrongPassword": "Mot de passe incorrect ?"
+      "wrongPassword": "Mot de passe incorrect ?",
+      "unsure": "Le serveur de connexion n'a pas répondu : nous ne savons pas si votre nouveau mot de passe a été enregistré. Vérifiez votre connexion et appuyez de nouveau sur « Enregistrer le nouveau mot de passe »."
     },
     "return": {
       "failed": "La connexion n'a pas abouti. Veuillez réessayer."

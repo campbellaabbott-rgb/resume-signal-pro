@@ -168,6 +168,12 @@
       "applyA": "En el sitio del empleador, a mano o con ayuda de Claude, ChatGPT o Claude Code. Pro redacta borradores para las ofertas que eliges, y tú revisas cada borrador antes de enviarlo.",
       "interviewsQ": "¿Pagar me conseguirá entrevistas?",
       "interviewsA": "No podemos prometerlo, y no estimamos las posibilidades de nadie. Las herramientas mejoran lo que envías; deciden los empleadores."
+    },
+    "checkoutClosed": {
+      "title": "Cerraste el pago de Pro.",
+      "body": "No se cobró nada y no se inició ningún plan.",
+      "toPro": "Volver a Pro",
+      "dismiss": "Cerrar este aviso"
     }
   }
 }

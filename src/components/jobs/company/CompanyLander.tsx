@@ -224,8 +224,42 @@ export function CompanyLanderRail(p: AboutEmployerProps & { labelOf?: (source: s
   }
   return (
     <IntelScopeContext.Provider value={intelScope(p.profile.intel.intel, p.model)}>
-      <AboutEmployerRail {...p} />
+      <div className="relative">
+        <RailSkeleton />
+        <AboutEmployerRail {...p} />
+      </div>
     </IntelScopeContext.Provider>
+  );
+}
+
+/**
+ * THE RAIL'S PLACE IS NEVER A BLANK (round 12). While its readers answer, the
+ * rail is laid out but hidden (useRailSettled, R9: visibility hidden, which a
+ * layout shift does not count), and a desktop reader saw an empty column for
+ * up to RAIL_SETTLE_MAX_MS. This stand-in shows only inside a rail container
+ * marked data-company-rail="settling" (Jobs.tsx and CompanyLander both mark
+ * it), over the hidden rail and out of its flow, so it moves nothing when
+ * the rail appears; anywhere else it is display:none. Its bars are hidden
+ * from a screen reader, which hears one line instead.
+ */
+export function RailSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <div
+      className="pointer-events-none absolute inset-x-0 top-0 z-10 hidden space-y-3 [[data-company-rail=settling]_&]:visible [[data-company-rail=settling]_&]:block"
+      data-company-rail-skeleton=""
+    >
+      <span className="sr-only">{t("companyProfile.railLoading", "Loading what we know about this employer")}</span>
+      {[0, 1].map((i) => (
+        <div key={i} aria-hidden="true" className="rounded-xl border border-border bg-card p-5">
+          <span className="block h-5 w-36 rounded bg-muted animate-pulse motion-reduce:animate-none" />
+          <span className="mt-4 block h-4 w-full rounded bg-muted animate-pulse motion-reduce:animate-none" />
+          <span className="mt-2 block h-4 w-11/12 rounded bg-muted animate-pulse motion-reduce:animate-none" />
+          <span className="mt-2 block h-4 w-2/3 rounded bg-muted animate-pulse motion-reduce:animate-none" />
+          {i === 0 ? <span className="mt-4 block h-8 w-48 rounded-md bg-muted animate-pulse motion-reduce:animate-none" /> : null}
+        </div>
+      ))}
+    </div>
   );
 }
 
