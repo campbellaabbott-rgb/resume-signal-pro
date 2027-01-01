@@ -444,6 +444,11 @@
       "navLabel": "Unternehmen A–Z",
       "readFailed": "Die Liste konnte gerade nicht gelesen werden; jedes Unternehmen mit eigener Seite steht im Unternehmensverzeichnis."
     },
-    "railLoading": "Wir laden, was wir über diesen Arbeitgeber wissen"
+    "railLoading": "Wir laden, was wir über diesen Arbeitgeber wissen",
+    "hiringState": {
+      "noGrowth": "Kein Anstieg über unserer Schwelle: Das Jobboard zeigte nicht zugleich {{minNet}}+ Stellen mehr und {{minRate}} %+ mehr als vor {{days}} Tagen, und wir sahen kein Muster entfernter und entfernt gebliebener Stellen.",
+      "unknown": "Noch keine Einstellungsmessung: {{reason}}. Eine Lücke in unseren Daten, keine Aussage über ihre Einstellungen.",
+      "closesUnread": "wir können noch kein Muster entfernter und entfernt gebliebener Stellen ablesen"
+    }
   }
 }
