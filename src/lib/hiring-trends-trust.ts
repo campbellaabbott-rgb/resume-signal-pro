@@ -194,3 +194,30 @@ export function remoteShareOf(week: { remote_new?: unknown; live_new?: unknown }
   const live = count(week?.live_new);
   return remote !== null && live !== null && live > 0 ? remote / live : null;
 }
+
+/**
+ * WHETHER A WEEK HAS STOPPED FILLING IN (indexes round 1, 2026-12-31).
+ *
+ * get_hiring_trends counts a posting in the week of its stated date only when
+ * we first saw it within WEEK_ADMIT_DAYS of that date, so a week keeps
+ * admitting postings for that many days after its Sunday ends. The page used
+ * to call every week but the newest one "last week" and compare it with the
+ * week before from 00:00 UTC on Monday: from Monday to Wednesday the headline
+ * week was still filling in, and the change against a finished week read low
+ * for that reason alone. The field table already waited out the same three
+ * days ("both weeks end three days back"); the headline did not.
+ *
+ * A week is settled when its Monday plus seven days plus WEEK_ADMIT_DAYS is
+ * at or before the moment the rows were computed (the cache's own stamp), or
+ * before now for a live read that carries no stamp. An unparseable week is
+ * never settled.
+ */
+export const WEEK_ADMIT_DAYS = 3;
+export function weekSettled(weekStart: unknown, computedAt: unknown, now: number = Date.now()): boolean {
+  if (typeof weekStart !== "string") return false;
+  const start = Date.parse(`${weekStart.slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(start)) return false;
+  const stamped = typeof computedAt === "string" ? Date.parse(computedAt) : NaN;
+  const at = Number.isFinite(stamped) ? stamped : now;
+  return start + (7 + WEEK_ADMIT_DAYS) * 86_400_000 <= at;
+}
