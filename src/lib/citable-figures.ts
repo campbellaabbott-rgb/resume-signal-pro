@@ -80,7 +80,7 @@ export function figureLinkLabel(lang?: string | null): string {
 }
 
 /** The link's classes: small, muted, monospace, wraps anywhere so a long id never widens a 375 px tile. */
-export const FIGURE_LINK_CLASS = "figure-link inline-block mt-1 font-mono text-[10px] leading-tight font-normal text-muted-foreground break-all hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm";
+export const FIGURE_LINK_CLASS = "figure-link inline-block mt-1 font-mono text-[10px] leading-tight py-1.5 font-normal text-muted-foreground break-all hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
