@@ -102,7 +102,7 @@ describe("the first-screen answer", () => {
   }, 10_000);
 
   it("says in English exactly what the bake says for the same row", () => {
-    const bake = bakeAnswer({ stats: { computed_at: at, stale_parts: [], ghost_stats: GHOST } });
+    const bake = bakeAnswer({ fenceDays: FRESH_FENCE_DAYS, stats: { computed_at: at, stale_parts: [], ghost_stats: GHOST } });
     expect(bake).toBeTruthy();
     const en = ghostKeys("en");
     const a = ghostAnswer(GHOST, GHOST.computed_at)!;
@@ -116,6 +116,12 @@ describe("the first-screen answer", () => {
     expect(ghostAnswer({ ...GHOST, median_days_open: null }, at)!.key).toBe("ghostIndex.answerNoMedian");
     expect(ghostAnswer({ ...GHOST, posted_coverage_pct: null }, at)!.key).toBe("ghostIndex.answerMedian");
     expect(utcMinute("2026-12-31T23:00:59Z")).toBe("2026-12-31 23:00 UTC");
+    // Review, round 2: a carried part is not dated by the row's fresh stamp.
+    expect(ghostAnswer(GHOST, at, ["median_days_open"])!.key).toBe("ghostIndex.answerNoMedian");
+    expect(ghostAnswer(GHOST, at, ["counts"])).toBeNull();
+    expect(ghostAnswer(GHOST, at, ["closures"])!.key).toBe("ghostIndex.answerMedianCoverage");
+    // Unrounded and en-US, as the tiles and the bake print it.
+    expect(ghostAnswer({ ...GHOST, posted_coverage_pct: 98.4567 }, at)!.vars.coverage).toBe("98.4567");
     mockBoard({ stats: false });
     const { container } = mount();
     await waitFor(() => expect(container.querySelector("[data-ghost-answer-unavailable]")).not.toBeNull(), { timeout: 6000 });
@@ -138,6 +144,20 @@ describe("the first-screen answer", () => {
     // After the findings: the takedown record's heading comes before the method.
     const record = [...container.querySelectorAll("h2")].find((h) => h.textContent?.includes("Do these companies take their roles down?"))!;
     expect(record.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  }, 10_000);
+
+  it("drops a carried median from the sentence on the page, and opens the method panel on a #how-we-measure landing", async () => {
+    rpc.mockImplementation((fn: string) => Promise.resolve({
+      data: fn === "get_stats_cache" ? { computed_at: at, stale_parts: [], ghost_stats: { ...GHOST, stale_parts: ["median_days_open"] } } : null,
+    }));
+    const { container } = render(<HelmetProvider><MemoryRouter initialEntries={["/ghost-job-index#how-we-measure"]}><GhostJobIndex /></MemoryRouter></HelmetProvider>);
+    await waitFor(() => expect(container.querySelector("[data-ghost-answer]")).not.toBeNull(), { timeout: 4000 });
+    expect(container.querySelector("[data-ghost-answer]")!.textContent).not.toContain("median age");
+    expect(container.querySelector<HTMLDetailsElement>("#how-we-measure details")!.open).toBe(true);
+    // The answer is a labelled region, not a heading that would swallow the tiles.
+    const block = container.querySelector("[data-ghost-answer-block]")!;
+    expect(block.getAttribute("aria-label")).toBe("The short answer");
+    expect(block.querySelector("h2")).toBeNull();
   }, 10_000);
 
   it("has every key in all nine locales, each with the page's placeholders and no typed window", () => {

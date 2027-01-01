@@ -14,7 +14,12 @@
  *   - no stamp, no sentence: a figure the page cannot date is not an answer;
  *   - the window is FRESH_FENCE_DAYS, never a typed "30" (the 90-day window);
  *   - no direction: ghost_stats carries no earlier comparable reading, so the
- *     sentence says no "up" or "down" it could not source; never a grade.
+ *     sentence says no "up" or "down" it could not source; never a grade;
+ *   - a CARRIED part is not dated by the row's fresh stamp (review, round 2):
+ *     the row's computed_at is new while its stale_parts are from an earlier
+ *     run, so a carried median drops out of the sentence and carried counts
+ *     withhold it (the "Carried forward" note under the tiles says which);
+ *   - numbers print as the tiles and the bake print them: en-US, unrounded.
  */
 import { FRESH_FENCE_DAYS } from "@/lib/hiring-trends-trust";
 
@@ -39,12 +44,17 @@ export type GhostAnswer = {
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 /** The sentence's key and values, or null when the figures cannot carry one. */
-export function ghostAnswer(stats: GhostAnswerInput | null | undefined, computedAt: string | null | undefined, locale = "en-US"): GhostAnswer | null {
+export function ghostAnswer(
+  stats: GhostAnswerInput | null | undefined,
+  computedAt: string | null | undefined,
+  carriedParts: readonly string[] = [],
+): GhostAnswer | null {
   const when = utcMinute(computedAt);
   if (!stats || !when || !isNum(stats.total_open) || stats.total_open <= 0) return null;
-  const n = (v: number) => v.toLocaleString(locale);
+  if (carriedParts.includes("counts")) return null;
+  const n = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 20 });
   const base = { when, open: n(stats.total_open), fence: FRESH_FENCE_DAYS };
-  if (!isNum(stats.median_days_open)) return { key: "ghostIndex.answerNoMedian", vars: base };
+  if (!isNum(stats.median_days_open) || carriedParts.includes("median_days_open")) return { key: "ghostIndex.answerNoMedian", vars: base };
   const median = n(stats.median_days_open);
   if (!isNum(stats.posted_coverage_pct)) return { key: "ghostIndex.answerMedian", vars: { ...base, median } };
   return { key: "ghostIndex.answerMedianCoverage", vars: { ...base, median, coverage: n(stats.posted_coverage_pct) } };

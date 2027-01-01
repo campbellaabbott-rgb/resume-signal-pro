@@ -5,7 +5,7 @@
 // we say so plainly rather than faking a history.
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useCompanyBoardHref } from "@/lib/seo/lander-manifest";
 import { useTranslation } from "react-i18next";
 import { Activity, ShieldCheck, Clock, Briefcase } from "lucide-react";
@@ -852,7 +852,13 @@ export default function GhostJobIndex() {
           // the first-screen answer is dated by it, and it used to arrive only
           // after the audit, freshness and date-coverage reads had all settled.
           // Same reader, same value as the assignment further down.
-          if (early) { setStats(early); setStatsComputedAt(ghostStatsStamp(cache, early).computedAt); setStatsLoading(false); }
+          if (early) {
+            const st = ghostStatsStamp(cache, early);
+            setStats(early);
+            setStatsComputedAt(st.computedAt);
+            setStatsCarried({ carried: st.carried, parts: st.parts });
+            setStatsLoading(false);
+          }
         }
         // THE LEADERBOARD COMES OFF THE HOURLY CACHE, LIKE THE TILES DO.
         //
@@ -995,6 +1001,15 @@ export default function GhostJobIndex() {
     return () => { live = false; };
   }, [leaders]);
 
+  // A link or a reload that lands on #how-we-measure opens the panel, as the
+  // first screen's link does: a scroll to a closed panel is not "one tap away".
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== "#how-we-measure") return;
+    const d = document.getElementById(HOW_WE_MEASURE_DETAILS_ID) as HTMLDetailsElement | null;
+    if (d) d.open = true;
+  }, [hash]);
+
   const hasClosureData = !!stats && stats.closed_90d > 0;
   /** The fill-curve rows this page actually LISTS. Hoisted so the table, the
    *  censored-median count and the coverage qualifier all describe the same
@@ -1024,7 +1039,7 @@ export default function GhostJobIndex() {
    *  day-30 gate at all; against a response without it, the whole surface is
    *  silent, because "we could not measure this" is itself a claim the
    *  response has to support. */
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const day30Rows = shownCurve.map((r) => {
     const v = day30Verdict(r);
     return { r, v, d: v.state === "published" ? v.reading : null };
@@ -1151,10 +1166,11 @@ export default function GhostJobIndex() {
             no earlier comparable reading; never a grade. The method is one tap
             away: the link opens "How we measure" and scrolls to it. */}
         {(() => {
-          const ans = ghostAnswer(stats, statsComputedAt, i18n.resolvedLanguage || i18n.language || "en-US");
+          const ans = ghostAnswer(stats, statsComputedAt, statsCarried.parts);
+          // aria-label, not an sr-only h2: a heading here would file the share
+          // control, the intro and the tiles under "The short answer".
           return (
-            <section aria-labelledby="ghost-answer-h" data-ghost-answer-block="" className="mb-3">
-              <h2 id="ghost-answer-h" className="sr-only">{t("ghostIndex.answerLabel")}</h2>
+            <section aria-label={t("ghostIndex.answerLabel")} data-ghost-answer-block="" className="mb-3">
               {ans ? (
                 <p data-ghost-answer="" className="text-base md:text-lg text-foreground leading-relaxed">{t(ans.key, ans.vars)}</p>
               ) : statsLoading ? (
