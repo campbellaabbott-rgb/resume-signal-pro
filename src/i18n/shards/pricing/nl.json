@@ -168,6 +168,12 @@
       "applyA": "Op de site van de werkgever, met de hand of met hulp van Claude, ChatGPT of Claude Code. Pro schrijft concepten voor de vacatures die je kiest, en jij controleert elk concept voordat je het verstuurt.",
       "interviewsQ": "Krijg ik door te betalen sollicitatiegesprekken?",
       "interviewsA": "Dat kunnen we niet beloven, en we schatten niemands kansen in. De hulpmiddelen verbeteren wat je verstuurt; werkgevers beslissen."
+    },
+    "checkoutClosed": {
+      "title": "Je hebt de Pro-betaling gesloten.",
+      "body": "Er is niets afgeschreven en er is geen abonnement gestart.",
+      "toPro": "Terug naar Pro",
+      "dismiss": "Melding sluiten"
     }
   }
 }

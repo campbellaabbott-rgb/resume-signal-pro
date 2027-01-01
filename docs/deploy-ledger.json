@@ -658,6 +658,180 @@
     "20261231140000": {
       "afterMigrations": ["20261208100000", "20261229100000"],
       "why": "fix/1231-debug-d3-accounts (full debug round D3): account_erase_personal_data re-issued whole from 20261229100000 with one more step by a proven address: every job_alerts row of that address, whatever its status or kind, is deleted (job_alert_sent goes with it by its ON DELETE CASCADE) and answered as job_alerts_deleted; an unproven address's alerts stay, as every other step by address. Same signature, SECURITY DEFINER, empty search_path, grants (REVOKE from PUBLIC, anon, authenticated; GRANT service_role), so no census re-issue. job_alerts is read with to_regclass at call time. Its end-state block checks the definer, the grants and every table named, and where job_alerts exists runs a rolled-back probe (an unproven erase keeps the alert, a proven one deletes it and keeps another address's). After 20261229100000, whose body it re-issues, and 20261208100000, which creates job_alerts. delete-account is unchanged (self-post R2 anonymises its own tables there and does not re-issue this function); either order against every function and the frontend."
+    },
+    "20261231210000": {
+      "before": [],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): adds public.serving_window_days(), one IMMUTABLE constant (30, the serving window in days; empty search_path, so the planner folds it; PUBLIC, anon and authenticated revoked, service_role executes), so the 33 SQL readers W2 moves (35 typed the window; the two fill curves wait for W3) read it from one place and the round that moves the window redefines only this. Self-check: answers 30, IMMUTABLE, no client role may run it."
+    },
+    "20261231211000": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.board_serving_count() re-issued whole from its latest definition (20260818050000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231211100": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.refresh_headline_open() re-issued whole from its latest definition (20260828001000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231211200": {
+      "before": [],
+      "afterMigrations": ["20261109175000", "20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.refresh_job_board_facets() re-issued whole from its latest definition (20261109175000) with only its 5 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231211300": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_filter_coverage() re-issued whole from its latest definition (20260927041903) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231211400": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_apply_hosts() re-issued whole from its latest definition (20260824160116) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231211500": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.search_jobs_semantic(text, integer, numeric) re-issued whole from its latest definition (20260827160000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231211600": {
+      "before": [],
+      "afterMigrations": ["20261206100000", "20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.posting_truth(text[]) re-issued whole from its latest definition (20261206100000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231211700": {
+      "before": [],
+      "afterMigrations": ["20261230120000", "20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.employer_outlook(text, integer, boolean) re-issued whole from its latest definition (20261230120000) with only its 2 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231211800": {
+      "before": [],
+      "afterMigrations": ["20261102164000", "20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.employer_perk_rollup_tick(integer) re-issued whole from its latest definition (20261102164000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231211900": {
+      "before": [],
+      "afterMigrations": ["20261109160000", "20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.employer_perk_sweep_take(integer, smallint, integer) re-issued whole from its latest definition (20261109160000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231212000": {
+      "before": [],
+      "afterMigrations": ["20261102164000", "20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_employer_perks(text) re-issued whole from its latest definition (20261102164000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231212100": {
+      "before": [],
+      "afterMigrations": ["20261227150000", "20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_company_directory_facts(text[], text, text[]) re-issued whole from its latest definition (20261227150000) with only its 4 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231212200": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_company_hiring_health(text[]) re-issued whole from its latest definition (20260909201000) with only its 2 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231212300": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_company_suggest(text) re-issued whole from its latest definition (20261009100200) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231212400": {
+      "before": [],
+      "afterMigrations": ["20261112197000", "20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_actively_hiring_companies(integer) re-issued whole from its latest definition (20261112197000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231212500": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.snapshot_company_counts() re-issued whole from its latest definition (20260906211000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231212600": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.snapshot_company_dim_counts() re-issued whole from its latest definition (20260906211000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231212700": {
+      "before": [],
+      "afterMigrations": ["20261231030000", "20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_company_intel(text) rewritten from the catalogue (its live body is the DO-block rewrite of 20261231030000, not any file's text): its 1 serving fence(s) counted (another count refuses) and moved onto the helper, attributes and grants compared before and after."
+    },
+    "20261231212800": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_similar_companies(text, integer) rewritten from the catalogue (its live body is the DO-block rewrite of 20261012137000, not any file's text): its 2 serving fence(s) counted (another count refuses) and moved onto the helper, attributes and grants compared before and after."
+    },
+    "20261231212900": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_explore_denominators() re-issued whole from its latest definition (20260908134500) with only its 3 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231213000": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_explore_field_grid() re-issued whole from its latest definition (20261005134500) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231213100": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_field_role_rows(integer, integer) re-issued whole from its latest definition (20260909120000) with only its 2 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231213200": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_relisting_employers(integer) re-issued whole from its latest definition (20260909201000) with only its 2 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231213300": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_repost_index() re-issued whole from its latest definition (20261012120000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231213400": {
+      "before": [],
+      "afterMigrations": ["20261109170000", "20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_salary_benchmarks() re-issued whole from its latest definition (20261109170000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231213500": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_size_segments() re-issued whole from its latest definition (20260811160307) with only its 2 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231213600": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_transparent_employers(integer) re-issued whole from its latest definition (20260908133000) with only its 2 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231213700": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_employer_benchmarks(integer, integer, integer) re-issued whole from its latest definition (20260909201000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231213800": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_category_fill_speed(integer, integer) re-issued whole from its latest definition (20260909201000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231213900": {
+      "before": [],
+      "afterMigrations": ["20261231020000", "20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.refresh_ghost_stats() re-issued whole from its latest definition (20261231020000) with only its 5 serving fence(s) moved onto the helper and the window it states it counted over read from the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231214000": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_entry_level_companies(integer) re-issued whole from its latest definition (20260908134000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231214100": {
+      "before": [],
+      "afterMigrations": ["20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.get_entry_level_stats() re-issued whole from its latest definition (20260827145000) with only its 1 serving fence(s) moved onto the helper (same signature, security, settings and grants). A pre-check refuses to run unless the live body is that definition (md5 of prosrc) or this file's (a re-run); the end-state block requires every attribute and grant back unchanged."
+    },
+    "20261231214200": {
+      "before": [],
+      "afterMigrations": ["20261112182000", "20261231210000"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): public.refresh_layoff_partition() rewritten from the catalogue (its live body is the DO-block rewrite of 20261112182000, not any file's text): its 1 serving fence(s) counted (another count refuses) and moved onto the helper, attributes and grants compared before and after."
+    },
+    "20261231215000": {
+      "before": [],
+      "afterMigrations": ["20261231211000", "20261231211100", "20261231211200", "20261231211300", "20261231211400", "20261231211500", "20261231211600", "20261231211700", "20261231211800", "20261231211900", "20261231212000", "20261231212100", "20261231212200", "20261231212300", "20261231212400", "20261231212500", "20261231212600", "20261231212700", "20261231212800", "20261231212900", "20261231213000", "20261231213100", "20261231213200", "20261231213300", "20261231213400", "20261231213500", "20261231213600", "20261231213700", "20261231213800", "20261231213900", "20261231214000", "20261231214100", "20261231214200"],
+      "why": "feat/1231-window90-w2 (WINDOW-90 round W2; owner 2026-12-31 \"Let's do 90 days\"; no user-visible change, the window stays 30): end-state only: the helper answers 30 and at least 33 public functions read it at a serving fence; names in a WARNING (without failing) any public function that still types a 30-day effective_posted fence."
     }
   },
   "_reservationsNote": "Listed in deploy order from 2026-10-11 (deployOrder; docs/DEPLOY-LEDGER.md §3): the wave 3 closeout, R1 (critical-path), company profiles phases 0-2, wave 4, oracle-regionless, company profiles phase 3. A migration stamp need not sort in deploy order (wave 4's 20261011* deploys after profiles' 20261012*, and R1's 20261014* deploys before both): the ledger lists what the staged runner has not recorded, whatever sorts first. A function stamped on a later day by an earlier deploy takes that day with a higher sequence (§3). 2026-10-12: the owner moved R1 (sign-in, password recovery, auth mail and the masked purchase address) out of wave 4 into its own reservation, critical-path, deploying after the wave 3 closeout and before company profiles (deployOrder 1.5; decision D13 of the critical-path plan). Its functions are stamped 2026-10-14.1: auth-email-hook, process-email-queue, resend-webhook, auth-signed-in and verify-product-purchase, plus create-portal-session, delete-account, free-keyword-scan, get-account-data and scan-credits, whose code is unchanged but whose _shared/mailbox-proof.ts gained exports. A later deploy that changes any of the ten stamps 2026-10-14 with a higher sequence or a later day. Verify-deploy sections 94, 95 and 96 are R1's (94-r1-mail.sh, 95-r1-signin.sh, 96-r1-signin-server.sh); wave 4's critical-path plan had planned 94-96 for CP-A, CP-B and CP-C, and those groups now pick other numbers. 2026-10-25: oracle-regionless (branches oh/, built on wave4/integration) takes job-board 2026-09-09.95, the next free version after phase 3's .94 at the time, and 2026-10-15 for other functions (layoff-filings 2026-10-15.1, 2026-10-15.2 since it merged wave 4 at f4ccfeae); it has no migration. It deploys after wave 4 (deployOrder 3.5) and before phase 3, which has no branch yet; by the §3 rule phase 3, merging later, takes a build after .95 rather than this branch waiting for it, so phase 3's reservation moved from .94 to .96 the same day and next to .97+ (.94 is never used: it would sort before the .95 main will carry). Its verify section is 99z-oracle-regionless.sh, named to sort after every 99-* section (a three-digit name such as 100- sorts right after 10-, before 11-, so it would not run last). 2026-10-25, later: trust/pages, the fix that makes the six D7 pages trusted (employer names, the country reader, the Reyes brand boards), rides the same deploy and joins oracle-regionless's branches (trust/), as the S11 round's w31/ joined wave 3, so it shares job-board .95 with oh/integration; it takes 20261025* for its two migrations and layoff-filings 2026-10-15.3 (it named its own copy 2026-10-15.2 before it merged oh/integration at 9005a76f, whose copy took the same number; the merged copy is neither, so it takes the next), and its verify section is 99zz-trusted-pages.sh (99zz sorts after 99z- in byte order and under a collating locale that ignores the dash). 2026-10-26: trust round 3 (trust-round-3, branch trust/round3, built on trust/pages) takes job-board 2026-09-09.96, 20261026* for its two migrations, 2026-10-26 for other functions (layoff-filings 2026-10-26.1) and verify section 99zzz-trust-round-3.sh (99zzz sorts after 99zz- in byte order, '-' before 'z', and under a locale that ignores the dash, 't' before 'z'). It ships after oracle-regionless and the homepage switch-over and before company profiles phase 3, which still has no branch, so the two swapped: this round has .96 and phase 3 .97, and next is .98+. oracle-regionless now names its trust/ branches (trust/pages, trust/spa-gate, trust/census-tools) instead of the trust/ prefix, which would have read trust/round3 as its own: workstreamOf takes the first reservation that names a branch. 2026-11-15: board-102 (branches board/, which no earlier reservation names) takes job-board 2026-09-09.102, 20261111* and 2026-11-11 for layoff-filings, and deploys after the cost wave (deployOrder 4.4); fix/pay-rewrite-build-gate stays the cost wave's, since it rode that wave. Its verify sections are 99zzzzzzz-board-102-core.sh, -normalize.sh and -catalogue.sh (99zzzzzzz sorts after the cost wave's 99zzzzzz- in byte order, '-' before 'z'). company-profiles-phase3 no longer names a version: .99 was never used, and phase 3 takes the next free one when its branch is cut. next is .103+.",

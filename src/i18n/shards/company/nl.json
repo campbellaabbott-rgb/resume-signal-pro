@@ -268,7 +268,18 @@
       "compareBasisWeekFloorGroup": "Minstens zoveel: op een van zijn borden was elke gelezen vacature zo nieuw. Gelezen {{ago}}",
       "compareAdded": "{{company}} toegevoegd aan de vergelijking",
       "compareRemoved": "{{company}} uit de vergelijking gehaald",
-      "compareCellLoading": "Wordt nog gelezen"
+      "compareCellLoading": "Wordt nog gelezen",
+      "compareKept": "U kunt tot {{max}} bedrijven vergelijken. {{company}} blijft bewaard: voeg het toe zodra u er een weghaalt.",
+      "compareAlready": "{{company}} staat al in de vergelijking",
+      "compareAddKept": "{{company}} toevoegen",
+      "compareDropKept": "{{company}} niet toevoegen",
+      "filteredBy": "Gefilterd op",
+      "filterChipQuery": "Naam: ‘{{q}}’",
+      "filterChipRemove": "Filter weghalen: {{filter}}",
+      "clearAll": "Alles wissen",
+      "noMatchTry": "Haal één filter weg:",
+      "noMatchWithout_one": "Zonder ‘{{filter}}’: {{n}} past",
+      "noMatchWithout_other": "Zonder ‘{{filter}}’: {{n}} passen"
     },
     "facts": {
       "countriesLabel": "De meeste vacatures in",
@@ -310,8 +321,9 @@
       "floorPooled_one": "Gangbare onderkant van de vermelde salarisschaal: {{amount}} · mediaan over {{m}} vacature in {{currency}} in het hele wervingssysteem van deze werkgever",
       "floorPooled_other": "Gangbare onderkant van de vermelde salarisschaal: {{amount}} · mediaan over {{m}} vacatures in {{currency}} in het hele wervingssysteem van deze werkgever",
       "read": "gelezen op {{date}}",
-      "stated": "Salaris vermeld bij {{k}} van {{n}} vacatures",
-      "title": "Salaris"
+      "title": "Salaris",
+      "statedNewest": "Salaris vermeld bij {{k}} van de {{n}} nieuwste gedateerde open vacatures, gelezen {{ago}}.",
+      "statedNewestBoards": "Salaris vermeld bij {{k}} van de {{n}} nieuwste gedateerde open vacatures op de {{boards}} vacaturesites, gelezen {{ago}}."
     },
     "perks": {
       "basis": "Gelezen uit de tekst van hun eigen open vacatures in het Engels; vacatures in andere talen lezen we nog niet. Een vinkje betekent dat minstens {{strongPct}}% van de vacatures die we in dat land konden lezen het vermeldt; een stip betekent dat minstens {{minK}} van minstens {{minN}} vacatures, en minstens {{minPct}}%, het vermelden. We tonen alleen voordelen waarvan we de herkenning hebben gecontroleerd. ‘Minstens’ omdat onze lezer een vermelding kan missen.",
@@ -433,6 +445,11 @@
       "navLabel": "Bedrijven A–Z",
       "readFailed": "De lijst kon nu niet worden gelezen; elk bedrijf met een eigen pagina staat in de bedrijvenindex."
     },
-    "railLoading": "We laden wat we over deze werkgever weten"
+    "railLoading": "We laden wat we over deze werkgever weten",
+    "hiringState": {
+      "noGrowth": "Geen stijging boven onze drempel: het vacaturebord bood niet tegelijk {{minNet}}+ vacatures meer en {{minRate}}%+ meer aan dan {{days}} dagen eerder, en we zagen geen patroon van vacatures die werden verwijderd en weg bleven.",
+      "unknown": "Nog geen wervingsmeting: {{reason}}. Een gat in onze gegevens, geen meting van hun werving.",
+      "closesUnread": "we kunnen nog geen patroon lezen van vacatures die worden verwijderd en weg blijven"
+    }
   }
 }

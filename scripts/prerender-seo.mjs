@@ -54,6 +54,7 @@ import { routeChunkPrefix, preloadCapFor, preloadClosure, fallbackPreloadHtml, s
 import { EMPLOYER_READ_BUDGET_MS, applyEmployerStatements, distrustImplausibleClosures, employerReadAlarms, employerReadLine, readEmployers, summarizeEmployerReads, withoutObligedRemote } from "./employer-reads.mjs";
 import { EMPLOYER_STATED_META, POSTING_CLOSED_META, OPEN_READ_FRESH_HOURS, carriedStatementsOf, checkReadOpenWithin, checkReadsFreshness, earlierCarried, employerStatedList, employerStatedOf, postingClosedOf, statedEndPassed, withCarriedStatements } from "./employer-statements.mjs";
 import { shareCardFor } from "./share-cards.mjs";
+import { splitSitemap } from "./sitemap-sections.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // A BAKE CAN BE POINTED AWAY FROM THE CHECKOUT. PRERENDER_OUT names a
@@ -8038,6 +8039,25 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
     ].join("\n");
     writeFileSync(join(publicOut, "sitemap.xml"), xml);
     writeFileSync(join(dist, "sitemap.xml"), xml);
+    // THE SAME URLS BY SECTION, UNDER ONE INDEX (SEO + GEO round 51): Search
+    // Console and Bing report indexing per submitted sitemap, so the owner
+    // submits /sitemap-index.xml and reads which family is left out. Every
+    // <url> block is sitemap.xml's own (scripts/sitemap-sections.mjs), so
+    // nothing here can name a URL sitemap.xml does not. The files sit at the
+    // root (/sitemap-<section>.xml): a sitemap may list only URLs under its
+    // own directory. Not declared in robots.txt (its guard allows only
+    // sitemap.xml); the owner submits the index. Its own try: a throw here
+    // must not skip the posting manifest and the checks below.
+    try {
+      const split = splitSitemap(xml, SITE);
+      for (const out of [publicOut, dist]) {
+        for (const s of split.sections) writeFileSync(join(out, s.path.slice(1)), s.xml);
+        writeFileSync(join(out, "sitemap-index.xml"), split.index);
+      }
+      console.log(`[prerender-seo] sitemap-index.xml written: ${split.sections.map((s) => `${s.name} ${s.count}`).join(", ")}`);
+    } catch (e) {
+      console.warn(`[prerender-seo] WARN sitemap sections not written: ${e?.message ?? e}`);
+    }
     // CRAWL-M1: the live posting pages, as the sitemap names them, beside /landers.json.
     {
       const about = postingManifestAbout(postingsByToken, postingLedger, (field) => CATEGORY_LANDERS.some(([s]) => s === field));

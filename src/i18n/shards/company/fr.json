@@ -284,7 +284,19 @@
       "compareBasisWeekFloorGroup": "Au moins autant : sur l’un de ses tableaux, chaque offre lue était aussi récente. Lues {{ago}}",
       "compareAdded": "{{company}} ajoutée à la comparaison",
       "compareRemoved": "{{company}} retirée de la comparaison",
-      "compareCellLoading": "Lecture en cours"
+      "compareCellLoading": "Lecture en cours",
+      "compareKept": "Vous pouvez comparer jusqu’à {{max}} entreprises. {{company}} est gardée : ajoutez-la dès que vous en retirez une.",
+      "compareAlready": "{{company}} est déjà dans la comparaison",
+      "compareAddKept": "Ajouter {{company}}",
+      "compareDropKept": "Ne pas ajouter {{company}}",
+      "filteredBy": "Filtré par",
+      "filterChipQuery": "Nom : « {{q}} »",
+      "filterChipRemove": "Retirer le filtre : {{filter}}",
+      "clearAll": "Tout effacer",
+      "noMatchTry": "Retirez un filtre :",
+      "noMatchWithout_one": "Sans « {{filter}} » : {{n}} correspond",
+      "noMatchWithout_many": "Sans « {{filter}} » : {{n}} correspondent",
+      "noMatchWithout_other": "Sans « {{filter}} » : {{n}} correspondent"
     },
     "facts": {
       "countriesLabel": "La plupart des postes en",
@@ -329,8 +341,9 @@
       "floorPooled_many": "Bas habituel de la fourchette de salaire indiquée : {{amount}} · médiane sur {{m}} offres en {{currency}} sur tout le système de recrutement de cet employeur",
       "floorPooled_other": "Bas habituel de la fourchette de salaire indiquée : {{amount}} · médiane sur {{m}} offres en {{currency}} sur tout le système de recrutement de cet employeur",
       "read": "lu le {{date}}",
-      "stated": "Salaire indiqué dans {{k}} offres sur {{n}}",
-      "title": "Salaire"
+      "title": "Salaire",
+      "statedNewest": "Salaire indiqué sur {{k}} de ses {{n}} postes ouverts datés les plus récents, lu {{ago}}.",
+      "statedNewestBoards": "Salaire indiqué sur {{k}} des {{n}} postes ouverts datés les plus récents de ses {{boards}} sites d'offres, lu {{ago}}."
     },
     "perks": {
       "basis": "Lu dans le texte de leurs propres offres ouvertes rédigées en anglais ; les offres dans d'autres langues ne sont pas encore lues. Une coche signifie qu'au moins {{strongPct}} % des offres que nous avons pu lire dans ce pays le mentionnent ; un point signifie qu'au moins {{minK}} offres sur au moins {{minN}}, et au moins {{minPct}} %, le mentionnent. Nous n'affichons que les avantages dont nous avons contrôlé la lecture. « Au moins » car notre lecteur peut manquer une mention.",
@@ -463,6 +476,11 @@
       "navLabel": "Entreprises A–Z",
       "readFailed": "La liste n'a pas pu être lue pour l'instant ; chaque entreprise ayant une page figure dans l'index des entreprises."
     },
-    "railLoading": "Chargement de ce que nous savons de cet employeur"
+    "railLoading": "Chargement de ce que nous savons de cet employeur",
+    "hiringState": {
+      "noGrowth": "Pas de hausse au-delà de notre seuil : son site n'a pas diffusé à la fois {{minNet}}+ postes de plus et {{minRate}} %+ de plus qu'il y a {{days}} jours, et nous n'avons vu aucune tendance de postes retirés restés retirés.",
+      "unknown": "Pas encore de mesure du recrutement : {{reason}}. Une lacune de nos données, pas une mesure de leur recrutement.",
+      "closesUnread": "nous ne pouvons pas encore lire de tendance de postes retirés restés retirés"
+    }
   }
 }

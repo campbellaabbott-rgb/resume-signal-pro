@@ -131,6 +131,25 @@ export function compareHref(token: string, name: string): string {
 }
 
 /**
+ * WHETHER A COMPANY'S FACTS ARE STILL BEING READ (round 13, r12 review L6),
+ * from the facts reader's state. A board asked right now is pending even when
+ * an earlier ask failed: a retried read shows "Still reading", not the blank
+ * that means "no reading". Outside field mode only (field mode reads another
+ * reader), never for a board name two systems share, never once the reader
+ * is known missing.
+ */
+export function compareSubjectPending(
+  row: Pick<DirectoryRow, "scope" | "collided">,
+  facts: BoardFacts | null | undefined,
+  reader: { unavailable: boolean; failedTokens: ReadonlySet<string>; asking?: ReadonlySet<string> },
+  fieldMode: boolean,
+): boolean {
+  if (fieldMode || row.collided || reader.unavailable) return false;
+  if (reader.asking && row.scope.some((tok) => reader.asking!.has(tok))) return true;
+  return facts === undefined && !row.scope.some((tok) => reader.failedTokens.has(tok));
+}
+
+/**
  * THE COMPARISON OUTLIVES A VISIT TO A COMPANY PAGE (round 12). It lived in
  * the page's state alone, so opening a company from the tray and coming back
  * emptied it. It is kept for this tab only (sessionStorage), as the tokens,
@@ -166,6 +185,34 @@ export function writeStoredCompare(storage: Pick<Storage, "setItem" | "removeIte
     if (rows.length === 0) storage.removeItem(COMPARE_STORE_KEY);
     else storage.setItem(COMPARE_STORE_KEY, JSON.stringify(rows.slice(0, COMPARE_MAX).map((r) => ({ token: r.token, name: r.name, scope: r.scope }))));
   } catch { /* storage refused (private mode, quota): the comparison lives for this page only */ }
+}
+
+/**
+ * THE COMPANY KEPT FOR LATER OUTLIVES A VISIT TOO (round 14, r13 review L3).
+ * An arrival the full comparison refused is offered as "Add <name>" once a
+ * place frees; it lived in page state, so opening a company page from the
+ * tray and coming back dropped it. It is kept beside the comparison, for this
+ * tab only, as its token, name and scope; never a figure.
+ */
+export const COMPARE_KEPT_STORE_KEY = "rb.companies.compareKept.v1";
+export function readStoredKept(storage: Pick<Storage, "getItem"> | null | undefined): StoredCompare | null {
+  try {
+    const raw = storage?.getItem(COMPARE_KEPT_STORE_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw) as Partial<StoredCompare> | null;
+    if (!o || typeof o.token !== "string" || !o.token || typeof o.name !== "string" || !o.name.trim()) return null;
+    const scope = Array.isArray(o.scope) ? o.scope.filter((t): t is string => typeof t === "string" && !!t) : [];
+    return { token: o.token, name: o.name, scope: scope.length ? scope : [o.token] };
+  } catch {
+    return null;
+  }
+}
+export function writeStoredKept(storage: Pick<Storage, "setItem" | "removeItem"> | null | undefined, row: Pick<DirectoryRow, "token" | "name" | "scope"> | null): void {
+  try {
+    if (!storage) return;
+    if (!row) storage.removeItem(COMPARE_KEPT_STORE_KEY);
+    else storage.setItem(COMPARE_KEPT_STORE_KEY, JSON.stringify({ token: row.token, name: row.name, scope: row.scope }));
+  } catch { /* storage refused: the kept company lives for this page only */ }
 }
 
 /** The list's row for a board: by its token, its row's (cut) scope, or its whole group. */
@@ -228,4 +275,79 @@ export function toggleCompare(list: DirectoryRow[], row: DirectoryRow, max = COM
   if (list.some((r) => compareKey(r) === key)) return { list: list.filter((r) => compareKey(r) !== key), refused: false, added: false };
   if (list.length >= max) return { list, refused: true, added: false };
   return { list: [...list, row], refused: false, added: true };
+}
+
+/**
+ * A COMPANY ARRIVING FROM ITS OWN PAGE (round 12; round 13 for r12 review L4).
+ * The tab's stored comparison is seeded first; then the asked-for board is
+ * matched to its list row. What the page says about it:
+ * - "added": it joined the comparison;
+ * - "already": it was in it already (under its own or its row's token), and
+ *   the reader is told so rather than hearing nothing;
+ * - "kept": the comparison was full, so it is KEPT for later: the tray offers
+ *   "Add <name>" once a place frees, instead of dropping the request;
+ * - null: nothing was asked, or the board has no name from data.
+ */
+export type ArrivalSaid = "added" | "already" | "kept" | null;
+export interface ArrivalPlan {
+  rows: DirectoryRow[];
+  fromFacts: Set<string>;
+  said: ArrivalSaid;
+  /** The name the page says, for "added", "already" and "kept". */
+  name: string;
+  /** The company waiting for a free place ("kept"). */
+  kept: { row: DirectoryRow; fromFacts: boolean } | null;
+}
+export function planArrival(opts: {
+  stored: ReadonlyArray<StoredCompare>;
+  asked: string;
+  askedName: string;
+  listRows: ReadonlyArray<DirectoryRow>;
+  collided: (token: string) => boolean;
+  groupOf?: (token: string) => string | null;
+  max?: number;
+  /** This tab's company kept for later (readStoredKept): offered again unless compared already or a new arrival is kept instead. */
+  storedKept?: StoredCompare | null;
+}): ArrivalPlan {
+  const { stored, asked, askedName, listRows, collided } = opts;
+  const groupOf = opts.groupOf ?? (() => null);
+  const max = opts.max ?? COMPARE_MAX;
+  const base = seedCompare(stored, listRows, collided, groupOf);
+  const plan = arrivalOf(base, asked, askedName, listRows, collided, groupOf, max);
+  if (plan.kept || !opts.storedKept) return plan;
+  const again = seedCompare([opts.storedKept], listRows, collided, groupOf);
+  const row = again.rows[0];
+  if (!row || plan.rows.some((r) => compareKey(r) === compareKey(row) || r.scope.includes(opts.storedKept!.token))) return plan;
+  return { ...plan, kept: { row, fromFacts: again.fromFacts.has(compareKey(row)) } };
+}
+
+function arrivalOf(
+  base: { rows: DirectoryRow[]; fromFacts: Set<string> },
+  asked: string,
+  askedName: string,
+  listRows: ReadonlyArray<DirectoryRow>,
+  collided: (token: string) => boolean,
+  groupOf: (token: string) => string | null,
+  max: number,
+): ArrivalPlan {
+  const none: ArrivalPlan = { rows: base.rows, fromFacts: base.fromFacts, said: null, name: "", kept: null };
+  if (!asked) return none;
+  const listed = listedRowFor(asked, listRows, groupOf);
+  // A name equal to the board's own address is no name (r12 review L2).
+  const name = listed?.name ?? (askedName === asked ? "" : askedName);
+  // Already compared, under its own token or its row's, even with no name from the address (review L4).
+  const have = base.rows.find((r) => r.token === asked || r.scope.includes(asked) || (listed !== undefined && compareKey(r) === compareKey(listed)));
+  if (have) return { ...none, said: "already", name: have.name };
+  const one = seedCompare([{ token: listed?.token ?? asked, name, scope: listed ? listed.scope : [asked] }], listRows, collided, groupOf);
+  const row = one.rows[0];
+  if (!row) return none;
+  if (base.rows.some((r) => compareKey(r) === compareKey(row) || r.token === asked || r.scope.includes(asked))) {
+    return { ...none, said: "already", name: row.name };
+  }
+  if (base.rows.length >= max) {
+    return { ...none, said: "kept", name: row.name, kept: { row, fromFacts: one.fromFacts.has(compareKey(row)) } };
+  }
+  const fromFacts = new Set(base.fromFacts);
+  if (one.fromFacts.has(compareKey(row))) fromFacts.add(compareKey(row));
+  return { rows: [...base.rows, row], fromFacts, said: "added", name: row.name, kept: null };
 }

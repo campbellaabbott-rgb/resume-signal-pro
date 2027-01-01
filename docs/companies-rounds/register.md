@@ -310,3 +310,71 @@ L9 (es wording). Left: L4 (a refused arrival is not kept for later; an already-c
 not announced), L5 (the status region mounts with the list, so the arrival line may be missed by
 some screen readers), L6 (a retried read shows blank, not "Still reading"), L7 (no page-level test
 of a failed facts read reaching the tray).
+
+## Round 13 (2026-12-31, feat/1231-companies-r13, on r12)
+
+Jobs.tsx untouched: PR #207 still open, so the three-state hiring header, the header basis flip and
+r11's two patches still wait.
+
+- Directory: a "Filtered by" row of removable chips under the toolbar (the field included; "Clear
+  all" beside two or more). An empty list is a card that says, for each filter on, how many of the
+  companies read so far match without it, over the rows and rules the list would then use (a removal
+  leaving a name search reads every row by name; one leaving no filter excludes the tiles' rows).
+  The name search itself is not offered there. Focus moves to the first chip still on, else the
+  list heading, when the card unmounts (review M1).
+- Compare (r12 L4-L7): planArrival in compare-model.ts. A full comparison keeps the arrival and the
+  tray offers "Add <name>" / "Don't add" once a place frees; Clear drops it too. An arrival already
+  compared is said. The status region is on the page from the first render; each saying is a new
+  node. The facts reader exposes `asking`, so a retried board shows "Still reading"
+  (compareSubjectPending). A page-level test covers a failed read reaching the tray as blanks.
+
+Review (one independent reviewer): 0 HIGH, 1 MEDIUM (M1, fixed), 9 LOW. Fixed L1, L2, L4, L5, L7,
+L8, L9. Left: L3 (the kept company lives in page state, lost on a visit to a company page), L6
+(removing the field chip also clears the country, as the field select always has).
+Owner question: Follow vs Watch wording (both options in companies-1231/r13.md).
+
+## Round 14 (2026-12-31, feat/1231-companies-r14, on r13 + origin/main after #207 and #256)
+
+Jobs.tsx items r12/r13 deferred (PR #207 merged):
+- Company header, three hiring states: the chip is the yes; a board read below the bar ("negative")
+  and a board with a half we could not read ("unknown") each take the chip's place as a muted line
+  with the bar (from the growth constants) or the reason (growthWhy, or the header's own takedown
+  sentence). Never "not hiring". Held until the fill curve and the growth read both answered
+  (headerHiringState in lander-model.ts; HeaderHiringStateLine/hiringStateText in CompanyHeader.tsx).
+- Answer line basis: the list's figure waits for this board's read stamp (boardReadSettled, capped
+  at RAIL_SETTLE_MAX_MS), and a first load no longer shows the fill curve's figure it then swapped
+  out. Seen on dev before the fix: Stripe "counted just now" at 1.0 s, "read 2 hr, 15 min ago" at
+  1.9 s; after: one line, "read ...", once. The results line holds its reserve meanwhile.
+- r11 patches applied: jobs-follow-dedup (M2 watch dedupe + M3 alert scope) and the takedown
+  ticker fallback string.
+- /companies: the kept-for-later company is stored per tab (rb.companies.compareKept.v1) and
+  offered again after a visit to a company page (r13 L3). r13 L6 left (field chip clears country,
+  as the field select always has).
+- UI: the answer line's date is a muted, unbreakable basis, its own line on a phone.
+
+Review (one independent reviewer): 0 HIGH, 2 MEDIUM (M1 results line popped in, M2 a curve that
+never answers blanked the figure; both fixed with tests that failed first), 6 LOW. Fixed L3/L4
+(translations: "N+ more roles"; pt registro), L5 (store erased on mount), L7 (watch read error).
+Left: L6 (a board instance reused on Back to its own entry with another company could show the
+previous company's state for one frame), L8 partly (no Companies.tsx page test of the kept store).
+No new route: no ROUTE_EVENTS / analytics_landing_path / worker change, no worker redeploy.
+
+## Round 15 (2026-12-31, feat/1231-companies-r15, on r14)
+
+- Company page Watch over a watch that sends no email (digest_opt_in false): switched on to the
+  daily mail with no second row, under any name, and the toast says "Watching ..." (as /companies'
+  Follow does). A same-name clash widens a silent plain watch and switches it on in one write; a
+  mailing one is only widened ("already watching"). /companies' Follow's same-name path does the same
+  ("saved"). A throw while switching on toasts the failure and never falls through to an insert.
+- r14 L6 closed: the curve/growth settled flags and the rail's timed-out wait are named for their
+  company (useSettledFor; useRailSettled keyed) and forgotten when the company changes.
+- Pay on the company page, from get_company_directory_facts over the boards the page counts (after
+  the landers manifest settles): a share figure + meter, "Pay stated on k of its n newest dated open
+  roles, read <ago>" (a group: "... of the n newest dated open roles across its B boards"), and the
+  posted pay range (median stated yearly min / max over its own count, single board only). The
+  intel "typical bottom" line prints only when no range does. Share >= 10 roles read, range >= 5
+  roles, no reading without a read time, never 0%/100% beside a count that says otherwise.
+- r14 L8 closed: page-level tests of /companies' kept-company store.
+
+Review (one independent reviewer): 0 HIGH, 1 MEDIUM (M1 group wording, fixed), 6 LOW (L2-L7 fixed).
+No new route: no ROUTE_EVENTS / analytics_landing_path / worker change, no worker redeploy.

@@ -268,7 +268,18 @@
       "compareBasisWeekFloorGroup": "Mindestens so viele: Auf einer seiner Jobbörsen war jede gelesene Stelle so neu. Gelesen {{ago}}",
       "compareAdded": "{{company}} zum Vergleich hinzugefügt",
       "compareRemoved": "{{company}} aus dem Vergleich entfernt",
-      "compareCellLoading": "Wird noch gelesen"
+      "compareCellLoading": "Wird noch gelesen",
+      "compareKept": "Sie können bis zu {{max}} Unternehmen vergleichen. {{company}} bleibt vorgemerkt: Fügen Sie es hinzu, sobald Sie eines entfernen.",
+      "compareAlready": "{{company}} ist bereits im Vergleich",
+      "compareAddKept": "{{company}} hinzufügen",
+      "compareDropKept": "{{company}} nicht hinzufügen",
+      "filteredBy": "Gefiltert nach",
+      "filterChipQuery": "Name: „{{q}}“",
+      "filterChipRemove": "Filter entfernen: {{filter}}",
+      "clearAll": "Alle zurücksetzen",
+      "noMatchTry": "Nehmen Sie einen Filter heraus:",
+      "noMatchWithout_one": "Ohne „{{filter}}“: {{n}} Treffer",
+      "noMatchWithout_other": "Ohne „{{filter}}“: {{n}} Treffer"
     },
     "facts": {
       "countriesLabel": "Die meisten Stellen in",
@@ -310,8 +321,9 @@
       "floorPooled_one": "Typisches unteres Ende der angegebenen Gehaltsspanne: {{amount}} · Median über {{m}} Anzeige in {{currency}} im gesamten Bewerbungssystem dieses Arbeitgebers",
       "floorPooled_other": "Typisches unteres Ende der angegebenen Gehaltsspanne: {{amount}} · Median über {{m}} Anzeigen in {{currency}} im gesamten Bewerbungssystem dieses Arbeitgebers",
       "read": "gelesen am {{date}}",
-      "stated": "Gehalt angegeben in {{k}} von {{n}} Anzeigen",
-      "title": "Gehalt"
+      "title": "Gehalt",
+      "statedNewest": "Gehalt genannt bei {{k}} seiner {{n}} neuesten datierten offenen Stellen, gelesen {{ago}}.",
+      "statedNewestBoards": "Gehalt genannt bei {{k}} der {{n}} neuesten datierten offenen Stellen auf seinen {{boards}} Boards, gelesen {{ago}}."
     },
     "perks": {
       "basis": "Aus dem Text ihrer eigenen offenen Anzeigen auf Englisch gelesen; Anzeigen in anderen Sprachen lesen wir noch nicht. Ein Häkchen heißt, dass mindestens {{strongPct}} % der Anzeigen, die wir in diesem Land lesen konnten, sie nennen; ein Punkt heißt, dass es mindestens {{minK}} von mindestens {{minN}} Anzeigen und mindestens {{minPct}} % tun. Wir zeigen nur Zusatzleistungen, deren Erkennung wir geprüft haben. „Mindestens“, weil unser Lesesystem eine Nennung übersehen kann.",
@@ -433,6 +445,11 @@
       "navLabel": "Unternehmen A–Z",
       "readFailed": "Die Liste konnte gerade nicht gelesen werden; jedes Unternehmen mit eigener Seite steht im Unternehmensverzeichnis."
     },
-    "railLoading": "Wir laden, was wir über diesen Arbeitgeber wissen"
+    "railLoading": "Wir laden, was wir über diesen Arbeitgeber wissen",
+    "hiringState": {
+      "noGrowth": "Kein Anstieg über unserer Schwelle: Das Jobboard zeigte nicht zugleich {{minNet}}+ Stellen mehr und {{minRate}} %+ mehr als vor {{days}} Tagen, und wir sahen kein Muster entfernter und entfernt gebliebener Stellen.",
+      "unknown": "Noch keine Einstellungsmessung: {{reason}}. Eine Lücke in unseren Daten, keine Aussage über ihre Einstellungen.",
+      "closesUnread": "wir können noch kein Muster entfernter und entfernt gebliebener Stellen ablesen"
+    }
   }
 }
