@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { fieldWeeks } from "../lib/field-weeks";
+import { withTrendsCopy } from "./indexes-r04-0101/trends-copy";
 
 /**
  * A DATA PAGE THAT SERVES NO NUMBER IS AN EMPTY PAGE.
@@ -80,7 +81,9 @@ function loadBuilder(): {
   expect(b, "the builder's end marker moved -- re-anchor this guard").toBeGreaterThan(a);
   const slice = src.slice(a, b);
   // eslint-disable-next-line no-new-func
-  const [build, cadence] = new Function(`${slice}; return [dataPageFigures, DATA_PAGE_CADENCE];`)();
+  const [rawBuild, cadence] = new Function(`${slice}; return [dataPageFigures, DATA_PAGE_CADENCE];`)();
+  // The real caller hands /hiring-trends its copy (indexes round 4).
+  const build = (p: unknown) => rawBuild(withTrendsCopy(p));
   return { build, cadence };
 }
 
@@ -320,7 +323,7 @@ describe("a data page that serves no number is an empty page", () => {
     const out = build(young);
     expect(text(out.trends.html)).not.toMatch(/against the week before/);
     // And a field whose prior window holds under twenty postings prints a dash.
-    expect(text(out.trends.html)).toMatch(/45,116 —/);
+    expect(text(out.trends.html)).toMatch(/45,116 new —/);
   });
 });
 
@@ -496,7 +499,9 @@ describe("a shell's prose does not state what the figures under it refute", () =
     const all = text(built.entry.html + built.trends.html + built.ghost.html);
     expect(all, "the entry table no longer states its ranking rule").toMatch(/not by who posts the most/i);
     expect(all, "the closure figure no longer refuses the word hire").toMatch(/never called a hire/i);
-    expect(all, "the weekly counts no longer say they are floors").toMatch(/a FLOOR, not a share/);
+    // Since indexes round 4 the remote figure is a share over the week's roles still
+    // listed (the browser's tile), and says so; the entry-level floor is no longer printed.
+    expect(all, "the remote figure no longer names the population it is a share of").toMatch(/new roles still on the board state remote/);
   });
 
   it.each(REFUTED)("the served documents never state $claim", ({ re, because }) => {

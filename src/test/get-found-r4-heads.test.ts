@@ -178,11 +178,19 @@ describe("the bake builds those heads with the same builders, and prints the sam
   it("gives the data pages and the guides index the titles React gives them", () => {
     for (const [page, title] of [
       ["src/pages/EntryLevelIndex.tsx", "The Entry-Level Index: Who's Hiring Entry-Level Right Now"],
-      ["src/pages/HiringTrends.tsx", "Weekly Hiring Trends: Jobs Really Posted This Week"],
       ["src/pages/CvStandards.tsx", "CV & Resume Standards by Country: Photo, Length, Format"],
     ] as const) {
       expect(read(page), page).toContain(`title="${title}"`);
       expect(bake, page).toContain(`title: "${title}",`);
+      expect(title.length).toBeLessThanOrEqual(SERP_TITLE_MAX);
+    }
+    // /hiring-trends is translated (indexes r04): React and the bake read the
+    // same key, and its English value is still the title the SERP was given.
+    {
+      const title = "Weekly Hiring Trends: Jobs Really Posted This Week";
+      expect((EN as { hiringTrends: { seoTitle: string } }).hiringTrends.seoTitle).toBe(title);
+      expect(read("src/pages/HiringTrends.tsx")).toContain('title={t("hiringTrends.seoTitle")}');
+      expect(bake).toContain("title: TRENDS_COPY.seoTitle,");
       expect(title.length).toBeLessThanOrEqual(SERP_TITLE_MAX);
     }
     expect(read("src/data/guides.ts")).toContain('GUIDES_INDEX_TITLE = "Resume & ATS Guides, and Applying With Your Own AI";');

@@ -58,6 +58,7 @@ vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, session
 
 import HiringTrends from "../pages/HiringTrends";
 import { closureVerdict, heldClosureSentence, type ClosureVerdict } from "@/lib/hiring-trends-trust";
+import { withTrendsCopy } from "./indexes-r04-0101/trends-copy";
 
 type Verdict = (week: unknown, record: unknown) => ClosureVerdict;
 const tsVerdict = closureVerdict as Verdict;
@@ -154,7 +155,9 @@ function loadSlice(src = PRERENDER): { verdict: Verdict; build: (p: unknown) => 
   const b = src.indexOf(END);
   expect(a, "the builder's start marker moved").toBeGreaterThan(-1);
   expect(b).toBeGreaterThan(a);
-  const [verdict, build] = new Function(`${src.slice(a, b)}; return [closureWeekVerdict, dataPageFigures];`)();
+  const [verdict, rawBuild] = new Function(`${src.slice(a, b)}; return [closureWeekVerdict, dataPageFigures];`)();
+  // The real caller hands /hiring-trends its copy (indexes round 4).
+  const build = (p: unknown) => rawBuild(withTrendsCopy(p));
   return { verdict, build };
 }
 const payload = (rows: unknown[]) => ({
@@ -186,9 +189,10 @@ describe("every sentence that states the ceiling states the rule the verdict app
   it("the prerendered page, against its own mirror of the verdict and against the page's", () => {
     const { verdict, build } = loadSlice();
     const found = ceilingSentences(parse(build(payload(ROWS.slice(0, 4))).trends.html));
-    // Two: the held headline week's reason, and the week-by-week table's
-    // caption, which states the same rule for every row (indexes round 3).
-    expect(found, "the crawler page printed no ceiling reason for a held week").toHaveLength(2);
+    // Three, as on the React page (indexes round 4: the bake prints the
+    // browser's sentences): the held headline tile, the chart's note and the
+    // How-we-measure entry.
+    expect(found, "the crawler page printed no ceiling reason for a held week").toHaveLength(3);
     expect(found.flatMap((s) => disagreements(s, verdict))).toEqual([]);
     expect(found.flatMap((s) => disagreements(s, tsVerdict))).toEqual([]);
   });
@@ -235,6 +239,6 @@ describe("no sentence calls the weekly takedown filter the 90-day total's own", 
     const text = parse(build(payload([{ ...ROWS[0], closed_flagged: 0 }, { ...ROWS[1], closed: 160000, closed_flagged: 685110 }])).trends.html).textContent ?? "";
     expect(text).toContain("172,263");
     expect(text).not.toMatch(SAME);
-    expect(text).toMatch(/so the week is a part of that total/);
+    expect(text).toMatch(/so a week is a part of that total/);
   });
 });

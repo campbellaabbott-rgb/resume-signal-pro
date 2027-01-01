@@ -16,7 +16,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { TrendingUp, ShieldCheck, CalendarDays, ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
 import ShareLink from "@/components/share/ShareLink";
@@ -26,7 +26,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { isBoardCategory } from "@/lib/job-board-categories";
 import { WeeklyBars } from "@/components/DataViz";
 import { HowWeMeasure } from "@/components/HowWeMeasure";
-import { closureVerdict, heldClosureSentence, remoteShareOf, weekInsideFence, WEEK_ADMIT_DAYS, type ClosureRecord } from "@/lib/hiring-trends-trust";
+import { closureVerdict, remoteShareOf, weekInsideFence, WEEK_ADMIT_DAYS, type ClosureRecord } from "@/lib/hiring-trends-trust";
 // The two weeks the field table compares (DS-1.29), one rule shared with the bake.
 import { fieldWeeks } from "@/lib/field-weeks";
 // What each week is (settled / filling in / so far) and which changes may be
@@ -35,6 +35,13 @@ import { readWeeks, settlesAtMs, weekSpanLabel, FIELD_CHANGE_MIN_PRIOR, type Wee
 // The bake's stamp format: every week on this page is a UTC week, so its
 // "as of" is UTC too (indexes round 3; audit #12).
 import { utcMinute } from "@/lib/ghost-answer";
+// THE WHOLE PAGE IN THE READER'S LANGUAGE (indexes round 4; owner 01-01, "Yes
+// translate now"): every sentence is a hiringTrends.* key in all nine
+// locales, and numbers, percentages and days follow the reader's locale. The
+// weeks stay UTC weeks, and the "as of" stamp stays the bake's UTC form. The
+// bake builds its copy from the same keys (scripts/prerender-seo.mjs), and
+// src/test/indexes-r04-0101 holds each locale's two versions equal.
+import { trendsIntlLocale, trendsNumber, trendsPercent, trendsUtcDay } from "@/lib/trends-copy";
 
 interface WeekRow {
   week_start: string;
@@ -62,15 +69,12 @@ interface CatTrend {
 const rpc = (fn: string, args?: Record<string, unknown>) =>
   (supabase as unknown as { rpc: (f: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error?: unknown }> }).rpc(fn, args);
 
-// en-US, as the bake prints it (S14X-255): a bare toLocale call followed the
-// browser's locale and hydrated differently from the baked HTML.
-const fmt = (n: number | null | undefined) => (typeof n === "number" ? n.toLocaleString("en-US") : "—");
-
-/** THIS PAGE'S PARTS OF THE HOURLY CACHE, in the words the page uses (S14X-160). */
+/** THIS PAGE'S PARTS OF THE HOURLY CACHE (S14X-160); each is worded by the
+ *  key hiringTrends.part_<name> in the reader's language. */
 const TRENDS_PART_WORDS: Record<string, string> = {
-  hiring_trends: "the weekly counts",
-  trending_categories: "the field comparison",
-  ghost_stats: "the 90-day closure record the weeks are judged against",
+  hiring_trends: "hiringTrends.part_hiring_trends",
+  trending_categories: "hiringTrends.part_trending_categories",
+  ghost_stats: "hiringTrends.part_ghost_stats",
 };
 /** When the cache row was written, and which of this page's parts it carried
  *  forward from an earlier run. Null for a live read, which has no stamp. */
@@ -81,17 +85,21 @@ export const trendsStamp = (cache: Record<string, unknown> | null): { at: string
   return { at, carried: Object.keys(TRENDS_PART_WORDS).filter((k) => stale.includes(k)) };
 };
 
-const CAT_LABELS: Record<string, string> = {
-  engineering: "Engineering & IT", data_ai: "Data & AI", design: "Design", product: "Product",
-  marketing: "Marketing & Comms", sales: "Sales & Partnerships", customer: "Customer Service & Support",
-  finance: "Finance & Accounting", legal: "Legal & Compliance", people_hr: "HR & Recruiting",
-  operations: "Operations & Logistics", healthcare: "Healthcare & Clinical", science: "Science & Research",
-  education: "Education", hospitality_retail: "Hospitality & Retail", security: "Security & Cybersecurity",
-  admin: "Administrative", other: "Other",
+/** A field's printed name in the reader's language: the board's own category
+ *  labels (jobsPage.categories), and "other" in the words the bake always
+ *  used, since "Other" at the top of the ranking read as a field (audit #14). */
+export const trendsFieldLabel = (t: (k: string) => string, slug: string): string => {
+  if (slug === "other") return t("hiringTrends.fieldOther");
+  const k = `jobsPage.categories.${slug}`;
+  const v = t(k);
+  return v && v !== k ? v : slug.replace(/_/g, " ");
 };
 
 export default function HiringTrends() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // The reader's locale for every number and day on the page (indexes round 4).
+  const loc = trendsIntlLocale(i18n.language);
+  const fmt = (n: number | null | undefined) => trendsNumber(n, loc);
   const [weeks, setWeeks] = useState<WeekRow[]>([]);
   const [cats, setCats] = useState<CatTrend[]>([]);
   // The 90-day closure record the week is judged against, read from the SAME
@@ -179,7 +187,7 @@ export default function HiringTrends() {
   // falls inside fully-tracked territory, and only between two settled weeks
   // the rows name (fieldWeeks); rows that name none are the old comparison of
   // a week still filling in with a finished one, and print no change.
-  const settledWeeks = fieldWeeks(cats);
+  const settledWeeks = fieldWeeks(cats, loc);
   const deltasMature = !!settledWeeks && !!prevFull && prevFull.new_postings > 0;
   // Last week's takedown figure, or the reason it is withheld. Never printed
   // unconditionally: the number that was is the incident in the header.
@@ -190,10 +198,9 @@ export default function HiringTrends() {
 
   // week_start is a date-only UTC string: format it in UTC, or every week is
   // labelled a day early west of Greenwich.
-  const weekLabel = (iso: unknown) =>
-    new Date(`${String(iso).slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const weekLabel = (iso: unknown) => trendsUtcDay(Date.parse(`${String(iso).slice(0, 10)}T00:00:00Z`), loc);
   /** "Dec 21 – Dec 27": a week's Monday to its Sunday, UTC, with the year on both ends across New Year. */
-  const weekSpan = weekSpanLabel;
+  const weekSpan = (iso: string) => weekSpanLabel(iso, loc);
     /** The last day a week still admits postings, inclusive: the day before it settles. */
   const lastAdmitDay = (iso: string) => weekLabel(new Date(settlesAtMs(iso, WEEK_ADMIT_DAYS) - 86_400_000).toISOString());
   const asOf = utcMinute(stamp?.at);
@@ -211,8 +218,8 @@ export default function HiringTrends() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Weekly Hiring Trends: Jobs Really Posted This Week"
-        description="Live weekly hiring data from companies' official job boards: new postings per week, which fields are hiring, entry-level and remote counts, and how many postings came down — no estimates, no surveys."
+        title={t("hiringTrends.seoTitle")}
+        description={t("hiringTrends.seoDescription")}
         path="/hiring-trends"
         preferBakedHead
       />
@@ -223,7 +230,7 @@ export default function HiringTrends() {
       <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 pt-24 pb-10 focus:outline-none">
         <div className="flex items-center gap-2 mb-2">
           <TrendingUp className="w-6 h-6 text-primary" />
-          <h1 className="text-3xl md:text-4xl font-bold">Weekly Hiring Trends</h1>
+          <h1 className="text-3xl md:text-4xl font-bold">{t("hiringTrends.h1")}</h1>
         </div>
         {/* The site's share control (get found round 30): this page's canonical, clean. */}
         <ShareLink className="mb-3" />
@@ -239,29 +246,24 @@ export default function HiringTrends() {
                 ? <ArrowDownRight aria-hidden="true" className="w-5 h-5 mt-1 text-destructive shrink-0" />
                 : <Minus aria-hidden="true" className="w-5 h-5 mt-1 text-muted-foreground shrink-0" />)}
             <span>
-              In the week of {weekSpan(lastFull.week_start)}, employers dated {fmt(lastFull.new_postings)} new roles on their own boards
-              {wow !== null && prevFull
-                ? wow === 0
-                  ? `, about the same as the week before (${weekSpan(prevFull.week_start)}).`
-                  : ` — ${Math.abs(wow)}% ${wow > 0 ? "more" : "fewer"} than the week before (${weekSpan(prevFull.week_start)}).`
-                : "."}
+              {t(wow !== null && prevFull ? (wow === 0 ? "hiringTrends.answerSame" : wow > 0 ? "hiringTrends.answerMore" : "hiringTrends.answerFewer") : "hiringTrends.answerPlain", {
+                span: weekSpan(lastFull.week_start),
+                roles: fmt(lastFull.new_postings),
+                pct: wow !== null ? trendsPercent(Math.abs(wow), loc) : "",
+                prior: prevFull ? weekSpan(prevFull.week_start) : "",
+              })}
             </span>
           </p>
         )}
         {/* The answer above says whether hiring is up or down; the intro no
             longer asks the question again (indexes round 3, audit #18). */}
-        <p className="text-muted-foreground mb-1">{t("hiringTrends.intro")}</p>
-        <p className="text-xs text-muted-foreground mb-8">
-          Counted from companies' <b>official</b> job boards only, using each posting's own stated date. Postings from
-          companies newly added to our catalog are excluded from weekly counts, so growth in our coverage never shows up
-          as a fake hiring spike.
-        </p>
+        <p data-trends-intro="" className="text-muted-foreground mb-1">{t("hiringTrends.intro")}</p>
+        <p data-trends-counted="" className="text-xs text-muted-foreground mb-8">{t("hiringTrends.countedNote")}</p>
         {stamp && (
           <p data-trends-as-of className="text-[11px] text-muted-foreground -mt-6 mb-8">
-            Figures as of {asOf ?? stamp.at}
             {stamp.carried.length > 0
-              ? ` — carried forward: the latest hourly recomputation could not finish ${stamp.carried.map((k) => TRENDS_PART_WORDS[k]).join(", ")}, so those are from an earlier run, no newer than this.`
-              : "."}
+              ? t("hiringTrends.asOfCarried", { when: asOf ?? stamp.at, parts: stamp.carried.map((k) => t(TRENDS_PART_WORDS[k])).join(", ") })
+              : t("hiringTrends.asOf", { when: asOf ?? stamp.at })}
           </p>
         )}
 
@@ -270,10 +272,9 @@ export default function HiringTrends() {
             {(() => {
               const w = fillingIn[fillingIn.length - 1].week_start;
               const settleMs = Date.parse(`${w.slice(0, 10)}T00:00:00Z`) + (7 + WEEK_ADMIT_DAYS) * 86_400_000;
-              const lead = carriedTrends || settleMs <= Date.now()
-                ? `The week of ${weekLabel(w)} had not stopped changing when these weekly figures were counted`
-                : `The week of ${weekLabel(w)} is still filling in`;
-              return `${lead}: a week counts the postings we first saw within ${WEEK_ADMIT_DAYS} days of their own date, so it can still grow ${carriedTrends || settleMs <= Date.now() ? "after it ends" : `through ${lastAdmitDay(w)} (UTC)`}. It is drawn dimmed, and the figures below are for the last week that had stopped changing.`;
+              return carriedTrends || settleMs <= Date.now()
+                ? t("hiringTrends.fillingInCounted", { date: weekLabel(w), days: WEEK_ADMIT_DAYS })
+                : t("hiringTrends.fillingInNow", { date: weekLabel(w), days: WEEK_ADMIT_DAYS, through: lastAdmitDay(w) });
             })()}
           </p>
         )}
@@ -296,45 +297,45 @@ export default function HiringTrends() {
 
         {/* Week-over-week headline */}
         {lastFull && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+          <div data-trends-tiles="" className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
             <div className="rounded-xl border border-border bg-card p-4">
-              <div className="text-2xl font-bold text-foreground">{fmt(lastFull.new_postings)}</div>
+              <div data-v="" className="text-2xl font-bold text-foreground">{fmt(lastFull.new_postings)}</div>
               {/* The week by its Monday and Sunday, not "w/o Dec 21" (audit #18). */}
-              <div className="text-[11px] text-muted-foreground mt-0.5">
+              <div data-l="" className="text-[11px] text-muted-foreground mt-0.5">
                 {t(fillingIn.length > 0 ? "hiringTrends.tileNewSettled" : "hiringTrends.tileNewLast", { span: weekSpan(lastFull.week_start) })}
               </div>
             </div>
             <div className="rounded-xl border border-border bg-card p-4">
-              <div className={`text-2xl font-bold inline-flex items-center gap-1 ${wow == null ? "text-foreground" : wow > 0 ? "text-success" : wow < 0 ? "text-destructive" : "text-foreground"}`}>
+              <div data-v="" className={`text-2xl font-bold inline-flex items-center gap-1 ${wow == null ? "text-foreground" : wow > 0 ? "text-success" : wow < 0 ? "text-destructive" : "text-foreground"}`}>
                 {wow == null ? "—" : (
                   <>
                     {wow > 0 ? <ArrowUpRight aria-hidden="true" className="w-5 h-5" /> : wow < 0 ? <ArrowDownRight aria-hidden="true" className="w-5 h-5" /> : <Minus aria-hidden="true" className="w-5 h-5" />}
                     {/* The direction in words too: the arrow and the colour alone say nothing to a screen reader. */}
-                    <span className="sr-only">{wow > 0 ? "up " : wow < 0 ? "down " : "unchanged "}</span>
-                    {Math.abs(wow)}%
+                    <span className="sr-only">{`${t(wow > 0 ? "hiringTrends.srUp" : wow < 0 ? "hiringTrends.srDown" : "hiringTrends.srSame")} `}</span>
+                    {trendsPercent(Math.abs(wow), loc)}
                   </>
                 )}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-0.5">vs the week before</div>
+              <div data-l="" className="text-[11px] text-muted-foreground mt-0.5">{t("hiringTrends.tileChange")}</div>
             </div>
             <div className="rounded-xl border border-border bg-card p-4">
-              <div className="text-2xl font-bold text-foreground">
-                {lastRemoteShare !== null ? `${Math.round(100 * lastRemoteShare)}%` : "—"}
+              <div data-v="" className="text-2xl font-bold text-foreground">
+                {lastRemoteShare !== null ? trendsPercent(Math.round(100 * lastRemoteShare), loc) : "—"}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-0.5">of {fillingIn.length > 0 ? "that week's" : "last week's"} new roles still on the board state remote</div>
+              <div data-l="" className="text-[11px] text-muted-foreground mt-0.5">{t(fillingIn.length > 0 ? "hiringTrends.tileRemoteSettled" : "hiringTrends.tileRemoteLast")}</div>
             </div>
             <div className="rounded-xl border border-border bg-card p-4">
-              <div className="text-2xl font-bold text-foreground">
+              <div data-v="" className="text-2xl font-bold text-foreground">
                 {lastClosure?.state === "published" ? fmt(lastClosure.closed) : "—"}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-0.5">{fillingIn.length > 0 ? "takedowns logged that week" : "takedowns logged last week"}</div>
+              <div data-l="" className="text-[11px] text-muted-foreground mt-0.5">{t(fillingIn.length > 0 ? "hiringTrends.tileClosedSettled" : "hiringTrends.tileClosedLast")}</div>
               {lastClosure?.state === "published" && (lastClosure.flagged ?? 0) > 0 && (
-                <div className="text-[10px] leading-snug text-muted-foreground mt-1">
-                  excludes {fmt(lastClosure.flagged)} records our collector flagged as possible read failures of its own
+                <div data-s="" className="text-[10px] leading-snug text-muted-foreground mt-1">
+                  {t("hiringTrends.tileFlagged", { n: fmt(lastClosure.flagged) })}
                 </div>
               )}
               {lastClosure?.state === "held" && (
-                <div className="text-[10px] leading-snug text-muted-foreground mt-1">{heldClosureSentence(lastClosure)}</div>
+                <div data-s="" className="text-[10px] leading-snug text-muted-foreground mt-1">{t(`hiringTrends.heldTile_${lastClosure.reason}`, { flagged: fmt(lastClosure.flagged ?? 0), closed: fmt(lastClosure.closed ?? 0) })}</div>
               )}
             </div>
           </div>
@@ -343,16 +344,17 @@ export default function HiringTrends() {
         {/* Weekly bars */}
         {weeks.length > 0 && (
           <div className="rounded-2xl border border-border bg-card p-5 mb-8">
-            <h2 className="text-lg font-semibold flex items-center gap-2 mb-4">
-              <CalendarDays className="w-4 h-4 text-primary" /> New postings by week
+            <h2 data-trends-chart-title="" className="text-lg font-semibold flex items-center gap-2 mb-4">
+              <CalendarDays className="w-4 h-4 text-primary" /> {t("hiringTrends.chartTitle")}
             </h2>
             {/* decorative: the same figures are in the table below, which a
                 screen reader and a keyboard can reach; the drawing alone
                 offered them a picture named "New postings" (audit #11). */}
             <WeeklyBars
-              seriesA="New postings"
-              seriesB="Taken down"
+              seriesA={t("hiringTrends.seriesNew")}
+              seriesB={t("hiringTrends.seriesClosed")}
               decorative
+              locale={loc}
               data={reads.map(({ week: w, state }) => {
                 // A held week passes no bar at all, rather than a bar of the
                 // number that was refused.
@@ -364,28 +366,28 @@ export default function HiringTrends() {
                   sublabel: state === "so_far" ? t("hiringTrends.chartSoFar") : state === "filling_in" ? t("hiringTrends.chartFillingIn") : undefined,
                   a: w.new_postings,
                   b: v.state === "published" ? v.closed : undefined,
-                  aDetail: `${fmt(w.new_postings)} new${w.entry_new > 0 ? ` (${fmt(w.entry_new)} entry-level)` : ""}`,
-                  bDetail: v.state === "published" ? `${fmt(v.closed)} taken down` : "takedowns withheld",
+                  aDetail: w.entry_new > 0 ? t("hiringTrends.chartNewEntry", { n: fmt(w.new_postings), entry: fmt(w.entry_new) }) : t("hiringTrends.chartNew", { n: fmt(w.new_postings) }),
+                  bDetail: v.state === "published" ? t("hiringTrends.chartClosed", { n: fmt(v.closed) }) : t("hiringTrends.chartWithheld"),
                   muted: !settled,
                 };
               })}
             />
-            <p className="text-[11px] text-muted-foreground mt-3">
-              {reads.some((r) => r.state === "so_far") ? "The newest week is partial — it fills in as companies post." : ""}
-              {fillingIn.length > 0 ? ` A week marked "filling in" has ended but can still admit postings for ${WEEK_ADMIT_DAYS} days.` : ""} Counts include only postings
-              whose companies date them themselves; boards we added mid-window are excluded from that window. A week with no
-              takedown bar is withheld: its flagged records outnumbered the ones we could vouch for, or it read at more than
-              twice the average week of our own 90-day closure record.
+            <p data-trends-chart-note="" className="text-[11px] text-muted-foreground mt-3">
+              {[
+                reads.some((r) => r.state === "so_far") ? t("hiringTrends.chartNotePartial") : "",
+                fillingIn.length > 0 ? t("hiringTrends.chartNoteFilling", { days: WEEK_ADMIT_DAYS }) : "",
+                t("hiringTrends.chartNoteRule"),
+              ].filter(Boolean).join(" ")}
             </p>
-            <WeekTable reads={reads} ghost={ghost} stateWords={stateWords} weekSpan={weekSpan} />
+            <WeekTable reads={reads} ghost={ghost} stateWords={stateWords} weekSpan={weekSpan} fmt={fmt} signed={(n) => trendsPercent(n, loc, true)} />
           </div>
         )}
 
         {/* Trending fields */}
         {cats.length > 0 && (
-          <div className="mb-8">
+          <div data-trends-fields="" className="mb-8">
             <h2 className="text-lg font-semibold flex items-center gap-2 mb-3">
-              <TrendingUp className="w-4 h-4 text-primary" /> Which fields are hiring
+              <TrendingUp className="w-4 h-4 text-primary" /> {t("hiringTrends.fieldsTitle")}
             </h2>
             <div className="rounded-2xl border border-border bg-card overflow-hidden">
               {cats.map((c, i) => {
@@ -397,24 +399,29 @@ export default function HiringTrends() {
                     className={`flex items-center gap-3 px-4 py-2.5 hover:bg-muted/40 transition-colors ${i > 0 ? "border-t border-border/60" : ""}`}
                   >
                     <span className="text-xs text-muted-foreground w-5 shrink-0">{i + 1}</span>
-                    <span className="flex-1 text-sm font-medium text-foreground truncate">{CAT_LABELS[c.category] ?? c.category}</span>
+                    {/* Wraps rather than truncates: translated field names run long, and at
+                        375 px "Puestos qu…" hid which field a row was (indexes round 4). */}
+                    <span className="flex-1 min-w-0 text-sm font-medium text-foreground break-words">{trendsFieldLabel(t, c.category)}</span>
                     {/* "new", not "new / 7d": a settled row counts a dated week
                         that ended three days back, not the last seven days. */}
                     <span className="text-[11px] text-foreground font-semibold shrink-0">{t("hiringTrends.fieldCell", { n: fmt(c.last7) })}</span>
                     <span className={`text-[11px] font-semibold shrink-0 w-20 text-right ${delta == null ? "text-muted-foreground" : delta > 0 ? "text-success" : delta < 0 ? "text-destructive" : "text-muted-foreground"}`}>
-                      {delta == null ? "—" : `${delta > 0 ? "+" : ""}${delta}%`}
+                      {delta == null ? "—" : trendsPercent(delta, loc, true)}
                     </span>
                   </Link>
                 );
               })}
             </div>
             {settledWeeks ? (
-              <p data-field-weeks={settledWeeks.edge} className="text-[11px] text-muted-foreground mt-2">
+              <p data-field-weeks={settledWeeks.edge} data-field-caption="" className="text-[11px] text-muted-foreground mt-2">
                 {t("hiringTrends.fieldCaptionSettled", { last: settledWeeks.last, prior: settledWeeks.prior, min: FIELD_CHANGE_MIN_PRIOR })}
               </p>
             ) : (
-              <p data-field-weeks="" className="text-[11px] text-muted-foreground mt-2">
-                {t("hiringTrends.fieldCaptionRolling")}
+              <p data-field-weeks="" data-field-caption="" className="text-[11px] text-muted-foreground mt-2">
+                {/* "The last 7 days" only for rows written before window_end; rows
+                    that name edges they disagree on counted windows no one
+                    sentence can name, and get none (indexes round 4, as the bake). */}
+                {t(cats.every((c) => typeof c.window_end !== "string") ? "hiringTrends.fieldCaptionRolling" : "hiringTrends.fieldCaptionUndated")}
               </p>
             )}
           </div>
@@ -428,32 +435,33 @@ export default function HiringTrends() {
 
         {/* Methodology */}
         <div className="rounded-2xl border border-border bg-muted/30 p-5">
-          <h2 className="text-sm font-semibold mb-2 flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-success" /> How we count it
+          <h2 data-trends-method-title="" className="text-sm font-semibold mb-2 flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-success" /> {t("hiringTrends.methodTitle")}
           </h2>
-          <ul className="text-[13px] text-muted-foreground space-y-1.5">
-            <li>· "New postings" are counted by the date the company itself put on the role, straight from its official applicant-tracking feed — never estimated.</li>
-            <li>· When we add new companies to our catalog, their existing postings are excluded from weekly counts — coverage growth is not a hiring trend.</li>
-            <li>· "Taken down" counts a posting whose feed stopped serving it, confirmed on a later pass, dated by the day we confirmed it gone. Same-title re-listings, batches our collector flagged as possible read failures of its own, and a large board's first-pass backlog are excluded — each is excluded from the Ghost Job Index's 90-day total too, so a week is a part of that total. A posting coming down is never called a hire.</li>
-            <li>· Some feeds don't publish posting dates; those roles appear on the board but not in these weekly counts.</li>
+          <ul data-trends-method="" className="text-[13px] text-muted-foreground space-y-1.5">
+            {(["method1", "method2", "method3", "method4"] as const).map((k) => <li key={k}>· {t(`hiringTrends.${k}`)}</li>)}
+            {/* When a takedown is recorded, and where its lag is printed: the
+                crawler page always said it; the browser's now does too. */}
+            <li>· <Trans i18nKey="hiringTrends.methodRecheck" components={{ ghost: <Link to="/ghost-job-index" className="text-primary underline" /> }} /></li>
           </ul>
-          <div className="mt-4 flex flex-wrap gap-4">
+          <div data-trends-links="" className="mt-4 flex flex-wrap gap-4">
             <Link to="/jobs" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-              Browse the live board →
+              {t("hiringTrends.linkBoard")}
             </Link>
             <Link to="/entry-level-index" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
-              The Entry-Level Index
+              {t("hiringTrends.linkEntry")}
             </Link>
             <Link to="/ghost-job-index" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
-              The Ghost Job Index
+              {t("hiringTrends.linkGhost")}
             </Link>
           </div>
         </div>
         <HowWeMeasure
+          summary={t("hiringTrends.howSummary")}
           items={[
-            { term: "New postings per week", method: `Counted by each posting's own stated post date — never by when we first saw it. A posting only counts if we observed it within ${WEEK_ADMIT_DAYS} days of its stated date, so adding new companies to our catalog can never show up as a fake hiring spike. A posting counts once, however many times it came down and came back.` },
-            { term: "Taken down", method: "A posting whose feed stopped serving it, confirmed on a later pass, dated by the day we confirmed it gone — not by the company's post date. Same-title re-listings, batches our collector flagged as possible read failures of its own, and a large board's first-pass backlog are excluded. A week is withheld when its flagged records outnumber the ones we can vouch for, or when it reads at more than twice the average week of our 90-day closure record — that record's takedowns divided by the weeks it covers (90 days, or fewer while the record is younger). A posting coming down is never called a hire." },
-            { term: "The current week", method: "Shown dimmed and marked 'so far' — it fills in as companies post. We'd rather show a partial week honestly than extrapolate one." },
+            { term: t("hiringTrends.howNewTerm"), method: t("hiringTrends.howNewMethod", { days: WEEK_ADMIT_DAYS }) },
+            { term: t("hiringTrends.howClosedTerm"), method: t("hiringTrends.howClosedMethod") },
+            { term: t("hiringTrends.howCurrentTerm"), method: t("hiringTrends.howCurrentMethod") },
           ]}
         />
       </main>
@@ -471,11 +479,13 @@ export default function HiringTrends() {
  * count, its change (only where readWeeks allows one) and its takedowns (only
  * where closureVerdict publishes them).
  */
-function WeekTable({ reads, ghost, stateWords, weekSpan }: {
+function WeekTable({ reads, ghost, stateWords, weekSpan, fmt, signed }: {
   reads: WeekRead<WeekRow>[];
   ghost: ClosureRecord | null;
   stateWords: (r: WeekRead<WeekRow>) => string;
   weekSpan: (iso: string) => string;
+  fmt: (n: number | null | undefined) => string;
+  signed: (n: number) => string;
 }) {
   const { t } = useTranslation();
   if (reads.length === 0) return null;
@@ -486,7 +496,6 @@ function WeekTable({ reads, ghost, stateWords, weekSpan }: {
     // is stated once under the chart, and the headline tile states its own.
     return v.state === "held" ? [{ week: r.week.week_start, sentence: t(`hiringTrends.held_${v.reason}`) }] : [];
   });
-  const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "\u2212" : ""}${Math.abs(n)}%`;
   return (
     <div className="mt-5">
       <h3 className="text-sm font-semibold mb-1">{t("hiringTrends.tableTitle")}</h3>
