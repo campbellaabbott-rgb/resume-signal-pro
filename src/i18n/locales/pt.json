@@ -6755,5 +6755,31 @@
     "pasteDescScore": "Pontuar",
     "captionNoDescription": "Não temos a descrição desta vaga: cole-a da página do empregador e ela é pontuada na hora.",
     "paneLimit": "A pontuação gratuita da lista acabou por enquanto. “Checar encaixe” ainda pontua esta vaga."
+  },
+  "hiringTrends": {
+    "intro": "Cada nova vaga que os empregadores dataram nos seus próprios sites de carreira, semana a semana, em que áreas está e quantos anúncios foram retirados. Um anúncio retirado nunca é chamado de contratação: uma contratação, uma desistência, uma vaga cancelada e uma mudança de título parecem iguais num feed.",
+    "tileNewLast": "novas vagas publicadas na semana passada ({{span}})",
+    "tileNewSettled": "novas vagas publicadas na última semana fechada ({{span}})",
+    "loading": "Carregando os números semanais",
+    "unavailable": "Não foi possível ler os números semanais agora, por isso nada é mostrado no lugar deles.",
+    "unavailableLink": "Ver as vagas ao vivo",
+    "emptyAccruing": "Nenhuma semana tem anúncios contados ainda: a série acumula-se desde que começámos a acompanhar cada site. Preferimos não mostrar nada a mostrar um gráfico inventado.",
+    "chartSoFar": "até agora",
+    "chartFillingIn": "a completar",
+    "tableTitle": "Semana a semana",
+    "tableCaption": "Mais recentes primeiro. Cada semana vai de segunda a domingo (UTC) e conta os anúncios que vimos pela primeira vez até {{days}} dias após a sua própria data, por isso continua a mudar {{days}} dias depois de terminar. Uma variação só é indicada entre duas semanas fechadas.",
+    "colWeek": "Semana",
+    "colNew": "Novas vagas",
+    "colChange": "vs semana anterior",
+    "colClosed": "Retirados",
+    "stateSettled": "fechada",
+    "stateSoFar": "até agora",
+    "stateSoFarAt": "até agora, contado até {{when}}",
+    "stateFillingInUntil": "a completar até {{date}} (UTC)",
+    "stateFillingInWhenCounted": "ainda a completar quando foi contada",
+    "withheld": "retido",
+    "fieldCell": "{{n}} novas",
+    "fieldCaptionSettled": "Novos anúncios datados {{last}} vs {{prior}} (UTC), por área. Uma variação só é indicada onde a semana anterior teve pelo menos {{min}}. Ambas as semanas terminam três dias atrás: um anúncio pode levar até três dias a chegar até nós, por isso uma semana mais recente ainda estaria a completar-se.",
+    "fieldCaptionRolling": "Novos anúncios dos últimos 7 dias, por área. A variação face à semana anterior fica retida até os números serem recalculados sobre duas semanas terminadas."
   }
 }

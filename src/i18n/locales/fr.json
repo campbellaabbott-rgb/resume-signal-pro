@@ -6755,5 +6755,31 @@
     "pasteDescScore": "Évaluer",
     "captionNoDescription": "Nous n'avons pas la description de cette offre : collez-la depuis la page de l'employeur et elle est évaluée aussitôt.",
     "paneLimit": "L'évaluation gratuite de la liste est épuisée pour l'instant. « Vérifier l'adéquation » évalue quand même cette offre."
+  },
+  "hiringTrends": {
+    "intro": "Chaque nouveau poste que les employeurs ont daté sur leurs propres sites carrières, semaine par semaine, son domaine, et combien d'annonces ont été retirées. Une annonce retirée n'est jamais appelée une embauche : une embauche, un retrait, un poste annulé et un changement d'intitulé se ressemblent dans un flux.",
+    "tileNewLast": "nouveaux postes publiés la semaine dernière ({{span}})",
+    "tileNewSettled": "nouveaux postes publiés pendant la dernière semaine stabilisée ({{span}})",
+    "loading": "Chargement des chiffres hebdomadaires",
+    "unavailable": "Les chiffres hebdomadaires n'ont pas pu être lus pour le moment ; rien n'est affiché à leur place.",
+    "unavailableLink": "Parcourir les offres en direct",
+    "emptyAccruing": "Aucune semaine ne compte encore d'annonces : la série s'accumule depuis que nous suivons chaque site carrières. Mieux vaut ne rien montrer qu'un graphique inventé.",
+    "chartSoFar": "en cours",
+    "chartFillingIn": "se complète",
+    "tableTitle": "Semaine par semaine",
+    "tableCaption": "Les plus récentes d'abord. Chaque semaine va du lundi au dimanche (UTC) et compte les annonces vues pour la première fois dans les {{days}} jours suivant leur propre date ; elle change donc encore {{days}} jours après sa fin. Une variation n'est indiquée qu'entre deux semaines stabilisées.",
+    "colWeek": "Semaine",
+    "colNew": "Nouveaux postes",
+    "colChange": "vs semaine précédente",
+    "colClosed": "Retirées",
+    "stateSettled": "stabilisée",
+    "stateSoFar": "en cours",
+    "stateSoFarAt": "en cours, compté jusqu'au {{when}}",
+    "stateFillingInUntil": "se complète jusqu'au {{date}} (UTC)",
+    "stateFillingInWhenCounted": "se complétait encore au moment du comptage",
+    "withheld": "non publié",
+    "fieldCell": "{{n}} nouveaux",
+    "fieldCaptionSettled": "Nouvelles annonces datées {{last}} vs {{prior}} (UTC), par domaine. Une variation n'est indiquée que si la semaine précédente en comptait au moins {{min}}. Les deux semaines se terminent il y a trois jours : une annonce peut mettre jusqu'à trois jours à nous parvenir, une semaine plus récente se compléterait donc encore.",
+    "fieldCaptionRolling": "Nouvelles annonces des 7 derniers jours, par domaine. La variation par rapport à la semaine précédente n'est pas publiée tant que les chiffres ne sont pas recalculés sur deux semaines terminées."
   }
 }

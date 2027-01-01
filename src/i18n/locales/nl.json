@@ -6686,5 +6686,31 @@
     "pasteDescScore": "Scoren",
     "captionNoDescription": "We hebben de omschrijving van deze vacature niet: plak die van de pagina van de werkgever en hij wordt meteen gescoord.",
     "paneLimit": "De gratis beoordeling van de lijst is voorlopig op. ‘Match checken’ beoordeelt deze vacature nog wel."
+  },
+  "hiringTrends": {
+    "intro": "Elke nieuwe functie die werkgevers op hun eigen vacaturesites dateerden, week na week, in welke vakgebieden, en hoeveel vacatures offline gingen. Een vacature die offline gaat noemen we nooit een aanname: een aanname, een intrekking, een geschrapte vacature en een nieuwe titel zien er in een feed hetzelfde uit.",
+    "tileNewLast": "nieuwe functies vorige week ({{span}})",
+    "tileNewSettled": "nieuwe functies in de laatste afgeronde week ({{span}})",
+    "loading": "De weekcijfers worden geladen",
+    "unavailable": "De weekcijfers konden nu niet worden gelezen, dus tonen we niets in hun plaats.",
+    "unavailableLink": "Bekijk de actuele vacatures",
+    "emptyAccruing": "Nog geen week heeft getelde vacatures: de reeks groeit vanaf het moment dat we elke vacaturesite begonnen te volgen. Liever niets dan een verzonnen grafiek.",
+    "chartSoFar": "tot nu toe",
+    "chartFillingIn": "loopt nog",
+    "tableTitle": "Week na week",
+    "tableCaption": "Nieuwste eerst. Elke week loopt van maandag tot zondag (UTC) en telt de vacatures die we binnen {{days}} dagen na hun eigen datum voor het eerst zagen; ze verandert dus nog {{days}} dagen na afloop. Een verandering staat er alleen tussen twee afgeronde weken.",
+    "colWeek": "Week",
+    "colNew": "Nieuwe functies",
+    "colChange": "t.o.v. vorige week",
+    "colClosed": "Offline gehaald",
+    "stateSettled": "afgerond",
+    "stateSoFar": "tot nu toe",
+    "stateSoFarAt": "tot nu toe, geteld tot {{when}}",
+    "stateFillingInUntil": "loopt nog tot {{date}} (UTC)",
+    "stateFillingInWhenCounted": "liep nog bij het tellen",
+    "withheld": "achtergehouden",
+    "fieldCell": "{{n}} nieuw",
+    "fieldCaptionSettled": "Nieuwe vacatures gedateerd {{last}} t.o.v. {{prior}} (UTC), per vakgebied. Een verandering staat er alleen waar de eerdere week er minstens {{min}} had. Beide weken eindigen drie dagen terug: een vacature kan tot drie dagen nodig hebben om ons te bereiken, dus een recentere week zou nog lopen.",
+    "fieldCaptionRolling": "Nieuwe vacatures van de laatste 7 dagen, per vakgebied. De verandering ten opzichte van de week ervoor wordt achtergehouden tot de cijfers over twee afgeronde weken opnieuw zijn berekend."
   }
 }

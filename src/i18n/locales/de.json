@@ -6686,5 +6686,31 @@
     "pasteDescScore": "Bewerten",
     "captionNoDescription": "Uns liegt die Beschreibung dieser Stelle nicht vor: Fügen Sie sie von der Seite des Arbeitgebers ein, dann wird sofort bewertet.",
     "paneLimit": "Die kostenlose Bewertung der Liste ist vorerst aufgebraucht. „Passung prüfen“ bewertet diese Anzeige trotzdem."
+  },
+  "hiringTrends": {
+    "intro": "Jede neue Stelle, die Arbeitgeber auf ihren eigenen Karriereseiten datiert haben, Woche für Woche, in welchen Bereichen sie liegt und wie viele Anzeigen entfernt wurden. Eine entfernte Anzeige nennen wir nie eine Einstellung: Einstellung, Rückzug, gestrichene Stelle und Umbenennung sehen in einem Feed gleich aus.",
+    "tileNewLast": "neue Stellen letzte Woche ({{span}})",
+    "tileNewSettled": "neue Stellen in der letzten abgeschlossenen Woche ({{span}})",
+    "loading": "Die Wochenzahlen werden geladen",
+    "unavailable": "Die Wochenzahlen konnten gerade nicht gelesen werden, daher zeigen wir an ihrer Stelle nichts an.",
+    "unavailableLink": "Zum aktuellen Stellenmarkt",
+    "emptyAccruing": "Noch keine Woche enthält gezählte Anzeigen: Die Reihe wächst ab dem Zeitpunkt, an dem wir jede Karriereseite zu verfolgen begannen. Lieber zeigen wir nichts als ein erfundenes Diagramm.",
+    "chartSoFar": "bisher",
+    "chartFillingIn": "läuft noch",
+    "tableTitle": "Woche für Woche",
+    "tableCaption": "Neueste zuerst. Jede Woche läuft von Montag bis Sonntag (UTC) und zählt die Anzeigen, die wir innerhalb von {{days}} Tagen nach ihrem eigenen Datum erstmals gesehen haben; sie ändert sich also noch {{days}} Tage nach ihrem Ende. Eine Veränderung wird nur zwischen zwei abgeschlossenen Wochen angegeben.",
+    "colWeek": "Woche",
+    "colNew": "Neue Stellen",
+    "colChange": "ggü. Vorwoche",
+    "colClosed": "Entfernt",
+    "stateSettled": "abgeschlossen",
+    "stateSoFar": "bisher",
+    "stateSoFarAt": "bisher, gezählt bis {{when}}",
+    "stateFillingInUntil": "läuft noch bis {{date}} (UTC)",
+    "stateFillingInWhenCounted": "lief beim Zählen noch",
+    "withheld": "zurückgehalten",
+    "fieldCell": "{{n}} neu",
+    "fieldCaptionSettled": "Neue Anzeigen mit Datum {{last}} ggü. {{prior}} (UTC), je Bereich. Eine Veränderung wird nur angegeben, wo die frühere Woche mindestens {{min}} hatte. Beide Wochen enden drei Tage zurück: Eine Anzeige kann bis zu drei Tage brauchen, bis sie uns erreicht, eine jüngere Woche liefe also noch.",
+    "fieldCaptionRolling": "Neue Anzeigen der letzten 7 Tage, je Bereich. Die Veränderung zur Vorwoche wird zurückgehalten, bis die Zahlen über zwei abgeschlossene Wochen neu berechnet sind."
   }
 }

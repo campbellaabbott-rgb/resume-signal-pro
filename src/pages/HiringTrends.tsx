@@ -16,6 +16,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { TrendingUp, ShieldCheck, CalendarDays, ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
 import ShareLink from "@/components/share/ShareLink";
@@ -25,9 +26,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { isBoardCategory } from "@/lib/job-board-categories";
 import { WeeklyBars } from "@/components/DataViz";
 import { HowWeMeasure } from "@/components/HowWeMeasure";
-import { closureVerdict, heldClosureSentence, remoteShareOf, weekInsideFence, weekSettled, FRESH_FENCE_DAYS, WEEK_ADMIT_DAYS, type ClosureRecord } from "@/lib/hiring-trends-trust";
+import { closureVerdict, heldClosureSentence, remoteShareOf, weekInsideFence, WEEK_ADMIT_DAYS, type ClosureRecord } from "@/lib/hiring-trends-trust";
 // The two weeks the field table compares (DS-1.29), one rule shared with the bake.
 import { fieldWeeks } from "@/lib/field-weeks";
+// What each week is (settled / filling in / so far) and which changes may be
+// printed: one rule for the headline, the chart and the table (indexes round 3).
+import { readWeeks, settlesAtMs, weekSpanLabel, FIELD_CHANGE_MIN_PRIOR, type WeekRead } from "@/lib/trends-weeks";
+// The bake's stamp format: every week on this page is a UTC week, so its
+// "as of" is UTC too (indexes round 3; audit #12).
+import { utcMinute } from "@/lib/ghost-answer";
 
 interface WeekRow {
   week_start: string;
@@ -53,7 +60,7 @@ interface CatTrend {
 }
 
 const rpc = (fn: string, args?: Record<string, unknown>) =>
-  (supabase as unknown as { rpc: (f: string, a?: Record<string, unknown>) => Promise<{ data: unknown }> }).rpc(fn, args);
+  (supabase as unknown as { rpc: (f: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error?: unknown }> }).rpc(fn, args);
 
 // en-US, as the bake prints it (S14X-255): a bare toLocale call followed the
 // browser's locale and hydrated differently from the baked HTML.
@@ -84,6 +91,7 @@ const CAT_LABELS: Record<string, string> = {
 };
 
 export default function HiringTrends() {
+  const { t } = useTranslation();
   const [weeks, setWeeks] = useState<WeekRow[]>([]);
   const [cats, setCats] = useState<CatTrend[]>([]);
   // The 90-day closure record the week is judged against, read from the SAME
@@ -91,13 +99,28 @@ export default function HiringTrends() {
   const [ghost, setGhost] = useState<ClosureRecord | null>(null);
   /** The cache row's stamp and the parts it carried; null for a live read. */
   const [stamp, setStamp] = useState<{ at: string; carried: string[] } | null>(null);
+  /** LOADING, READ, OR FAILED (indexes round 3). The page used to print one
+   *  paragraph for all three -- "the data is still loading -- or still
+   *  accruing" -- so a read that had failed said it was loading, for ever. */
+  const [load, setLoad] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
     (async () => {
+      let failed = false;
+      const read = async (fn: string) => {
+        try {
+          const r = await rpc(fn);
+          if (r?.error) failed = true;
+          return r?.data ?? null;
+        } catch {
+          failed = true;
+          return null;
+        }
+      };
       try {
         // Fast path: the hourly stats cache (the live aggregates are ~11s and
         // ~4s). Falls through to the live RPCs if the cache row isn't there.
-        const { data: cacheRaw } = await Promise.resolve(rpc("get_stats_cache")).catch(() => ({ data: null }));
+        const cacheRaw = await read("get_stats_cache");
         const cache = (cacheRaw && typeof cacheRaw === "object" && !Array.isArray(cacheRaw)) ? (cacheRaw as Record<string, unknown>) : null;
         const g = cache?.ghost_stats;
         if (g && typeof g === "object" && !Array.isArray(g)) setGhost(g as ClosureRecord);
@@ -107,66 +130,50 @@ export default function HiringTrends() {
           setWeeks((cache.hiring_trends as WeekRow[]).filter((w) => weekInsideFence(w.week_start, cache.computed_at)));
           if (Array.isArray(cache.trending_categories)) setCats(cache.trending_categories as CatTrend[]);
           setStamp(trendsStamp(cache));
+          setLoad("ready");
           return;
         }
-        const [w, c] = await Promise.all([rpc("get_hiring_trends"), rpc("get_trending_categories")]);
-        let wrows = Array.isArray(w.data) ? (w.data as WeekRow[]) : [];
+        // The cache's own failure is not the page's: the live reads decide.
+        failed = false;
+        const [w, c] = await Promise.all([read("get_hiring_trends"), read("get_trending_categories")]);
+        let wrows = Array.isArray(w) ? (w as WeekRow[]) : [];
         if (wrows.length === 0) {
           // Cold-cache RPCs can time out once and succeed warm — one spaced retry.
           await new Promise((r) => setTimeout(r, 1500));
-          const w2 = await rpc("get_hiring_trends");
-          wrows = Array.isArray(w2.data) ? (w2.data as WeekRow[]) : [];
+          const w2 = await read("get_hiring_trends");
+          wrows = Array.isArray(w2) ? (w2 as WeekRow[]) : [];
         }
+        const crows = Array.isArray(c) ? (c as CatTrend[]) : [];
         setWeeks(wrows);
-        if (Array.isArray(c.data)) setCats(c.data as CatTrend[]);
+        setCats(crows);
+        // Nothing to show AND a read that failed is a failure; nothing to show
+        // from reads that answered is a series still accruing.
+        setLoad(wrows.length === 0 && crows.length === 0 && failed ? "failed" : "ready");
       } catch {
-        /* RPCs not deployed yet — page still renders its explainer */
+        setLoad("failed");
       }
     })();
   }, []);
 
-  // The last row is the current, partial week — label it honestly. A week
-  // that has ended is still not complete until it has stopped admitting
-  // postings: get_hiring_trends counts a posting in its week only when we saw
-  // it within WEEK_ADMIT_DAYS of its date, so from Monday to Wednesday the week
-  // that ended on Sunday is still filling in (indexes round 1). Settled is
-  // judged at the rows' own stamp, or now for a live read that has none.
-  const current = weeks.length > 0 ? weeks[weeks.length - 1] : null;
-  const settledAt = stamp?.at ?? null;
-  // A CARRIED series was computed by an earlier run than the stamp, at a time
-  // we do not know, so the newest ended week may still have been filling in
-  // when its rows were counted: it is never called settled (review, round 1).
+  // WHAT EACH WEEK IS, by one rule (src/lib/trends-weeks.ts): the newest row is
+  // the current week, counted so far; an ended week is still filling in until
+  // WEEK_ADMIT_DAYS after its Sunday (judged at the rows' own stamp, or now for
+  // a live read); a carried series never settles its newest ended week. A
+  // change prints only between two settled weeks, the earlier fully observed.
   const carriedTrends = !!stamp?.carried.includes("hiring_trends");
-  const newestEnded = weeks.length > 1 ? weeks[weeks.length - 2] : null;
-  const isSettled = (w: WeekRow) => w !== current && weekSettled(w.week_start, settledAt)
-    && !(carriedTrends && w === newestEnded);
-  const complete = weeks.filter(isSettled);
-  /** Weeks that have ended but are still admitting postings (newest last); a
-   *  row whose week does not parse is in neither list. */
-  const fillingIn = weeks.filter((w) => w !== current && !isSettled(w)
-    && Number.isFinite(Date.parse(`${String(w.week_start).slice(0, 10)}T00:00:00Z`)));
-  const lastFull = complete.length > 0 ? complete[complete.length - 1] : null;
-  const prevFull = complete.length > 1 ? complete[complete.length - 2] : null;
-  // Week-over-week ratios need BOTH weeks fully observed. Postings that
-  // predate our tracking are excluded from counts (that's the honesty guard),
-  // so a week we only partially observed has a structurally low count and any
-  // ratio against it ("+19,000%") would be a lie of framing. Proxy for "prevFull
-  // was fully observed": the week before it already had counted postings.
-  //
-  // The week before prevFull is looked up in the whole series, not only the
-  // settled weeks. And since the 30-day fence drops the oldest week every
-  // Wednesday while the newest is still filling in, prevFull is then the
-  // oldest row drawn: it is also mature when the closure record (the series'
-  // epoch) is older than the fence plus a week, so every drawn week postdates
-  // the epoch (review, round 1: the change vanished each Wednesday).
-  const prevIdx = prevFull ? weeks.indexOf(prevFull) : -1;
-  const beforePrev = prevIdx > 0 ? weeks[prevIdx - 1] : null;
   const recordDays = Number((ghost as { observed_days?: unknown } | null)?.observed_days);
-  const wowMature = (!!beforePrev && beforePrev.new_postings > 0)
-    || (Number.isFinite(recordDays) && recordDays > FRESH_FENCE_DAYS + 7);
-  const wow = wowMature && lastFull && prevFull && prevFull.new_postings > 0
-    ? Math.round((100 * (lastFull.new_postings - prevFull.new_postings)) / prevFull.new_postings)
-    : null;
+  const reads: WeekRead<WeekRow>[] = readWeeks(weeks, {
+    at: stamp?.at ?? null,
+    carried: carriedTrends,
+    recordDays: Number.isFinite(recordDays) ? recordDays : null,
+  });
+  const complete = reads.filter((r) => r.state === "settled");
+  /** Weeks that have ended but are still admitting postings (newest last). */
+  const fillingIn = reads.filter((r) => r.state === "filling_in").map((r) => r.week);
+  const lastRead = complete.length > 0 ? complete[complete.length - 1] : null;
+  const lastFull = lastRead?.week ?? null;
+  const prevFull = complete.length > 1 ? complete[complete.length - 2].week : null;
+  const wow = lastRead?.change ?? null;
   // Same idea for the field deltas: meaningful only once the earlier window
   // falls inside fully-tracked territory, and only between two settled weeks
   // the rows name (fieldWeeks); rows that name none are the old comparison of
@@ -183,16 +190,23 @@ export default function HiringTrends() {
   // week_start is a date-only UTC string: format it in UTC, or every week is
   // labelled a day early west of Greenwich.
   const weekLabel = (iso: string) =>
-    new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-  /** "Dec 21 – Dec 27": a week's Monday to its Sunday, UTC, as the field table spells its weeks. */
-  const weekSpan = (iso: string) => {
-    const start = Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
-    return `${weekLabel(new Date(start).toISOString())} – ${weekLabel(new Date(start + 6 * 86_400_000).toISOString())}`;
-  };
+    new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  /** "Dec 21 – Dec 27": a week's Monday to its Sunday, UTC, with the year on both ends across New Year. */
+  const weekSpan = weekSpanLabel;
   /** The day a week stops admitting postings: its Monday plus seven days plus the admission window. */
-  const settlesOn = (iso: string) =>
-    weekLabel(new Date(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) + (7 + WEEK_ADMIT_DAYS) * 86_400_000).toISOString());
-
+  const settlesOn = (iso: string) => weekLabel(new Date(settlesAtMs(iso, WEEK_ADMIT_DAYS)).toISOString());
+  const asOf = utcMinute(stamp?.at);
+  /** A week's state in the table's words. */
+  const stateWords = (r: WeekRead<WeekRow>): string => {
+    if (r.state === "settled") return t("hiringTrends.stateSettled");
+    if (r.state === "so_far") return asOf && !carriedTrends ? t("hiringTrends.stateSoFarAt", { when: asOf }) : t("hiringTrends.stateSoFar");
+    if (r.state === "filling_in") {
+      return carriedTrends || settlesAtMs(r.week.week_start, WEEK_ADMIT_DAYS) <= Date.now()
+        ? t("hiringTrends.stateFillingInWhenCounted")
+        : t("hiringTrends.stateFillingInUntil", { date: settlesOn(r.week.week_start) });
+    }
+    return "";
+  };
   return (
     <div className="min-h-screen bg-background">
       <SEO
@@ -233,11 +247,9 @@ export default function HiringTrends() {
             </span>
           </p>
         )}
-        <p className="text-muted-foreground mb-1">
-          Is hiring up or down this week? This page answers with counted postings, not vibes: every new role companies
-          dated this week on their own boards, which fields they're in, and how many postings came down. A posting coming
-          down is never called a hire: a hire, a withdrawal, a cancelled requisition and a retitle look the same from a feed.
-        </p>
+        {/* The answer above says whether hiring is up or down; the intro no
+            longer asks the question again (indexes round 3, audit #18). */}
+        <p className="text-muted-foreground mb-1">{t("hiringTrends.intro")}</p>
         <p className="text-xs text-muted-foreground mb-8">
           Counted from companies' <b>official</b> job boards only, using each posting's own stated date. Postings from
           companies newly added to our catalog are excluded from weekly counts, so growth in our coverage never shows up
@@ -245,7 +257,7 @@ export default function HiringTrends() {
         </p>
         {stamp && (
           <p data-trends-as-of className="text-[11px] text-muted-foreground -mt-6 mb-8">
-            Figures as of {new Date(stamp.at).toLocaleString("en-US")}
+            Figures as of {asOf ?? stamp.at}
             {stamp.carried.length > 0
               ? ` — carried forward: the latest hourly recomputation could not finish ${stamp.carried.map((k) => TRENDS_PART_WORDS[k]).join(", ")}, so those are from an earlier run, no newer than this.`
               : "."}
@@ -265,12 +277,31 @@ export default function HiringTrends() {
           </p>
         )}
 
+        {load === "loading" && (
+          <div data-trends-loading="" aria-busy="true" className="mb-8">
+            <span className="sr-only">{t("hiringTrends.loading")}</span>
+            <div aria-hidden="true" className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+              {[0, 1, 2, 3].map((i) => <div key={i} className="h-[88px] rounded-xl border border-border bg-muted/40 animate-pulse" />)}
+            </div>
+            <div aria-hidden="true" className="h-56 rounded-2xl border border-border bg-muted/40 animate-pulse" />
+          </div>
+        )}
+        {load === "failed" && (
+          <p data-trends-unavailable="" role="status" className="rounded-2xl border border-border bg-card p-5 mb-8 text-sm text-muted-foreground">
+            {t("hiringTrends.unavailable")}{" "}
+            <Link to="/jobs" className="font-semibold text-primary hover:underline">{t("hiringTrends.unavailableLink")}</Link>
+          </p>
+        )}
+
         {/* Week-over-week headline */}
         {lastFull && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
             <div className="rounded-xl border border-border bg-card p-4">
               <div className="text-2xl font-bold text-foreground">{fmt(lastFull.new_postings)}</div>
-              <div className="text-[11px] text-muted-foreground mt-0.5">new roles posted {fillingIn.length > 0 ? "in the last settled week" : "last week"} (w/o {weekLabel(lastFull.week_start)})</div>
+              {/* The week by its Monday and Sunday, not "w/o Dec 21" (audit #18). */}
+              <div className="text-[11px] text-muted-foreground mt-0.5">
+                {t(fillingIn.length > 0 ? "hiringTrends.tileNewSettled" : "hiringTrends.tileNewLast", { span: weekSpan(lastFull.week_start) })}
+              </div>
             </div>
             <div className="rounded-xl border border-border bg-card p-4">
               <div className={`text-2xl font-bold inline-flex items-center gap-1 ${wow == null ? "text-foreground" : wow > 0 ? "text-success" : wow < 0 ? "text-destructive" : "text-foreground"}`}>
@@ -314,16 +345,22 @@ export default function HiringTrends() {
             <h2 className="text-lg font-semibold flex items-center gap-2 mb-4">
               <CalendarDays className="w-4 h-4 text-primary" /> New postings by week
             </h2>
+            {/* decorative: the same figures are in the table below, which a
+                screen reader and a keyboard can reach; the drawing alone
+                offered them a picture named "New postings" (audit #11). */}
             <WeeklyBars
               seriesA="New postings"
               seriesB="Taken down"
-              data={weeks.map((w, i) => {
+              decorative
+              data={reads.map(({ week: w, state }) => {
                 // A held week passes no bar at all, rather than a bar of the
                 // number that was refused.
                 const v = closureVerdict(w, ghost);
-                const settled = isSettled(w);
+                const settled = state === "settled";
                 return {
-                  label: `${weekLabel(w.week_start)}${i === weeks.length - 1 ? " (so far)" : settled ? "" : " (filling in)"}`,
+                  label: weekLabel(w.week_start),
+                  // The state on its own line, so the date stays legible.
+                  sublabel: state === "so_far" ? t("hiringTrends.chartSoFar") : settled ? undefined : t("hiringTrends.chartFillingIn"),
                   a: w.new_postings,
                   b: v.state === "published" ? v.closed : undefined,
                   aDetail: `${fmt(w.new_postings)} new${w.entry_new > 0 ? ` (${fmt(w.entry_new)} entry-level)` : ""}`,
@@ -333,12 +370,13 @@ export default function HiringTrends() {
               })}
             />
             <p className="text-[11px] text-muted-foreground mt-3">
-              {current ? "The newest week is partial — it fills in as companies post." : ""}
+              {reads.some((r) => r.state === "so_far") ? "The newest week is partial — it fills in as companies post." : ""}
               {fillingIn.length > 0 ? ` A week marked "filling in" has ended but can still admit postings for ${WEEK_ADMIT_DAYS} days.` : ""} Counts include only postings
               whose companies date them themselves; boards we added mid-window are excluded from that window. A week with no
               takedown bar is withheld: its flagged records outnumbered the ones we could vouch for, or it read at more than
               twice the average week of our own 90-day closure record.
             </p>
+            <WeekTable reads={reads} ghost={ghost} stateWords={stateWords} weekSpan={weekSpan} />
           </div>
         )}
 
@@ -350,7 +388,7 @@ export default function HiringTrends() {
             </h2>
             <div className="rounded-2xl border border-border bg-card overflow-hidden">
               {cats.map((c, i) => {
-                const delta = deltasMature && c.prior7 >= 20 ? Math.round((100 * (c.last7 - c.prior7)) / c.prior7) : null;
+                const delta = deltasMature && c.prior7 >= FIELD_CHANGE_MIN_PRIOR ? Math.round((100 * (c.last7 - c.prior7)) / c.prior7) : null;
                 return (
                   <Link
                     key={c.category}
@@ -359,7 +397,9 @@ export default function HiringTrends() {
                   >
                     <span className="text-xs text-muted-foreground w-5 shrink-0">{i + 1}</span>
                     <span className="flex-1 text-sm font-medium text-foreground truncate">{CAT_LABELS[c.category] ?? c.category}</span>
-                    <span className="text-[11px] text-foreground font-semibold shrink-0">{fmt(c.last7)} new / 7d</span>
+                    {/* "new", not "new / 7d": a settled row counts a dated week
+                        that ended three days back, not the last seven days. */}
+                    <span className="text-[11px] text-foreground font-semibold shrink-0">{t("hiringTrends.fieldCell", { n: fmt(c.last7) })}</span>
                     <span className={`text-[11px] font-semibold shrink-0 w-20 text-right ${delta == null ? "text-muted-foreground" : delta > 0 ? "text-success" : delta < 0 ? "text-destructive" : "text-muted-foreground"}`}>
                       {delta == null ? "—" : `${delta > 0 ? "+" : ""}${delta}%`}
                     </span>
@@ -369,25 +409,19 @@ export default function HiringTrends() {
             </div>
             {settledWeeks ? (
               <p data-field-weeks={settledWeeks.edge} className="text-[11px] text-muted-foreground mt-2">
-                New postings dated {settledWeeks.last} vs {settledWeeks.prior} (UTC), per field (minimum 20 in the later
-                week). Both weeks end three days back: a posting can take up to three days to reach us, so a more recent
-                week would still be filling in.
+                {t("hiringTrends.fieldCaptionSettled", { last: settledWeeks.last, prior: settledWeeks.prior, min: FIELD_CHANGE_MIN_PRIOR })}
               </p>
             ) : (
               <p data-field-weeks="" className="text-[11px] text-muted-foreground mt-2">
-                New postings in the last 7 days, per field (minimum 20). The change against the week before is withheld
-                until the figures are recomputed over two finished weeks.
+                {t("hiringTrends.fieldCaptionRolling")}
               </p>
             )}
           </div>
         )}
 
-        {weeks.length === 0 && cats.length === 0 && (
-          <div className="rounded-2xl border border-border bg-card p-5 mb-8">
-            <p className="text-sm text-muted-foreground">
-              Trend data is computed live from the board and accrues from when we started tracking each company. If this
-              page looks empty, the data is still loading — or still accruing. We'd rather show nothing than a made-up chart.
-            </p>
+        {load === "ready" && weeks.length === 0 && cats.length === 0 && (
+          <div data-trends-empty="" className="rounded-2xl border border-border bg-card p-5 mb-8">
+            <p className="text-sm text-muted-foreground">{t("hiringTrends.emptyAccruing")}</p>
           </div>
         )}
 
@@ -416,13 +450,77 @@ export default function HiringTrends() {
         </div>
         <HowWeMeasure
           items={[
-            { term: "New postings per week", method: "Counted by each posting's own stated post date — never by when we first saw it. A posting only counts if we observed it within 3 days of its stated date, so adding new companies to our catalog can never show up as a fake hiring spike. A posting counts once, however many times it came down and came back." },
+            { term: "New postings per week", method: `Counted by each posting's own stated post date — never by when we first saw it. A posting only counts if we observed it within ${WEEK_ADMIT_DAYS} days of its stated date, so adding new companies to our catalog can never show up as a fake hiring spike. A posting counts once, however many times it came down and came back.` },
             { term: "Taken down", method: "A posting whose feed stopped serving it, confirmed on a later pass, dated by the day we confirmed it gone — not by the company's post date. Same-title re-listings, batches our collector flagged as possible read failures of its own, and a large board's first-pass backlog are excluded. A week is withheld when its flagged records outnumber the ones we can vouch for, or when it reads at more than twice the average week of our 90-day closure record — that record's takedowns divided by the weeks it covers (90 days, or fewer while the record is younger). A posting coming down is never called a hire." },
             { term: "The current week", method: "Shown dimmed and marked '(so far)' — it fills in as companies post. We'd rather show a partial week honestly than extrapolate one." },
           ]}
         />
       </main>
       <Footer />
+    </div>
+  );
+}
+
+/**
+ * THE WEEKS AS A TABLE (indexes round 3; audit #11). The chart was the only
+ * place the weekly series was printed, and it gave its numbers on mouse hover
+ * alone: a keyboard or screen-reader visit heard "New postings" and nothing
+ * else, and a phone had no hover at all. Every drawn week is a row here,
+ * newest first, with its Monday-to-Sunday span, what state it is in, its
+ * count, its change (only where readWeeks allows one) and its takedowns (only
+ * where closureVerdict publishes them).
+ */
+function WeekTable({ reads, ghost, stateWords, weekSpan }: {
+  reads: WeekRead<WeekRow>[];
+  ghost: ClosureRecord | null;
+  stateWords: (r: WeekRead<WeekRow>) => string;
+  weekSpan: (iso: string) => string;
+}) {
+  const { t } = useTranslation();
+  if (reads.length === 0) return null;
+  const rows = [...reads].reverse();
+  const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "\u2212" : ""}${Math.abs(n)}%`;
+  return (
+    <div className="mt-5">
+      <h3 className="text-sm font-semibold mb-1">{t("hiringTrends.tableTitle")}</h3>
+      <div className="overflow-x-auto">
+        <table data-trends-weeks="" className="w-full text-[12px] tabular-nums">
+          <caption className="text-left text-[11px] text-muted-foreground mb-2">
+            {t("hiringTrends.tableCaption", { days: WEEK_ADMIT_DAYS })}
+          </caption>
+          <thead>
+            <tr className="border-b border-border text-muted-foreground">
+              <th scope="col" className="text-left font-medium py-1.5 pr-2">{t("hiringTrends.colWeek")}</th>
+              <th scope="col" className="text-right font-medium py-1.5 px-2">{t("hiringTrends.colNew")}</th>
+              <th scope="col" className="text-right font-medium py-1.5 px-2">{t("hiringTrends.colChange")}</th>
+              <th scope="col" className="text-right font-medium py-1.5 pl-2">{t("hiringTrends.colClosed")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => {
+              const v = closureVerdict(r.week, ghost);
+              const muted = r.state !== "settled";
+              return (
+                <tr key={r.week.week_start} data-week={String(r.week.week_start).slice(0, 10)} data-week-state={r.state} className="border-b border-border/60 last:border-0">
+                  <th scope="row" className="text-left font-medium py-2 pr-2 align-top">
+                    <span className="block text-foreground whitespace-nowrap">{weekSpan(r.week.week_start)}</span>
+                    <span className={`block text-[11px] font-normal ${muted ? "italic text-muted-foreground" : "text-muted-foreground"}`}>{stateWords(r)}</span>
+                  </th>
+                  <td className={`text-right py-2 px-2 align-top font-semibold ${muted ? "text-muted-foreground" : "text-foreground"}`}>{fmt(r.week.new_postings)}</td>
+                  <td className={`text-right py-2 px-2 align-top ${r.change == null ? "text-muted-foreground" : r.change > 0 ? "text-success" : r.change < 0 ? "text-destructive" : "text-foreground"}`}>
+                    {r.change == null ? "—" : signed(r.change)}
+                  </td>
+                  <td className="text-right py-2 pl-2 align-top text-muted-foreground">
+                    {v.state === "published"
+                      ? fmt(v.closed)
+                      : <span title={heldClosureSentence(v)}>{t("hiringTrends.withheld")}</span>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
