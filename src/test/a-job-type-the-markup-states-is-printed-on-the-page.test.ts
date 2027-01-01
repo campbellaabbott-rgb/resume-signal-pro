@@ -66,7 +66,8 @@ describe("the line the posting page prints", () => {
 describe("the bake prints it", () => {
   it("computes the line from the markup it writes, beside the employer and place", () => {
     expect(BAKE).toMatch(/const typeLine = D\.postingEmploymentTypeLine\(ld\);/);
-    expect(BAKE).toMatch(/<h1>\$\{esc\(title\)\}<\/h1>\n\s+<p>[^\n]+<\/p>\n\s+\$\{typeLine \? `<p>\$\{esc\(typeLine\)\}<\/p>` : ""\}/);
+    expect(BAKE).toMatch(/<h1>\$\{esc\(title\)\}<\/h1>\n\s+<p>[^\n]+<\/p>\n\s+\$\{typeLine \? `<p\$\{enAttr\}>\$\{esc\(typeLine\)\}<\/p>` : ""\}/);
+    // (full debug D2: the line is marked English on a page in another language.)
     expect(BAKE).toMatch(/export \{[^}]*\bpostingEmploymentTypeLine\b[^}]*\} from "\.\.\/src\/components\/jobs\/posting-page";/);
   });
 });

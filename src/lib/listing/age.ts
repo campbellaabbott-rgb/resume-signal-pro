@@ -36,19 +36,11 @@
 import { postingDatePosted } from "@/components/jobs/posting-page";
 import type { ListingJob } from "./types";
 
-/** Hiring systems whose feed date moves when a posting is edited (audit JL2) or reposted (USAJOBS, OD16). */
-export const REDATING_SOURCES: readonly string[] = ["breezy", "paylocity", "ukg", "usajobs"];
-
-export function isRedatingSource(source: string | null | undefined): boolean {
-  return typeof source === "string" && REDATING_SOURCES.includes(source.trim().toLowerCase());
-}
-
-/** The source a posting was read from: its own column, else its id's first segment. */
-export function listingSource(job: Pick<ListingJob, "id" | "source">): string | null {
-  if (typeof job.source === "string" && job.source.trim()) return job.source.trim().toLowerCase();
-  const head = typeof job.id === "string" ? job.id.split(":")[0] : "";
-  return head ? head.toLowerCase() : null;
-}
+// The list of systems that move their date, and how a row names its system,
+// live in ./redating (no imports, so the bake and posting-page.ts read the
+// same list); re-exported here for every existing reader.
+import { REDATING_SOURCES, isRedatingSource, listingSource } from "./redating";
+export { REDATING_SOURCES, isRedatingSource, listingSource };
 
 const DAY_MS = 86_400_000;
 /** A date-only stamp, or an exact UTC midnight: the employer's calendar date, never shifted into a zone. */

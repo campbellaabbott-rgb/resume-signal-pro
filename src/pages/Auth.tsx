@@ -41,7 +41,7 @@ import { CodeEntry, CodeSendLabel, CodeSignInToggle } from "@/components/auth/Co
 import { ForgotPasswordLink, ResetFlow, WrongPasswordLink } from "@/components/auth/ResetFlow";
 import { SignedInAsInterstitial } from "@/components/auth/SignedInAsInterstitial";
 import {
-  Card, EMAIL_RE, Working, explainAuthError, explainSendError, eyeBtn, inputCls, isRateLimited, primaryBtn, quietBtn, trackAuth,
+  CapsLockNote, Card, EMAIL_RE, Working, explainAuthError, explainSendError, eyeBtn, inputCls, isRateLimited, primaryBtn, quietBtn, thrownMsg, trackAuth, useCapsLock,
   type Msg,
 } from "@/components/auth/shared";
 import { useAuthStrings } from "@/i18n/auth/load";
@@ -74,19 +74,6 @@ function otpType(raw: string | null): EmailOtpType | null {
 }
 
 /** A message slot that holds the call writing it (see Msg), rendered at render time. */
-/**
- * A CALL THAT THREW OR NEVER ANSWERED (2026-12-19). A sign-in whose request
- * failed on the network rejected out of the handler: the button came back and
- * nothing was said. Each call now has CALL_TIMEOUT_MS to answer, and a throw
- * or a timeout says which, with the rate limit as its own sentence.
- */
-const thrownMsg = (e: unknown): Msg => {
-  const f = failureOf(e);
-  if (f === "rateLimited") return (t) => t("auth.rateLimited", "Too many attempts in a short time. Please wait a few minutes and try again.");
-  if (f === "timeout") return (t) => t("auth.timeout", "The sign-in server took too long to answer. Check your connection and try again.");
-  return (t) => t("auth.network", "We couldn't reach the sign-in server. Check your connection and try again.");
-};
-
 function useMsg(): [Msg | null, (m: Msg | null) => void] {
   const [m, set] = useState<Msg | null>(null);
   return [m, (next: Msg | null) => set(() => next)];
@@ -183,6 +170,7 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
   // The address a create-account press found already has an account (acct round 5).
   const [existingAccount, setExistingAccount] = useState<string | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
+  const caps = useCapsLock();
   // One request at a time: Enter pressed twice, or a press before the re-render, sends one.
   const inFlight = useRef(false);
 
@@ -517,9 +505,10 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
                 autoComplete={offerCreate ? "new-password" : "current-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                {...caps.inputProps}
                 placeholder={t("auth.password.placeholder", "At least 8 characters")}
                 aria-invalid={error ? true : undefined}
-                aria-describedby={error ? errorId : undefined}
+                aria-describedby={[error ? errorId : "", caps.on ? caps.id : ""].filter(Boolean).join(" ") || undefined}
                 className={`${inputCls} pr-12`}
               />
               <button
@@ -532,6 +521,7 @@ function ContinueView({ next, mode }: { next: string; mode: AuthMode }) {
                 {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
               </button>
             </div>
+            <CapsLockNote caps={caps} />
             {/* A new person's next step is the account, not a reset: the link
                 is emphasised only when a password was really wrong. */}
             <ForgotPasswordLink next={next} emphasis={wrongPassword} />

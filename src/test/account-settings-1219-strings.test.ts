@@ -50,7 +50,9 @@ describe("the settings cards' strings", () => {
 
 describe("the sign-in page's new strings", () => {
   it("are the keys Auth.tsx asks for", () => {
-    const src = read("src/pages/Auth.tsx");
+    // The page's call-failure sentences live in the sign-in pieces it shares
+    // with the reset flow (debug D3), so both files are the page's source.
+    const src = read("src/pages/Auth.tsx") + read("src/components/auth/shared.tsx");
     for (const k of NEW_AUTH) expect(keysIn(src, "auth")).toContain(k);
   });
   it.each(LANGS)("%s holds every one", (lng) => {

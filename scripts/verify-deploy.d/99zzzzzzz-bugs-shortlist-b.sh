@@ -4,7 +4,7 @@
 # resume written to steer Shortlist's score reads the site's other languages,
 # Chinese and Japanese, not English alone (S14X-164). One function at
 # 2026-11-13.1 (the integrator's stamp): shortlist-evaluate, the only function
-# that imports _shared/planted-instructions.ts. No migration. The Shortlist
+# that imports shortlist-evaluate/planted-instructions.ts. No migration. The Shortlist
 # page imports only the flag's sentence from that module, which did not
 # change, so there is no page claim.
 #
@@ -35,7 +35,7 @@ VDBSB_FN=0
 [ -n "$VDBSB_BUILD" ] && build_ge shortlist-evaluate "$VDBSB_BUILD" 2026-11-13 1 && VDBSB_FN=1
 
 VDBSB_BUILD="$VDBSB_BUILD" VDBSB_FN="$VDBSB_FN" \
-VDBSB_MODULE="${VDBSB_MODULE:-supabase/functions/_shared/planted-instructions.ts}" VDBSB_FN_SRC="${VDBSB_FN_SRC:-supabase/functions/shortlist-evaluate/index.ts}" \
+VDBSB_MODULE="${VDBSB_MODULE:-supabase/functions/shortlist-evaluate/planted-instructions.ts}" VDBSB_FN_SRC="${VDBSB_FN_SRC:-supabase/functions/shortlist-evaluate/index.ts}" \
 node --input-type=module -e '
 import fs from "node:fs";
 import { resolve } from "node:path";
@@ -90,11 +90,11 @@ if (typeof fn !== "function") {
   const run = (t) => { try { const v = fn(t); return Array.isArray(v) ? v : ["(not a list)"]; } catch (e) { return ["(threw " + (e && e.message) + ")"]; } };
   const missed = PLANTED.filter(([, t]) => run(t).length === 0).map(([l]) => l);
   const loud = QUIET.filter((t) => run(t).length > 0);
-  const wired = /import\s*\{[^}]*\bplantedInstructions\b[^}]*\}\s*from\s*"\.\.\/_shared\/planted-instructions\.ts"/.test(src) && /plantedInstructions\(\s*resumeText\s*\)/.test(src);
+  const wired = /import\s*\{[^}]*\bplantedInstructions\b[^}]*\}\s*from\s*"(?:\.\.\/_shared|\.)\/planted-instructions\.ts"/.test(src) && /plantedInstructions\(\s*resumeText\s*\)/.test(src);
   const bad = [];
   if (missed.length) bad.push("the planted line in " + missed.join(", ") + " is not flagged");
   if (loud.length) bad.push(loud.length + " ordinary line(s) are flagged, first " + JSON.stringify(loud[0]) + " -> " + JSON.stringify(run(loud[0])));
-  if (!wired) bad.push("shortlist-evaluate does not import plantedInstructions from ../_shared/planted-instructions.ts and run it on resumeText");
+  if (!wired) bad.push("shortlist-evaluate does not import plantedInstructions from ./planted-instructions.ts (its own folder since job-board .135) and run it on resumeText");
   r0 = bad.length === 0;
   if (r0) say("PASS", "R0 the repo check flags the planted line in all " + PLANTED.length + " languages, leaves " + QUIET.length + " ordinary lines alone, and shortlist-evaluate runs it on the resume");
   else say("FAIL", "R0 the repo code does not do what the round claims: " + bad.join("; "));

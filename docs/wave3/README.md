@@ -797,7 +797,7 @@ on the new one.
   `purchase-link.ts` is deleted.
 - **Seller identity.** The two strings live in one edge file
   (`_shared/seller-identity.ts`). It is read by `_shared/seller.ts`, which
-  holds the one footer builder, and `_shared/seller-footer.ts` passes that
+  holds the one footer builder, and `send-agent-digest/seller-footer.ts` passes that
   builder on. The frontend has one `src/config/seller.ts`, whose
   `TERMS_LAST_UPDATED` is `TERMS_VERSION`. It also has one `SellerIdentity`
   that takes both groups' variant names. The footer renders one line, where
