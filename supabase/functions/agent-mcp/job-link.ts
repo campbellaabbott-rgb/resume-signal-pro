@@ -20,6 +20,8 @@
 //
 // Pure: no I/O.
 
+import { scopedTokenFor } from "../_shared/vendor-boards.ts";
+
 /** The shape of a board id: three or more colon-separated parts, the first two non-empty. */
 export function isJobIdShape(id: string): boolean {
   const parts = id.split(":");
@@ -34,6 +36,12 @@ const decode = (s: string): string => {
   }
 };
 
+/**
+ * The catalogue token for a vendor board a link names: a board the catalogue scoped (board .128, Apollo.io's Ashby
+ * "apollo" is ashby:apollo-ashby) is held under its scoped key, every other board under its own name.
+ */
+const tokenFor = (source: string, board: string): string => scopedTokenFor(source, board) ?? board;
+
 /** The board's id for an employer link the board can name, or null. */
 function employerLink(u: URL): string | null {
   const host = u.hostname.toLowerCase();
@@ -45,17 +53,17 @@ function employerLink(u: URL): string | null {
   const eu = /(?:^|\.)eu\.(?:greenhouse\.io|lever\.co)$/.test(host) ? "eu~" : "";
   // job-boards(.eu).greenhouse.io/<token>/jobs/<id>, boards(.eu).greenhouse.io/<token>/jobs/<id>
   if (/(?:^|\.)greenhouse\.io$/.test(host)) {
-    if (seg.length >= 3 && seg[1] === "jobs" && /^\d+$/.test(seg[2])) return `greenhouse:${eu}${seg[0]}:${seg[2]}`;
+    if (seg.length >= 3 && seg[1] === "jobs" && /^\d+$/.test(seg[2])) return `greenhouse:${tokenFor("greenhouse", `${eu}${seg[0]}`)}:${seg[2]}`;
     // boards(.eu).greenhouse.io/embed/job_app?for=<token>&token=<id>
     const forToken = u.searchParams.get("for");
     const jobId = u.searchParams.get("token");
-    if (forToken && jobId && /^\d+$/.test(jobId)) return `greenhouse:${eu}${forToken}:${jobId}`;
+    if (forToken && jobId && /^\d+$/.test(jobId)) return `greenhouse:${tokenFor("greenhouse", `${eu}${forToken}`)}:${jobId}`;
     return null;
   }
   // jobs.lever.co/<token>/<uuid>[/apply], jobs.eu.lever.co/<token>/<uuid>
-  if (/(?:^|\.)lever\.co$/.test(host) && seg.length >= 2 && /^[0-9a-f-]{36}$/i.test(seg[1])) return `lever:${eu}${seg[0]}:${seg[1]}`;
+  if (/(?:^|\.)lever\.co$/.test(host) && seg.length >= 2 && /^[0-9a-f-]{36}$/i.test(seg[1])) return `lever:${tokenFor("lever", `${eu}${seg[0]}`)}:${seg[1]}`;
   // jobs.ashbyhq.com/<token>/<uuid>[/application]
-  if (/(?:^|\.)ashbyhq\.com$/.test(host) && seg.length >= 2 && /^[0-9a-f-]{36}$/i.test(seg[1])) return `ashby:${seg[0]}:${seg[1]}`;
+  if (/(?:^|\.)ashbyhq\.com$/.test(host) && seg.length >= 2 && /^[0-9a-f-]{36}$/i.test(seg[1])) return `ashby:${tokenFor("ashby", seg[0])}:${seg[1]}`;
   // apply.workable.com/<token>/j/<code>[/], the account link a card carries
   if (host === "apply.workable.com" && seg.length >= 3 && seg[1] === "j" && WORKABLE_TOKEN.test(seg[0]) && WORKABLE_CODE.test(seg[2])) {
     return `workable:${seg[0]}:${seg[2]}`;

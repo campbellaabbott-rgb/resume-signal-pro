@@ -217,7 +217,15 @@ export function shareCardIdFor(path) {
   const p = shareCardKey(path);
   if (EXACT[p]) return EXACT[p];
   const seg = p.split("/").filter(Boolean);
+  // THE PLACE PAGES CARRY THEIR FAMILY'S CARD (full debug D2, 2026-12-31): a
+  // shared "Jobs in Houston, TX", "Remote jobs in Chicago, IL" or "Companies
+  // starting with A" previewed as the homepage's resume-scan card. A letter
+  // page is the index's card; a city or town page the board's; a hub's city
+  // page its hub's (each hub card says "in the US", which the city is in).
+  if (seg[0] === "companies" && seg.length === 2) return "companies";
   if (seg[0] !== "jobs" || seg.length < 2) return null;
+  if (seg[1] === "in" && (seg.length === 3 || seg.length === 4)) return "jobs";
+  if (seg.length === 3 && HUB_IDS[seg[1]]) return HUB_IDS[seg[1]];
   // /jobs/field/<field> and its city pages /jobs/field/<field>/<city>: the
   // field's card (the city page is that field's jobs, in one place).
   if (seg[1] === "field" && (seg.length === 3 || seg.length === 4) && FIELD_SLUGS.has(seg[2])) return `field-${seg[2].replace(/_/g, "-")}`;

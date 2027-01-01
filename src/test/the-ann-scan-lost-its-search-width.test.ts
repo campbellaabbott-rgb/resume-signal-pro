@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+// WINDOW-90 W2 (2026-12-31): the fence may read the window from public.serving_window_days(),
+// which answers 30 (pinned by window-90-the-serving-window-is-one-number-everywhere).
+
 /**
  * A GUC THAT VANISHES IN A REWRITE TAKES ITS REASON WITH IT.
  *
@@ -45,7 +48,7 @@ describe("the ANN scan lost its search width", () => {
   it("the newest definition still carries both fences", () => {
     // Restoring a GUC must not quietly revert the freshness/closure predicates
     // that a later migration added — this function shipped without them once.
-    expect(DEF, "the 30-day window predicate is gone").toMatch(/effective_posted >= now\(\) - interval '30 days'/);
+    expect(DEF, "the 30-day window predicate is gone").toMatch(/effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
     expect(DEF, "closed postings would be served by the semantic tier")
       .toMatch(/p\.missing_since IS NULL/);
   });

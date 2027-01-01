@@ -72,6 +72,7 @@ import {
   postingPageDescription,
   postingPagePath,
   postingPageTitle,
+  postingPathParts,
   postingTitleText,
   postingWithEmployerStatements,
   type PostingRow,
@@ -80,6 +81,7 @@ import { POSTING_FIELD_CITY_ID, fieldCityPlace, parsePostingFieldCity } from "@/
 import { possessive } from "@/lib/company-display";
 import { postingLiveness, shownPosting } from "@/lib/listing/liveness";
 import { listingEmployer } from "@/lib/listing/employer";
+import { searchToQuery } from "@/lib/job-search-params";
 import { cleanApplyUrl } from "@/lib/listing/apply-url";
 import { postingSource } from "@/lib/employer-key";
 import { PostingDetail } from "@/components/jobs/listing/PostingDetail";
@@ -156,6 +158,68 @@ type LoadState = "loading" | "ready" | "gone" | "unlisted" | "failed" | "budget"
  * matching on text is deliberate: the head also carries WebSite and
  * BreadcrumbList blocks on the same page and those are not ours to touch.
  */
+/**
+ * WHERE TO LOOK NEXT, ON A POSTING THAT IS GONE (full debug D2, 2026-12-31,
+ * the round's UI pass). A reader who arrives from a search engine at a
+ * posting that has closed got one button, "Search the live board", which
+ * opens an empty search: the role and the employer they came for were
+ * dropped. The page offers the same role on the live board, the employer's
+ * other open roles and the field's page, each from what the page knows (the
+ * board's row where it still has one, else the address, which names the
+ * employer's board). Nothing here says the role is open anywhere: each link
+ * is a search of what the board serves now.
+ */
+function GoneNextSteps({ id, job }: { id: string | undefined; job: PostingRow | null }) {
+  const { t } = useTranslation();
+  const parts = id ? postingPathParts(id) : null;
+  const token = job?.token ?? parts?.token ?? null;
+  const source = job?.source ?? parts?.source ?? null;
+  const title = job?.title ? postingTitleText(job.title) : "";
+  const employer = job?.company ? listingEmployer(job) : "";
+  const category = job?.category ?? undefined;
+  const links: Array<{ key: string; to: string; label: string }> = [];
+  if (title) {
+    links.push({
+      key: "role",
+      to: searchToQuery({ q: title }),
+      label: t("listing.page.goneSearchRole", { defaultValue: "Search “{{title}}” on the live board", title }),
+    });
+  }
+  if (token && moreRolesAllowed(token, source)) {
+    links.push({
+      key: "employer",
+      to: searchToQuery({ company: token }),
+      label: employer
+        ? t("listing.page.goneEmployerRoles", { defaultValue: "Every open role at {{employer}}", employer })
+        : t("listing.page.goneEmployerRolesPlain", "Every open role at this employer"),
+    });
+  }
+  if (isBoardCategory(category)) {
+    links.push({
+      key: "field",
+      to: `/jobs/field/${category}`,
+      label: t("listing.page.moreFieldJobs", { defaultValue: "More {{field}} jobs", field: t(`jobsPage.categories.${category}`) }),
+    });
+  }
+  if (!links.length) return null;
+  return (
+    <nav aria-labelledby="gone-next-heading" className="mt-5 border-t border-border pt-4" data-gone-next="">
+      <h2 id="gone-next-heading" className="mb-2 text-sm font-semibold text-foreground">
+        {t("listing.page.goneNextHeading", "Where to look next")}
+      </h2>
+      <ul className="space-y-1.5 text-sm">
+        {links.map((l) => (
+          <li key={l.key} data-gone-next-link={l.key}>
+            <Link to={l.to} className="inline-flex min-h-[44px] items-center break-words text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary sm:min-h-0">
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 function clearJobMarkup(): void {
   for (const node of [...document.head.querySelectorAll('script[type="application/ld+json"]')]) {
     if (node.id === LD_TAG_ID) { node.remove(); continue; }
@@ -673,6 +737,7 @@ export default function JobPosting() {
               <Button asChild size="sm">
                 <Link to="/jobs">{t("jobPostingPage.goneCta", "Search the live board")}</Link>
               </Button>
+              <GoneNextSteps id={id} job={job} />
               <Suspense fallback={null}>
                 <PostingAlert job={null} gone page={path} />
               </Suspense>

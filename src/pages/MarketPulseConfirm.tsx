@@ -77,7 +77,10 @@ export default function MarketPulseConfirm() {
           {t("pulseConfirm.title", "Confirm your monthly market pulse")}
         </h1>
 
-        {(state === "ready" || state === "confirming") && (
+        {/* AN ERROR KEEPS THE BUTTON (audit M25): a dropped connection or a busy
+            minute said "try the link again" and offered nothing to press, so
+            the reader had to find the mail again. The token is still in hand. */}
+        {(state === "ready" || state === "confirming" || state === "error") && (
           <>
             <p className="text-sm text-muted-foreground mb-5">
               {/* WHAT THE PULSE SENDS (S13-100): the core keywords from our curated
@@ -113,7 +116,7 @@ export default function MarketPulseConfirm() {
           <p className="text-sm text-muted-foreground">{t("pulseConfirm.missing", "This page needs the link from your confirmation email.")}</p>
         )}
         {state === "error" && (
-          <p className="text-sm text-destructive">{t("pulseConfirm.error", "Could not confirm right now. Try the link again shortly.")}</p>
+          <p role="alert" className="text-sm text-destructive mt-3">{t("pulseConfirm.error", "Could not confirm right now. Try the link again shortly.")}</p>
         )}
 
         <p className="mt-6">

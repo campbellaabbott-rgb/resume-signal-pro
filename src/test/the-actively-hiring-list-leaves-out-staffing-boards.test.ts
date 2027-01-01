@@ -37,7 +37,24 @@ function fromOrigin(): string {
   if (from < 0 || to < 0) throw new Error("the list moved out of " + ORIGIN);
   return src.slice(from, to + grant.length);
 }
-const newest = () => (NEWEST === ORIGIN ? fromOrigin() : readFileSync(resolve(DIR, NEWEST), "utf8"));
+const newestOf = (f: string) => (f === ORIGIN ? fromOrigin() : readFileSync(resolve(DIR, f), "utf8"));
+/**
+ * WINDOW-90 W2 (2026-12-31) re-issued the list only to read the serving window from
+ * public.serving_window_days() (30), and that file refuses any body but the one it was written
+ * from. So the rule is executed from the file that wrote it, then the W2 re-issue over it, and
+ * the assertions below hold for the definition that runs either way.
+ */
+const W2 = /_reads_the_serving_window\.sql$/.test(NEWEST) ? NEWEST : null;
+const RULE = W2 ? readdirSync(DIR).filter((f) => f.endsWith(".sql") && f < W2).sort()
+  .filter((f) => readFileSync(resolve(DIR, f), "utf8").includes(DEFINES)).pop()! : NEWEST;
+const HELPER = "20261231210000_the_serving_window_is_one_number_the_database_can_read.sql";
+const applyNewest = async (db: PGlite) => {
+  await db.exec(newestOf(RULE));
+  if (W2) {
+    await db.exec(readFileSync(resolve(DIR, HELPER), "utf8"));
+    await db.exec(readFileSync(resolve(DIR, W2), "utf8"));
+  }
+};
 
 const EXTRA = `
   ALTER TABLE public.job_board_postings ADD COLUMN agency boolean NOT NULL DEFAULT false;
@@ -86,8 +103,8 @@ beforeAll(async () => {
   await db.exec(readFileSync(resolve(DIR, CURVE), "utf8"));
   await db.exec(fromOrigin());
   before = await read();
-  await db.exec(newest());
-  await db.exec(newest());   // safe to re-run
+  await applyNewest(db);
+  await applyNewest(db);   // safe to re-run
   after = await read();
   contract = (await db.query<{ c: string }>(
     `SELECT obj_description('public.get_actively_hiring_companies(integer)'::regprocedure, 'pg_proc') AS c`)).rows[0].c ?? "";

@@ -48,6 +48,8 @@
 // lists one field's. Different rows, different counts, different headings.
 import { BOARD_CATEGORY_SLUGS } from "../lib/job-board-categories";
 import { searchToQuery } from "../lib/job-search-params";
+// A row from a system that moves its date prints no posting day; a future day reads today (D2-02).
+import { rowPostedOn } from "../lib/listing/redating";
 import { FIELD_CITY_METROS, FIELD_CITY_PAIRS, fieldCityTowns, type FieldCityMetro, type FieldCityPair } from "./field-city-landers";
 import { zipState } from "../../supabase/functions/agent-mcp/zip-state";
 
@@ -263,8 +265,6 @@ export interface CityRead {
 
 /** A ZIP code's Census place as "Town, ST", or null: the ZCTA-to-place table's lookup, handed in by each runtime (round 19). */
 export type ZipPlaceOf = (zip: string) => string | null;
-
-const dayOf = (s: unknown) => (typeof s === "string" && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null);
 
 /** The names the board searched, lower case, each without its "@country" anchor. */
 export function citySearchedNames(searched: unknown): string[] {
@@ -506,7 +506,7 @@ export function cityReadFrom(c: CityPage, status: number, body: unknown, facet?:
     company: typeof r.company === "string" ? r.company.trim().slice(0, 120) : "",
     token: typeof r.token === "string" && r.token ? r.token : null,
     place: typeof r.location === "string" ? r.location.trim().slice(0, 120) : "",
-    postedOn: dayOf(r.postedAt),
+    postedOn: rowPostedOn(r),
   }));
   // The employers with the most of the kept rows: a staffing agency is not the employer, so its rows are not counted.
   const byEmployer = new Map<string, CityEmployer & { first: number }>();
