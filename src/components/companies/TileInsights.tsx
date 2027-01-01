@@ -36,6 +36,7 @@
 import { useId, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ago as fmtAgo, count as fmtCount, date as fmtDate, money as fmtMoney, percent as fmtPercent } from "@/lib/format";
 import {
@@ -70,7 +71,16 @@ function Sparkline({ counts, label }: { counts: number[]; label: string }) {
   );
 }
 
-function Basis({ children, basis, className, title }: { children: ReactNode; basis: string; className?: string; title?: string }) {
+/**
+ * A SENTENCE WITH AN ARROW, AS A SCREEN READER SAYS IT (round 16; round 9 LOW):
+ * "120 → 140" was read "120 right arrow 140". The arrow stays on screen; the
+ * spoken form swaps it for the reader's own word ("to", "bis", "à", ...).
+ */
+export function spokenArrow(text: string, t: TFunction): string {
+  return text.includes("\u2192") ? text.replace(/\s*\u2192\s*/gu, ` ${t("companyProfile.directory.arrowSpoken", "to")} `) : text;
+}
+
+function Basis({ children, basis, className, title, spoken }: { children: ReactNode; basis: string; className?: string; title?: string; spoken?: string }) {
   const id = useId();
   return (
     <Tooltip>
@@ -78,6 +88,7 @@ function Basis({ children, basis, className, title }: { children: ReactNode; bas
         <button
           type="button"
           aria-describedby={id}
+          aria-label={spoken}
           title={title}
           className={`rounded-sm text-left underline decoration-dotted decoration-border-strong underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11 ${className ?? ""}`}
         >
@@ -124,6 +135,7 @@ function trendLine(trend: BoardTrend | null | undefined, t: ReturnType<typeof us
   return {
     key: "trend",
     text,
+    spoken: spokenArrow(text, t),
     basis: t("companyProfile.directory.lineTrendBasis", "Open roles our board listed for it in our daily count (taken at {{time}} UTC), on {{start}} and every {{step}} days after it up to {{end}}. Our count of the roles we list, not the employer's own total and not a measure of hiring.", { time: snapshotTime(lang), start: fmtDate(days[0], { lng: lang }), end: fmtDate(days[days.length - 1], { lng: lang }), step: fmtCount(TREND_STEP_DAYS, { lng: lang }) }),
     label: t("companyProfile.directory.trendChartLabel", "Open roles over {{days}} days: {{points}}", { days: opts.days, points }),
     counts: trend.counts,
@@ -262,7 +274,7 @@ function TrendItem({ row }: { row: NonNullable<ReturnType<typeof trendLine>> }) 
     // Wraps, never truncates: a clipped "120 → 1…" would state a wrong number.
     <li className="flex min-w-0 items-start gap-2" data-tile-line="trend">
       <span className="mt-0.5 shrink-0"><Sparkline counts={row.counts} label={row.label} /></span>
-      <Basis basis={row.basis} className="min-w-0 whitespace-normal">{row.text}</Basis>
+      <Basis basis={row.basis} spoken={row.spoken} className="min-w-0 whitespace-normal">{row.text}</Basis>
     </li>
   );
 }
