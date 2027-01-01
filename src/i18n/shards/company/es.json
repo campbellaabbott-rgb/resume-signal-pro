@@ -284,7 +284,19 @@
       "compareBasisWeekFloorGroup": "Al menos estas: en uno de sus tablones todas las ofertas leídas eran así de recientes. Leídas {{ago}}",
       "compareAdded": "{{company}} añadida a la comparación",
       "compareRemoved": "{{company}} quitada de la comparación",
-      "compareCellLoading": "Todavía se está leyendo"
+      "compareCellLoading": "Todavía se está leyendo",
+      "compareKept": "Puede comparar hasta {{max}} empresas. {{company}} queda guardada: añádala cuando quite una.",
+      "compareAlready": "{{company}} ya está en la comparación",
+      "compareAddKept": "Añadir {{company}}",
+      "compareDropKept": "No añadir {{company}}",
+      "filteredBy": "Filtrado por",
+      "filterChipQuery": "Nombre: «{{q}}»",
+      "filterChipRemove": "Quitar filtro: {{filter}}",
+      "clearAll": "Quitar todos",
+      "noMatchTry": "Quite un filtro:",
+      "noMatchWithout_one": "Sin «{{filter}}»: {{n}} coincide",
+      "noMatchWithout_many": "Sin «{{filter}}»: {{n}} coinciden",
+      "noMatchWithout_other": "Sin «{{filter}}»: {{n}} coinciden"
     },
     "facts": {
       "countriesLabel": "La mayoría de las vacantes en",

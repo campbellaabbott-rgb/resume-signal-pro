@@ -284,7 +284,19 @@
       "compareBasisWeekFloorGroup": "Au moins autant : sur l’un de ses tableaux, chaque offre lue était aussi récente. Lues {{ago}}",
       "compareAdded": "{{company}} ajoutée à la comparaison",
       "compareRemoved": "{{company}} retirée de la comparaison",
-      "compareCellLoading": "Lecture en cours"
+      "compareCellLoading": "Lecture en cours",
+      "compareKept": "Vous pouvez comparer jusqu’à {{max}} entreprises. {{company}} est gardée : ajoutez-la dès que vous en retirez une.",
+      "compareAlready": "{{company}} est déjà dans la comparaison",
+      "compareAddKept": "Ajouter {{company}}",
+      "compareDropKept": "Ne pas ajouter {{company}}",
+      "filteredBy": "Filtré par",
+      "filterChipQuery": "Nom : « {{q}} »",
+      "filterChipRemove": "Retirer le filtre : {{filter}}",
+      "clearAll": "Tout effacer",
+      "noMatchTry": "Retirez un filtre :",
+      "noMatchWithout_one": "Sans « {{filter}} » : {{n}} correspond",
+      "noMatchWithout_many": "Sans « {{filter}} » : {{n}} correspondent",
+      "noMatchWithout_other": "Sans « {{filter}} » : {{n}} correspondent"
     },
     "facts": {
       "countriesLabel": "La plupart des postes en",

@@ -310,3 +310,25 @@ L9 (es wording). Left: L4 (a refused arrival is not kept for later; an already-c
 not announced), L5 (the status region mounts with the list, so the arrival line may be missed by
 some screen readers), L6 (a retried read shows blank, not "Still reading"), L7 (no page-level test
 of a failed facts read reaching the tray).
+
+## Round 13 (2026-12-31, feat/1231-companies-r13, on r12)
+
+Jobs.tsx untouched: PR #207 still open, so the three-state hiring header, the header basis flip and
+r11's two patches still wait.
+
+- Directory: a "Filtered by" row of removable chips under the toolbar (the field included; "Clear
+  all" beside two or more). An empty list is a card that says, for each filter on, how many of the
+  companies read so far match without it, over the rows and rules the list would then use (a removal
+  leaving a name search reads every row by name; one leaving no filter excludes the tiles' rows).
+  The name search itself is not offered there. Focus moves to the first chip still on, else the
+  list heading, when the card unmounts (review M1).
+- Compare (r12 L4-L7): planArrival in compare-model.ts. A full comparison keeps the arrival and the
+  tray offers "Add <name>" / "Don't add" once a place frees; Clear drops it too. An arrival already
+  compared is said. The status region is on the page from the first render; each saying is a new
+  node. The facts reader exposes `asking`, so a retried board shows "Still reading"
+  (compareSubjectPending). A page-level test covers a failed read reaching the tray as blanks.
+
+Review (one independent reviewer): 0 HIGH, 1 MEDIUM (M1, fixed), 9 LOW. Fixed L1, L2, L4, L5, L7,
+L8, L9. Left: L3 (the kept company lives in page state, lost on a visit to a company page), L6
+(removing the field chip also clears the country, as the field select always has).
+Owner question: Follow vs Watch wording (both options in companies-1231/r13.md).
