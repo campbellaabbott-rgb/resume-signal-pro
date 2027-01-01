@@ -44,6 +44,25 @@
     "applyUndo": "Nicht beworben",
     "applyUndone": "Rückgängig gemacht. Der Tracker ist wieder wie vorher.",
     "applyUndoFailed": "Das ließ sich nicht rückgängig machen. Der Status dieser Stelle steht im Konto.",
-    "trySimilarSearch": "Ähnliche Suche probieren: „{{q}}“ — {{n}} Stellen"
+    "trySimilarSearch": "Ähnliche Suche probieren: „{{q}}“ — {{n}} Stellen",
+    "answer": {
+      "companyFieldsBoard": "Auf diesem Board, offene Stellen nach Bereich (gelesen am {{date}}): {{list}}.",
+      "companyFieldsSystem": "Im gesamten Bewerbungssystem, zu dem dieses Board gehört, offene Stellen nach Bereich (gelesen am {{date}}): {{list}}.",
+      "companyCountries": "Nach Land, in derselben Lesung: {{list}}.",
+      "companyModes": "Von den {{read}} neuesten datierten offenen Stellen, die wir am {{date}} gelesen haben, liest das Board {{remote}} als remote, {{hybrid}} als hybrid und {{onsite}} als vor Ort; {{unstated}} nennen kein Arbeitsmodell.",
+      "companyPay": "{{pay}} dieser {{read}} nennen eine Vergütung.",
+      "companyEntry": "{{entry}} davon sind nach der eigenen Erfahrungseinstufung des Boards Einstiegsstellen: die Jahre, die die Stelle nennt, sonst ihr Titel, sonst die Stufe, die ihr Bewerbungssystem angibt.",
+      "postingClosed": "Nicht mehr gelistet: Der Feed des Arbeitgebers zeigt diese Stelle seit dem {{date}} nicht mehr.",
+      "postingOpen": "Offen im eigenen Bewerbungssystem des Arbeitgebers, als diese Seite erstellt wurde, am {{date}}.",
+      "postingRead": "Das Board hat diese Stelle zuletzt am {{date}} im Feed des Arbeitgebers gelesen.",
+      "postingChecked": "Mit dem Board abgeglichen, als diese Seite erstellt wurde, am {{date}}.",
+      "postingMode": "Arbeitsmodell, wie das Board es aus der Stelle gelesen hat: {{mode}}.",
+      "postingSystem": "Gelistet auf {{system}}, dem eigenen Bewerbungssystem des Arbeitgebers; die Bewerbung läuft dort.",
+      "postingMore": "Das Board listet {{n}} offene Stellen bei diesem Arbeitgeber, gezählt am {{date}}.",
+      "readingsNote": "Die eigene Zählung des Boards, auf der Startseite und im Stellenboard, lag am {{boardAt}} bei {{boardOpen}} offenen Stellen; die {{ownOpen}} dieser Seite wurden am {{ownAt}} gemessen. Es sind getrennte Lesungen des Boards, jede zu ihrer eigenen Zeit mit ihrer eigenen Abfrage gezählt, und die Stellenzahlen und Anteile dieser Seite sind über die Lesung dieser Seite berechnet.",
+      "modeRemote": "remote",
+      "modeHybrid": "hybrid",
+      "modeOnsite": "vor Ort"
+    }
   }
 }

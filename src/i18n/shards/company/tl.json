@@ -444,6 +444,11 @@
       "navLabel": "Mga Kompanya A–Z",
       "readFailed": "Hindi mabasa ang listahan ngayon; nasa index ng mga kompanya ang bawat kompanyang may sariling pahina."
     },
-    "railLoading": "Nilo-load ang alam namin tungkol sa employer na ito"
+    "railLoading": "Nilo-load ang alam namin tungkol sa employer na ito",
+    "hiringState": {
+      "noGrowth": "Walang pagtaas na lampas sa aming batayan: hindi sabay na naghain ang board nito ng {{minNet}}+ pang role at {{minRate}}%+ pa kaysa {{days}} araw bago nito, at wala kaming nakitang pattern ng mga role na inalis at nanatiling alis.",
+      "unknown": "Wala pang sukat ng pag-hire: {{reason}}. Puwang ito sa aming tala, hindi sukat ng kanilang pag-hire.",
+      "closesUnread": "hindi pa namin mabasa ang pattern ng mga role nito na inaalis at nananatiling alis"
+    }
   }
 }

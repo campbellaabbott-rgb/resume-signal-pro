@@ -52,9 +52,15 @@
 // the reader picks one or two more. Not on a generic board label, a zero
 // page (nothing to compare yet), a collision or the USAJOBS hub. On a phone
 // it is an icon with its name for a screen reader; at sm and up, a word.
+//
+// THREE HIRING STATES (round 14). The chip is the yes. A board we read whose
+// count did not clear the bar, and a board we could not read, each take the
+// chip's place as a muted line: the fact, the bar or the reason, and never
+// "not hiring" (HeaderHiringStateLine; the page holds it until both of its
+// readers have answered, so it never turns into the chip a moment later).
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Activity, BookmarkCheck, ChevronRight, GitCompareArrows, MoreHorizontal } from "lucide-react";
+import { Activity, BookmarkCheck, ChevronRight, GitCompareArrows, Info, MoreHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import {
@@ -73,6 +79,47 @@ import { AgencyBanner } from "./AgencyBanner";
 import type { IntelScope } from "./pooled-scope";
 import { Chip } from "@/components/ui/chip";
 import { compareHref } from "@/components/companies/compare-model";
+
+/**
+ * The header's hiring state when it is not a yes (companies round 14).
+ * "negative": both halves read, below the bar, whose figures the page hands
+ * from the growth constants (never spelled here); "unknown": a half we could
+ * not read, with the growth reader's reason in the reader's language, or null
+ * for the takedown record, whose sentence is the header's own.
+ */
+export type HeaderHiringStateLine =
+  | { kind: "negative"; bars: { minNet: number; minRatePct: number; days: number } }
+  | { kind: "unknown"; reason: string | null };
+
+/**
+ * THE ANSWER LINE'S TWO WEIGHTS (round 14 UI). The figure is what the reader
+ * came for; its date is the basis beside it. The date is muted and never
+ * broken inside ("counted just / now" on a phone). On a phone it is its own
+ * muted line under the figure, without the separator; from sm up it sits
+ * inline after "·". The text is the same string, so every reader of the line
+ * (and the page's tests) reads the sentence unchanged.
+ */
+function answerParts(answer: string, zero: boolean): ReactNode {
+  const cut = zero ? -1 : answer.lastIndexOf(" · ");
+  if (cut <= 0) return answer;
+  return (
+    <>
+      {answer.slice(0, cut)}{" "}
+      <span className="block whitespace-nowrap font-normal text-muted-foreground sm:inline" data-company-answer-basis=""><span className="hidden sm:inline">{answer.slice(cut + 1, cut + 3)}</span>{answer.slice(cut + 3)}</span>
+    </>
+  );
+}
+
+/** The state's one sentence; never "not hiring". */
+export function hiringStateText(t: TFunction, s: HeaderHiringStateLine, lang: string): string {
+  if (s.kind === "negative") {
+    return t("companyProfile.hiringState.noGrowth", "No rise past our bar: its board did not serve both {{minNet}}+ more roles and {{minRate}}%+ more than {{days}} days earlier, and we saw no pattern of roles taken down and left down.", {
+      minNet: fmtCount(s.bars.minNet, { lng: lang }), minRate: s.bars.minRatePct, days: s.bars.days,
+    });
+  }
+  const reason = s.reason ?? t("companyProfile.hiringState.closesUnread", "we cannot yet read a pattern of its roles coming down and staying down");
+  return t("companyProfile.hiringState.unknown", "No hiring reading yet: {{reason}}. A gap in our record, not a reading of their hiring.", { reason });
+}
 
 /** A measured work-mode split; "not stated" is counted, never folded into a mode. */
 export interface WorkModeSplit { remote: number; hybrid: number; onsite: number; unstated: number }
@@ -338,6 +385,8 @@ export interface CompanyHeaderProps {
   workModeAsOf?: string | null;
   /** The chip's basis, the page's hiringBadgeTip. */
   employerChipTip?: string;
+  /** The hiring state when it is not a yes; drawn where the chip would be. */
+  hiringState?: HeaderHiringStateLine | null;
   /** This board's own last read. */
   boardReadAt: string | null;
   /**
@@ -349,7 +398,7 @@ export interface CompanyHeaderProps {
   onCopyLink?: () => void;
 }
 
-export function CompanyHeader({ model, token, system, countries = [], countriesScope = null, workMode, payStated, workModeAsOf, employerChipTip, boardReadAt, headcount, onWatch, onCopyLink }: CompanyHeaderProps) {
+export function CompanyHeader({ model, token, system, countries = [], countriesScope = null, workMode, payStated, workModeAsOf, employerChipTip, hiringState = null, boardReadAt, headcount, onWatch, onCopyLink }: CompanyHeaderProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "en";
   const [claimOpen, setClaimOpen] = useState(false);
@@ -388,6 +437,12 @@ export function CompanyHeader({ model, token, system, countries = [], countriesS
     ? t("companyProfile.employerChipOneBoard", "Hiring record for one of this employer's {{n}} boards: {{board}}", { n: fmtCount(model.pooledBoards, { lng: lang }), board: model.recordBoard })
     : null;
   const chipTitle = chipBoard ? (employerChipTip ? `${chipBoard}\n${employerChipTip}` : chipBoard) : employerChipTip;
+  // THE OTHER TWO STATES (round 14) take the chip's place, under the same
+  // terms the chip has (an employer's own standard page with open roles), so
+  // the phone header still draws at most one status element. A muted line,
+  // not a chip: it is a reading, never a badge, and never "not hiring".
+  const stateShown = !!hiringState && !model.sections.employerChip && model.variant === "standard" && model.sections.perks
+    && !!model.openRoles && model.openRoles.value > 0;
   const status = model.variant === "agency"
     ? <AgencyBanner />
     : model.sections.employerChip
@@ -396,7 +451,14 @@ export function CompanyHeader({ model, token, system, countries = [], countriesS
           {t("jobsPage.hiringBadge2", "Actively hiring")}
         </Chip>
       )
-      : null;
+      : stateShown
+        ? (
+          <p data-hiring-state={hiringState!.kind} className="flex max-w-prose items-start gap-1.5 text-meta text-muted-foreground">
+            <Info aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span>{hiringStateText(t, hiringState!, lang)}</span>
+          </p>
+        )
+        : null;
 
   const listFormat = (items: string[]) => {
     try {
@@ -463,7 +525,7 @@ export function CompanyHeader({ model, token, system, countries = [], countriesS
               (Domino's lab CLS 0.354 at 1280). The bar is the line's own
               height at each width. */}
           {answer
-            ? <p className="text-sm font-medium text-foreground sm:text-base" data-company-answer="">{answer}</p>
+            ? <p className="text-sm font-medium text-foreground sm:text-base" data-company-answer="">{answerParts(answer, zero)}</p>
             : !model.openRoles && (model.answerable || !name || !model.nameSettled) ? <span aria-hidden="true" data-company-answer-reserve="" className="block h-5 sm:h-6 w-56 max-w-full rounded-md bg-muted animate-pulse motion-reduce:animate-none" /> : null}
           {answer && totalLine && <p className="text-meta text-muted-foreground" data-company-board-total="">{totalLine}</p>}
           {answer && !zero && model.pooledBoards && (

@@ -332,3 +332,29 @@ Review (one independent reviewer): 0 HIGH, 1 MEDIUM (M1, fixed), 9 LOW. Fixed L1
 L8, L9. Left: L3 (the kept company lives in page state, lost on a visit to a company page), L6
 (removing the field chip also clears the country, as the field select always has).
 Owner question: Follow vs Watch wording (both options in companies-1231/r13.md).
+
+## Round 14 (2026-12-31, feat/1231-companies-r14, on r13 + origin/main after #207 and #256)
+
+Jobs.tsx items r12/r13 deferred (PR #207 merged):
+- Company header, three hiring states: the chip is the yes; a board read below the bar ("negative")
+  and a board with a half we could not read ("unknown") each take the chip's place as a muted line
+  with the bar (from the growth constants) or the reason (growthWhy, or the header's own takedown
+  sentence). Never "not hiring". Held until the fill curve and the growth read both answered
+  (headerHiringState in lander-model.ts; HeaderHiringStateLine/hiringStateText in CompanyHeader.tsx).
+- Answer line basis: the list's figure waits for this board's read stamp (boardReadSettled, capped
+  at RAIL_SETTLE_MAX_MS), and a first load no longer shows the fill curve's figure it then swapped
+  out. Seen on dev before the fix: Stripe "counted just now" at 1.0 s, "read 2 hr, 15 min ago" at
+  1.9 s; after: one line, "read ...", once. The results line holds its reserve meanwhile.
+- r11 patches applied: jobs-follow-dedup (M2 watch dedupe + M3 alert scope) and the takedown
+  ticker fallback string.
+- /companies: the kept-for-later company is stored per tab (rb.companies.compareKept.v1) and
+  offered again after a visit to a company page (r13 L3). r13 L6 left (field chip clears country,
+  as the field select always has).
+- UI: the answer line's date is a muted, unbreakable basis, its own line on a phone.
+
+Review (one independent reviewer): 0 HIGH, 2 MEDIUM (M1 results line popped in, M2 a curve that
+never answers blanked the figure; both fixed with tests that failed first), 6 LOW. Fixed L3/L4
+(translations: "N+ more roles"; pt registro), L5 (store erased on mount), L7 (watch read error).
+Left: L6 (a board instance reused on Back to its own entry with another company could show the
+previous company's state for one frame), L8 partly (no Companies.tsx page test of the kept store).
+No new route: no ROUTE_EVENTS / analytics_landing_path / worker change, no worker redeploy.

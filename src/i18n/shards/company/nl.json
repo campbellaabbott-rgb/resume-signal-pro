@@ -444,6 +444,11 @@
       "navLabel": "Bedrijven A–Z",
       "readFailed": "De lijst kon nu niet worden gelezen; elk bedrijf met een eigen pagina staat in de bedrijvenindex."
     },
-    "railLoading": "We laden wat we over deze werkgever weten"
+    "railLoading": "We laden wat we over deze werkgever weten",
+    "hiringState": {
+      "noGrowth": "Geen stijging boven onze drempel: het vacaturebord bood niet tegelijk {{minNet}}+ vacatures meer en {{minRate}}%+ meer aan dan {{days}} dagen eerder, en we zagen geen patroon van vacatures die werden verwijderd en weg bleven.",
+      "unknown": "Nog geen wervingsmeting: {{reason}}. Een gat in onze gegevens, geen meting van hun werving.",
+      "closesUnread": "we kunnen nog geen patroon lezen van vacatures die worden verwijderd en weg blijven"
+    }
   }
 }

@@ -44,6 +44,25 @@
     "applyUndo": "Hindi ako nag-apply",
     "applyUndone": "Na-undo na. Ang iyong tracker ay tulad ng dati.",
     "applyUndoFailed": "Hindi ito na-undo. Tingnan ang status ng trabahong ito sa iyong account.",
-    "trySimilarSearch": "Subukan ang katulad na paghahanap: “{{q}}” — {{n}} opening"
+    "trySimilarSearch": "Subukan ang katulad na paghahanap: “{{q}}” — {{n}} opening",
+    "answer": {
+      "companyFieldsBoard": "Sa board na ito, mga bukas na trabaho ayon sa larangan (binasa noong {{date}}): {{list}}.",
+      "companyFieldsSystem": "Sa buong hiring system na kinabibilangan ng board na ito, mga bukas na trabaho ayon sa larangan (binasa noong {{date}}): {{list}}.",
+      "companyCountries": "Ayon sa bansa, sa parehong pagbasa: {{list}}.",
+      "companyModes": "Sa {{read}} pinakabagong may-petsang bukas na trabahong binasa namin noong {{date}}, binabasa ng board ang {{remote}} bilang remote, {{hybrid}} bilang hybrid at {{onsite}} bilang on-site; {{unstated}} ang walang sinasabing paraan ng trabaho.",
+      "companyPay": "{{pay}} sa {{read}} na iyon ang nagsasabi ng sahod.",
+      "companyEntry": "{{entry}} sa mga iyon ang pang-simula ng karera ayon sa sariling klasipikasyon ng karanasan ng board: ang mga taong sinasabi ng posting, kung wala ay ang titulo nito, kung wala ay ang antas na ibinibigay ng hiring system nito.",
+      "postingClosed": "Hindi na nakalista: tumigil ang feed ng employer sa pagpapakita ng posting na ito noong {{date}}.",
+      "postingOpen": "Bukas sa sariling hiring system ng employer nang gawin ang page na ito, noong {{date}}.",
+      "postingRead": "Huling binasa ng board ang posting na ito sa feed ng employer noong {{date}}.",
+      "postingChecked": "Sinuri laban sa board nang gawin ang page na ito, noong {{date}}.",
+      "postingMode": "Paraan ng trabaho, ayon sa pagbasa ng board sa posting: {{mode}}.",
+      "postingSystem": "Nakalista sa {{system}}, ang sariling hiring system ng employer; doon nangyayari ang pag-apply.",
+      "postingMore": "May {{n}} bukas na trabaho ang board para sa employer na ito, binilang noong {{date}}.",
+      "readingsNote": "Ang sariling bilang ng board, na nasa homepage at sa job board, ay {{boardOpen}} bukas na trabaho noong {{boardAt}}; ang {{ownOpen}} ng page na ito ay sinukat noong {{ownAt}}. Magkahiwalay na pagbasa ito ng board, bawat isa binilang sa sarili nitong oras gamit ang sarili nitong query, at ang mga bilang ng bukas na trabaho at mga bahagi sa page na ito ay kinuwenta sa pagbasa ng page na ito.",
+      "modeRemote": "remote",
+      "modeHybrid": "hybrid",
+      "modeOnsite": "on-site"
+    }
   }
 }

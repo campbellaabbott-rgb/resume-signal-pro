@@ -35,7 +35,7 @@ import type { LayoffFiling } from "@/components/jobs/LayoffFilingLine";
 import { SERVED_WINDOW_DAYS, type LanderModel, type OpenRolesValue } from "@/lib/company/lander-model";
 import { ago as fmtAgo, count as fmtCount } from "@/lib/format";
 import { tPlural } from "@/lib/company/plural";
-import { CompanyHeader, openRolesBasis, openRolesSplit, type WorkModeSplit } from "./CompanyHeader";
+import { CompanyHeader, openRolesBasis, openRolesSplit, type HeaderHiringStateLine, type WorkModeSplit } from "./CompanyHeader";
 import { CollisionBoardsPanel, CollisionHeader } from "./CollisionHeader";
 import { UsajobsHubHeader } from "./UsajobsHubHeader";
 import ShareLink, { sharedLinkHere } from "@/components/share/ShareLink";
@@ -75,6 +75,8 @@ export interface CompanyLanderHeaderProps {
   workModeAsOf?: string | null;
   payStated?: PayStated | null;
   employerChipTip?: string;
+  /** The header's hiring state when it is not a yes (round 14): a fact and its reason. */
+  hiringState?: HeaderHiringStateLine | null;
   boardReadAt: string | null;
   onWatch: () => void;
   /** Collision pages: set the vendor filter to one board. */
@@ -141,6 +143,7 @@ function CompanyLanderHeaderOf(p: CompanyLanderHeaderProps) {
       workModeAsOf={p.workModeAsOf}
       payStated={p.payStated}
       employerChipTip={p.employerChipTip}
+      hiringState={p.hiringState}
       boardReadAt={p.boardReadAt}
       headcount={(() => {
         const intel = p.profile?.intel.intel;
@@ -183,7 +186,10 @@ export function CompanyResultsLine({ model, shown, matching, boardReadAt }: {
   const total: { value: number; floor: boolean } | null = model.visitorFiltered ? (matching ?? null) : (model.openRoles as OpenRolesValue | null);
   // While the list loads the line keeps its place (R9): it used to appear
   // above the first card and push the list down when the reply landed.
-  if ((!total || shown <= 0) && !model.nameSettled) {
+  // So does a list that answered while its figure waits for the board's read
+  // stamp (round 14, lander-model boardReadSettled): the figure is coming.
+  const figureWaiting = !total && model.answerable && !model.visitorFiltered && model.variant !== "zero";
+  if (((!total || shown <= 0) && !model.nameSettled) || figureWaiting) {
     return <p aria-hidden="true" className="text-meta min-h-[2lh] sm:min-h-[1lh]" data-company-results-reserve="" />;
   }
   if (!total || shown <= 0) return null;
