@@ -268,7 +268,18 @@
       "compareBasisWeekFloorGroup": "At least this many: on one of its boards every role read was this new. Read {{ago}}",
       "compareAdded": "{{company}} added to the comparison",
       "compareRemoved": "{{company}} removed from the comparison",
-      "compareCellLoading": "Still reading"
+      "compareCellLoading": "Still reading",
+      "compareKept": "You can compare up to {{max}} companies. {{company}} is kept: add it once you remove one.",
+      "compareAlready": "{{company}} is already in the comparison",
+      "compareAddKept": "Add {{company}}",
+      "compareDropKept": "Don't add {{company}}",
+      "filteredBy": "Filtered by",
+      "filterChipQuery": "Name: “{{q}}”",
+      "filterChipRemove": "Remove filter: {{filter}}",
+      "clearAll": "Clear all",
+      "noMatchTry": "Take one filter off:",
+      "noMatchWithout_one": "Without “{{filter}}”: {{n}} match",
+      "noMatchWithout_other": "Without “{{filter}}”: {{n}} match"
     },
     "facts": {
       "countriesLabel": "Most roles in",

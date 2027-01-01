@@ -284,7 +284,19 @@
       "compareBasisWeekFloorGroup": "Pelo menos estas: em um dos seus quadros todas as vagas lidas eram tão novas. Lidas {{ago}}",
       "compareAdded": "{{company}} adicionada à comparação",
       "compareRemoved": "{{company}} retirada da comparação",
-      "compareCellLoading": "Ainda lendo"
+      "compareCellLoading": "Ainda lendo",
+      "compareKept": "Você pode comparar até {{max}} empresas. {{company}} fica guardada: adicione-a quando tirar uma.",
+      "compareAlready": "{{company}} já está na comparação",
+      "compareAddKept": "Adicionar {{company}}",
+      "compareDropKept": "Não adicionar {{company}}",
+      "filteredBy": "Filtrado por",
+      "filterChipQuery": "Nome: “{{q}}”",
+      "filterChipRemove": "Remover filtro: {{filter}}",
+      "clearAll": "Limpar tudo",
+      "noMatchTry": "Tire um filtro:",
+      "noMatchWithout_one": "Sem “{{filter}}”: {{n}} corresponde",
+      "noMatchWithout_many": "Sem “{{filter}}”: {{n}} correspondem",
+      "noMatchWithout_other": "Sem “{{filter}}”: {{n}} correspondem"
     },
     "facts": {
       "countriesLabel": "A maioria das vagas em",

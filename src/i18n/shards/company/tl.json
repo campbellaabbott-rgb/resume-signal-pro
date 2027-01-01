@@ -268,7 +268,18 @@
       "compareBasisWeekFloorGroup": "Hindi bababa rito: sa isa sa mga board nito, ganito kabago ang bawat trabahong binasa. Binasa {{ago}}",
       "compareAdded": "Idinagdag ang {{company}} sa paghahambing",
       "compareRemoved": "Inalis ang {{company}} sa paghahambing",
-      "compareCellLoading": "Binabasa pa"
+      "compareCellLoading": "Binabasa pa",
+      "compareKept": "Hanggang {{max}} kumpanya lang ang maihahambing. Itinabi ang {{company}}: idagdag ito kapag nag-alis ka ng isa.",
+      "compareAlready": "Nasa paghahambing na ang {{company}}",
+      "compareAddKept": "Idagdag ang {{company}}",
+      "compareDropKept": "Huwag idagdag ang {{company}}",
+      "filteredBy": "Naka-filter ayon sa",
+      "filterChipQuery": "Pangalan: “{{q}}”",
+      "filterChipRemove": "Alisin ang filter: {{filter}}",
+      "clearAll": "I-clear lahat",
+      "noMatchTry": "Mag-alis ng isang filter:",
+      "noMatchWithout_one": "Kung wala ang “{{filter}}”: {{n}} ang tumutugma",
+      "noMatchWithout_other": "Kung wala ang “{{filter}}”: {{n}} ang tumutugma"
     },
     "facts": {
       "countriesLabel": "Karamihan ng role sa",
