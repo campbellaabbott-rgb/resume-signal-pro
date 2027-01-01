@@ -145,8 +145,9 @@ export function JobAlertSignup({ params, label, page, className, surface = "boar
               </p>
               {/* AN ALERT ALREADY ON SENDS NOTHING NEW (audit M9). The answer is the
                   same whatever the address's state, so it cannot be used to learn
-                  who gets which alert; a reader re-asking for an alert they have
-                  waited here for a mail that never came. Said to everyone. */}
+                  who gets which alert, and no mail is sent; a reader who asked
+                  again for an alert they already had waited for a mail that never
+                  came. So this is said to everyone. */}
               <p className="mt-1 text-muted-foreground" data-alert-already-on="">
                 {t("jobAlerts.alreadyOn", "If this address already gets this alert, no new email is sent: the alert keeps coming as before.")}
               </p>

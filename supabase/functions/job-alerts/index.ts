@@ -148,12 +148,7 @@ function windowAnswer(j: unknown, since: string): unknown {
   return j;
 }
 
-/**
- * One mail, and never a throw. The SDK returns { error } for a refusal it can
- * read but THROWS on a network failure or a 5xx that is not JSON, and a throw
- * here ended the request with every other
- * alert the run had claimed stamped as mailed.
- */
+/** The run stamp (RUN_STAMP_KEY above). Never throws. */
 // deno-lint-ignore no-explicit-any
 async function stampRun(db: any, counts: { due: number; sent: number; givenBack: number; refused: number }) {
   const at = new Date().toISOString();
@@ -165,6 +160,12 @@ async function stampRun(db: any, counts: { due: number; sent: number; givenBack:
   }
 }
 
+/**
+ * One mail, and never a throw. The SDK returns { error } for a refusal it can
+ * read but THROWS on a network failure or a 5xx that is not JSON, and a throw
+ * here ended the request with every other
+ * alert the run had claimed stamped as mailed.
+ */
 async function sendMail(resend: Resend, mail: Parameters<Resend["emails"]["send"]>[0]): Promise<{ error: unknown }> {
   try {
     return { error: (await resend.emails.send(mail)).error ?? null };

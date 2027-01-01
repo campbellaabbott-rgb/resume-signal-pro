@@ -100,3 +100,13 @@ it("a claim that fails at once writes no stamp: that run did not happen", async 
   expect(res.status).toBe(500);
   expect(stamp()).toBeUndefined();
 });
+
+it("a stamp the database refuses never fails the run or changes what was sent", async () => {
+  claimOnce(["sent@example.com"]);
+  db.faults.push({ table: "job_board_meta", op: "upsert", error: { message: "statement timeout" } });
+  const res = await send();
+  expect(res.status).toBe(200);
+  expect(await res.json()).toMatchObject({ ok: true, sent: 1 });
+  expect(sent).toEqual(["sent@example.com"]);
+  expect(stamp()).toBeUndefined();
+});
