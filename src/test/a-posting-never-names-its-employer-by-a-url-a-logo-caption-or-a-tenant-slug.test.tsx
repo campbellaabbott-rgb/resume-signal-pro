@@ -189,7 +189,8 @@ describe("the data tables print display names (bake)", () => {
   });
 
   it("is handed both maps by the bake", () => {
-    expect(src).toMatch(/systemName: \(source\) => D\.systemLabel\(source\) \?\? String\(source \?\? ""\)/);
+    // Indexes r03: the bake names a system by its public label (publicSourceLabel).
+    expect(src).toMatch(/systemName: \(source\) => D\.publicSourceLabel\(source\) \?\? String\(source \?\? ""\)/);
     expect(src).toMatch(/companyName: \(token, stored\) => D\.employerName\(token, stored\)/);
   });
 });
