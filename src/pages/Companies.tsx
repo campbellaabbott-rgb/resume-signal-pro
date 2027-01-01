@@ -55,7 +55,7 @@ import { DirectoryInsights } from "@/components/companies/DirectoryInsights";
 import { KnownEmployers } from "@/components/companies/KnownEmployers";
 import { CategoryRails } from "@/components/companies/CategoryRails";
 import { buildRails, railCandidates } from "@/components/companies/category-rails";
-import { WELL_KNOWN, type KnownCategory } from "@/components/companies/well-known";
+import { KNOWN_CATEGORIES, WELL_KNOWN, type KnownCategory } from "@/components/companies/well-known";
 import { DirectoryGlance } from "@/components/companies/DirectoryGlance";
 import { DirectoryTable } from "@/components/companies/DirectoryTable";
 import { CompanyLetterNav } from "@/components/companies/CompanyLetterNav";
@@ -113,6 +113,8 @@ export function companyLinkScope(c: { token: string; tokens?: string[] }): strin
 
 /** Well-known tiles shown first, and how many more each "show more" adds. */
 const KNOWN_FIRST = 12;
+/** The sector a link may open the well-known rail on (companies round 18: the company page's sector peers link here). */
+const SECTOR_PARAM = "sector";
 const KNOWN_STEP = 24;
 /** How long after a twice-failed read the page asks once more by itself. */
 const QUIET_RETRY_MS = 15_000;
@@ -191,6 +193,18 @@ export default function Companies() {
   // reader's own count (compare-model seedCompare).
   const [compareFromFacts, setCompareFromFacts] = useState<ReadonlySet<string>>(new Set());
   const [searchParams, setSearchParams] = useSearchParams();
+  // ?sector=<sector> (companies round 18): a company page's "See every
+  // well-known employer in <sector>" link opens the sector rail on that
+  // sector and brings the well-known employers into view. Anything else in
+  // the parameter is ignored.
+  const sectorAsked = searchParams.get(SECTOR_PARAM);
+  useEffect(() => {
+    if (!sectorAsked || !(KNOWN_CATEGORIES as readonly string[]).includes(sectorAsked)) return;
+    setKnownCategory(sectorAsked as KnownCategory);
+    setKnownLimit(KNOWN_FIRST);
+    const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (f: () => void) => setTimeout(f, 0);
+    raf(() => document.getElementById("known-employers")?.scrollIntoView?.({ block: "start" }));
+  }, [sectorAsked]);
   // The comparison is written back to this tab's storage only once it has
   // been seeded from it: an empty first render must not erase it.
   const compareSeeded = useRef(false);

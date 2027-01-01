@@ -382,7 +382,12 @@
       "openRolesAsOf_one": "{{n}} open role · as of {{date}}",
       "openRolesAsOf_other": "{{n}} open roles · as of {{date}}",
       "title": "Also hiring in {{field}} (any country)",
-      "fieldLink": "See all {{field}} jobs"
+      "fieldLink": "See all {{field}} jobs",
+      "sectorTitle": "Similar employers in {{sector}}",
+      "sectorBasis": "Similar here means: well-known employers we file under {{sector}}, as we do this one, those whose newest open roles share the most fields with its own first.",
+      "sectorBasisOn": "Similar here means: well-known employers we file under {{sector}}, as we do this one, those whose newest open roles share the most fields with its own first (read {{date}}).",
+      "fieldBasis": "Similar here means: the employers with the most open roles in {{field}}, this employer's largest field, each read from its own hiring system.",
+      "sectorLink": "See every well-known employer in {{sector}}"
     },
     "subtitle": "Live jobs straight from {{companyPossessive}} own hiring system.",
     "subtitleGeneric": "Live jobs straight from this board's own hiring system.",

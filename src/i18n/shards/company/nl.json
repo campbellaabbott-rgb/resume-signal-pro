@@ -382,7 +382,12 @@
       "openRolesAsOf_one": "{{n}} open vacature · per {{date}}",
       "openRolesAsOf_other": "{{n}} open vacatures · per {{date}}",
       "title": "Werven ook in {{field}} (elk land)",
-      "fieldLink": "Alle vacatures in {{field}} bekijken"
+      "fieldLink": "Alle vacatures in {{field}} bekijken",
+      "sectorTitle": "Vergelijkbare werkgevers in {{sector}}",
+      "sectorBasis": "Vergelijkbaar betekent hier: bekende werkgevers die we net als deze onder {{sector}} indelen, eerst die waarvan de nieuwste open vacatures de meeste vakgebieden met de zijne delen.",
+      "sectorBasisOn": "Vergelijkbaar betekent hier: bekende werkgevers die we net als deze onder {{sector}} indelen, eerst die waarvan de nieuwste open vacatures de meeste vakgebieden met de zijne delen (gelezen op {{date}}).",
+      "fieldBasis": "Vergelijkbaar betekent hier: de werkgevers met de meeste open vacatures in {{field}}, het grootste vakgebied van deze werkgever, elk gelezen uit zijn eigen wervingssysteem.",
+      "sectorLink": "Alle bekende werkgevers in {{sector}} bekijken"
     },
     "subtitle": "Live vacatures rechtstreeks uit het eigen wervingssysteem van {{company}}.",
     "subtitleGeneric": "Live vacatures rechtstreeks uit het eigen wervingssysteem van dit vacaturebord.",
