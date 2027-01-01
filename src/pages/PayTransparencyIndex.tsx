@@ -33,7 +33,7 @@ import { useCompanyBoardHref } from "@/lib/seo/lander-manifest";
 // then the stored name), and each system cell the vendor's own name: the
 // baked table and this one say the same thing (SEO/GEO audit 2026-11-07, B02).
 import { employerName } from "@/lib/company-display";
-import { systemLabel } from "@/lib/listing/apply-url";
+import { publicSourceLabel } from "@/lib/public-source-label";
 import { foldToBoardCategories } from "@/lib/board-category-labels";
 // The dated study edition (get found round 21): the same section the bake prints.
 import { PayTransparencyStudy } from "@/components/studies/PayTransparencyStudy";
@@ -228,7 +228,7 @@ export default function PayTransparencyIndex() {
                 <tbody>
                   {(cov?.by_source ?? []).map((r) => (
                     <tr key={r.source} className="border-b border-border/50">
-                      <td className="py-2 pr-4">{systemLabel(r.source) ?? r.source}</td>
+                      <td className="py-2 pr-4">{publicSourceLabel(r.source) ?? r.source}</td>
                       <td className="py-2 pr-4 text-right tabular-nums">{fmt(r.total)}</td>
                       <td className="py-2 pr-4 text-right tabular-nums">{r.pay_pct}%</td>
                       <td className="py-2 text-right tabular-nums">{r.mode_pct}%</td>
