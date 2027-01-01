@@ -42,38 +42,46 @@ const input = (o: Partial<LanderInput> = {}): LanderInput => ({
 });
 
 describe("the company page draws its similar employers once", () => {
-  it("an employer page places them itself (rail, phone list, empty state): the foot draws none", () => {
+  const list = { postingOpen: false, results: "list" as const };
+  it("an employer page with results places them itself (rail, phone list after page one): the foot draws none", () => {
     const model = buildLanderModel(input());
     expect(model.sections.similar).toBe(true);
-    expect(similarFootPlacement(model, false)).toBeNull();
+    expect(similarFootPlacement(model, list)).toBeNull();
   });
 
-  it("a board with no open roles shows them in its empty state: the foot draws none, posting open or not", () => {
+  it("a board with no open roles shows them in its empty state: the foot draws none, in any state", () => {
     const model = buildLanderModel(input({ listTotal: 0, feedTotal: 0 }));
     expect(model.variant).toBe("zero");
-    expect(similarFootPlacement(model, false)).toBeNull();
-    expect(similarFootPlacement(model, true)).toBeNull();
+    for (const results of ["loading", "list", "none"] as const) {
+      expect(similarFootPlacement(model, { postingOpen: false, results })).toBeNull();
+      expect(similarFootPlacement(model, { postingOpen: true, results })).toBeNull();
+    }
   });
 
   it("an opened posting takes the desktop rail's place: the foot carries them on a desktop only", () => {
-    expect(similarFootPlacement(buildLanderModel(input()), true)).toBe("desktop");
+    expect(similarFootPlacement(buildLanderModel(input()), { postingOpen: true, results: "list" })).toBe("desktop");
   });
 
-  it("a page whose model has no similar section, or no model yet, keeps the foot's list everywhere", () => {
-    expect(similarFootPlacement(null, false)).toBe("everywhere");
-    expect(similarFootPlacement({ sections: { similar: false }, variant: "uncarried" } as never, false)).toBe("everywhere");
+  it("no results list (a filter that matched nothing, an error): the phone loses its list after page one, so the foot carries them on a phone only (review M1)", () => {
+    const filtered = buildLanderModel(input({ listTotal: 0, visitorFilters: ["remote"] as never }));
+    expect(filtered.variant).not.toBe("zero");
+    expect(similarFootPlacement(filtered, { postingOpen: false, results: "none" })).toBe("phone");
+    expect(similarFootPlacement(buildLanderModel(input({ agency: true })), { postingOpen: false, results: "none" })).toBe("phone");
   });
 
-  it("Jobs.tsx mounts the foot's <SimilarCompanies> only through that placement", () => {
+  it("nothing while the list is loading, and nothing where the model has no similar section (uncarried, review L1)", () => {
+    expect(similarFootPlacement(buildLanderModel(input()), { postingOpen: false, results: "loading" })).toBeNull();
+    expect(similarFootPlacement({ sections: { similar: false }, variant: "uncarried" } as never, { postingOpen: false, results: "none" })).toBeNull();
+    expect(similarFootPlacement(null, { postingOpen: false, results: "none" })).toBeNull();
+  });
+
+  it("Jobs.tsx mounts the foot's <SimilarCompanies> only through that placement, with the list chain's own state", () => {
     const code = readFileSync(resolve(ROOT, "src/pages/Jobs.tsx"), "utf8");
     const mounts = [...code.matchAll(/<SimilarCompanies companyToken=/g)];
-    expect(mounts.length).toBeGreaterThan(0);
-    expect(code).toMatch(/const similarFoot = similarFootPlacement\(landerModel, !!detailJob\)/);
-    for (const m of mounts) {
-      const before = code.slice(Math.max(0, m.index! - 400), m.index);
-      expect(before, "a <SimilarCompanies> mount not gated on similarFoot").toMatch(/similarFoot/);
-    }
-    expect(code).toMatch(/similarFoot === "desktop"\s*\n?\s*\?\s*<div className="hidden lg:block"><SimilarCompanies/);
+    expect(mounts).toHaveLength(1);
+    const before = code.slice(Math.max(0, mounts[0].index! - 500), mounts[0].index);
+    expect(before).toMatch(/const similarFoot = similarFootPlacement\(landerModel, \{ postingOpen: !!detailJob, results: loading \? "loading" : error \|\| jobs\.length === 0 \? "none" : "list" \}\)/);
+    expect(before).toMatch(/similarFoot === "desktop" \? "hidden lg:block" : "lg:hidden"/);
   });
 });
 
@@ -101,6 +109,11 @@ describe("a similar employer's row shows its logo or its initials", () => {
       expect(el.className).toMatch(/\bh-8\b/);
       expect(el.className).toMatch(/\bw-8\b/);
     }
+  });
+
+  it("a logo chunk that fails to load leaves the initials, never an error in the page (review L2)", () => {
+    const code = readFileSync(resolve(ROOT, "src/components/jobs/SimilarCompanies.tsx"), "utf8");
+    expect(code).toMatch(/import\("@\/components\/companies\/CompanyLogo"\)[\s\S]{0,120}\.catch\(\(\) => \(\{ default: [\s\S]{0,120}<CompanyMark/);
   });
 
   it("the module does not import the well-known list itself (the logo map stays in the directory's lazy chunk)", () => {

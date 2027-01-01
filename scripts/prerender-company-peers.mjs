@@ -8,10 +8,10 @@
  * other company page at all: each of the ~500 indexed company pages was a
  * leaf, reachable only from /companies, its letter page and the field pages.
  *
- * This module chooses and prints that list for the bake, from what the bake
+ * This module chooses and prints a list under the same heading for the bake, from what the bake
  * already holds: the field pages' employer lists (prerender-seo.mjs
  * `fieldEmployers`: every employer with an INDEXABLE page, under each of its
- * three largest fields that its own page links, with its roles in that field
+ * largest fields that its own page links, with its roles in that field
  * from get_company_intel, most first). So a company page links only pages
  * that are themselves indexed, never a noindex, canonicalised or stub page,
  * never a staffing agency or the federal listing site (the field lists leave
@@ -22,10 +22,21 @@
  *     (`peersField`), the same field React's list is ranked by;
  *   - the page's own board is left out, and so is any employer under the same
  *     printed name (one employer's several boards are one employer);
- *   - at most COMPANY_PEERS_MAX, in the field list's order (most of the
- *     field's roles first, then name);
+ *   - the page's NEIGHBOURS in the field list (review M2): up to half of
+ *     COMPANY_PEERS_MAX just above it (more of the field's roles) and the rest
+ *     just below (fewer), the window sliding inward at either end of the list,
+ *     printed in the list's order. Every page printing the field's top six
+ *     would have put one identical block on most pages of a field and hundreds
+ *     of links on six pages; neighbours give each page its own list and
+ *     spread the links over the field. A page the list does not hold gets the
+ *     list's first employers;
  *   - fewer than COMPANY_PEERS_MIN is no list: two links are not a list, and
  *     a block printed on some pages and not others is fine, a thin one is not.
+ *
+ * NOT THE SAME LIST AS REACT'S: React reads get_similar_companies (any board
+ * hiring in the field, by open roles, written page or not); the bake names
+ * only indexed employer pages, by the roles its intel read counts. Same
+ * heading, same field, same link under it.
  *
  * THE WORDS: the heading and the link under the list are the company shard's
  * English (companyProfile.similar.title / fieldLink), the words React prints,
@@ -62,22 +73,31 @@ export function peersField(counts, linked) {
 
 /**
  * Up to `max` employers from `employers` (the field's list, in its order)
- * other than this page's board and any employer under the same printed name,
- * or [] when fewer than COMPANY_PEERS_MIN remain.
+ * around this page's place in it, other than this page's board and any
+ * employer under the same printed name, or [] when fewer than
+ * COMPANY_PEERS_MIN remain.
  */
 export function companyPeers({ token, name, employers, max = COMPANY_PEERS_MAX }) {
-  const seen = new Set([peerNameKey(name)]);
-  const out = [];
+  const own = peerNameKey(name);
+  const seen = new Set();
+  const pool = [];
+  let at = -1;
   for (const e of Array.isArray(employers) ? employers : []) {
     if (!e || typeof e.token !== "string" || typeof e.name !== "string" || typeof e.href !== "string") continue;
-    if (e.token === token) continue;
+    if (e.token === token) { if (at < 0) at = pool.length; continue; }
     if (typeof e.n !== "number" || !Number.isFinite(e.n) || e.n <= 0) continue;
     const key = peerNameKey(e.name);
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    out.push({ token: e.token, name: e.name, n: e.n, href: e.href });
-    if (out.length >= max) break;
+    if (key === own) { if (at < 0) at = pool.length; continue; }
+    pool.push({ token: e.token, name: e.name, n: e.n, href: e.href });
   }
+  // `at` is where the page would sit in the pool: everything before it has more of the field's roles.
+  if (at < 0) at = 0;
+  const above = Math.floor(max / 2);
+  let start = Math.max(0, at - above);
+  start = Math.max(0, Math.min(start, pool.length - max));
+  const out = pool.slice(start, start + max);
   return out.length >= COMPANY_PEERS_MIN ? out : [];
 }
 
@@ -95,7 +115,7 @@ export function companyPeersHtml({ peers, field, fieldLabel, heading, linkText, 
   return `
           <section data-company-peers="">
           <h2>${esc(heading)}</h2>
-          <p>Other employers with a page of their own on this site whose three largest fields include ${label}, the most ${label} roles first. Each figure is that employer's ${label} roles in our read of its own hiring system${readOn ? `, read ${esc(readOn)}` : ""}; fields are our own sorting of each posting's title, never a label the employer applied. Staffing agencies and the federal listing site are left out.</p>
+          <p>Other employers with a page of their own on this site that name ${label} among their largest fields, the ones nearest this employer by ${label} roles, most first. Each figure is that employer's ${label} roles in our read of its own hiring system${readOn ? `, read ${esc(readOn)}` : ""}; fields are our own sorting of each posting's title, never a label the employer applied. Staffing agencies and the federal listing site are left out.</p>
           <ul>${rows}</ul>
           <p><a href="/jobs/field/${encodeURIComponent(field)}">${esc(linkText)}</a></p>
           </section>`;

@@ -43,7 +43,11 @@ import { isUsajobsBoard, type LanderModel } from "@/lib/company/lander-model";
 import { isBoardCategory } from "@/lib/job-board-categories";
 import { CompanyMark } from "@/components/companies/CompanyMark";
 
-const CompanyLogo = lazy(() => import("@/components/companies/CompanyLogo").then((m) => ({ default: m.CompanyLogo })));
+// A chunk that fails to load (a stale chunk after a deploy, a dropped line)
+// leaves the initials, never an error thrown into the page (review L2).
+const CompanyLogo = lazy(() => import("@/components/companies/CompanyLogo")
+  .then((m) => ({ default: m.CompanyLogo }))
+  .catch(() => ({ default: ({ name, className }: { name: string; tokens: readonly string[]; size?: "sm" | "md" | "lg"; className?: string }) => <CompanyMark name={name} size="sm" className={className} /> })));
 
 /** One 32 px box for the logo and for the initials that stand in while it loads, or for good. */
 const ROW_LOGO_BOX = "h-8 w-8 text-[11px]";
@@ -59,16 +63,28 @@ function RowLogo({ name, token }: { name: string; token: string }) {
 
 /**
  * WHERE THE FULL-WIDTH SECTION AT THE COMPANY PAGE'S FOOT GOES (round 17):
- * only where the lander does not already show the same employers. The lander
- * places them itself whenever its model has the section (the desktop rail,
- * the phone list after page one, or the empty state), except that on a
- * desktop an opened posting takes the rail's place, and the rail's list with
- * it: then the foot carries them on a desktop only ("desktop"). A model not
- * built yet places none, so the foot draws them everywhere, as before.
+ * only where the lander does not already show the same employers.
+ *   - No similar section in the model (uncarried: a token we do not carry,
+ *     whose reader the lander skips too): nowhere (review L1).
+ *   - A board with no open roles (zero): nowhere; its empty state lists them.
+ *   - A results list on screen: the desktop rail and the phone list after
+ *     page one carry them; but on a desktop an opened posting takes the
+ *     rail's place, and its list with it, so then the foot carries them on a
+ *     desktop only ("desktop").
+ *   - No results list (a filter that matched nothing, an error, a refused
+ *     read): the desktop rail still carries them, the phone list after page
+ *     one is not drawn, so the foot carries them on a phone only ("phone",
+ *     review M1), the way out when a filter found nothing.
+ *   - Still loading: nowhere yet.
  */
-export function similarFootPlacement(model: Pick<LanderModel, "sections" | "variant"> | null | undefined, postingOpen: boolean): "everywhere" | "desktop" | null {
-  if (!model?.sections.similar) return "everywhere";
-  if (postingOpen && model.variant !== "zero") return "desktop";
+export type SimilarResults = "loading" | "list" | "none";
+export function similarFootPlacement(
+  model: Pick<LanderModel, "sections" | "variant"> | null | undefined,
+  { postingOpen, results }: { postingOpen: boolean; results: SimilarResults },
+): "desktop" | "phone" | null {
+  if (!model?.sections.similar || model.variant === "zero") return null;
+  if (results === "none") return "phone";
+  if (results === "list" && postingOpen) return "desktop";
   return null;
 }
 

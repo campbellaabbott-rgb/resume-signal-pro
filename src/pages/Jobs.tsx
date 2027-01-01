@@ -7950,8 +7950,6 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // The employer readers, once per token, none on a board name two hiring
   // systems share (useCompanyProfile gates each on the model's sections).
   const landerProfile = useCompanyProfile(landerCompany ?? null, landerModel ?? NO_LANDER_MODEL, landerScope);
-  // The foot's similar employers, only where the lander shows none (round 17).
-  const similarFoot = similarFootPlacement(landerModel, !!detailJob);
   const landerRailShown = useRailSettled(!landerProfile.intel.loading && curveSettled, landerCompany ?? "");
   // The hiring record, assembled from the gated reading the page already
   // holds; the card re-derives no bar.
@@ -14553,11 +14551,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       {/* Lander hub: other companies hiring in this company's dominant field, only
           where the lander does not show them already (rail, phone list, empty
           state): companies round 17, the same six were drawn twice. */}
-      {landerCompany && !landerCollision && similarFoot ? (
-        similarFoot === "desktop"
-          ? <div className="hidden lg:block"><SimilarCompanies companyToken={landerCompany} /></div>
-          : <SimilarCompanies companyToken={landerCompany} />
-      ) : null}
+      {landerCompany && !landerCollision ? (() => {
+        // The results column's state, as the list's own chain decides it above.
+        const similarFoot = similarFootPlacement(landerModel, { postingOpen: !!detailJob, results: loading ? "loading" : error || jobs.length === 0 ? "none" : "list" });
+        return similarFoot ? <div className={similarFoot === "desktop" ? "hidden lg:block" : "lg:hidden"}><SimilarCompanies companyToken={landerCompany} /></div> : null;
+      })() : null}
       <Footer />
     </div>
   );

@@ -28,10 +28,25 @@ describe("which employers a company page names", () => {
     emp("ng", "Northrop Grumman", 300), emp("bjak", "BJAK", 200), emp("zed", "Zed", 100),
   ];
 
-  it("the field list's order, less the page's own board and any employer under the same printed name, at most six", () => {
+  it("the page's neighbours in the field list: three with more of its roles, three with fewer, in the list's order", () => {
+    // Anthropic sits third in the list, the other Accenture board is folded into Accenture:
+    // two above it, so the window takes those two and the four below.
     const peers = companyPeers({ token: "anthropic", name: "Anthropic", employers: field });
     expect(peers.map((p) => p.token)).toEqual(["accenture", "aecom", "leidos", "bosch", "ng", "bjak"]);
     expect(peers).toHaveLength(COMPANY_PEERS_MAX);
+  });
+
+  it("the window sits around the page, and slides inward at either end of the list (review M2)", () => {
+    const list = Array.from({ length: 20 }, (_, i) => emp(`e${i}`, `E${i}`, 100 - i));
+    const around = (i: number) => companyPeers({ token: `e${i}`, name: `E${i}`, employers: list }).map((p) => p.token);
+    expect(around(10)).toEqual(["e7", "e8", "e9", "e11", "e12", "e13"]);
+    expect(around(0)).toEqual(["e1", "e2", "e3", "e4", "e5", "e6"]);
+    expect(around(1)).toEqual(["e0", "e2", "e3", "e4", "e5", "e6"]);
+    expect(around(19)).toEqual(["e13", "e14", "e15", "e16", "e17", "e18"]);
+    // Two pages far apart in the field print different lists.
+    expect(around(4)).not.toEqual(around(15));
+    // A page the list does not hold gets the list's first employers.
+    expect(companyPeers({ token: "x", name: "X", employers: list }).map((p) => p.token)).toEqual(["e0", "e1", "e2", "e3", "e4", "e5"]);
   });
 
   it("another board of the page's own employer (same name, another token) is not a peer", () => {
@@ -80,6 +95,8 @@ describe("what the block prints", () => {
     expect(html).toContain("1,500 Engineering &amp; IT roles");
     expect(html).toContain("read 2027-01-01");
     expect(html).toMatch(/Staffing agencies and the federal listing site are left out\./);
+    expect(html).toContain("that name Engineering &amp; IT among their largest fields, the ones nearest this employer by Engineering &amp; IT roles");
+    expect(html).not.toMatch(/three largest/);
     expect(html).toContain('<a href="/jobs/field/engineering">See all Engineering &amp; IT jobs</a>');
   });
 
