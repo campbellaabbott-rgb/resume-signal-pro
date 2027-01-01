@@ -62,17 +62,42 @@ describe("the headline week on a Tuesday", () => {
     expect(body()).toMatch(/w\/o Dec 14\b/);
     expect(body()).not.toMatch(/w\/o Dec 21\b/);
     // Dec 14 against Dec 7: +2%. The Dec 21 change (-41%) is not printed.
-    expect(body()).toContain("2%");
+    expect(document.querySelector("[data-trends-answer]")!.textContent).toMatch(/2% more than the week before \(Dec 7 – Dec 13\)/);
     expect(body()).not.toContain("41%");
   });
 
   it("says the newer week is still filling in, and draws it dimmed with that label", async () => {
     const { container } = mount(cache(TUESDAY));
     await waitFor(() => expect(body()).toContain(READY));
-    expect(body()).toMatch(/week of Dec 21 is still filling in/);
+    expect(body()).toMatch(/week of Dec 21 (is still filling in|had not stopped changing)/);
     const labels = barLabels(container);
     expect(labels.find((l) => l.includes("Dec 21"))).toMatch(/filling in/);
     expect(labels.find((l) => l.includes("Dec 28"))).toMatch(/so far/);
+  });
+});
+
+describe("the headline week on a Wednesday, when the fence has dropped the oldest week", () => {
+  it("still prints the change between the two settled weeks", async () => {
+    // Wednesday 12:00: the week of Nov 30 is past the fence (and the SQL no
+    // longer returns it), Dec 21 is still filling in, so Dec 7 is the oldest
+    // row and the week before the headline week.
+    const rows = ROWS.slice(1);
+    rpc.mockImplementation((fn: string) => Promise.resolve({ data: fn === "get_stats_cache"
+      ? { computed_at: "2026-12-30T12:00:00+00:00", stale_parts: [], ghost_stats: RECORD, hiring_trends: rows, trending_categories: [] } : [] }));
+    render(<MemoryRouter><HiringTrends /></MemoryRouter>);
+    await waitFor(() => expect(body()).toContain(READY));
+    expect(document.querySelector("[data-trends-answer]")!.textContent).toMatch(/2% more than the week before \(Dec 7 – Dec 13\)/);
+  });
+});
+
+describe("a carried-forward weekly series", () => {
+  it("never calls its newest ended week settled, since its rows are older than the stamp", async () => {
+    rpc.mockImplementation((fn: string) => Promise.resolve({ data: fn === "get_stats_cache"
+      ? { computed_at: "2026-12-31T23:27:00+00:00", stale_parts: ["hiring_trends"], ghost_stats: RECORD, hiring_trends: ROWS, trending_categories: [] } : [] }));
+    render(<MemoryRouter><HiringTrends /></MemoryRouter>);
+    await waitFor(() => expect(body()).toContain(READY));
+    expect(body()).toMatch(/w\/o Dec 14\b/);
+    expect(body()).toMatch(/week of Dec 21 had not stopped changing when these weekly figures were counted/);
   });
 });
 

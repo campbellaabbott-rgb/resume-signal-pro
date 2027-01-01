@@ -34,6 +34,7 @@ import { EntryShareStudy } from "@/components/studies/EntryShareStudy";
 // one array now. See src/config/ats-vendors.ts.
 import { SERVING_SOURCE_LIST } from "@/config/ats-vendors";
 import { VERIFY_ON_VIEW_AFTER_HOURS } from "@/lib/seo/source-copy";
+import { FRESH_FENCE_DAYS } from "@/lib/hiring-trends-trust";
 
 /** A tile that has not been answered yet, drawn INSTEAD of "—" while the read
  *  is in flight, so loading cannot be mistaken for a missing figure (the
@@ -124,7 +125,7 @@ export default function EntryLevelIndex() {
         }
         if (srow) setStats(srow);
         if (Array.isArray(l.data)) setLeaders(l.data as Leader[]);
-        if (srow || Array.isArray(l.data)) setBasis({ kind: "live" });
+        if (srow) setBasis({ kind: "live" });
         setStatus(srow ? "ready" : "unavailable");
       } catch {
         /* RPCs not deployed yet — page still renders its explainer */
@@ -191,7 +192,8 @@ export default function EntryLevelIndex() {
         {status === "unavailable" && (
           <p data-entry-unavailable className="rounded-xl border border-border bg-muted/20 p-4 mb-8 text-sm text-muted-foreground">
             We could not read the early-career counts just now. We would rather say so than print a figure we have not
-            counted; reload the page to try again, or browse the entry-level openings directly below.
+            counted. Reload the page to try again, or{" "}
+            <Link to="/jobs?experience=entry" className="text-primary hover:underline">browse the entry-level openings</Link> on the live board.
           </p>
         )}
         {status !== "unavailable" && (
@@ -302,8 +304,9 @@ export default function EntryLevelIndex() {
                 the board re-asks the employer when a posting is OPENED and our
                 last read is older than VERIFY_ON_VIEW_AFTER_HOURS, where the
                 system allows it -- the Ghost Job Index's own sentence. */}
-            <li>· Every posting comes straight from the company's official applicant-tracking feed. A posting whose company-stated date passes 30 days leaves the board; one with no stated date is kept and shows no age rather than a guessed one.</li>
-            <li>· {t("ghostIndex.methodRecheck", { hours: VERIFY_ON_VIEW_AFTER_HOURS })}</li>
+            <li>· Every posting comes straight from the company's official applicant-tracking feed. A posting whose company-stated date passes {FRESH_FENCE_DAYS} days leaves the board; one with no stated date is kept and shows no age rather than a guessed one.</li>
+            {/* English, as every line around it is: this page's body is not translated. */}
+            <li>· {t("ghostIndex.methodRecheck", { hours: VERIFY_ON_VIEW_AFTER_HOURS, lng: "en" })}</li>
             <li>· Numbers on this page are counted from the board once an hour — the same postings you can browse and apply to — and the time of the last count is printed at the top.</li>
           </ul>
           <div className="mt-4 flex flex-wrap gap-4">

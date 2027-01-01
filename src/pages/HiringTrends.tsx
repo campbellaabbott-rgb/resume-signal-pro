@@ -25,7 +25,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { isBoardCategory } from "@/lib/job-board-categories";
 import { WeeklyBars } from "@/components/DataViz";
 import { HowWeMeasure } from "@/components/HowWeMeasure";
-import { closureVerdict, heldClosureSentence, remoteShareOf, weekInsideFence, weekSettled, WEEK_ADMIT_DAYS, type ClosureRecord } from "@/lib/hiring-trends-trust";
+import { closureVerdict, heldClosureSentence, remoteShareOf, weekInsideFence, weekSettled, FRESH_FENCE_DAYS, WEEK_ADMIT_DAYS, type ClosureRecord } from "@/lib/hiring-trends-trust";
 // The two weeks the field table compares (DS-1.29), one rule shared with the bake.
 import { fieldWeeks } from "@/lib/field-weeks";
 
@@ -133,10 +133,18 @@ export default function HiringTrends() {
   // judged at the rows' own stamp, or now for a live read that has none.
   const current = weeks.length > 0 ? weeks[weeks.length - 1] : null;
   const settledAt = stamp?.at ?? null;
-  const isSettled = (w: WeekRow) => w !== current && weekSettled(w.week_start, settledAt);
+  // A CARRIED series was computed by an earlier run than the stamp, at a time
+  // we do not know, so the newest ended week may still have been filling in
+  // when its rows were counted: it is never called settled (review, round 1).
+  const carriedTrends = !!stamp?.carried.includes("hiring_trends");
+  const newestEnded = weeks.length > 1 ? weeks[weeks.length - 2] : null;
+  const isSettled = (w: WeekRow) => w !== current && weekSettled(w.week_start, settledAt)
+    && !(carriedTrends && w === newestEnded);
   const complete = weeks.filter(isSettled);
-  /** Weeks that have ended but are still admitting postings (newest last). */
-  const fillingIn = weeks.filter((w) => w !== current && !isSettled(w));
+  /** Weeks that have ended but are still admitting postings (newest last); a
+   *  row whose week does not parse is in neither list. */
+  const fillingIn = weeks.filter((w) => w !== current && !isSettled(w)
+    && Number.isFinite(Date.parse(`${String(w.week_start).slice(0, 10)}T00:00:00Z`)));
   const lastFull = complete.length > 0 ? complete[complete.length - 1] : null;
   const prevFull = complete.length > 1 ? complete[complete.length - 2] : null;
   // Week-over-week ratios need BOTH weeks fully observed. Postings that
@@ -144,8 +152,18 @@ export default function HiringTrends() {
   // so a week we only partially observed has a structurally low count and any
   // ratio against it ("+19,000%") would be a lie of framing. Proxy for "prevFull
   // was fully observed": the week before it already had counted postings.
-  const beforePrev = complete.length > 2 ? complete[complete.length - 3] : null;
-  const wowMature = !!beforePrev && beforePrev.new_postings > 0;
+  //
+  // The week before prevFull is looked up in the whole series, not only the
+  // settled weeks. And since the 30-day fence drops the oldest week every
+  // Wednesday while the newest is still filling in, prevFull is then the
+  // oldest row drawn: it is also mature when the closure record (the series'
+  // epoch) is older than the fence plus a week, so every drawn week postdates
+  // the epoch (review, round 1: the change vanished each Wednesday).
+  const prevIdx = prevFull ? weeks.indexOf(prevFull) : -1;
+  const beforePrev = prevIdx > 0 ? weeks[prevIdx - 1] : null;
+  const recordDays = Number((ghost as { observed_days?: unknown } | null)?.observed_days);
+  const wowMature = (!!beforePrev && beforePrev.new_postings > 0)
+    || (Number.isFinite(recordDays) && recordDays > FRESH_FENCE_DAYS + 7);
   const wow = wowMature && lastFull && prevFull && prevFull.new_postings > 0
     ? Math.round((100 * (lastFull.new_postings - prevFull.new_postings)) / prevFull.new_postings)
     : null;
@@ -236,9 +254,14 @@ export default function HiringTrends() {
 
         {fillingIn.length > 0 && lastFull && (
           <p data-trends-filling-in className="text-xs text-muted-foreground -mt-5 mb-8">
-            The week of {weekLabel(fillingIn[fillingIn.length - 1].week_start)} is still filling in: a posting can take up to{" "}
-            {WEEK_ADMIT_DAYS} days to reach us, so that week is drawn dimmed and the figures below are for the last week that
-            has stopped changing. It settles on {settlesOn(fillingIn[fillingIn.length - 1].week_start)} (UTC).
+            {(() => {
+              const w = fillingIn[fillingIn.length - 1].week_start;
+              const settleMs = Date.parse(`${w.slice(0, 10)}T00:00:00Z`) + (7 + WEEK_ADMIT_DAYS) * 86_400_000;
+              const lead = carriedTrends || settleMs <= Date.now()
+                ? `The week of ${weekLabel(w)} had not stopped changing when these weekly figures were counted`
+                : `The week of ${weekLabel(w)} is still filling in`;
+              return `${lead}: a week counts the postings we first saw within ${WEEK_ADMIT_DAYS} days of their own date, so it can still grow ${carriedTrends || settleMs <= Date.now() ? "after it ends" : `until ${settlesOn(w)} (UTC)`}. It is drawn dimmed, and the figures below are for the last week that had stopped changing.`;
+            })()}
           </p>
         )}
 
