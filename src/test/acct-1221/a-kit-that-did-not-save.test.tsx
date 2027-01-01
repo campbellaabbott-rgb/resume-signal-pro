@@ -66,7 +66,9 @@ describe("a kit whose save fails", () => {
     expect(onKit).not.toHaveBeenCalled();
     expect(h.toasts.join(" | ")).not.toMatch(/Prepped/);
     expect(h.invoke, "the second job is not written against a database refusing saves").toHaveBeenCalledTimes(2);
-    expect(leaving(), "leaving the page warns").toBe(true);
+    // The leave warning is added by a passive effect after the alert commits, so it can land a tick after the alert shows
+    // (CI 53064880071 saw the alert first, the "changed no row" case, 38 ms).
+    await waitFor(() => expect(leaving(), "leaving the page warns").toBe(true), SLOW);
 
     // Still failing: still there, still said.
     fireEvent.click(screen.getByRole("button", { name: "Try saving again" }));
