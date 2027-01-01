@@ -118,7 +118,9 @@ import {
 // .126's last (Metric Search; E-gineering and Techstra Solutions last, with the agency label). 45,179 boards.
 // 2026-12-30.7 (board .128, free jobs search R7): the catalogue copy gains `board` (a source-scoped company key's vendor
 // name) and appends 16 boards after .127's last (Techstra Solutions): 12 object rows with board, 4 spaced Ashby. 45,195 boards.
-export const BUILD_VERSION = "2026-12-30.7";
+// 2027-01-01.1 (board .135, room): the catalogue copy spells each field separator as the escape \v again (raw line breaks
+// kept), as job-board's sources.ts does; the 45,195 boards it decodes to are .128's, byte for byte.
+export const BUILD_VERSION = "2027-01-01.1";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────
 export const LAYOFF_LOOKBACK_DAYS = 90;

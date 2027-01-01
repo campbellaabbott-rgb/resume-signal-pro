@@ -9,7 +9,7 @@ perk key ships unpublished, and the lander's perks block is phase 2.
 
 | Piece | What it is |
 |---|---|
-| `supabase/functions/_shared/perks-extract.ts` | The frozen prototype extractor (sha1 c9c0cf6f), decisions unchanged, plus the stored encoding. Imported by employer-profiles only. |
+| `supabase/functions/employer-profiles/perks-extract.ts` | The frozen prototype extractor (sha1 c9c0cf6f), decisions unchanged, plus the stored encoding. Imported by employer-profiles only. |
 | `supabase/functions/employer-profiles` (`employer-profiles.2026-10-12.2`) | `sweep` (cron key only) and four owner actions (`audit_status`, `audit_draw`, `audit_record`, `audit_pause`, admin key only). `verify_jwt = false`. |
 | `20261012110000` | Eleven private tables (RLS on, no policy, every client privilege revoked), the sweep's take and store, the nightly rollup, the lease, the owner's audit functions, and the reader `get_employer_perks(p_token)`, which also names the keys live right now (`published_keys`, read by the phase-2 lander block) and shows a stated visa limit only on three postings or more (the draw holds the same bar). |
 | `20261012110100` | `client_callable_census()` re-issued whole with the reader on its anon list. |
@@ -46,7 +46,7 @@ job-board is not touched.
 ## What the reader may say, and when
 
 - **English postings only.** Every posting is marked `english` when read
-  (`isEnglishText` in `_shared/perks-extract.ts`: the Latin script and the
+  (`isEnglishText` in `employer-profiles/perks-extract.ts`: the Latin script and the
   share of English function words against those of the other languages the
   extractor's headings name; a posting it cannot place is not English). The
   rollup counts only English postings, in k and in n, so a key that passes its
