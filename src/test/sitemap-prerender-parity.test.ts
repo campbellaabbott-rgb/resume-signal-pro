@@ -126,7 +126,11 @@ const PRIVATE_PREFIXES = ["/dev/", "/admin/", "/r/"];
 // /jobs/no-degree (get-found round 6): the bake writes it only once the
 // no-degree filter's client wiring (src/lib/no-degree-filter.ts) is in the
 // tree; until then the host's fallback answers it, noindex (round 2's worker).
-const KNOWN_FALLBACK_ROUTES = ["/privacy", "/terms", "/jobs/no-degree"];
+// /privacy and /terms left it in full debug D2 (2026-12-31): the bake has
+// written both through its legal() helper since get-found round 2, which the
+// write({ path }) match below could not see, so the list exempted two pages
+// that exist and the "stale entry" check passed without looking.
+const KNOWN_FALLBACK_ROUTES = ["/jobs/no-degree"];
 
 const PRERENDERED_PATHS = (): Set<string> => {
   const src = readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8")
@@ -154,7 +158,12 @@ const PRERENDERED_PATHS = (): Set<string> => {
   const hubs = /for \(const hub of armedHubs\)/.test(src) && /write\(\{\s*path: hub\.path,/.test(src)
     ? [...readFileSync(resolve(ROOT, "src/data/demand-hubs.ts"), "utf8").matchAll(/hub\(\{ slug: "([a-z-]+)"([^\n]*)/g)].filter((m) => !m[2].includes("waitsOn")).map((m) => `/jobs/${m[1]}`)
     : [];
-  return new Set([...literal, ...landings, ...apiPages, ...hubs]);
+  // The legal pages are written through one helper (`legal("/terms", …)`),
+  // so each call site counts as that page's write.
+  const legalPages = /const legal = \(path, key,/.test(src)
+    ? [...src.matchAll(/\blegal\("(\/[a-z-]+)",/g)].map((m) => m[1])
+    : [];
+  return new Set([...literal, ...landings, ...apiPages, ...hubs, ...legalPages]);
 };
 
 describe("every public route in the router has a prerendered page", () => {

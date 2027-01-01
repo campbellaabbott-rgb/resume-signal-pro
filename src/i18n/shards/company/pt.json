@@ -21,7 +21,9 @@
       "moreThis": "Mais ações para este portal",
       "watchBoards": "Acompanhar os portais chamados «{{token}}»",
       "watchGeneric": "Acompanhar o portal «{{label}}»",
-      "watchThis": "Acompanhar este portal"
+      "watchThis": "Acompanhar este portal",
+      "compare": "Comparar",
+      "compareWith": "Comparar {{company}} com outras empresas"
     },
     "agency": {
       "banner": "Este é o portal de uma agência de recrutamento. As vagas aqui são normalmente para os clientes dela."
@@ -281,17 +283,33 @@
       "followLabel": "Seguir {{company}}: receber as novas vagas",
       "compareBasisWeekFloorGroup": "Pelo menos estas: em um dos seus quadros todas as vagas lidas eram tão novas. Lidas {{ago}}",
       "compareAdded": "{{company}} adicionada à comparação",
-      "compareRemoved": "{{company}} retirada da comparação"
+      "compareRemoved": "{{company}} retirada da comparação",
+      "compareCellLoading": "Ainda lendo",
+      "compareKept": "Você pode comparar até {{max}} empresas. {{company}} fica guardada: adicione-a quando tirar uma.",
+      "compareAlready": "{{company}} já está na comparação",
+      "compareAddKept": "Adicionar {{company}}",
+      "compareDropKept": "Não adicionar {{company}}",
+      "filteredBy": "Filtrado por",
+      "filterChipQuery": "Nome: “{{q}}”",
+      "filterChipRemove": "Remover filtro: {{filter}}",
+      "clearAll": "Limpar tudo",
+      "noMatchTry": "Tire um filtro:",
+      "noMatchWithout_one": "Sem “{{filter}}”: {{n}} corresponde",
+      "noMatchWithout_many": "Sem “{{filter}}”: {{n}} correspondem",
+      "noMatchWithout_other": "Sem “{{filter}}”: {{n}} correspondem",
+      "arrowSpoken": "para"
     },
     "facts": {
       "countriesLabel": "A maioria das vagas em",
       "countriesLabelPooled": "A maioria das vagas de todo o sistema de recrutamento de {{company}} em",
       "payLabel": "Salário indicado em",
-      "payValue": "{{k}} de {{n}}",
       "systemLabel": "Sistema de recrutamento",
       "workMode": "{{remote}} remotas · {{hybrid}} híbridas · {{onsite}} presenciais · {{unstated}} sem indicação",
       "workModeLabel": "Modalidade",
-      "headcountLabel": "Funcionários"
+      "headcountLabel": "Funcionários",
+      "bandSmall": "empresa pequena",
+      "payValueNewest": "{{k}} das suas {{n}} vagas mais recentes",
+      "payValueNewestBoards": "{{k}} das {{n}} vagas mais recentes nos seus {{boards}} portais"
     },
     "factsLabel": "Sobre este portal",
     "h1Generic": "Vagas no portal «{{label}}»",
@@ -326,8 +344,9 @@
       "floorPooled_many": "Base típica da faixa salarial indicada: {{amount}} · mediana de {{m}} anúncios em {{currency}} em todo o sistema de recrutamento desta empresa",
       "floorPooled_other": "Base típica da faixa salarial indicada: {{amount}} · mediana de {{m}} anúncios em {{currency}} em todo o sistema de recrutamento desta empresa",
       "read": "lido a {{date}}",
-      "stated": "Salário indicado em {{k}} de {{n}} anúncios",
-      "title": "Salário"
+      "title": "Salário",
+      "statedNewest": "Salário informado em {{k}} das {{n}} vagas abertas datadas mais recentes, lido {{ago}}.",
+      "statedNewestBoards": "Salário informado em {{k}} das {{n}} vagas abertas datadas mais recentes nos seus {{boards}} portais, lido {{ago}}."
     },
     "perks": {
       "basis": "Lido do texto dos seus próprios anúncios abertos escritos em inglês; anúncios noutras línguas ainda não são lidos. Um visto significa que pelo menos {{strongPct}}% dos anúncios que conseguimos ler nesse país o indicam; um ponto significa que pelo menos {{minK}} de pelo menos {{minN}} anúncios, e pelo menos {{minPct}}%, o indicam. Só mostramos benefícios cuja leitura conferimos. «Pelo menos» porque o nosso leitor pode falhar uma menção.",
@@ -389,7 +408,8 @@
       "openRolesAsOf_one": "{{n}} vaga aberta · a {{date}}",
       "openRolesAsOf_other": "{{n}} vagas abertas · a {{date}}",
       "openRolesAsOf_many": "{{n}} vagas abertas · a {{date}}",
-      "title": "Também a contratar em {{field}} (qualquer país)"
+      "title": "Também a contratar em {{field}} (qualquer país)",
+      "fieldLink": "Ver todas as vagas em {{field}}"
     },
     "subtitle": "Vagas ao vivo diretamente do próprio sistema de recrutamento de {{company}}.",
     "subtitleGeneric": "Vagas ao vivo diretamente do próprio sistema de recrutamento deste portal.",
@@ -459,6 +479,12 @@
       "seeAll": "Todas as {{figure}} empresas sob {{letter}}",
       "navLabel": "Empresas A–Z",
       "readFailed": "Não foi possível ler a lista agora; todas as empresas com página própria estão no índice de empresas."
+    },
+    "railLoading": "Carregando o que sabemos sobre este empregador",
+    "hiringState": {
+      "noGrowth": "Sem subida acima do nosso limiar: o portal não publicou ao mesmo tempo {{minNet}}+ vagas a mais e {{minRate}}%+ a mais do que {{days}} dias antes, e não vimos um padrão de vagas retiradas que ficaram retiradas.",
+      "unknown": "Ainda sem leitura de contratação: {{reason}}. Uma lacuna no nosso registro, não uma leitura da sua contratação.",
+      "closesUnread": "ainda não conseguimos ler um padrão de vagas retiradas que ficam retiradas"
     }
   }
 }

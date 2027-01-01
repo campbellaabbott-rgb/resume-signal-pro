@@ -24,6 +24,7 @@ import { APPENDED_124, REPOINTED_124, TWINS_124, as123, twins123 } from "./as123
 import { as124 } from "./as124";
 import { as126 } from "./as126";
 import { as127 } from "./as127";
+import { as128 } from "./as128";
 import { as122 } from "./as122";
 import { ashbyGate } from "../helpers/ashby-gate";
 import { EMPLOYER_ALIASES } from "../../../supabase/functions/job-board/employer-aliases";
@@ -41,8 +42,8 @@ type Fx = {
 };
 const FX = JSON.parse(readFileSync(resolve(__dirname, "../fixtures/board-1230-startup-corporate-r3.json"), "utf8")) as Fx;
 /** The catalogue as .124 left it: .125 (free jobs search R3, board-1230/as124.ts) is undone first. */
-const JOB_SOURCES = as124(as126(as127(LIVE_SOURCES)));
-const COPY = as124(as126(as127(LIVE_COPY)));
+const JOB_SOURCES = as124(as126(as127(as128(LIVE_SOURCES))));
+const COPY = as124(as126(as127(as128(LIVE_COPY))));
 const INDEX = readFileSync(resolve(__dirname, "../../../supabase/functions/job-board/index.ts"), "utf8");
 const listOf = (name: string) => [...(new RegExp(`const ${name}: readonly string\\[\\] = \\[([\\s\\S]*?)\\];`).exec(INDEX)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;

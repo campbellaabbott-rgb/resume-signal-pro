@@ -369,6 +369,31 @@ export function rowMatches(v: RowView, f: DirectoryFilters): boolean {
   return true;
 }
 
+/**
+ * THE FILTERS ON, ONE BY ONE (round 13). Each active filter as its own
+ * removable piece, in the toolbar's order, with the filters that would be
+ * left without it. The directory prints them as chips under the toolbar,
+ * and the empty state uses `without` to say how many of the companies read
+ * so far each removal would bring back: a count over the same rows and the
+ * same rules as the match line, never a guess about rows not yet read.
+ */
+export type ActiveFilterKey = "query" | "country" | "remote" | "hybrid" | "pay" | "entry" | "growing";
+export interface ActiveFilter { key: ActiveFilterKey; without: DirectoryFilters }
+export function activeFilters(f: DirectoryFilters): ActiveFilter[] {
+  const out: ActiveFilter[] = [];
+  if (f.query.trim() !== "") out.push({ key: "query", without: { ...f, query: "" } });
+  if (f.country !== "") out.push({ key: "country", without: { ...f, country: "" } });
+  for (const m of ["remote", "hybrid"] as const) if (f.modes.includes(m)) out.push({ key: m, without: { ...f, modes: f.modes.filter((x) => x !== m) } });
+  if (f.pay) out.push({ key: "pay", without: { ...f, pay: false } });
+  if (f.entry) out.push({ key: "entry", without: { ...f, entry: false } });
+  if (f.growing) out.push({ key: "growing", without: { ...f, growing: false } });
+  return out;
+}
+/** How many of `views` match once one filter is taken off; distinct rows, as the list shows them. */
+export function matchesWithout(views: RowView[], a: ActiveFilter): number {
+  return distinctViews(views).filter((v) => rowMatches(v, a.without)).length;
+}
+
 /** Sorted copies; a row with no figure for the sort sinks below every row with one, in list order. */
 export function sortRows(views: RowView[], sort: DirectorySort): RowView[] {
   if (sort === "name") {

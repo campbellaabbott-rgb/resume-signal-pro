@@ -36,13 +36,14 @@ import { as123, twins123 } from "./board-1230/as123";
 import { as124 } from "./board-1230/as124";
 import { as126 } from "./board-1230/as126";
 import { as127 } from "./board-1230/as127";
+import { as128 } from "./board-1230/as128";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const tokenOf = (k: string) => k.slice(k.indexOf(":") + 1);
 /** The catalogue as .104-.110 left it: .111's demand adds undone (helpers/board-111-demand.ts). */
-const JOB_SOURCES = as110(as121(as122(as123(as124(as126(as127(LIVE_SOURCES)))))));
+const JOB_SOURCES = as110(as121(as122(as123(as124(as126(as127(as128(LIVE_SOURCES))))))));
 const KEYS = JOB_SOURCES.map(key);
 const HAS = new Set(KEYS);
 const BY_KEY = new Map(JOB_SOURCES.map((s) => [key(s), s] as [string, JobSource]));

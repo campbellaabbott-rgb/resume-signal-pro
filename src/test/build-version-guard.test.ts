@@ -346,7 +346,14 @@ const PINNED = {
   // (c30d951302ced3b2 was .125's sourcesHash), the proof no board moved.
   // 2026-09-09.127: 356 boards appended in that form (free jobs search R6; 4211cc34c797066e was .126's sourcesHash).
   // 2026-09-09.128: JobSource gains `board` and 16 boards are appended (free jobs search R7; 654a550bb68b43fd was .127's).
-  sourcesHash: "07bde8138d93e80d",
+  // 2026-09-09.135: FORM ONLY again. Every field separator is the escape \v, record line breaks stay raw
+  // (scripts/catalogue-respell.mjs): Lovable refused .130's upload, whose raw U+000B separators cost its escaped
+  // measure six bytes each (scripts/job-board-upload-size.mjs). catalogSize and catalogHash UNCHANGED from .128's
+  // (07bde8138d93e80d was .128/.130's sourcesHash), the proof no board moved.
+  // 2026-09-09.137: 204 boards appended in .135's \v form (free jobs search R12, was .133 on .128; cd95720188de24a5
+  // was .135/.136's sourcesHash).
+  // 2026-09-09.138: 69 boards appended (free jobs search R13; 9091273c791dffa3 was .137's sourcesHash).
+  sourcesHash: "3a8e2dbb47f7574b",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -433,8 +440,14 @@ const PINNED = {
   // `board` as an object row) and 4 spaced Ashby boards as a new packed literal, all after Techstra Solutions; no board's
   // place, token or field moves (b49f9f81d1022129 was .127's catalogHash; this fingerprint does not read `board`, which
   // src/test/board-1230/a-board-another-system-names-joins-under-its-own-company-key.test.ts pins).
-  catalogSize: 45_195,
-  catalogHash: "0a7831ed750db61d",
+  // 45,399 since 2026-09-09.133, UP 204: free jobs search R12 (src/test/fixtures/board-1230-free-jobs-search-r12.json).
+  // 204 boards of the rest of the H-1B LCA / PERM filers on cleared vendors are appended after Verto Education (seven
+  // agencies last, with the label); no board's place moves (0a7831ed750db61d was .128-.132's catalogHash).
+  // 45,468 since 2026-09-09.138, UP 69: free jobs search R13 (src/test/fixtures/board-1230-free-jobs-search-r13.json).
+  // 67 Teamtailor / Personio / Recruitee boards employers' own sites named (the agency last), two source-scoped boards are
+  // appended after Cloudywing Technologies; no board's place moves (bbccef0924d9af9c was .133/.137's catalogHash).
+  catalogSize: 45_468,
+  catalogHash: "7ba2512aeebc15c3",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1726,7 +1739,19 @@ const PINNED = {
   // 2026-09-09.130 (free jobs search R9-A, feat/1231-free-jobs-search-r9): Recruitee's career-site path (recruitee-page.ts),
   // the keyless API kept until 2027-02-03 or its first 401/410. sources.ts and the catalog unchanged. .129 is held by the
   // full-debug D1 patch (fix/1231-debug-d1-search); whichever lands second takes the next free number.
-  buildVersion: "2026-09-09.130",
+  // 2026-09-09.135 (fix/0101-job-board-size): Lovable refused .130 as too large (roadmap.md, ef0e22f50), so .130 never
+  // deployed; .131-.134 are held (.131 parked JOIN, .132 free jobs R11, .133 R12, .134 window-90 W2). This build drops
+  // n1602's dated greenhouse pay entry from OUR_READING_CHANGED (its window closed 2026-12-31) and frees upload room.
+  // First commit: sources.ts and the catalog unchanged. Second: sources.ts respelled (\v field separators, sourcesHash
+  // above, catalogHash and catalogSize held) and eleven single-user files leave _shared for their function's folder.
+  // 2026-09-09.136 (free jobs search R11, feat/1231-free-jobs-search-r11): the application-questions action reads a
+  // Recruitee offer's own page first (_shared/recruitee-offer.ts). sources.ts and the catalog unchanged. .131 is the
+  // parked JOIN reader (feat/1231-free-jobs-search-r10). Was .132; re-stamped .136 on top of .135.
+  // 2026-09-09.137 (free jobs search R12, feat/1231-free-jobs-search-r12; was .133 before .135): catalogue only
+  // (sources.ts CHANGED, catalogSize 45,399, above); index.ts changes only this constant.
+  // 2026-09-09.138 (free jobs search R13, feat/0101-free-jobs-search-r13): catalogue only (sources.ts CHANGED,
+  // catalogSize 45,468, above); index.ts changes only this constant.
+  buildVersion: "2026-09-09.138",
 };
 
 /**

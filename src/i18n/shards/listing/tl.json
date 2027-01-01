@@ -99,7 +99,11 @@
     "page": {
       "breadcrumb": "Breadcrumb",
       "jobs": "Mga trabaho",
-      "moreFieldJobs": "Iba pang trabaho sa {{field}}"
+      "moreFieldJobs": "Iba pang trabaho sa {{field}}",
+      "goneNextHeading": "Saan susunod na hahanap",
+      "goneSearchRole": "Hanapin ang “{{title}}” sa live na board",
+      "goneEmployerRoles": "Lahat ng bukas na posisyon sa {{employer}}",
+      "goneEmployerRolesPlain": "Lahat ng bukas na posisyon sa employer na ito"
     },
     "more": {
       "heading": "Iba pang trabaho sa {{employer}}",

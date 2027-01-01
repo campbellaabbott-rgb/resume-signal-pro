@@ -16,6 +16,12 @@
  *     the module builds, board for board and field for field, under the new spelling, so no guard went blind;
  *  3. the room stays made: no packed literal falls back to the escaped form, and no record line is one an editor or a
  *     line-based tool would change (trailing whitespace, or a line that opens like a comment).
+ *
+ * JOB-BOARD .135 (fix/0101-job-board-size) KEEPS THE RAW LINE BREAKS AND WRITES EACH FIELD SEPARATOR AS \v AGAIN.
+ * Lovable refused .130 as too large while .119-.125, with more raw bytes, deployed: its upload measure escapes control
+ * characters, so a raw U+000B (six bytes as JSON writes it) costs more than the escape \v (two bytes, three in JSON).
+ * scripts/job-board-upload-size.mjs has the table; scripts/catalogue-respell.mjs does the respelling. (1) and (2) hold
+ * unchanged, byte for byte; (3) now pins raw line breaks and \v field escapes, and no raw U+000B.
  * When a later build moves a board, judge (1) through that build's inverse (as the as12x files do) before hashing.
  */
 import { describe, expect, it } from "vitest";
@@ -27,15 +33,20 @@ import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/
 import { CATALOG, CODE_SOURCE, RAW_SOURCE } from "../helpers/catalog";
 import { APPENDED_127, as126 } from "./as126";
 import { as127 } from "./as127";
+import { as128 } from "./as128";
 
 /** sha256 of JSON.stringify(JOB_SOURCES) for .125 (f34d2b73b), taken under Deno from the escaped form. */
 const DUMP_125 = { boards: 44_823, jsonBytes: 3_435_713, sha256: "4560086d65660b51fefad813e7895ab274f927ff37106c929c66f8b3b225c89b" };
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 /** .127 (free jobs search R6) appends 356 boards in the packed form (354 packed, 2 agency object rows): judged through as126. */
-const AT126 = as126(as127(JOB_SOURCES));
+const AT126 = as126(as127(as128(JOB_SOURCES)));
 const PACKED_APPENDED_127 = 354;
 /** .128 (free jobs search R7) appends 16: 4 spaced Ashby boards in a new packed literal, 12 object rows with `board`. */
 const PACKED_APPENDED_128 = 4;
+/** .133 (free jobs search R12) appends 204: 197 in one packed literal, 7 agency object rows. */
+const PACKED_APPENDED_133 = 197;
+/** .138 (free jobs search R13) appends 69: 14 in one packed literal, 55 object rows (53 with `host`, 2 with `board`). */
+const PACKED_APPENDED_138 = 14;
 
 /** Every packed literal in the comment-stripped source: [quote, body] (body raw, as written). */
 function packedLiterals(code: string): Array<{ quote: string; body: string; at: number }> {
@@ -60,7 +71,7 @@ describe(".126 decodes to .125's catalogue, byte for byte", () => {
   });
 
   it("layoff-filings' copy decodes to the same", () => {
-    expect(sha(JSON.stringify(as126(as127(COPY))))).toBe(DUMP_125.sha256);
+    expect(sha(JSON.stringify(as126(as127(as128(COPY)))))).toBe(DUMP_125.sha256);
   });
 
   it("TEETH: one changed character in one board changes the hash", () => {
@@ -97,7 +108,7 @@ describe("the shared text reader sees what the module builds", () => {
   it("reads the packed boards as packed and the flagged ones as objects, as the module does", () => {
     const packed = CATALOG.filter((e) => e.form === "packed").length;
     const objects = CATALOG.filter((e) => e.form === "object").length;
-    expect(packed).toBe(44_272 + PACKED_APPENDED_127 + PACKED_APPENDED_128);
+    expect(packed).toBe(44_272 + PACKED_APPENDED_127 + PACKED_APPENDED_128 + PACKED_APPENDED_133 + PACKED_APPENDED_138);
     expect(APPENDED_127.length - PACKED_APPENDED_127, ".127's two agencies are object rows").toBe(2);
     expect(packed + objects).toBe(JOB_SOURCES.length);
   });
@@ -106,14 +117,16 @@ describe("the shared text reader sees what the module builds", () => {
 describe("the room stays made", () => {
   const lits = packedLiterals(CODE_SOURCE);
 
-  it("every packed literal is a template literal with raw separators, none escaped", () => {
+  it("every packed literal is a template literal with raw line breaks and \\v between fields (.135), no raw U+000B", () => {
     expect(lits.length).toBeGreaterThan(400);
-    const escaped = lits.filter((l) => l.quote !== "`" || /\\[nv]|\\u000[bB]|\\x0[bBaA]/.test(l.body));
+    const wrong = lits.filter((l) => l.quote !== "`" || /\\n|\\u000[bB]|\\x0[bBaA]|\u000b/.test(l.body));
     expect(
-      escaped.map((l) => RAW_SOURCE.slice(l.at, l.at + 60)),
-      "a packed literal in the escaped form costs three bytes a board: spell it as a template literal, a raw line " +
-        "break between boards and a raw U+000B between fields (sources.ts, the note above `u`)",
+      wrong.map((l) => RAW_SOURCE.slice(l.at, l.at + 60)),
+      "a packed literal is a template literal, a raw line break between boards and the escape \\v between fields " +
+        "(sources.ts, the note above `u`; a raw U+000B costs Lovable's escaped upload measure six bytes): run " +
+        "node scripts/catalogue-respell.mjs",
     ).toEqual([]);
+    expect(RAW_SOURCE.includes("\u000b"), "a raw U+000B is left in sources.ts (a comment or a literal)").toBe(false);
     const boards = lits.reduce((n, l) => n + l.body.split("\n").length, 0);
     expect(boards).toBe(CATALOG.filter((e) => e.form === "packed").length);
   });

@@ -25,7 +25,7 @@ import { resolve } from "node:path";
 import { codeOf } from "./helpers/strip-comments";
 import { buildIsAtLeast } from "./helpers/fn-build";
 import { PULSE_COPY, industryLabel, mailLanguageOf, storedLanguage, type MailLanguage } from "../../supabase/functions/send-market-pulse/copy.ts";
-import { KEYWORD_FREQUENCY } from "../../supabase/functions/_shared/market-intelligence.ts";
+import { KEYWORD_FREQUENCY } from "../../supabase/functions/send-market-pulse/market-intelligence.ts";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");

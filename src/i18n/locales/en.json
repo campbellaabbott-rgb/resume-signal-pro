@@ -5727,7 +5727,13 @@
     "fillMethod": "The share of a field's roles taken down for good — down, and not re-listed under the same title — within 14 days of the date the company itself published, never our discovery date, and never a median. A takedown is never called a hire: a hire, a withdrawal and a cancelled requisition look the same from a feed. Roles that come back up are counted as re-listings and shown separately; the two together are the share that left the board at all, so the share taken down for good is always the smaller number. We used to publish a median time to close and state its window beside it; the window was the problem. The board drops any posting older than 30 days, so a role that stays up longer leaves the board instead of being recorded as closed, and every such figure then required a posting to have stood a week before it counted at all. A median drawn from a window of [7, 30] days lands near 15 whatever employers do — measured 2026-09-06, eighteen fields spanning nursing, law, retail and ML research agreed to within 1.4 days across roughly 600,000 closures. Roles that outlive the cap, and roles still up today, are now counted as unfinished rather than dropped from the sample, which is what that figure got wrong: dropping the slowest cases and taking a median of the rest is not censoring, it is truncation, and it biases the answer down without bound. Same-title re-listings are held out as their own outcome, not counted as taken down for good. The 14-day figure pools only roles on boards we read to the end, posted after we began watching each board: a board we can read only a part at a time cannot see most of its takedowns, and its roles entered the pool as roles that never came down. Where fewer than half of a field's roles had been taken down for good by day 30 there is no typical figure to give and we say so instead of manufacturing one.",
     "closureRecordYoung": "We log a takedown when a later read of the employer's feed finds the posting gone; a takedown is never called a hire. We started keeping that record recently, so this fills in over the coming weeks. We'd rather show it honestly than fake a history.",
     "methodRemoval": "When a company removes a role, it leaves this board once a later read of that company's feed finds it gone, and we log the takedown: the takedown figures on this page are built from that log, and a takedown is never called a hire.",
-    "methodRecheck": "Opening a posting on the live board asks the employer's system again when we last read that posting's feed more than {{hours}} hours ago, where that system allows it."
+    "methodRecheck": "Opening a posting on the live board asks the employer's system again when we last read that posting's feed more than {{hours}} hours ago, where that system allows it.",
+    "answerLabel": "The short answer",
+    "answerMedianCoverage": "Measured {{when}}, this board holds {{open}} open roles, postings the employer's feed served at our last read of it, and no dated posting older than {{fence}} days; their median age is {{median}} days by the date the employer itself put on them ({{coverage}}% state one).",
+    "answerMedian": "Measured {{when}}, this board holds {{open}} open roles, postings the employer's feed served at our last read of it, and no dated posting older than {{fence}} days; their median age is {{median}} days by the date the employer itself put on them.",
+    "answerNoMedian": "Measured {{when}}, this board holds {{open}} open roles, postings the employer's feed served at our last read of it, and no dated posting older than {{fence}} days.",
+    "answerUnavailable": "The figures behind this answer could not be read just now. That is a fact about our read, not about any posting.",
+    "methodLink": "How we measure it"
   },
   "agentPass": {
     "checkingSignIn": "Checking sign-in…",
@@ -6680,5 +6686,35 @@
     "pasteDescScore": "Score it",
     "captionNoDescription": "We don't hold this posting's description: paste it from the employer's page and it's scored at once.",
     "paneLimit": "The list's free scoring is used up for now. Check fit still scores this one."
+  },
+  "hiringTrends": {
+    "intro": "Every new role employers dated on their own boards, week by week, which fields they're in, and how many postings came down. A posting coming down is never called a hire: a hire, a withdrawal, a cancelled requisition and a retitle look the same from a feed.",
+    "tileNewLast": "new roles posted last week ({{span}})",
+    "tileNewSettled": "new roles posted in the last settled week ({{span}})",
+    "loading": "Loading the weekly figures",
+    "unavailable": "The weekly figures could not be read just now, so nothing is shown in their place.",
+    "unavailableLink": "Browse the live board",
+    "emptyAccruing": "No week has counted postings yet: the series accrues from when we started tracking each board. We'd rather show nothing than a made-up chart.",
+    "chartSoFar": "so far",
+    "chartFillingIn": "filling in",
+    "tableTitle": "Week by week",
+    "tableCaption": "Newest first. Each week runs Monday to Sunday (UTC) and counts the postings we first saw within {{days}} days of their own date, so it keeps changing for {{days}} days after it ends. A change is printed only between two settled weeks.",
+    "colWeek": "Week",
+    "colNew": "New roles",
+    "colChange": "vs week before",
+    "colClosed": "Taken down",
+    "stateSettled": "settled",
+    "stateSoFar": "so far",
+    "stateSoFarAt": "so far, counted to {{when}}",
+    "stateFillingInThrough": "filling in through {{date}} (UTC)",
+    "stateFillingInWhenCounted": "still filling in when counted",
+    "withheld": "withheld",
+    "fieldCell": "{{n}} new",
+    "fieldCaptionSettled": "New postings dated {{last}} vs {{prior}} (UTC), per field. A change is printed only where the earlier week had at least {{min}}. Both weeks end three days back: a posting can take up to three days to reach us, so a more recent week would still be filling in.",
+    "fieldCaptionRolling": "New postings in the last 7 days, per field. The change against the week before is withheld until the figures are recomputed over two finished weeks.",
+    "heldWeek": "Takedowns withheld for {{span}}: {{reason}}",
+    "held_exceeds_record": "the week reads above the ceiling stated under the chart",
+    "held_flagged_majority": "our collector flagged more of its records than it could vouch for",
+    "held_unreadable": "the count did not arrive as a number"
   }
 }

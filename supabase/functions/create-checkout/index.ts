@@ -75,7 +75,8 @@ import { REHEARSAL_UNCONFIGURED, rehearsalKeyOf, rehearsalRefusal } from "./owne
 // 2026-12-27.1 (fix/1227-admin-lockout): the owner's rehearsal answers the admin lockout first: 5 wrong tries from one address refuse it for 15 minutes (429). A visitor's checkout never reaches it.
 // 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
 // accepted beside 2026-07-10; seller named, mail footer with the contact address).
-const FN_BUILD = "create-checkout.2026-12-27.2";
+// 2026-12-31.1 (full debug D4-01, S14X-101): the owner's slow or failed checkout alert says what happened, never who asked: it no longer carries the buyer's address (the parsers' rule).
+const FN_BUILD = "create-checkout.2026-12-31.1";
 
 /** How long the checkout waits for the résumé reference before answering without it. */
 const RESUME_REF_WAIT_MS = 2_000;
@@ -221,7 +222,8 @@ const noWindowColumn = (e: { code?: string; message?: string } | null) =>
   !!e && (e.code === "PGRST204" || e.code === "42703") && /redeem_until/.test(String(e.message ?? ""));
 
 // Performance tracking helper with alerting
-const trackPerformance = (startTime: number, operation: string, success: boolean, details?: Record<string, unknown>, clientIp?: string) => {
+// The owner's alert says what happened, never who asked: no buyer address (S14X-101, full debug D4-01).
+const trackPerformance = (startTime: number, operation: string, success: boolean, details?: Record<string, unknown>) => {
   const duration = Date.now() - startTime;
   const level = duration > VERY_SLOW_THRESHOLD ? 'CRITICAL' : duration > SLOW_REQUEST_THRESHOLD ? 'SLOW' : 'OK';
   console.log(`[PERF] ${operation} | ${duration}ms | ${level} | success=${success}${details ? ` | ${JSON.stringify(details)}` : ''}`);
@@ -232,7 +234,7 @@ const trackPerformance = (startTime: number, operation: string, success: boolean
       sendAlert(
         success ? `${operation}_slow` : `${operation}_error`,
         success ? `CHECKOUT SLOW (${duration}ms) - Revenue Impact` : `CHECKOUT ERROR - Revenue Impact`,
-        { operation, duration, level, success, ip: clientIp || 'unknown', ...details }
+        { operation, duration, level, success, ...details }
       )
     );
   }
@@ -636,7 +638,7 @@ serve(async (req) => {
         if (redeemUntil && noWindowColumn(grantError)) ({ data: grant, error: grantError } = await mint(row));
         if (!grantError && grant?.id) {
           logStep(reused ? "The member's open grant handed back" : "Pro grant issued for the full analysis", { grant: grant.id });
-          trackPerformance(requestStartTime, 'create-checkout', true, { proIncluded: true }, clientIp);
+          trackPerformance(requestStartTime, 'create-checkout', true, { proIncluded: true });
           return new Response(JSON.stringify({
             url: `${origin}/success?session_id=pro_${grant.id}`,
             sessionId: `pro_${grant.id}`,
@@ -802,7 +804,7 @@ serve(async (req) => {
     // The account behind the session, before the browser has the url.
     await recordCheckoutBuyer(supabase, { stripeSessionId: session.id, caller, checkoutFunction: "create-checkout", productType: "full_analysis", address: clientAddressOr(req.headers, "") || null });
 
-    trackPerformance(requestStartTime, 'create-checkout', true, { currency, amount }, clientIp);
+    trackPerformance(requestStartTime, 'create-checkout', true, { currency, amount });
     logStep("Checkout session created", { sessionId: session.id, currency, amount });
 
     return new Response(JSON.stringify({ url: session.url, sessionId: session.id }), {
@@ -811,7 +813,7 @@ serve(async (req) => {
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    trackPerformance(requestStartTime, 'create-checkout', false, { error: errorMessage }, clientIp);
+    trackPerformance(requestStartTime, 'create-checkout', false, { error: errorMessage });
     console.error("[CREATE-CHECKOUT] Error:", errorMessage, error);
     
     // Provide more specific error messages

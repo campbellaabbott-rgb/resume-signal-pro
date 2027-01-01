@@ -102,7 +102,17 @@ describe("no one checks that an apply link resolves — now the sweep does", () 
     // two pages or on none. The tiebreak makes page N+1 start where page N
     // ended; the caller dedupes too, because a duplicate probe costs one
     // HEAD and a skipped host costs a dead apply button nobody notices.
-    const dir = readdirSync(MIG_DIR).filter((f) => f.includes("get_apply_hosts") || f.includes("apply_link_resolves") || f.includes("paged_census"));
+    // WINDOW-90 W2 (2026-12-31) re-issued get_apply_hosts only to read the serving window from
+    // public.serving_window_days() (30): the ordering is still the paged-census file's, and the
+    // re-issue must carry it and keep anon out too.
+    const W2 = "20261231211400_get_apply_hosts_reads_the_serving_window.sql";
+    const dir = readdirSync(MIG_DIR).filter((f) => f !== W2 && (f.includes("get_apply_hosts") || f.includes("apply_link_resolves") || f.includes("paged_census")));
+    if (readdirSync(MIG_DIR).includes(W2)) {
+      const w2 = stripSql(readFileSync(resolve(MIG_DIR, W2), "utf8"));
+      expect(w2).toMatch(/ORDER BY 2 DESC, 1 ASC;/);
+      expect(w2).toMatch(/REVOKE ALL ON FUNCTION public\.get_apply_hosts\(\) FROM PUBLIC, anon, authenticated;/);
+      expect(w2).not.toMatch(/GRANT EXECUTE ON FUNCTION public\.get_apply_hosts\(\) TO [^;]*anon/);
+    }
     const newest = dir.sort().pop()!;
     const sql = stripSql(readFileSync(resolve(MIG_DIR, newest), "utf8"));
     expect(newest, "the newest get_apply_hosts definition should be the paged-census one").toContain("paged_census");

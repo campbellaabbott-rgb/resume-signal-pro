@@ -16,8 +16,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { MOUNT_TEST_BUDGET } from "./helpers/mount-budget";
-import { SHORTLIST_ATTESTATION_TEXT } from "../../supabase/functions/_shared/shortlist-attestation";
-import { PLANTED_INSTRUCTIONS_FLAG } from "../../supabase/functions/_shared/planted-instructions";
+import { SHORTLIST_ATTESTATION_TEXT } from "../../supabase/functions/shortlist-evaluate/shortlist-attestation";
+import { PLANTED_INSTRUCTIONS_FLAG } from "../../supabase/functions/shortlist-evaluate/planted-instructions";
 
 vi.setConfig(MOUNT_TEST_BUDGET);
 

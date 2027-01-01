@@ -20,7 +20,9 @@
       "moreThis": "Iba pang aksyon para sa board na ito",
       "watchBoards": "Bantayan ang mga board na may pangalang “{{token}}”",
       "watchGeneric": "Bantayan ang board na “{{label}}”",
-      "watchThis": "Bantayan ang board na ito"
+      "watchThis": "Bantayan ang board na ito",
+      "compare": "Ihambing",
+      "compareWith": "Ihambing ang {{company}} sa ibang mga kumpanya"
     },
     "agency": {
       "banner": "Board ito ng isang staffing agency. Karaniwang para sa mga kliyente nito ang mga role dito."
@@ -265,17 +267,32 @@
       "followLabel": "I-follow ang {{company}}: kunin ang mga bago nitong trabaho",
       "compareBasisWeekFloorGroup": "Hindi bababa rito: sa isa sa mga board nito, ganito kabago ang bawat trabahong binasa. Binasa {{ago}}",
       "compareAdded": "Idinagdag ang {{company}} sa paghahambing",
-      "compareRemoved": "Inalis ang {{company}} sa paghahambing"
+      "compareRemoved": "Inalis ang {{company}} sa paghahambing",
+      "compareCellLoading": "Binabasa pa",
+      "compareKept": "Hanggang {{max}} kumpanya lang ang maihahambing. Itinabi ang {{company}}: idagdag ito kapag nag-alis ka ng isa.",
+      "compareAlready": "Nasa paghahambing na ang {{company}}",
+      "compareAddKept": "Idagdag ang {{company}}",
+      "compareDropKept": "Huwag idagdag ang {{company}}",
+      "filteredBy": "Naka-filter ayon sa",
+      "filterChipQuery": "Pangalan: “{{q}}”",
+      "filterChipRemove": "Alisin ang filter: {{filter}}",
+      "clearAll": "I-clear lahat",
+      "noMatchTry": "Mag-alis ng isang filter:",
+      "noMatchWithout_one": "Kung wala ang “{{filter}}”: {{n}} ang tumutugma",
+      "noMatchWithout_other": "Kung wala ang “{{filter}}”: {{n}} ang tumutugma",
+      "arrowSpoken": "patungong"
     },
     "facts": {
       "countriesLabel": "Karamihan ng role sa",
       "countriesLabelPooled": "Karamihan ng role sa buong hiring system ng {{company}} ay nasa",
       "payLabel": "May sahod sa",
-      "payValue": "{{k}} sa {{n}}",
       "systemLabel": "Hiring system",
       "workMode": "{{remote}} remote · {{hybrid}} hybrid · {{onsite}} on-site · {{unstated}} hindi nakasaad",
       "workModeLabel": "Paraan ng trabaho",
-      "headcountLabel": "Bilang ng empleyado"
+      "headcountLabel": "Bilang ng empleyado",
+      "bandSmall": "maliit na kompanya",
+      "payValueNewest": "{{k}} sa {{n}} pinakabagong role nito",
+      "payValueNewestBoards": "{{k}} sa {{n}} pinakabagong role sa {{boards}} board nito"
     },
     "factsLabel": "Tungkol sa board na ito",
     "h1Generic": "Mga role sa board na “{{label}}”",
@@ -307,8 +324,9 @@
       "floorPooled_one": "Karaniwang pinakamababa sa nakasaad na saklaw ng sahod: {{amount}} · median sa {{m}} posting na {{currency}} sa buong hiring system ng employer na ito",
       "floorPooled_other": "Karaniwang pinakamababa sa nakasaad na saklaw ng sahod: {{amount}} · median sa {{m}} posting na {{currency}} sa buong hiring system ng employer na ito",
       "read": "nabasa noong {{date}}",
-      "stated": "May sahod sa {{k}} sa {{n}} posting",
-      "title": "Sahod"
+      "title": "Sahod",
+      "statedNewest": "May nakasaad na sahod sa {{k}} sa {{n}} pinakabagong may-petsang bukas na role nito, binasa {{ago}}.",
+      "statedNewestBoards": "May nakasaad na sahod sa {{k}} sa {{n}} pinakabagong may-petsang bukas na role sa {{boards}} board nito, binasa {{ago}}."
     },
     "perks": {
       "basis": "Binasa mula sa teksto ng sarili nilang bukas na posting na nakasulat sa English; hindi pa binabasa ang mga posting sa ibang wika. Ang check ay nangangahulugang hindi bababa sa {{strongPct}}% ng mga posting na nabasa namin sa bansang iyon ang nagsasaad nito; ang tuldok ay nangangahulugang hindi bababa sa {{minK}} sa hindi bababa sa {{minN}} posting, at hindi bababa sa {{minPct}}%, ang nagsasaad nito. Ipinapakita lang namin ang mga benepisyong nasuri na ang pagbasa. \"Hindi bababa\" dahil maaaring makaligtaan ng aming reader ang isang banggit.",
@@ -363,7 +381,8 @@
     "similar": {
       "openRolesAsOf_one": "{{n}} bukas na role · hanggang {{date}}",
       "openRolesAsOf_other": "{{n}} bukas na role · hanggang {{date}}",
-      "title": "Nagha-hire din sa {{field}} (kahit anong bansa)"
+      "title": "Nagha-hire din sa {{field}} (kahit anong bansa)",
+      "fieldLink": "Tingnan ang lahat ng trabaho sa {{field}}"
     },
     "subtitle": "Live na trabaho nang direkta mula sa sariling hiring system ng {{company}}.",
     "subtitleGeneric": "Live na trabaho nang direkta mula sa sariling hiring system ng board na ito.",
@@ -429,6 +448,12 @@
       "seeAll": "Lahat ng {{figure}} kompanya sa {{letter}}",
       "navLabel": "Mga Kompanya A–Z",
       "readFailed": "Hindi mabasa ang listahan ngayon; nasa index ng mga kompanya ang bawat kompanyang may sariling pahina."
+    },
+    "railLoading": "Nilo-load ang alam namin tungkol sa employer na ito",
+    "hiringState": {
+      "noGrowth": "Walang pagtaas na lampas sa aming batayan: hindi sabay na naghain ang board nito ng {{minNet}}+ pang role at {{minRate}}%+ pa kaysa {{days}} araw bago nito, at wala kaming nakitang pattern ng mga role na inalis at nanatiling alis.",
+      "unknown": "Wala pang sukat ng pag-hire: {{reason}}. Puwang ito sa aming tala, hindi sukat ng kanilang pag-hire.",
+      "closesUnread": "hindi pa namin mabasa ang pattern ng mga role nito na inaalis at nananatiling alis"
     }
   }
 }
