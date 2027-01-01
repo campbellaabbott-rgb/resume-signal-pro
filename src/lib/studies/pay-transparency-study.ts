@@ -198,7 +198,7 @@ function valuesTable(rows: StudyRow[], firstCol: string, S: StudyStrings, withMo
   const { fmt, pct } = studyFormat(lang);
   const head = [firstCol, S.colStatePay, S.colPostings, ...(withMode ? [S.colStateMode] : [])];
   const body = rows.map((r) => `<tr><td class="py-1 pr-4">${esc(r.label)}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(pct(r.payPct))}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(fmt(r.total))}</td>${withMode ? `<td class="py-1 text-right tabular-nums">${r.modePct === null ? "—" : esc(pct(r.modePct))}</td>` : ""}</tr>`).join("");
-  return `<details class="mt-2"><summary class="text-sm cursor-pointer">${esc(S.tableSummary)}</summary><table class="w-full text-sm mt-2"><thead><tr>${head.map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i ? "text-right" : "text-left"}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></details>`;
+  return `<details class="mt-2"><summary class="text-sm cursor-pointer">${esc(S.tableSummary)}</summary><div class="overflow-x-auto" tabindex="0" role="region" aria-label="${esc(S.tableRegionLabel)}"><table class="w-full text-sm mt-2"><thead><tr>${head.map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i ? "text-right" : "text-left"}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div></details>`;
 }
 
 /**

@@ -73,7 +73,16 @@
       "addressConfirmed": "Tu dirección de correo está confirmada.",
       "emailChanged": "Tu dirección de correo cambió. La próxima vez inicia sesión con la dirección nueva.",
       "emailTaken": "Otra cuenta de afiliado ya usa esa dirección.",
-      "failed": "Algo salió mal. Inténtalo de nuevo."
+      "failed": "Algo salió mal. Inténtalo de nuevo.",
+      "loginTitle": "Acceso de afiliados",
+      "joinTitle": "Únete a nuestro programa de afiliados",
+      "loginIntro": "Inicia sesión para ver tu panel de afiliado",
+      "signIn": "Iniciar sesión",
+      "createAccount": "Crear cuenta",
+      "toSignUp": "¿No tienes cuenta? Regístrate",
+      "toSignIn": "¿Ya tienes cuenta? Inicia sesión",
+      "welcomeBack": "¡Bienvenido de nuevo!",
+      "accountCreated": "¡Cuenta creada! Bienvenido al programa de afiliados."
     },
     "confirm": {
       "bannerTitle": "Confirma tu dirección de correo para cobrar",

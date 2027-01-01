@@ -238,13 +238,13 @@ export default function Affiliates() {
     try {
       if (isLoginMode) {
         await login(email, password);
-        toast.success('Welcome back!');
+        toast.success(t('affiliateProgram.auth.welcomeBack'));
       } else {
         await register(email, password);
-        toast.success('Account created! Welcome to the affiliate program.');
+        toast.success(t('affiliateProgram.auth.accountCreated'));
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Something went wrong');
+      toast.error(err instanceof Error ? err.message : t('affiliateProgram.auth.failed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -385,7 +385,7 @@ export default function Affiliates() {
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl">{t('affiliateProgram.auth.newPasswordTitle')}</CardTitle>
+            <h1 className="text-2xl font-semibold leading-tight">{t('affiliateProgram.auth.newPasswordTitle')}</h1>
             <CardDescription>{t('affiliateProgram.auth.newPasswordIntro')}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -426,12 +426,13 @@ export default function Affiliates() {
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl">
-              {isLoginMode ? 'Affiliate Login' : 'Join Our Affiliate Program'}
-            </CardTitle>
+            {/* The page's one heading (D10): a CardTitle is an h3, so the signed-out page had no h1. */}
+            <h1 className="text-2xl font-semibold leading-tight">
+              {isLoginMode ? t('affiliateProgram.auth.loginTitle') : t('affiliateProgram.auth.joinTitle')}
+            </h1>
             <CardDescription>
               {isLoginMode 
-                ? 'Sign in to access your affiliate dashboard' 
+                ? t('affiliateProgram.auth.loginIntro')
                 : t('affiliates.proCommission.tagline', 'Earn a flat {{amount}} when someone you refer pays for their first month of Pro.', rate)}
             </CardDescription>
             {/* Commission disclosure */}
@@ -506,7 +507,7 @@ export default function Affiliates() {
                 />
               </div>
               <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting ? t('affiliateProgram.auth.pleaseWait') : isLoginMode ? 'Sign In' : 'Create Account'}
+                {isSubmitting ? t('affiliateProgram.auth.pleaseWait') : isLoginMode ? t('affiliateProgram.auth.signIn') : t('affiliateProgram.auth.createAccount')}
               </Button>
             </form>
             <div className="mt-4 text-center space-y-2">
@@ -526,8 +527,8 @@ export default function Affiliates() {
                 className="text-sm text-muted-foreground hover:text-primary"
               >
                 {isLoginMode 
-                  ? "Don't have an account? Sign up" 
-                  : 'Already have an account? Sign in'}
+                  ? t('affiliateProgram.auth.toSignUp')
+                  : t('affiliateProgram.auth.toSignIn')}
               </button>
             </div>
             </>

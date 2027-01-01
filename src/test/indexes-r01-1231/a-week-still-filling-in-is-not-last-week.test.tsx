@@ -59,8 +59,8 @@ describe("the headline week on a Tuesday", () => {
   it("is the last settled week, not the one that ended on Sunday", async () => {
     mount(cache(TUESDAY));
     await waitFor(() => expect(body()).toContain(READY));
-    expect(body()).toMatch(/w\/o Dec 14\b/);
-    expect(body()).not.toMatch(/w\/o Dec 21\b/);
+    expect(body()).toMatch(/new roles posted [a-z ]*\(Dec 14 – Dec 20\)/);
+    expect(body()).not.toMatch(/new roles posted [a-z ]*\(Dec 21 – Dec 27\)/);
     // Dec 14 against Dec 7: +2%. The Dec 21 change (-41%) is not printed.
     expect(document.querySelector("[data-trends-answer]")!.textContent).toMatch(/2% more than the week before \(Dec 7 – Dec 13\)/);
     expect(body()).not.toContain("41%");
@@ -96,7 +96,7 @@ describe("a carried-forward weekly series", () => {
       ? { computed_at: "2026-12-31T23:27:00+00:00", stale_parts: ["hiring_trends"], ghost_stats: RECORD, hiring_trends: ROWS, trending_categories: [] } : [] }));
     render(<MemoryRouter><HiringTrends /></MemoryRouter>);
     await waitFor(() => expect(body()).toContain(READY));
-    expect(body()).toMatch(/w\/o Dec 14\b/);
+    expect(body()).toMatch(/new roles posted [a-z ]*\(Dec 14 – Dec 20\)/);
     expect(body()).toMatch(/week of Dec 21 had not stopped changing when these weekly figures were counted/);
   });
 });
@@ -106,7 +106,7 @@ describe("the headline week on Thursday night", () => {
   it("is the week that ended on Sunday, compared with the one before", async () => {
     mount(cache(THURSDAY));
     await waitFor(() => expect(body()).toContain(READY));
-    expect(body()).toMatch(/w\/o Dec 21\b/);
+    expect(body()).toMatch(/new roles posted [a-z ]*\(Dec 21 – Dec 27\)/);
     expect(body()).toContain("41%");
     expect(body()).not.toMatch(/still filling in/);
   });

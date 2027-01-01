@@ -154,7 +154,12 @@ describe("what a card may say", () => {
 
   it("each study card is titled as its page is headed in the bake", () => {
     const bake = readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8");
-    const headed = (title: string) => bake.includes(`<h1>${title}</h1>`) || bake.toLowerCase().includes(`title: "${title.toLowerCase()}`);
+    // A translated page (hiring trends, indexes r04) heads the bake from its
+    // English key, so the card's title must equal that key's value.
+    const trendsH1 = (JSON.parse(readFileSync(resolve(ROOT, "src/i18n/locales/en.json"), "utf8")) as { hiringTrends: { h1: string } }).hiringTrends.h1;
+    const headed = (title: string) =>
+      bake.includes(`<h1>${title}</h1>`) || bake.toLowerCase().includes(`title: "${title.toLowerCase()}`) ||
+      (title === trendsH1 && bake.includes('const h1 = wT("h1");'));
     for (const id of ["study-pay", "study-ghost", "study-entry", "study-trends", "study-ats"]) {
       const c = SHARE_CARDS.find((x) => x.id === id)!;
       expect(headed(c.title), `${id}: "${c.title}" is the page's own heading or title`).toBe(true);

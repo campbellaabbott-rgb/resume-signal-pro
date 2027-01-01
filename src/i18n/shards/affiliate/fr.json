@@ -73,7 +73,16 @@
       "addressConfirmed": "Votre adresse e-mail est confirmée.",
       "emailChanged": "Votre adresse e-mail est modifiée. La prochaine fois, connectez-vous avec la nouvelle adresse.",
       "emailTaken": "Un autre compte d'affilié utilise déjà cette adresse.",
-      "failed": "Un problème est survenu. Veuillez réessayer."
+      "failed": "Un problème est survenu. Veuillez réessayer.",
+      "loginTitle": "Connexion affilié",
+      "joinTitle": "Rejoignez notre programme d'affiliation",
+      "loginIntro": "Connectez-vous pour accéder à votre tableau de bord d'affilié",
+      "signIn": "Se connecter",
+      "createAccount": "Créer un compte",
+      "toSignUp": "Pas encore de compte ? Inscrivez-vous",
+      "toSignIn": "Déjà un compte ? Connectez-vous",
+      "welcomeBack": "Bon retour !",
+      "accountCreated": "Compte créé ! Bienvenue dans le programme d'affiliation."
     },
     "confirm": {
       "bannerTitle": "Confirmez votre adresse e-mail pour être payé",

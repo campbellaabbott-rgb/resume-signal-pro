@@ -22,7 +22,12 @@ import { isScheduledCaller } from "../_shared/email-cron.ts";
 // share had reached half its cap. The share is a short label and the two
 // counts are whole numbers, or the note is refused.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, free-scan-page lane, owner S14X-101 'remove'): a new-account note says an account was created and when, never whose.
-const FN_BUILD = "notify-owner.2026-11-12.1";
+// 2026-12-31.1 (self-post R7, the owner queue): a self-posted role or project
+// the automatic checks flagged is a note it knows ({type:'self_post_waiting'}),
+// at most 20 a UTC day on its own door; past that the note is skipped and the
+// queue page plus scan-heartbeat's self_post_queue_age check carry it. The note
+// names the kind, what waits and the rule codes, never the poster or the text.
+const FN_BUILD = "notify-owner.2026-12-31.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,6 +38,10 @@ const corsHeaders = {
 const OWNER_EMAIL = Deno.env.get("OWNER_NOTIFY_EMAIL") ?? "resumeboostersupp@gmail.com";
 /** Owner notes an hour, all kinds together, counted in the database. */
 const MAX_PER_HOUR = 100;
+/** Self-post review notes a day (design §5 "Owner mail": ≤ 20/day). */
+const MAX_SELF_POST_PER_DAY = 20;
+const SELF_POST_PENDING = ["submit", "edit", "renewal"];
+const RULE_CODE = /^[A-Za-z][A-Za-z0-9]{0,9}$/;
 
 function escapeHtml(text: string | number | undefined | null): string {
   if (text === undefined || text === null) return "";
@@ -67,7 +76,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
 
     // DB webhook payloads (auth.users trigger) arrive as { type: "INSERT", record: {...} }
-    let kind: "signup" | "scan" | "allowance" | null = null;
+    let kind: "signup" | "scan" | "allowance" | "self_post" | null = null;
     let subject = "";
     let lines: string[] = [];
 
@@ -105,9 +114,34 @@ Deno.serve(async (req) => {
         `The keyless allowance share <b>${escapeHtml(body.share)}</b> has used <b>${escapeHtml(body.used)}</b> of <b>${escapeHtml(body.cap)}</b> lookups today (${pct}%, UTC day).`,
         `At its cap, keyless callers on this share are refused until midnight UTC. A spike past half is a scraper or a surge: read mcp_calls_daily by host and tool.`,
       ];
+    } else if (body.type === "self_post_waiting" && (body.kind === "role" || body.kind === "project")
+      && SELF_POST_PENDING.includes(body.pending) && Array.isArray(body.rules) && body.rules.length <= 40
+      && body.rules.every((r: unknown) => typeof r === "string" && RULE_CODE.test(r))) {
+      // A SELF-POSTED ROLE OR PROJECT WAITS FOR THE OWNER (self-post R7): the
+      // rule codes only; the queue page shows the post itself.
+      kind = "self_post";
+      const rules = (body.rules as string[]).slice(0, 12);
+      const what = body.pending === "edit" ? "an edit of a live" : body.pending === "renewal" ? "a renewal of a" : "a new";
+      subject = subjectSafe(`🕐 Self-post waiting: ${what} ${body.kind}${rules.length ? ` (${rules.join(", ")})` : ""}`);
+      lines = [
+        `The automatic checks sent ${escapeHtml(what)} self-posted <b>${escapeHtml(body.kind)}</b> to you for review.`,
+        rules.length ? `Flagged by: ${escapeHtml(rules.join(", "))}` : "",
+        `Decide it at https://resumebooster.work/admin/self-posts (nothing goes live until you approve it).`,
+      ].filter(Boolean);
     }
 
     if (!kind) return json({ error: "unrecognized payload" }, 400);
+
+    if (kind === "self_post") {
+      const { data: today, error: dayErr } = await admin.rpc("mail_door_take", {
+        p_door: "notify-owner-self-post", p_bucket: new Date().toISOString().slice(0, 10), p_max: MAX_SELF_POST_PER_DAY, p_window_minutes: 1440,
+      });
+      if (dayErr) {
+        console.error("[NOTIFY-OWNER] the self-post daily count could not be taken; note not sent:", dayErr.message?.slice(0, 160));
+        return json({ error: "try again later" }, 503);
+      }
+      if (today !== true) return json({ skipped: "daily-cap" });
+    }
 
     // The ceiling, counted where every isolate sees the same number.
     const { data: allowed, error: doorErr } = await admin.rpc("mail_door_take", {

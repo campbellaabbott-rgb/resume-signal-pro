@@ -408,7 +408,13 @@
       "openRolesAsOf_one": "{{n}} vacante abierta · a fecha de {{date}}",
       "openRolesAsOf_other": "{{n}} vacantes abiertas · a fecha de {{date}}",
       "openRolesAsOf_many": "{{n}} vacantes abiertas · a fecha de {{date}}",
-      "title": "También contratan en {{field}} (cualquier país)"
+      "title": "También contratan en {{field}} (cualquier país)",
+      "fieldLink": "Ver todos los empleos de {{field}}",
+      "sectorTitle": "Empleadores similares en {{sector}}",
+      "sectorBasis": "Similar aquí significa: empleadores conocidos que clasificamos en {{sector}}, como a este, ordenados según cuánto se parecen las áreas de sus propias vacantes abiertas más recientes a las de este empleador.",
+      "sectorBasisOn": "Similar aquí significa: empleadores conocidos que clasificamos en {{sector}}, como a este, ordenados según cuánto se parecen las áreas de sus propias vacantes abiertas más recientes a las de este empleador (leído el {{date}}).",
+      "fieldBasis": "Similar aquí significa: los empleadores con más vacantes abiertas en {{field}}, el área más grande de este empleador, cada uno leído de su propio sistema de contratación.",
+      "sectorLink": "Ver todos los empleadores conocidos en {{sector}}"
     },
     "subtitle": "Empleos en vivo directamente del propio sistema de contratación de {{company}}.",
     "subtitleGeneric": "Empleos en vivo directamente del propio sistema de contratación de este portal.",

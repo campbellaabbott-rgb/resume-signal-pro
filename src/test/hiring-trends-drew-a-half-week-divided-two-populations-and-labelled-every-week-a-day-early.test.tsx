@@ -75,7 +75,7 @@ describe("the weekly bars", () => {
     const labels = barLabels(container);
     expect(labels[0]).toMatch(/Sep 7\b/);
     expect(labels[0]).not.toMatch(/Sep 6\b/);
-    expect(body()).toMatch(/w\/o Sep 21\b/);
+    expect(body()).toMatch(/new roles posted [a-z ]*\(Sep 21 – Sep 27\)/);
   });
 });
 

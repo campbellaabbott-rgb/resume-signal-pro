@@ -1050,8 +1050,10 @@ const PRE={"2026-09-07":845110,"2026-09-14":870536,"2026-09-21":806570};
   const chunk=(js.match(/HiringTrends-[\w-]+\.js/)||[])[0];
   if(!chunk){info("(i) the entry bundle names no HiringTrends chunk; check /hiring-trends in a browser instead");return}
   const code=await (await fetch(SITE+"/assets/"+chunk)).text();
-  ok(code.includes("takedowns logged last week")&&code.includes("takedowns withheld"),"(i) the deployed /hiring-trends chunk ("+chunk+") carries the verdict path -- absent means the hydrated page still prints the raw weekly count");
-  ok(/twice the average week of our (own )?90-day closure record/.test(code)&&!/twice the daily average/.test(code),"(j) the deployed chunk states the ceiling as twice the average week of the record, and nowhere as its daily figure -- failing means the copy that shipped with the first build of this change is still live");
+  // Since indexes round 4 the page copy is hiringTrends.* keys: the English words ride in the entry bundle (en.json), the keys in the chunk.
+  const words=code+js;
+  ok(words.includes("takedowns logged last week")&&words.includes("takedowns withheld")&&code.includes("hiringTrends.heldTile_"),"(i) the deployed /hiring-trends chunk ("+chunk+") carries the verdict path -- absent means the hydrated page still prints the raw weekly count");
+  ok(/twice the average week of our (own )?90-day closure record/.test(words)&&!/twice the daily average/.test(words),"(j) the deployed chunk states the ceiling as twice the average week of the record, and nowhere as its daily figure -- failing means the copy that shipped with the first build of this change is still live");
 })().catch(e=>console.log("FAIL  7g probe threw: "+e.message));
 '
 

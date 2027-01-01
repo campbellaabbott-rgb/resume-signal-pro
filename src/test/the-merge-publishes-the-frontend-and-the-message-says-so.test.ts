@@ -207,7 +207,8 @@ describe("a constant dated at the deploy is checked against the day the message 
   // round began. Its paste carries delete-account 2026-11-12.1, which bugs/base
   // does not: until that answers, the date must be the day the message is made.
   it("the bug round's Privacy text is dated at its paste: due while delete-account answers bugs/base's build, history once it answers the round's", () => {
-    expect(repoBuild("delete-account")).toBe("delete-account.2026-11-12.1");
+    // The round's build or a later one in the repo (self-post R2 restamped it 2026-12-31.1); the rule itself is judged on LIVE rows below.
+    expect(repoBuild("delete-account") >= "delete-account.2026-11-12.1", repoBuild("delete-account")).toBe(true);
     const read = (f: string) => { try { return readFileSync(resolve(ROOT, f), "utf8"); } catch { return null; } };
     const round = (c: { need: string }) => c.need === "delete-account.2026-11-12.1";
     const before = L.datedAtDeploy(policy, rows(LIVE), read, "2026-11-20").checks.find(round);

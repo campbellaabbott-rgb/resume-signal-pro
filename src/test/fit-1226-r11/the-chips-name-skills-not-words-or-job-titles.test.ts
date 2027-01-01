@@ -102,7 +102,7 @@ describe("job-fit uses it before the cut, and says so", () => {
     expect(SRC).toContain("matched[r.id] = have.slice(0, 6);");
   });
   it("names its new build", () => {
-    expect(SRC).toMatch(/const FN_BUILD = "job-fit\.2026-12-26\.1";/);
+    expect(SRC).toMatch(/const FN_BUILD = "job-fit\.(?:2026-12-(?:2[6-9]|3[01])|20(?:2[7-9]|[3-9]\d)-\d\d-\d\d)\.\d+";/);
     expect(SRC).toMatch(/\/\/ 2026-12-26\.1 \(Check fit round 11/);
   });
   it("chip-filter.ts imports nothing, so it bundles alone", () => {

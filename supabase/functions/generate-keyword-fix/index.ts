@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { checkAiGatewayResponse } from "../_shared/ai-gateway-response.ts";
 import { callAIWithModelFallback, chainFrom, logAiUsage } from "../_shared/ai-fallback.ts";
 import { buildLanguageInstruction } from "../_shared/language-instruction.ts";
-import { checkInputLimits } from "../_shared/input-limits.ts";
+import { checkInputLimits, MAX_JOB_DESCRIPTION_LENGTH } from "../_shared/input-limits.ts";
 import { assertPaidSession } from "../_shared/paid-session.ts";
 import { keepPastBuyerCopy } from "../_shared/past-buyer-copy.ts";
 import { clipField, clipText, isServiceCaller, modelSpendGate } from "../_shared/model-spend-gate.ts";
@@ -33,7 +33,7 @@ import { clipField, clipText, isServiceCaller, modelSpendGate } from "../_shared
 // cost/ai and cost/ci-edge each stamped 2026-11-10.2 on code of its own, so the merged code
 // takes the next sequence (DEPLOY-LEDGER §3).
 // 2026-11-12.1 (bug round of 2026-11-08, part A, past-buyers lane, RC-S12-007; writing-tools lane, S14X-109): the recovery form's copy is kept, recorded and mailed once, and a gateway out of credits is a retryable 503.
-const FN_BUILD = "generate-keyword-fix.2026-11-12.1";
+const FN_BUILD = "generate-keyword-fix.2027-01-01.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -53,11 +53,25 @@ serve(async (req) => {
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
   try {
-    const { resumeText, jobDescription, jobTitle: rawJobTitle, jobCompany: rawJobCompany, personalizationContext: rawPersonalizationContext, language, sessionId } = await req.json();
+    // A body that is no JSON object is the caller's mistake: 400, never the
+    // catch-all 500 (D7-06).
+    let parsedBody: unknown;
+    try { parsedBody = await req.json(); } catch { parsedBody = null; }
+    if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
+      return new Response(JSON.stringify({ error: "Request body must be a JSON object" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    // deno-lint-ignore no-explicit-any
+    const { resumeText, jobDescription: rawJobDescription, jobTitle: rawJobTitle, jobCompany: rawJobCompany, personalizationContext: rawPersonalizationContext, language, sessionId } = parsedBody as Record<string, any>;
     // Short fields reach the prompt cut to a line (defect sweep 1.64).
     const jobTitle = clipField(rawJobTitle, 200);
     const jobCompany = clipField(rawJobCompany, 200);
     const personalizationContext = clipText(rawPersonalizationContext, 2_000);
+    // A BUYER IS NEVER REFUSED FOR THE LENGTH OF THE JOB (D7-04). The webhook,
+    // the retry sweep and verify-product-purchase pass the stored posting
+    // whole (store_temp_resume takes up to 50,000), and refusing anything over
+    // 20,000 with a 400 failed that order on every attempt. The posting is cut
+    // to the cap, as the other paid writers do; the résumé cap still refuses.
+    const jobDescription = clipText(rawJobDescription, MAX_JOB_DESCRIPTION_LENGTH);
 
     const limitError = checkInputLimits({ resumeText, jobDescription });
     if (limitError) return new Response(JSON.stringify({ error: limitError }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });

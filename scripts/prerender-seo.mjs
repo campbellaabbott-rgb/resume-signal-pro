@@ -983,6 +983,8 @@ export { JOB_POSTING_MARKUP } from "../src/config/seo-switches";
 export { jobPostingCoverage, jobPostingProblems } from "../src/components/jobs/posting-markup-guard";
 export { boardName, employerName, isCodeShapedName, isUnreviewedTenantName, possessive } from "../src/lib/company-display";
 export { systemLabel } from "../src/lib/listing/apply-url";
+export { publicSourceLabel } from "../src/lib/public-source-label";
+export { FRESH_FENCE_DAYS } from "../src/lib/hiring-trends-trust";
 export { POSTING_MIN_DESCRIPTION, postingDescribedEnough, postingMarkupGate, postingNameVerdict } from "../src/components/jobs/posting-page";
 export { isCollidedToken } from "../src/lib/board-collisions";
 export { FEDERAL_LISTING_RESULT_CAP, isFederalListingBoard } from "../src/lib/company/lander-model";
@@ -1729,9 +1731,14 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
       // date basis, and the re-check's share only beside its sample size and
       // interval. No figure read, no sentence: the page never answers with a
       // number it could not source.
-      const median = g ? num(g.median_days_open) : null;
-      const answerStock = openN && gAt
-        ? `Measured ${gAt}, this board holds ${openN} open roles, postings the employer's feed served at our last read of it, and no dated posting older than 30 days${median !== null ? `; their median age is ${median} days by the date the employer itself put on them${coverage !== null ? ` (${coverage}% state one)` : ""}` : ""}.`
+      // Indexes round 2 (review): a part the row names as carried is not dated
+      // by the row's fresh stamp -- a carried median leaves the sentence and
+      // carried counts withhold it, as the React page does (src/lib/ghost-answer.ts).
+      // The window is the caller's FRESH_FENCE_DAYS (P.fenceDays), not a typed number.
+      const median = g && !gParts.includes("median_days_open") ? num(g.median_days_open) : null;
+      const fenceDays = num(P.fenceDays);
+      const answerStock = openN && gAt && !gParts.includes("counts")
+        ? `Measured ${gAt}, this board holds ${openN} open roles, postings the employer's feed served at our last read of it${fenceDays !== null ? `, and no dated posting older than ${fenceDays} days` : ""}${median !== null ? `; their median age is ${median} days by the date the employer itself put on them${coverage !== null ? ` (${coverage}% state one)` : ""}` : ""}.`
         : "";
       const answerAudit = audit
         ? ` In ${aStale ? `the latest re-check on record, ${aAt}` : `the daily re-check on ${aAt}`}, ${a.accuracyPct}% of ${fmt(aDecided)} sampled postings that could be decided were still live at the employer's own source${ciText ? ` (${ciText}; ${weighting})` : ` (${weighting})`}.`
@@ -1802,7 +1809,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
           fmt(c.open_roles) ?? "—",
         ]);
       const board = rows.length
-        ? table("Where a beginner has the best chance right now", ["Board", "Share early-career", "Early-career openings", "All open roles"], rows,
+        ? table("Boards with the largest early-career share right now", ["Board", "Share early-career", "Early-career openings", "All open roles"], rows,
             `Ranked by the SHARE of a board's open roles our classification puts at early-career, with the raw count as the tie-break — not by who posts the most, which only ever ranks the largest boards. A board is listed only with at least 10 early-career openings and at least 50 open roles, because a share over a handful of postings reads as 100% and means nothing. One row per board, not per employer. ${at ? `Measured ${at}` : "Measured when this page was last built"}, ${C["refresh-stats-cache"]}. Placement cannot be bought.`)
         : "";
       const html = head + fields + board;
@@ -1823,116 +1830,238 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
     })();
 
     // ---- /hiring-trends ----
+    //
+    // THE CRAWLER'S PAGE SAYS WHAT THE BROWSER'S SAYS, IN THE BROWSER'S WORDS
+    // (indexes round 4, 2027-01-01; owner 01-01, "Yes translate now"). Until
+    // this round the bake printed its own English explainer -- a figure list
+    // with long labels -- beside a React page with different sentences, and
+    // nothing held the two to one text. Now every sentence here is a
+    // hiringTrends.* key handed in by the caller (P.trendsCopy, one locale's
+    // strings) in the order src/pages/HiringTrends.tsx prints them, and every
+    // number and day is written in P.trendsLocale. The served /hiring-trends is
+    // built from en.json; the test the-baked-page-says-what-the-browser-says
+    // builds all nine locales and holds each to the React page in that
+    // language. Only the measured-at line (with the live cron's cadence) is
+    // the bake's own, marked data-bake-only.
     const trends = (() => {
       const weeks = Array.isArray(P.stats?.hiring_trends) ? P.stats.hiring_trends.filter(isObj) : [];
       const cats = Array.isArray(P.stats?.trending_categories) ? P.stats.trending_categories.filter(isObj) : [];
-      if (weeks.length === 0 && cats.length === 0) return unread();
+      const L = typeof P.trendsLocale === "string" && P.trendsLocale ? P.trendsLocale : "en-US";
+      const COPY = isObj(P.trendsCopy) ? P.trendsCopy : {};
+      // i18next's {{name}} interpolation; the result is escaped as a whole.
+      const T = (k, vars) => esc(String(typeof COPY[k] === "string" ? COPY[k] : `hiringTrends.${k}`)
+        .replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, n) => (vars && vars[n] !== undefined && vars[n] !== null ? String(vars[n]) : "")));
+      // src/lib/trends-copy.ts, mirrored (this builder imports nothing).
+      const N = (v) => (num(v) === null ? "—" : Number(v).toLocaleString(L));
+      const PCT = (n, signed) => new Intl.NumberFormat(L, { style: "percent", maximumFractionDigits: 0, ...(signed ? { signDisplay: "exceptZero" } : {}) }).format(n / 100).replace(/-/g, "\u2212");
+      const DAY_MS = 86400000;
+      const mondayMs = (iso) => (typeof iso === "string" ? Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) : NaN);
+      const dayOf = (ms, withYear) => new Date(ms).toLocaleDateString(L, { month: "short", day: "numeric", timeZone: "UTC", ...(withYear ? { year: "numeric" } : {}) });
+      // src/lib/trends-weeks.ts weekSpanLabel: Monday to Sunday, UTC, the year on both ends across New Year.
+      const spanOf = (iso) => {
+        const a = mondayMs(iso);
+        if (!Number.isFinite(a)) return String(iso);
+        const b = a + 6 * DAY_MS;
+        const crosses = new Date(a).getUTCFullYear() !== new Date(b).getUTCFullYear();
+        return `${dayOf(a, crosses)} – ${dayOf(b, crosses)}`;
+      };
+      const intro = `<p data-trends-intro="">${T("intro")}</p><p data-trends-counted="" class="text-xs text-muted-foreground mb-8">${T("countedNote")}</p>`;
+      // The key marks the Ghost Job Index link as <ghost>…</ghost>, as the React page's Trans reads it.
+      const recheck = T("methodRecheck").replace(/&lt;ghost&gt;([\s\S]*?)&lt;\/ghost&gt;/, (_m, inner) => `<a href="/ghost-job-index" class="text-primary underline">${inner}</a>`);
+      if (weeks.length === 0 && cats.length === 0) {
+        // No figure, and no digit (the unread guard): the intro, the reason, and
+        // when a takedown is recorded, which a crawler always got.
+        return { html: `${intro}<p class="text-sm text-muted-foreground mb-8">${T("bakeUnread")}</p><p data-trends-recheck="">${recheck}</p>`, desc: null, read: false };
+      }
       const at = asOf(P.stats?.computed_at);
-      // ONE CLOSURE FILTER, TWO PAGES. This page's weekly figure and the
-      // Ghost Job Index's 90-day figure used to be drawn on different
-      // predicates: the weekly one kept the batches our collector had flagged
-      // as possible read failures of its own, and those batches were most of
-      // it — 870,536 in one week against 1,544,132 over 71 days, a week
-      // larger than the whole board. 20261002113617 puts the week on the
-      // 90-day rule and publishes the excluded count beside it
-      // (closed_flagged), so each week is now a part of the 90-day total.
-      //
-      // Consistent is not the same as correct, and closureWeekVerdict is the
-      // other half: a week whose flagged records outnumber what it admitted
-      // still describes our crawler more than employers, and a week above
-      // CLOSURE_WEEK_PLAUSIBILITY times the record's own weekly average is
-      // not a week of employer takedowns. Either is held, and the reason is
-      // printed in place of the number. No count beats a suspect count.
+      // ONE CLOSURE FILTER, TWO PAGES (20261002113617): each week's takedowns
+      // are a part of the Ghost Job Index's 90-day total, and closureWeekVerdict
+      // holds a week whose flagged records outnumber what it admitted, or that
+      // reads above CLOSURE_WEEK_PLAUSIBILITY times the record's own average
+      // week. No count beats a suspect count.
       const gs = isObj(P.stats?.ghost_stats) ? P.stats.ghost_stats : null;
-      // THE SAME MATURITY GATES THE LIVE PAGE APPLIES, and for the same
-      // reason: postings that predate our tracking of a board are excluded by
-      // design, so a week we only partly observed has a structurally low count
-      // and any ratio against it is a lie of framing (it once read +19,000%).
-      // The current week is always partial and is never the headline.
-      const complete = weeks.slice(0, -1);
-      const lastFull = complete.length > 0 ? complete[complete.length - 1] : null;
-      const prevFull = complete.length > 1 ? complete[complete.length - 2] : null;
-      const beforePrev = complete.length > 2 ? complete[complete.length - 3] : null;
-      const wowMature = !!beforePrev && num(beforePrev.new_postings) > 0;
-      const wow = wowMature && lastFull && prevFull && num(prevFull.new_postings) > 0
-        ? Math.round((100 * (lastFull.new_postings - prevFull.new_postings)) / prevFull.new_postings)
-        : null;
+      // A WEEK IS COMPLETE ONLY ONCE IT HAS STOPPED ADMITTING POSTINGS, the
+      // rule src/lib/hiring-trends-trust.ts weekSettled applies in the browser
+      // (indexes round 1): get_hiring_trends counts a posting in its week only
+      // when we first saw it within three days of its date, so the week that
+      // ended on Sunday is still filling in until Thursday 00:00 UTC. Judged
+      // at the cache's stamp; a carried series never settles its newest week.
+      const WEEK_ADMIT_DAYS = 3;
+      const FRESH_FENCE_DAYS = typeof P.fenceDays === "number" && P.fenceDays > 0 ? P.fenceDays : 30;
+      const stampMs = typeof P.stats?.computed_at === "string" ? Date.parse(P.stats.computed_at) : NaN;
+      const carried = Array.isArray(P.stats?.stale_parts) && P.stats.stale_parts.includes("hiring_trends");
+      const current = weeks.length > 0 ? weeks[weeks.length - 1] : null;
+      const newestEnded = weeks.length > 1 ? weeks[weeks.length - 2] : null;
+      // Named weekIsSettled, not "settled": the field rule below is "settledWeeks"
+      // (a duplicate declaration once stopped the whole bake, indexes round 3).
+      const weekIsSettled = (w) => {
+        if (w === current || !Number.isFinite(stampMs)) return false;
+        const start = mondayMs(w.week_start);
+        return Number.isFinite(start) && start + (7 + WEEK_ADMIT_DAYS) * DAY_MS <= stampMs && !(carried && w === newestEnded);
+      };
+      // EVERY WEEK'S STATE AND CHANGE, by src/lib/trends-weeks.ts readWeeks,
+      // mirrored: the newest row is the current week, counted so far; an ended
+      // week settles WEEK_ADMIT_DAYS after its Sunday; a change prints only
+      // between two settled weeks, the earlier one fully observed (its own
+      // week before held postings, or the closure record predates every drawn
+      // week). A ratio against a partly observed week once read +19,000%.
+      const states = weeks.map((w) => {
+        if (!Number.isFinite(mondayMs(w.week_start))) return "unknown";
+        if (w === current) return "so_far";
+        return weekIsSettled(w) ? "settled" : "filling_in";
+      });
+      const recordDays = gs ? num(gs.observed_days) : null;
+      const recordMature = recordDays !== null && recordDays > FRESH_FENCE_DAYS + 7;
+      const changeAt = (i) => {
+        if (i < 1 || states[i] !== "settled" || states[i - 1] !== "settled") return null;
+        const prev = num(weeks[i - 1].new_postings);
+        const before = i > 1 ? num(weeks[i - 2].new_postings) : null;
+        const cur = num(weeks[i].new_postings);
+        if (!(prev > 0) || cur === null || !((before !== null && before > 0) || recordMature)) return null;
+        return Math.round((100 * (cur - prev)) / prev);
+      };
+      const settledIdx = states.map((s, i) => (s === "settled" ? i : -1)).filter((i) => i >= 0);
+      const lastIdx = settledIdx.length ? settledIdx[settledIdx.length - 1] : -1;
+      const lastFull = lastIdx >= 0 ? weeks[lastIdx] : null;
+      const prevFull = settledIdx.length > 1 ? weeks[settledIdx[settledIdx.length - 2]] : null;
+      const wow = lastIdx >= 0 ? changeAt(lastIdx) : null;
+      const fillingIn = weeks.filter((_w, i) => states[i] === "filling_in");
       const wk = lastFull && typeof lastFull.week_start === "string" ? lastFull.week_start : null;
       const closure = lastFull ? closureWeekVerdict(lastFull, gs) : null;
       const closurePublished = !!closure && closure.state === "published";
-      const closureHeld = closure && closure.state === "held"
-        ? (closure.reason === "flagged_majority"
-            ? `withheld for that week: our collector flagged ${fmt(closure.flagged)} of the week's takedown records as possible read failures of its own, more than the ${fmt(closure.closed)} it could vouch for, so a figure here would describe our crawler rather than employers`
-            : closure.reason === "exceeds_record"
-              ? "withheld for that week: it reads at more than twice the average week of our own 90-day closure record"
-              : "withheld for that week: the count did not arrive as a number")
-        : null;
-      const basis = `Counted by the date the employer itself put on the posting, from its own applicant-tracking feed — never by when we first saw it. Postings from boards we catalogued mid-window are excluded, so growth in our coverage can never read as a hiring spike. ${at ? `Measured ${at}` : "Measured when this page was last built"}, ${C["refresh-stats-cache"]}.${staleNote}`;
-      // NO REMOTE OR EARLY-CAREER *SHARE* HERE, AND THE COUNTS SAY WHY.
-      // `new_postings` is the live rows for that week PLUS the distinct
-      // postings among that week's closure rows that are not already counted
-      // live (20261002113617 -- it used to count every closure row, so a
-      // posting the Workday flap closed three times counted three times);
-      // `remote_new` and `entry_new` are counted over the live rows only. Dividing one by the other is a ratio across two different
-      // populations — the defect project_partial_instrumentation and the
-      // measure-like-with-like rule both name — and it renders LOW, which
-      // makes it read as a finding about employers rather than an artefact of
-      // the denominator. The raw counts are true of the narrower population
-      // and are published as floors, with the gap stated.
-      const head = lastFull
-        ? group(`The last complete week${wk ? ` (beginning ${wk})` : ""}`, [
-            { value: fmt(lastFull.new_postings), label: "roles employers dated that week — counted only where we saw the posting within three days of that date, and including roles since taken down" },
-            { value: closurePublished ? fmt(closure.closed) : null, label: `closure events logged that week, dated by the day we confirmed the posting gone; a role that genuinely came down more than once counts each time. Re-listings, batches our collector flagged as possible read failures of its own, and the takedowns a big board's first lap backfilled are all excluded — each is excluded from the 90-day closure total on the Ghost Job Index too, so the week is a part of that total${closurePublished && closure.flagged > 0 ? `; ${fmt(closure.flagged)} flagged records were excluded from this week` : ""}` },
-            { value: closureHeld ? "Takedowns" : null, label: closureHeld },
-            { value: fmt(lastFull.remote_new), label: "of that week's roles state a remote work mode — a FLOOR, not a share: it counts only the roles from that week we still hold, while the figure above also counts the ones already closed" },
-            { value: fmt(lastFull.entry_new), label: "say early-career in their own title or stated requirements, on the same narrower population — also a floor" },
-            { value: wow !== null ? `${wow > 0 ? "+" : ""}${wow}%` : null, label: "against the week before, on the new-roles figure alone — printed only when both weeks were fully observed, otherwise omitted rather than estimated" },
-          ], basis)
+
+      // 1. The first-screen answer: the dated week, its count, its direction.
+      const answer = lastFull
+        ? `<p data-trends-answer="" class="text-lg font-semibold">${T(wow !== null && prevFull ? (wow === 0 ? "answerSame" : wow > 0 ? "answerMore" : "answerFewer") : "answerPlain", {
+            span: spanOf(lastFull.week_start), roles: N(lastFull.new_postings),
+            pct: wow !== null ? PCT(Math.abs(wow)) : "", prior: prevFull ? spanOf(prevFull.week_start) : "",
+          })}</p>`
         : "";
-      // THE FIELD TABLE NAMES THE TWO WEEKS ITS ROWS COUNT (DS-1.29, owner
-      // decision 8). Since 20261121150000 a row counts postings dated in the
-      // two weeks before a settled edge three days back and says where
-      // (window_end), so a heading of the last seven days against the seven
-      // before them would be false of it by three days. When every row names
-      // one edge, the heading and both columns print the two dated weeks, as
-      // the browser's caption does. Otherwise the rows are the old comparison
-      // of a week still filling in with a finished one, or a set that
-      // disagrees, and the table prints no change column at all: no
-      // comparison it cannot date.
-      const settled = fieldWeeks(cats);
-      const deltasMature = !!settled && !!prevFull && num(prevFull.new_postings) > 0;
-      const catRows = cats
-        .filter((c) => typeof c.category === "string" && num(c.last7) !== null)
-        .slice(0, 10)
-        .map((c) => {
-          const cells = [fieldCell(String(c.category)), fmt(c.last7)];
-          if (!settled) return cells;
-          const d = deltasMature && num(c.prior7) >= 20 ? Math.round((100 * (c.last7 - c.prior7)) / c.prior7) : null;
-          return [...cells, d === null ? "—" : `${d > 0 ? "+" : ""}${d}%`];
-        });
-      // A row from before 20261121150000 carries no edge and counted the seven
-      // days before it was measured; a set that names edges it disagrees on
-      // counted windows no one sentence can name, so it is given none.
-      const rolling = cats.every((c) => typeof c.window_end !== "string");
-      const fields = !catRows.length
-        ? ""
-        : settled
-          ? table(`Which fields are hiring: new postings dated ${settled.last} vs ${settled.prior} (UTC)`,
-              ["Field", `New postings, ${settled.last}`, `vs ${settled.prior}`], catRows,
-              `${basis} Both weeks end three days before the figures were measured: a posting can take up to three days to reach us, so a more recent week would still be filling in. A change is printed only where the earlier week was fully observed and held at least twenty postings; everything else prints a dash rather than a number.`,
-              ` data-field-weeks="${esc(settled.edge)}"`)
-          : table("Which fields are hiring", ["Field", rolling ? "New postings, last 7 days" : "New postings"], catRows,
-              `${basis} ${rolling ? "Counted over the seven days before the figures were measured. " : ""}The change against the week before is withheld until the figures are recomputed over two finished weeks.`,
-              ' data-field-weeks=""');
-      const html = head + fields;
-      if (!html) return unread();
+      // 2. When the figures were taken, and which parts were carried.
+      const PARTS = ["hiring_trends", "trending_categories", "ghost_stats"];
+      const carriedParts = Array.isArray(P.stats?.stale_parts) ? PARTS.filter((k) => P.stats.stale_parts.includes(k)) : [];
+      const stamp = at
+        ? `<p data-trends-as-of="" class="text-xs text-muted-foreground">${carriedParts.length
+            ? T("asOfCarried", { when: at, parts: carriedParts.map((k) => COPY[`part_${k}`] ?? k).join(", ") })
+            : T("asOf", { when: at })}</p>`
+          // The bake's own line: the cadence of the cron that writes the cache, read live (NB-32).
+          + `<p data-bake-only="" class="text-xs text-muted-foreground mb-8">${T("bakeBasis", { when: at, cadence: (() => {
+              const c = String(C["refresh-stats-cache"] ?? "");
+              let m;
+              if (c === "recomputed once an hour") return COPY.cadenceOnceAnHour ?? c;
+              if (c === "recomputed twice an hour") return COPY.cadenceTwiceAnHour ?? c;
+              if ((m = /^recomputed every (\d+) minutes$/.exec(c))) return String(COPY.cadenceEveryMinutes ?? c).replace(/\{\{\s*n\s*\}\}/g, m[1]);
+              if ((m = /^recomputed (\d+) times an hour$/.exec(c))) return String(COPY.cadenceTimesAnHour ?? c).replace(/\{\{\s*n\s*\}\}/g, m[1]);
+              return c;
+            })() })}</p>`
+        : "";
+      // 3. A newer week still filling in.
+      const lastAdmitDay = (iso) => dayOf(mondayMs(iso) + (7 + WEEK_ADMIT_DAYS) * DAY_MS - DAY_MS);
+      const filling = fillingIn.length && lastFull
+        ? (() => {
+            const w = fillingIn[fillingIn.length - 1].week_start;
+            const settleMs = mondayMs(w) + (7 + WEEK_ADMIT_DAYS) * DAY_MS;
+            // Judged at the stamp, as the browser judges at its own clock for a fresh row.
+            const counted = carried || (Number.isFinite(stampMs) && settleMs <= stampMs);
+            return `<p data-trends-filling-in="" class="text-xs text-muted-foreground mb-8">${counted
+              ? T("fillingInCounted", { date: dayOf(mondayMs(w)), days: WEEK_ADMIT_DAYS })
+              : T("fillingInNow", { date: dayOf(mondayMs(w)), days: WEEK_ADMIT_DAYS, through: lastAdmitDay(w) })}</p>`;
+          })()
+        : "";
+      // 4. The four tiles, as the browser prints them: value, then label.
+      const settledLabel = fillingIn.length > 0;
+      const remoteShare = lastFull && num(lastFull.live_new) > 0 && num(lastFull.remote_new) !== null
+        ? Math.round((100 * lastFull.remote_new) / lastFull.live_new) : null;
+      const tile = (value, label, sub = "") => `<li><b data-v="" class="text-foreground">${value}</b> — <span data-l="">${label}</span>${sub ? ` <span data-s="" class="text-xs text-muted-foreground">${sub}</span>` : ""}</li>`;
+      const tiles = lastFull
+        ? `<ul data-trends-tiles="" class="space-y-1.5 text-sm mb-8">`
+          + tile(N(lastFull.new_postings), T(settledLabel ? "tileNewSettled" : "tileNewLast", { span: spanOf(lastFull.week_start) }))
+          + tile(wow === null ? "—" : `${T(wow > 0 ? "srUp" : wow < 0 ? "srDown" : "srSame")} ${PCT(Math.abs(wow))}`, T("tileChange"))
+          + tile(remoteShare === null ? "—" : PCT(remoteShare), T(settledLabel ? "tileRemoteSettled" : "tileRemoteLast"))
+          + tile(closurePublished ? N(closure.closed) : "—", T(settledLabel ? "tileClosedSettled" : "tileClosedLast"),
+              closurePublished && closure.flagged > 0 ? T("tileFlagged", { n: N(closure.flagged) })
+                : closure && closure.state === "held" ? T(`heldTile_${closure.reason}`, { flagged: N(closure.flagged ?? 0), closed: N(closure.closed ?? 0) }) : "")
+          + `</ul>`
+        : "";
+      // 5. The weekly series: the chart's heading and note, then every week as a row.
+      const verdicts = weeks.map((w) => closureWeekVerdict(w, gs));
+      const stateWord = (i) => {
+        const s = states[i];
+        if (s === "settled") return T("stateSettled");
+        if (s === "so_far") return at && !carried ? T("stateSoFarAt", { when: at }) : T("stateSoFar");
+        if (s === "filling_in") {
+          const settles = mondayMs(weeks[i].week_start) + (7 + WEEK_ADMIT_DAYS) * DAY_MS;
+          return carried || (Number.isFinite(stampMs) && settles <= stampMs)
+            ? T("stateFillingInWhenCounted")
+            : T("stateFillingInThrough", { date: lastAdmitDay(weeks[i].week_start) });
+        }
+        return "";
+      };
+      const order = weeks.map((_w, i) => i).reverse();
+      const held = order.filter((i) => verdicts[i].state === "held");
+      const chartNote = [
+        states.includes("so_far") ? T("chartNotePartial") : "",
+        fillingIn.length ? T("chartNoteFilling", { days: WEEK_ADMIT_DAYS }) : "",
+        T("chartNoteRule"),
+      ].filter(Boolean).join(" ");
+      const weekly = weeks.length
+        ? `<section class="mb-8"><h2 data-trends-chart-title="" class="text-xl font-bold mb-3">${T("chartTitle")}</h2>`
+          + `<p data-trends-chart-note="" class="text-xs text-muted-foreground mb-3">${chartNote}</p>`
+          + `<div data-trends-weeks=""><h3 class="font-semibold">${T("tableTitle")}</h3>`
+          + `<table class="w-full text-sm"><caption class="text-left text-xs text-muted-foreground">${T("tableCaption", { days: WEEK_ADMIT_DAYS })}</caption>`
+          + `<thead><tr>${["colWeek", "colNew", "colChange", "colClosed"].map((k) => `<th scope="col" class="text-left py-1 pr-3 font-medium">${T(k)}</th>`).join("")}</tr></thead><tbody>`
+          + order.map((i) => {
+              const w = weeks[i];
+              const d = changeAt(i);
+              const v = verdicts[i];
+              return `<tr data-week="${esc(String(w.week_start).slice(0, 10))}" data-week-state="${states[i]}">`
+                + `<th scope="row" class="text-left py-1 pr-3 font-medium"><span>${esc(spanOf(w.week_start))}</span> <span class="text-xs text-muted-foreground">${stateWord(i)}</span></th>`
+                + `<td class="py-1 pr-3">${N(w.new_postings)}</td><td class="py-1 pr-3">${d === null ? "—" : PCT(d, true)}</td>`
+                + `<td class="py-1 pr-3">${v.state === "published" ? N(v.closed) : T("withheld")}</td></tr>`;
+            }).join("")
+          + `</tbody></table>`
+          + (held.length ? `<ul data-trends-withheld="" class="text-xs text-muted-foreground">${held.map((i) => `<li>${T("heldWeek", { span: spanOf(weeks[i].week_start), reason: COPY[`held_${verdicts[i].reason}`] ?? verdicts[i].reason })}</li>`).join("")}</ul>` : "")
+          + `</div></section>`
+        : "";
+      // 6. THE FIELD TABLE NAMES THE TWO WEEKS ITS ROWS COUNT (DS-1.29, owner
+      // decision 8), by the browser's rule (src/lib/field-weeks.ts, handed in
+      // as P.fieldWeeks and called with this page's locale). Rows that name no
+      // single edge are the old comparison of a week still filling in with a
+      // finished one, and print no change: no comparison it cannot date.
+      const settledWeeks = fieldWeeks(cats, L);
+      const deltasMature = !!settledWeeks && !!prevFull && num(prevFull.new_postings) > 0;
+      const catRows = cats.filter((c) => typeof c.category === "string" && num(c.last7) !== null);
+      const fields = catRows.length
+        ? `<section class="mb-8" data-trends-fields="" data-field-weeks="${settledWeeks ? esc(settledWeeks.edge) : ""}"><h2 class="text-xl font-bold mb-3">${T("fieldsTitle")}</h2>`
+          + `<table class="w-full text-sm"><tbody>${catRows.map((c, i) => {
+              const d = deltasMature && num(c.prior7) >= 20 ? Math.round((100 * (c.last7 - c.prior7)) / c.prior7) : null;
+              return `<tr><td class="py-1 pr-3">${i + 1}</td><td class="py-1 pr-3">${fieldCell(String(c.category))}</td><td class="py-1 pr-3">${T("fieldCell", { n: N(c.last7) })}</td><td class="py-1 pr-3">${d === null ? "—" : PCT(d, true)}</td></tr>`;
+            }).join("")}</tbody></table>`
+          + `<p data-field-caption="" class="text-xs text-muted-foreground mt-3">${settledWeeks
+              ? T("fieldCaptionSettled", { last: settledWeeks.last, prior: settledWeeks.prior, min: 20 })
+              // "The last 7 days" only for rows from before window_end; a set that
+              // names edges it disagrees on is given no window at all.
+              : T(cats.every((c) => typeof c.window_end !== "string") ? "fieldCaptionRolling" : "fieldCaptionUndated")}</p></section>`
+        : "";
+      // 7. How we count it, and How we measure.
+      const method = `<section class="mb-8"><h2 data-trends-method-title="" class="text-xl font-bold mb-3">${T("methodTitle")}</h2>`
+        + `<ul data-trends-method="">${["method1", "method2", "method3", "method4"].map((k) => `<li>· ${T(k)}</li>`).join("")}`
+        + `<li>· ${recheck}</li></ul>`
+        + `<p data-trends-links=""><a href="/jobs">${T("linkBoard")}</a> · <a href="/entry-level-index">${T("linkEntry")}</a> · <a href="/ghost-job-index">${T("linkGhost")}</a></p></section>`
+        + `<section data-trends-how="" class="mb-8"><h2 class="text-xl font-bold mb-3">${T("howSummary")}</h2><dl>`
+        + [["howNewTerm", "howNewMethod"], ["howClosedTerm", "howClosedMethod"], ["howCurrentTerm", "howCurrentMethod"]]
+            .map(([a, b]) => `<dt class="font-semibold">${T(a)}</dt><dd class="text-sm text-muted-foreground">${T(b, { days: WEEK_ADMIT_DAYS })}</dd>`).join("")
+        + `</dl></section>`;
+      const html = answer + intro + stamp + filling + tiles + weekly + fields + method;
+      // The Dataset markup is the site's, in English, whatever language the page is built in.
+      const datasetWeeks = fieldWeeks(cats);
       return {
         html,
         modified: isoOf(P.stats?.computed_at),
-        // The Dataset's name for the field rows, by the same rule as the table.
-        fieldVariable: settled
-          ? `new postings by field dated ${settled.last} against ${settled.prior} (UTC)`
-          : rolling && catRows.length ? "new postings by field, last 7 days" : "new postings by field",
+        // The Dataset's name for the field rows (English: the Dataset markup is the site's, not a locale's).
+        fieldVariable: datasetWeeks
+          ? `new postings by field dated ${datasetWeeks.last} against ${datasetWeeks.prior} (UTC)`
+          : catRows.length && cats.every((c) => typeof c.window_end !== "string") ? "new postings by field, last 7 days" : "new postings by field",
         desc: lastFull
           ? [
               // get-found round 4: what else the page shows, when it fits the snippet.
@@ -4876,6 +5005,8 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
     // The live cron schedules the cadence words follow (NB-32), and the
     // build's clock the re-check's age is measured against (SEO-F07).
     cron: cronRows, now: Date.now(),
+    // The board's posting window, from the constant the React pages read (indexes round 2).
+    fenceDays: D.FRESH_FENCE_DAYS,
     // The board's open count, for the pay page's population sentence (S13-088).
     openTotal: BOARD_TOTAL,
     companyHref: (token, query) => {
@@ -4885,11 +5016,18 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
     companyName: (token, stored) => D.employerName(token, stored),
     codeNamed: (token, printed) => D.isUnreviewedTenantName(token, printed),
     codeNamedSeen: CODE_NAMED_ROWS,
-    systemName: (source) => D.systemLabel(source) ?? String(source ?? ""),
+    // Public copy never names the federal jobs site (indexes round 2): the
+    // vendor's own spelling, the federal feed by description, as the browser's
+    // /pay-transparency table prints it.
+    systemName: (source) => D.publicSourceLabel(source) ?? String(source ?? ""),
     fieldLabel: (slug) => (slug === "other" ? "Roles we could not sort into a field" : CATEGORY_LANDERS.find(([s]) => s === slug)?.[1] ?? String(slug).replace(/_/g, " ")),
     fieldHref: (slug) => (CATEGORY_LANDERS.some(([s]) => s === slug) ? `/jobs/field/${slug}` : null),
     // The field table's two weeks, by the browser page's own rule (DS-1.29).
-    fieldWeeks: (cats) => D.fieldWeeks(cats),
+    fieldWeeks: (cats, locale) => D.fieldWeeks(cats, locale),
+    // /hiring-trends in the served language's words and numbers (indexes
+    // round 4): the same hiringTrends.* keys the React page prints.
+    trendsCopy: D.EN_LOCALE.hiringTrends,
+    trendsLocale: "en-US",
   });
   for (const [k, v] of Object.entries(DATA_FIGURES)) {
     if (!v.read) console.warn(`[prerender-seo] /${k} data page: figures UNREAD — it ships its prose and says so`);
@@ -6327,25 +6465,26 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
 
     // Weekly Hiring Trends — counted postings per week, trending fields.
     {
+      const TRENDS_COPY = D.EN_LOCALE.hiringTrends;
       write({
         path: "/hiring-trends",
         // B09 (DATE-09): the sitemap dates this page by the day its figures were measured, the Dataset's dateModified.
         ...(DATA_FIGURES.trends.modified ? { lastmod: DATA_FIGURES.trends.modified, lastmodExact: true } : {}),
-        title: "Weekly Hiring Trends: Jobs Really Posted This Week",
+        title: TRENDS_COPY.seoTitle,
         description: DATA_FIGURES.trends.desc ?? "Roles employers dated each week, the fields they are in, and the closure events logged each week, counted from employers' own job boards.",
+        // THE BROWSER'S PAGE, IN ITS WORDS (indexes round 4): the heading and
+        // every sentence under it are the hiringTrends.* keys the React page
+        // prints; the intro, the method and the links come with the figures.
         content: `
           ${dataPageCrumbs("Weekly Hiring Trends")}
-          <h1>Weekly Hiring Trends</h1>
-          <p>Is hiring up or down this week? This page answers with counted postings, not vibes: every new role companies dated this week on their own boards, which fields they're in, and how many closure events the lifecycle log recorded. A posting coming down is never called a hire — a hire, a withdrawal, a cancelled requisition and a retitle are indistinguishable from a feed.</p>
-          <p>Counts use each posting's own stated date from the company's official applicant-tracking feed. Postings from companies newly added to our catalog are excluded from weekly counts, so growth in our coverage never shows up as a fake hiring spike. Closure counts come from our lifecycle log. We record a takedown when the next read of that company's feed finds the posting gone; the <a href="/ghost-job-index" class="text-primary underline">Ghost Job Index</a> prints how far behind those re-reads run.</p>
+          <h1>${esc(TRENDS_COPY.h1)}</h1>
           ${DATA_FIGURES.trends.html}
           ${howToCite("Weekly Hiring Trends", "/hiring-trends", DATA_FIGURES.trends.modified)}
-          <p><a href="/jobs">Browse the live board</a>, see <a href="/entry-level-index">who's hiring entry-level</a>, or check the <a href="/ghost-job-index">Ghost Job Index</a>.</p>
         `,
         jsonLd: [datasetLd({
           name: "Resume Booster Weekly Hiring Trends",
           windowDays: 35,
-          variables: ["roles employers dated each week", "closure events logged each week", "remote and early-career roles each week (floors)", DATA_FIGURES.trends.fieldVariable ?? "new postings by field"],
+          variables: ["roles employers dated each week", "closure events logged each week", "the remote share of each week's roles still listed", DATA_FIGURES.trends.fieldVariable ?? "new postings by field"],
           description: "Weekly hiring data computed from official company job boards: roles employers dated each week, the fields they are in, and the closure events logged each week, where a posting coming down is never called a hire.",
           path: "/hiring-trends",
           modified: DATA_FIGURES.trends.modified,
@@ -7457,7 +7596,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
   // fallback script says noindex with script; this small page says it to a
   // crawler that runs none and ignores robots.txt, instead of the homepage's
   // head the fallback would serve.
-  for (const path of ["/analytics", "/errors", "/health-check", "/scan-metrics", "/admin/claims"]) {
+  for (const path of ["/analytics", "/errors", "/health-check", "/scan-metrics", "/admin/claims", "/admin/self-posts"]) {
     write({
       path,
       robots: "noindex, nofollow",
@@ -7574,8 +7713,8 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
     lines.push("## The live job board and its data pages (from the board's own lifecycle log)");
     lines.push(`- Live job board: ${SITE}/jobs — every posting ${SOURCE_SENTENCE} (${D.SERVING_SOURCE_LIST}); no dated posting older than 30 days, undated ones shown with no age rather than a guessed one. Per-field pages at /jobs/field/{slug}, per-employer pages at /jobs/company/{token}.`);
     lines.push(`- Ghost Job Index: ${SITE}/ghost-job-index — the board's live measure of posting reality: ${GHOST_LLMS_CLAUSE}, from the closure log the board keeps for every posting it has watched. A posting coming down is never called a hire — a hire, a withdrawal, a cancelled requisition and a retitle are indistinguishable from the feed.`);
-    lines.push(`- Weekly Hiring Trends: ${SITE}/hiring-trends — counted postings per week by each posting's own stated date, which fields are hiring, entry-level and remote counts as floors (they are counted over a narrower population than the weekly total, so they are never divided into it), and closure events per week from the lifecycle log; newly catalogued employers are excluded from weekly counts so coverage growth never reads as a hiring spike.`);
-    lines.push(`- Entry-Level Index: ${SITE}/entry-level-index — employers ranked by real early-career openings (internships, junior, graduate, 0–2 year roles), counted only where the posting's own title or stated requirements say so.`);
+    lines.push(`- Weekly Hiring Trends: ${SITE}/hiring-trends — counted postings per week by each posting's own stated date, which fields are hiring, every week as a row with its state (settled, still filling in, or the current week so far), the remote share taken over the week's still-listed roles it is counted from and the entry-level count as a floor (never divided into the weekly total, which also counts closed roles), and closure events per week from the lifecycle log; newly catalogued employers are excluded from weekly counts so coverage growth never reads as a hiring spike.`);
+    lines.push(`- Entry-Level Index: ${SITE}/entry-level-index — job boards ranked by the share of their open roles that are early-career (internships, junior, graduate, 0–2 year roles), counted only where the posting's own title or stated requirements say so.`);
     lines.push(`- Pay Transparency Index: ${SITE}/pay-transparency — the share of postings that state pay, by field, hiring system and large job board (one row per board, so an employer running several counts once per board), counted from the postings' own text and ATS fields; never estimated or modelled, and placement cannot be bought.`);
     lines.push(companiesLlmsLine({ site: SITE, count: COMPANY_PAGE_COUNT, ...(COMPANY_PAGE_OTHERS ?? {}) }));
     lines.push(`- About: ${SITE}/about — what resumebooster.work is, what the board is, and how its counts are made and dated.`);
