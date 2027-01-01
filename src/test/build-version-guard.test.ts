@@ -1735,7 +1735,10 @@ const PINNED = {
   // n1602's dated greenhouse pay entry from OUR_READING_CHANGED (its window closed 2026-12-31) and frees upload room.
   // First commit: sources.ts and the catalog unchanged. Second: sources.ts respelled (\v field separators, sourcesHash
   // above, catalogHash and catalogSize held) and eleven single-user files leave _shared for their function's folder.
-  buildVersion: "2026-09-09.135",
+  // 2026-09-09.136 (free jobs search R11, feat/1231-free-jobs-search-r11): the application-questions action reads a
+  // Recruitee offer's own page first (_shared/recruitee-offer.ts). sources.ts and the catalog unchanged. .131 is the
+  // parked JOIN reader (feat/1231-free-jobs-search-r10). Was .132; re-stamped .136 on top of .135.
+  buildVersion: "2026-09-09.136",
 };
 
 /**

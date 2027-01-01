@@ -1,6 +1,8 @@
 /** AN EMPLOYER'S REAL APPLICATION FORM ... docs/shared-notes.md#s67 */
 import { cleanQuestionLabel } from "./application-questions.ts";
 import { greenhouseApi } from "./greenhouse-api.ts";
+import { readRecruiteeOffer } from "./recruitee-offer.ts";
+import { vendorBoardOf } from "./vendor-boards.ts";
 import { breezyApplyUrl, optionsOf, parseBreezyQuestions, parsePinpointQuestions, pinpointApplyUrl } from "./vendor-questions.ts";
 import {
   HOST_LABEL,
@@ -110,7 +112,8 @@ function finish(questions: FormQuestion[], extraDocs: FormDocument[] = [], alsoO
 }
 
 async function readGreenhouse(o: ReadOptions, p: PostingRef, ext: string): Promise<VendorForm | null> {
-  const api = greenhouseApi(p.token);
+  // A source-scoped key (board .128) is asked for by its board name (vendor-boards.ts).
+  const api = greenhouseApi(vendorBoardOf("greenhouse", p.token));
   const res = await get(o, `https://${api.host}/v1/boards/${encodeURIComponent(api.token)}/jobs/${encodeURIComponent(ext)}?questions=true`);
   if (!res) return null;
   const gh = await jsonOf(res) as {
@@ -151,13 +154,12 @@ async function readGreenhouse(o: ReadOptions, p: PostingRef, ext: string): Promi
 }
 
 async function readRecruitee(o: ReadOptions, p: PostingRef, ext: string): Promise<VendorForm | null> {
-  // The tenant becomes a hostname: anything but a plain subdomain label is no form.
-  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(p.token)) return null;
-  const res = await get(o, `https://${p.token}.recruitee.com/api/offers/${encodeURIComponent(ext)}`);
-  if (!res) return null;
-  const rec = await jsonOf(res) as { offer?: Record<string, unknown> } & Record<string, unknown> | null;
-  const offer = (rec?.offer ?? rec) as Record<string, unknown> | null;
-  if (!offer || typeof offer !== "object") return null;
+  // The offer page first, the keyless API until it is gone (recruitee-offer.ts).
+  const read = await readRecruiteeOffer(p.token, ext, p.applyUrl, (url, init) =>
+    o.fetch(url, { ...init, redirect: "manual", signal: AbortSignal.timeout(o.timeoutMs ?? DEFAULT_TIMEOUT_MS) }), (o.now ?? Date.now)());
+  if (read.kind === "busy") throw new Transient("recruitee busy");
+  if (read.kind !== "offer") return null;
+  const offer = read.offer as unknown as Record<string, unknown>;
   const questions: FormQuestion[] = (Array.isArray(offer.open_questions) ? offer.open_questions : [])
     .map((raw: unknown) => {
       const q = raw as { body?: unknown; kind?: unknown; required?: unknown; open_question_options?: unknown; options?: unknown };
@@ -269,17 +271,19 @@ async function readWorkable(o: ReadOptions, ext: string): Promise<VendorForm | n
 }
 
 async function readBamboo(o: ReadOptions, p: PostingRef, ext: string): Promise<VendorForm | null> {
-  if (!HOST_LABEL.test(p.token) || !DIGITS.test(ext)) return null;
-  const res = await getPinned(o, `https://${p.token.toLowerCase()}.bamboohr.com/careers/${ext}/detail`);
+  const board = vendorBoardOf("bamboohr", p.token);
+  if (!HOST_LABEL.test(board) || !DIGITS.test(ext)) return null;
+  const res = await getPinned(o, `https://${board.toLowerCase()}.bamboohr.com/careers/${ext}/detail`);
   if (!res || res.status !== 200) return null;
   return cleaned(parseBambooForm(await jsonOf(res)));
 }
 
 async function readLever(o: ReadOptions, p: PostingRef, ext: string): Promise<VendorForm | null> {
-  if (!HOST_LABEL.test(p.token) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ext)) return null;
+  const board = vendorBoardOf("lever", p.token);
+  if (!HOST_LABEL.test(board) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ext)) return null;
   // Lever's EU tenants live on jobs.eu.lever.co; the posting's own URL says which.
   const host = /^https:\/\/jobs\.eu\.lever\.co\//i.test(String(p.applyUrl ?? "")) ? "jobs.eu.lever.co" : "jobs.lever.co";
-  const html = await textOfPinned(o, `https://${host}/${encodeURIComponent(p.token)}/${ext}/apply`);
+  const html = await textOfPinned(o, `https://${host}/${encodeURIComponent(board)}/${ext}/apply`);
   return html ? cleaned(parseLeverForm(html)) : null;
 }
 
