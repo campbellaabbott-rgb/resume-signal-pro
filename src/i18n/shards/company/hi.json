@@ -381,7 +381,8 @@
     "similar": {
       "openRolesAsOf_one": "{{n}} खुला रोल · {{date}} तक",
       "openRolesAsOf_other": "{{n}} खुले रोल · {{date}} तक",
-      "title": "{{field}} में भी भर्ती (कोई भी देश)"
+      "title": "{{field}} में भी भर्ती (कोई भी देश)",
+      "fieldLink": "{{field}} की सभी नौकरियाँ देखें"
     },
     "subtitle": "{{company}} के अपने भर्ती सिस्टम से सीधे लाइव नौकरियाँ।",
     "subtitleGeneric": "इस बोर्ड के अपने भर्ती सिस्टम से सीधे लाइव नौकरियाँ।",
