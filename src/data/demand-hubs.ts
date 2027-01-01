@@ -33,6 +33,8 @@
 // is ("10,000+"), never as a count.
 import { SCBC_LIST, listHasToken, listTokens } from "../lib/second-chance-list";
 import { searchToQuery } from "../lib/job-search-params";
+// A row from a system that moves its date prints no posting day; a future day reads today (D2-02).
+import { rowPostedOn } from "../lib/listing/redating";
 
 export type DemandHubSlug = "remote" | "entry-level" | "part-time" | "second-chance" | "no-degree";
 
@@ -229,7 +231,7 @@ export function demandHubReadFrom(h: DemandHub, status: number, body: unknown): 
     company: typeof r.company === "string" ? r.company.trim().slice(0, 120) : "",
     token: typeof r.token === "string" && r.token ? r.token : null,
     place: typeof r.location === "string" ? r.location.trim().slice(0, 120) : "",
-    postedOn: dayOf(r.postedAt),
+    postedOn: rowPostedOn(r),
   }));
   const cov = b.filterCoverage && typeof b.filterCoverage === "object" ? (b.filterCoverage as Record<string, unknown>)[h.filterKey] : undefined;
   const covOn = dayOf(b.filterCoverageAt);
