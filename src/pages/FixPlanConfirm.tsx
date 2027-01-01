@@ -30,8 +30,9 @@ export default function FixPlanConfirm() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <SEO
-        title="Fix-plan emails | Resume Booster"
-        description="The fix-plan email sequence is no longer sent."
+        // The tab title and snippet speak the reader's language, as the heading does (D10).
+        title={`${t("mailPrefs.fixPlanWithdrawnTitle", "Fix-plan emails")} | Resume Booster`}
+        description={t("mailPrefs.fixPlanWithdrawn", "We no longer send the fix-plan emails, so this link starts nothing and no emails will follow from it.")}
         path="/fix-plan/confirm"
         noIndex
       />

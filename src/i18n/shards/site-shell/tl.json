@@ -47,6 +47,7 @@
       "labelIn": "mga trabaho sa {{place}}",
       "nameRole": "Kumuha ng libreng email alert para sa trabahong pipiliin mo",
       "poolCut": "Binabantayan ng alert na ito ang unang 12 sa {{n}} job board ng employer na ito."
-    }
+    },
+    "notificationsRegion": "Mga abiso"
   }
 }

@@ -71,7 +71,16 @@
       "addressConfirmed": "Nakumpirma na ang email address mo.",
       "emailChanged": "Napalitan na ang email address mo. Sa susunod, mag-sign in gamit ang bagong address.",
       "emailTaken": "May ibang affiliate account na gumagamit na ng address na iyon.",
-      "failed": "May nagkamali. Pakisubukang muli."
+      "failed": "May nagkamali. Pakisubukang muli.",
+      "loginTitle": "Pag-login ng affiliate",
+      "joinTitle": "Sumali sa aming affiliate program",
+      "loginIntro": "Mag-sign in para makita ang iyong affiliate dashboard",
+      "signIn": "Mag-sign in",
+      "createAccount": "Gumawa ng account",
+      "toSignUp": "Wala pang account? Mag-sign up",
+      "toSignIn": "May account ka na? Mag-sign in",
+      "welcomeBack": "Maligayang pagbabalik!",
+      "accountCreated": "Nagawa na ang account! Maligayang pagdating sa affiliate program."
     },
     "confirm": {
       "bannerTitle": "Kumpirmahin ang email address mo para mabayaran",
