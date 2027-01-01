@@ -60,6 +60,7 @@
       "goneLink": "Kostenlose E-Mail-Alarme für Stellen wie diese"
     },
     "sentTo": "Gesendet an {{email}}.",
-    "wrongAddress": "Falsche Adresse?"
+    "wrongAddress": "Falsche Adresse?",
+    "alreadyOn": "Wenn diese Adresse diesen Alarm schon bekommt, senden wir keine neue E-Mail: Der Alarm kommt weiter wie bisher."
   }
 }

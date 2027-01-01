@@ -22,12 +22,16 @@
  * its basis, and "Still reading" to a screen reader, and the table is
  * aria-busy until every column has answered. A blank cell keeps its one
  * meaning: no reading.
+ *
+ * A COMPANY KEPT FOR LATER (round 13, r12 review L4): one that arrived from
+ * its own page while the comparison was full waits in the bar as "Add
+ * <name>" once a place frees, with its own "Don't add" beside it.
  */
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { ArrowRight, GitCompareArrows, X } from "lucide-react";
+import { ArrowRight, GitCompareArrows, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ago as fmtAgo, count as fmtCount, date as fmtDate, money as fmtMoney, percent as fmtPercent } from "@/lib/format";
@@ -37,6 +41,7 @@ import { CompanyLogo } from "./CompanyLogo";
 import { FollowCompany } from "./FollowCompany";
 import { TREND_SPAN_DAYS, rolesHref } from "./directory-model";
 import { clickAttrs } from "./RoleLinks";
+import { spokenArrow } from "./TileInsights";
 
 /** The daily count's clock time (02:30 UTC, the snapshot cron), in the reader's own digits. */
 function snapshotTime(lang: string): string {
@@ -65,7 +70,7 @@ export function compareRowLabel(t: TFunction, id: CompareRowId, lang: string): s
 }
 
 /** A cell's value and its basis line, both in the reader's language. */
-export function compareCellText(t: TFunction, c: CompareCell, lang: string): { value: string; basis: string } {
+export function compareCellText(t: TFunction, c: CompareCell, lang: string): { value: string; basis: string; spoken?: string } {
   const n = (x: number) => fmtCount(x, { lng: lang });
   const read = (k: { n: number; at: string }) =>
     t("companyProfile.directory.compareBasisRead", "Of its {{n}} newest dated open roles, read {{ago}}", { n: n(k.n), ago: fmtAgo(k.at, { lng: lang }) });
@@ -104,22 +109,29 @@ export function compareCellText(t: TFunction, c: CompareCell, lang: string): { v
       return { value: c.places.join(" · "), basis: read(c) };
     case "trend": {
       const opts = { from: n(c.from), to: n(c.to), change: n(c.change) };
+      const value = c.direction === "up"
+        ? t("companyProfile.directory.compareTrendUp", "{{from}} → {{to}}, up {{change}}", opts)
+        : c.direction === "down"
+        ? t("companyProfile.directory.compareTrendDown", "{{from}} → {{to}}, down {{change}}", opts)
+        : t("companyProfile.directory.compareTrendFlat", "{{from}} → {{to}}, no change", opts);
       return {
-        value: c.direction === "up"
-          ? t("companyProfile.directory.compareTrendUp", "{{from}} → {{to}}, up {{change}}", opts)
-          : c.direction === "down"
-          ? t("companyProfile.directory.compareTrendDown", "{{from}} → {{to}}, down {{change}}", opts)
-          : t("companyProfile.directory.compareTrendFlat", "{{from}} → {{to}}, no change", opts),
+        value,
+        // Read as words, never "right arrow" (round 16).
+        spoken: spokenArrow(value, t),
         basis: t("companyProfile.directory.compareBasisTrend", "Roles we listed, {{start}} to {{end}} ({{time}} UTC)", { start: fmtDate(c.start, { lng: lang }), end: fmtDate(c.end, { lng: lang }), time: snapshotTime(lang) }),
       };
     }
   }
 }
 
-export function CompareTray({ subjects, onRemove, onClear }: {
+export function CompareTray({ subjects, onRemove, onClear, kept = null, onAddKept, onDropKept }: {
   subjects: CompareSubject[];
   onRemove: (token: string) => void;
   onClear: () => void;
+  /** A company waiting for a free place, offered only while one is free. */
+  kept?: { token: string; name: string } | null;
+  onAddKept?: () => void;
+  onDropKept?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "en";
@@ -145,7 +157,7 @@ export function CompareTray({ subjects, onRemove, onClear }: {
     onClear();
     if (first) focusSoon(`[data-compare-toggle="${CSS.escape(first)}"]`);
   };
-  if (count === 0) return null;
+  if (count === 0 && !kept) return null;
   const cols = subjects.map(compareColumn);
   const rows = compareRowsShown(cols, subjects);
   const busy = subjects.some((s, i) => rows.some((rid) => compareCellPending(s, cols[i], rid)));
@@ -178,6 +190,28 @@ export function CompareTray({ subjects, onRemove, onClear }: {
                 </button>
               </li>
             ))}
+            {kept ? (
+              <li className="inline-flex max-w-[14rem] shrink-0 items-center gap-0.5 rounded-full border border-dashed border-primary/60 py-0.5 pl-1 pr-0.5 text-sm text-foreground" data-compare-kept={kept.token}>
+                <button
+                  type="button"
+                  onClick={() => { onAddKept?.(); focusSoon(`[data-compare-chip="${CSS.escape(kept.token)}"] button`); }}
+                  className="inline-flex min-w-0 items-center gap-1 rounded-full px-1.5 text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-8"
+                  data-compare-kept-add=""
+                >
+                  <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{t("companyProfile.directory.compareAddKept", "Add {{company}}", { company: kept.name })}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { onDropKept?.(); focusSoon(count > 0 ? "[data-compare-open]" : `[data-compare-toggle="${CSS.escape(kept.token)}"], [data-directory-search] input`); }}
+                  aria-label={t("companyProfile.directory.compareDropKept", "Don't add {{company}}", { company: kept.name })}
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-8 coarse:w-8"
+                  data-compare-kept-drop=""
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </li>
+            ) : null}
           </ul>
           <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 sm:order-3">
             <Button type="button" variant="ghost" size="sm" onClick={clear} data-compare-clear="">
@@ -243,7 +277,9 @@ export function CompareTray({ subjects, onRemove, onClear }: {
                         <td key={compareKey(subjects[i].row)} className="border-b border-border px-3 py-3 align-top" data-compare-cell={rid} data-compare-pending={pending ? "" : undefined}>
                           {text ? (
                             <>
-                              <span className={`block text-foreground ${rid === "open" ? "text-xl font-semibold tabular-nums" : "font-medium"}`}>{text.value}</span>
+                              <span className={`block text-foreground ${rid === "open" ? "text-xl font-semibold tabular-nums" : "font-medium"}`}>
+                                {text.spoken ? <><span aria-hidden="true">{text.value}</span><span className="sr-only">{text.spoken}</span></> : text.value}
+                              </span>
                               <span className="mt-0.5 block text-xs text-subtle-foreground" data-compare-basis="">{text.basis}</span>
                             </>
                           ) : pending ? (

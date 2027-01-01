@@ -159,7 +159,7 @@ describe("every figure in the header names its date", () => {
     })));
     const pay = document.querySelector("[data-fact='pay']")?.textContent ?? "";
     const mode = document.querySelector("[data-fact='workMode']")?.textContent ?? "";
-    expect(pay).toBe(`Pay stated on212 of 1,653 · read ${D("2026-10-01")}`);
+    expect(pay).toBe(`Pay stated on212 of its 1,653 newest roles · read ${D("2026-10-01")}`);
     expect(mode).toBe("Work mode10 remote · 20 hybrid · 30 on-site · 787 not stated · read 46 min ago");
   });
 

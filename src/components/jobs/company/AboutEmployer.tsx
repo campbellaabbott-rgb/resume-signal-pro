@@ -44,6 +44,12 @@ export interface CompanyProfileData {
   financials: Financials | null;
   lca: LcaRow | null;
   similar: SimilarRow[];
+  /** Pay stated on k of the newest dated open roles, from the directory's facts reader (round 15). */
+  payRead?: PayStated | null;
+  /** The pay reading is still being read (round 16): the header holds its place. */
+  payPending?: boolean;
+  /** The boards the page counts, its own first (round 16: the header's logo looks across them). */
+  boards?: readonly string[];
 }
 
 export interface AboutEmployerProps {
@@ -70,6 +76,9 @@ interface Plan {
   similar: boolean;
 }
 
+/** The page's own measured pair if it handed one, else the facts reader's. */
+const payStatedOf = (p: AboutEmployerProps): PayStated | null => p.payStated ?? p.profile.payRead ?? null;
+
 /** Which sections will print, decided once for the rail, the accordion and its summary. */
 export function aboutPlan(p: AboutEmployerProps, includeSimilar: boolean): Plan {
   const s = p.model.sections;
@@ -77,7 +86,7 @@ export function aboutPlan(p: AboutEmployerProps, includeSimilar: boolean): Plan 
   return {
     perks: s.perks ? perksView(p.profile.perks) : null,
     record: s.hiringRecord && hiringRecordRenders(p.record),
-    pay: s.pay ? payFacts(intel.intel, intel.readAt, p.payStated) : null,
+    pay: s.pay ? payFacts(intel.intel, intel.readAt, payStatedOf(p)) : null,
     mix: s.mix ? mixFacts(intel.intel, p.model.openRoles, intel.readAt) : null,
     howApplying: s.howApplying && !!p.howApplying,
     records: s.publicRecords && publicRecordsRender(
@@ -157,7 +166,7 @@ export function AboutEmployerAccordion(props: AboutEmployerProps & { className?:
   const title = props.model.sections.perks || props.model.sections.sec
     ? t("companyProfile.about.title", "About this employer")
     : t("companyProfile.about.titleBoard", "About this board");
-  const summary = aboutSummary(t, plan, lang, props.payStated);
+  const summary = aboutSummary(t, plan, lang, payStatedOf(props));
   return (
     <section data-company-about="accordion" className={cn("rounded-lg border border-border bg-card", props.className)}>
       <h2 className="m-0">

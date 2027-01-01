@@ -168,6 +168,12 @@
       "applyA": "On the employer's site, by hand or with help from Claude, ChatGPT or Claude Code. Pro drafts for the jobs you pick, and you review every draft before you send it.",
       "interviewsQ": "Will paying get me interviews?",
       "interviewsA": "We can't promise that, and we don't estimate anyone's chances. The tools improve what you send; employers decide."
+    },
+    "checkoutClosed": {
+      "title": "You closed the Pro checkout.",
+      "body": "Nothing was charged and no plan was started.",
+      "toPro": "Go back to Pro",
+      "dismiss": "Dismiss this note"
     }
   }
 }

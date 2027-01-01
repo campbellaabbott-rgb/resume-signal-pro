@@ -59,7 +59,8 @@ import { KEY_COPY, mailLanguageOf, type MailLanguage } from "./copy.ts";
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
 // accepted beside 2026-07-10; seller named, mail footer with the contact address).
-const FN_BUILD = "api-key-request.2026-12-27.1";
+// 2027-01-01.1 (full debug D6): a JSON body that is no object is refused 400 bad_json with CORS, never a bare 500.
+const FN_BUILD = "api-key-request.2027-01-01.1";
 
 /**
  * Résumé fit scoring calls a UTC day on the key this door mints (owner
@@ -128,6 +129,10 @@ Deno.serve(async (req) => {
 
   let body: { action?: unknown; email?: unknown; name?: unknown; token?: unknown; termsVersion?: unknown; language?: unknown };
   try { body = await req.json(); } catch { return refuse("bad_json", "Body must be JSON.", 400); }
+  // JSON that is no object (null, a number, a list) is the same refusal (debug
+  // D6-06): reading .action off null threw, and the runtime answered a bare 500
+  // with no CORS headers, so the page could not even read why.
+  if (!body || typeof body !== "object" || Array.isArray(body)) return refuse("bad_json", "Body must be a JSON object.", 400);
 
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   const client = createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceKey);
