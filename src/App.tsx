@@ -80,6 +80,7 @@ const AnalyticsDashboard = lazy(() => import("./pages/AnalyticsDashboard"));
 const UserAnalytics = lazy(() => import("./pages/admin/UserAnalytics"));
 const ErrorDashboard = lazy(() => import("./pages/ErrorDashboard"));
 const AdminClaims = lazy(() => import("./pages/AdminClaims"));
+const AdminSelfPosts = lazy(() => import("./pages/admin/SelfPosts"));
 const HealthCheck = lazy(() => import("./pages/HealthCheck"));
 const ScanMetrics = lazy(() => import("./pages/ScanMetrics"));
 const Trust = lazy(() => import("./pages/Trust"));
@@ -108,6 +109,11 @@ const JobAlertsPage = lazy(() => import("./pages/JobAlertsPage"));
 // The job board widget: the builder, and the board a site owner's page frames (src/lib/job-widget.ts).
 const JobWidgetPage = lazy(() => import("./pages/JobWidgetPage"));
 const EmbedJobs = lazy(() => import("./pages/EmbedJobs"));
+// Self-posting's poster pages (design 2026-12-31, round R5): they say
+// "posting opens soon" and call nothing while SELF_POST_OPEN is false.
+const PostAJob = lazy(() => import("./pages/PostAJob"));
+const EmployerDashboard = lazy(() => import("./pages/employer/EmployerDashboard"));
+const PostEditor = lazy(() => import("./pages/employer/PostEditor"));
 
 const queryClient = new QueryClient();
 
@@ -232,6 +238,9 @@ const App = () => (
           <Route path="/fix-plan/confirm" element={<FixPlanConfirm />} />
           <Route path="/email/unsubscribe" element={<EmailUnsubscribe />} />
           <Route path="/job-alerts" element={<JobAlertsPage />} />
+          <Route path="/post-a-job" element={<PostAJob />} />
+          <Route path="/employer" element={<EmployerDashboard />} />
+          <Route path="/employer/post" element={<PostEditor />} />
           <Route path="/job-board-widget" element={<JobWidgetPage />} />
           <Route path="/embed/jobs" element={<EmbedJobs />} />
           <Route path="/alerts/confirm" element={<JobAlertConfirm />} />
@@ -240,6 +249,7 @@ const App = () => (
           <Route path="/analytics" element={<ForceDark><OwnerOnly><AnalyticsDashboard /></OwnerOnly></ForceDark>} />
           <Route path="/errors" element={<ForceDark><OwnerOnly><ErrorDashboard /></OwnerOnly></ForceDark>} />
           <Route path="/admin/claims" element={<ForceDark><OwnerOnly><AdminClaims /></OwnerOnly></ForceDark>} />
+          <Route path="/admin/self-posts" element={<ForceDark><OwnerOnly><AdminSelfPosts /></OwnerOnly></ForceDark>} />
           <Route path="/admin/analytics" element={<ForceDark><OwnerOnly><UserAnalytics /></OwnerOnly></ForceDark>} />
           <Route path="/health-check" element={<ForceDark><OwnerOnly><HealthCheck /></OwnerOnly></ForceDark>} />
           <Route path="/scan-metrics" element={<ForceDark><OwnerOnly><ScanMetrics /></OwnerOnly></ForceDark>} />

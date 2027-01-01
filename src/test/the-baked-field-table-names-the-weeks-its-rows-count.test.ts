@@ -13,9 +13,11 @@
  * Nov 17, and the bake said Nov 21 - Nov 27.
  *
  * Now the bake reads the weeks by the browser's own rule: rows that share
- * one window_end print the two dated weeks in the heading and both columns,
- * and the Dataset markup names them too; rows that name no edge (written
- * before the migration) or disagree print no change column at all.
+ * one window_end print the two dated weeks, and the Dataset markup names them
+ * too; rows that name no edge (written before the migration) or disagree
+ * print no change. Since indexes round 4 the bake prints the browser's field
+ * table in the browser's words: rank, field, "N new", change, and the
+ * caption that names the two weeks (hiringTrends.fieldCaptionSettled).
  *
  * The real bake runs against a stubbed network (every request not listed is
  * refused; nothing leaves the machine), and the builder sliced out of the
@@ -27,6 +29,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fieldWeeks } from "../lib/field-weeks";
+import { withTrendsCopy } from "./indexes-r04-0101/trends-copy";
 
 vi.setConfig({ testTimeout: 180_000 });
 
@@ -87,7 +90,7 @@ function fieldTable(html: string) {
     heading: text((/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(section) || [])[1] ?? ""),
     heads: [...section.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => text(m[1])),
     rows: [...section.matchAll(/<tr>((?:<td[\s\S]*?<\/td>)+)<\/tr>/g)].map((m) => [...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => text(c[1]))),
-    basis: text((/<p[^>]*>([\s\S]*?)<\/p>/.exec(section) || [])[1] ?? ""),
+    basis: text((/<p[^>]*data-field-caption[^>]*>([\s\S]*?)<\/p>/.exec(section) || [])[1] ?? ""),
   };
 }
 const page = (dist: string) => readFileSync(join(dist, "hiring-trends", "index.html"), "utf8");
@@ -112,16 +115,16 @@ afterAll(() => {
 });
 
 describe("rows that share one window_end", () => {
-  it("print the two dated weeks the browser page names, in the heading and both columns", () => {
+  it("print the two dated weeks the browser page names, in the caption under the table", () => {
     const weeks = fieldWeeks(settledRows)!;
     expect(weeks).toEqual({ last: "Nov 18 – Nov 24", prior: "Nov 11 – Nov 17", edge: "2026-11-25T00:00:00.000Z" });
     const t = fieldTable(page(SETTLED.dist));
     expect(t.marker).toBe(weeks.edge);
-    expect(t.heading).toBe(`Which fields are hiring: new postings dated ${weeks.last} vs ${weeks.prior} (UTC)`);
-    expect(t.heads).toEqual(["Field", `New postings, ${weeks.last}`, `vs ${weeks.prior}`]);
-    expect(t.basis).toMatch(/Both weeks end three days before the figures were measured/);
-    // Each field's change between those two weeks, under the column that names them.
-    expect(t.rows.map((r) => r.slice(1))).toEqual([["90,000", "+13%"], ["41,000", "-18%"]]);
+    expect(t.heading).toBe("Which fields are hiring");
+    expect(t.basis).toContain(`New postings dated ${weeks.last} vs ${weeks.prior} (UTC), per field.`);
+    expect(t.basis).toMatch(/Both weeks end three days back/);
+    // Each field's count and its change between those two weeks.
+    expect(t.rows.map((r) => r.slice(2))).toEqual([["90,000 new", "+13%"], ["41,000 new", "\u221218%"]]);
   });
 
   it("never call them the last seven days", () => {
@@ -137,11 +140,11 @@ describe("rows that share one window_end", () => {
 });
 
 describe("rows that name no window_end, written before the migration", () => {
-  it("print no change column", () => {
+  it("print no change", () => {
     const t = fieldTable(page(ROLLING.dist));
     expect(t.marker).toBe("");
-    expect(t.heads).toEqual(["Field", "New postings, last 7 days"]);
-    for (const r of t.rows) expect(r).toHaveLength(2);
+    expect(t.basis).toMatch(/New postings in the last 7 days/);
+    for (const r of t.rows) expect(r[3]).toBe("—");
     expect(t.section).not.toMatch(/\d+%/);
     expect(t.basis).toMatch(/withheld until the figures are recomputed over two finished weeks/);
   });
@@ -157,7 +160,9 @@ describe("rows that disagree on window_end (the builder sliced out of the shippe
   const src = readFileSync(SCRIPT, "utf8");
   const a = src.indexOf("// >>> DATA-PAGE FIGURE BUILDER START");
   const b = src.indexOf("// <<< DATA-PAGE FIGURE BUILDER END");
-  const build = new Function(`${src.slice(a, b)}; return dataPageFigures;`)() as (p: unknown) => Record<"trends", { html: string; fieldVariable?: string }>;
+  const rawBuild = new Function(`${src.slice(a, b)}; return dataPageFigures;`)() as (p: unknown) => Record<"trends", { html: string; fieldVariable?: string }>;
+  // The real caller hands /hiring-trends its copy (indexes round 4).
+  const build = (p: unknown) => rawBuild(withTrendsCopy(p));
   const mixed = [{ ...ROWS[0], window_end: EDGE }, { ...ROWS[1], window_end: "2026-11-24T00:00:00+00:00" }];
 
   it("print no change column and name no window at all", () => {
@@ -165,14 +170,14 @@ describe("rows that disagree on window_end (the builder sliced out of the shippe
     const out = build({ stats: stats(mixed), fieldWeeks }).trends;
     const t = fieldTable(out.html);
     expect(t.heading).toBe("Which fields are hiring");
-    expect(t.heads).toEqual(["Field", "New postings"]);
-    for (const r of t.rows) expect(r).toHaveLength(2);
+    for (const r of t.rows) expect(r[3]).toBe("—");
     expect(text(t.section)).not.toMatch(/last 7 days|7 days before|Nov 1\d/);
     expect(out.fieldVariable).toBe("new postings by field");
   });
 
   it("and a caller that hands the builder no rule gets no change column either", () => {
     const t = fieldTable(build({ stats: stats(settledRows) }).trends.html);
-    expect(t.heads).toEqual(["Field", "New postings"]);
+    for (const r of t.rows) expect(r[3]).toBe("—");
+    expect(t.marker).toBe("");
   });
 });

@@ -92,6 +92,9 @@ export const ROUTE_EVENTS: Record<string, string> = {
   "/fix-plan/confirm": "page events",
   "/email/unsubscribe": "page events; form_submit",
   "/job-alerts": "alert_created / alert_not_created; form_submit (search fields only)",
+  "/post-a-job": "page events (self-posting's explainer; shows posting opens soon while SELF_POST_OPEN is false)",
+  "/employer": "page events (the poster's dashboard; signed in, noindex)",
+  "/employer/post": "page events (the post editor; signed in, noindex)",
   "/job-board-widget": "page events; copy of the embed code",
   "/embed/jobs": BOARD,
   "/alerts/confirm": "page events",
@@ -100,6 +103,7 @@ export const ROUTE_EVENTS: Record<string, string> = {
   "/analytics": "NOT RECORDED: the owner's",
   "/errors": "NOT RECORDED: the owner's",
   "/admin/claims": "NOT RECORDED: the owner's",
+  "/admin/self-posts": "NOT RECORDED: the owner's",
   "/admin/analytics": "NOT RECORDED: the owner's",
   "/health-check": "NOT RECORDED: the owner's",
   "/scan-metrics": "NOT RECORDED: the owner's",
@@ -210,7 +214,7 @@ describe("5. tokens only, never indexed", () => {
 
   it("every owner route renders inside OwnerOnly (noindex) and robots.txt disallows each", () => {
     const robots = read("public/robots.txt");
-    for (const r of ["/analytics", "/errors", "/admin/claims", "/admin/analytics", "/health-check", "/scan-metrics"]) {
+    for (const r of ["/analytics", "/errors", "/admin/claims", "/admin/self-posts", "/admin/analytics", "/health-check", "/scan-metrics"]) {
       expect(APP).toMatch(new RegExp(`<Route path="${r}" element=\\{<ForceDark><OwnerOnly>`));
       expect(robots.includes(`Disallow: ${r}`) || (r.startsWith("/admin/") && robots.includes("Disallow: /admin/")), r).toBe(true);
     }
