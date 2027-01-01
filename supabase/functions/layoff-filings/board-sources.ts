@@ -45419,6 +45419,211 @@ Ricursive Intelligence4Ricursive Intelligence`),
   { name: "Greenpeace USA", source: "greenhouse", token: "greenpeace-greenhouse", board: "greenpeace" },
   { name: "Motion Applied", source: "bamboohr", token: "applied-bamboohr", board: "applied" },
   { name: "Verto Education", source: "bamboohr", token: "verto-bamboohr", board: "verto" },
+  // Board .133 (2027-01-01): free jobs search R12, the rest of the H-1B LCA / PERM filers (single-filing tail + staffing-signal list) on cleared vendors (src/test/fixtures/board-1230-free-jobs-search-r12.json). Appended last; the seven agencies last, labelled.
+  ...u(`Vinci4D4vinci
+Beyondsoft4beyondsoft
+Patriot Growth Insurance Services1patriotgrowthinsuranceservicesllc
+Forbes Bros. Group of Companies1forbesbrosgroupofcompanies
+Intelligent NRG Solutions1intelligentnrgsolutionsllc
+Walker-Miller Energy1walkermillerenergy
+Until2until
+Dendreon Pharmaceuticals1dendreon
+SLS Consultants4sls-consultants
+VESSL AI4vessl-ai
+Latacora4latacora
+Winklevoss Capital Management4winklevosscapital
+Charta Health4chartahealth
+Tyra Biosciences4TyraBiosciences
+Great Sky4greatsky
+Claro4USClaro
+Coalesce4coalesce
+EP Wealth Advisors2epwealth
+Syllo1syllo
+MS Consultants2msconsultants
+ListEngage1listengagellc
+Go Nimbly4go-nimbly
+American Real Estate Partners1americanrealestatepartnersmanagementllc
+Schneider Downs1schneiderdowns
+Alchemi4alchemi
+BALT Group1baltgroup
+Auxia2auxia
+Reynolds + Rowella2reynoldsrowella
+Lazarus AI1lazarusenterprises
+Noetik1noetik
+Inngest4inngest
+Roman and Williams1romanandwilliamsinc
+Fama Technologies4fama-technologies-inc
+Terraphase Engineering1terraphaseengineeringinc
+Sodali & Co1sodali_co
+Ciridae4ciridae
+Electrified Thermal2ElectrifiedThermalSolutions
+JobNimbus1jobnimbus
+NcodiN1eu~ncodin
+Prizeout2prizeout
+Gridwise4gridwise
+Energy Innovation1energyinnovation
+Fourth Power4fourth-power
+Xilio Therapeutics1xiliotherapeutics
+Nobull2nobullproject
+Mashura1mashurallc
+Quincy Institute2quincyinst
+Red Dog Media2reddogmedia
+Harmoni Solutions4harmoni
+VivSoft Technologies19vivsofttechnologiesfa
+Blue Matter19bluematterconsulting
+Lapaire Group19lapaireglasses
+Simeio19simeio
+JB&B19jbb
+Christianson19christiansonpllp
+Holmes US19holmes
+WB Engineers+Consultants19wbengineering
+JEO Consulting Group19jeoconsultinggroup
+Ana Luisa19analuisa
+eCapital19ecapital
+AttoTude1attotude
+Design West Engineering6dwe
+Gratz Pilates6gratzpilates
+Wilner & O'Reilly Immigration Law6wilneroreilly
+Benchmark Insurance Group & Rise Group6risegroupinvestments
+Acre Security19acresecurity
+KMK Consulting19kmkconsultinginc
+Smith & Howard19smithhoward
+Sunbird Software19sunbirdsoftwareinc
+MedPharm19medpharm
+M&S Consulting19mandsc
+Micas Networks1micasnetworks
+Aviation Service Partners6asp
+Bolt66bolt6
+Tiny Health4tiny-health
+Mojo AI6safetymojo
+Verdant Specialty Solutions19verdantspecialtysolutions
+Whiteboard Risk & Insurance Solutions19whiteboardriskinsurancesolutions
+Alvys1alvys
+CMC Design Build6cmcdesign
+Zentro19zentro
+Nike Communications19nikecommunicationsinc
+LD Power Automation6ldpa
+iQmetrix19iqmetrix
+Antler19antler
+Protagona19protagona
+Custom Goods19customgoods
+BrandActive6brandactive
+KEA6keatax
+Bank ABC19bankabc
+Translational Research in Oncology19triotranslationalresearchinoncology
+Integrity Communications Solutions19integritycommunicationssolutions
+Vertical Relevance19verticalrelevance
+All Lines Technology19alllinestechnology
+K119k1im
+TeamBuilder19teambuilder
+Mission Design & Automation19missiondesignautomation
+Lamons19lamons
+Crimson Group6crimsgroup
+LDC6ldccorp
+Oral Health Industries19oralhealthindustries
+LCG Advisors6lcgadvisors
+CivicScience19civicsciencecareers
+CVRx2CVRx
+RMW Accounting6rmwaccounting
+JobGet19jobget
+Baxter Planning19baxterplanning
+Aslan4aslan
+JacobsWyper Architects19jacobswyperarchitects
+J/PR19jpr
+World Trade Center Institute6wtci
+Levisonics19levisonicsinc
+American Institute for Economic Research6aier
+Threshold 36019threshold360
+Biosphere1biosphere
+J.D. Abrams6jdabrams
+Emergent Method19emergentmethod
+nClouds6nclouds
+Intertrend Communications19intertrend
+Actif.ai19actifai
+Extend Enterprises19extendenterprisesinc
+Roth Capital Partners19rothcapitalpartners
+Tetrix4tetrix
+Stax Engineering6staxengineeringinc
+Concept Arts19conceptarts
+Estat Actuation19estatactuation
+Barrow Hanley Global Investors19barrowhanleyglobal
+Infi Robotics4infirobotics
+Fullstack4Fullstack
+Everfit4everfit
+Nivagen Pharmaceuticals1nivagenpharma
+Tru Consulting1truconsulting
+RSI Security19rsisecurity
+Ovid Therapeutics19ovidtherapeutics
+SketchPro4sketchpro
+FlowFuse1flowfuse
+Commdex6commdex
+Truvian Sciences19truvianhealth
+TCN19tcn
+Synchrogistics1synchrogistics
+R-Cubed Consulting6rcubed
+SourceDay19sourceday
+OCCRP6occrp
+Vola Dynamics4voladynamics
+Voro6voro
+Magnet Biomedicine1magnetbiomedicine
+Geniant6geniant
+Dottxt4dottxt
+VentureDive19venturedive
+Azra Games1azragamesoa
+Paraza Pharma6parazapharma
+Bainbridge19bainbridgeinc
+Accountable2You6accountable2you
+Hawkins Delafield and Wood6hawkinsdelafieldandwood
+Response Media6responsemedia
+Jiko6jiko
+Sylvan Labs4sylvan-labs
+Keebo1keebo
+Bread & Butter PR19breadbutterpr
+GPKLEG19gpkleg
+Fjorge19fjorge
+TriSpan6trispan
+Valimail1valimail
+Wistia4wistia
+AB Group6abgroup
+Nimbus Consulting6nimbusconsulting
+Greenhouse Agency19greenhouseagency
+Ccube19ccube
+NewDealDesign6mediadesign
+Stand4Stand
+Worksome4worksome
+NCFTA6ncfta
+Aspen Publishing19aspenpublishing
+Unlock Technologies1unlock
+McKinney York Architects6mckinneyyork
+SYPartners2sypartners
+WaveWorks Technologies6waveworks
+Bluecadet6bluecadet
+Bailey Lauerman6baileylauerman
+Niobium6niobium
+Above Lending2abovelending
+Evergreen Strategy Group2evergreenstrategygroup
+52Launch652launch
+Snohomish County Public Defender Association6snocopda
+Magnitude4magnitude.ai
+Mine Vision Systems19minevisionsystems
+Rightfoot4rightfoot
+Simbex6simbex
+Matik1matik
+New America19newamerica
+GlobalVetLINK6gvl
+Sonoma Biotherapeutics6sonomabio
+Shero Commerce6sherocommerce
+Heintges Consulting Architects & Engineers19heintgesconsultingarchitectsengineers
+Donnelly-Boland and Associates19donnellybolandandassociates
+Orases6orases
+Disability Community Resource Center6dcrc`),
+  { name: "Vailexa", source: "greenhouse", token: "vailexa", agency: true },
+  { name: "FST Technical Services", source: "jazzhr", token: "fsttechnicalservices", agency: true },
+  { name: "Zealogics", source: "jazzhr", token: "zealogicsllc", agency: true },
+  { name: "OmegaHires", source: "jazzhr", token: "omegahires", agency: true },
+  { name: "CrackaJack Digital Solutions", source: "jazzhr", token: "crackajackdigitalsolutionsllc", agency: true },
+  { name: "Unified Tech Group", source: "bamboohr", token: "utg", agency: true },
+  { name: "Cloudywing Technologies", source: "bamboohr", token: "cloudywing", agency: true },
 ];
 
 // Rationale: docs/job-board-index-notes.md#n1955-export-const-oracle_canonical_sites-read

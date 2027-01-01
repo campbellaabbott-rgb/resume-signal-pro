@@ -118,7 +118,9 @@ import {
 // .126's last (Metric Search; E-gineering and Techstra Solutions last, with the agency label). 45,179 boards.
 // 2026-12-30.7 (board .128, free jobs search R7): the catalogue copy gains `board` (a source-scoped company key's vendor
 // name) and appends 16 boards after .127's last (Techstra Solutions): 12 object rows with board, 4 spaced Ashby. 45,195 boards.
-export const BUILD_VERSION = "2026-12-30.7";
+// 2026-12-30.8 (board .133, free jobs search R12): the catalogue copy appends 204 boards of H-1B LCA / PERM filers (the
+// single-filing tail and the staffing-signal list) after .128's last (Verto Education; seven agencies last, labelled). 45,399 boards.
+export const BUILD_VERSION = "2026-12-30.8";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────
 export const LAYOFF_LOOKBACK_DAYS = 90;

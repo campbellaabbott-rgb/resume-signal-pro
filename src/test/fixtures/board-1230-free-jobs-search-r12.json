@@ -1,0 +1,4106 @@
+{
+ "build": "2026-09-09.133",
+ "readOn": "2027-01-01",
+ "base": {
+  "ref": "feat/1231-free-jobs-search-r11",
+  "commit": "f948de2f5",
+  "catalogSize": 45195,
+  "appendedAfter": "bamboohr:verto-bamboohr"
+ },
+ "why": "Owner, 2026-12-30: add every board readable without permission (\"I want jobs added assume you have space\"); 12-31: searches must return plenty of listings. Free jobs search round 12 (~/.config/resumebooster/free-jobs-search-1230/round12/round12.md) worked the rest of round 5's US Department of Labor H-1B LCA (FY2024-FY2025) and PERM disclosure filers (US public domain): the 16,732 single-filing employers round 5 did not scan and the 9,403 staffing-signal filers. Each filer's own site (at the domain of its filing's point-of-contact email; robots first, homepage, at most one careers page) named its board on a cleared vendor; each board was then read once live on its vendor's public list (one reader per vendor host, 3 s apart, no 429 or challenge), gated (dark, no real roles, same-day share, stale, same employer carried) and 204 are appended after Verto Education, the seven staffing firms last with the agency label.",
+ "requests": {
+  "applytojob.com 200": 95,
+  "ashbyhq.com 404": 16,
+  "greenhouse.io 200": 143,
+  "bamboohr.com 302": 15,
+  "lever.co 404": 13,
+  "ashbyhq.com 200": 110,
+  "bamboohr.com 404": 3,
+  "bamboohr.com 200": 135,
+  "lever.co 200": 57,
+  "greenhouse.io 404": 72,
+  "greenhouse.io 0 ENOTFOUND": 24,
+  "applytojob.com 302": 6
+ },
+ "readAt": {
+  "from": "2027-01-01T01:09:58.836Z",
+  "to": "2027-01-01T01:26:49.780Z"
+ },
+ "discovery": {
+  "employersScanned": 26135,
+  "employerSiteRequests": 69940,
+  "hostsStopped429": 90,
+  "hostsStoppedChallenge": 455,
+  "note": "employers' own sites, one reader per host, 3 s apart; a host that answered 429 or a challenge was stopped (never retried, no client switch); the scan never requested a vendor URL; 6 careers links redirected once to a vendor-hosted board page and were followed (single reads, before any vendor list read)"
+ },
+ "inWindowBasis": "The date in the feed, as the readers store it: Greenhouse first_published, Lever createdAt, Ashby publishedAt, within the 30 days before the read. JazzHR and BambooHR lists carry no date (inWindow null); the board serves each of their rows on its first-seen date.",
+ "checksApplied": {
+  "sameDayShare": "a dated board of 3 or more postings where more than half share one first-published day is a bulk re-publish and is held for the owner (20 are).",
+  "noRealRoles": "a board of 3 or fewer postings, all general, speculative, test or talent-community postings, is left out (9 were).",
+  "dark": "a board that answered other than 200 or listed 0 open roles is left out (76 dead, 77 empty).",
+  "stale": "a dated board whose newest posting is older than 2025-12-31 is left out (10 were).",
+  "sameEmployer": "every add's name, token and filing-domain stems compared with every catalogued board (exact, then prefix within 8 characters, then read by hand): the hits were namesakes; Formation Bio (carried greenhouse:formationbio), C3 AI's internship board (carried greenhouse:c3iot) and mthree's second board (carried greenhouse:mthreerecruitingportal; review) are left out.",
+  "agency": "the staffing-signal list (H-1B-dependent >= 50% or secondary-entity >= 30% or staffing words) is a signal, not a label: each add's own roles were read (and the review read postings); seven whose roles are placements with client firms carry the agency label (Vailexa, FST Technical Services, Zealogics, OmegaHires, CrackaJack Digital Solutions, Unified Tech Group, Cloudywing Technologies); consultancies and engineering firms hiring their own staff do not."
+ },
+ "catalogue": {
+  "before": 45195,
+  "appended": 204,
+  "after": 45399
+ },
+ "bytes": {
+  "sourcesBefore": 1769076,
+  "sourcesAfter": 1775848,
+  "uploadBefore": 4328487,
+  "uploadAfter": 4335259,
+  "trigger": 4440000
+ },
+ "repointed": [],
+ "retiredTwinKeysAdded": [],
+ "appended": [
+  {
+   "key": "ashby:vinci",
+   "name": "Vinci4D",
+   "total": 53,
+   "inWindow": 27,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "vinci4d.ai",
+    "getvinci.ai"
+   ],
+   "nameEvidence": "feed name 'Vinci'; website getvinci.ai; filing employer 'Vinci4D.ai, Inc.' (Palo Alto, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain vinci4d.ai; linked from own site (getvinci.ai); name: hand name 'Vinci4D' (Vinci4D.ai; not VINCI Energies); https://api.ashbyhq.com/posting-api/job-board/vinci",
+   "sameDayShare": "16/53 on 2026-12-22",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:beyondsoft",
+   "name": "Beyondsoft",
+   "total": 23,
+   "inWindow": 18,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "beyondsoft.com"
+   ],
+   "nameEvidence": "feed name 'Beyondsoft'; website beyondsoft.com; filing employer 'Beyondsoft Consulting Inc.' dba 'N/A' (Bellevue, WA; 41 certified FY24-26 filings: lca24 23, lca25 10, perm24 1, perm25 5, perm26 2); filing POC-email domain beyondsoft.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.27): labelled only when its own roles are placements with clients (hand check); linked from own site (us.beyondsoft.com); https://api.ashbyhq.com/posting-api/job-board/beyondsoft",
+   "sameDayShare": "5/23 on 2026-12-29",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:patriotgrowthinsuranceservicesllc",
+   "name": "Patriot Growth Insurance Services",
+   "total": 49,
+   "inWindow": 13,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "patriotgis.com"
+   ],
+   "nameEvidence": "feed name 'Patriot Growth Insurance Services, LLC'; filing employer 'Patriot Growth Insurance Services, LLC' (Fort Washington, PA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain patriotgis.com; linked from own site (patriotgis.com); https://boards-api.greenhouse.io/v1/boards/patriotgrowthinsuranceservicesllc/jobs",
+   "sameDayShare": "9/49 on 2026-10-14",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:forbesbrosgroupofcompanies",
+   "name": "Forbes Bros. Group of Companies",
+   "total": 35,
+   "inWindow": 12,
+   "list": "perm",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "forbesbrosltd.ca"
+   ],
+   "nameEvidence": "feed name 'Forbes Bros. Group of Companies'; filing employer 'Forbes Bros. Ltd.' dba '1774 Centre Street' (Rapid City, SD; 2 certified FY24-26 filings: perm26 2); filing POC-email domain forbesbrosltd.ca; linked from own site (forbesbrosgroup.com); https://boards-api.greenhouse.io/v1/boards/forbesbrosgroupofcompanies/jobs",
+   "sameDayShare": "4/35 on 2026-11-12",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:intelligentnrgsolutionsllc",
+   "name": "Intelligent NRG Solutions",
+   "total": 19,
+   "inWindow": 11,
+   "list": "lca",
+   "applyHosts": [
+    "ins-engineering.com"
+   ],
+   "domains": [
+    "ins-engineering.com"
+   ],
+   "nameEvidence": "feed name 'Intelligent NRG Solutions LLC'; filing employer 'Intelligent NRG Solutions LLC' (Round Rock, TX; 1 certified FY24-26 filings: lca25 1); filing POC-email domain ins-engineering.com; linked from own site (ins-engineering.com); https://boards-api.greenhouse.io/v1/boards/intelligentnrgsolutionsllc/jobs",
+   "sameDayShare": "3/19 on 2026-10-28",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:walkermillerenergy",
+   "name": "Walker-Miller Energy",
+   "total": 32,
+   "inWindow": 10,
+   "list": "lca",
+   "applyHosts": [
+    "wmenergy.com"
+   ],
+   "domains": [
+    "wmenergy.com"
+   ],
+   "nameEvidence": "feed name 'Walker-Miller Energy'; filing employer 'Walker-Miller Energy Services LLC' (Detroit, MI; 1 certified FY24-26 filings: lca25 1); filing POC-email domain wmenergy.com; linked from own site (wmenergy.com); https://boards-api.greenhouse.io/v1/boards/walkermillerenergy/jobs",
+   "sameDayShare": "4/32 on 2026-12-03",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:until",
+   "name": "Until",
+   "total": 22,
+   "inWindow": 9,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "lorentz.bio",
+    "lever.co"
+   ],
+   "nameEvidence": "feed name 'Until'; website jobs.lever.co; filing employer 'HEISENBERG INC' (South San Francisco, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain lorentz.bio; linked from own site (untillabs.com); identity (hand check): linked from the filer's site (an investor, partner or parent page); the board is its own employer's, named by its own feed; the filer is not claimed as the employer; https://api.lever.co/v0/postings/until?mode=json",
+   "sameDayShare": "5/22 on 2026-12-28",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:dendreon",
+   "name": "Dendreon Pharmaceuticals",
+   "total": 11,
+   "inWindow": 9,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "dendreon.com"
+   ],
+   "nameEvidence": "feed name 'Dendreon Pharmaceuticals LLC'; filing employer 'Dendreon Pharmaceuticals LLC' (Seal Beach, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain dendreon.com; linked from own site (dendreon.com); https://boards-api.greenhouse.io/v1/boards/dendreon/jobs",
+   "sameDayShare": "2/11 on 2026-12-21",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:sls-consultants",
+   "name": "SLS Consultants",
+   "total": 17,
+   "inWindow": 7,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "sls-consultants.com"
+   ],
+   "nameEvidence": "feed name 'SLS Consultants LLC'; website sls-consultants.com; filing employer 'SLS Consultants, LLC' (Dallas, TX; 8 certified FY24-26 filings: lca24 1, lca25 6, perm26 1); filing POC-email domain sls-consultants.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (sls-consultants.com); https://api.ashbyhq.com/posting-api/job-board/sls-consultants",
+   "sameDayShare": "3/17 on 2026-12-16",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:vessl-ai",
+   "name": "VESSL AI",
+   "total": 30,
+   "inWindow": 6,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "vessl.ai"
+   ],
+   "nameEvidence": "feed name 'VESSL AI'; website vessl.ai; filing employer 'Vessl AI Inc.' (San Jose, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain vessl.ai; linked from own site (vessl.ai); name: hand name 'VESSL AI' (feed spelling had an entity, a raw slug, a typo or a form label); https://api.ashbyhq.com/posting-api/job-board/vessl-ai",
+   "sameDayShare": "8/30 on 2026-08-26",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:latacora",
+   "name": "Latacora",
+   "total": 9,
+   "inWindow": 6,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "latacora.com"
+   ],
+   "nameEvidence": "feed name 'Latacora'; website latacora.com; filing employer 'Latacora LLC' (Charlotte, VT; 1 certified FY24-26 filings: lca24 1); filing POC-email domain latacora.com; linked from own site (latacora.com); https://api.ashbyhq.com/posting-api/job-board/latacora",
+   "sameDayShare": "2/9 on 2026-12-15",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:winklevosscapital",
+   "name": "Winklevoss Capital Management",
+   "total": 8,
+   "inWindow": 6,
+   "list": "perm",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "winklevosscapital.com"
+   ],
+   "nameEvidence": "feed name 'Winklevoss Capital Management'; website winklevosscapital.com; filing employer 'Winklevoss Capital Management, LLC' (New York, NEW YORK; 1 certified FY24-26 filings: perm24 1); filing POC-email domain winklevosscapital.com; linked from own site (winklevosscapital.com); https://api.ashbyhq.com/posting-api/job-board/winklevosscapital",
+   "sameDayShare": "3/8 on 2026-12-28",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:chartahealth",
+   "name": "Charta Health",
+   "total": 14,
+   "inWindow": 5,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "limohealth.com",
+    "chartahealth.com"
+   ],
+   "nameEvidence": "feed name 'Charta Health'; website chartahealth.com; filing employer 'Limo Technologies, Inc.' (San Francisco, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain limohealth.com; linked from own site (chartahealth.com); https://api.ashbyhq.com/posting-api/job-board/chartahealth",
+   "sameDayShare": "3/14 on 2026-07-16",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:TyraBiosciences",
+   "name": "Tyra Biosciences",
+   "total": 10,
+   "inWindow": 4,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "tyra.bio"
+   ],
+   "nameEvidence": "feed name 'Tyra Biosciences'; website tyra.bio; filing employer 'Tyra Biosciences, Inc.' (Carlsbad, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain tyra.bio; linked from own site (tyra.bio); https://api.ashbyhq.com/posting-api/job-board/TyraBiosciences",
+   "sameDayShare": "4/10 on 2026-11-06",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:greatsky",
+   "name": "Great Sky",
+   "total": 7,
+   "inWindow": 4,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "greatsky.ai"
+   ],
+   "nameEvidence": "feed name 'Great Sky'; website greatsky.ai; filing employer 'Great Sky, Inc.' (Boulder, CO; 1 certified FY24-26 filings: lca25 1); filing POC-email domain greatsky.ai; linked from own site (greatsky.ai); https://api.ashbyhq.com/posting-api/job-board/greatsky",
+   "sameDayShare": "2/7 on 2026-12-02",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:USClaro",
+   "name": "Claro",
+   "total": 6,
+   "inWindow": 4,
+   "list": "perm",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "usclaro.com"
+   ],
+   "nameEvidence": "feed name 'Claro'; website usclaro.com; filing employer 'Claro Enterprise Solutions LLC' (Miramar, FL; 1 certified FY24-26 filings: perm26 1); filing POC-email domain usclaro.com; linked from own site (usclaro.com); https://api.ashbyhq.com/posting-api/job-board/USClaro",
+   "sameDayShare": "1/6 on 2026-11-03",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:coalesce",
+   "name": "Coalesce",
+   "total": 4,
+   "inWindow": 4,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "coalesce.io"
+   ],
+   "nameEvidence": "feed name 'Coalesce'; website coalesce.io; filing employer 'Coalesce Automation, Inc.' (San Francisco, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain coalesce.io; linked from own site (coalesce.io); https://api.ashbyhq.com/posting-api/job-board/coalesce",
+   "sameDayShare": "1/4 on 2026-12-18",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:epwealth",
+   "name": "EP Wealth Advisors",
+   "total": 31,
+   "inWindow": 3,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "epwealth.com",
+    "lever.co"
+   ],
+   "nameEvidence": "feed name 'EP Wealth Advisors'; website jobs.lever.co; filing employer 'EP Wealth Advisors Admin, LLC' (Torrance, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain epwealth.com; linked from own site (epwealth.com); https://api.lever.co/v0/postings/epwealth?mode=json",
+   "sameDayShare": "9/31 on 2026-08-07",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:syllo",
+   "name": "Syllo",
+   "total": 22,
+   "inWindow": 3,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "tlatech.io"
+   ],
+   "nameEvidence": "feed name 'Syllo'; filing employer 'TLATech Inc.' (New York, NY; 1 certified FY24-26 filings: lca25 1); filing POC-email domain tlatech.io; linked from own site (syllo.ai); identity (hand check): linked from the filer's site (an investor, partner or parent page); the board is its own employer's, named by its own feed; the filer is not claimed as the employer; https://boards-api.greenhouse.io/v1/boards/syllo/jobs",
+   "sameDayShare": "3/22 on 2026-07-22",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:msconsultants",
+   "name": "MS Consultants",
+   "total": 16,
+   "inWindow": 3,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "msconsultants.com",
+    "lever.co"
+   ],
+   "nameEvidence": "feed name 'ms consultants, inc.'; website jobs.lever.co; filing employer 'MS Consultants, Inc.' (Columbus, OH; 2 certified FY24-26 filings: lca24 1, perm25 1); filing POC-email domain msconsultants.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (msconsultants.com); https://api.lever.co/v0/postings/msconsultants?mode=json",
+   "sameDayShare": "3/16 on 2026-09-15",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:listengagellc",
+   "name": "ListEngage",
+   "total": 11,
+   "inWindow": 3,
+   "list": "perm",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "listengage.com"
+   ],
+   "nameEvidence": "feed name 'ListEngage, LLC'; filing employer 'ListEngage, LLC' (Framingham, MASSACHUSETTS; 1 certified FY24-26 filings: perm24 1); filing POC-email domain listengage.com; linked from own site (listengage.com); https://boards-api.greenhouse.io/v1/boards/listengagellc/jobs",
+   "sameDayShare": "5/11 on 2026-08-18",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:go-nimbly",
+   "name": "Go Nimbly",
+   "total": 3,
+   "inWindow": 3,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "gonimbly.com"
+   ],
+   "nameEvidence": "feed name 'Go Nimbly'; website gonimbly.com; filing employer 'Go Nimbly, Inc.' (San Francisco, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain gonimbly.com; linked from own site (gonimbly.com); https://api.ashbyhq.com/posting-api/job-board/go-nimbly",
+   "sameDayShare": "1/3 on 2026-12-28",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:americanrealestatepartnersmanagementllc",
+   "name": "American Real Estate Partners",
+   "total": 19,
+   "inWindow": 2,
+   "list": "lca",
+   "applyHosts": [
+    "americanrepartners.com"
+   ],
+   "domains": [
+    "americanrepartners.com"
+   ],
+   "nameEvidence": "feed name 'American Real Estate Partners LLC'; filing employer 'American Real Estate Partners Management LLC' (Mclean, VA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain americanrepartners.com; linked from own site (americanrepartners.com); https://boards-api.greenhouse.io/v1/boards/americanrealestatepartnersmanagementllc/jobs",
+   "sameDayShare": "2/19 on 2026-11-30",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:schneiderdowns",
+   "name": "Schneider Downs",
+   "total": 16,
+   "inWindow": 2,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "schneiderdowns.com"
+   ],
+   "nameEvidence": "feed name 'Schneider Downs'; filing employer 'Schneider Downs & Co., Inc.' (Pittsburgh, PA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain schneiderdowns.com; linked from own site (schneiderdowns.com); https://boards-api.greenhouse.io/v1/boards/schneiderdowns/jobs",
+   "sameDayShare": "5/16 on 2026-11-05",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:alchemi",
+   "name": "Alchemi",
+   "total": 14,
+   "inWindow": 2,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "alchemi.bio"
+   ],
+   "nameEvidence": "feed name 'Alchemi'; website alchemi.bio; filing employer 'Alchemi, Inc.' dba 'Alchemi' (New York, NY; 1 certified FY24-26 filings: lca25 1); filing POC-email domain alchemi.bio; linked from own site (alchemi.bio); https://api.ashbyhq.com/posting-api/job-board/alchemi",
+   "sameDayShare": "4/14 on 2026-11-29",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:baltgroup",
+   "name": "BALT Group",
+   "total": 11,
+   "inWindow": 2,
+   "list": "lca",
+   "applyHosts": [
+    "baltgroup.com"
+   ],
+   "domains": [
+    "baltgroup.com"
+   ],
+   "nameEvidence": "feed name 'BALT Group'; filing employer 'Balt USA LLC' dba 'Balt USA' (Irvine, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain baltgroup.com; linked from own site (baltgroup.com); https://boards-api.greenhouse.io/v1/boards/baltgroup/jobs",
+   "sameDayShare": "2/11 on 2026-11-06",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:auxia",
+   "name": "Auxia",
+   "total": 9,
+   "inWindow": 2,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "auxia.io",
+    "lever.co"
+   ],
+   "nameEvidence": "feed name 'Auxia'; website jobs.lever.co; filing employer 'Auxia Inc.' (Palo Alto, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain auxia.io; linked from own site (auxia.io); https://api.lever.co/v0/postings/auxia?mode=json",
+   "sameDayShare": "2/9 on 2026-12-02",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:reynoldsrowella",
+   "name": "Reynolds + Rowella",
+   "total": 8,
+   "inWindow": 2,
+   "list": "perm",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "reynoldsrowella.com"
+   ],
+   "nameEvidence": "feed name 'Reynolds + Rowella'; filing employer 'Reynolds & Rowella LLP' (Ridgefield, CT; 1 certified FY24-26 filings: perm25 1); filing POC-email domain reynoldsrowella.com; linked from own site (reynoldsrowella.com); https://api.lever.co/v0/postings/reynoldsrowella?mode=json",
+   "sameDayShare": "2/8 on 2026-02-23",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:lazarusenterprises",
+   "name": "Lazarus AI",
+   "total": 4,
+   "inWindow": 2,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "lazarusai.com"
+   ],
+   "nameEvidence": "feed name 'Lazarus'; filing employer 'Lazarus Enterprises, Inc.' (Boston, MA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain lazarusai.com; linked from own site (lazarusai.com); name: hand name 'Lazarus AI' (the brand); https://boards-api.greenhouse.io/v1/boards/lazarusenterprises/jobs",
+   "sameDayShare": "1/4 on 2026-12-01",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:noetik",
+   "name": "Noetik",
+   "total": 3,
+   "inWindow": 2,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "noetik.ai"
+   ],
+   "nameEvidence": "feed name 'Noetik'; filing employer 'Noetik Inc' (South San Francisco, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain noetik.ai; linked from own site (noetik.ai); https://boards-api.greenhouse.io/v1/boards/noetik/jobs",
+   "sameDayShare": "1/3 on 2026-12-07",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:inngest",
+   "name": "Inngest",
+   "total": 3,
+   "inWindow": 2,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "inngest.com"
+   ],
+   "nameEvidence": "feed name 'Inngest'; website inngest.com; filing employer 'Inngest, Inc.' (Royal Oak, MI; 1 certified FY24-26 filings: lca25 1); filing POC-email domain inngest.com; linked from own site (inngest.com); https://api.ashbyhq.com/posting-api/job-board/inngest",
+   "sameDayShare": "1/3 on 2026-12-18",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:romanandwilliamsinc",
+   "name": "Roman and Williams",
+   "total": 2,
+   "inWindow": 2,
+   "list": "lca",
+   "applyHosts": [
+    "romanandwilliams.com"
+   ],
+   "domains": [
+    "romanandwilliams.com"
+   ],
+   "nameEvidence": "feed name 'Roman and Williams'; filing employer 'Roman and Williams Buildings & Interiors' dba 'Roman and Williams' (New York, NY; 1 certified FY24-26 filings: lca25 1); filing POC-email domain romanandwilliams.com; linked from own site (romanandwilliams.com); https://boards-api.greenhouse.io/v1/boards/romanandwilliamsinc/jobs",
+   "sameDayShare": "2/2 on 2026-12-09",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:fama-technologies-inc",
+   "name": "Fama Technologies",
+   "total": 2,
+   "inWindow": 2,
+   "list": "perm",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "crosscut.vc",
+    "fama.io"
+   ],
+   "nameEvidence": "feed name 'Fama Technologies'; website fama.io; filing employer 'Crosscut Ventures Management, LLC' (Santa Monica, CALIFORNIA; 1 certified FY24-26 filings: perm24 1); filing POC-email domain crosscut.vc; linked from own site (crosscut.vc); identity (hand check): linked from the filer's site (an investor, partner or parent page); the board is its own employer's, named by its own feed; the filer is not claimed as the employer; https://api.ashbyhq.com/posting-api/job-board/fama-technologies-inc",
+   "sameDayShare": "2/2 on 2026-12-18",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:terraphaseengineeringinc",
+   "name": "Terraphase Engineering",
+   "total": 24,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "terraphase.com"
+   ],
+   "nameEvidence": "feed name 'Terraphase Engineering Inc'; filing employer 'Terraphase Engineering, Inc.' (Oakland, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain terraphase.com; linked from own site (terraphase.com); https://boards-api.greenhouse.io/v1/boards/terraphaseengineeringinc/jobs",
+   "sameDayShare": "4/24 on 2026-06-30",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:sodali_co",
+   "name": "Sodali & Co",
+   "total": 11,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "sodali.com"
+   ],
+   "nameEvidence": "feed name 'Sodali & Co'; filing employer 'Morrow Sodali LLC' (Stamford, CT; 1 certified FY24-26 filings: lca25 1); filing POC-email domain sodali.com; linked from own site (sodali.com); https://boards-api.greenhouse.io/v1/boards/sodali_co/jobs",
+   "sameDayShare": "4/11 on 2026-10-29",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:ciridae",
+   "name": "Ciridae",
+   "total": 9,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "ciridae.com"
+   ],
+   "nameEvidence": "feed name 'Ciridae'; website ciridae.com; filing employer 'Ciridae LTD' (San Francisco, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain ciridae.com; linked from own site (ciridae.com); https://api.ashbyhq.com/posting-api/job-board/ciridae",
+   "sameDayShare": "1/9 on 2026-05-01",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:ElectrifiedThermalSolutions",
+   "name": "Electrified Thermal",
+   "total": 8,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "electrifiedthermal.com",
+    "lever.co"
+   ],
+   "nameEvidence": "feed name 'Electrified Thermal'; website jobs.lever.co; filing employer 'Electrified Thermal Solutions, Inc.' (Medford, MA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain electrifiedthermal.com; linked from own site (electrifiedthermal.com); https://api.lever.co/v0/postings/ElectrifiedThermalSolutions?mode=json",
+   "sameDayShare": "2/8 on 2026-08-04",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:jobnimbus",
+   "name": "JobNimbus",
+   "total": 8,
+   "inWindow": 1,
+   "list": "perm",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "jobnimbus.com"
+   ],
+   "nameEvidence": "feed name 'JobNimbus'; filing employer 'JobNimbus, LLC' (Lehi, UTAH; 1 certified FY24-26 filings: perm24 1); filing POC-email domain jobnimbus.com; linked from own site (jobnimbus.com); https://boards-api.greenhouse.io/v1/boards/jobnimbus/jobs",
+   "sameDayShare": "2/8 on 2026-07-17",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:eu~ncodin",
+   "name": "NcodiN",
+   "total": 6,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.eu.greenhouse.io"
+   ],
+   "domains": [
+    "ovni.capital"
+   ],
+   "nameEvidence": "feed name 'NcodiN'; filing employer 'Ovni Capital LLC' (San Francisco, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain ovni.capital; linked from own site (ovni.capital); identity (hand check): linked from the filer's site (an investor, partner or parent page); the board is its own employer's, named by its own feed; the filer is not claimed as the employer; https://boards-api.eu.greenhouse.io/v1/boards/ncodin/jobs",
+   "sameDayShare": "1/6 on 2026-10-12",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:prizeout",
+   "name": "Prizeout",
+   "total": 5,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "prizeout.com",
+    "lever.co"
+   ],
+   "nameEvidence": "feed name 'Prizeout'; website jobs.lever.co; filing employer 'Prizeout Corp.' (New York, NY; 1 certified FY24-26 filings: lca25 1); filing POC-email domain prizeout.com; linked from own site (prizeout.com); https://api.lever.co/v0/postings/prizeout?mode=json",
+   "sameDayShare": "1/5 on 2026-09-15",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:gridwise",
+   "name": "Gridwise",
+   "total": 4,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "gridwise.io"
+   ],
+   "nameEvidence": "feed name 'Gridwise'; website gridwise.io; filing employer 'Gridwise, Inc.' (Pittsburgh, PA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain gridwise.io; linked from own site (gridwise.io); https://api.ashbyhq.com/posting-api/job-board/gridwise",
+   "sameDayShare": "2/4 on 2026-11-18",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:energyinnovation",
+   "name": "Energy Innovation",
+   "total": 2,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "energyinnovation.org"
+   ],
+   "domains": [
+    "energyinnovation.org"
+   ],
+   "nameEvidence": "feed name 'Energy Innovation'; filing employer 'Energy Innovation: Policy and Technology, LLC' (San Francisco, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain energyinnovation.org; linked from own site (energyinnovation.org); https://boards-api.greenhouse.io/v1/boards/energyinnovation/jobs",
+   "sameDayShare": "1/2 on 2026-12-16",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:fourth-power",
+   "name": "Fourth Power",
+   "total": 2,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "gofourth.com"
+   ],
+   "nameEvidence": "feed name 'Fourth Power'; website gofourth.com; filing employer 'Fourth Power, Inc' (Cambridge, MA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain gofourth.com; linked from own site (gofourth.com); https://api.ashbyhq.com/posting-api/job-board/fourth-power",
+   "sameDayShare": "1/2 on 2026-10-27",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:xiliotherapeutics",
+   "name": "Xilio Therapeutics",
+   "total": 2,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "xiliotx.com"
+   ],
+   "nameEvidence": "feed name 'Xilio Therapeutics'; filing employer 'Xilio Development Inc.' (Waltham, MA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain xiliotx.com; linked from own site (xiliotx.com); https://boards-api.greenhouse.io/v1/boards/xiliotherapeutics/jobs",
+   "sameDayShare": "1/2 on 2026-12-10",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:nobullproject",
+   "name": "Nobull",
+   "total": 2,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "nobullproject.com"
+   ],
+   "nameEvidence": "feed name 'NOBULL'; website nobullproject.com; filing employer 'NOBULL, LLC' (Boston, MA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain nobullproject.com; linked from own site (nobullproject.com); https://api.lever.co/v0/postings/nobullproject?mode=json",
+   "sameDayShare": "1/2 on 2026-12-04",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:mashurallc",
+   "name": "Mashura",
+   "total": 2,
+   "inWindow": 1,
+   "list": "perm",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "cubex.com"
+   ],
+   "nameEvidence": "feed name 'Mashura LLC'; filing employer 'MASHURA LLC' (Scottsdale, AZ; 1 certified FY24-26 filings: perm26 1); filing POC-email domain cubex.com; linked from own site (cubex.com); https://boards-api.greenhouse.io/v1/boards/mashurallc/jobs",
+   "sameDayShare": "1/2 on 2026-10-12",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:quincyinst",
+   "name": "Quincy Institute",
+   "total": 1,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "quincyinst.org",
+    "lever.co"
+   ],
+   "nameEvidence": "feed name 'Quincy Institute'; website jobs.lever.co; filing employer 'Quincy Institute for Responsible Statecraft' (Washington, DC; 1 certified FY24-26 filings: lca25 1); filing POC-email domain quincyinst.org; linked from own site (quincyinst.org); https://api.lever.co/v0/postings/quincyinst?mode=json",
+   "sameDayShare": "1/1 on 2026-12-15",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:reddogmedia",
+   "name": "Red Dog Media",
+   "total": 1,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "reddogmediainc.com",
+    "lever.co"
+   ],
+   "nameEvidence": "feed name 'Red Dog Media'; website jobs.lever.co; filing employer 'Red Dog Media, Inc.' (Henderson, NV; 1 certified FY24-26 filings: lca25 1); filing POC-email domain reddogmediainc.com; linked from own site (reddogmedia.com); https://api.lever.co/v0/postings/reddogmedia?mode=json",
+   "sameDayShare": "1/1 on 2026-12-17",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:harmoni",
+   "name": "Harmoni Solutions",
+   "total": 1,
+   "inWindow": 1,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "harmoni.io"
+   ],
+   "nameEvidence": "feed name 'Harmoni Solutions Inc'; website harmoni.io; filing employer 'Harmoni Solutions, Inc.' (Akron, OH; 1 certified FY24-26 filings: lca25 1); filing POC-email domain harmoni.io; linked from own site (harmoni.io); https://api.ashbyhq.com/posting-api/job-board/harmoni",
+   "sameDayShare": "1/1 on 2026-12-16",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:vivsofttechnologiesfa",
+   "name": "VivSoft Technologies",
+   "total": 49,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "vivsofttechnologiesfa.applytojob.com"
+   ],
+   "domains": [
+    "vivsoft.io"
+   ],
+   "nameEvidence": "feed name 'VivSoft Technologies'; filing employer 'VivSoft Technologies LLC' (Herndon, VA; 12 certified FY24-26 filings: lca24 5, lca25 3, perm24 1, perm25 2, perm26 1); filing POC-email domain vivsoft.io; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.5): labelled only when its own roles are placements with clients (hand check); linked from own site (vivsoftgov.com); https://vivsofttechnologiesfa.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:bluematterconsulting",
+   "name": "Blue Matter",
+   "total": 30,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "bluematterconsulting.applytojob.com"
+   ],
+   "domains": [
+    "bluematterconsulting.com"
+   ],
+   "nameEvidence": "feed name 'Blue Matter'; filing employer 'Blue Matter Consulting LLC' (South San Francisco, CA; 26 certified FY24-26 filings: lca24 6, lca25 19, perm26 1); filing POC-email domain bluematterconsulting.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (bluematterconsulting.com); https://bluematterconsulting.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:lapaireglasses",
+   "name": "Lapaire Group",
+   "total": 26,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "lapaireglasses.applytojob.com"
+   ],
+   "domains": [
+    "rippleworks.org"
+   ],
+   "nameEvidence": "feed name 'Lapaire Group'; filing employer 'Rippleworks, Inc.' (Redwood City, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain rippleworks.org; linked from own site (rippleworks.org); identity (hand check): linked from the filer's site (an investor, partner or parent page); the board is its own employer's, named by its own feed; the filer is not claimed as the employer; https://lapaireglasses.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:simeio",
+   "name": "Simeio",
+   "total": 26,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "simeio.applytojob.com"
+   ],
+   "domains": [
+    "simeio.com"
+   ],
+   "nameEvidence": "feed name 'Simeio'; filing employer 'Simeio Solutions, LLC' (Alpharetta, GA; 43 certified FY24-26 filings: lca24 12, lca25 17, perm24 1, perm25 4, perm26 9); filing POC-email domain simeio.com; staffing-signal filer (H-1B-dependent share 0.93, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (simeio.com); https://simeio.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:jbb",
+   "name": "JB&B",
+   "total": 26,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "jbb.applytojob.com"
+   ],
+   "domains": [
+    "jbb.com"
+   ],
+   "nameEvidence": "feed name 'JB&B'; filing employer 'Jaros Baum & Bolles Consulting Engineers, LLP' (New York, NY; 8 certified FY24-26 filings: lca24 3, lca25 3, perm24 1, perm26 1); filing POC-email domain jbb.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (jbb.com); identity (hand check): JB&B = Jaros Baum & Bolles, the filer (jbb.com); https://jbb.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:christiansonpllp",
+   "name": "Christianson",
+   "total": 25,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "christiansonpllp.applytojob.com"
+   ],
+   "domains": [
+    "christiansoncpa.com"
+   ],
+   "nameEvidence": "feed name 'Christianson PLLP'; filing employer 'Christianson PLLP' (Willmar, MN; 1 certified FY24-26 filings: lca25 1); filing POC-email domain christiansoncpa.com; linked from own site (christiansoncpa.com); name: hand name 'Christianson' (legal suffix PLLP dropped); https://christiansonpllp.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:holmes",
+   "name": "Holmes US",
+   "total": 25,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "holmes.applytojob.com"
+   ],
+   "domains": [
+    "holmes.us"
+   ],
+   "nameEvidence": "feed name 'Holmes US'; filing employer 'HOLMES STRUCTURES' (San Francisco, CALIFORNIA; 1 certified FY24-26 filings: perm24 1); filing POC-email domain holmes.us; linked from own site (holmes.us); https://holmes.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:wbengineering",
+   "name": "WB Engineers+Consultants",
+   "total": 25,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "wbengineering.applytojob.com"
+   ],
+   "domains": [
+    "wbengineering.com"
+   ],
+   "nameEvidence": "feed name 'WB Engineers+Consultants'; filing employer 'WB Engineers & Consultants, Inc.' (New York, NY; 6 certified FY24-26 filings: lca24 4, lca25 1, perm26 1); filing POC-email domain wbengineering.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (wbengineering.com); https://wbengineering.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:jeoconsultinggroup",
+   "name": "JEO Consulting Group",
+   "total": 23,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "jeoconsultinggroup.applytojob.com"
+   ],
+   "domains": [
+    "jeo.com"
+   ],
+   "nameEvidence": "feed name 'JEO Consulting Group'; filing employer 'JEO Consulting Group, Inc.' (Wahoo, NE; 1 certified FY24-26 filings: perm26 1); filing POC-email domain jeo.com; staffing-signal filer (H-1B-dependent share None, secondary-entity share None): labelled only when its own roles are placements with clients (hand check); linked from own site (jeo.com); https://jeoconsultinggroup.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:analuisa",
+   "name": "Ana Luisa",
+   "total": 22,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "analuisa.applytojob.com"
+   ],
+   "domains": [
+    "analuisa.com"
+   ],
+   "nameEvidence": "feed name 'Ana Luisa'; filing employer 'DIGITAL ASSETS, INC.' dba 'ANA LUISA' (Brooklyn, NY; 2 certified FY24-26 filings: perm26 2); filing POC-email domain analuisa.com; linked from own site (analuisa.com); https://analuisa.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:ecapital",
+   "name": "eCapital",
+   "total": 20,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "ecapital.applytojob.com"
+   ],
+   "domains": [
+    "ecapital.com"
+   ],
+   "nameEvidence": "feed name 'eCapital'; filing employer 'Capital Partner Services' dba 'eCapital' (Carlsbad, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain ecapital.com; linked from own site (ecapital.com); https://ecapital.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:attotude",
+   "name": "AttoTude",
+   "total": 16,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "attotude.com"
+   ],
+   "nameEvidence": "feed name 'AttoTude'; filing employer 'AttoTude, Inc.' (Menlo Park, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain attotude.com; linked from own site (attotude.com); https://boards-api.greenhouse.io/v1/boards/attotude/jobs",
+   "sameDayShare": "3/16 on 2026-01-30",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:dwe",
+   "name": "Design West Engineering",
+   "total": 15,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "dwe.bamboohr.com"
+   ],
+   "domains": [
+    "designwesteng.com"
+   ],
+   "nameEvidence": "feed name 'Design West Engineering'; filing employer 'Design West Engineering, Inc.' (San Bernardino, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain designwesteng.com; linked from own site (designwesteng.com); https://dwe.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:gratzpilates",
+   "name": "Gratz Pilates",
+   "total": 15,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "gratzpilates.bamboohr.com"
+   ],
+   "domains": [
+    "gratzpilates.com"
+   ],
+   "nameEvidence": "feed name 'Gratz Pilates'; filing employer 'Gratz Pilates, LLC' (Philadelphia, PA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain gratzpilates.com; linked from own site (gratzpilates.com); https://gratzpilates.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:wilneroreilly",
+   "name": "Wilner & O'Reilly Immigration Law",
+   "total": 14,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "wilneroreilly.bamboohr.com"
+   ],
+   "domains": [
+    "wilneroreilly.com"
+   ],
+   "nameEvidence": "feed name 'Wilner & O&#039;Reilly Immigration Law'; filing employer \"WILNER & O'REILLY, APLC\" (Orange, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain wilneroreilly.com; linked from own site (wilneroreilly.com); name: hand name \"Wilner & O'Reilly Immigration Law\" (feed spelling had an entity, a raw slug, a typo or a form label); https://wilneroreilly.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:risegroupinvestments",
+   "name": "Benchmark Insurance Group & Rise Group",
+   "total": 14,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "risegroupinvestments.bamboohr.com"
+   ],
+   "domains": [
+    "benchmarkbroker.com"
+   ],
+   "nameEvidence": "feed name 'Benchmark Insurance Group & Rise Group'; filing employer 'Jivar Foty Agency, LLC' dba 'Benchmark Insurance Group of Texas' (Houston, TX; 1 certified FY24-26 filings: lca25 1); filing POC-email domain benchmarkbroker.com; linked from own site (benchmarkbroker.com); https://risegroupinvestments.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:acresecurity",
+   "name": "Acre Security",
+   "total": 14,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "acresecurity.applytojob.com"
+   ],
+   "domains": [
+    "acresecurity.com"
+   ],
+   "nameEvidence": "feed name 'Acre Security'; filing employer 'Communication Networks, LLC' dba 'd/b/a Acre Security' (Danbury, CT; 1 certified FY24-26 filings: lca25 1); filing POC-email domain acresecurity.com; linked from own site (acresecurity.com); https://acresecurity.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:kmkconsultinginc",
+   "name": "KMK Consulting",
+   "total": 14,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "kmkconsultinginc.applytojob.com"
+   ],
+   "domains": [
+    "kmkconsultinginc.com"
+   ],
+   "nameEvidence": "feed name 'KMK Consulting, Inc.'; filing employer 'KMK CONSULTING, INC.' (Morristown, NJ; 74 certified FY24-26 filings: lca24 24, lca25 28, perm24 10, perm25 8, perm26 4); filing POC-email domain kmkconsultinginc.com; staffing-signal filer (H-1B-dependent share 0.92, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (kmkconsultinginc.com); https://kmkconsultinginc.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:smithhoward",
+   "name": "Smith & Howard",
+   "total": 13,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "smithhoward.applytojob.com"
+   ],
+   "domains": [
+    "smith-howard.com"
+   ],
+   "nameEvidence": "feed name 'Smith & Howard'; filing employer 'Smith & Howard, P.C.' (Atlanta, GA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain smith-howard.com; linked from own site (smith-howard.com); https://smithhoward.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:sunbirdsoftwareinc",
+   "name": "Sunbird Software",
+   "total": 13,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "sunbirdsoftwareinc.applytojob.com"
+   ],
+   "domains": [
+    "sunbirddcim.com"
+   ],
+   "nameEvidence": "feed name 'Sunbird Software Inc.'; filing employer 'Sunbird Software Inc' (Piscataway, NJ; 1 certified FY24-26 filings: lca25 1); filing POC-email domain sunbirddcim.com; linked from own site (sunbirddcim.com); https://sunbirdsoftwareinc.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:medpharm",
+   "name": "MedPharm",
+   "total": 13,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "medpharm.applytojob.com"
+   ],
+   "domains": [
+    "terguspharma.com"
+   ],
+   "nameEvidence": "feed name 'MedPharm'; filing employer 'TERGUS PHARMA' (Durham, NORTH CAROLINA; 1 certified FY24-26 filings: perm24 1); filing POC-email domain terguspharma.com; linked from own site (medpharm.com); identity (hand check): MedPharm, linked from Tergus Pharma's site (the two firms' shared careers link); https://medpharm.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:mandsc",
+   "name": "M&S Consulting",
+   "total": 13,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "mandsc.applytojob.com"
+   ],
+   "domains": [
+    "mandsconsulting.com"
+   ],
+   "nameEvidence": "feed name 'M&S Consulting'; filing employer 'M&S Consulting, LLC' (Morgantown, WV; 8 certified FY24-26 filings: lca24 5, lca25 3); filing POC-email domain mandsconsulting.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.38): labelled only when its own roles are placements with clients (hand check); linked from own site (mandsconsulting.com); https://mandsc.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:micasnetworks",
+   "name": "Micas Networks",
+   "total": 11,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "micasnetworks.com"
+   ],
+   "nameEvidence": "feed name 'Micas Networks'; filing employer 'Micas Networks, Inc.' (San Jose, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain micasnetworks.com; linked from own site (micasnetworks.com); https://boards-api.greenhouse.io/v1/boards/micasnetworks/jobs",
+   "sameDayShare": "4/11 on 2025-02-19",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:asp",
+   "name": "Aviation Service Partners",
+   "total": 11,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "asp.bamboohr.com"
+   ],
+   "domains": [
+    "asp.aero"
+   ],
+   "nameEvidence": "feed name 'Aviation Service Partners'; filing employer 'AVIATION SERVICE PARTNERS INC.' (Miami, FL; 1 certified FY24-26 filings: lca24 1); filing POC-email domain asp.aero; linked from own site (aviationservicepartners.com); https://asp.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:bolt6",
+   "name": "Bolt6",
+   "total": 11,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "bolt6.bamboohr.com"
+   ],
+   "domains": [
+    "bolt6.ai"
+   ],
+   "nameEvidence": "feed name 'Bolt6'; filing employer 'BOLT6 INC' (Charlotte, NC; 1 certified FY24-26 filings: lca25 1); filing POC-email domain bolt6.ai; linked from own site (bolt6.ai); https://bolt6.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:tiny-health",
+   "name": "Tiny Health",
+   "total": 10,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "tinyhealth.com"
+   ],
+   "nameEvidence": "feed name 'Tiny Health'; website tinyhealth.com; filing employer 'Seeding Inc' dba 'Tiny Health' (Austin, TX; 1 certified FY24-26 filings: lca24 1); filing POC-email domain tinyhealth.com; linked from own site (tinyhealth.com); https://api.ashbyhq.com/posting-api/job-board/tiny-health",
+   "sameDayShare": "2/10 on 2026-07-07",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:safetymojo",
+   "name": "Mojo AI",
+   "total": 10,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "safetymojo.bamboohr.com"
+   ],
+   "domains": [
+    "getmojo.ai"
+   ],
+   "nameEvidence": "feed name 'Mojo AI'; filing employer 'Edify.ai, Inc' dba 'Mojo AI' (Sandy, UT; 1 certified FY24-26 filings: lca24 1); filing POC-email domain getmojo.ai; linked from own site (safetymojo.com); https://safetymojo.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:verdantspecialtysolutions",
+   "name": "Verdant Specialty Solutions",
+   "total": 10,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "verdantspecialtysolutions.applytojob.com"
+   ],
+   "domains": [
+    "verdantspecialty.com"
+   ],
+   "nameEvidence": "feed name 'Verdant Specialty Solutions'; filing employer 'Verdant Specialty Solutions US LLC' (Houston, TX; 1 certified FY24-26 filings: lca25 1); filing POC-email domain verdantspecialty.com; linked from own site (verdantspecialty.com); https://verdantspecialtysolutions.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:whiteboardriskinsurancesolutions",
+   "name": "Whiteboard Risk & Insurance Solutions",
+   "total": 9,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "whiteboardriskinsurancesolutions.applytojob.com"
+   ],
+   "domains": [
+    "whiteboardrisk.com"
+   ],
+   "nameEvidence": "feed name 'Whiteboard Risk & Insurance Solutions'; filing employer 'Whiteboard Risk and Insurance Solutions' (San Diego, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain whiteboardrisk.com; linked from own site (whiteboardrisk.com); https://whiteboardriskinsurancesolutions.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:alvys",
+   "name": "Alvys",
+   "total": 9,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "alvys.com"
+   ],
+   "nameEvidence": "feed name 'Alvys'; filing employer 'Alvys, Inc.' dba 'Alvys' (Solana Beach, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain alvys.com; linked from own site (alvys.com); https://boards-api.greenhouse.io/v1/boards/alvys/jobs",
+   "sameDayShare": "3/9 on 2026-10-22",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:cmcdesign",
+   "name": "CMC Design Build",
+   "total": 9,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "cmcdesign.bamboohr.com"
+   ],
+   "domains": [
+    "cmcdesignbuild.com"
+   ],
+   "nameEvidence": "feed name 'CMC Design Build'; filing employer 'CMC Design-Build, Inc.' (Quincy, MA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain cmcdesignbuild.com; linked from own site (cmcdesignbuild.com); https://cmcdesign.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:zentro",
+   "name": "Zentro",
+   "total": 9,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "zentro.applytojob.com"
+   ],
+   "domains": [
+    "zentrointernet.com"
+   ],
+   "nameEvidence": "feed name 'Zentro'; filing employer 'EVERYWHERE WIRELESS LLC' dba 'ZENTRO' (Chicago, IL; 1 certified FY24-26 filings: lca25 1); filing POC-email domain zentrointernet.com; linked from own site (zentrointernet.com); https://zentro.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:nikecommunicationsinc",
+   "name": "Nike Communications",
+   "total": 9,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "nikecommunicationsinc.applytojob.com"
+   ],
+   "domains": [
+    "nikecomm.com"
+   ],
+   "nameEvidence": "feed name 'Nike Communications, Inc.'; filing employer 'NIKE COMMUNICATIONS, INC.' (New York, NY; 1 certified FY24-26 filings: lca25 1); filing POC-email domain nikecomm.com; linked from own site (nikecomm.com); https://nikecommunicationsinc.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:ldpa",
+   "name": "LD Power Automation",
+   "total": 9,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "ldpa.bamboohr.com"
+   ],
+   "domains": [
+    "ldpa.us"
+   ],
+   "nameEvidence": "feed name 'LD Power Automation'; filing employer 'PG12010, Inc.' dba 'LD Power Automation' (San Pedro, CA; 1 certified FY24-26 filings: perm26 1); filing POC-email domain ldpa.us; linked from own site (ldpa.us); https://ldpa.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:iqmetrix",
+   "name": "iQmetrix",
+   "total": 8,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "iqmetrix.applytojob.com"
+   ],
+   "domains": [
+    "iqmetrix.com"
+   ],
+   "nameEvidence": "feed name 'iQmetrix'; filing employer 'iQmetrix USA Inc.' (Mooresville, NC; 1 certified FY24-26 filings: lca24 1); filing POC-email domain iqmetrix.com; linked from own site (iqmetrix.com); https://iqmetrix.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:antler",
+   "name": "Antler",
+   "total": 8,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "antler.applytojob.com"
+   ],
+   "domains": [
+    "antler.co"
+   ],
+   "nameEvidence": "feed name 'Antler'; filing employer 'Antler US International LLC' (New York, NY; 1 certified FY24-26 filings: lca24 1); filing POC-email domain antler.co; linked from own site (antler.co); https://antler.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:protagona",
+   "name": "Protagona",
+   "total": 8,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "protagona.applytojob.com"
+   ],
+   "domains": [
+    "protagona.com"
+   ],
+   "nameEvidence": "feed name 'Protagona'; filing employer 'PROTAGONA LLC' (Plano, TX; 1 certified FY24-26 filings: lca24 1); filing POC-email domain protagona.com; linked from own site (protagona.com); https://protagona.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:customgoods",
+   "name": "Custom Goods",
+   "total": 8,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "customgoods.applytojob.com"
+   ],
+   "domains": [
+    "custom-goods.com"
+   ],
+   "nameEvidence": "feed name 'Customs Goods LLC'; filing employer 'Custom Goods, LLC' (Carson, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain custom-goods.com; linked from own site (custom-goods.com); name: hand name 'Custom Goods' (feed spelling had an entity, a raw slug, a typo or a form label); https://customgoods.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:brandactive",
+   "name": "BrandActive",
+   "total": 8,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "brandactive.bamboohr.com"
+   ],
+   "domains": [
+    "brandactive.com"
+   ],
+   "nameEvidence": "feed name 'BrandActive'; filing employer 'BrandActive USA Inc.' (New York, NY; 1 certified FY24-26 filings: lca25 1); filing POC-email domain brandactive.com; linked from own site (brandactive.com); https://brandactive.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:keatax",
+   "name": "KEA",
+   "total": 8,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "keatax.bamboohr.com"
+   ],
+   "domains": [
+    "keatax.com"
+   ],
+   "nameEvidence": "feed name 'KEA'; filing employer 'Mark Andrews & Company, Inc.' dba 'K.E. Andrews & Company' (Rockwall, TX; 1 certified FY24-26 filings: lca25 1); filing POC-email domain keatax.com; linked from own site (keatax.com); https://keatax.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:bankabc",
+   "name": "Bank ABC",
+   "total": 8,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "bankabc.applytojob.com"
+   ],
+   "domains": [
+    "bank-abc.com"
+   ],
+   "nameEvidence": "feed name 'Bank ABC'; filing employer 'Arab Banking Corporation B.S.C.' dba 'Bank ABC' (New York, NY; 1 certified FY24-26 filings: lca25 1); filing POC-email domain bank-abc.com; linked from own site (bank-abc.com); https://bankabc.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:triotranslationalresearchinoncology",
+   "name": "Translational Research in Oncology",
+   "total": 8,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "triotranslationalresearchinoncology.applytojob.com"
+   ],
+   "domains": [
+    "trioncology.org"
+   ],
+   "nameEvidence": "feed name 'Translational Research in Oncology'; filing employer 'Translational Research in Oncology, Inc.' (Los Angeles, CA; 1 certified FY24-26 filings: perm25 1); filing POC-email domain trioncology.org; linked from own site (trioncology.org); https://triotranslationalresearchinoncology.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:integritycommunicationssolutions",
+   "name": "Integrity Communications Solutions",
+   "total": 8,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "integritycommunicationssolutions.applytojob.com"
+   ],
+   "domains": [
+    "integritycsinc.com"
+   ],
+   "nameEvidence": "feed name 'Integrity Communications Solutions'; filing employer 'Integrity Communications Solutions Inc.' (Colorado Springs, CO; 1 certified FY24-26 filings: perm26 1); filing POC-email domain integritycsinc.com; linked from own site (integritycsinc.com); https://integritycommunicationssolutions.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:verticalrelevance",
+   "name": "Vertical Relevance",
+   "total": 8,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "verticalrelevance.applytojob.com"
+   ],
+   "domains": [
+    "verticalrelevance.com"
+   ],
+   "nameEvidence": "feed name 'Vertical Relevance'; filing employer 'VERTICAL RELEVANCE INC' (Short Hills, NJ; 1 certified FY24-26 filings: lca25 1); filing POC-email domain verticalrelevance.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 1.0): labelled only when its own roles are placements with clients (hand check); linked from own site (verticalrelevance.com); https://verticalrelevance.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:alllinestechnology",
+   "name": "All Lines Technology",
+   "total": 7,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "alllinestechnology.applytojob.com"
+   ],
+   "domains": [
+    "all-lines-tech.com"
+   ],
+   "nameEvidence": "feed name 'All Lines Technology'; filing employer 'VAST Enterprises Inc.' dba 'All Lines Technology' (Cranberry Township, PA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain all-lines-tech.com; linked from own site (all-lines-tech.com); https://alllinestechnology.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:k1im",
+   "name": "K1",
+   "total": 7,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "k1im.applytojob.com"
+   ],
+   "domains": [
+    "k1.com"
+   ],
+   "nameEvidence": "feed name 'K1'; filing employer 'K1 Operations, LLC' (Manhattan Beach, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain k1.com; linked from own site (k1.com); https://k1im.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:teambuilder",
+   "name": "TeamBuilder",
+   "total": 7,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "teambuilder.applytojob.com"
+   ],
+   "domains": [
+    "teambuilder.io"
+   ],
+   "nameEvidence": "feed name 'TeamBuilder'; filing employer 'TeamBuilder, LLC' (Newtown, CT; 1 certified FY24-26 filings: lca24 1); filing POC-email domain teambuilder.io; linked from own site (teambuilder.io); https://teambuilder.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:missiondesignautomation",
+   "name": "Mission Design & Automation",
+   "total": 7,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "missiondesignautomation.applytojob.com"
+   ],
+   "domains": [
+    "mission-llc.com"
+   ],
+   "nameEvidence": "feed name 'Mission Design & Automation'; filing employer 'Mission Design & Automation LLC' (Holland, MI; 1 certified FY24-26 filings: lca24 1); filing POC-email domain mission-llc.com; linked from own site (missiondesignauto.com); https://missiondesignautomation.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:lamons",
+   "name": "Lamons",
+   "total": 7,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "lamons.applytojob.com"
+   ],
+   "domains": [
+    "lamons.com"
+   ],
+   "nameEvidence": "feed name 'Lamons'; filing employer 'LGC EmployeeCo, LLC' (Houston, TX; 1 certified FY24-26 filings: lca24 1); filing POC-email domain lamons.com; linked from own site (lamons.com); https://lamons.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:crimsgroup",
+   "name": "Crimson Group",
+   "total": 7,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "crimsgroup.bamboohr.com"
+   ],
+   "domains": [
+    "crimsgroup.com"
+   ],
+   "nameEvidence": "feed name 'Crimson Group'; filing employer 'Crimson Engineering USA Inc.' (Forth Worth, TX; 1 certified FY24-26 filings: perm26 1); filing POC-email domain crimsgroup.com; linked from own site (crimsgroup.com); https://crimsgroup.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:ldccorp",
+   "name": "LDC",
+   "total": 7,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "ldccorp.bamboohr.com"
+   ],
+   "domains": [
+    "ldccorp.com"
+   ],
+   "nameEvidence": "feed name 'LDC Inc'; filing employer 'Land Development Consultants, Inc.' dba 'LDC, Inc.' (Woodinville, WA; 2 certified FY24-26 filings: lca25 2); filing POC-email domain ldccorp.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (ldccorp.com); https://ldccorp.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:oralhealthindustries",
+   "name": "Oral Health Industries",
+   "total": 7,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "oralhealthindustries.applytojob.com"
+   ],
+   "domains": [
+    "oralhealthindustries.com"
+   ],
+   "nameEvidence": "feed name 'Oral Health Industries'; filing employer 'Oral Health Industries LLC' (Dallas, TX; 1 certified FY24-26 filings: lca24 1); filing POC-email domain oralhealthindustries.com; staffing-signal filer (H-1B-dependent share 1.0, secondary-entity share 1.0): labelled only when its own roles are placements with clients (hand check); linked from own site (oralhealthindustries.com); https://oralhealthindustries.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:lcgadvisors",
+   "name": "LCG Advisors",
+   "total": 6,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "lcgadvisors.bamboohr.com"
+   ],
+   "domains": [
+    "lcgadvisors.com"
+   ],
+   "nameEvidence": "feed name 'LCG Advisors'; filing employer 'LCG Advisory Services, LLC' (Tampa, FL; 1 certified FY24-26 filings: lca24 1); filing POC-email domain lcgadvisors.com; linked from own site (lcgadvisors.com); https://lcgadvisors.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:civicsciencecareers",
+   "name": "CivicScience",
+   "total": 6,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "civicsciencecareers.applytojob.com"
+   ],
+   "domains": [
+    "civicscience.com"
+   ],
+   "nameEvidence": "feed name 'CivicScience'; filing employer 'Civic Science, Inc.' (Pittsburgh, PA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain civicscience.com; linked from own site (civicscience.com); https://civicsciencecareers.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:CVRx",
+   "name": "CVRx",
+   "total": 6,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "cvrx.com",
+    "lever.co"
+   ],
+   "nameEvidence": "feed name 'CVRx, Inc.'; website jobs.lever.co; filing employer 'CVRx, Inc.' (Minneapolis, MN; 1 certified FY24-26 filings: lca24 1); filing POC-email domain cvrx.com; linked from own site (barostim.com); https://api.lever.co/v0/postings/CVRx?mode=json",
+   "sameDayShare": "2/6 on 2026-11-24",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:rmwaccounting",
+   "name": "RMW Accounting",
+   "total": 6,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "rmwaccounting.bamboohr.com"
+   ],
+   "domains": [
+    "rmwaccounting.com"
+   ],
+   "nameEvidence": "feed name 'RMW Accounting'; filing employer 'RMW Accounting, LLC' (Coconut Grove, FL; 1 certified FY24-26 filings: lca25 1); filing POC-email domain rmwaccounting.com; linked from own site (rmwaccounting.com); https://rmwaccounting.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:jobget",
+   "name": "JobGet",
+   "total": 6,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "jobget.applytojob.com"
+   ],
+   "domains": [
+    "eoventures.com"
+   ],
+   "nameEvidence": "feed name 'JobGet'; filing employer 'EQUAL OPPORTUNITY VENTURES MANAGER, LP' (Cambridge, MA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain eoventures.com; linked from own site (eoventures.com); identity (hand check): linked from the filer's site (an investor, partner or parent page); the board is its own employer's, named by its own feed; the filer is not claimed as the employer; https://jobget.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:baxterplanning",
+   "name": "Baxter Planning",
+   "total": 6,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "baxterplanning.applytojob.com"
+   ],
+   "domains": [
+    "baxterplanning.com"
+   ],
+   "nameEvidence": "feed name 'Baxter Planning'; filing employer 'Baxter Planning Systems Opco, LLC' dba 'Baxter Planning' (Austin, TX; 1 certified FY24-26 filings: lca25 1); filing POC-email domain baxterplanning.com; linked from own site (baxterplanning.com); https://baxterplanning.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:aslan",
+   "name": "Aslan",
+   "total": 6,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "aslanprotects.com"
+   ],
+   "nameEvidence": "feed name 'Aslan'; website aslanprotects.com; filing employer 'Aslan Protects, Inc.' (Dover, DE; 1 certified FY24-26 filings: lca25 1); filing POC-email domain aslanprotects.com; linked from own site (aslanprotects.com); https://api.ashbyhq.com/posting-api/job-board/aslan",
+   "sameDayShare": "2/6 on 2026-07-10",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:jacobswyperarchitects",
+   "name": "JacobsWyper Architects",
+   "total": 6,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "jacobswyperarchitects.applytojob.com"
+   ],
+   "domains": [
+    "jacobswyper.com"
+   ],
+   "nameEvidence": "feed name 'JacobsWyper Architects'; filing employer 'JacobsWyper Architects, LLP' (Philadelphia, PENNSYLVANIA; 1 certified FY24-26 filings: perm24 1); filing POC-email domain jacobswyper.com; linked from own site (jacobswyper.com); https://jacobswyperarchitects.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:jpr",
+   "name": "J/PR",
+   "total": 5,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "jpr.applytojob.com"
+   ],
+   "domains": [
+    "jpublicrelations.com"
+   ],
+   "nameEvidence": "feed name 'J/PR'; filing employer '7th & Wit Inc' dba '7th & Wit Inc' (San Diego, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain jpublicrelations.com; linked from own site (jpublicrelations.com); identity (hand check): J/PR is 7th & Wit's public-relations firm at the filing domain jpublicrelations.com; https://jpr.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:wtci",
+   "name": "World Trade Center Institute",
+   "total": 5,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "wtci.bamboohr.com"
+   ],
+   "domains": [
+    "wtci.org"
+   ],
+   "nameEvidence": "feed name 'World Trade Center Institute'; filing employer 'World Trade Center Institute' dba 'DBA WTCI' (Baltimore, MD; 1 certified FY24-26 filings: lca24 1); filing POC-email domain wtci.org; linked from own site (wtci.org); https://wtci.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:levisonicsinc",
+   "name": "Levisonics",
+   "total": 5,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "levisonicsinc.applytojob.com"
+   ],
+   "domains": [
+    "levisonics.com"
+   ],
+   "nameEvidence": "feed name 'Levisonics Inc'; filing employer 'Levisonics Inc' (Fishers, IN; 1 certified FY24-26 filings: lca24 1); filing POC-email domain levisonics.com; linked from own site (levisonics.com); https://levisonicsinc.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:aier",
+   "name": "American Institute for Economic Research",
+   "total": 5,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "aier.bamboohr.com"
+   ],
+   "domains": [
+    "aier.org"
+   ],
+   "nameEvidence": "feed name 'American Institute for Economic Research'; filing employer 'American Institute for Economic Research, Inc.' (Great Barrington, MA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain aier.org; linked from own site (aier.org); https://aier.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:threshold360",
+   "name": "Threshold 360",
+   "total": 5,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "threshold360.applytojob.com"
+   ],
+   "domains": [
+    "threshold360.com"
+   ],
+   "nameEvidence": "feed name 'Threshold 360'; filing employer 'Threshold 360, Inc.' (Tampa, FL; 1 certified FY24-26 filings: lca25 1); filing POC-email domain threshold360.com; linked from own site (threshold360.com); https://threshold360.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:biosphere",
+   "name": "Biosphere",
+   "total": 5,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "biosphere.io"
+   ],
+   "nameEvidence": "feed name 'Biosphere'; filing employer 'Arcology Inc.' dba 'Biosphere' (Culver City, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain biosphere.io; linked from own site (biosphere.io); https://boards-api.greenhouse.io/v1/boards/biosphere/jobs",
+   "sameDayShare": "2/5 on 2026-10-26",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:jdabrams",
+   "name": "J.D. Abrams",
+   "total": 5,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "jdabrams.bamboohr.com"
+   ],
+   "domains": [
+    "jdabrams.com"
+   ],
+   "nameEvidence": "feed name 'J.D. Abrams'; filing employer 'JD Abrams LP' (Austin, TX; 1 certified FY24-26 filings: perm26 1); filing POC-email domain jdabrams.com; linked from own site (jdabrams.com); https://jdabrams.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:emergentmethod",
+   "name": "Emergent Method",
+   "total": 5,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "emergentmethod.applytojob.com"
+   ],
+   "domains": [
+    "emergentmethod.com"
+   ],
+   "nameEvidence": "feed name 'EMERGENT METHOD'; filing employer 'Emergent Talent LLC' dba 'Emergent Method' (Baton Rouge, LA; 8 certified FY24-26 filings: lca24 2, lca25 5, perm26 1); filing POC-email domain emergentmethod.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (emergentmethod.com); name: no placement evidence: H-1B-dependent and secondary-entity shares 0.0, roles are its own staff (review); https://emergentmethod.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:nclouds",
+   "name": "nClouds",
+   "total": 4,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "nclouds.bamboohr.com"
+   ],
+   "domains": [
+    "nclouds.com"
+   ],
+   "nameEvidence": "feed name 'nClouds'; filing employer 'nClouds, Inc.' (Salt Lake City, UT; 1 certified FY24-26 filings: lca24 1); filing POC-email domain nclouds.com; linked from own site (nclouds.com); https://nclouds.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:intertrend",
+   "name": "Intertrend Communications",
+   "total": 4,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "intertrend.applytojob.com"
+   ],
+   "domains": [
+    "intertrend.com"
+   ],
+   "nameEvidence": "feed name 'Intertrend Communications'; filing employer 'Intertrend Communications, Inc.' (Long Beach, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain intertrend.com; linked from own site (intertrend.com); https://intertrend.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:actifai",
+   "name": "Actif.ai",
+   "total": 4,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "actifai.applytojob.com"
+   ],
+   "domains": [
+    "actif.ai"
+   ],
+   "nameEvidence": "feed name 'Actif.ai'; filing employer 'Actif.ai, Inc.' (Washington, DC; 1 certified FY24-26 filings: lca24 1); filing POC-email domain actif.ai; linked from own site (actif.ai); https://actifai.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:extendenterprisesinc",
+   "name": "Extend Enterprises",
+   "total": 4,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "extendenterprisesinc.applytojob.com"
+   ],
+   "domains": [
+    "paywithextend.com"
+   ],
+   "nameEvidence": "feed name 'Extend Enterprises, Inc.'; filing employer 'Extend Enterprises, Inc.' (New York, NY; 1 certified FY24-26 filings: lca24 1); filing POC-email domain paywithextend.com; linked from own site (paywithextend.com); https://extendenterprisesinc.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:rothcapitalpartners",
+   "name": "Roth Capital Partners",
+   "total": 4,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "rothcapitalpartners.applytojob.com"
+   ],
+   "domains": [
+    "roth.com"
+   ],
+   "nameEvidence": "feed name 'Roth Capital Partners'; filing employer 'Roth Capital Partners, LLC' (Newport Beach, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain roth.com; linked from own site (roth.com); https://rothcapitalpartners.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:tetrix",
+   "name": "Tetrix",
+   "total": 4,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "tetrix.co"
+   ],
+   "nameEvidence": "feed name 'Tetrix'; website tetrix.co; filing employer 'Tetrix, Inc.' (New York, NY; 1 certified FY24-26 filings: lca24 1); filing POC-email domain tetrix.co; linked from own site (tetrix.co); https://api.ashbyhq.com/posting-api/job-board/tetrix",
+   "sameDayShare": "1/4 on 2026-11-11",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:staxengineeringinc",
+   "name": "Stax Engineering",
+   "total": 4,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "staxengineeringinc.bamboohr.com"
+   ],
+   "domains": [
+    "staxengineering.com"
+   ],
+   "nameEvidence": "feed name 'Stax Engineering Inc'; filing employer 'STAX Engineering Inc.' dba 'STAX Engineering' (Santa Barbara, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain staxengineering.com; linked from own site (staxengineering.com); https://staxengineeringinc.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:conceptarts",
+   "name": "Concept Arts",
+   "total": 4,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "conceptarts.applytojob.com"
+   ],
+   "domains": [
+    "conceptarts.com"
+   ],
+   "nameEvidence": "feed name 'Concept Arts'; filing employer 'Concept Arts, Inc.' (Los Angeles, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain conceptarts.com; linked from own site (conceptarts.com); https://conceptarts.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:estatactuation",
+   "name": "Estat Actuation",
+   "total": 4,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "estatactuation.applytojob.com"
+   ],
+   "domains": [
+    "estat.tech"
+   ],
+   "nameEvidence": "feed name 'Estat Actuation'; filing employer 'ESTAT Actuation, Inc.' (Pittsburgh, PA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain estat.tech; linked from own site (estat.tech); https://estatactuation.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:barrowhanleyglobal",
+   "name": "Barrow Hanley Global Investors",
+   "total": 4,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "barrowhanleyglobal.applytojob.com"
+   ],
+   "domains": [
+    "barrowhanley.com"
+   ],
+   "nameEvidence": "feed name 'Barrow Hanley Global Investors'; filing employer 'BARROW, HANLEY, MEWHINNEY & STRAUSS, LLC' dba 'Barrow Hanley Global Investors' (Dallas, TX; 1 certified FY24-26 filings: lca25 1); filing POC-email domain barrowhanley.com; linked from own site (barrowhanley.com); https://barrowhanleyglobal.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:infirobotics",
+   "name": "Infi Robotics",
+   "total": 4,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "goinfi.com",
+    "infirobotics.com"
+   ],
+   "nameEvidence": "feed name 'Infi Robotics'; website infirobotics.com; filing employer 'Infi Scale Inc.' (San Francisco, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain goinfi.com; linked from own site (infirobotics.com); identity (hand check): Infi Robotics at goinfi.com, the filer Infi Scale's own site; https://api.ashbyhq.com/posting-api/job-board/infirobotics",
+   "sameDayShare": "2/4 on 2026-10-22",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:Fullstack",
+   "name": "Fullstack",
+   "total": 4,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "fullstack.trade"
+   ],
+   "nameEvidence": "feed name 'Fullstack'; website fullstack.trade; filing employer 'Zetha Technologies, Inc' (Dover, DE; 1 certified FY24-26 filings: lca25 1); filing POC-email domain fullstack.trade; linked from own site (fullstack.trade); https://api.ashbyhq.com/posting-api/job-board/Fullstack",
+   "sameDayShare": "2/4 on 2025-08-26",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:everfit",
+   "name": "Everfit",
+   "total": 4,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "everfit.io"
+   ],
+   "nameEvidence": "feed name 'Everfit'; website everfit.io; filing employer 'Everfit Technologies, Inc.' (San Francisco, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain everfit.io; linked from own site (everfit.io); https://api.ashbyhq.com/posting-api/job-board/everfit",
+   "sameDayShare": "2/4 on 2026-11-10",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:nivagenpharma",
+   "name": "Nivagen Pharmaceuticals",
+   "total": 4,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "nivagen.com"
+   ],
+   "nameEvidence": "feed name 'Nivagen Pharmaceuticals Inc'; filing employer 'NIVAGEN PHARMACEUTICALS, INC.' (Sacramento, CA; 40 certified FY24-26 filings: lca24 19, lca25 18, perm24 2, perm26 1); filing POC-email domain nivagen.com; staffing-signal filer (H-1B-dependent share 0.89, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (nivagen.com); https://boards-api.greenhouse.io/v1/boards/nivagenpharma/jobs",
+   "sameDayShare": "1/4 on 2025-06-05",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:truconsulting",
+   "name": "Tru Consulting",
+   "total": 4,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "truconsulting.com"
+   ],
+   "domains": [
+    "truedconsulting.com"
+   ],
+   "nameEvidence": "feed name 'Tru Consulting'; filing employer 'TruEd Consulting' (Broomfield, CO; 4 certified FY24-26 filings: lca24 3, lca25 1); filing POC-email domain truedconsulting.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (truconsulting.com); identity (hand check): linked from the filer's site (an investor, partner or parent page); the board is its own employer's, named by its own feed; the filer is not claimed as the employer; https://boards-api.greenhouse.io/v1/boards/truconsulting/jobs",
+   "sameDayShare": "2/4 on 2026-03-23",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:rsisecurity",
+   "name": "RSI Security",
+   "total": 4,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "rsisecurity.applytojob.com"
+   ],
+   "domains": [
+    "rsisecurity.com"
+   ],
+   "nameEvidence": "feed name 'RSI Security'; filing employer 'RSI Systems Inc' dba 'RSI Security' (Northlake, TX; 1 certified FY24-26 filings: lca25 1); filing POC-email domain rsisecurity.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (rsisecurity.com); https://rsisecurity.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:ovidtherapeutics",
+   "name": "Ovid Therapeutics",
+   "total": 3,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "ovidtherapeutics.applytojob.com"
+   ],
+   "domains": [
+    "ovidrx.com"
+   ],
+   "nameEvidence": "feed name 'Ovid Therapeutics'; filing employer 'Ovid Therapeutics Inc' (New York, NY; 1 certified FY24-26 filings: lca24 1); filing POC-email domain ovidrx.com; linked from own site (ovidrx.com); https://ovidtherapeutics.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:sketchpro",
+   "name": "SketchPro",
+   "total": 3,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "sketchpro.ai"
+   ],
+   "nameEvidence": "feed name 'SketchPro'; website sketchpro.ai; filing employer 'SketchPro Technologies, Inc.' (San Francisco, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain sketchpro.ai; linked from own site (sketchpro.ai); https://api.ashbyhq.com/posting-api/job-board/sketchpro",
+   "sameDayShare": "1/3 on 2026-10-21",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:flowfuse",
+   "name": "FlowFuse",
+   "total": 3,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "flowfuse.com"
+   ],
+   "nameEvidence": "feed name 'FlowFuse'; filing employer 'FLOWFORGE INC' dba 'FLOWFUSE' (San Francisco, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain flowfuse.com; linked from own site (flowfuse.com); https://boards-api.greenhouse.io/v1/boards/flowfuse/jobs",
+   "sameDayShare": "1/3 on 2026-11-13",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:commdex",
+   "name": "Commdex",
+   "total": 3,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "commdex.bamboohr.com"
+   ],
+   "domains": [
+    "commdex.com"
+   ],
+   "nameEvidence": "feed name 'Commdex'; filing employer 'Commdex, LLC' (Smyrna, GA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain commdex.com; linked from own site (commdex.com); https://commdex.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:truvianhealth",
+   "name": "Truvian Sciences",
+   "total": 3,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "truvianhealth.applytojob.com"
+   ],
+   "domains": [
+    "truvianhealth.com"
+   ],
+   "nameEvidence": "feed name 'Truvian Sciences'; filing employer 'Truvian Sciences Inc.' (San Diego, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain truvianhealth.com; linked from own site (truvianhealth.com); https://truvianhealth.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:tcn",
+   "name": "TCN",
+   "total": 3,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "tcn.applytojob.com"
+   ],
+   "domains": [
+    "tcn.com"
+   ],
+   "nameEvidence": "feed name 'TCN'; filing employer 'T N C, Incorporated' (St George, UT; 1 certified FY24-26 filings: lca25 1); filing POC-email domain tcn.com; linked from own site (tcn.com); https://tcn.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:synchrogistics",
+   "name": "Synchrogistics",
+   "total": 3,
+   "inWindow": 0,
+   "list": "perm",
+   "applyHosts": [
+    "synchrogistics.com"
+   ],
+   "domains": [
+    "synchrogistics.com"
+   ],
+   "nameEvidence": "feed name 'Synchrogistics'; filing employer 'Wynneford Advisors' (Raleigh, NC; 1 certified FY24-26 filings: perm26 1); filing POC-email domain synchrogistics.com; linked from own site (synchrogistics.com); https://boards-api.greenhouse.io/v1/boards/synchrogistics/jobs",
+   "sameDayShare": "1/3 on 2026-10-13",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:rcubed",
+   "name": "R-Cubed Consulting",
+   "total": 3,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "rcubed.bamboohr.com"
+   ],
+   "domains": [
+    "rcubedco.com"
+   ],
+   "nameEvidence": "feed name 'R-Cubed Consulting'; filing employer 'R-Cubed Consulting LLC' (Sammamish, WA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain rcubedco.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (rcubedco.com); https://rcubed.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:sourceday",
+   "name": "SourceDay",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "sourceday.applytojob.com"
+   ],
+   "domains": [
+    "sourceday.com"
+   ],
+   "nameEvidence": "feed name 'SourceDay'; filing employer 'SourceDay, Inc.' (Austin, TX; 1 certified FY24-26 filings: lca24 1); filing POC-email domain sourceday.com; linked from own site (sourceday.com); https://sourceday.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:occrp",
+   "name": "OCCRP",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "occrp.bamboohr.com"
+   ],
+   "domains": [
+    "occrp.org"
+   ],
+   "nameEvidence": "feed name 'OCCRP'; filing employer 'Journalism Development Network, Inc.' dba 'Organized Crime and Corruption Reporting Project (OCCRP)' (Balimore, MD; 1 certified FY24-26 filings: lca24 1); filing POC-email domain occrp.org; linked from own site (occrp.org); https://occrp.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:voladynamics",
+   "name": "Vola Dynamics",
+   "total": 2,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "voladynamics.com"
+   ],
+   "nameEvidence": "feed name 'Vola Dynamics'; website voladynamics.com; filing employer 'Vola Dynamics LLC' (New York, NY; 1 certified FY24-26 filings: lca24 1); filing POC-email domain voladynamics.com; linked from own site (voladynamics.com); https://api.ashbyhq.com/posting-api/job-board/voladynamics",
+   "sameDayShare": "1/2 on 2025-03-10",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:voro",
+   "name": "Voro",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "voro.bamboohr.com"
+   ],
+   "domains": [
+    "vorodigital.com"
+   ],
+   "nameEvidence": "feed name 'Voro'; filing employer 'Rank Crankers, LLC' dba 'D/B/A Voro' (Minneapolis, MN; 1 certified FY24-26 filings: lca24 1); filing POC-email domain vorodigital.com; linked from own site (voromedia.com); https://voro.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:magnetbiomedicine",
+   "name": "Magnet Biomedicine",
+   "total": 2,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "magnetbio.com"
+   ],
+   "nameEvidence": "feed name 'Magnet Biomedicine'; filing employer 'Magnet Biomedicine, Inc.' (Boston, MA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain magnetbio.com; linked from own site (magnetbio.com); https://boards-api.greenhouse.io/v1/boards/magnetbiomedicine/jobs",
+   "sameDayShare": "1/2 on 2026-10-23",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:geniant",
+   "name": "Geniant",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "geniant.bamboohr.com"
+   ],
+   "domains": [
+    "geniant.com"
+   ],
+   "nameEvidence": "feed name 'Geniant'; filing employer 'Eastlake Studio, Inc.' (Chicago, IL; 1 certified FY24-26 filings: lca24 1); filing POC-email domain geniant.com; linked from own site (geniant.com); https://geniant.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:dottxt",
+   "name": "Dottxt",
+   "total": 2,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "dottxt.co"
+   ],
+   "nameEvidence": "feed name 'dottxt'; website dottxt.co; filing employer 'dottxt Inc.' (Dover, DE; 1 certified FY24-26 filings: lca24 1); filing POC-email domain dottxt.co; linked from own site (dottxt.ai); https://api.ashbyhq.com/posting-api/job-board/dottxt",
+   "sameDayShare": "2/2 on 2026-09-02",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:venturedive",
+   "name": "VentureDive",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "venturedive.applytojob.com"
+   ],
+   "domains": [
+    "venturedive.com"
+   ],
+   "nameEvidence": "feed name 'VentureDive'; filing employer 'VentureDive LLC' (Mountain View, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain venturedive.com; linked from own site (venturedive.com); https://venturedive.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:azragamesoa",
+   "name": "Azra Games",
+   "total": 2,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "azragames.com"
+   ],
+   "nameEvidence": "feed name 'Azra Games - Open Application'; filing employer 'Azra Games, Inc.' (Sacramento, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain azragames.com; linked from own site (azragames.com); name: hand name 'Azra Games' (feed spelling had an entity, a raw slug, a typo or a form label); https://boards-api.greenhouse.io/v1/boards/azragamesoa/jobs",
+   "sameDayShare": "1/2 on 2024-04-09",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:parazapharma",
+   "name": "Paraza Pharma",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "parazapharma.bamboohr.com"
+   ],
+   "domains": [
+    "parazapharma.com"
+   ],
+   "nameEvidence": "feed name 'Paraza Pharma'; filing employer 'PPI USA Corp' (Cambridge, MA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain parazapharma.com; linked from own site (parazapharma.com); https://parazapharma.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:bainbridgeinc",
+   "name": "Bainbridge",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "bainbridgeinc.applytojob.com"
+   ],
+   "domains": [
+    "bainbridge.com"
+   ],
+   "nameEvidence": "feed name 'Bainbridge, Inc.'; filing employer 'BC Analytics, LLC' (Wilmington, DE; 1 certified FY24-26 filings: lca25 1); filing POC-email domain bainbridge.com; linked from own site (bainbridge.com); https://bainbridgeinc.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:accountable2you",
+   "name": "Accountable2You",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "accountable2you.bamboohr.com"
+   ],
+   "domains": [
+    "accountable2you.com"
+   ],
+   "nameEvidence": "feed name 'Accountable2You'; filing employer 'Accountable2You, LLC' (Williamstown, KY; 1 certified FY24-26 filings: lca25 1); filing POC-email domain accountable2you.com; linked from own site (accountable2you.com); https://accountable2you.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:hawkinsdelafieldandwood",
+   "name": "Hawkins Delafield and Wood",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "hawkinsdelafieldandwood.bamboohr.com"
+   ],
+   "domains": [
+    "hawkins.com"
+   ],
+   "nameEvidence": "feed name 'Hawkins Delafield and Wood'; filing employer 'HAWKINS DELAFIELD & WOOD LLP' (New York, NY; 1 certified FY24-26 filings: lca25 1); filing POC-email domain hawkins.com; linked from own site (hawkins.com); https://hawkinsdelafieldandwood.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:responsemedia",
+   "name": "Response Media",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "responsemedia.bamboohr.com"
+   ],
+   "domains": [
+    "responsemedia.com"
+   ],
+   "nameEvidence": "feed name 'Response Media'; filing employer 'Response Media, Inc.' (Norcross, GA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain responsemedia.com; linked from own site (responsemedia.com); https://responsemedia.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:jiko",
+   "name": "Jiko",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "jiko.bamboohr.com"
+   ],
+   "domains": [
+    "jiko.io"
+   ],
+   "nameEvidence": "feed name 'Jiko'; filing employer 'Jiko Technologies, Inc.' (San Francisco, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain jiko.io; linked from own site (jiko.com); https://jiko.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:sylvan-labs",
+   "name": "Sylvan Labs",
+   "total": 2,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "sylvanlabs.com"
+   ],
+   "nameEvidence": "feed name 'Sylvan Labs'; website sylvanlabs.com; filing employer 'Sylvan Labs, Inc.' (San Francisco, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain sylvanlabs.com; linked from own site (sylvanlabs.com); https://api.ashbyhq.com/posting-api/job-board/sylvan-labs",
+   "sameDayShare": "2/2 on 2026-11-21",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:keebo",
+   "name": "Keebo",
+   "total": 2,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "keebo.ai"
+   ],
+   "nameEvidence": "feed name 'Keebo'; filing employer 'Keebo Inc.' (Ypsilanti, MI; 1 certified FY24-26 filings: lca25 1); filing POC-email domain keebo.ai; linked from own site (keebo.ai); https://boards-api.greenhouse.io/v1/boards/keebo/jobs",
+   "sameDayShare": "1/2 on 2026-11-10",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:breadbutterpr",
+   "name": "Bread & Butter PR",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "breadbutterpr.applytojob.com"
+   ],
+   "domains": [
+    "wearebreadandbutter.com"
+   ],
+   "nameEvidence": "feed name 'bread & Butter PR'; filing employer 'Bread & Butter Public Relations, Inc.' (Austin, TX; 1 certified FY24-26 filings: lca25 1); filing POC-email domain wearebreadandbutter.com; linked from own site (wearebreadandbutter.com); name: hand name 'Bread & Butter PR' (feed spelling had an entity, a raw slug, a typo or a form label); https://breadbutterpr.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:gpkleg",
+   "name": "GPKLEG",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "gpkleg.applytojob.com"
+   ],
+   "domains": [
+    "gpkleg.com"
+   ],
+   "nameEvidence": "feed name 'Gerson, Preston, Klein, Lips, Eisenberg, Gelber GPKLEG'; filing employer 'Gerson Preston Klein Lips Eisenberg & Gelber, P.A.' (Miami, FL; 1 certified FY24-26 filings: lca25 1); filing POC-email domain gpkleg.com; linked from own site (gpkleg.com); name: hand name 'GPKLEG' (feed spelling had an entity, a raw slug, a typo or a form label); https://gpkleg.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:fjorge",
+   "name": "Fjorge",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "fjorge.applytojob.com"
+   ],
+   "domains": [
+    "fjorge.com"
+   ],
+   "nameEvidence": "feed name 'fjorge'; filing employer 'BARSNESS SOLUTIONS, LLC' dba 'FJORGE' (Minneapolis, MN; 1 certified FY24-26 filings: lca25 1); filing POC-email domain fjorge.com; linked from own site (fjorge.com); https://fjorge.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:trispan",
+   "name": "TriSpan",
+   "total": 2,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "trispan.bamboohr.com"
+   ],
+   "domains": [
+    "trispanllp.com"
+   ],
+   "nameEvidence": "feed name 'TriSpan'; filing employer 'TRISPAN USA LLC' (New York, NEW YORK NEW YORK; 1 certified FY24-26 filings: perm24 1); filing POC-email domain trispanllp.com; linked from own site (trispanllp.com); https://trispan.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:valimail",
+   "name": "Valimail",
+   "total": 2,
+   "inWindow": 0,
+   "list": "perm",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "valimail.com"
+   ],
+   "nameEvidence": "feed name 'Valimail Inc.'; filing employer 'Valimail, Inc.' (Boulder, COLORADO; 1 certified FY24-26 filings: perm24 1); filing POC-email domain valimail.com; linked from own site (valimail.com); https://boards-api.greenhouse.io/v1/boards/valimail/jobs",
+   "sameDayShare": "1/2 on 2026-10-19",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:wistia",
+   "name": "Wistia",
+   "total": 2,
+   "inWindow": 0,
+   "list": "perm",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "wistia.com"
+   ],
+   "nameEvidence": "feed name 'Wistia'; website wistia.com; filing employer 'Wistia, Inc.' (Cambridge, MA; 1 certified FY24-26 filings: perm25 1); filing POC-email domain wistia.com; linked from own site (wistia.com); https://api.ashbyhq.com/posting-api/job-board/wistia",
+   "sameDayShare": "1/2 on 2026-08-28",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:abgroup",
+   "name": "AB Group",
+   "total": 2,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "abgroup.bamboohr.com"
+   ],
+   "domains": [
+    "abgnc.com"
+   ],
+   "nameEvidence": "feed name 'AB Group PLLC'; filing employer 'Architect Builder Group PLLC' (Charlotte, NC; 1 certified FY24-26 filings: perm26 1); filing POC-email domain abgnc.com; linked from own site (architectbuildergroup.com); https://abgroup.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:nimbusconsulting",
+   "name": "Nimbus Consulting",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "nimbusconsulting.bamboohr.com"
+   ],
+   "domains": [
+    "nmbs.io"
+   ],
+   "nameEvidence": "feed name 'Nimbus Consulting LLC'; filing employer 'Nimbus Consulting LLC' dba 'N/A' (Columbia, MD; 4 certified FY24-26 filings: lca24 1, lca25 2, perm26 1); filing POC-email domain nmbs.io; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (nmbs.io); https://nimbusconsulting.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:greenhouseagency",
+   "name": "Greenhouse Agency",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "greenhouseagency.applytojob.com"
+   ],
+   "domains": [
+    "greenhouseagency.com"
+   ],
+   "nameEvidence": "feed name 'Greenhouse Agency'; filing employer 'GREENHOUSE AGENCY, INC.' (Newport Beach, CA; 3 certified FY24-26 filings: lca24 2, lca25 1); filing POC-email domain greenhouseagency.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.67): labelled only when its own roles are placements with clients (hand check); linked from own site (wearegreenhouse.com); https://greenhouseagency.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:ccube",
+   "name": "Ccube",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "ccube.applytojob.com"
+   ],
+   "domains": [
+    "ccube.com"
+   ],
+   "nameEvidence": "feed name 'Ccube'; filing employer 'Ccube, Inc.' (Gilroy, CA; 2 certified FY24-26 filings: lca24 1, lca25 1); filing POC-email domain ccube.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.5): labelled only when its own roles are placements with clients (hand check); linked from own site (ccube.com); https://ccube.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:mediadesign",
+   "name": "NewDealDesign",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "mediadesign.bamboohr.com"
+   ],
+   "domains": [
+    "newdealdesign.com"
+   ],
+   "nameEvidence": "feed name 'newdealdesign'; filing employer 'New Deal Design LLC' (San Francisco, CA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain newdealdesign.com; linked from own site (newdealdesign.com); name: hand name 'NewDealDesign' (feed spelling had an entity, a raw slug, a typo or a form label); https://mediadesign.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:Stand",
+   "name": "Stand",
+   "total": 1,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "sealapp.xyz",
+    "stand.trade"
+   ],
+   "nameEvidence": "feed name 'Stand'; website stand.trade; filing employer 'Seal Global Inc.' (New York, NY; 1 certified FY24-26 filings: lca24 1); filing POC-email domain sealapp.xyz; linked from own site (sealapp.xyz); identity (hand check): linked from the filer's site (an investor, partner or parent page); the board is its own employer's, named by its own feed; the filer is not claimed as the employer; https://api.ashbyhq.com/posting-api/job-board/Stand",
+   "sameDayShare": "1/1 on 2026-01-08",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:worksome",
+   "name": "Worksome",
+   "total": 1,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "worksome.com"
+   ],
+   "nameEvidence": "feed name 'Worksome'; website worksome.com; filing employer 'Worksome USA, Inc.' (New York, NY; 1 certified FY24-26 filings: lca24 1); filing POC-email domain worksome.com; linked from own site (worksome.com); https://api.ashbyhq.com/posting-api/job-board/worksome",
+   "sameDayShare": "1/1 on 2026-10-14",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:ncfta",
+   "name": "NCFTA",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "ncfta.bamboohr.com"
+   ],
+   "domains": [
+    "ncfta.net"
+   ],
+   "nameEvidence": "feed name 'NCFTA'; filing employer 'National Cyber-Forensics and Training Alliance Limited' (Pittsburgh, PA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain ncfta.net; linked from own site (ncfta.net); https://ncfta.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:aspenpublishing",
+   "name": "Aspen Publishing",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "aspenpublishing.applytojob.com"
+   ],
+   "domains": [
+    "aspenpublishing.com"
+   ],
+   "nameEvidence": "feed name 'Aspen Publishing'; filing employer 'Aspen Opco, LLC' dba 'Aspen Publishing' (Burlington, MA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain aspenpublishing.com; linked from own site (aspenpublishing.com); https://aspenpublishing.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:unlock",
+   "name": "Unlock Technologies",
+   "total": 1,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "unlock.com"
+   ],
+   "nameEvidence": "feed name 'Unlock Technologies, Inc.'; filing employer 'Unlock Technologies, Inc.' (Tempe, AZ; 1 certified FY24-26 filings: lca24 1); filing POC-email domain unlock.com; linked from own site (unlock.com); https://boards-api.greenhouse.io/v1/boards/unlock/jobs",
+   "sameDayShare": "1/1 on 2026-10-16",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:mckinneyyork",
+   "name": "McKinney York Architects",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "mckinneyyork.bamboohr.com"
+   ],
+   "domains": [
+    "mckinneyyork.com"
+   ],
+   "nameEvidence": "feed name 'McKinney York Architects'; filing employer 'McKinney Architects, Inc.' dba 'McKinney York Architects' (Austin, TX; 1 certified FY24-26 filings: lca24 1); filing POC-email domain mckinneyyork.com; linked from own site (mckinneyyork.com); https://mckinneyyork.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:sypartners",
+   "name": "SYPartners",
+   "total": 1,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "sypartners.com",
+    "lever.co"
+   ],
+   "nameEvidence": "feed name 'SYPartners'; website jobs.lever.co; filing employer 'SYPartners LLC' (New York, NY; 1 certified FY24-26 filings: lca24 1); filing POC-email domain sypartners.com; linked from own site (sypartners.com); https://api.lever.co/v0/postings/sypartners?mode=json",
+   "sameDayShare": "1/1 on 2026-07-16",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:waveworks",
+   "name": "WaveWorks Technologies",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "waveworks.bamboohr.com"
+   ],
+   "domains": [
+    "waveworks.tech"
+   ],
+   "nameEvidence": "feed name 'WaveWorks Technologies Inc'; filing employer 'Jeeva Acquisition Company, Inc' dba 'WaveWorks Technologies Inc.' (Seattle, WA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain waveworks.tech; linked from own site (waveworks.tech); https://waveworks.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:bluecadet",
+   "name": "Bluecadet",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "bluecadet.bamboohr.com"
+   ],
+   "domains": [
+    "bluecadet.com"
+   ],
+   "nameEvidence": "feed name 'Bluecadet'; filing employer 'Bluecadet LLC' (Philadelphia, PA; 1 certified FY24-26 filings: lca24 1); filing POC-email domain bluecadet.com; linked from own site (bluecadet.com); https://bluecadet.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:baileylauerman",
+   "name": "Bailey Lauerman",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "baileylauerman.bamboohr.com"
+   ],
+   "domains": [
+    "blne.email"
+   ],
+   "nameEvidence": "feed name 'Bailey Lauerman'; filing employer 'Bailey Lauerman & Associates, Inc.' (Omaha, NE; 1 certified FY24-26 filings: lca25 1); filing POC-email domain blne.email; linked from own site (baileylauerman.com); https://baileylauerman.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:niobium",
+   "name": "Niobium",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "niobium.bamboohr.com"
+   ],
+   "domains": [
+    "niobiummicrosystems.com"
+   ],
+   "nameEvidence": "feed name 'Niobium'; filing employer 'Niobium Microsystems, Inc.' (Dayton, OH; 1 certified FY24-26 filings: lca25 1); filing POC-email domain niobiummicrosystems.com; linked from own site (niobium.co); https://niobium.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:abovelending",
+   "name": "Above Lending",
+   "total": 1,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "abovelending.com",
+    "lever.co"
+   ],
+   "nameEvidence": "feed name 'Above Lending'; website jobs.lever.co; filing employer 'Above Lending, Inc.' (Northbrook, IL; 1 certified FY24-26 filings: lca25 1); filing POC-email domain abovelending.com; linked from own site (abovelending.com); https://api.lever.co/v0/postings/abovelending?mode=json",
+   "sameDayShare": "1/1 on 2026-06-11",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "lever:evergreenstrategygroup",
+   "name": "Evergreen Strategy Group",
+   "total": 1,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.lever.co"
+   ],
+   "domains": [
+    "evergreenstrategygroup.com",
+    "lever.co"
+   ],
+   "nameEvidence": "feed name 'Evergreen Strategy Group'; website jobs.lever.co; filing employer 'Evergreen Strategy Group, Inc' (Woodland Hills, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain evergreenstrategygroup.com; linked from own site (evergreenstrategygroup.com); https://api.lever.co/v0/postings/evergreenstrategygroup?mode=json",
+   "sameDayShare": "1/1 on 2026-11-23",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:52launch",
+   "name": "52Launch",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "52launch.bamboohr.com"
+   ],
+   "domains": [
+    "52launch.com"
+   ],
+   "nameEvidence": "feed name '52Launch'; filing employer '52 Launch Inc.' (Framinghan, MA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain 52launch.com; linked from own site (52launch.com); https://52launch.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:snocopda",
+   "name": "Snohomish County Public Defender Association",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "snocopda.bamboohr.com"
+   ],
+   "domains": [
+    "snocopda.org"
+   ],
+   "nameEvidence": "feed name 'Snohomish County Public Defender Association'; filing employer 'Snohomish County Public Defender Association' (Everett, WA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain snocopda.org; linked from own site (snocopda.org); https://snocopda.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:magnitude.ai",
+   "name": "Magnitude",
+   "total": 1,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "archerfaris.com",
+    "magnitude.ai"
+   ],
+   "nameEvidence": "feed name 'Magnitude'; website magnitude.ai; filing employer 'Archer Faris, Inc.' (San Francisco, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain archerfaris.com; linked from own site (magnitude.ai); identity (hand check): linked from the filer's site (an investor, partner or parent page); the board is its own employer's, named by its own feed; the filer is not claimed as the employer; https://api.ashbyhq.com/posting-api/job-board/magnitude.ai",
+   "sameDayShare": "1/1 on 2026-04-22",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:minevisionsystems",
+   "name": "Mine Vision Systems",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "minevisionsystems.applytojob.com"
+   ],
+   "domains": [
+    "minevisionsystems.com"
+   ],
+   "nameEvidence": "feed name 'Mine Vision Systems'; filing employer 'Mine Vision Holdings, Inc.' (Pittsburgh, PA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain minevisionsystems.com; linked from own site (minevisionsystems.com); https://minevisionsystems.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "ashby:rightfoot",
+   "name": "Rightfoot",
+   "total": 1,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "jobs.ashbyhq.com"
+   ],
+   "domains": [
+    "rightfoot.com"
+   ],
+   "nameEvidence": "feed name 'Rightfoot'; website rightfoot.com; filing employer 'Charitize, Inc.' dba 'Rightfoot' (San Francisco, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain rightfoot.com; linked from own site (rightfoot.com); https://api.ashbyhq.com/posting-api/job-board/rightfoot",
+   "sameDayShare": "1/1 on 2026-11-19",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:simbex",
+   "name": "Simbex",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "simbex.bamboohr.com"
+   ],
+   "domains": [
+    "simbex.com"
+   ],
+   "nameEvidence": "feed name 'Simbex'; filing employer 'Simbex LLC' (Lebanon, NH; 1 certified FY24-26 filings: lca25 1); filing POC-email domain simbex.com; linked from own site (simbex.com); https://simbex.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:matik",
+   "name": "Matik",
+   "total": 1,
+   "inWindow": 0,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "matik.io"
+   ],
+   "nameEvidence": "feed name 'Matik'; filing employer 'Matik, Inc.' (San Francisco, CA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain matik.io; linked from own site (matik.ai); https://boards-api.greenhouse.io/v1/boards/matik/jobs",
+   "sameDayShare": "1/1 on 2026-02-20",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:newamerica",
+   "name": "New America",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "newamerica.applytojob.com"
+   ],
+   "domains": [
+    "newamerica.org"
+   ],
+   "nameEvidence": "feed name 'New America'; filing employer 'NEW AMERICA FOUNDATION' (Washington, DC; 1 certified FY24-26 filings: lca25 1); filing POC-email domain newamerica.org; linked from own site (newamerica.org); https://newamerica.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:gvl",
+   "name": "GlobalVetLINK",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "gvl.bamboohr.com"
+   ],
+   "domains": [
+    "globalvetlink.com"
+   ],
+   "nameEvidence": "feed name 'GlobalVetLINK'; filing employer 'GLOBALVETLINK, L.C.' (Ames, IA; 1 certified FY24-26 filings: lca25 1); filing POC-email domain globalvetlink.com; linked from own site (globalvetlink.com); https://gvl.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:sonomabio",
+   "name": "Sonoma Biotherapeutics",
+   "total": 1,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "sonomabio.bamboohr.com"
+   ],
+   "domains": [
+    "sonomabio.com"
+   ],
+   "nameEvidence": "feed name 'Sonoma Biotherapeutics'; filing employer 'Sonoma Biotherapeutics Inc.' (South San Francisco, CALIFORNIA; 1 certified FY24-26 filings: perm24 1); filing POC-email domain sonomabio.com; linked from own site (sonomabio.com); https://sonomabio.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:sherocommerce",
+   "name": "Shero Commerce",
+   "total": 1,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "sherocommerce.bamboohr.com"
+   ],
+   "domains": [
+    "sherocommerce.com"
+   ],
+   "nameEvidence": "feed name 'Shero Commerce'; filing employer 'SHERO COMMERCE INC.' (Red Hook, NY; 1 certified FY24-26 filings: perm26 1); filing POC-email domain sherocommerce.com; linked from own site (sherocommerce.com); https://sherocommerce.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:heintgesconsultingarchitectsengineers",
+   "name": "Heintges Consulting Architects & Engineers",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "heintgesconsultingarchitectsengineers.applytojob.com"
+   ],
+   "domains": [
+    "heintges.com"
+   ],
+   "nameEvidence": "feed name 'Heintges Consulting Architects & Engineers'; filing employer 'Heintges Consulting Architects & Engineers P.C.' (New York, NY; 5 certified FY24-26 filings: lca24 3, lca25 2); filing POC-email domain heintges.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (heintges.com); https://heintgesconsultingarchitectsengineers.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "jazzhr:donnellybolandandassociates",
+   "name": "Donnelly-Boland and Associates",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "donnellybolandandassociates.applytojob.com"
+   ],
+   "domains": [
+    "donnelly-boland.com"
+   ],
+   "nameEvidence": "feed name 'Donnelly-Boland and Associates'; filing employer 'Donnelly-Boland & Associates' dba 'N/A' (Pittsburgh, PA; 3 certified FY24-26 filings: lca24 1, lca25 1, perm25 1); filing POC-email domain donnelly-boland.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 1.0): labelled only when its own roles are placements with clients (hand check); linked from own site (donnelly-boland.com); https://donnellybolandandassociates.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:orases",
+   "name": "Orases",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "orases.bamboohr.com"
+   ],
+   "domains": [
+    "orases.com"
+   ],
+   "nameEvidence": "feed name 'Orases'; filing employer 'Orases Consulting Corporation' (Frederick, MD; 2 certified FY24-26 filings: lca24 1, perm26 1); filing POC-email domain orases.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (orases.com); https://orases.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "bamboohr:dcrc",
+   "name": "Disability Community Resource Center",
+   "total": 1,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "dcrc.bamboohr.com"
+   ],
+   "domains": [
+    "dcrc.co"
+   ],
+   "nameEvidence": "feed name 'Disability Community Resource Center'; filing employer 'Disability Community Resource Center' (Los Angeles, CA; 2 certified FY24-26 filings: lca25 2); filing POC-email domain dcrc.co; staffing-signal filer (H-1B-dependent share 1.0, secondary-entity share 0.0): labelled only when its own roles are placements with clients (hand check); linked from own site (dcrc.co); https://dcrc.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   }
+  },
+  {
+   "key": "greenhouse:vailexa",
+   "name": "Vailexa",
+   "total": 96,
+   "inWindow": 30,
+   "list": "lca",
+   "applyHosts": [
+    "job-boards.greenhouse.io"
+   ],
+   "domains": [
+    "vailexa.com"
+   ],
+   "nameEvidence": "feed name 'Vailexa'; filing employer 'Vailexa Technology' (Fairfax, VA; 6 certified FY24-26 filings: lca24 2, lca25 4); filing POC-email domain vailexa.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.67): labelled only when its own roles are placements with clients (hand check); linked from own site (vailexa.com); name: review: its own postings say \"an IT staffing and talent solutions firm ... we place consultants with Fortune 1000 clients\"; https://boards-api.greenhouse.io/v1/boards/vailexa/jobs",
+   "sameDayShare": "9/96 on 2026-12-14",
+   "gates": {
+    "sameDayShare": "pass",
+    "noRealRoles": "pass"
+   },
+   "agency": true
+  },
+  {
+   "key": "jazzhr:fsttechnicalservices",
+   "name": "FST Technical Services",
+   "total": 116,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "fsttechnicalservices.applytojob.com"
+   ],
+   "domains": [
+    "fsttechnical.com"
+   ],
+   "nameEvidence": "feed name 'FST Technical Services'; filing employer 'FST Technical Services LLC' (Chandler, AZ; 2 certified FY24-26 filings: lca24 1, lca25 1); filing POC-email domain fsttechnical.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.5): labelled only when its own roles are placements with clients (hand check); linked from own site (fsttechnical.com); https://fsttechnicalservices.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   },
+   "agency": true
+  },
+  {
+   "key": "jazzhr:zealogicsllc",
+   "name": "Zealogics",
+   "total": 44,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "zealogicsllc.applytojob.com"
+   ],
+   "domains": [
+    "zealogics.com"
+   ],
+   "nameEvidence": "feed name 'Zealogics.com'; filing employer 'ZEALOGICS LLC.' dba 'N/A' (Branchburg, NJ; 10 certified FY24-26 filings: lca24 3, lca25 5, perm26 2); filing POC-email domain zealogics.com; staffing-signal filer (H-1B-dependent share 0.62, secondary-entity share 0.88): labelled only when its own roles are placements with clients (hand check); linked from own site (zealogics.com); name: hand name 'Zealogics' (feed spelling had an entity, a raw slug, a typo or a form label); https://zealogicsllc.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   },
+   "agency": true
+  },
+  {
+   "key": "jazzhr:omegahires",
+   "name": "OmegaHires",
+   "total": 34,
+   "inWindow": null,
+   "list": "perm",
+   "applyHosts": [
+    "omegahires.applytojob.com"
+   ],
+   "domains": [
+    "omegahires.com"
+   ],
+   "nameEvidence": "feed name 'OmegaHires'; filing employer 'Veena Corp DBA Omega Hires' (Herndon, VIRGINIA FAIRFAX; 1 certified FY24-26 filings: perm24 1); filing POC-email domain omegahires.com; linked from own site (omegahires.com); name: filer Veena Corp DBA Omega Hires; roles are client-side IT contracts (Guidewire, nCino, equity-derivatives BAs) across client cities (review); https://omegahires.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   },
+   "agency": true
+  },
+  {
+   "key": "jazzhr:crackajackdigitalsolutionsllc",
+   "name": "CrackaJack Digital Solutions",
+   "total": 23,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "crackajackdigitalsolutionsllc.applytojob.com"
+   ],
+   "domains": [
+    "crackajackllc.com"
+   ],
+   "nameEvidence": "feed name 'CrackaJack Digital Solutions LLC'; filing employer 'Crackajack Digital Solutions, LLC' (Portland, OR; 7 certified FY24-26 filings: lca25 7); filing POC-email domain crackajackllc.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 0.86): labelled only when its own roles are placements with clients (hand check); linked from own site (crackajackllc.com); https://crackajackdigitalsolutionsllc.applytojob.com/apply/",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   },
+   "agency": true
+  },
+  {
+   "key": "bamboohr:utg",
+   "name": "Unified Tech Group",
+   "total": 3,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "utg.bamboohr.com"
+   ],
+   "domains": [
+    "utg.io"
+   ],
+   "nameEvidence": "feed name 'Unified Tech Group Inc'; filing employer 'Unified Tech Group Inc' (Bloomfield Hills, MI; 55 certified FY24-26 filings: lca24 24, lca25 23, perm24 6, perm26 2); filing POC-email domain utg.io; staffing-signal filer (H-1B-dependent share 0.96, secondary-entity share 0.91): labelled only when its own roles are placements with clients (hand check); linked from own site (utg.io); https://utg.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   },
+   "agency": true
+  },
+  {
+   "key": "bamboohr:cloudywing",
+   "name": "Cloudywing Technologies",
+   "total": 2,
+   "inWindow": null,
+   "list": "lca",
+   "applyHosts": [
+    "cloudywing.bamboohr.com"
+   ],
+   "domains": [
+    "cloudywing.com"
+   ],
+   "nameEvidence": "feed name 'Cloudywing Technologies, Inc.'; filing employer 'Cloudywing Technologies, Inc' (Collierville, TN; 6 certified FY24-26 filings: lca24 2, lca25 3, perm25 1); filing POC-email domain cloudywing.com; staffing-signal filer (H-1B-dependent share 0.0, secondary-entity share 1.0): labelled only when its own roles are placements with clients (hand check); linked from own site (cloudywing.com); https://cloudywing.bamboohr.com/careers/list",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR and BambooHR board does",
+   "gates": {
+    "sameDayShare": "n/a (undated)",
+    "noRealRoles": "pass"
+   },
+   "agency": true
+  }
+ ],
+ "notAdded": [
+  {
+   "key": "greenhouse:mvprobotics",
+   "why": "MVP Robotics: bulk re-publish (same-day share 6/7 on 2026-07-29, 7 open / 0 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "lever:rembrand",
+   "why": "Rembrand: bulk re-publish (same-day share 2/3 on 2026-12-03, 3 open / 2 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "bamboohr:tulip",
+   "why": "Tulip: token collision with greenhouse:tulip (Tulip): waits for the source+token company scope (plan round 6) (round 12; owner decides)"
+  },
+  {
+   "key": "ashby:conduitai",
+   "why": "Conduit AI: bulk re-publish (same-day share 9/10 on 2026-11-25, 10 open / 1 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "jazzhr:aristotle",
+   "why": "Aristotle Capital Management: token collision with workable:aristotle (Aristotle): waits for the source+token company scope (plan round 6) (round 12; owner decides)"
+  },
+  {
+   "key": "greenhouse:noetikprospects",
+   "why": "Noetik Prospects: bulk re-publish (same-day share 3/4 on 2026-09-08, 4 open / 0 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "greenhouse:inquismedicalinc",
+   "why": "Inquis Medical: bulk re-publish (same-day share 14/23 on 2026-08-12, 23 open / 2 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "lever:engene",
+   "why": "enGene: bulk re-publish (same-day share 3/5 on 2026-11-16, 5 open / 1 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "ashby:palisade-research",
+   "why": "Palisade Research: bulk re-publish (same-day share 4/5 on 2026-12-18, 5 open / 5 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "greenhouse:tripleringtechnologies",
+   "why": "Triple Ring Technologies: bulk re-publish (same-day share 5/5 on 2024-04-11, 5 open / 0 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "greenhouse:arceeai",
+   "why": "arcee.ai: bulk re-publish (same-day share 3/3 on 2026-12-23, 3 open / 3 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "greenhouse:captify",
+   "why": "Captify: bulk re-publish (same-day share 2/3 on 2026-10-14, 3 open / 0 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "ashby:memories",
+   "why": "Memories.ai: bulk re-publish (same-day share 2/3 on 2026-10-29, 3 open / 0 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "greenhouse:relae",
+   "why": "Relae: bulk re-publish (same-day share 4/6 on 2026-09-22, 6 open / 0 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "ashby:Hubs.is",
+   "why": "Hubs.is: bulk re-publish (same-day share 5/9 on 2026-07-23, 9 open / 0 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "lever:moltenindustries",
+   "why": "Molten Industries: bulk re-publish (same-day share 7/9 on 2026-12-23, 9 open / 7 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "ashby:toposbio",
+   "why": "Topos Bio: bulk re-publish (same-day share 3/3 on 2026-09-30, 3 open / 0 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "greenhouse:evergreenstatisticaltrading",
+   "why": "Evergreen Statistical Trading: bulk re-publish (same-day share 2/3 on 2026-05-28, 3 open / 0 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "ashby:whirlai",
+   "why": "Whirl AI: bulk re-publish (same-day share 5/6 on 2026-12-17, 6 open / 6 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "ashby:unify",
+   "why": "Unify: token collision with lever:unify (Unify): waits for the source+token company scope (plan round 6) (round 12; owner decides)"
+  },
+  {
+   "key": "lever:kestrel-intelligence",
+   "why": "Kestrel Intelligence: bulk re-publish (same-day share 6/11 on 2026-10-15, 11 open / 0 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "ashby:stable-rock",
+   "why": "Stable Rock: bulk re-publish (same-day share 13/21 on 2026-12-22, 21 open / 15 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "bamboohr:polar",
+   "why": "Polar IT Services: token collision with ashby:polar (Polar): waits for the source+token company scope (plan round 6) (round 12; owner decides)"
+  },
+  {
+   "key": "greenhouse:biomechanicsconsultingandresearchllc",
+   "why": "Biomechanics Consulting and Research: bulk re-publish (same-day share 2/3 on 2026-11-09, 3 open / 1 in window): its dates are not posting dates; held for the owner as Noventiq/Consilio (round 12; owner decides)"
+  },
+  {
+   "key": "ashby:ServiceTitan",
+   "why": "ServiceTitan: token collision with smartrecruiters:servicetitan (ServiceTitan): waits for the source+token company scope (plan round 6) (round 12; owner decides)"
+  },
+  {
+   "key": "ashby:formationbio",
+   "why": "same employer carried: greenhouse:formationbio (Formation Bio) (round 12)"
+  },
+  {
+   "key": "greenhouse:c3ascend",
+   "why": "same employer carried: greenhouse:c3iot (C3 AI); this is its Summer 2027 internship board, a second board of a carried employer: owner decides (round 12)"
+  },
+  {
+   "key": "greenhouse:mthree",
+   "why": "same employer carried: greenhouse:mthreerecruitingportal (mthree Recruiting Portal; 12 titles in common at the review read); owner decides, and whether the carried board should carry the agency label (round 12)"
+  }
+ ],
+ "ownerDecides": [
+  "greenhouse:mvprobotics",
+  "lever:rembrand",
+  "bamboohr:tulip",
+  "ashby:conduitai",
+  "jazzhr:aristotle",
+  "greenhouse:noetikprospects",
+  "greenhouse:inquismedicalinc",
+  "lever:engene",
+  "ashby:palisade-research",
+  "greenhouse:tripleringtechnologies",
+  "greenhouse:arceeai",
+  "greenhouse:captify",
+  "ashby:memories",
+  "greenhouse:relae",
+  "ashby:Hubs.is",
+  "lever:moltenindustries",
+  "ashby:toposbio",
+  "greenhouse:evergreenstatisticaltrading",
+  "ashby:whirlai",
+  "ashby:unify",
+  "lever:kestrel-intelligence",
+  "ashby:stable-rock",
+  "bamboohr:polar",
+  "greenhouse:biomechanicsconsultingandresearchllc",
+  "ashby:ServiceTitan",
+  "ashby:formationbio",
+  "greenhouse:c3ascend",
+  "greenhouse:mthree"
+ ]
+}

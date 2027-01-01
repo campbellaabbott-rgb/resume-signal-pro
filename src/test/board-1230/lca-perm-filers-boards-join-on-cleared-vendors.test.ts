@@ -25,6 +25,7 @@ import { JOB_SOURCES } from "../../../supabase/functions/job-board/sources";
 import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/board-sources";
 import { APPENDED_127, as126 } from "./as126";
 import { APPENDED_128, as127 } from "./as127";
+import { APPENDED_133, as128 } from "./as128";
 import { as124 } from "./as124";
 import { CATALOG } from "../helpers/catalog";
 import { ashbyGate } from "../helpers/ashby-gate";
@@ -54,8 +55,8 @@ const listOf = (name: string) => [...(new RegExp(`const ${name}: readonly string
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const BY_KEY = new Map(JOB_SOURCES.map((s) => [key(s), s]));
 /** .128 (free jobs search R7) appends 16 boards after .127's last: the catalogue as .127 left it is judged here. */
-const AT127 = as127(JOB_SOURCES);
-const CATALOG_127 = CATALOG.slice(0, CATALOG.length - APPENDED_128.length);
+const AT127 = as127(as128(JOB_SOURCES));
+const CATALOG_127 = CATALOG.slice(0, CATALOG.length - APPENDED_128.length - APPENDED_133.length);
 const AT126 = as126(AT127);
 const vendorOf = (k: string) => k.slice(0, k.indexOf(":"));
 const tokenOf = (k: string) => k.slice(k.indexOf(":") + 1);

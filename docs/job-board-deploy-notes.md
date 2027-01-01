@@ -8,6 +8,37 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.133
+
+Free jobs search, round 12, 2027-01-01 (feat/1231-free-jobs-search-r12), on .132 (r11). No migration. Owner 2026-12-30: add
+every board readable without permission ("I want jobs added assume you have space"); 12-31: seekers' searches must return
+plenty of listings.
+- 204 boards appended after Verto Education (.128's last; .129-.132 moved no board), so no board's place moves: the rest of
+  round 5's H-1B LCA (FY2024-FY2025) and PERM filers (US Department of Labor disclosure files, public domain): the 16,732
+  single-filing employers and the 9,403 staffing-signal filers round 5 did not scan. Each filer's own site (at its filing's
+  contact-email domain; robots first, homepage, at most one careers page) named the board; each board was read once on its
+  vendor's public list. Cleared vendors only: Greenhouse 35 (450 open / 110 in the 30-day window), Ashby 34 (266 / 104),
+  Lever 14 (112 / 24), JazzHR 71 (843 open, undated) and BambooHR 50 (221, undated). 1,892 open, 238 in the window at the
+  read; 33 dated boards had none in the window and serve nothing until they post. 45,195 -> 45,399 boards
+  (src/test/fixtures/board-1230-free-jobs-search-r12.json).
+- Packed in .126's raw-separator form; seven firms whose roles are placements with clients (Vailexa, FST Technical Services,
+  Zealogics, OmegaHires, CrackaJack Digital Solutions, Unified Tech Group, Cloudywing Technologies) last as object
+  rows with the agency label (catalogue agencies 170 -> 177). The staffing-signal list is a signal, not a label: its
+  consultancies and engineering firms that hire their own staff carry none. NcodiN rides Greenhouse's EU host (eu~ token).
+- Reads 2027-01-01T01:09Z-01:27Z: one reader per vendor host, 3 s apart, no 429 or challenge (the first pass tried a
+  Greenhouse EU API host that does not resolve for 24 US-404 boards; the retry on boards.eu.greenhouse.io answered 404
+  for all 24). Left out for the owner: 20 bulk re-publish boards, 5 token collisions (Tulip, Aristotle Capital, Unify, Polar IT
+  Services, ServiceTitan's Ashby board beside smartrecruiters:servicetitan), Formation Bio's Ashby board (greenhouse:formationbio
+  is carried) C3 AI's internship board (greenhouse:c3iot is carried) and mthree's
+  second board (greenhouse:mthreerecruitingportal is carried; the review found 12 shared titles). Nothing repointed, renamed or removed;
+  RETIRED_TWIN_KEYS unchanged.
+- layoff-filings ships the byte-identical copy as 2026-12-30.8. board-collisions and the Workday multi-site list
+  regenerate unchanged, so agent-mcp does not move.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1231r12.sh (FJ12-0..FJ12-5, FJ12-x); set
+  VDFJ12_DEPLOYED_AT to the paste time. FJ12-4 checks status's catalogDigest is .133's (fe531881af3a053a).
+- Upload tally (job-board/** + _shared/**): 4,328,487 -> 4,335,259 bytes (+6,772, ~33 B a board), 104,741 under the
+  4,440,000 trigger.
+
 ## 2026-09-09.132
 
 Free jobs search, round 11, 2026-12-31 (feat/1231-free-jobs-search-r11), on .130 (r9) with origin/main merged. No migration,
