@@ -65,7 +65,7 @@ const domainOf = (region) => (region === "none" ? "fa.oraclecloud.com" : `fa.${r
 // (`Name\v0\vtoken`, vendor index 0 being oracle in sources.ts's V list).
 const SOURCES_TEXT = fs.readFileSync(new URL("../supabase/functions/job-board/sources.ts", import.meta.url), "utf8");
 const carried = new Set(
-  [...SOURCES_TEXT.matchAll(/source: "oracle", token: "([^"]+)"/g), ...SOURCES_TEXT.matchAll(/\\v0\\v([^"\\]+)/g)]
+  [...SOURCES_TEXT.matchAll(/source: "oracle", token: "([^"]+)"/g), ...SOURCES_TEXT.matchAll(/\\v0\\v([^"\\\n`]+)/g)]
     .map((m) => m[1].split("~").slice(0, 2).join("~").toLowerCase()),
 );
 

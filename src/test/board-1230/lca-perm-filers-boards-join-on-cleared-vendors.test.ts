@@ -97,7 +97,8 @@ describe(".127 is .126 with the fixture's appends and nothing else", () => {
     const built = /const BUILD_VERSION = "([^"]+)"/.exec(INDEX)?.[1] ?? "";
     expect(built.startsWith("2026-09-09.") && seq(built) >= seq(FX.build), built).toBe(true);
     const layoff = /export const BUILD_VERSION = "([^"]+)"/.exec(LAYOFF_INDEX)?.[1] ?? "";
-    expect(layoff.startsWith("2026-12-30.") && seq(layoff) >= 6, `layoff-filings ships the copy as ${layoff}`).toBe(true);
+    expect((layoff.startsWith("2026-12-30.") && seq(layoff) >= 6) || layoff > "2026-12-31", // a later day's copy (2027-01-01.1, board .135) carries it too
+       `layoff-filings ships the copy as ${layoff}`).toBe(true);
     expect(AT127.length).toBe(FX.catalogue.after);
     expect(FX.catalogue.before).toBe(FX.base.catalogSize);
     expect(FX.catalogue.before + FX.catalogue.appended).toBe(FX.catalogue.after);
