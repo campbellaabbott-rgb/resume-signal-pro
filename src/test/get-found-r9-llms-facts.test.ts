@@ -197,8 +197,13 @@ describe("the guard", () => {
     // A templated address names a family of pages, not the index above it.
     expect(F.listedPaths(FULL, { full: true })).not.toContain("/roles");
     expect(F.listedPaths("- [x](https://resumebooster.work/roles/{slug})")).toEqual([]);
-    expect(run({ exists: () => true, sitemapPaths: ["/", "/terms"] })).toEqual([]);
-    expect(run({ exists: (p: string) => p !== "/terms", sitemapPaths: ["/", "/terms"] }).join("\n")).toMatch(/every sitemap page is prerendered; 1 are not \(\/terms\)/);
+    // The sitemap lists every page the files name (round 53 holds that too,
+    // src/test/seo-geo-r53-llms-drift.test.ts), and the template's page counts.
+    const named = [...new Set([...F.namedPaths(good.llms), ...F.namedPaths(good.llmsFull ?? ""), "/", "/terms"])];
+    const fam = (re: RegExp, prefix: string) => Array.from({ length: Number(re.exec(good.llms)?.[1] ?? 0) }, (_, i) => `${prefix}${i}`);
+    const sitemap = [...named.filter((p) => !/^\/(?:roles|industries|es\/industrias)\/./.test(p)), ...fam(/Role keyword pages \((\d+)\)/, "/roles/r").map((p, i) => ["/roles/software-engineer", "/roles/registered-nurse"][i] ?? p), ...fam(/(\d+) industry pages/, "/industries/i"), ...fam(/Spanish industry pages \((\d+)\)/, "/es/industrias/e")];
+    expect(run({ exists: () => true, sitemapPaths: sitemap })).toEqual([]);
+    expect(run({ exists: (p: string) => p !== "/terms", sitemapPaths: sitemap }).join("\n")).toMatch(/every sitemap page is prerendered; 1 are not \(\/terms\)/);
   });
 
   it("fails an AI tool beyond the three, and not a crawler name or the API's cursor paging", () => {

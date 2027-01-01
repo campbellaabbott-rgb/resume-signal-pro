@@ -35,6 +35,7 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { sectionOf } from "./sitemap-sections.mjs";
 
 export const SITE = "https://resumebooster.work";
 
@@ -237,7 +238,7 @@ const TOTAL_FIGS = [
  * checks (addresses, listed pages, sitemap claim, AI tools) still run.
  */
 export function llmsFactProblems({ llms, llmsFull = "", pages = {}, exists = null, sitemapPaths = null, requireAnchor = true }) {
-  const problems = [];
+  const problems = driftProblems({ llms, llmsFull, pages, sitemapPaths });
   // Structural checks only when the bake was offline: its llms.txt headline
   // is whatever public/llms.txt carried (the committed floor, or a reading a
   // local live bake wrote back there), not this build's reading.
@@ -321,21 +322,223 @@ export function sitemapPathsOf(xml) {
   return [...String(xml ?? "").matchAll(/<loc>https:\/\/resumebooster\.work(\/[^<]*)?<\/loc>/g)].map((m) => (m[1] || "/").replace(/\/+$/, "") || "/");
 }
 
+// ---------------------------------------------------------------------------
+// READ AT BAKE, AND NEVER DRIFTING FROM THE PAGES (SEO + GEO round 53,
+// 2027-01-01). The files listed pages and carried counts by hand-kept
+// patterns: nothing said a listed page was in the sitemap, and the figures in
+// llms-full's "Board figures" lines and the page counts ("Role keyword pages
+// (166)", "The 503 employers") were never held against the pages that print
+// them. Two halves:
+//
+//  1. bakeReadBlock: a short dated block, put after Key facts, written from
+//     this build's own output only: the sitemap's size by section and its
+//     newest lastmod, each index page's own meta description beside its own
+//     dateModified, and where the indexes, the data API docs and the
+//     connector live, each named only while the sitemap lists it. No number
+//     is typed here; a page that prints no dated figure is left out.
+//  2. driftProblems: every resumebooster.work page either file names (a link
+//     or a bare path) is in the built sitemap; every "Name (url), measured
+//     T UTC: text" line equals that page's meta description and dateModified;
+//     every page count equals the sitemap's count of that family, and the
+//     employer count equals the /companies page's own.
+// Crawlers and people get the same facts: each figure is copied from the
+// page a person opens, with the moment that page says it was measured.
+// ---------------------------------------------------------------------------
+
+/** Addresses the files name that are not pages: the files themselves, feeds, the API (relative to its own host), the OAuth consent step. */
+const NON_PAGES = /^\/(?:llms(?:-full)?\.txt|robots\.txt|sitemap[^/]*\.xml|v1(?:\/.*)?|oauth\/consent)$|\.(?:csv|json|txt|xml|pdf|zip)$/;
+const PATH_CHARS = "[A-Za-z0-9._~%/-]";
+
+/** Every site page a fact file names: full links and bare paths ("/trust"), fragments dropped, templated families ("/roles/{slug}") and non-pages skipped. */
+export function namedPaths(text) {
+  const t = String(text ?? "");
+  const out = new Set();
+  const take = (raw, end) => {
+    const next = t[end] ?? "";
+    // A family of pages ("/roles/{slug}", "/agents#<host>", "/jobs/posting/..."), not the index above it.
+    if (next === "{" || next === "<" || /\/\.{2,}/.test(raw)) return;
+    const p = raw.replace(/[.,;:]+$/, "").replace(/\/+$/, "") || "/";
+    if (!NON_PAGES.test(p)) out.add(p);
+  };
+  for (const m of t.matchAll(new RegExp(`https://resumebooster\\.work(/${PATH_CHARS}*)?`, "g"))) take(m[1] ?? "/", m.index + m[0].length);
+  for (const m of t.matchAll(new RegExp(`(?<=^|[\\s(])/[a-z]${PATH_CHARS}*`, "gm"))) take(m[0], m.index + m[0].length);
+  return [...out].sort();
+}
+
+const decode = (s) => String(s ?? "")
+  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&nbsp;|&#160;/g, " ").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, "&");
+
+/** A baked page's own figure sentence (its meta description) and the moment it says it was measured (its JSON-LD dateModified), minute precision, UTC. */
+export function bakedPageFacts(html) {
+  const h = String(html ?? "");
+  const desc = /<meta\s+name="description"\s+content="([^"]*)"/i.exec(h)?.[1];
+  const mod = /"dateModified"\s*:\s*"([^"]+)"/.exec(h)?.[1];
+  const t = mod ? new Date(mod) : null;
+  return {
+    description: desc != null ? decode(desc).trim() : null,
+    measured: t && Number.isFinite(t.getTime()) ? t.toISOString().slice(0, 16).replace("T", " ") : null,
+  };
+}
+
+/** The index pages the block reads, in the order the files list them. */
+export const INDEX_PAGES = [
+  ["Ghost Job Index", "/ghost-job-index"],
+  ["Weekly Hiring Trends", "/hiring-trends"],
+  ["Entry-Level Index", "/entry-level-index"],
+  ["Pay Transparency Index", "/pay-transparency"],
+];
+/** Pages read besides the index pages: the guard's and the block's sources. */
+export const FACT_PAGES = ["/", "/agents", "/data-api", "/jobs", "/companies", ...INDEX_PAGES.map(([, p]) => p)];
+
+/** Page families whose size the files state, each counted in the sitemap. */
+const FAMILIES = [
+  { what: "role keyword pages", re: [/Role keyword pages \((\d[\d,]*)\)/g], in: /^\/roles\/[^/]+$/ },
+  { what: "industry pages", re: [/Industry keyword pages \((\d[\d,]*)\)/g, /\b(\d[\d,]*) industry pages\b/g], in: /^\/industries\/[^/]+$/ },
+  { what: "Spanish industry pages", re: [/Spanish industry pages \((\d[\d,]*)\)/g], in: /^\/es\/industrias\/[^/]+$/ },
+];
+const EMPLOYERS = /\b[Tt]he (\d[\d,]*) employers this site gives a page/g;
+const COMPANIES_PAGE = /^(\d[\d,]*) employers\b/;
+
+/** The sitemap's size: all pages, each section, the newest lastmod. */
+export function sitemapStats(xml) {
+  const blocks = [...String(xml ?? "").matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
+  const by = { pages: 0, board: 0, companies: 0, postings: 0 };
+  let newest = null;
+  for (const b of blocks) {
+    const loc = /<loc>https:\/\/resumebooster\.work(\/[^<]*)?<\/loc>/.exec(b);
+    if (!loc) continue;
+    const p = (loc[1] || "/").replace(/\/+$/, "") || "/";
+    by[sectionOf(p)] += 1;
+    const d = /<lastmod>(\d{4}-\d{2}-\d{2})/.exec(b)?.[1];
+    if (d && (!newest || d > newest)) newest = d;
+  }
+  const total = by.pages + by.board + by.companies + by.postings;
+  return total ? { total, ...by, newest } : null;
+}
+
+const BAKE_HEAD = "## Read at bake";
+const FIGURE_LINE = /^- ([^\n(]+?) \((https:\/\/resumebooster\.work\/[^)\s]*)\)(?:, measured (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC)?: (.+)$/gm;
+
+/**
+ * The block, or "" when there is no sitemap to read. `full` leaves out the
+ * index lines (llms-full carries them as its Board figures). `builtOn` is the
+ * build's UTC day.
+ */
+export function bakeReadBlock({ sitemapXml, pages = {}, hasSitemapIndex = false, full = false, builtOn = new Date().toISOString().slice(0, 10) }) {
+  const s = sitemapStats(sitemapXml);
+  if (!s) return "";
+  const listed = new Set(sitemapPathsOf(sitemapXml));
+  const f = (n) => fmt(n);
+  const lines = [`${BAKE_HEAD} (${builtOn}: read from the pages and the sitemap this build wrote; each figure is its own page's, with the moment that page says it was measured)`, ""];
+  lines.push(`- Sitemap: ${SITE}/sitemap.xml lists ${f(s.total)} pages${s.newest ? ` (newest lastmod ${s.newest})` : ""}: ${f(s.companies)} company pages, ${f(s.postings)} posting pages, ${f(s.board)} job-board pages (/jobs, its fields and cities) and ${f(s.pages)} other pages${hasSitemapIndex ? `; the same pages by section: ${SITE}/sitemap-index.xml` : ""}.`);
+  if (!full) {
+    for (const [name, path] of INDEX_PAGES) {
+      if (!listed.has(path)) continue;
+      const pf = bakedPageFacts(pages[path]);
+      if (!pf.description || !pf.measured || !/\d/.test(pf.description)) continue;
+      lines.push(`- ${name} (${SITE}${path}), measured ${pf.measured} UTC: ${pf.description}`);
+    }
+    if (listed.has("/companies")) {
+      const pf = bakedPageFacts(pages["/companies"]);
+      // Dated by its own sentence ("counted 2026-12-28") or not carried.
+      if (pf.description && COMPANIES_PAGE.test(pf.description) && /\b\d{4}-\d{2}-\d{2}\b/.test(pf.description)) {
+        lines.push(`- Companies with a page of their own (${SITE}/companies): ${pf.description}`);
+      }
+    }
+  }
+  const at = (p, what) => (listed.has(p) ? `${what} (${SITE}${p})` : null);
+  // An index already given its own line above is not linked twice.
+  const printed = new Set(lines.map((l) => /^- [^(\n]+ \(https:\/\/resumebooster\.work(\/[^)]*)\)/.exec(l)?.[1]).filter(Boolean));
+  const indexes = INDEX_PAGES.filter(([, p]) => listed.has(p) && !printed.has(p)).map(([n, p]) => `${n} (${SITE}${p})`);
+  const where = [
+    indexes.length ? `the indexes: ${indexes.join(", ")}` : null,
+    at("/data-api", "the Hiring Data API docs"),
+    at("/docs/mcp", "the MCP server docs"),
+    at("/agents", "the connector's setup for Claude, ChatGPT and Claude Code"),
+  ].filter(Boolean);
+  if (where.length) lines.push(`- Where to read more: ${where.join("; ")}.`);
+  return `${lines.join("\n")}\n`;
+}
+
+/** Put (or replace) the block after Key facts, before the file's next "## " heading. */
+export function withBakeReadBlock(text, block) {
+  const re = new RegExp(`^${BAKE_HEAD}(?: [^\\n]*)?\\n[\\s\\S]*?(?=\\n## |$(?![\\s\\S]))`, "m");
+  let t = String(text ?? "");
+  const old = re.exec(t);
+  if (old) {
+    const head = t.slice(0, old.index).replace(/\n+$/, "\n\n");
+    const tail = t.slice(old.index + old[0].length).replace(/^\n+/, "");
+    t = `${head}${tail}`;
+  }
+  if (!block) return t;
+  const heads = [...t.matchAll(/^## .*$/gm)];
+  const next = heads.find((m) => !m[0].startsWith(KEY_FACTS_HEAD));
+  if (!next) return `${t.replace(/\n*$/, "\n\n")}${block}`;
+  return `${t.slice(0, next.index).replace(/\n+$/, "\n\n")}${block}\n${t.slice(next.index)}`;
+}
+
+/** What drifted between the fact files and the pages and sitemap this build wrote, as sentences. */
+export function driftProblems({ llms, llmsFull = "", pages = {}, sitemapPaths = null }) {
+  const problems = [];
+  const listed = sitemapPaths ? new Set(sitemapPaths) : null;
+  const count = (re) => (sitemapPaths ?? []).filter((p) => re.test(p)).length;
+  const files = [["llms.txt", llms ?? ""], ["llms-full.txt", llmsFull ?? ""]];
+  for (const [name, text] of files) {
+    if (!text) continue;
+    if (listed) {
+      for (const p of namedPaths(text)) if (!listed.has(p)) problems.push(`${name}: names ${p}, a page the sitemap does not list`);
+      for (const fam of FAMILIES) {
+        const n = count(fam.in);
+        for (const re of fam.re) {
+          for (const m of text.matchAll(re)) {
+            if (num(m[1]) !== n) problems.push(`${name}: "${m[0]}" but the sitemap lists ${fmt(n)} ${fam.what}`);
+          }
+        }
+      }
+    }
+    // The block's own span: an undated "Name (url): text" line is a figure
+    // line only inside it; elsewhere it is prose.
+    const at = text.search(new RegExp(`^${BAKE_HEAD}`, "m"));
+    const end = at < 0 ? -1 : (() => { const n = text.slice(at + 1).search(/^## /m); return n < 0 ? text.length : at + 1 + n; })();
+    for (const m of text.matchAll(FIGURE_LINE)) {
+      const [, label, url, measured, said] = m;
+      const path = url.slice(SITE.length).replace(/\/+$/, "") || "/";
+      if (!measured && !(m.index > at && m.index < end)) continue;
+      if (!(path in pages)) continue; // judged only against a page this run read
+      const pf = bakedPageFacts(pages[path]);
+      if (pf.description == null) problems.push(`${name}: gives figures for ${path}, whose baked page has no description to hold them to`);
+      else if (said.trim() !== pf.description) problems.push(`${name}: the ${label.trim()} line says "${said.trim()}"; the baked ${path} page says "${pf.description}"`);
+      if (measured && measured !== pf.measured) problems.push(`${name}: the ${label.trim()} line is measured ${measured} UTC; the baked ${path} page says ${pf.measured ?? "no time"}`);
+    }
+    const companies = pages["/companies"] != null ? COMPANIES_PAGE.exec(bakedPageFacts(pages["/companies"]).description ?? "")?.[1] : null;
+    if (companies) {
+      for (const m of text.matchAll(EMPLOYERS)) {
+        if (num(m[1]) !== num(companies)) problems.push(`${name}: "${m[0]}" but the baked /companies page counts ${companies} employers`);
+      }
+    }
+  }
+  return problems;
+}
+
 /** Read, restate and judge one built dist. `write: false` judges only. */
-export function runOnDist(dist, { write = true, requireAnchor = true } = {}) {
+export function runOnDist(dist, { write = true, requireAnchor = true, builtOn } = {}) {
   const read = (f) => { try { return readFileSync(join(dist, f), "utf8"); } catch { return null; } };
   const llms0 = read("llms.txt");
   if (llms0 == null) return { skipped: "no dist/llms.txt", problems: [] };
   const full0 = read("llms-full.txt");
-  const { llms, llmsFull } = write ? restateFactFiles({ llms: llms0, llmsFull: full0 ?? undefined }) : { llms: llms0, llmsFull: full0 };
+  const page = (p) => read(p === "/" ? "index.html" : join(...p.split("/").filter(Boolean), "index.html"));
+  const pages = {};
+  for (const p of FACT_PAGES) { const h = page(p); if (h != null) pages[p] = h; }
+  const sm = read("sitemap.xml");
+  let { llms, llmsFull } = write ? restateFactFiles({ llms: llms0, llmsFull: full0 ?? undefined }) : { llms: llms0, llmsFull: full0 };
   if (write) {
+    const o = { sitemapXml: sm, pages, hasSitemapIndex: read("sitemap-index.xml") != null, ...(builtOn ? { builtOn } : {}) };
+    llms = withBakeReadBlock(llms, bakeReadBlock(o));
+    if (typeof llmsFull === "string") llmsFull = withBakeReadBlock(llmsFull, bakeReadBlock({ ...o, full: true }));
     if (llms !== llms0) writeFileSync(join(dist, "llms.txt"), llms);
     if (typeof llmsFull === "string" && llmsFull !== full0) writeFileSync(join(dist, "llms-full.txt"), llmsFull);
   }
-  const page = (p) => read(p === "/" ? "index.html" : join(...p.split("/").filter(Boolean), "index.html"));
-  const pages = {};
-  for (const p of ["/", "/agents", "/data-api", "/jobs"]) { const h = page(p); if (h != null) pages[p] = h; }
-  const sm = read("sitemap.xml");
   const problems = llmsFactProblems({ llms, llmsFull: llmsFull ?? "", pages, exists: (p) => distHas(dist, p), sitemapPaths: sm ? sitemapPathsOf(sm) : null, requireAnchor });
   return { problems, changed: { llms: llms !== llms0, llmsFull: llmsFull !== full0 } };
 }
