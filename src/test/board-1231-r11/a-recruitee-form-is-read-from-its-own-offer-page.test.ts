@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * A RECRUITEE POSTING'S APPLICATION FORM IS READ FROM ITS OWN OFFER PAGE (free jobs search R11; job-board
- * 2026-09-09.132, public-api 2026-12-31.1, agent-mcp 2026-12-31.3; src/test/fixtures/board-1231-free-jobs-search-r11.json).
+ * 2026-09-09.136 (was .132), public-api 2026-12-31.1, agent-mcp 2026-12-31.3; src/test/fixtures/board-1231-free-jobs-search-r11.json).
  *
  * Recruitee's keyless /api/offers/{id} answers 401 from 2027-02-10. Both detail readers (job-board's
  * application-questions action and _shared/application-form.ts, which public-api /v1 and agent-mcp apply_myself use)

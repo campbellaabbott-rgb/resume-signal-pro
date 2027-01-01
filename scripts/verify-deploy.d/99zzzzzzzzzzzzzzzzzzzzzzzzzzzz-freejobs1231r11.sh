@@ -4,7 +4,7 @@
 # sorts after 99zzzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1231r9.sh.
 #
 # THE CLAIMS, one line each:
-#   FJ11-0  job-board serves 2026-09-09.132 or later. Until it does, FJ11-1 prints INFO and no further job-board call is made;
+#   FJ11-0  job-board serves 2026-09-09.136 or later. Until it does, FJ11-1 prints INFO and no further job-board call is made;
 #   FJ11-1  application-questions on a served Recruitee posting answers supported:true with from "page" (the offer's own
 #           page; an answer the keyless API served is a FAIL: it is gone from 2027-02-10). One offer-page read by production;
 #   FJ11-2  agent-mcp serves 2026-12-31.3 or later and public-api 2026-12-31.1 or later (INFO until they do);
@@ -27,9 +27,9 @@ VDFJ11_MCP=$(vdfj11_build agent-mcp)
 VDFJ11_API=$(vdfj11_build public-api)
 rm -f /tmp/vd_fj11_*
 
-if ! build_ge job-board "${VDFJ11_JB:-none}" 2026-09-09 132; then
-  echo "INFO  FJ11-0 job-board ${VDFJ11_JB:-none}: this lane needs job-board.2026-09-09.132 or later"
-  echo "INFO  FJ11-1 waits for job-board.2026-09-09.132 (no list or application-questions call is made before it)"
+if ! build_ge job-board "${VDFJ11_JB:-none}" 2026-09-09 136; then
+  echo "INFO  FJ11-0 job-board ${VDFJ11_JB:-none}: this lane needs job-board.2026-09-09.136 or later"
+  echo "INFO  FJ11-1 waits for job-board.2026-09-09.136 (no list or application-questions call is made before it)"
 else
   echo "PASS  FJ11-0 job-board $VDFJ11_JB: this lane is serving"
   J '{"action":"list","vendor":["recruitee"],"groupSimilar":false,"includeFacets":false,"noLog":true,"limit":5}' > /tmp/vd_fj11_rlist.json
