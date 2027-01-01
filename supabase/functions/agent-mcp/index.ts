@@ -408,6 +408,7 @@ const SUPPORTED_METHODS = ["initialize", "ping", "logging/setLevel", "tools/list
 // 2026-12-31.2 (get-found round 28, owner 2026-12-31 "Carry a campaign tag"): make_job_board_widget's credit line links /jobs?utm_source=widget&utm_medium=widget&utm_campaign=credit (byte-equal to the builder page's widgetCredit), so a click on it is counted apart; howToInstall says so.
 // 2026-12-31.3 (free jobs search R11, round 7's review M1 and L1): apply_myself reads the form of a board catalogued under a source-scoped key (job-board .128) by its own board name, and a Recruitee posting's form from its own offer page (the keyless API, retired 2027-02-10, only when the page gives nothing); a pasted Greenhouse, Lever or Ashby link to such a board (jobs.ashbyhq.com/apollo/<id>) names its scoped id (ashby:apollo-ashby:<id>), never an id the board does not hold.
 // 2027-01-01.1 (free jobs search R13, job-board .138): carries _shared/vendor-boards.ts with two more source-scoped boards (Aristotle Capital Management on JazzHR, Polar IT Services on BambooHR, whose tokens another system carries), so the shared form reader asks BambooHR for Polar's forms under "polar" (the JazzHR form reader and this function's link parser do not read vendor-boards); nothing of its own changed.
+// 2027-01-01.1 (full debug D6, fix/0101-debug-d6-connector): get_jobs and check_jobs_open look up no more links or requisition numbers than the call can read (10 for get_jobs, the open check's 50 keyless or 200 keyed), naming the rest back as not read, so one keyless call can no longer send the board thousands of lookups; a batch whose message drew a sign-in challenge answers that 401 itself; an initialize notification in a batch gets no answer.
 const FN_BUILD = "agent-mcp.2027-01-01.1";
 /** Where a free key is minted — the page every refusal in this file points at. */
 const MINT_URL = "https://resumebooster.work/data-api";
@@ -2822,11 +2823,17 @@ function idsArg(v: unknown, cap: number): string[] {
  * names, keyed by what was sent, and what names no job (connect W1, BR-03:
  * a pasted ?job= link and a made-up id both came back "closed").
  */
-function readIds(sent: readonly string[], resolved: ReadonlyMap<string, Resolved> = new Map()): { ids: string[]; asSent: Map<string, string>; unknown: string[] } {
+function readIds(sent: readonly string[], resolved: ReadonlyMap<string, Resolved> = new Map()): { ids: string[]; asSent: Map<string, string>; unknown: string[]; unread: string[] } {
   const asSent = new Map<string, string>();
   const unknown: string[] = [];
+  const unread: string[] = [];
   const ids: string[] = [];
   for (const x of sent) {
+    // A ref past the call's lookup cap was never looked up: not read, so never called unknown.
+    if (resolved.get(x)?.skipped) {
+      unread.push(x);
+      continue;
+    }
     const id = parseJobId(x) ?? resolved.get(x)?.id ?? null;
     if (!id) {
       unknown.push(x);
@@ -2836,7 +2843,7 @@ function readIds(sent: readonly string[], resolved: ReadonlyMap<string, Resolved
     if (x !== id) asSent.set(id, x);
     else if (!asSent.has(id)) asSent.set(id, id);
   }
-  return { ids, asSent, unknown };
+  return { ids, asSent, unknown, unread };
 }
 
 
@@ -3512,7 +3519,7 @@ function jobRefArg(v: unknown, toolName: string): Exclude<JobRef, { kind: "empty
 }
 
 /** What resolve said for one ref: the board id, or none (with the ids it could be, when it could be several). */
-type Resolved = { id: string | null; candidates?: string[] };
+type Resolved = { id: string | null; candidates?: string[]; skipped?: true };
 
 /** job-board's own cap on one `resolve` call. */
 const RESOLVE_PER_CALL = 10;
@@ -3566,9 +3573,17 @@ function unresolvedNote(sent: string, candidates?: string[]): { note: string; fi
 }
 
 /** The entries of an ids list that are refs, not ids (an applyUrl, a requisition number), read by job-board's resolve. */
-async function resolveListRefs(sent: readonly string[], ctx: Ctx): Promise<Map<string, Resolved>> {
-  const refs = [...new Set(sent.filter((x) => readJobRef(x).kind === "lookup"))];
+async function resolveListRefs(sent: readonly string[], ctx: Ctx, max: number): Promise<Map<string, Resolved>> {
+  const all = [...new Set(sent.filter((x) => readJobRef(x).kind === "lookup"))];
+  // AT MOST `max` LOOKUPS A CALL (debug D6-01): the list itself is never
+  // capped, so twenty thousand requisition numbers in one keyless call were
+  // two thousand board calls for one counted call. No more refs are looked up
+  // than the call can read; the rest are named back as not read.
+  // Plain ids take read slots too, so they leave fewer for lookups.
+  const plain = new Set(sent.map((x) => parseJobId(x)).filter((x): x is string => x !== null)).size;
+  const refs = all.slice(0, Math.max(0, max - plain));
   const out = new Map<string, Resolved>();
+  for (const ref of all.slice(refs.length)) out.set(ref, { id: null, skipped: true });
   // The board resolves RESOLVE_PER_CALL links a call, so a longer list is several calls, a few at a time.
   const chunks: string[][] = [];
   for (let i = 0; i < refs.length; i += RESOLVE_PER_CALL) chunks.push(refs.slice(i, i + RESOLVE_PER_CALL));
@@ -3688,11 +3703,11 @@ function getJobMissing(id: string, out: Extract<DetailOutcome, { ok: false }>): 
 
 async function runGetJobs(args: Record<string, unknown>, ctx: Ctx = KEYED_CTX): Promise<unknown> {
   const sent = idsArg(args.ids, GET_JOBS_MAX);
-  const resolved = await resolveListRefs(sent, ctx);
-  const { ids: read, unknown, asSent: readFrom } = readIds(sent, resolved);
+  const resolved = await resolveListRefs(sent, ctx, GET_JOBS_MAX);
+  const { ids: read, unknown, unread, asSent: readFrom } = readIds(sent, resolved);
   const asked = read;
   const ids = asked.slice(0, GET_JOBS_MAX);
-  const notFetched = asked.slice(GET_JOBS_MAX);
+  const notFetched = [...asked.slice(GET_JOBS_MAX), ...unread];
   // Descriptions by default only for a short list (connect W3, BR-11); asked for, they still come, within the budget.
   const includeDescription = args.includeDescription === true || (args.includeDescription !== false && ids.length <= GET_JOBS_DESCRIPTIONS_BY_DEFAULT);
   const jobs: Array<Record<string, unknown>> = [];
@@ -3834,7 +3849,7 @@ async function runCheckJobsOpen(args: Record<string, unknown>, ctx: Ctx = KEYED_
   // is checked as the id it names and answered under what was sent; what names
   // no job is listed as unknown, never as closed.
   const listed = idsArg(args.ids, cap);
-  const { ids: sent, asSent, unknown } = readIds(listed, await resolveListRefs(listed, ctx));
+  const { ids: sent, asSent, unknown, unread } = readIds(listed, await resolveListRefs(listed, ctx, cap));
   // HELD OUT OF THE CHECK, AND NAMED. A liveness answer is thinner than a row,
   // but a caller holding SmartRecruiters ids from the website could walk them
   // here and rebuild a live/dead feed one boolean at a time — the extraction
@@ -3847,7 +3862,7 @@ async function runCheckJobsOpen(args: Record<string, unknown>, ctx: Ctx = KEYED_
   const restricted = sent.filter((id) => isNoRedistributionSource(vendorOfId(id)));
   const asked = sent.filter((id) => !isNoRedistributionSource(vendorOfId(id)));
   const ids = asked.slice(0, cap);
-  const notChecked = asked.slice(cap);
+  const notChecked = [...asked.slice(cap), ...unread];
   // A shortlist of nothing but restricted ids is an honest empty answer with
   // the reason attached, never a board call for zero ids.
   const r = ids.length ? await board({ action: "exists", ids }, ctx) : {} as Record<string, unknown>;
@@ -6803,11 +6818,17 @@ async function answerBatch(messages: unknown[], answerOne: (message: unknown) =>
   for (const m of messages.slice(0, BATCH_MAX)) {
     const asMsg = m && typeof m === "object" && !Array.isArray(m) ? m as RpcReq : null;
     if (asMsg?.method === "initialize") {
-      answers.push(rpcError(asMsg.id ?? null, -32600, INITIALIZE_IN_BATCH));
+      // A notification is never answered, even a refused one (debug D6-03).
+      if (asMsg.id !== undefined && asMsg.id !== null) answers.push(rpcError(asMsg.id, -32600, INITIALIZE_IN_BATCH));
       continue;
     }
     const res = await answerOne(m);
     if (res.status === 202) continue;
+    // A SIGN-IN CHALLENGE IS THE WHOLE ANSWER (debug D6-02): its body is no
+    // JSON-RPC message, and an array answered 200 loses the challenge status
+    // and its header, so the client could neither match it nor sign in. The
+    // status and the header are spelled only in oauth.ts; this asks by name.
+    if (res.headers.has(CHALLENGE_HEADER)) return res;
     const text = await res.text();
     if (!text) continue;
     try {
