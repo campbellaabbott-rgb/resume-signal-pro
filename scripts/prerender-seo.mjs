@@ -7596,7 +7596,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
   // fallback script says noindex with script; this small page says it to a
   // crawler that runs none and ignores robots.txt, instead of the homepage's
   // head the fallback would serve.
-  for (const path of ["/analytics", "/errors", "/health-check", "/scan-metrics", "/admin/claims"]) {
+  for (const path of ["/analytics", "/errors", "/health-check", "/scan-metrics", "/admin/claims", "/admin/self-posts"]) {
     write({
       path,
       robots: "noindex, nofollow",
