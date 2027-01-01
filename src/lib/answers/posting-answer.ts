@@ -24,6 +24,9 @@
  */
 import type { AnswerPart } from "./company-answer";
 
+/** Sources that are not an employer's own hiring system: the federal listing site and a career-site platform. */
+export const NOT_AN_EMPLOYERS_SYSTEM: ReadonlySet<string> = new Set(["usajobs", "appvault"]);
+
 const isDay = (d: unknown): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
 const dayOf = (iso: unknown): string | null => {
   if (typeof iso !== "string") return null;
@@ -45,6 +48,10 @@ export interface PostingAnswerInput {
   remoteShown?: boolean;
   /** The named hiring system the posting is listed on, or null. */
   system?: string | null;
+  /** The row's source key: a listing site or a career-site platform is no employer's own hiring system. */
+  source?: string | null;
+  /** The board's staffing-agency flag: an agency's posting is not on its client's own system. */
+  agency?: boolean | null;
   /** The employer's open roles on the board and the day they were counted. */
   employerOpen?: number | null;
   employerCountedOn?: string | null;
@@ -71,7 +78,7 @@ export function postingAnswer(input: PostingAnswerInput | null | undefined): Ans
     : input.workMode === "onsite" ? "modeOnsite"
     : null;
   if (mode) parts.push({ key: "postingMode", vars: { mode: `@${mode}` } });
-  if (!closedOn && typeof input.system === "string" && input.system.trim()) parts.push({ key: "postingSystem", vars: { system: input.system.trim() } });
+  if (!closedOn && input.agency !== true && !NOT_AN_EMPLOYERS_SYSTEM.has(String(input.source ?? "")) && typeof input.system === "string" && input.system.trim()) parts.push({ key: "postingSystem", vars: { system: input.system.trim() } });
   const n = input.employerOpen;
   if (!closedOn && typeof n === "number" && Number.isInteger(n) && n > 1 && isDay(input.employerCountedOn)) {
     parts.push({ key: "postingMore", vars: { n, date: input.employerCountedOn } });

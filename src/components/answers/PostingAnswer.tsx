@@ -32,6 +32,8 @@ export function PostingAnswer({ job, employerOpen = null, employerCountedOn = nu
     workMode: job.workMode ?? null,
     remoteShown: postingRemoteBasis(job) !== null,
     system: postingSystemLabel(job.source),
+    source: job.source ?? null,
+    agency: job.agency ?? null,
     employerOpen, employerCountedOn,
   });
   if (!parts.length) return null;

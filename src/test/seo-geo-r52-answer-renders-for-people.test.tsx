@@ -25,10 +25,10 @@ describe("the posting answer for a person", () => {
     const { container } = render(<PostingAnswer job={job} />);
     const p = container.querySelector("[data-posting-answer]");
     expect(p).not.toBeNull();
-    const bake = renderAnswer(postingAnswer({ recheckedAt: job.recheckedAt, workMode: "hybrid", system: postingSystemLabel("greenhouse") }), { ...ENGLISH_RENDER, day: (d) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`)) });
-    expect(p!.textContent).toContain("Work mode, as the board read it from the posting: hybrid.");
-    expect(p!.textContent).toContain(`Listed on ${postingSystemLabel("greenhouse")}, the employer's own hiring system; the application happens there.`);
-    expect(bake).toContain("Work mode, as the board read it from the posting: hybrid.");
+    // The bake's own renderer and the bake's own inputs for this row (prerender-seo.mjs).
+    const bake = renderAnswer(postingAnswer({ recheckedAt: job.recheckedAt, workMode: "hybrid", remoteShown: false, system: postingSystemLabel("greenhouse"), source: "greenhouse", agency: null }), ENGLISH_RENDER);
+    expect(p!.textContent).toBe(bake);
+    expect(bake).toContain("31 Dec 2026");
   });
 
   it("in French, the reader's own words", async () => {

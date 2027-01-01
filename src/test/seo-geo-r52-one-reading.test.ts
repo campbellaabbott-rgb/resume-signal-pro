@@ -41,7 +41,7 @@ describe("two readings that disagree are labelled, never merged", () => {
     expect(part).not.toBeNull();
     expect(renderAnswer([part!], ENGLISH_RENDER)).toBe(
       "The board's own count, printed on the homepage and the job board, was 749,194 open roles as of 2027-01-01; "
-      + "this page's 771,681 was measured 2026-12-31 23:00 UTC. They are separate readings of the board, each counted at its own time by its own query, and every figure on this page is computed over this page's reading.",
+      + "this page's 771,681 was measured 2026-12-31 23:00 UTC. They are separate readings of the board, each counted at its own time by its own query, and this page's open-role figures and shares are computed over this page's reading.",
     );
   });
 
@@ -49,5 +49,7 @@ describe("two readings that disagree are labelled, never merged", () => {
     expect(readingsNote(ghost, entry)).toBeNull();
     expect(readingsNote(ghost, { ...board, at: null })).toBeNull();
     expect(readingsNote({ ...ghost, open: undefined }, board)).toBeNull();
+    // A board count of 0 is a failed read, never "0 open roles".
+    expect(readingsNote(ghost, { ...board, open: 0 })).toBeNull();
   });
 });

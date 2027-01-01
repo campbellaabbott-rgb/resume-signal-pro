@@ -38,7 +38,7 @@ export const ANSWER_EN = {
   companyCountries: "By country, in the same read: {{list}}.",
   companyModes: "Of the {{read}} newest dated open roles we read on {{date}}, the board reads {{remote}} as remote, {{hybrid}} as hybrid and {{onsite}} as on-site; {{unstated}} state no work mode.",
   companyPay: "{{pay}} of those {{read}} state pay.",
-  companyEntry: "{{entry}} of them are early-career by our own reading of the posting's words, not a label the employer applied.",
+  companyEntry: "{{entry}} of them are early-career by the board's own experience classification: the years the posting states, else its title, else the level its hiring system gives.",
   postingClosed: "No longer listed: the employer's feed stopped serving this posting on {{date}}.",
   postingOpen: "Open on the employer's own hiring system when this page was built, {{date}}.",
   postingRead: "The board last read this posting in the employer's feed on {{date}}.",
@@ -46,7 +46,7 @@ export const ANSWER_EN = {
   postingMode: "Work mode, as the board read it from the posting: {{mode}}.",
   postingSystem: "Listed on {{system}}, the employer's own hiring system; the application happens there.",
   postingMore: "The board lists {{n}} open roles at this employer, counted {{date}}.",
-  readingsNote: "The board's own count, printed on the homepage and the job board, was {{boardOpen}} open roles as of {{boardAt}}; this page's {{ownOpen}} was measured {{ownAt}}. They are separate readings of the board, each counted at its own time by its own query, and every figure on this page is computed over this page's reading.",
+  readingsNote: "The board's own count, printed on the homepage and the job board, was {{boardOpen}} open roles as of {{boardAt}}; this page's {{ownOpen}} was measured {{ownAt}}. They are separate readings of the board, each counted at its own time by its own query, and this page's open-role figures and shares are computed over this page's reading.",
   modeRemote: "remote",
   modeHybrid: "hybrid",
   modeOnsite: "on-site",
@@ -147,10 +147,21 @@ export function renderAnswer(parts: readonly AnswerPart[], r: AnswerRender): str
   }).join(" ");
 }
 
-/** The bake's renderer: the English templates, en-US numbers, ISO days. */
+/**
+ * An English calendar day as the React page prints it for an English reader
+ * (src/lib/format.ts date(): en-GB, the day itself in UTC), so the bake and
+ * the page print the same sentence letter for letter.
+ */
+export const englishDay = (d: string): string => {
+  const t = Date.parse(`${d}T00:00:00Z`);
+  return Number.isFinite(t) ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(t)) : d;
+};
+
+/** The bake's renderer: the English templates, en-US numbers (format.ts count for "en"), English days. */
 export const ENGLISH_RENDER: AnswerRender = {
   template: (key) => ANSWER_EN[key],
   num: (n) => n.toLocaleString("en-US"),
+  day: englishDay,
 };
 
 /** One get_company_directory_facts row (raw, as PostgREST answers it) as the answer's mix, or null. */

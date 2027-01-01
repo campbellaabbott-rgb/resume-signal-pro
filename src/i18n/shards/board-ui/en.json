@@ -51,7 +51,7 @@
       "companyCountries": "By country, in the same read: {{list}}.",
       "companyModes": "Of the {{read}} newest dated open roles we read on {{date}}, the board reads {{remote}} as remote, {{hybrid}} as hybrid and {{onsite}} as on-site; {{unstated}} state no work mode.",
       "companyPay": "{{pay}} of those {{read}} state pay.",
-      "companyEntry": "{{entry}} of them are early-career by our own reading of the posting's words, not a label the employer applied.",
+      "companyEntry": "{{entry}} of them are early-career by the board's own experience classification: the years the posting states, else its title, else the level its hiring system gives.",
       "postingClosed": "No longer listed: the employer's feed stopped serving this posting on {{date}}.",
       "postingOpen": "Open on the employer's own hiring system when this page was built, {{date}}.",
       "postingRead": "The board last read this posting in the employer's feed on {{date}}.",
@@ -59,7 +59,7 @@
       "postingMode": "Work mode, as the board read it from the posting: {{mode}}.",
       "postingSystem": "Listed on {{system}}, the employer's own hiring system; the application happens there.",
       "postingMore": "The board lists {{n}} open roles at this employer, counted {{date}}.",
-      "readingsNote": "The board's own count, printed on the homepage and the job board, was {{boardOpen}} open roles as of {{boardAt}}; this page's {{ownOpen}} was measured {{ownAt}}. They are separate readings of the board, each counted at its own time by its own query, and every figure on this page is computed over this page's reading.",
+      "readingsNote": "The board's own count, printed on the homepage and the job board, was {{boardOpen}} open roles as of {{boardAt}}; this page's {{ownOpen}} was measured {{ownAt}}. They are separate readings of the board, each counted at its own time by its own query, and this page's open-role figures and shares are computed over this page's reading.",
       "modeRemote": "remote",
       "modeHybrid": "hybrid",
       "modeOnsite": "on-site"

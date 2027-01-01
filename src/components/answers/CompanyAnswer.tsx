@@ -14,6 +14,12 @@ import { count as fmtCount, date as fmtDate } from "@/lib/format";
 import { ANSWER_EN, answerInputFromReads, companyAnswer, renderAnswer, type AnswerKey, type CompanyAnswerInput } from "@/lib/answers/company-answer";
 import { useDirectoryFacts } from "@/components/companies/use-directory-facts";
 
+/** The UTC day of a stamp, as the bake takes it (Date.parse, never the string's own offset). */
+const utcDay = (iso: string | null | undefined): string | null => {
+  const t = typeof iso === "string" ? Date.parse(iso) : NaN;
+  return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : null;
+};
+
 type Rpc = (f: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error?: unknown }>;
 
 /** The raw get_company_intel answer and the day it arrived, or nulls. */
@@ -44,11 +50,12 @@ export function CompanyAnswer({ token, kind }: { token: string; kind: CompanyAns
   const facts = useDirectoryFacts(asked, enabled);
   const row = facts.byToken[token] ?? null;
   const mix = row
-    ? { read: row.read, remote: row.remote, hybrid: row.hybrid, onsite: row.onsite, pay: row.pay, entry: row.entry ?? null, readOn: row.readAt ? row.readAt.slice(0, 10) : null }
+    ? { read: row.read, remote: row.remote, hybrid: row.hybrid, onsite: row.onsite, pay: row.pay, entry: row.entry ?? null, readOn: utcDay(row.readAt) }
     : null;
   const parts = companyAnswer(answerInputFromReads({
     intel, intelOn: readOn, mix, kind,
-    fieldLabel: (slug) => t(`jobsPage.categories.${slug}`, slug),
+    // A field the locale does not name is left out, as the bake leaves it out.
+    fieldLabel: (slug) => (i18n.exists(`jobsPage.categories.${slug}`) ? t(`jobsPage.categories.${slug}`) : null),
     countryName: (code) => { try { return new Intl.DisplayNames([lang], { type: "region" }).of(code) ?? null; } catch { return null; } },
   }));
   if (!parts.length) return null;

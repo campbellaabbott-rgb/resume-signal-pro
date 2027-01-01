@@ -55,18 +55,18 @@ describe("the answer's sentences and their gates", () => {
     expect(input.fields).toEqual([{ label: "Engineering & IT", n: 80 }, { label: "Sales & Partnerships", n: 10 }]);
     const text = renderAnswer(companyAnswer(input), ENGLISH_RENDER);
     expect(text).toBe(
-      "On this board, open roles by field (read 2027-01-01): Engineering & IT: 80; Sales & Partnerships: 10. "
+      "On this board, open roles by field (read 1 Jan 2027): Engineering & IT: 80; Sales & Partnerships: 10. "
       + "By country, in the same read: United States: 100; Canada: 20. "
-      + "Of the 120 newest dated open roles we read on 2027-01-01, the board reads 30 as remote, 20 as hybrid and 50 as on-site; 20 state no work mode. "
+      + "Of the 120 newest dated open roles we read on 1 Jan 2027, the board reads 30 as remote, 20 as hybrid and 50 as on-site; 20 state no work mode. "
       + "45 of those 120 state pay. "
-      + "12 of them are early-career by our own reading of the posting's words, not a label the employer applied.",
+      + "12 of them are early-career by the board's own experience classification: the years the posting states, else its title, else the level its hiring system gives.",
     );
   });
 
   it("a read without the board's keys is the whole hiring system's, and the sentence names that scope", () => {
     const input = answerInputFromReads({ intel: { categories: [{ category: "engineering", n: 900 }], countries: [{ country: "US", n: 900 }] }, intelOn: "2027-01-01", mix: null, kind: "employer", fieldLabel, countryName });
     expect(input.fieldsScope).toBe("system");
-    expect(renderAnswer(companyAnswer(input), ENGLISH_RENDER)).toBe("Across the hiring system this board is on, open roles by field (read 2027-01-01): Engineering & IT: 900. By country, in the same read: United States: 900.");
+    expect(renderAnswer(companyAnswer(input), ENGLISH_RENDER)).toBe("Across the hiring system this board is on, open roles by field (read 1 Jan 2027): Engineering & IT: 900. By country, in the same read: United States: 900.");
   });
 
   it("prints nothing it cannot date, and nothing for a page that is not an employer's own", () => {
@@ -116,6 +116,7 @@ describe("the directory read is batched inside the reader's own cap", () => {
     expect(slow.skipped).toBe(140);
     const failing = await readDirectoryFacts({ tokens: Array.from({ length: 200 }, (_, i) => `t${i}`), fetchFacts: async () => null });
     expect(failing.calls).toBe(2);
-    expect(failing.skipped).toBe(80);
+    // The two failed batches are unread too, not only the ones never asked.
+    expect(failing.skipped).toBe(200);
   });
 });

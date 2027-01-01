@@ -51,7 +51,7 @@
       "companyCountries": "Por país, en la misma lectura: {{list}}.",
       "companyModes": "De los {{read}} puestos abiertos con fecha más recientes que leímos el {{date}}, el tablero lee {{remote}} como remotos, {{hybrid}} como híbridos y {{onsite}} como presenciales; {{unstated}} no indican modalidad.",
       "companyPay": "{{pay}} de esos {{read}} indican el salario.",
-      "companyEntry": "{{entry}} de ellos son de inicio de carrera según nuestra propia lectura del texto de la oferta, no una etiqueta del empleador.",
+      "companyEntry": "{{entry}} de ellos son de inicio de carrera según la clasificación de experiencia del propio tablero: los años que indica la oferta, si no su título, si no el nivel que da su sistema de selección.",
       "postingClosed": "Ya no está publicada: el feed del empleador dejó de mostrar esta oferta el {{date}}.",
       "postingOpen": "Abierta en el propio sistema de selección del empleador cuando se creó esta página, el {{date}}.",
       "postingRead": "El tablero leyó esta oferta por última vez en el feed del empleador el {{date}}.",
@@ -59,7 +59,7 @@
       "postingMode": "Modalidad, según la leyó el tablero en la oferta: {{mode}}.",
       "postingSystem": "Publicada en {{system}}, el propio sistema de selección del empleador; la solicitud se hace allí.",
       "postingMore": "El tablero muestra {{n}} puestos abiertos de este empleador, contados el {{date}}.",
-      "readingsNote": "El recuento propio del tablero, el de la página de inicio y la bolsa de empleo, era de {{boardOpen}} puestos abiertos a {{boardAt}}; los {{ownOpen}} de esta página se midieron el {{ownAt}}. Son lecturas distintas del tablero, cada una contada en su momento con su propia consulta, y cada cifra de esta página se calcula sobre la lectura de esta página.",
+      "readingsNote": "El recuento propio del tablero, el de la página de inicio y la bolsa de empleo, era de {{boardOpen}} puestos abiertos a {{boardAt}}; los {{ownOpen}} de esta página se midieron el {{ownAt}}. Son lecturas distintas del tablero, cada una contada en su momento con su propia consulta, y las cifras de puestos abiertos y las proporciones de esta página se calculan sobre la lectura de esta página.",
       "modeRemote": "remoto",
       "modeHybrid": "híbrido",
       "modeOnsite": "presencial"

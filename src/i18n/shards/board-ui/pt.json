@@ -51,7 +51,7 @@
       "companyCountries": "Por país, na mesma leitura: {{list}}.",
       "companyModes": "Das {{read}} vagas abertas datadas mais recentes que lemos em {{date}}, o quadro lê {{remote}} como remotas, {{hybrid}} como híbridas e {{onsite}} como presenciais; {{unstated}} não informam o modelo de trabalho.",
       "companyPay": "{{pay}} dessas {{read}} informam a remuneração.",
-      "companyEntry": "{{entry}} delas são de início de carreira pela nossa própria leitura do texto da vaga, não um rótulo do empregador.",
+      "companyEntry": "{{entry}} delas são de início de carreira pela classificação de experiência do próprio quadro: os anos que a vaga informa, senão o título, senão o nível que o sistema de recrutamento dá.",
       "postingClosed": "Não está mais listada: o feed do empregador deixou de mostrar esta vaga em {{date}}.",
       "postingOpen": "Aberta no próprio sistema de recrutamento do empregador quando esta página foi criada, em {{date}}.",
       "postingRead": "O quadro leu esta vaga pela última vez no feed do empregador em {{date}}.",
@@ -59,7 +59,7 @@
       "postingMode": "Modelo de trabalho, como o quadro o leu na vaga: {{mode}}.",
       "postingSystem": "Listada em {{system}}, o próprio sistema de recrutamento do empregador; a candidatura acontece lá.",
       "postingMore": "O quadro lista {{n}} vagas abertas deste empregador, contadas em {{date}}.",
-      "readingsNote": "A contagem do próprio quadro, mostrada na página inicial e no quadro de vagas, era de {{boardOpen}} vagas abertas em {{boardAt}}; as {{ownOpen}} desta página foram medidas em {{ownAt}}. São leituras separadas do quadro, cada uma contada no seu momento pela sua própria consulta, e cada número desta página é calculado sobre a leitura desta página.",
+      "readingsNote": "A contagem do próprio quadro, mostrada na página inicial e no quadro de vagas, era de {{boardOpen}} vagas abertas em {{boardAt}}; as {{ownOpen}} desta página foram medidas em {{ownAt}}. São leituras separadas do quadro, cada uma contada no seu momento pela sua própria consulta, e os números de vagas abertas e as proporções desta página são calculados sobre a leitura desta página.",
       "modeRemote": "remoto",
       "modeHybrid": "híbrido",
       "modeOnsite": "presencial"

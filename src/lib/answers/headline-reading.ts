@@ -67,6 +67,7 @@ export function readingsAgree(a: Reading | null | undefined, b: Reading | null |
 export function readingsNote(own: Reading | null | undefined, board: Reading | null | undefined): AnswerPart | null {
   const a = headlineReading(own);
   const b = headlineReading(board);
-  if (!a || !b || readingsAgree(own, board) !== false) return null;
+  // A board count of 0 is a failed read, not a count (use-board-totals.ts).
+  if (!a || !b || !((board!.open as number) > 0) || readingsAgree(own, board) !== false) return null;
   return { key: "readingsNote", vars: { boardOpen: Math.round(board!.open as number), boardAt: b.at, ownOpen: Math.round(own!.open as number), ownAt: a.at } };
 }

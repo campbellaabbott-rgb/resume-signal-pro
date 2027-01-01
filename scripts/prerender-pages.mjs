@@ -1292,17 +1292,17 @@ export async function readDirectoryFacts({ tokens, fetchFacts, deadlineMs = 45_0
   let calls = 0;
   let skipped = 0;
   for (let i = 0; i < asked.length; i += size) {
-    if (now() > deadline || failRun >= maxFailRun) { skipped = asked.length - i; break; }
+    if (now() > deadline || failRun >= maxFailRun) { skipped += asked.length - i; break; }
     const chunk = asked.slice(i, i + size);
     calls++;
     try {
       const rows = await fetchFacts(chunk);
-      if (!Array.isArray(rows)) { failRun++; continue; }
+      if (!Array.isArray(rows)) { failRun++; skipped += chunk.length; continue; }
       failRun = 0;
       const want = new Set(chunk);
       // A row answers only for its own token, and only for one this batch asked.
       for (const r of rows) if (r && typeof r.company_token === "string" && want.has(r.company_token)) rowsOf.set(r.company_token, r);
-    } catch { failRun++; }
+    } catch { failRun++; skipped += chunk.length; }
   }
   return { rowsOf, calls, skipped, asked: asked.length };
 }
