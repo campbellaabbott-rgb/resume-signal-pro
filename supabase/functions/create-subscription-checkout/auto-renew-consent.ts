@@ -20,8 +20,8 @@
 // the EU/UK box's (checkout-policy.ts), and a page reads it as the EU switch
 // being on.
 
-import { type CheckoutLanguage } from "./checkout-policy.ts";
-import { retiredLanguageOf } from "./apply-agent-retired.ts";
+import { type CheckoutLanguage } from "../_shared/checkout-policy.ts";
+import { retiredLanguageOf } from "../_shared/apply-agent-retired.ts";
 
 /**
  * The version of the box's words (src/components/PurchaseTerms.tsx,

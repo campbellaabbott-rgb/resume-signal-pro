@@ -91,7 +91,7 @@ describe("a resent confirmation keeps the first mail's link working (M8)", () =>
     expect(row.status).toBe("confirmed");
     expect(row.confirm_token_hash).toBeNull();
     expect(row.confirm_token_hash_prev).toBeNull();
-    expect(r.build).toBe("job-alerts.2026-12-30.1");
+    expect(r.build).toBe("job-alerts.2026-12-31.1");
   });
 
   it("a resend Resend refused never displaces the delivered link; another alert's token confirms nothing (review L4)", async () => {

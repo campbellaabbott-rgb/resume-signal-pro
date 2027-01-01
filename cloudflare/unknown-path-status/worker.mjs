@@ -22,6 +22,9 @@
  *   - the status is 404 when the router has no route for the path (React
  *     renders NotFound there), and 200 when it does (a real page the bake did
  *     not write: an unbaked posting or company, a signed-in page).
+ * And for a GET or HEAD the origin answers 404 at a routed address whose
+ * dotted last segment lacks its trailing slash (/jobs/company/careers.akima.com),
+ * a 301 to the slash form, where the page is (dottedSlashTarget, round 51).
  * Everything else passes through untouched: "/" itself, every baked page,
  * assets, non-HTML, errors. A failure while reading or rewriting passes the
  * origin's answer through; a failure of the origin fetch itself propagates as
@@ -206,12 +209,43 @@ export const rewriteFallback = (html) => {
   return out;
 };
 
+/**
+ * A DOTTED ADDRESS MISSING ITS TRAILING SLASH (SEO + GEO round 51). A board
+ * token that is a host name (/jobs/company/careers.akima.com) has its page at
+ * the same address plus "/": the host reads the dotted last segment without
+ * the slash as a file name and answers a 9-byte text/plain 404. The bake links
+ * only the slash form (publicHref), but the slash-less forms were submitted
+ * before that fix and Bingbot still asks for them (11-16 404s a day,
+ * 2026-12-25..31). Returns the slash form for a path the router has a route
+ * for, under /jobs/company/ or /jobs/posting/, whose last segment carries a
+ * dot and that has no trailing slash, else null. The fetch handler answers
+ * the origin's text/plain 404 there with a 301.
+ */
+export const dottedSlashTarget = (pathname) => {
+  const p = String(pathname || "");
+  if (p.endsWith("/")) return null;
+  // Only the families whose tokens are host names: a dotted slug elsewhere
+  // (/guides/x.md, /r/a.png, /v1/x.json) keeps its clean 404.
+  if (!/^\/jobs\/(?:company|posting)\//i.test(p)) return null;
+  const last = p.slice(p.lastIndexOf("/") + 1);
+  if (!last.includes(".")) return null;
+  return hasRoute(p) ? `${p}/` : null;
+};
+
 export default {
   async fetch(request) {
     // The origin's own failure is the origin's answer: this worker adds none.
     const origin = await fetch(request);
     try {
       if (request.method !== "GET" && request.method !== "HEAD") return origin;
+      // Only the host's own bare 404 (text/plain, a few bytes): an HTML or
+      // JSON 404 is some other answer and passes through.
+      if (origin.status === 404 && /text\/plain/i.test(origin.headers.get("content-type") || "")) {
+        const url = new URL(request.url);
+        const target = dottedSlashTarget(url.pathname);
+        if (!target) return origin;
+        return new Response(null, { status: 301, headers: { location: `${url.origin}${target}${url.search}`, "x-rb-fallback": "dotted-slash" } });
+      }
       if (origin.status !== 200) return origin;
       if (!/text\/html/i.test(origin.headers.get("content-type") || "")) return origin;
       const { pathname } = new URL(request.url);

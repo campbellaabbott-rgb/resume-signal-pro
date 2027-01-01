@@ -32,3 +32,15 @@ own answer through. "Fail open" covers the free plan's daily request limit:
 past it, requests skip the worker and the site serves what it does today.
 To keep assets off the worker's count, add a second route
 `resumebooster.work/assets/*` with Worker set to None.
+
+## Dotted addresses without their slash (SEO + GEO round 51)
+
+A company board whose token is a host name has its page at
+`/jobs/company/careers.akima.com/`. Without the slash the host reads the last
+segment as a file name and answers a 9-byte `text/plain` 404, and Bingbot
+still asks for those forms (11-16 a day, 2026-12-25..31). When the origin
+answers 404 at a routed address whose dotted last segment has no trailing
+slash, the worker now answers `301` to the slash form, query kept, header
+`x-rb-fallback: dotted-slash`. Redeploy `worker.mjs` after this merges, then
+check: `curl -sI https://resumebooster.work/jobs/company/careers.akima.com`
+must show `HTTP/2 301` and `location: https://resumebooster.work/jobs/company/careers.akima.com/`.

@@ -5,7 +5,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getServiceClient } from "../_shared/supabase-client.ts";
 import { validateTailoredResume, type TailoredResumeShape } from "../_shared/resume-grounding.ts";
 import { roleGuidance } from "../_shared/application-questions.ts";
-import { APPLY_KIT_PRODUCT_TYPES } from "../_shared/apply-kit.ts";
+import { APPLY_KIT_PRODUCT_TYPES } from "./apply-kit.ts";
 import { assertPaidSession } from "../_shared/paid-session.ts";
 import { CHAIN_DEADLINE_MS, THINKING_TOKENS, UnusableModelOutput, callAIForUsableReply, describeError, describeReply, type UsableReply } from "../_shared/ai-fallback.ts";
 import { aiUnavailable } from "../_shared/ai-gateway-response.ts";
@@ -95,7 +95,9 @@ import { fencePosting, postingText, POSTING_DATA_RULE } from "../_shared/posting
 // cost/ai and cost/ci-edge each stamped 2026-11-10.3 on code of its own, so the merged code
 // takes the next sequence (DEPLOY-LEDGER §3).
 // 2026-11-12.1 (bug round of 2026-11-08, part A, writing-tools lane, RC-S12-051, S14X-266, S14X-169, RC-S13-064, S14X-109; payments lane, S14X-078): Retry-After is exposed, a cut-off reply goes to the next model under a cap sized for the largest kit, an unreadable plan is a 503, a rejected draft is logged as counts, a gateway out of credits is a retryable 503, and a grant keeps its paid month.
-const FN_BUILD = "generate-apply-package.2026-11-12.1";
+// generate-apply-package.2027-01-01.1 (job-board .135 upload room): apply-kit.ts moved from _shared into this folder, the only function
+// importing it; code unchanged. Lovable uploads job-board with the whole of _shared.
+const FN_BUILD = "generate-apply-package.2027-01-01.1";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -357,7 +359,7 @@ async function handleKit(req: Request, holder: { pass: WritingPass | null }, dea
     // Apply Assistant purchase was refused here -- from the success page, the
     // recovery form, the webhook, the verify fallback and the retry sweep
     // alike (the three server callers also sent no session at all). The list
-    // now lives in _shared/apply-kit.ts, in the spelling Stripe carries, and a
+    // now lives in generate-apply-package/apply-kit.ts, in the spelling Stripe carries, and a
     // guard checks it against what every checkout mints.
     let entitled = proAccount;
     let refunded = false;

@@ -289,3 +289,46 @@ LOW left:
 - L6: the takedown line says "taken down by their employers". For lap-detected rows, that is when
   we saw the posting gone.
 - L7: there is one closed dialog per tile when signed out.
+
+## Round 12 (2026-12-31, feat/1231-companies-r12, on r11)
+
+Profile pages toward the directory's standard, without Jobs.tsx (PR #207 holds it):
+- The company page header carries Compare beside Watch: /companies?compare=<token>&name=<name>. It is
+  not shown on a zero page or a generic board label; collision, USAJOBS and uncarried pages draw no
+  CompanyHeader. On a phone it is an icon named for a screen reader.
+- The desktop rail's settling time shows a skeleton instead of an empty column (RailSkeleton, shown
+  only under data-company-rail="settling", absolutely placed: no shift).
+- /companies seeds the comparison from ?compare= and from this tab's sessionStorage. A board is
+  matched to its list row by token, cut scope or whole group (review M1); a board the list does not
+  carry is counted by the facts reader's open_n with its own time. A board is never named by its
+  address (review L2). The parameter is dropped on arrival.
+- The table view has its own Compare column (outside the row header: review L3).
+- Compare cells in flight show a bar and "Still reading"; the table is aria-busy (r11 L2 closed).
+
+Review (one independent reviewer): 0 HIGH, 1 MEDIUM (M1, fixed), 8 LOW. Fixed L2, L3, L8 (comment),
+L9 (es wording). Left: L4 (a refused arrival is not kept for later; an already-compared arrival is
+not announced), L5 (the status region mounts with the list, so the arrival line may be missed by
+some screen readers), L6 (a retried read shows blank, not "Still reading"), L7 (no page-level test
+of a failed facts read reaching the tray).
+
+## Round 13 (2026-12-31, feat/1231-companies-r13, on r12)
+
+Jobs.tsx untouched: PR #207 still open, so the three-state hiring header, the header basis flip and
+r11's two patches still wait.
+
+- Directory: a "Filtered by" row of removable chips under the toolbar (the field included; "Clear
+  all" beside two or more). An empty list is a card that says, for each filter on, how many of the
+  companies read so far match without it, over the rows and rules the list would then use (a removal
+  leaving a name search reads every row by name; one leaving no filter excludes the tiles' rows).
+  The name search itself is not offered there. Focus moves to the first chip still on, else the
+  list heading, when the card unmounts (review M1).
+- Compare (r12 L4-L7): planArrival in compare-model.ts. A full comparison keeps the arrival and the
+  tray offers "Add <name>" / "Don't add" once a place frees; Clear drops it too. An arrival already
+  compared is said. The status region is on the page from the first render; each saying is a new
+  node. The facts reader exposes `asking`, so a retried board shows "Still reading"
+  (compareSubjectPending). A page-level test covers a failed read reaching the tray as blanks.
+
+Review (one independent reviewer): 0 HIGH, 1 MEDIUM (M1, fixed), 9 LOW. Fixed L1, L2, L4, L5, L7,
+L8, L9. Left: L3 (the kept company lives in page state, lost on a visit to a company page), L6
+(removing the field chip also clears the country, as the field select always has).
+Owner question: Follow vs Watch wording (both options in companies-1231/r13.md).

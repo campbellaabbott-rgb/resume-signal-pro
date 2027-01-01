@@ -24,7 +24,12 @@ export interface CompareApi {
 }
 export const CompareContext = createContext<CompareApi | null>(null);
 
-export function TileActions({ row }: { row: DirectoryRow }) {
+/**
+ * THE COMPARE TOGGLE, one per company, on a tile and (round 12) in a
+ * directory table row: an icon button, aria-pressed, named "Compare
+ * <company>". Outside a CompareProvider it renders nothing.
+ */
+export function CompareToggle({ row, className = "" }: { row: DirectoryRow; className?: string }) {
   const api = useContext(CompareContext);
   const { t, i18n } = useTranslation();
   const id = useId();
@@ -32,7 +37,7 @@ export function TileActions({ row }: { row: DirectoryRow }) {
   const on = api.has(compareKey(row));
   const blocked = !on && api.full;
   return (
-    <div className="relative z-10 flex shrink-0 items-center gap-1" data-tile-actions="">
+    <>
       <button
         type="button"
         aria-pressed={on}
@@ -41,9 +46,9 @@ export function TileActions({ row }: { row: DirectoryRow }) {
         onClick={() => api.toggle(row)}
         aria-label={t("companyProfile.directory.compareToggle", "Compare {{company}}", { company: row.name })}
         title={t("companyProfile.directory.compareOpen", "Compare")}
-        className={`inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-11 coarse:w-11 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${
+        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-11 coarse:w-11 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${
           on ? "border-primary bg-primary-tint text-primary" : "border-transparent text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground"
-        }`}
+        } ${className}`}
         data-compare-toggle={row.token}
       >
         {on ? <Check className="h-4 w-4" aria-hidden="true" /> : <GitCompareArrows className="h-4 w-4" aria-hidden="true" />}
@@ -53,6 +58,16 @@ export function TileActions({ row }: { row: DirectoryRow }) {
           {t("companyProfile.directory.compareFull", "You can compare up to {{max}} companies. Remove one first.", { max: fmtCount(COMPARE_MAX, { lng: i18n.language || "en" }) })}
         </span>
       ) : null}
+    </>
+  );
+}
+
+export function TileActions({ row }: { row: DirectoryRow }) {
+  const api = useContext(CompareContext);
+  if (!api) return null;
+  return (
+    <div className="relative z-10 flex shrink-0 items-center gap-1" data-tile-actions="">
+      <CompareToggle row={row} />
       <FollowCompany row={row} />
     </div>
   );

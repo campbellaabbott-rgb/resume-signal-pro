@@ -20,7 +20,9 @@
       "moreThis": "इस बोर्ड के लिए और विकल्प",
       "watchBoards": "“{{token}}” नाम वाले बोर्ड वॉच करें",
       "watchGeneric": "“{{label}}” बोर्ड वॉच करें",
-      "watchThis": "यह बोर्ड वॉच करें"
+      "watchThis": "यह बोर्ड वॉच करें",
+      "compare": "तुलना करें",
+      "compareWith": "{{company}} की दूसरी कंपनियों से तुलना करें"
     },
     "agency": {
       "banner": "यह एक स्टाफ़िंग एजेंसी का बोर्ड है। यहाँ के रोल आमतौर पर उसके क्लाइंट्स के लिए होते हैं।"
@@ -265,7 +267,19 @@
       "followLabel": "{{company}} को फ़ॉलो करें: इसकी नई नौकरियाँ पाएँ",
       "compareBasisWeekFloorGroup": "कम से कम इतनी: इसके एक बोर्ड पर पढ़ी गई हर नौकरी इतनी ही नई थी। {{ago}} पढ़ी गईं",
       "compareAdded": "{{company}} तुलना में जोड़ी गई",
-      "compareRemoved": "{{company}} तुलना से हटाई गई"
+      "compareRemoved": "{{company}} तुलना से हटाई गई",
+      "compareCellLoading": "अभी पढ़ा जा रहा है",
+      "compareKept": "आप ज़्यादा से ज़्यादा {{max}} कंपनियों की तुलना कर सकते हैं। {{company}} रखी गई है: एक हटाते ही इसे जोड़ें।",
+      "compareAlready": "{{company}} पहले से तुलना में है",
+      "compareAddKept": "{{company}} जोड़ें",
+      "compareDropKept": "{{company}} न जोड़ें",
+      "filteredBy": "लगे फ़िल्टर",
+      "filterChipQuery": "नाम: “{{q}}”",
+      "filterChipRemove": "फ़िल्टर हटाएँ: {{filter}}",
+      "clearAll": "सब हटाएँ",
+      "noMatchTry": "एक फ़िल्टर हटाएँ:",
+      "noMatchWithout_one": "“{{filter}}” के बिना: {{n}} मेल खाती है",
+      "noMatchWithout_other": "“{{filter}}” के बिना: {{n}} मेल खाती हैं"
     },
     "facts": {
       "countriesLabel": "ज़्यादातर रोल यहाँ",
@@ -429,6 +443,7 @@
       "seeAll": "{{letter}} के अंतर्गत सभी {{figure}} कंपनियाँ",
       "navLabel": "कंपनियाँ A–Z",
       "readFailed": "सूची अभी पढ़ी नहीं जा सकी; अपने पेज वाली हर कंपनी कंपनियों की सूची में है।"
-    }
+    },
+    "railLoading": "इस नियोक्ता के बारे में हमारी जानकारी लोड हो रही है"
   }
 }
