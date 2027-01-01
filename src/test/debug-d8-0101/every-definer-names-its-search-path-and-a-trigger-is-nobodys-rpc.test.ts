@@ -9,6 +9,10 @@
  * Supabase's default grants: the wrappers exactly as the lane last defines
  * them, over a stand-in pgmq, then the fix. After it each carries the pinned
  * path and still hands its queue call through unchanged (no mail is held).
+ * The stand-in pgmq names everything with its schema, so it cannot show a
+ * real pgmq that resolved names through the caller's path; the real wrappers
+ * already ran under PostgREST's public, extensions with no pgmq on it, which
+ * the pinned path contains.
  *
  * D8-04: agent_searches_cap(), a definer trigger function, was never revoked.
  * Read from the migration replay (function-acl.ts), which applies every file's

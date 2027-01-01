@@ -25,7 +25,7 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 180_000 });
 const DIR = resolve(__dirname, "../../../supabase/migrations");
 const read = (f: string) => readFileSync(resolve(DIR, f), "utf8");
 const DEFINES = readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort()
-  .filter((f) => read(f).includes("FUNCTION public.api_key_check("));
+  .filter((f) => /CREATE (OR REPLACE )?FUNCTION public\.api_key_check\(/.test(read(f)));
 const WINNING = DEFINES[DEFINES.length - 1];
 
 const TABLES = `

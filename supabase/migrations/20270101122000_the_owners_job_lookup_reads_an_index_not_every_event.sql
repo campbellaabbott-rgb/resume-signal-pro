@@ -23,6 +23,10 @@
 -- Safe to re-run. Touches nothing window-90 W3 touches. Verify:
 -- src/test/debug-d8-0101/the-owners-job-lookup-reads-an-index-not-every-event.test.ts
 
+-- Review (D8 R5): a build that has to wait for a lock would make the ingest's
+-- inserts queue behind it; this fails fast instead, and the file can be re-run.
+SET LOCAL lock_timeout = '5s';
+
 CREATE INDEX IF NOT EXISTS analytics_events_target_at
   ON public.analytics_events (target_id, at DESC)
   WHERE target_id IS NOT NULL;
