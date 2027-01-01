@@ -132,6 +132,10 @@ function journeySize(): { total: number; terms: Record<string, number> } {
     // component's `track` prop, which is that tracker), plus every literal
     // variant posted under the job_board test name anywhere in src.
     job_board_variants: boardVariants().size,
+    // The visit's entry row (behaviour plan 2026-12-08): one nav_entry_<kind>
+    // per visit, sent from the app shell. Counted per send site, since a
+    // journey enters once.
+    visit_entry_rows: countInTree("src/components", /variant:\s*`nav_entry_/g),
   };
   for (const [k, v] of Object.entries(terms)) expect(v, `${k} derived as zero — the derivation is not reading the hook`).toBeGreaterThan(0);
   return { total: Object.values(terms).reduce((a, b) => a + b, 0), terms };

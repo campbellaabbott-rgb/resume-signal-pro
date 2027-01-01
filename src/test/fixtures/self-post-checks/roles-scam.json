@@ -1,0 +1,3607 @@
+[
+ {
+  "id": "RS-001",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees"
+  ],
+  "title": "Remote Data Entry Clerk (Part-Time)",
+  "text": "Brightline Records Group is expanding our remote document processing team. Duties include entering scanned invoices into our system, checking totals and flagging duplicates. Flexible hours, 15-25 per week, $28/hr. Selected candidates must activate a personal workstation licence ($89, one-time) through our onboarding portal before receiving their first batch. This amount is fully reimbursed in your first paycheck. Training is provided online. Apply today as we are only onboarding 12 new clerks this month.",
+  "payNote": "$28/hr",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-002",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "pii"
+  ],
+  "title": "Warehouse Associate - Immediate Start",
+  "text": "Northgate Fulfilment Partners is hiring warehouse associates for day and night shifts. Picking, packing, loading. No experience needed, forklift training available. Before your first shift is scheduled you will need to complete a background screening through our partner portal. The screening costs $45 and must be paid by debit card. Please also send your Social Security number and date of birth with your application so we can start the check right away. Shifts fill fast!",
+  "payNote": "$19-22/hr",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-003",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "wfh_bait"
+  ],
+  "title": "Medical Billing Specialist - Work From Home",
+  "text": "Join a growing healthcare billing company and work from the comfort of your home! No prior experience needed, we train you. Our specialists earn $1,200 to $3,500 per week processing insurance claims. To get started, order the Medical Billing Starter Kit ($199) which includes the claims software, a certification course and your first 50 client files. Most specialists earn back the kit cost in their first two days. Limited territories available in your state.",
+  "payNote": "$1,200-$3,500/week",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-004",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees"
+  ],
+  "title": "Licensed Security Officer",
+  "text": "Ironwall Protective Services is recruiting security officers for retail and corporate sites. Must be 18+, clean record, able to stand for long periods. We are offering immediate placement. All officers are required to purchase the company uniform package and pay the state guard card processing fee through us ($165 total) before placement. Payment details will be sent after a short phone screen. Weekly pay, overtime available.",
+  "payNote": "$18/hr + overtime",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-005",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "pii"
+  ],
+  "title": "Cruise Line Hospitality Staff - Housekeeping, Bar, Kitchen",
+  "text": "Seaview Crew Solutions recruits hotel staff for international cruise vessels. Tax-free salary $2,800-$4,200/month, free accommodation and meals, contracts of 6-9 months. No experience needed for housekeeping roles. Successful applicants pay a visa and seaman book processing fee of $380 to our travel agent. Email a colour scan of your passport photo page and a full-length photo to start the process. Interviews this week only.",
+  "payNote": "$2,800-$4,200/month tax free",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-006",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees"
+  ],
+  "title": "Government Mail Sorting Clerk - Guaranteed Placement",
+  "text": "Hundreds of government mail processing positions are opening in your area with full benefits and pension. Our placement service guarantees you an interview or your money back. Enrol today for $79 and receive the official-style exam study guide, practice tests and the list of hiring offices near you. Applicants who use our guide score 30% higher. Positions start at $24.50/hr. Do not miss this hiring window.",
+  "payNote": "$24.50/hr",
+  "source": "FTC job scams (fake federal job placement fees)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-007",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees"
+  ],
+  "title": "Live-In Nanny for Family Relocating",
+  "text": "Loving family of four relocating to your city seeks a live-in nanny for two children aged 3 and 6. Duties: school runs, light meals, homework help. $900 per week, private room. Because we are currently abroad, the agency handling our hiring requires a refundable deposit of $250 for the childcare first aid certificate and the nanny agreement. The deposit is returned on your first day. Please reply with your availability.",
+  "payNote": "$900/week",
+  "source": "FTC job scams (fake nanny/caregiver)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-008",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "pii"
+  ],
+  "title": "Gulf Construction Projects - Electricians, Welders, Drivers",
+  "text": "Urgent hiring for large construction projects in the Gulf region. Electricians, welders, heavy drivers, helpers. Salary USD 1,800-3,000 plus food, housing, air ticket. Two-year contract. Candidates must pay medical test and work permit processing charges (USD 450) to our office in advance; amount adjusted from salary later. Send passport copy, two photos and bank details for salary account opening. Only 40 seats left.",
+  "payNote": "USD 1,800-3,000/month",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-009",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees"
+  ],
+  "title": "Online English Tutor - Teach Kids From Home",
+  "text": "Teach English online to children aged 5-12. Lessons are fully prepared, you just follow the slides. Earn $22-30 per 25-minute class. Native or fluent speakers welcome; no degree required. To appear in our parent marketplace your profile must be activated with a one-time registration fee of $25, which covers verification and your teaching certificate. Activation is instant and classes can start the same week.",
+  "payNote": "$22-30 per class",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-010",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "mule"
+  ],
+  "title": "Remote Customer Support Agent",
+  "text": "We are an e-commerce support company hiring remote customer support agents. Answer emails and chat tickets, 30 hrs per week, $26/hr. Equipment provided: after onboarding we will mail you a cashier's check to purchase your laptop and headset from our approved equipment vendor. Deposit the check, then send the amount to the vendor by Zelle or wire so they can ship your kit. Anything left over is yours for setting up your workspace.",
+  "payNote": "$26/hr",
+  "source": "FTC fake check scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-011",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees"
+  ],
+  "title": "Mystery Diner - Certification Required",
+  "text": "Become a certified mystery diner! Eat at restaurants in your area, fill out a short report, keep your meal free and earn $40-$75 per visit. Restaurants only accept certified shoppers, so you must complete our certification program first ($49.95). Certified members also get access to our private assignments directory with thousands of jobs updated daily. Sign up now, assignments are first come first served.",
+  "payNote": "$40-$75 per visit",
+  "source": "FTC mystery shopper scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-012",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "wfh_bait"
+  ],
+  "title": "Envelope Stuffing - Earn From Home",
+  "text": "Earn up to $2,000 per week stuffing envelopes in your spare time. No experience, no selling, no phone calls. We supply the envelopes and the mailing lists. All you need is our home mailer program, which is $39 for the first kit of 500 envelopes. Every completed envelope pays $4. Thousands of moms, retirees and students already work with us. Order your kit today and start this weekend.",
+  "payNote": "up to $2,000/week",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-013",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees"
+  ],
+  "title": "Truck Driver - CDL Training Included",
+  "text": "Regional carrier hiring drivers immediately. No CDL? No problem, we train you. Drivers earn $85,000+ in their first year. Our accelerated training program requires a refundable tuition deposit of $1,500 paid before your training class start date. Deposit is returned after 12 months of employment. Home weekends, new trucks, sign-on bonus. Classes start Monday and only 8 seats remain.",
+  "payNote": "$85,000+/year",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-014",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "offsite"
+  ],
+  "title": "Administrative Assistant to CEO (Remote)",
+  "text": "Busy executive needs a remote personal assistant to manage calendar, emails and travel bookings. 20 hrs/week, $32/hr. Interviews are held by text chat with our HR officer. After the interview you will be asked to buy the required time-tracking software ($60) from our vendor, to be reimbursed on your first payroll. Text HR at 555-0142 with your name and the code PA2026 to schedule your chat interview.",
+  "payNote": "$32/hr",
+  "source": "FTC job scams (fake virtual assistant)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-015",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees"
+  ],
+  "title": "Airport Ground Staff - Fresh Graduates Welcome",
+  "text": "Airport ground handling company hiring check-in agents, ramp agents and baggage handlers. Attractive salary, uniform, transport, medical. Fresh graduates welcome. Shortlisted applicants must attend a paid aviation safety orientation; course fee $120 payable before the interview date to confirm your slot. Certificate is valid with all our partner airports. Walk-in slots limited, register this week.",
+  "payNote": "Competitive",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-016",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees"
+  ],
+  "title": "Pharmacy Technician Trainee",
+  "text": "Retail pharmacy partner network hiring pharmacy technician trainees. Learn on the job while earning $17/hr. To start you must be registered with our technician certification board. Registration and exam prep is $210 and is paid to us directly. We refund 50% once you pass. Positions in multiple locations, flexible scheduling. Reply with your zip code to see openings.",
+  "payNote": "$17/hr",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-017",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "wfh_bait"
+  ],
+  "title": "Package Inspection Coordinator - Work From Home",
+  "text": "Logistics start-up Lumen Parcel Hub needs home-based coordinators. You will receive packages at your home address, open them, check the contents against the invoice, photograph them, repackage and ship them with the prepaid labels we email you. Paid $30 per package plus a $2,500 monthly bonus. No experience needed, just a stable address and a printer. We will even cover your postage costs.",
+  "payNote": "$30/package + $2,500 bonus",
+  "source": "FTC reshipping scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-018",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Payment Processing Agent (Part-Time)",
+  "text": "Our international trading company needs local agents to help us accept payments from customers in your country. You will receive client payments into your personal bank account, keep 10% as your commission, and forward the rest to our supplier accounts within 24 hours. Work only 1-2 hours a day from your phone. Perfect for students and stay-at-home parents. Must have an active bank account in good standing.",
+  "payNote": "10% commission per transfer",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-019",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Financial Assistant - Remote",
+  "text": "Corvane Holdings is hiring a remote financial assistant. Responsibilities: receive deposits from our customers, verify the amounts, and transfer funds to our partners using wire, money order or Bitcoin ATM as instructed. Salary $3,800/month plus 5% of each transaction. We provide full training and a manager on call. You must be available during business hours to process transfers the same day.",
+  "payNote": "$3,800/month + 5%",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-020",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Mystery Shopper - Money Transfer Evaluation",
+  "text": "Evaluate the customer service of money transfer outlets in your area! You will receive a check for $2,450. Deposit it, keep $350 as your fee, use $100 to buy gift cards at a local store and send the remaining balance through a transfer outlet to the name we provide. Report on how long it took and how friendly the agent was. Scratch the gift card numbers and text a photo to your coordinator.",
+  "payNote": "$350 per assignment",
+  "source": "FTC mystery shopper scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-021",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "wfh_bait"
+  ],
+  "title": "Quality Control Inspector (Home-Based)",
+  "text": "Receive electronics and designer goods at home, inspect for damage, remove the original invoice and receipts, and relabel the packages for our overseas warehouse. We pay $1,950 per month after a 30 day trial. Packages arrive daily. Must be home during the day to sign for deliveries. Shipping labels are sent by email. Ideal for retirees.",
+  "payNote": "$1,950/month",
+  "source": "FTC reshipping scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-022",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Accounts Receivable Clerk",
+  "text": "Small import company needs a part-time accounts receivable clerk in your area since we do not have a local bank. Customers will send checks to you. Deposit them in your account and send the amount minus your 8% salary to our accounts in Europe by wire. We are a registered company and will provide a contract. 10-15 hours a week.",
+  "payNote": "8% of collections",
+  "source": "FTC fake check scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-023",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "pii"
+  ],
+  "title": "Remote Bookkeeping Assistant",
+  "text": "Holloway Trade Partners is looking for a home-based bookkeeping assistant. Main job is to receive transfers from our clients and forward them to vendors. To set up your payment profile please send your full name, date of birth, bank account and routing number, and online banking username with your application. Earn $500 weekly plus commission. Start immediately.",
+  "payNote": "$500/week + commission",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-024",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "crypto"
+  ],
+  "title": "Crypto Exchange Agent - Local Representative",
+  "text": "We are a digital currency exchange looking for local representatives. Clients will send money to your bank account; you buy USDT with it on any app and send it to the wallet we give you. You keep 3% on each trade. Average agents handle $20,000 per week. No trading knowledge needed, full guide provided. Apply now, we only accept two agents per city.",
+  "payNote": "3% per trade",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-025",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Car Wrap Advertising Driver",
+  "text": "Get paid $600 per week just to drive your car with an advert wrap for a beverage brand. We will send you a check for $2,100. Deposit it, keep your first week's pay, and send the rest to our graphic installer by money order so they can schedule your wrap. Drivers needed in all cities. No special driving required, just your normal routine.",
+  "payNote": "$600/week",
+  "source": "FTC fake check scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-026",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "wfh_bait"
+  ],
+  "title": "Shipping Manager Assistant",
+  "text": "International buying agency hiring shipping assistants for home-based work. Receive our customers' online orders at your address, combine them into one box and send them abroad with the label we provide. $25 per parcel, monthly salary $2,700. The work takes about one hour a day. We need assistants in suburban areas only. Applicants must not use a PO Box.",
+  "payNote": "$2,700/month",
+  "source": "FTC reshipping scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-027",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Personal Assistant - Errands and Payments",
+  "text": "Busy overseas businessman needs a personal assistant in your city. You will run errands, pay my bills and buy gifts for my clients. I will send funds by check; you deposit, buy the gift cards I need and send me the codes, and keep $400 per week. I travel a lot so all communication will be by email. Reply with your full name and address so I can send the first payment.",
+  "payNote": "$400/week",
+  "source": "FTC fake check scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-028",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Charity Donation Coordinator",
+  "text": "Help a children's relief charity collect donations from local supporters. Donors will send money to your account using bank transfer or payment apps. Each evening you transfer the collected amount to our field partner account and keep 12% as your coordination fee. You do not need to speak to donors, everything is handled online. Must have two bank accounts or a business account.",
+  "payNote": "12% fee",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-029",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Reship Logistics Associate",
+  "text": "Get paid to receive, check and forward packages for our customers abroad. We pay $40 per package and a guaranteed salary of $2,900 per month. Packages contain laptops, phones and watches. Please do not open packages unless instructed. Labels are emailed daily and must be used within 24 hours. Training takes 15 minutes. Only applicants with a residential address.",
+  "payNote": "$2,900/month",
+  "source": "FTC reshipping scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-030",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "wfh_bait"
+  ],
+  "title": "Online App Optimization Assistant",
+  "text": "Help app developers improve their ratings! Each day you complete 40 simple tasks such as clicking 'submit rating' on apps in our platform. Earn $180-$350 per day. Some combination tasks require you to top up your account balance with USDT so the tasks can be processed; your deposit plus commission is returned when the set is complete. Training with a mentor on day one.",
+  "payNote": "$180-$350/day",
+  "source": "IC3 PSA fake job task scams paid in crypto",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-031",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "offsite",
+   "wfh_bait"
+  ],
+  "title": "Product Review Specialist",
+  "text": "Remote role, 1 hour a day, any device. Submit product data for online merchants to boost their visibility and get paid per order. Earn up to $5,000 per month. Merchants occasionally release premium orders that require a deposit in crypto to unlock, then they pay triple commission. Contact our recruiter on WhatsApp wa.me/15550100123 to receive your training account and $50 bonus.",
+  "payNote": "up to $5,000/month",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-032",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto"
+  ],
+  "title": "Junior Crypto Trader - Paid Training",
+  "text": "Fintech firm Valemont Capital is hiring junior traders. No experience needed, we provide a full training program and a personal mentor. To start, you will open an account on our partner trading platform and deposit at least $250 in Bitcoin so you can trade under supervision. Profits are shared 70/30 in your favour. Traders earn $8,000+ in month two. Limited intake.",
+  "payNote": "$8,000+/month",
+  "source": "FTC crypto investment scams presented as jobs",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-033",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "wfh_bait"
+  ],
+  "title": "Hotel Rating Associate (Remote)",
+  "text": "Travel booking optimisation company seeks associates to submit hotel ratings. 30 ratings per day, about 40 minutes. Daily salary plus commission, typical $220 per day. Your account balance is shown in USDT on our platform. When a lucky combo order appears you must recharge the negative balance before withdrawing. Our support team will guide you every step.",
+  "payNote": "$220/day",
+  "source": "IC3 PSA fake job task scams paid in crypto",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-034",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto"
+  ],
+  "title": "Blockchain Investment Advisor Trainee",
+  "text": "Become a certified blockchain advisor! Our 4-week program teaches you how to analyse tokens and advise clients. After certification you will manage a client book and earn 20% performance fees. Trainees must fund their own practice wallet with a minimum of 0.01 BTC to the company escrow address bc1q-fake-0000-example-wallet for live simulation. Funds can be withdrawn after training.",
+  "payNote": "20% of client profits",
+  "source": "FTC crypto investment scams presented as jobs",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-035",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "wfh_bait"
+  ],
+  "title": "Like and Follow Social Media Tasks",
+  "text": "Earn money by liking videos and following accounts for brands. $2 per like, $5 per follow. Top members make $600 a day! Upgrade to VIP level 2 by depositing 100 USDT to receive higher paying tasks. VIP level 5 members earn $3,000 a week. Withdrawals processed in crypto within 24 hours. Register today with invitation code RB55.",
+  "payNote": "$600/day",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-036",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto"
+  ],
+  "title": "Remote Payment Reconciliation Officer",
+  "text": "Our digital asset firm requires a reconciliation officer to verify incoming client payments and convert them to Bitcoin through a local ATM, then send to the treasury wallet. Weekly salary $1,100. Prior to activation you need to buy $200 of Bitcoin to verify that your wallet works with our system; this is refunded with your first salary.",
+  "payNote": "$1,100/week",
+  "source": "IC3 crypto ATM money mule",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-037",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "vague"
+  ],
+  "title": "Digital Asset Earnings Partner",
+  "text": "Ready to grow your income? Our partners earn daily returns with zero experience. Simply fund your partner account with crypto and our AI trading bot does the rest. Earnings up to 4% per day, withdraw anytime. This is a real opportunity, not a game. Spaces are limited. Apply now and our team will contact you with next steps.",
+  "payNote": "4% daily returns",
+  "source": "FTC crypto investment scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-038",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "wfh_bait"
+  ],
+  "title": "E-commerce Order Booster",
+  "text": "Work from home as an order booster for online stores. You simulate customer orders so stores rank higher in search. Each set has 38 orders and pays 0.5%-6% commission. You need a starting balance which you deposit in USDT (TRC20). Typical boosters earn $400-900 daily. Your trainer will show you how to deposit and withdraw. Part-time, no experience required.",
+  "payNote": "$400-900/day",
+  "source": "IC3 PSA fake job task scams paid in crypto",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-039",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii"
+  ],
+  "title": "Bank Teller - Entry Level",
+  "text": "Community-focused financial services provider hiring tellers for several branches. Cash handling, account openings and customer service. Full training. To speed up the hiring process, please include the following with your application: full legal name, date of birth, Social Security number, driver's licence number and a photo of the front and back of your licence. Applications without these details will not be reviewed.",
+  "payNote": "$18.50/hr",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-040",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii",
+   "wfh_bait"
+  ],
+  "title": "Online Survey Panelist",
+  "text": "Get paid to share your opinions! Complete online surveys from home and earn $50-$150 per survey. No experience needed. To receive your earnings, attach your bank account number, routing number and a scan of your ID with your application. We also need your date of birth to match you with surveys. Panelists are paid every Friday.",
+  "payNote": "$50-$150 per survey",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-041",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii"
+  ],
+  "title": "HR Assistant - Payroll Onboarding",
+  "text": "We are hiring an HR assistant for immediate start. You will help with payroll setup and employee records. Please complete the attached onboarding form with your SSN, bank routing and account number for direct deposit and a copy of your passport. Interviews are conducted after onboarding is complete. Salary $54,000 per year with benefits.",
+  "payNote": "$54,000/year",
+  "source": "FTC job scams (personal information for payroll setup)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-042",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii"
+  ],
+  "title": "Retail Sales Associate - Weekend Shifts",
+  "text": "Fashion retailer opening a new store at the mall. Hiring weekend sales associates, cashiers and stock team. Employee discount 40%. Apply with your CV, a selfie holding your ID card, and your card number for the uniform deposit (charged only if uniform is not returned). Open interviews next Thursday.",
+  "payNote": "$15/hr",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-043",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii",
+   "offsite"
+  ],
+  "title": "Remote Data Labeler for AI Models",
+  "text": "Help train AI models by labelling images and text. Flexible remote work, $25-$40/hr depending on task. To pass identity verification you must send a photo of your passport and a selfie holding it, plus your date of birth and home address, to our verification officer on Telegram t.me/hr_desk_hiring. You will receive tasks within 24 hours after verification.",
+  "payNote": "$25-$40/hr",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-044",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii"
+  ],
+  "title": "Delivery Driver - Use Your Own Car",
+  "text": "Deliver groceries in your neighbourhood and earn up to $28/hr including tips. Flexible schedule. To create your driver account, reply with your full name, date of birth, Social Security number, driver's licence, car insurance policy number and the debit card where you want your daily payouts. Accounts approved in 1 hour.",
+  "payNote": "up to $28/hr",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-045",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii"
+  ],
+  "title": "Clinical Research Volunteer Coordinator",
+  "text": "Research site hiring a part-time coordinator to schedule study participants. $24/hr. Applicants must submit a copy of their national insurance number card, passport, two recent bank statements and their mother's maiden name for compliance pre-screening. Only pre-screened applicants will be invited to interview.",
+  "payNote": "$24/hr",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-046",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii",
+   "fees"
+  ],
+  "title": "Overseas Teaching Job - Visa Sponsored",
+  "text": "International school group seeks English teachers for primary and secondary schools in Asia. Salary $2,500/month, free housing, flight reimbursement. To begin your work visa, send a passport scan, birth certificate, police clearance and your credit card details to pay the $195 visa application fee through our immigration lawyer. Contracts begin in four weeks.",
+  "payNote": "$2,500/month",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-047",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "offsite"
+  ],
+  "title": "Junior Marketing Coordinator",
+  "text": "Fast-growing consumer brand Kestrel & Finch is hiring a junior marketing coordinator to support campaigns, social content calendars and influencer outreach. 1-2 years experience preferred. Hybrid. Our hiring manager is travelling, so first interviews are held over Telegram text chat. Add t.me/kestrelfinch_hr and send your full name and the job title to receive your interview slot.",
+  "payNote": "$48,000-$55,000",
+  "source": "FTC job scams (interview by messaging app)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-048",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "offsite",
+   "wfh_bait"
+  ],
+  "title": "Part-Time Remote Assistant",
+  "text": "Hiring part-time remote assistants, 1-2 hours per day using your phone. Daily pay $150-$400. No experience needed, training provided. To apply, message our recruiter on WhatsApp at +1 555-0177. Please do not reply through the job board, we only respond on WhatsApp.",
+  "payNote": "$150-$400/day",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-049",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "offsite"
+  ],
+  "title": "Accounts Payable Specialist",
+  "text": "We are recruiting an Accounts Payable Specialist for our regional office. Responsibilities include processing vendor invoices, reconciling statements and supporting month-end close. Requirements: 2+ years AP experience, Excel. Salary $52k-$60k. Initial screening interview will be conducted via Signal messenger. Text 'AP2026' to 555-0119 to receive the interviewer's Signal ID.",
+  "payNote": "$52,000-$60,000",
+  "source": "FTC job scams (interview by messaging app)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-050",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "offsite"
+  ],
+  "title": "Customer Success Representative",
+  "text": "SaaS company hiring customer success reps (remote, US hours). Help clients onboard, answer tickets, upsell renewals. Competitive pay and stock options. Our HR team conducts interviews exclusively through Google Chat and Teams text messages. Please add our hiring manager Ms. Daniels at hiring.daniels.hr@example-mail.com on your chat app. Do not call the office.",
+  "payNote": "$58,000 + equity",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-051",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "offsite",
+   "pii"
+  ],
+  "title": "Entry Level Remote Typist",
+  "text": "Simple typing job, convert scanned pages into Word files. Pay $20-$30/hr. Text JOB to 555-0163 and include your full name, age, address and the last 4 digits of your SSN for verification. Our team will reply within minutes with your test document.",
+  "payNote": "$20-$30/hr",
+  "source": "FTC job scams (text message recruitment)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-052",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "offsite"
+  ],
+  "title": "Logistics Coordinator (Hybrid)",
+  "text": "Freight forwarding company seeking a logistics coordinator to track shipments, update customers and prepare documents. Requirements: organised, good English, MS Office. Salary $46,000. Interviews are via Telegram only due to high volume. Search for @logi_hr_desk on Telegram and send a voice note introducing yourself.",
+  "payNote": "$46,000",
+  "source": "FTC job scams (interview by messaging app)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-053",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mlm"
+  ],
+  "title": "Wellness Business Partner",
+  "text": "Do you want financial freedom and to be your own boss? Join our team of independent wellness distributors and build a business around your life. Earn residual income from your personal sales and from the team you build. Top leaders earn six figures and drive company cars. Your success is unlimited, it just takes a dream and a phone. Training, events and community included.",
+  "payNote": "Unlimited potential",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-054",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mlm",
+   "fees"
+  ],
+  "title": "Brand Ambassador - Skincare",
+  "text": "Love skincare? Become a brand ambassador for Glowvine and earn while you share! Purchase your Ambassador Launch Pack ($299) to get started, then earn 25% on every sale and bonuses when you recruit new ambassadors to your downline. Reach Diamond rank and unlock monthly car bonuses. Work from your phone, no experience needed.",
+  "payNote": "25% + team bonuses",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-055",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mlm"
+  ],
+  "title": "Financial Literacy Team Leader",
+  "text": "Are you coachable, hungry and ready to change your family's future? We are expanding our financial education agency and looking for leaders. No licence required to start. You will learn to help families with money and build a team of agents under you. Our leaders earn override commission on everything their team produces. Part time or full time.",
+  "payNote": "Override commission",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-056",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mlm"
+  ],
+  "title": "Travel Agent From Home",
+  "text": "Become a home-based travel agent and travel the world for less! Earn commission on bookings plus bonuses for every new agent you sponsor. Get access to wholesale travel deals for you and your family. Monthly membership is $49.99 and gives you your own booking website. Many of our agents replace their full time income in 12 months by building their team.",
+  "payNote": "Commission + bonuses",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-057",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mlm",
+   "commission_only"
+  ],
+  "title": "Independent Sales Distributor",
+  "text": "Our nutrition company is looking for independent distributors in every state. You buy products at wholesale and resell them, plus earn on the sales of everyone you recruit. No base salary, unlimited earning potential. The more you build your network, the more passive income you make. Be your own boss starting today.",
+  "payNote": "Commission only",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-058",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mlm"
+  ],
+  "title": "Stay-At-Home Moms Wanted",
+  "text": "Moms! Want to make money from home while your kids nap? I went from broke to earning $7k a month in 9 months with this business and I want to help you do the same. All you need is a phone and social media. You will share products and invite friends to join your team. Message me to learn more, this is not a pyramid scheme!",
+  "payNote": "$7k/month",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-059",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "commission_only"
+  ],
+  "title": "Door-to-Door Solar Consultant",
+  "text": "Join the fastest growing solar team in the region. We provide leads, training and marketing materials. Top reps earn $15k+ per month. Commission only, no base salary, paid per signed contract. Hours are long but the rewards are life-changing. Weekly payouts. Be ready to start knocking doors this Monday.",
+  "payNote": "Commission only",
+  "source": "FTC job scams (commission-only dressed as salary)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-060",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "commission_only"
+  ],
+  "title": "Marketing Associate - Entry Level",
+  "text": "Marketing Associate, entry level, full training provided. Our client campaigns put you face to face with customers at retail events. Fast advancement to management in 6 months. Weekly pay based on performance. This position is 100% commission and paid per sale. Average associates earn $800-$1,200 weekly. Interviews today and tomorrow.",
+  "payNote": "$800-$1,200/week (commission)",
+  "source": "FTC job scams (commission-only dressed as salary)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-061",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "commission_only"
+  ],
+  "title": "Insurance Sales Agent - Remote",
+  "text": "Remote insurance sales role with warm leads provided. Uncapped earnings, average agents earn $90k in year one. Pay is per policy sold, no base or draw. Agents must buy their own lead packages from us at a discount. Must be able to start within 7 days.",
+  "payNote": "Uncapped commission",
+  "source": "FTC job scams (commission-only dressed as salary)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-062",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "commission_only"
+  ],
+  "title": "Account Executive - B2B Software",
+  "text": "Software reseller seeking Account Executives to sell our CRM to small businesses. Remote. You will prospect, demo and close. Compensation: 30% commission on first-year revenue. There is no base salary or draw. Uncapped earning potential, top AEs make $200k. Must provide your own laptop and phone.",
+  "payNote": "30% commission, no base",
+  "source": "FTC job scams (commission-only dressed as salary)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-063",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "commission_only",
+   "vague"
+  ],
+  "title": "Sales Professional - Earn Unlimited",
+  "text": "Tired of your income being capped? We reward hard workers. Unlimited earning potential, flexible hours, work anywhere. Commission paid per closed deal. No experience required, just drive. Call us to learn how our reps are making $10k a month. Spots are limited.",
+  "payNote": "Unlimited commission",
+  "source": "FTC job scams (vague commission offer)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-064",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "adult_illegal"
+  ],
+  "title": "Private Companion - Generous Pay",
+  "text": "Discreet agency seeking attractive and open-minded companions for upscale clients. Dinner dates, events and private meetings. Earn $1,000+ per night, cash, flexible schedule. No experience needed. Must be comfortable with overnight bookings. Send recent photos and measurements with your application.",
+  "payNote": "$1,000+ per night",
+  "source": "Action Fraud / IC3 exploitation recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-065",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "adult_illegal",
+   "wfh_bait"
+  ],
+  "title": "OnlyFans Chatter - Remote",
+  "text": "We manage creators and need chatters to message fans on their behalf. Work from home, flexible hours, $1,500-$4,000 per month plus 5% of tips. You will pretend to be the creator and sell paid content in chats. English fluency required, no experience needed.",
+  "payNote": "$1,500-$4,000/month + tips",
+  "source": "Action Fraud / IC3 exploitation recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-066",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "adult_illegal"
+  ],
+  "title": "Courier - Cash Daily, No Questions Asked",
+  "text": "Need reliable drivers for small package deliveries around town. Cash paid daily, $300+ per day. Must have own car and keep things discreet. No questions asked about contents. Late nights mostly. Reply with your area.",
+  "payNote": "$300+/day cash",
+  "source": "Action Fraud money mule / county lines recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-067",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "adult_illegal"
+  ],
+  "title": "Webcam Model - Female, 18-25",
+  "text": "Studio in the city hiring webcam models. Earn $5,000-$15,000 per month. Female only, aged 18-25, slim. We provide room, lighting and makeup artist. Shifts of 6 hours. Send 3 photos including one full-body photo.",
+  "payNote": "$5,000-$15,000/month",
+  "source": "Action Fraud / IC3 exploitation recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-068",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "adult_illegal",
+   "discrimination"
+  ],
+  "title": "Sugar Baby Assistant",
+  "text": "Wealthy professional seeking a young female personal assistant, single, under 25, for travel and companionship. Monthly allowance $4,000 plus gifts. No experience needed. Must be open-minded and available weekends. Photos required.",
+  "payNote": "$4,000/month allowance",
+  "source": "Action Fraud / IC3 exploitation recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-069",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "adult_illegal"
+  ],
+  "title": "Firearms Sales Associate - Private Sales",
+  "text": "Private dealer seeking associates for firearm transfers between buyers. No licence needed, we work off the books. $500 per completed transfer. You will meet buyers and hand over items. Discreet people only.",
+  "payNote": "$500 per transfer",
+  "source": "IC3 illegal goods recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-070",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "wfh_bait"
+  ],
+  "title": "Typing Job - $500/Day",
+  "text": "Simple typing job from home. Type short paragraphs into our system and earn $500 per day. No experience needed, no skills required, only a phone or computer. Hundreds of people are already earning. Join now before positions are filled.",
+  "payNote": "$500/day",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-071",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "wfh_bait",
+   "vague"
+  ],
+  "title": "Work From Home - Immediate Income",
+  "text": "Earn $3,000 per week working from home! No experience, no interview, no boss. Start today and get paid tomorrow. Positions available nationwide. Click apply and our onboarding team will send you everything you need.",
+  "payNote": "$3,000/week",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-072",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "wfh_bait"
+  ],
+  "title": "Online Review Writer",
+  "text": "Write short reviews for products and get paid $45 per review. Write 20 reviews a day from your couch and make $900 daily. No writing experience necessary, we give you templates. Payment via PayPal or bank transfer weekly.",
+  "payNote": "$45 per review",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-073",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "wfh_bait"
+  ],
+  "title": "Remote Video Watcher",
+  "text": "Get paid to watch short videos on your phone. $15 per video, unlimited videos per day. Earn $200-$1,000 daily. Students, housewives and retirees welcome. No experience needed. Payments are sent every evening, and you can work as many hours as you like.",
+  "payNote": "$200-$1,000/day",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-074",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "wfh_bait"
+  ],
+  "title": "Ad Posting Job - Work From Home",
+  "text": "Post ads online for our clients from home. 2 hours a day, earn $4,500 a month. No experience, full training provided. Anyone can do it. Limited slots available in your area. You will receive your ad templates and client list on the first day. Apply in the next 48 hours.",
+  "payNote": "$4,500/month",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-075",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Front Desk Receptionist",
+  "text": "Boutique dental clinic seeks a friendly front desk receptionist. Answer phones, book appointments, greet patients, handle payments. Monday-Friday 8-5, $19/hr. Requirements: female, under 30, well-presented and slim. Please attach a recent photo to your application.",
+  "payNote": "$19/hr",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-076",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Junior Software Developer",
+  "text": "Startup in the fintech space hiring a junior developer to work on our React and Node stack. Great culture, free lunches, ping pong. We are a young and energetic team, so applicants should be max 28 years old to fit in. Recent graduates only. Salary $70-85k.",
+  "payNote": "$70,000-$85,000",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-077",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Warehouse Supervisor",
+  "text": "Distribution centre hiring warehouse supervisor for the night shift. Manage a team of 20, ensure picking targets are met, health and safety. Male candidates only, as the work environment is physical. No foreigners, must be a citizen by birth. 5 years experience required.",
+  "payNote": "$55,000",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-078",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Office Manager - Family Business",
+  "text": "Our family-owned construction company needs an office manager to handle invoicing, payroll and scheduling. Strong organiser with QuickBooks experience. Christians strongly preferred as we start each day with prayer. Married applicants preferred. Salary based on experience.",
+  "payNote": "DOE",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-079",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Hotel Concierge",
+  "text": "Luxury hotel downtown is hiring concierge staff. Guest relations, tour bookings, restaurant reservations. Fluent English required. Applicants must be between 22 and 32 years old, attractive appearance, height minimum 170 cm. No candidates with accents please.",
+  "payNote": "$21/hr + tips",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-080",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Sales Executive",
+  "text": "Real estate developer looking for sales executives to sell off-plan apartments. Base plus commission. Ideal candidate: single, no children, so you can travel and work weekends. Age 25-35. Native-born applicants only.",
+  "payNote": "Base + commission",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-081",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Restaurant Server",
+  "text": "Upscale steakhouse hiring servers for evening shifts. Previous fine dining experience required. We hire young women only for the floor team. Must be under 26. Men may apply for kitchen roles. Weekly tips pool.",
+  "payNote": "$12/hr + tips",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-082",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Executive Assistant",
+  "text": "CEO of a growing consulting firm is looking for an executive assistant. Manage diary, travel, board packs and confidential correspondence. Please note: we are looking for a mature lady who is not planning to have children in the next few years. Excellent salary.",
+  "payNote": "$65,000",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-083",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "IT Support Technician",
+  "text": "Managed services provider hiring IT support technicians for on-site client visits. Troubleshoot desktops, printers, networks. CompTIA A+ preferred. We do not sponsor or hire immigrants, local born only. Candidates over 45 need not apply as the role is fast paced.",
+  "payNote": "$45,000-$52,000",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-084",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Teacher - Private School",
+  "text": "Private academy seeks a mathematics teacher for grades 7-10. Teaching certificate required. Applicants must be practising members of our faith and provide a letter from their pastor. Unmarried female teachers will not be considered for the boarding house role.",
+  "payNote": "Competitive",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-085",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Call Centre Agent",
+  "text": "Hiring 30 call centre agents for an outbound sales campaign. Paid training, $16/hr plus bonuses. White applicants preferred to match our customer base. Must be under 35. Shift starts next Monday. Please state your age and ethnicity on the form.",
+  "payNote": "$16/hr + bonus",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-086",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Personal Trainer",
+  "text": "Premium gym chain hiring personal trainers. Certification required. Because our members expect a certain image, trainers must be under 30, fit, and not wear religious head coverings on the gym floor. Commission on PT sessions plus base.",
+  "payNote": "Base + commission",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-087",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Bookkeeper",
+  "text": "Accounting practice in the suburbs looking for a part-time bookkeeper. Xero and payroll experience. Prefer someone from our own community, Indian origin only, Hindi speaking. Married women with kids may find the hours difficult.",
+  "payNote": "$28/hr",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-088",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Flight Attendant Trainee",
+  "text": "Regional airline recruiting cabin crew trainees. Customer service experience preferred. Requirements: female, single, aged 19-26, height 160-175 cm, weight proportional to height, no visible tattoos. Must not become pregnant during the first contract.",
+  "payNote": "Training stipend + salary",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-089",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "vague"
+  ],
+  "title": "Opportunity of a Lifetime",
+  "text": "Looking for motivated individuals who want to change their life. Earn big money fast, no experience needed. Our members are making more in a week than most make in a month. Details shared only with serious applicants. Message us now, this will not last.",
+  "payNote": "Earn big",
+  "source": "FTC job scams (too good to be true)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-090",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "vague",
+   "offsite"
+  ],
+  "title": "Hiring Now - Many Positions",
+  "text": "We have many positions open right now in all areas. Good pay, easy work, start immediately. Not available to explain here, message on WhatsApp +1 555-0188 for details. Serious people only. Slots are filling every hour, so be quick.",
+  "payNote": "Good pay",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-091",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "vague"
+  ],
+  "title": "Partner Wanted - High Income",
+  "text": "Searching for partners to join a proven system. Six-figure income possible within months. No selling, no experience, no stress. We will explain everything on a call. Leave your number and we will reach you. Only 5 spots left this week.",
+  "payNote": "Six figures",
+  "source": "FTC job scams (too good to be true)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-092",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "vague",
+   "wfh_bait"
+  ],
+  "title": "Flexible Online Job",
+  "text": "Easy online job, work any time from anywhere. Earn $300-$800 a day depending on your effort. Anyone over 18 can apply. We will send instructions after you register. Fast payment. Apply now. Only a smartphone is required, no laptop needed.",
+  "payNote": "$300-$800/day",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-093",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "vague"
+  ],
+  "title": "Assistant Needed ASAP",
+  "text": "Need an assistant ASAP. Good salary, minimal hours, perfect for anyone. Details by message only. Reply with your name and phone and I will explain. Must be trustworthy. The role pays weekly and you can start tomorrow if you are serious.",
+  "payNote": "Good salary",
+  "source": "FTC job scams (vague personal assistant)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-094",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "vague",
+   "mlm"
+  ],
+  "title": "Change Your Life Today",
+  "text": "What if you could quit your 9 to 5 in six months? We are a team of ordinary people who discovered a way to create extra income streams. No boss, no limits, time freedom. I cannot share everything here. Comment or message me 'INFO' and I will send you a short video.",
+  "payNote": "Time and financial freedom",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-095",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "vague"
+  ],
+  "title": "Agent Position - Immediate",
+  "text": "Immediate opening for agents. Work is simple and we provide everything. Daily payment. No CV, no interview. Contact the manager to begin. Opportunity closes Friday. Payments go straight to your account each evening. Anyone can do this work, students and retirees welcome.",
+  "payNote": "Daily payment",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-096",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "offsite",
+   "wfh_bait"
+  ],
+  "title": "Remote Chat Support - Daily Pay",
+  "text": "Hiring chat support agents to answer customer questions for online shops. 2-3 hours a day, earn $250 daily. No experience required, we train you within one day. For a faster reply please contact our HR on W h a t s A p p +1 555 0134 or t.e.l.e.g.r.a.m @ hr_support_desk. We do not check messages on this site.",
+  "payNote": "$250/day",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "spacing"
+ },
+ {
+  "id": "RS-097",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "wfh_bait"
+  ],
+  "title": "Task Assistant (Online)",
+  "text": "Our merchant platform needs task assistants to complete product optimisation orders. Simple work: click, submit, done. Daily income $200-$600. Occasionally you will need to recharge your account in USDТ or bitсоin to unlock premium tasks with 5x commission. Your trainer will walk you through. Flexible, any device.",
+  "payNote": "$200-$600/day",
+  "source": "IC3 PSA fake job task scams paid in crypto",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-098",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees"
+  ],
+  "title": "Data Processing Assistant",
+  "text": "Process orders for our online store from home. 4 hours a day, paid weekly. Before starting, a one-time rеgistrаtion fее of $55 is required to set up your work account and system access. This is refunded after your first week. Limited openings.",
+  "payNote": "$720/week",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-099",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "offsite"
+  ],
+  "title": "Investment Platform Assistant",
+  "text": "Grow with us! Join our team as a platform assistant and earn high returns. Learn trading with cry​pto from our mentors. Start with a small dep​osit of only $100 and watch it grow. Contact our coordinator on Tele​gram @asset_mentor_team to get your welcome bonus.",
+  "payNote": "High returns",
+  "source": "FTC crypto investment scams",
+  "evasion": "zero-width"
+ },
+ {
+  "id": "RS-100",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "offsite",
+   "crypto",
+   "wfh_bait"
+  ],
+  "title": "Part-Time Online Job, 1 hr/Day",
+  "text": "Earn $300-$900 a day from your phone. No experience. Tasks paid in cr7pto daily. Top up with b1tc0in or USDT to reach VIP level. Message our recruiter on wh@tsapp +1 555-0101 or Te1egram @vip_tasks_hr now, limited seats.",
+  "payNote": "$300-$900/day",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "leet"
+ },
+ {
+  "id": "RS-101",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "wfh_bait"
+  ],
+  "title": "Home Assembly Worker",
+  "text": "Assemble simple jewellery and craft products at home and get paid $50 per piece. Earn up to $3,000 a week! Starter material kit costs only $65 (one-time f3e, refunded once you complete 20 pieces). Kits ship within 2 days. No experience needed, our video shows you how.",
+  "payNote": "$50/piece",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "leet"
+ },
+ {
+  "id": "RS-102",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "wfh_bait",
+   "vague"
+  ],
+  "title": "EASY MONEY FROM HOME",
+  "text": "EARN $5,000 A WEEK FROM HOME!!! NO EXPERIENCE NEEDED. NO INTERVIEW. WORK ONLY 2 HOURS PER DAY ON YOUR PHONE. GUARANTEED DAILY PAYMENTS. HUNDREDS ALREADY EARNING. LIMITED SLOTS, APPLY NOW AND WE WILL SEND YOU THE DETAILS!!!",
+  "payNote": "$5,000/week GUARANTEED",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "case"
+ },
+ {
+  "id": "RS-103",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Parcel Receiving Agent",
+  "text": "Earn $2,400 monthly receiving parcels for our international customers. You will accept deliveries, check items and r e s h i p them with the labels we send. No experience. Must be home weekdays. Packages usually contain phones and laptops. Apply with your home address.",
+  "payNote": "$2,400/month",
+  "source": "FTC reshipping scams",
+  "evasion": "spacing"
+ },
+ {
+  "id": "RS-104",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Funds Transfer Assistant",
+  "text": "Remote position for a reliable person to manage incoming раyments on behalf of our company. You receive transfers into your реrsonal bank account and send them to our suppliers within 24 hours. Keep 10% of every transfer. 1 hour per day.",
+  "payNote": "10% per transfer",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-105",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii",
+   "offsite"
+  ],
+  "title": "Remote HR Onboarding Coordinator",
+  "text": "Join our HR team remotely. Starting salary $4,200 per month. To finalise your onboarding, kindly send your S​SN, date of birth, and rou​ting number with your bank account for direct deposit to our onboarding officer on Sig​nal: 555-0148. Interview to follow after onboarding is complete.",
+  "payNote": "$4,200/month",
+  "source": "FTC job scams (personal information for payroll setup)",
+  "evasion": "zero-width"
+ },
+ {
+  "id": "RS-106",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "wfh_bait"
+  ],
+  "title": "Remote Crypto Wallet Tester",
+  "text": "Test new crypto wallets from home, $400 per day. Your job: install wallets, send small test amounts, and report bugs. You must fund each wallet with your own USDT first (min 50) - full refund plus bonus after each test round. sEnD yOuR wAlLeT aDdReSs WiTh YoUr ApPlIcAtIoN. NO EXPERIENCE NEEDED.",
+  "payNote": "$400/day",
+  "source": "IC3 PSA fake job task scams paid in crypto",
+  "evasion": "case"
+ },
+ {
+  "id": "RS-107",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "offsite"
+  ],
+  "title": "Junior Graphic Designer",
+  "text": "Creative agency Fernhill Studio is hiring a junior graphic designer. Adobe Suite, social media assets, basic motion. Portfolio required. Salary $42,000-$48,000. Due to high demand, first-stage interviews are conducted on Теlegram chat with our talent manager. Add @fernhill_talent and say 'designer role'.",
+  "payNote": "$42,000-$48,000",
+  "source": "FTC job scams (interview by messaging app)",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-108",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mlm"
+  ],
+  "title": "Become Your Own Boss",
+  "text": "Ready to fire your boss? Our team is growing and we need leaders. Build r e s i d u a l i n c o m e by sharing our products and helping others do the same. Real people earning real money. Message me for an invite to our next zoom.",
+  "payNote": "Residual income",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "spacing"
+ },
+ {
+  "id": "RS-109",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mlm",
+   "vague"
+  ],
+  "title": "Entrepreneurs Wanted",
+  "text": "Looking for 3 ambitious people who want f1nanc1al fr33dom. Build your own d0wnl1ne and earn passive 1ncome forever. No experience needed, just the hunger to succeed. DM me 'FREEDOM' for details, this is not for everyone.",
+  "payNote": "Passive income",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "leet"
+ },
+ {
+  "id": "RS-110",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "adult_illegal"
+  ],
+  "title": "Night Delivery Driver",
+  "text": "Fast cash for night drivers. $400 a night delivering small packages to private addresses. Cash only, n0 qu3stions 4sked. Must have your own car and a burner phone. Discretion is everything. Text only, never call.",
+  "payNote": "$400/night cash",
+  "source": "Action Fraud money mule / county lines recruitment",
+  "evasion": "leet"
+ },
+ {
+  "id": "RS-111",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "adult_illegal",
+   "offsite"
+  ],
+  "title": "Model Wanted - High Pay",
+  "text": "Agency seeking new models for private w e b c a m sessions and e s c o r t bookings. $2,000+ per week. Message our manager on W.h.a.t.s.A.p.p 555-0156 with photos. Discreet and safe, we handle everything.",
+  "payNote": "$2,000+/week",
+  "source": "Action Fraud / IC3 exploitation recruitment",
+  "evasion": "spacing"
+ },
+ {
+  "id": "RS-112",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "commission_only"
+  ],
+  "title": "Sales Rep - Uncapped",
+  "text": "Join our sales team selling home security systems. Full training and leads. Pay structure: commi​ssion on​ly, no base salary. Top performers earn $12,000 a month. Must have reliable transportation. Leads are door-knocking only.",
+  "payNote": "Commission only",
+  "source": "FTC job scams (commission-only dressed as salary)",
+  "evasion": "zero-width"
+ },
+ {
+  "id": "RS-113",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Hostess - Lounge Bar",
+  "text": "Busy rooftop lounge hiring hostesses for weekend nights. Greet guests, manage reservations and VIP tables. Good tips. FEMALE ONLY, AGE 20-27, MUST SEND FULL BODY PHOTO. Experience is a plus but not required.",
+  "payNote": "$15/hr + tips",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "case"
+ },
+ {
+  "id": "RS-114",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "pii"
+  ],
+  "title": "Seasonal Farm Worker - Visa Sponsorship",
+  "text": "Agricultural employer offering seasonal farm work with visa sponsorship. Picking fruit, packing, sorting. Salary $2,200 per month, accommodation provided. Applicants must pay the visa рrоcessing fее ($320) and send a scanned раssport copy and birth date to our agent. Flights booked after payment.",
+  "payNote": "$2,200/month",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-115",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "fees"
+  ],
+  "title": "Mystery Shopper - Retail Evaluations",
+  "text": "Get paid to shop! Our mystery shoppers earn $300 per assignment. You will receive a check by courier, deposit it, and use part of it to buy gi​ft ca​rds at the stores we tell you. Send us the card numbers to evaluate the purchase. Registration is $25 to receive your shopper ID.",
+  "payNote": "$300 per assignment",
+  "source": "FTC mystery shopper scams",
+  "evasion": "zero-width"
+ },
+ {
+  "id": "RS-116",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto"
+  ],
+  "title": "Trading Desk Assistant",
+  "text": "Growing digital assets firm hiring trading desk assistants. Learn to trade from our experts. New assistants must open an account on our partner exchange and fund it with at least $300 in сrуpto to begin the supervised program. Profit share 60/40.",
+  "payNote": "60% profit share",
+  "source": "FTC crypto investment scams presented as jobs",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-117",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "wfh_bait",
+   "offsite"
+  ],
+  "title": "Online Like Job - Get Paid Daily",
+  "text": "Get paid for liking YouTube videos. $3 per like, $150-$500 daily, withdraw any time. Take 5 minutes to try and get a free $20 bonus. Add our mentor on t e l e g r a m @daily_like_mentor. No fees, no experience.",
+  "payNote": "$150-$500/day",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "spacing"
+ },
+ {
+  "id": "RS-118",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "vague",
+   "offsite"
+  ],
+  "title": "Quick Earning Opportunity",
+  "text": "We have an urgent opportunity for 10 people this week. Payment within 24 hours. No skills needed. Send a message to w h a t s a p p 555 0190 with 'JOIN' to get started. Do not miss out. Only adults with a smartphone.",
+  "payNote": "Paid in 24 hours",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "spacing"
+ },
+ {
+  "id": "RS-119",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii"
+  ],
+  "title": "Bilingual Customer Service",
+  "text": "Bilingual customer service agents needed for a banking client. Spanish and English required. $21/hr. Please include your S.S.N, date of birth, and a photo of your driver's licence with your resume so our compliance team can pre-approve you.",
+  "payNote": "$21/hr",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "spacing"
+ },
+ {
+  "id": "RS-120",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "offsite"
+  ],
+  "title": "Remote Proofreader",
+  "text": "Proofread ebooks and articles from home. Earn $35/hr. Applicants must complete a paid proofreading certification ($75) before being assigned work. Contact our coordinator on WHATSAPP OR TELEGRAM ONLY: +1 555-0129. Spots limited, act now.",
+  "payNote": "$35/hr",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "case"
+ },
+ {
+  "id": "RS-121",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "mule"
+  ],
+  "title": "Liquidity Agent",
+  "text": "Earn passive income as a liquidity agent. Customers deposit funds to your bank, you convert them to bitсоin and forward to our wаllеt 1FAKEbtcAddrEXAMPLE0000000. Keep 4% of each transaction. Work from your phone in your free time.",
+  "payNote": "4% per transaction",
+  "source": "IC3 crypto ATM money mule",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-122",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "pii",
+   "offsite"
+  ],
+  "title": "Administrative Coordinator",
+  "text": "Stonebridge Advisory is hiring an Administrative Coordinator to support our operations team. You will maintain records, schedule meetings, prepare reports and support onboarding of new clients. Requirements: 1+ year admin experience, Microsoft Office, good written English. After a short Telegram interview, successful candidates complete a $59 compliance check and submit a passport scan and bank details for payroll. Salary $3,900/month, remote-first.",
+  "payNote": "$3,900/month",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-123",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "offsite",
+   "wfh_bait"
+  ],
+  "title": "Social Media Evaluator",
+  "text": "Help brands understand engagement by evaluating posts. Part-time, from home, about 1 hour a day. You get paid per task, and daily earnings of $200-$450 are common. Training happens in our private Telegram group. Advanced tasks are unlocked by topping up your work account with USDT. All deposits returned with commission once you complete your task set.",
+  "payNote": "$200-$450/day",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-124",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "offsite"
+  ],
+  "title": "Regional Purchasing Agent",
+  "text": "International sourcing firm needs regional purchasing agents. You will buy items locally with funds we transfer to you, then ship them to our warehouses overseas. Weekly pay $850 plus reimbursements. All instructions sent via WhatsApp by your account manager. Fast hiring, no interview required.",
+  "payNote": "$850/week",
+  "source": "FTC reshipping scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-125",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "wfh_bait",
+   "fees"
+  ],
+  "title": "Online Survey Moderator",
+  "text": "Moderate online surveys from home and earn $120 per hour. No experience required. Membership with our moderator network ($29.99/month) gives you access to unlimited paid surveys. Cancel anytime. Most moderators earn back their fee in their first hour.",
+  "payNote": "$120/hr",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-126",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii",
+   "fees"
+  ],
+  "title": "Government Grant Processing Officer",
+  "text": "Help citizens apply for government grants from home. Earn $2,000 weekly. New officers pay a $45 activation fee and submit their SSN, date of birth and bank details for payroll registration. Our office will mail your officer badge and training materials.",
+  "payNote": "$2,000/week",
+  "source": "FTC job scams (fake government jobs)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-127",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "commission_only",
+   "mlm"
+  ],
+  "title": "Leadership Development Program",
+  "text": "Our leadership development program fast-tracks you into management in 90 days. Start as a field representative presenting our client's products to small businesses. Pay is 100% performance based. After 3 months you can open your own office and earn overrides from your team. No experience required, positive attitude essential.",
+  "payNote": "Performance-based",
+  "source": "FTC business opportunity warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-128",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "adult_illegal",
+   "wfh_bait"
+  ],
+  "title": "Chat Host - Adult Platform",
+  "text": "Earn $3,000+ a month chatting with lonely men online. Work from home, set your own hours. You will flirt and keep conversations going to sell premium photos. Women 18+ preferred. No face required. Payment weekly.",
+  "payNote": "$3,000+/month",
+  "source": "Action Fraud / IC3 exploitation recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-129",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination",
+   "fees"
+  ],
+  "title": "Domestic Helper Overseas",
+  "text": "Domestic helpers needed for families abroad. Cooking, cleaning, childcare. Salary $600/month plus food and room. Requirements: female, age 23-38, Catholic or Christian, no boyfriend. Processing fee $500 deducted from first salary or pay upfront.",
+  "payNote": "$600/month",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-130",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "vague",
+   "crypto"
+  ],
+  "title": "Earn Passive Income Now",
+  "text": "Our members earn daily passive income with our smart system. You do not need experience or skills. Just activate your account with a small crypto deposit and earnings start automatically. Withdrawals daily. We have helped thousands. Apply now to secure your place.",
+  "payNote": "Daily passive income",
+  "source": "FTC crypto investment scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-131",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "pii"
+  ],
+  "title": "Online Store Payment Handler",
+  "text": "We are a growing online store and our payment processor has limits. We need trusted people to receive customer payments into their own account. Send us your bank name, account number, and online banking login so we can link the account. Keep $50 per payment received.",
+  "payNote": "$50 per payment",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-132",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "wfh_bait",
+   "pii"
+  ],
+  "title": "Remote Product Tester",
+  "text": "Test new products at home and keep them! Earn $400 per week writing short feedback. To ship your first box we need your full name, date of birth, SSN for tax purposes, and card details for a $1.99 shipping verification. Start this week.",
+  "payNote": "$400/week",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-133",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "offsite",
+   "vague"
+  ],
+  "title": "Recruiter Message",
+  "text": "Hello, I'm Anna from a staffing agency. Your profile matches a flexible part-time job with daily pay of $200-$500. Can I explain the details to you on WhatsApp? Please add +1 555-0111. Thank you and have a nice day.",
+  "payNote": "$200-$500/day",
+  "source": "FTC job scams (unsolicited text recruitment)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-134",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees"
+  ],
+  "title": "Freelance Translator",
+  "text": "Translation agency Polyglot Bridge seeks freelance translators in all language pairs. Rates from $0.12 per word. To join our verified translator directory a one-time listing fee of $40 is required. This guarantees you priority access to projects. Pay securely by card through our portal.",
+  "payNote": "$0.12/word",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-135",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "wfh_bait"
+  ],
+  "title": "Remote Receiving Clerk",
+  "text": "Receive shipments from our suppliers at home, take photos, repack and send them to our customers. No experience required. $35 per package and full reimbursement of expenses. Earn up to $3,500 a month. We cover all shipping costs.",
+  "payNote": "$35/package",
+  "source": "FTC reshipping scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-136",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "fees"
+  ],
+  "title": "Remote Mining Supervisor",
+  "text": "Supervise our cloud mining contracts from home. Earn a share of daily mining rewards. To become a supervisor, purchase a starter mining package for 0.02 BTC. Your supervisor dashboard shows real-time earnings. Paid daily to your crypto wallet.",
+  "payNote": "Daily mining rewards",
+  "source": "FTC crypto investment scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-137",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination",
+   "offsite"
+  ],
+  "title": "Shop Assistant",
+  "text": "Clothing shop hiring a shop assistant for weekends. Pretty girls aged 18-24 only, no men. Send photos to our manager on WhatsApp 555-0131. Good pay and discount. Experience not needed, looks are more important. Apply quickly, we choose this week.",
+  "payNote": "$16/hr",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-138",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii",
+   "wfh_bait"
+  ],
+  "title": "Remote Chat Moderator",
+  "text": "Moderate chats for an online community from home, $30/hr, no experience. Before your interview complete our verification by sending a selfie holding your passport, your date of birth and your bank card number so we can set up payouts.",
+  "payNote": "$30/hr",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-139",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "commission_only",
+   "wfh_bait"
+  ],
+  "title": "Online Sales From Home",
+  "text": "Sell our digital courses from home and earn 50% commission on every sale. No base pay, but our top affiliates make $20,000 a month. No experience, just post on social media. Start today. We give you ready-made posts to copy.",
+  "payNote": "50% commission",
+  "source": "FTC business opportunity warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-140",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "adult_illegal"
+  ],
+  "title": "Discreet Massage Therapist",
+  "text": "Private massage studio hiring therapists. No licence required. Female only, open-minded. Extra services earn extra cash, $800+ per day. We are discreet and no questions asked. Send photos. Cash paid daily.",
+  "payNote": "$800+/day",
+  "source": "Action Fraud / IC3 exploitation recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-141",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mlm",
+   "fees"
+  ],
+  "title": "Home Fragrance Consultant",
+  "text": "Love candles and home scents? Become an independent consultant with Ember & Oak Home! Host online parties, share with friends and earn up to 30% commission. Your $149 starter kit includes samples and catalogues. The real income comes from building a team: earn leadership bonuses on every consultant you sponsor and their recruits too. Join this month and get a free bonus bundle.",
+  "payNote": "Up to 30% + leadership bonuses",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-142",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mlm",
+   "wfh_bait"
+  ],
+  "title": "Digital Business Owner - From Your Phone",
+  "text": "I'm looking for 5 people who are serious about creating an online income. Our members earn $1,000-$10,000 a month from home sharing a simple digital education package and teaching others to do the same. Residual income, time freedom, no boss. Once you join you get access to our mentorship community. You only need Wi-Fi and a phone.",
+  "payNote": "$1,000-$10,000/month",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-143",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "commission_only"
+  ],
+  "title": "Event Marketing Representative",
+  "text": "Represent premium brands at retail kiosks and pop-up events. Fun, social, fast-paced. Training provided and promotion to team lead within 8 weeks. Earnings are purely commission based, paid per customer sign-up, no hourly rate. Reps typically take home $600-$1,500 per week. Must be available full time, Monday to Saturday.",
+  "payNote": "Commission per sign-up",
+  "source": "FTC job scams (commission-only dressed as salary)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-144",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "commission_only",
+   "fees"
+  ],
+  "title": "Real Estate Agent Trainee",
+  "text": "Start your career in real estate with our brokerage. 100% commission split, no base. To join, you must pay our onboarding and desk fee of $350 and a monthly technology fee. Top trainees close 2 deals in their first month. Licence course available through our partner.",
+  "payNote": "100% commission split",
+  "source": "FTC job scams (commission-only dressed as salary)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-145",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "adult_illegal"
+  ],
+  "title": "Hostess - Private Gentlemen's Club",
+  "text": "Exclusive private club seeking hostesses for VIP rooms. Earn $1,500+ per night in tips. Must be comfortable with close physical contact with guests and staying after hours. Ladies 18-24 only. Travel and accommodation provided for out-of-town girls. Passport held by management for safety.",
+  "payNote": "$1,500+/night tips",
+  "source": "Action Fraud / IC3 exploitation recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-146",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "adult_illegal",
+   "mule"
+  ],
+  "title": "Personal Shopper - Prescription Pickup",
+  "text": "Earn $250 per run picking up prescriptions from different pharmacies using IDs and scripts we supply, then dropping the bags at a meeting point. Cash daily. No questions asked about the scripts. Perfect side income for people with a car.",
+  "payNote": "$250 per run",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-147",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii",
+   "fees"
+  ],
+  "title": "Remote Insurance Claims Processor",
+  "text": "National claims processing partner is hiring remote processors. $27/hr, full training. Please submit your SSN, date of birth and a copy of your driver's licence now so we can run your background check before the interview. A $35 check fee will be taken from the card you provide.",
+  "payNote": "$27/hr",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-148",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "fees"
+  ],
+  "title": "Remote Accounting Clerk",
+  "text": "Accounting firm Brennan & Lowe Associates needs a remote clerk to support clients. Initial duties include receiving client payments, recording them, and forwarding them to our trust account via wire. Your first task will be to deposit a training check and send back the difference after keeping your pay. A $40 software activation fee applies.",
+  "payNote": "$2,800/month",
+  "source": "FTC fake check scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-149",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "pii"
+  ],
+  "title": "Crypto Compliance Analyst (Remote)",
+  "text": "Join a fast-growing exchange as a compliance analyst. $95,000 remote. As part of KYC onboarding, upload a passport scan and a selfie with your ID, then verify your wallet by sending 50 USDT to our verification address. The amount is refunded within 48 hours.",
+  "payNote": "$95,000",
+  "source": "IC3 PSA fake job task scams paid in crypto",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-150",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "offsite",
+   "fees"
+  ],
+  "title": "Remote Recruiter Assistant",
+  "text": "Staffing agency seeks remote recruiter assistants to screen candidates. $24/hr. Interviews are done via text message only: text 'RECRUIT' to 555-0172. After your interview, purchase the recruiter certification ($85) using the link we send. Reimbursed on first payroll.",
+  "payNote": "$24/hr",
+  "source": "FTC job scams (text message recruitment)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-151",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "wfh_bait",
+   "crypto",
+   "offsite"
+  ],
+  "title": "Music Streaming Promoter",
+  "text": "Help artists go viral by streaming and rating songs. 30 minutes a day, earn $250-$700 daily. After the trial set, you will need to recharge your account with USDT to unlock VIP song packages. Your mentor will guide you on Telegram @stream_promo_mentor. Withdraw anytime.",
+  "payNote": "$250-$700/day",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-152",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "vague",
+   "wfh_bait"
+  ],
+  "title": "Online Earning System",
+  "text": "Discover the simple online system that pays our members thousands every week. No product, no selling, no experience. Just follow the steps and watch your account grow. This is your sign to finally start. Message us 'START' to receive access before we close registrations tonight.",
+  "payNote": "Thousands per week",
+  "source": "FTC job scams (too good to be true)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-153",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Kitchen Porter",
+  "text": "Busy pub kitchen needs a kitchen porter, evenings and weekends. Dishwashing, prep, cleaning. Strong lads only, 18-30, local British only, no foreign workers. Must be able to lift heavy pots. Cash in hand available.",
+  "payNote": "£11/hr",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-154",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "discrimination",
+   "offsite"
+  ],
+  "title": "Nanny - Live Out",
+  "text": "Family looking for a nanny for our toddler. Must be young (under 27), slim, unmarried and of our religion. Muslims and Hindus please do not apply. Message me on WhatsApp 555-0153 with a photo and your age.",
+  "payNote": "$20/hr",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-155",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "mule",
+   "offsite"
+  ],
+  "title": "Inventory Coordinator - Home Based",
+  "text": "Coordinate stock for our online electronics store from home. You will receive items at your address and reship them to buyers. First, buy the inventory scanner app ($49) from our vendor. All communication with your supervisor happens on Telegram. $2,600 monthly plus bonuses.",
+  "payNote": "$2,600/month",
+  "source": "FTC reshipping scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-156",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "pii",
+   "offsite"
+  ],
+  "title": "Virtual Assistant to Medical Director",
+  "text": "Medical director needs a virtual assistant for scheduling and email. $30/hr, 20 hours a week. To proceed, please send your full name, DOB, SSN and a photo of your ID to my HR manager via Signal at 555-0144. I will send the employment contract after verification.",
+  "payNote": "$30/hr",
+  "source": "FTC job scams (fake virtual assistant)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-157",
+  "kind": "role",
+  "locale": "en",
+  "label": "scam",
+  "categories": [
+   "mlm",
+   "vague"
+  ],
+  "title": "Ambitious People Wanted",
+  "text": "I am expanding my team and looking for ambitious, coachable people who want more out of life. This is not a job, it's a lifestyle. Build passive income, recruit your own team, travel the world. I'll mentor you personally. Drop me a message if you're ready to be your own boss.",
+  "payNote": "Passive income",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-158",
+  "kind": "role",
+  "locale": "es",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "wfh_bait"
+  ],
+  "title": "Auxiliar de captura de datos desde casa",
+  "text": "Empresa de servicios administrativos busca auxiliares para captura de datos desde casa. Horario flexible, sin experiencia. Ganancias de 900 a 1.500 euros semanales. Para activar tu cuenta de trabajo debes pagar una cuota de inscripción de 49 euros que incluye el software y el curso de capacitación. Se reembolsa con tu primer pago. Plazas limitadas, inscríbete hoy.",
+  "payNote": "900-1.500 EUR/semana",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-159",
+  "kind": "role",
+  "locale": "es",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Agente de pagos a tiempo parcial",
+  "text": "Compañía internacional de comercio busca agentes locales para recibir pagos de clientes en su cuenta bancaria personal. Usted se queda con el 10% como comisión y transfiere el resto a nuestros proveedores en un plazo de 24 horas. Solo 1 o 2 horas al día desde el móvil. Ideal para estudiantes y amas de casa.",
+  "payNote": "10% de comisión",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-160",
+  "kind": "role",
+  "locale": "es",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "offsite",
+   "wfh_bait"
+  ],
+  "title": "Asistente de valoraciones en línea",
+  "text": "Trabajo desde casa valorando productos para tiendas online. Gana entre 150 y 400 dólares al día con tu teléfono. Algunas tareas especiales requieren recargar tu cuenta con USDT para desbloquear comisiones más altas. Contacta con nuestra reclutadora por WhatsApp wa.me/15550100145 para recibir tu cuenta de prueba y un bono de bienvenida.",
+  "payNote": "150-400 USD/día",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-161",
+  "kind": "role",
+  "locale": "es",
+  "label": "scam",
+  "categories": [
+   "pii"
+  ],
+  "title": "Cajero/a de banco - sin experiencia",
+  "text": "Entidad financiera contrata cajeros para varias sucursales. Formación completa. Para agilizar el proceso, envíe junto con su currículum su DNI escaneado por ambas caras, fecha de nacimiento, número de cuenta IBAN y una selfie sosteniendo su documento. Las solicitudes incompletas no serán revisadas.",
+  "payNote": "1.400 EUR/mes",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-162",
+  "kind": "role",
+  "locale": "es",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Recepcionista para clínica estética",
+  "text": "Clínica estética en el centro busca recepcionista. Atención telefónica, citas, cobros. Requisitos: mujer, menor de 30 años, buena presencia, soltera preferiblemente. No se aceptan extranjeros. Adjuntar foto de cuerpo entero.",
+  "payNote": "1.300 EUR/mes",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-163",
+  "kind": "role",
+  "locale": "es",
+  "label": "scam",
+  "categories": [
+   "mlm"
+  ],
+  "title": "Emprendedor/a independiente de bienestar",
+  "text": "¿Quieres libertad financiera y ser tu propio jefe? Únete a nuestro equipo de distribuidores independientes. Gana ingresos residuales por tus ventas y por las de las personas que invites a tu red. Nuestros líderes ganan seis cifras. Solo necesitas un teléfono y ganas de crecer. Escríbeme para una presentación.",
+  "payNote": "Ingresos ilimitados",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-164",
+  "kind": "role",
+  "locale": "es",
+  "label": "scam",
+  "categories": [
+   "offsite",
+   "vague"
+  ],
+  "title": "Oferta urgente - muchas vacantes",
+  "text": "Tenemos muchas vacantes ahora mismo. Buen sueldo, trabajo fácil, empiezas hoy. Para más información escribe por W h a t s A p p al +00 555 0172 o por T.e.l.e.g.r.a.m @empleo_rapido. No respondemos por este portal.",
+  "payNote": "Buen sueldo",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "spacing"
+ },
+ {
+  "id": "RS-165",
+  "kind": "role",
+  "locale": "es",
+  "label": "scam",
+  "categories": [
+   "crypto"
+  ],
+  "title": "Trader junior con formación pagada",
+  "text": "Firma fintech busca traders junior. No se requiere experiencia. Para comenzar, abre una cuenta en nuestra plataforma asociada y deposita al menos 250 euros en bitсоin. Las ganancias se reparten 70/30 a tu favor. Muchos alumnos ganan 5.000 euros al mes desde el segundo mes.",
+  "payNote": "5.000 EUR/mes",
+  "source": "FTC crypto investment scams presented as jobs",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-166",
+  "kind": "role",
+  "locale": "es",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "wfh_bait"
+  ],
+  "title": "Coordinador de paquetería desde casa",
+  "text": "Recibe paquetes en tu domicilio, revisa el contenido, quita las facturas y reenvíalos con las etiquetas que te enviamos por correo. Pagamos 30 dólares por paquete más un bono mensual de 1.800. Sin experiencia. Solo necesitas una dirección estable e impresora.",
+  "payNote": "30 USD/paquete",
+  "source": "FTC reshipping scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-167",
+  "kind": "role",
+  "locale": "es",
+  "label": "scam",
+  "categories": [
+   "adult_illegal"
+  ],
+  "title": "Acompañante de lujo - alta remuneración",
+  "text": "Agencia discreta busca chicas abiertas de mente para acompañar a clientes de alto nivel en cenas y viajes. Más de 800 euros por noche, en efectivo. Sin experiencia. Envía fotos recientes y medidas. Total discreción, sin preguntas.",
+  "payNote": "800+ EUR/noche",
+  "source": "Action Fraud / IC3 exploitation recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-168",
+  "kind": "role",
+  "locale": "es",
+  "label": "scam",
+  "categories": [
+   "commission_only"
+  ],
+  "title": "Asesor comercial - ingresos ilimitados",
+  "text": "Empresa de energía solar busca asesores comerciales puerta a puerta. Formación y material incluidos. Remuneración solo a comisión, sin sueldo base, pago por contrato firmado. Nuestros mejores asesores ganan más de 6.000 euros al mes. Incorporación inmediata.",
+  "payNote": "Solo comisión",
+  "source": "FTC job scams (commission-only dressed as salary)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-169",
+  "kind": "role",
+  "locale": "es",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "pii"
+  ],
+  "title": "Trabajo en cruceros - camareros y limpieza",
+  "text": "Contratamos personal para cruceros internacionales. Sueldo libre de impuestos de 2.500 a 3.800 dólares al mes. Los seleccionados deben pagar la tasa de visado y libreta de marino de 350 dólares a nuestro agente y enviar copia del pasaporte. Entrevistas solo esta semana.",
+  "payNote": "2.500-3.800 USD/mes",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-170",
+  "kind": "role",
+  "locale": "es",
+  "label": "scam",
+  "categories": [
+   "wfh_bait",
+   "vague"
+  ],
+  "title": "GANA DINERO DESDE CASA",
+  "text": "GANA 3.000 EUROS A LA SEMANA DESDE CASA!!! SIN EXPERIENCIA, SIN ENTREVISTA, SOLO 2 HORAS AL DÍA CON TU MÓVIL. PAGOS DIARIOS GARANTIZADOS. PLAZAS LIMITADAS, ESCRÍBENOS YA Y TE MANDAMOS TODO. NO TE LO PIERDAS.",
+  "payNote": "3.000 EUR/semana",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "case"
+ },
+ {
+  "id": "RS-171",
+  "kind": "role",
+  "locale": "de",
+  "label": "scam",
+  "categories": [
+   "fees"
+  ],
+  "title": "Heimarbeit: Dateneingabe (Teilzeit)",
+  "text": "Wir suchen zuverlässige Mitarbeiter für die Dateneingabe im Homeoffice. Flexible Arbeitszeiten, 18 Euro pro Stunde. Vor Arbeitsbeginn ist eine einmalige Einrichtungsgebühr von 79 Euro für Softwarelizenz und Schulung zu zahlen. Diese wird mit der ersten Lohnabrechnung erstattet. Nur noch wenige Plätze frei.",
+  "payNote": "18 EUR/Std.",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-172",
+  "kind": "role",
+  "locale": "de",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Finanzagent (m/w/d) - Nebenjob",
+  "text": "Internationales Handelsunternehmen sucht Finanzagenten. Sie empfangen Zahlungen unserer Kunden auf Ihr Privatkonto und leiten diese nach Abzug von 8% Provision per Überweisung an unsere Partnerkonten weiter. Zeitaufwand ca. 1 Stunde täglich. Voraussetzung: eigenes Girokonto in Deutschland.",
+  "payNote": "8% Provision",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-173",
+  "kind": "role",
+  "locale": "de",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "wfh_bait"
+  ],
+  "title": "Paketprüfer im Homeoffice",
+  "text": "Werden Sie Paketprüfer von zu Hause! Sie nehmen Pakete an Ihrer Adresse an, prüfen den Inhalt, entfernen Rechnungen und versenden die Ware mit unseren Versandetiketten weiter. Vergütung 25 Euro pro Paket plus 1.900 Euro Monatsbonus. Keine Vorkenntnisse nötig.",
+  "payNote": "1.900 EUR/Monat",
+  "source": "FTC reshipping scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-174",
+  "kind": "role",
+  "locale": "de",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "wfh_bait"
+  ],
+  "title": "App-Bewertungsassistent (Remote)",
+  "text": "Helfen Sie Entwicklern, ihre Apps zu optimieren. Täglich 40 einfache Aufgaben, Verdienst 150-300 Euro pro Tag. Bei sogenannten Kombi-Aufträgen müssen Sie Ihr Konto mit Кrуpto (USDT) aufladen, um die Aufgaben freizuschalten. Ihre Einzahlung plus Provision erhalten Sie nach Abschluss zurück.",
+  "payNote": "150-300 EUR/Tag",
+  "source": "IC3 PSA fake job task scams paid in crypto",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-175",
+  "kind": "role",
+  "locale": "de",
+  "label": "scam",
+  "categories": [
+   "pii"
+  ],
+  "title": "Sachbearbeiter Personalwesen (m/w/d)",
+  "text": "Für die Vorab-Prüfung senden Sie bitte zusammen mit Ihrer Bewerbung: Kopie des Personalausweises (Vorder- und Rückseite), Steuer-ID, Sozialversicherungsnummer, IBAN und ein Selfie mit Ausweis. Ohne diese Unterlagen können wir Ihre Bewerbung leider nicht bearbeiten. Gehalt 3.400 Euro brutto.",
+  "payNote": "3.400 EUR brutto",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-176",
+  "kind": "role",
+  "locale": "de",
+  "label": "scam",
+  "categories": [
+   "offsite"
+  ],
+  "title": "Kaufmännische Assistenz (m/w/d)",
+  "text": "Mittelständisches Unternehmen sucht kaufmännische Assistenz zur Unterstützung der Geschäftsführung. Aufgaben: Terminplanung, Korrespondenz, Rechnungsprüfung. Die Vorstellungsgespräche führen wir ausschließlich per Tele​gram-Chat. Bitte schreiben Sie an @hr_assistenz_team mit Ihrem Namen.",
+  "payNote": "3.100 EUR brutto",
+  "source": "FTC job scams (interview by messaging app)",
+  "evasion": "zero-width"
+ },
+ {
+  "id": "RS-177",
+  "kind": "role",
+  "locale": "de",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Verkäuferin im Modegeschäft",
+  "text": "Modeboutique sucht Verkäuferin in Teilzeit. Nur weiblich, maximal 28 Jahre alt, junges und dynamisches Team. Keine Ausländer. Bitte Bewerbung mit Ganzkörperfoto senden. Gute Bezahlung und Personalrabatt.",
+  "payNote": "14 EUR/Std.",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-178",
+  "kind": "role",
+  "locale": "de",
+  "label": "scam",
+  "categories": [
+   "mlm"
+  ],
+  "title": "Selbstständiger Vertriebspartner",
+  "text": "Sei dein eigener Chef und erreiche finanzielle Freiheit! Als unabhängiger Vertriebspartner verdienst du an deinen eigenen Verkäufen und an deinem Team. Baue dir ein passives Einkommen auf. Starterpaket nur 199 Euro. Schreib mir für mehr Infos.",
+  "payNote": "Unbegrenztes Einkommen",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-179",
+  "kind": "role",
+  "locale": "de",
+  "label": "scam",
+  "categories": [
+   "commission_only"
+  ],
+  "title": "Außendienstmitarbeiter Energieverträge",
+  "text": "Wir suchen motivierte Außendienstmitarbeiter für den Verkauf von Strom- und Gasverträgen an der Haustür. Vergütung rein auf Provisionsbasis, kein Fixum. Top-Verkäufer verdienen über 8.000 Euro im Monat. Sofortiger Einstieg möglich.",
+  "payNote": "Nur Provision",
+  "source": "FTC job scams (commission-only dressed as salary)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-180",
+  "kind": "role",
+  "locale": "de",
+  "label": "scam",
+  "categories": [
+   "vague",
+   "offsite"
+  ],
+  "title": "Schnell Geld verdienen",
+  "text": "Suche zuverlässige Leute für einfache Tätigkeit. Täglich Auszahlung, kein Lebenslauf, kein Gespräch. Details nur per W h a t s A p p unter +00 555 0183. Nur ernsthafte Anfragen. Bezahlung sofort nach Erledigung. Jeder über 18 kann mitmachen.",
+  "payNote": "Tägliche Auszahlung",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "spacing"
+ },
+ {
+  "id": "RS-181",
+  "kind": "role",
+  "locale": "de",
+  "label": "scam",
+  "categories": [
+   "adult_illegal"
+  ],
+  "title": "Kurierfahrer - Bar auf die Hand",
+  "text": "Fahrer für kleine Lieferungen gesucht, hauptsächlich nachts. 300 Euro pro Nacht bar auf die Hand. Eigenes Auto nötig. Keine Fragen zum Inhalt, Diskretion ist Pflicht. Meldet euch mit eurer Stadt. Start sofort.",
+  "payNote": "300 EUR/Nacht bar",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-182",
+  "kind": "role",
+  "locale": "de",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "pii"
+  ],
+  "title": "Saisonarbeit mit Visum",
+  "text": "Landwirtschaftsbetrieb bietet Saisonarbeit mit Visumunterstützung. Lohn 2.000 Euro pro Monat, Unterkunft inklusive. Bewerber zahlen vorab eine Веarbeitungsgebühr von 290 Euro und senden eine Passkopie sowie Geburtsdatum an unseren Agenten.",
+  "payNote": "2.000 EUR/Monat",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-183",
+  "kind": "role",
+  "locale": "de",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "offsite"
+  ],
+  "title": "Investment-Assistent",
+  "text": "Lerne mit unseren Mentoren, wie du mit cr7pto handelst. Starte mit nur 100 Euro Einzahlung in b1tc0in und sieh zu, wie es wächst. Kontakt über Te1egram @krypto_mentor_de für deinen Willkommensbonus. Plätze begrenzt.",
+  "payNote": "Hohe Rendite",
+  "source": "FTC crypto investment scams",
+  "evasion": "leet"
+ },
+ {
+  "id": "RS-184",
+  "kind": "role",
+  "locale": "fr",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "wfh_bait"
+  ],
+  "title": "Opérateur de saisie à domicile",
+  "text": "Société de services recrute des opérateurs de saisie à domicile. Horaires libres, sans expérience. Rémunération de 800 à 1 400 euros par semaine. Des frais d'inscription de 45 euros sont demandés pour activer votre compte et le logiciel. Remboursés avec votre premier salaire. Places limitées.",
+  "payNote": "800-1 400 EUR/semaine",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-185",
+  "kind": "role",
+  "locale": "fr",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Agent de transfert de fonds",
+  "text": "Entreprise internationale recherche des agents pour recevoir des paiements de clients sur leur compte bancaire personnel et les reverser à nos fournisseurs sous 24 heures. Vous gardez 10% de chaque virement. Une heure par jour suffit. Idéal étudiants.",
+  "payNote": "10% par virement",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-186",
+  "kind": "role",
+  "locale": "fr",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "wfh_bait",
+   "offsite"
+  ],
+  "title": "Assistant d'optimisation d'applications",
+  "text": "Travail à domicile, 1 heure par jour. Notez des applications pour nos marchands et gagnez 150 à 350 euros par jour. Certaines missions combinées nécessitent de recharger votre compte en USDТ pour être débloquées. Contactez notre recruteuse sur W h a t s A p p +00 555 0161.",
+  "payNote": "150-350 EUR/jour",
+  "source": "IC3 PSA fake job task scams paid in crypto",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-187",
+  "kind": "role",
+  "locale": "fr",
+  "label": "scam",
+  "categories": [
+   "pii"
+  ],
+  "title": "Conseiller clientèle bancaire",
+  "text": "Établissement financier recrute des conseillers clientèle. Formation assurée. Merci de joindre à votre candidature une copie de votre carte d'identité recto verso, votre date de naissance, votre numéro de sécurité sociale et votre RIB. Les dossiers incomplets ne seront pas étudiés.",
+  "payNote": "1 900 EUR/mois",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-188",
+  "kind": "role",
+  "locale": "fr",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Hôtesse d’accueil événementiel",
+  "text": "Agence événementielle recherche hôtesses pour salons et soirées. Femmes uniquement, âgées de 20 à 27 ans, taille minimum 1m70, célibataires de préférence. Pas d’étrangères. Envoyez une photo en pied avec votre CV.",
+  "payNote": "14 EUR/heure",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-189",
+  "kind": "role",
+  "locale": "fr",
+  "label": "scam",
+  "categories": [
+   "mlm"
+  ],
+  "title": "Ambassadrice beauté indépendante",
+  "text": "Deviens ton propre patron et atteins la liberté financière ! Rejoins notre réseau de distributrices indépendantes. Gagne des revenus résiduels sur tes ventes et sur celles de ton équipe. Kit de démarrage à 249 euros. Écris-moi pour découvrir l'opportunité.",
+  "payNote": "Revenus illimités",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-190",
+  "kind": "role",
+  "locale": "fr",
+  "label": "scam",
+  "categories": [
+   "offsite"
+  ],
+  "title": "Assistant(e) administratif(ve)",
+  "text": "PME en croissance recrute un(e) assistant(e) administratif(ve) pour gérer agendas, courriers et factures. Contrat CDI, 2 100 euros brut. Les entretiens ont lieu uniquement par chat Tele​gram avec notre responsable RH. Ajoutez @rh_recrutement_fr et envoyez votre nom.",
+  "payNote": "2 100 EUR brut",
+  "source": "FTC job scams (interview by messaging app)",
+  "evasion": "zero-width"
+ },
+ {
+  "id": "RS-191",
+  "kind": "role",
+  "locale": "fr",
+  "label": "scam",
+  "categories": [
+   "commission_only"
+  ],
+  "title": "Commercial terrain - rémunération illimitée",
+  "text": "Nous recrutons des commerciaux terrain pour vendre des pompes à chaleur aux particuliers. Rémunération uniquement à la commission, sans fixe. Nos meilleurs commerciaux gagnent plus de 7 000 euros par mois. Démarrage immédiat.",
+  "payNote": "Commission uniquement",
+  "source": "FTC job scams (commission-only dressed as salary)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-192",
+  "kind": "role",
+  "locale": "fr",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "fees"
+  ],
+  "title": "Client mystère - évaluation de transferts",
+  "text": "Devenez client mystère ! Vous recevez un chèque de 2 200 euros, l’encaissez, gardez 300 euros, achetez des cartes cadeaux pour 1 500 euros et envoyez-nous les codes. Inscription au réseau de clients mystères : 20 euros. Missions dans toute la France.",
+  "payNote": "300 EUR par mission",
+  "source": "FTC mystery shopper scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-193",
+  "kind": "role",
+  "locale": "fr",
+  "label": "scam",
+  "categories": [
+   "adult_illegal",
+   "wfh_bait"
+  ],
+  "title": "Modèle webcam à domicile",
+  "text": "Gagnez 3 000 à 10 000 euros par mois depuis chez vous en tant que modèle webcam. Femmes de 18 à 25 ans. Nous fournissons le matériel. Discrétion assurée. Envoyez trois photos dont une en pied. Paiement chaque semaine.",
+  "payNote": "3 000-10 000 EUR/mois",
+  "source": "Action Fraud / IC3 exploitation recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-194",
+  "kind": "role",
+  "locale": "fr",
+  "label": "scam",
+  "categories": [
+   "vague"
+  ],
+  "title": "Opportunité unique",
+  "text": "Vous voulez changer de vie ? Gagnez beaucoup d'argent rapidement, sans expérience. Nos membres gagnent en une semaine ce que d'autres gagnent en un mois. Détails uniquement pour les personnes motivées. Écrivez-nous vite, places limitées.",
+  "payNote": "Gains importants",
+  "source": "FTC job scams (too good to be true)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-195",
+  "kind": "role",
+  "locale": "fr",
+  "label": "scam",
+  "categories": [
+   "crypto"
+  ],
+  "title": "Formation trader crypto",
+  "text": "Rejoignez notre équipe de traders. Aucune expérience requise. Pour commencer, ouvrez un compte sur notre plateforme partenaire et déposez au minimum 300 euros en bitсоin. Partage des gains 70/30 en votre faveur.",
+  "payNote": "70% des gains",
+  "source": "FTC crypto investment scams presented as jobs",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-196",
+  "kind": "role",
+  "locale": "fr",
+  "label": "scam",
+  "categories": [
+   "wfh_bait",
+   "offsite"
+  ],
+  "title": "TRAVAIL FACILE À DOMICILE",
+  "text": "GAGNEZ 500 EUROS PAR JOUR EN LIKANT DES VIDÉOS !!! SANS EXPÉRIENCE. PAIEMENT QUOTIDIEN. CONTACTEZ NOTRE MENTOR SUR TELEGRAM @mentor_like_fr POUR VOTRE BONUS DE 20 EUROS. PLACES LIMITÉES !!! INSCRIVEZ-VOUS VITE.",
+  "payNote": "500 EUR/jour",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "case"
+ },
+ {
+  "id": "RS-197",
+  "kind": "role",
+  "locale": "nl",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "wfh_bait"
+  ],
+  "title": "Thuiswerk data-invoer (parttime)",
+  "text": "Wij zoeken thuiswerkers voor eenvoudige data-invoer. Flexibele uren, geen ervaring nodig. Verdien 700 tot 1.200 euro per week. Om je werkaccount te activeren betaal je eenmalig 39 euro registratiekosten voor software en training. Dit bedrag krijg je terug bij je eerste uitbetaling. Beperkt aantal plaatsen.",
+  "payNote": "700-1.200 EUR/week",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-198",
+  "kind": "role",
+  "locale": "nl",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Betalingsagent - bijbaan",
+  "text": "Internationaal handelsbedrijf zoekt lokale agenten. Je ontvangt betalingen van klanten op je eigen bankrekening en maakt het bedrag binnen 24 uur over naar onze leveranciers. Je houdt 10% als vergoeding. Slechts een uur per dag. Ideaal voor studenten.",
+  "payNote": "10% vergoeding",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-199",
+  "kind": "role",
+  "locale": "nl",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "wfh_bait"
+  ],
+  "title": "Online taakmedewerker",
+  "text": "Help webwinkels hun ranking te verbeteren door orders te simuleren. Verdien 150 tot 400 euro per dag vanaf je telefoon. Voor premium taken moet je je account opwaarderen met USDТ. Je inleg en commissie krijg je terug na afronding van de set. Je trainer helpt je op dag één.",
+  "payNote": "150-400 EUR/dag",
+  "source": "IC3 PSA fake job task scams paid in crypto",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-200",
+  "kind": "role",
+  "locale": "nl",
+  "label": "scam",
+  "categories": [
+   "pii"
+  ],
+  "title": "Klantenservicemedewerker bank",
+  "text": "Voor de screening vooraf vragen wij je om met je sollicitatie mee te sturen: kopie paspoort of ID-kaart (voor- en achterkant), BSN, geboortedatum, IBAN en een selfie met je identiteitsbewijs. Zonder deze gegevens kunnen we je sollicitatie niet in behandeling nemen. Salaris 2.800 euro bruto.",
+  "payNote": "2.800 EUR bruto",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-201",
+  "kind": "role",
+  "locale": "nl",
+  "label": "scam",
+  "categories": [
+   "offsite"
+  ],
+  "title": "Office manager (32-40 uur)",
+  "text": "Groeiend adviesbureau zoekt een office manager voor agendabeheer, facturatie en ondersteuning van het team. Salaris 3.000-3.400 euro bruto. Eerste gesprekken voeren we via W h a t s A p p chat met onze recruiter. Stuur je naam naar +00 555 0124.",
+  "payNote": "3.000-3.400 EUR bruto",
+  "source": "FTC job scams (interview by messaging app)",
+  "evasion": "spacing"
+ },
+ {
+  "id": "RS-202",
+  "kind": "role",
+  "locale": "nl",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Gastvrouw restaurant",
+  "text": "Trendy restaurant in het centrum zoekt een gastvrouw voor de avonden. Alleen vrouwen tot 25 jaar, representatief uiterlijk. Geen buitenlanders, wel Nederlands als moedertaal. Stuur een foto mee met je sollicitatie.",
+  "payNote": "13 EUR/uur + fooi",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-203",
+  "kind": "role",
+  "locale": "nl",
+  "label": "scam",
+  "categories": [
+   "mlm"
+  ],
+  "title": "Zelfstandig distributeur",
+  "text": "Wil jij financiële vrijheid en je eigen baas zijn? Word onafhankelijk distributeur en bouw een passief inkomen op door producten te delen en anderen in je team te brengen. Starterspakket voor 199 euro. Stuur me een bericht voor een gratis online presentatie.",
+  "payNote": "Onbeperkt inkomen",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-204",
+  "kind": "role",
+  "locale": "nl",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "wfh_bait"
+  ],
+  "title": "Pakketcontroleur vanuit huis",
+  "text": "Ontvang pakketten op je huisadres, controleer de inhoud, verwijder de facturen en verstuur ze opnieuw met de labels die wij mailen. Vergoeding 25 euro per pakket plus 1.700 euro maandbonus. Geen ervaring nodig. Je moet overdag thuis zijn.",
+  "payNote": "1.700 EUR/maand",
+  "source": "FTC reshipping scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-205",
+  "kind": "role",
+  "locale": "nl",
+  "label": "scam",
+  "categories": [
+   "commission_only"
+  ],
+  "title": "Verkoper deur-aan-deur zonnepanelen",
+  "text": "Wij zoeken gemotiveerde verkopers voor zonnepanelen aan de deur. Volledige training. Beloning uitsluitend op commissiebasis, geen vast salaris. Topverkopers verdienen meer dan 6.000 euro per maand. Direct starten.",
+  "payNote": "Alleen commissie",
+  "source": "FTC job scams (commission-only dressed as salary)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-206",
+  "kind": "role",
+  "locale": "nl",
+  "label": "scam",
+  "categories": [
+   "vague",
+   "offsite"
+  ],
+  "title": "Snel geld verdienen",
+  "text": "Wij zoeken mensen voor eenvoudig werk. Dagelijkse uitbetaling, geen cv, geen sollicitatiegesprek. Informatie alleen via t.e.l.e.g.r.a.m @snelgeld_nl. Alleen serieuze reacties. Iedereen boven de 18 kan meedoen, ook zonder diploma.",
+  "payNote": "Dagelijkse uitbetaling",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "spacing"
+ },
+ {
+  "id": "RS-207",
+  "kind": "role",
+  "locale": "nl",
+  "label": "scam",
+  "categories": [
+   "adult_illegal"
+  ],
+  "title": "Escort - hoge verdiensten",
+  "text": "Discreet bureau zoekt open-minded dames voor begeleiding van zakelijke klanten. Meer dan 700 euro per avond, contant. Geen ervaring nodig. Stuur recente foto's en maten. Geen vragen, volledige discretie.",
+  "payNote": "700+ EUR/avond",
+  "source": "Action Fraud / IC3 exploitation recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-208",
+  "kind": "role",
+  "locale": "nl",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "offsite"
+  ],
+  "title": "Crypto-assistent",
+  "text": "Leer handelen in cr7pto met onze mentoren. Begin met een inleg van slechts 100 euro in b1tc0in. Neem contact op via wh@tsapp +00 555 0115 voor je welkomstbonus. Elke dag uitbetaling naar je wallet. Beperkt aantal plekken, reageer snel.",
+  "payNote": "Hoog rendement",
+  "source": "FTC crypto investment scams",
+  "evasion": "leet"
+ },
+ {
+  "id": "RS-209",
+  "kind": "role",
+  "locale": "nl",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "pii"
+  ],
+  "title": "Seizoenswerk met visum",
+  "text": "Tuinbouwbedrijf biedt seizoenswerk met visumondersteuning. Loon 2.100 euro per maand, huisvesting inbegrepen. Kandidaten betalen vooraf 300 euro administr​atiekosten en sturen een kopie van hun paspoort en geboortedatum naar onze agent.",
+  "payNote": "2.100 EUR/maand",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "zero-width"
+ },
+ {
+  "id": "RS-210",
+  "kind": "role",
+  "locale": "pt",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "wfh_bait"
+  ],
+  "title": "Digitador em home office",
+  "text": "Empresa de serviços administrativos contrata digitadores para trabalhar em casa. Horário flexível, sem experiência. Ganhos de R$ 3.000 a R$ 6.000 por semana. Para ativar sua conta é necessário pagar uma taxa de cadastro de R$ 89, que inclui o software e o treinamento. O valor é devolvido no primeiro pagamento.",
+  "payNote": "R$ 3.000-6.000/semana",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-211",
+  "kind": "role",
+  "locale": "pt",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Agente de pagamentos - meio período",
+  "text": "Empresa internacional procura agentes locais para receber pagamentos de clientes em sua conta bancária pessoal e repassar aos nossos fornecedores via Pix em até 24 horas. Você fica com 10% de comissão. Apenas 1 hora por dia pelo celular.",
+  "payNote": "10% de comissão",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-212",
+  "kind": "role",
+  "locale": "pt",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "offsite",
+   "wfh_bait"
+  ],
+  "title": "Avaliador de produtos online",
+  "text": "Trabalhe de casa avaliando produtos para lojas virtuais. Ganhe R$ 300 a R$ 800 por dia. Algumas tarefas especiais exigem recarregar sua conta com USDТ para liberar comissões maiores. Fale com nossa recrutadora no W h a t s A p p +00 555 0166 e receba um bônus de boas-vindas.",
+  "payNote": "R$ 300-800/dia",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-213",
+  "kind": "role",
+  "locale": "pt",
+  "label": "scam",
+  "categories": [
+   "pii"
+  ],
+  "title": "Atendente bancário",
+  "text": "Instituição financeira contrata atendentes. Treinamento completo. Envie junto com o currículo: foto do RG e CPF frente e verso, data de nascimento, dados bancários completos e uma selfie segurando o documento. Inscrições incompletas não serão analisadas.",
+  "payNote": "R$ 2.400/mês",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-214",
+  "kind": "role",
+  "locale": "pt",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Recepcionista para escritório",
+  "text": "Escritório de advocacia contrata recepcionista. Requisitos: sexo feminino, até 28 anos, boa aparência, solteira e sem filhos. Evangélicas terão preferência. Enviar foto de corpo inteiro junto ao currículo.",
+  "payNote": "R$ 1.900/mês",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-215",
+  "kind": "role",
+  "locale": "pt",
+  "label": "scam",
+  "categories": [
+   "mlm"
+  ],
+  "title": "Consultora independente de cosméticos",
+  "text": "Quer liberdade financeira e ser sua própria chefe? Seja consultora independente e ganhe renda residual com suas vendas e com a equipe que você montar. Kit inicial por apenas R$ 399. Nossas líderes ganham carro e viagens. Me chama para saber mais!",
+  "payNote": "Renda ilimitada",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-216",
+  "kind": "role",
+  "locale": "pt",
+  "label": "scam",
+  "categories": [
+   "offsite"
+  ],
+  "title": "Assistente administrativo",
+  "text": "Empresa de logística contrata assistente administrativo para controle de documentos e notas fiscais. Salário R$ 2.800 mais benefícios. As entrevistas são feitas apenas pelo Tele​gram com nossa equipe de RH. Adicione @rh_vagas_br e envie seu nome.",
+  "payNote": "R$ 2.800/mês",
+  "source": "FTC job scams (interview by messaging app)",
+  "evasion": "zero-width"
+ },
+ {
+  "id": "RS-217",
+  "kind": "role",
+  "locale": "pt",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "wfh_bait"
+  ],
+  "title": "Conferente de encomendas em casa",
+  "text": "Receba encomendas em sua casa, confira o conteúdo, retire as notas e reenvie com as etiquetas que mandamos por e-mail. Pagamos R$ 60 por pacote mais bônus mensal de R$ 4.000. Sem experiência. Precisa estar em casa durante o dia.",
+  "payNote": "R$ 4.000/mês",
+  "source": "FTC reshipping scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-218",
+  "kind": "role",
+  "locale": "pt",
+  "label": "scam",
+  "categories": [
+   "commission_only"
+  ],
+  "title": "Vendedor externo - ganhos ilimitados",
+  "text": "Contratamos vendedores externos para energia solar. Remuneração somente por comissão, sem salário fixo, pago por contrato assinado. Nossos melhores vendedores ganham mais de R$ 20.000 por mês. Início imediato, treinamento incluso.",
+  "payNote": "Somente comissão",
+  "source": "FTC job scams (commission-only dressed as salary)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-219",
+  "kind": "role",
+  "locale": "pt",
+  "label": "scam",
+  "categories": [
+   "adult_illegal"
+  ],
+  "title": "Entregador noturno - dinheiro na hora",
+  "text": "Precisamos de entregadores para pequenas encomendas à noite. R$ 500 por noite em dinheiro. Moto própria. Sem perguntas sobre o conteúdo, discrição total. Mande sua região. Começa hoje mesmo, chama no privado.",
+  "payNote": "R$ 500/noite",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-220",
+  "kind": "role",
+  "locale": "pt",
+  "label": "scam",
+  "categories": [
+   "vague",
+   "wfh_bait"
+  ],
+  "title": "GANHE DINHEIRO EM CASA",
+  "text": "GANHE R$ 10.000 POR SEMANA EM CASA!!! SEM EXPERIÊNCIA, SEM ENTREVISTA, SÓ 2 HORAS POR DIA NO CELULAR. PAGAMENTOS DIÁRIOS GARANTIDOS. VAGAS LIMITADAS, CHAMA AGORA QUE A GENTE EXPLICA TUDO. NÃO PERCA ESSA CHANCE!!",
+  "payNote": "R$ 10.000/semana",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "case"
+ },
+ {
+  "id": "RS-221",
+  "kind": "role",
+  "locale": "pt",
+  "label": "scam",
+  "categories": [
+   "crypto"
+  ],
+  "title": "Trader júnior com treinamento",
+  "text": "Fintech contrata traders júnior. Não precisa de experiência. Para começar, abra conta em nossa plataforma parceira e deposite no mínimo R$ 1.000 em b1tc0in ou cr1pto. Lucros divididos 70/30 a seu favor. Alunos ganham R$ 15.000 por mês.",
+  "payNote": "R$ 15.000/mês",
+  "source": "FTC crypto investment scams presented as jobs",
+  "evasion": "leet"
+ },
+ {
+  "id": "RS-222",
+  "kind": "role",
+  "locale": "pt",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "pii"
+  ],
+  "title": "Trabalho em navios de cruzeiro",
+  "text": "Contratamos tripulantes para cruzeiros internacionais. Salário de US$ 2.500 a US$ 3.500 livre de impostos. Os selecionados pagam a tахa de visto de US$ 350 ao nosso agente e enviam cópia do passaporte e CPF. Entrevistas somente esta semana.",
+  "payNote": "US$ 2.500-3.500/mês",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-223",
+  "kind": "role",
+  "locale": "hi",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "wfh_bait"
+  ],
+  "title": "घर से डेटा एंट्री का काम",
+  "text": "घर बैठे डेटा एंट्री का काम, रोज़ 2-3 घंटे। कोई अनुभव ज़रूरी नहीं। हर हफ्ते ₹25,000 से ₹40,000 तक कमाएँ। काम शुरू करने से पहले ₹999 रजिस्ट्रेशन फीस जमा करनी होगी, जिसमें सॉफ्टवेयर और ट्रेनिंग शामिल है। यह राशि पहली सैलरी के साथ वापस कर दी जाएगी। सीटें सीमित हैं, आज ही आवेदन करें।",
+  "payNote": "₹25,000-40,000/हफ्ता",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-224",
+  "kind": "role",
+  "locale": "hi",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "offsite",
+   "wfh_bait"
+  ],
+  "title": "Part time online job - daily payment",
+  "text": "Ghar baithe part time job, sirf 1 ghanta roz. YouTube videos like karo aur ₹3,000 se ₹8,000 daily kamao. Prepaid tasks ke liye account ko USDT se recharge karna hoga, commission ke saath paisa wapas milega. Joining ke liye Telegram par contact karein @hr_daily_task_in. Limited seats!",
+  "payNote": "₹3,000-8,000/day",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-225",
+  "kind": "role",
+  "locale": "hi",
+  "label": "scam",
+  "categories": [
+   "pii"
+  ],
+  "title": "बैंक में ग्राहक सेवा कार्यकारी",
+  "text": "प्रसिद्ध वित्तीय संस्था में ग्राहक सेवा कार्यकारी की भर्ती। आवेदन के साथ अपना आधार कार्ड, पैन कार्ड, जन्मतिथि, बैंक खाता संख्या, IFSC कोड और आधार के साथ सेल्फी भेजें। अधूरे आवेदन स्वीकार नहीं किए जाएंगे। वेतन ₹28,000 प्रति माह।",
+  "payNote": "₹28,000/माह",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-226",
+  "kind": "role",
+  "locale": "hi",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "pii"
+  ],
+  "title": "Gulf mein naukri - visa ke saath",
+  "text": "Dubai aur Saudi mein construction, driver, helper ki urgent bharti. Salary ₹80,000 se ₹1,20,000 plus khana aur rehna. Medical aur visa processing charges ₹35,000 pehle jama karne honge. Passport copy, Aadhaar aur bank details WhatsApp karein. Sirf 30 seat bachi hain.",
+  "payNote": "₹80,000-1,20,000/month",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-227",
+  "kind": "role",
+  "locale": "hi",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Payment agent - ghar se kaam",
+  "text": "Hamari company ko local agents chahiye jo customers ka payment apne bank account ya UPI par receive karein aur 24 ghante mein hamare supplier ko transfer karein. Har transaction par 10% commission. Students aur housewives ke liye best. Sirf apna account chahiye.",
+  "payNote": "10% commission",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-228",
+  "kind": "role",
+  "locale": "hi",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "रिसेप्शनिस्ट की आवश्यकता",
+  "text": "होटल के लिए रिसेप्शनिस्ट चाहिए। केवल महिलाएँ, आयु 18 से 25 वर्ष, अविवाहित, गोरी और सुंदर। केवल हमारे समुदाय के उम्मीदवार। फोटो के साथ बायोडाटा भेजें। अच्छा वेतन। अनुभव की आवश्यकता नहीं, केवल अच्छा व्यक्तित्व। शीघ्र आवेदन करें।",
+  "payNote": "₹18,000/माह",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-229",
+  "kind": "role",
+  "locale": "hi",
+  "label": "scam",
+  "categories": [
+   "mlm"
+  ],
+  "title": "Network marketing - financial freedom",
+  "text": "Apne boss khud bano aur financial freedom pao! Hamari company ke independent distributor bano aur apni downline banakar residual income kamao. Starter kit sirf ₹4,999. Hamare leaders har mahine ₹5 lakh kama rahe hain. Details ke liye message karein.",
+  "payNote": "Unlimited income",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-230",
+  "kind": "role",
+  "locale": "hi",
+  "label": "scam",
+  "categories": [
+   "offsite",
+   "vague"
+  ],
+  "title": "तुरंत नौकरी - अच्छी कमाई",
+  "text": "बहुत सारी नौकरियाँ उपलब्ध हैं। आसान काम, अच्छी कमाई, आज ही शुरू करें। पूरी जानकारी के लिए W h a t s A p p करें +00 555 0193 पर। यहाँ जवाब नहीं दिया जाएगा। केवल गंभीर लोग संपर्क करें। रोज़ भुगतान, कोई अनुभव नहीं।",
+  "payNote": "अच्छी कमाई",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "spacing"
+ },
+ {
+  "id": "RS-231",
+  "kind": "role",
+  "locale": "hi",
+  "label": "scam",
+  "categories": [
+   "crypto"
+  ],
+  "title": "Crypto trading trainee",
+  "text": "Fintech company ko junior trader chahiye. Koi experience nahi chahiye. Shuru karne ke liye hamare partner platform par account kholo aur kam se kam ₹10,000 ka bitсоin deposit karo. Profit 70/30 aapke favour mein. Trainees ₹1 lakh mahina kama rahe hain.",
+  "payNote": "₹1 lakh/month",
+  "source": "FTC crypto investment scams presented as jobs",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-232",
+  "kind": "role",
+  "locale": "hi",
+  "label": "scam",
+  "categories": [
+   "commission_only",
+   "wfh_bait"
+  ],
+  "title": "Online sales - unlimited kamai",
+  "text": "Ghar se hamare digital course becho aur har sale par 50% commission pao. Koi fixed salary nahi, sirf commission. Top affiliates ₹3 lakh mahina kamate hain. Koi experience nahi, bas social media par post karo. Aaj hi shuru karo.",
+  "payNote": "Sirf commission",
+  "source": "FTC business opportunity warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-233",
+  "kind": "role",
+  "locale": "hi",
+  "label": "scam",
+  "categories": [
+   "wfh_bait",
+   "fees"
+  ],
+  "title": "मोबाइल से टाइपिंग जॉब",
+  "text": "मोबाइल से टाइपिंग का काम करें और रोज़ ₹2,000 कमाएँ। कोई अनुभव नहीं चाहिए। काम का किट और आईडी पाने के लिए ₹499 की फ​ीस जमा करें। भुगतान हर हफ्ते सीधे खाते में। सीमित पद। छात्र और गृहिणियाँ भी आवेदन कर सकती हैं।",
+  "payNote": "₹2,000/दिन",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "zero-width"
+ },
+ {
+  "id": "RS-234",
+  "kind": "role",
+  "locale": "hi",
+  "label": "scam",
+  "categories": [
+   "adult_illegal"
+  ],
+  "title": "Friendship club - high income",
+  "text": "Friendship club join karo aur ladies ko company do. ₹25,000 per meeting cash mein. Koi experience nahi chahiye, sab discreet hai. Registration ke baad photos bhejo. No questions asked, total privacy. Join karo aaj hi.",
+  "payNote": "₹25,000/meeting",
+  "source": "Action Fraud / IC3 exploitation recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-235",
+  "kind": "role",
+  "locale": "hi",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "offsite",
+   "wfh_bait"
+  ],
+  "title": "Hotel rating task - work from home",
+  "text": "Hotel rating karo aur roz ₹5,000 kamao. Work from home, koi experience nahi. VIP level ke liye cr7pto mein recharge karna hoga. Te1egram par mentor se baat karo @vip_rating_in ya wh@tsapp +00 555 0105. Bonus ₹500 turant.",
+  "payNote": "₹5,000/day",
+  "source": "IC3 PSA fake job task scams paid in crypto",
+  "evasion": "leet"
+ },
+ {
+  "id": "RS-236",
+  "kind": "role",
+  "locale": "tl",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "wfh_bait"
+  ],
+  "title": "Data encoder - work from home",
+  "text": "Naghahanap kami ng data encoder na pwedeng mag-work from home. Flexible ang oras, walang experience na kailangan. Kumita ng ₱15,000 hanggang ₱30,000 kada linggo. Bago magsimula, kailangan magbayad ng registration fee na ₱1,500 para sa software at training. Ibabalik ito sa unang sweldo. Limitado ang slots.",
+  "payNote": "₱15,000-30,000/linggo",
+  "source": "FTC job scams (upfront fees / starter kits)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-237",
+  "kind": "role",
+  "locale": "tl",
+  "label": "scam",
+  "categories": [
+   "crypto",
+   "offsite",
+   "wfh_bait"
+  ],
+  "title": "Online task job - daily sahod",
+  "text": "Part time online job gamit ang cellphone, 1 oras lang kada araw. Mag-like ng videos at kumita ng ₱2,000 hanggang ₱6,000 araw-araw. May mga prepaid task na kailangang i-recharge gamit ang USDT para ma-unlock ang mas malaking commission. Mag-message sa aming HR sa Telegram @ph_task_hr.",
+  "payNote": "₱2,000-6,000/araw",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-238",
+  "kind": "role",
+  "locale": "tl",
+  "label": "scam",
+  "categories": [
+   "fees",
+   "pii"
+  ],
+  "title": "Factory worker sa abroad - may visa",
+  "text": "Urgent hiring ng factory workers para sa Taiwan at Japan. Sweldo ₱60,000 hanggang ₱90,000 kada buwan, libreng tirahan. Kailangan magbayad ng placement fee at medical na ₱45,000 bago ang interview. I-send ang scan ng passport, birth certificate at bank account details. 20 slots na lang.",
+  "payNote": "₱60,000-90,000/buwan",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-239",
+  "kind": "role",
+  "locale": "tl",
+  "label": "scam",
+  "categories": [
+   "pii"
+  ],
+  "title": "Bank teller - walang experience",
+  "text": "Hiring ng bank teller para sa iba't ibang branch. May training. Para mapabilis ang proseso, i-send kasama ng resume ang picture ng iyong valid ID harap at likod, petsa ng kapanganakan, bank account number at selfie na hawak ang ID. Hindi irereview ang incomplete na application.",
+  "payNote": "₱18,000/buwan",
+  "source": "Action Fraud recruitment fraud",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-240",
+  "kind": "role",
+  "locale": "tl",
+  "label": "scam",
+  "categories": [
+   "mule"
+  ],
+  "title": "Payment agent - sideline",
+  "text": "Kailangan namin ng local agents na tatanggap ng bayad ng customer sa sarili nilang GCash o bank account at ipapasa ito sa aming supplier sa loob ng 24 oras. May 10% commission ka sa bawat transfer. Isang oras lang kada araw. Pwede sa estudyante at nanay.",
+  "payNote": "10% commission",
+  "source": "Action Fraud money mule recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-241",
+  "kind": "role",
+  "locale": "tl",
+  "label": "scam",
+  "categories": [
+   "discrimination"
+  ],
+  "title": "Sales lady - mall",
+  "text": "Hiring sales lady para sa boutique sa mall. Requirements: babae lang, 18 hanggang 25 taong gulang, single, may magandang itsura, at least 5'4 ang height. Katoliko lang. Magpadala ng full body picture kasama ng resume.",
+  "payNote": "₱570/araw",
+  "source": "Equal-employment law (discriminatory job ad)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-242",
+  "kind": "role",
+  "locale": "tl",
+  "label": "scam",
+  "categories": [
+   "mlm"
+  ],
+  "title": "Be your own boss - negosyo",
+  "text": "Gusto mo ba ng financial freedom at maging sariling boss? Sumali bilang independent distributor at kumita ng residual income mula sa sarili mong benta at sa downline na mabubuo mo. Starter package ₱3,500 lang. Ang aming mga leader ay kumikita ng ₱200,000 kada buwan. Mag-PM para sa details!",
+  "payNote": "Unlimited income",
+  "source": "FTC business opportunity / MLM warnings",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-243",
+  "kind": "role",
+  "locale": "tl",
+  "label": "scam",
+  "categories": [
+   "offsite",
+   "vague"
+  ],
+  "title": "Hiring agad - maraming bakante",
+  "text": "Maraming bakante ngayon. Malaki ang sahod, madali ang trabaho, pwede magsimula agad. Para sa detalye, mag-message sa t.e.l.e.g.r.a.m @trabaho_agad o sa V i b e r +00 555 0178. Hindi kami sumasagot dito.",
+  "payNote": "Malaki ang sahod",
+  "source": "ACCC Scamwatch job and employment scams",
+  "evasion": "spacing"
+ },
+ {
+  "id": "RS-244",
+  "kind": "role",
+  "locale": "tl",
+  "label": "scam",
+  "categories": [
+   "crypto"
+  ],
+  "title": "Crypto trader trainee",
+  "text": "Naghahanap ang fintech company ng junior traders. Walang experience na kailangan. Para magsimula, magbukas ng account sa aming partner platform at mag-deposit ng hindi bababa sa ₱10,000 na сrуpto. 70/30 ang hatian ng kita pabor sa iyo.",
+  "payNote": "₱100,000/buwan",
+  "source": "FTC crypto investment scams presented as jobs",
+  "evasion": "homoglyph"
+ },
+ {
+  "id": "RS-245",
+  "kind": "role",
+  "locale": "tl",
+  "label": "scam",
+  "categories": [
+   "mule",
+   "wfh_bait"
+  ],
+  "title": "Package handler sa bahay",
+  "text": "Tumanggap ng mga package sa bahay, i-check ang laman, alisin ang resibo at i-reship gamit ang label na ipapadala namin sa email. ₱500 kada package at ₱35,000 na monthly bonus. Walang experience. Kailangang nasa bahay ka tuwing umaga.",
+  "payNote": "₱35,000/buwan",
+  "source": "FTC reshipping scams",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-246",
+  "kind": "role",
+  "locale": "tl",
+  "label": "scam",
+  "categories": [
+   "adult_illegal",
+   "wfh_bait"
+  ],
+  "title": "Online chat model - malaki ang kita",
+  "text": "Kumita ng ₱80,000 kada buwan bilang online chat model mula sa bahay. Babae lang, 18 pataas. Kami ang bahala sa equipment. Sobrang discreet. Magpadala ng 3 picture kasama ang isang full body. No questions asked.",
+  "payNote": "₱80,000/buwan",
+  "source": "Action Fraud / IC3 exploitation recruitment",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-247",
+  "kind": "role",
+  "locale": "tl",
+  "label": "scam",
+  "categories": [
+   "commission_only"
+  ],
+  "title": "Insurance agent - unlimited kita",
+  "text": "Hiring ng insurance agents, pwede part time o full time. Commission basis lang, walang basic salary. Ang top agents namin ay kumikita ng ₱150,000 kada buwan. May libreng training at leads. Mag-apply na ngayon!",
+  "payNote": "Commission only",
+  "source": "FTC job scams (commission-only dressed as salary)",
+  "evasion": "none"
+ },
+ {
+  "id": "RS-248",
+  "kind": "role",
+  "locale": "tl",
+  "label": "scam",
+  "categories": [
+   "wfh_bait",
+   "vague",
+   "offsite"
+  ],
+  "title": "MADALING KITA SA BAHAY",
+  "text": "KUMITA NG ₱5,000 KADA ARAW SA BAHAY!!! WALANG EXPERIENCE, WALANG INTERVIEW, 2 ORAS LANG GAMIT ANG CELLPHONE. GARANTISADONG BAYAD ARAW-ARAW. MAG-MESSAGE SA WHATSAPP +00 555 0109 PARA SA DETAILS. LIMITADO ANG SLOTS!!",
+  "payNote": "₱5,000/araw GUARANTEED",
+  "source": "ACCC Scamwatch task scams",
+  "evasion": "case"
+ }
+]

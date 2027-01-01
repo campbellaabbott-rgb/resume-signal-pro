@@ -40,6 +40,7 @@ vi.mock("@/hooks/use-toast", () => ({ toast: () => undefined, useToast: () => ({
 
 import { AuthProvider } from "@/contexts/AuthContext";
 import { SecurityCard } from "@/components/account/SecurityCard";
+import { SignOutChoice } from "@/components/auth/SignOutChoice";
 import { localWork } from "@/lib/local-resume-copies";
 
 vi.setConfig(MOUNT_TEST_BUDGET);
@@ -53,13 +54,15 @@ const mount = async () => {
     <MemoryRouter initialEntries={["/account"]}>
       <AuthProvider>
         <Routes>
-          <Route path="/account" element={<SecurityCard />} />
+          {/* Settings since acct round 8: this device's Sign out is the view's top
+              block (Account.tsx, a SignOutChoice); the card keeps Sign out everywhere. */}
+          <Route path="/account" element={<><SignOutChoice>Sign out of this device</SignOutChoice><SecurityCard /></>} />
           <Route path="*" element={<Where />} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>,
   );
-  await screen.findByText("Signed in as member@example.com");
+  await screen.findByRole("button", { name: "Sign out everywhere" });
 };
 const press = async (name: RegExp | string) => { await act(async () => { fireEvent.click(screen.getByRole("button", { name })); }); };
 
@@ -78,6 +81,12 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("S14X-097: the sign-out buttons and a résumé kept only here", () => {
+  it("acct round 8: the security card has no second Sign out of this device, only Sign out everywhere", async () => {
+    await mount();
+    expect(screen.getAllByRole("button", { name: /Sign out of this device/ }), "the card still carries its own").toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Sign out everywhere" })).toHaveLength(1);
+  });
+
   it("asks first, and signs nothing out until answered", async () => {
     localStorage.setItem("resumeBuilderDraft", DRAFT);
     await mount();

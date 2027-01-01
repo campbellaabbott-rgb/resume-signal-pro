@@ -6,6 +6,10 @@
 // again. Now the sign-in comes back to this page with its filters
 // (/auth?next=<this address>), and the click is remembered for an hour and
 // done once, when the reader is back signed in.
+//
+// Since growth round 4 (2026-12-28) Save, Alert me and Watch need no sign-in
+// at all (a device save; the no-account email alert). Prepare still asks, and
+// still comes back with the filters: the source check below keeps that.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -36,7 +40,7 @@ function stubTable(table: string) {
   return th;
 }
 
-import Jobs from "@/pages/Jobs";
+import Jobs, { DEVICE_SAVED_JOBS_KEY } from "@/pages/Jobs";
 
 vi.setConfig(MOUNT_TEST_BUDGET);
 
@@ -84,14 +88,17 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("a sign-in the board asked for finishes the click that asked", () => {
-  it("signed out, Save sends the reader to sign in with the way back to this page and its filters", async () => {
+  // GROWTH ROUND 4 (2026-12-28): a signed-out Save no longer leaves the page
+  // for /auth (most readers sent there never came back). The posting is kept
+  // on this device, and a signed-in visit asks to add it to the tracker
+  // ("Add" writes it once; review M2). The protection is the same: the click is not lost, and it is done
+  // exactly once.
+  it("signed out, Save keeps the posting on this device and stays on the board", async () => {
     mount("/jobs?mode=remote");
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Save Analyst 1" }).length).toBeGreaterThan(0), SLOW);
     fireEvent.click(screen.getAllByRole("button", { name: "Save Analyst 1" })[0]);
-    const next = await screen.findByTestId("auth", undefined, SLOW);
-    const back = new URLSearchParams(next.textContent ?? "").get("next") ?? "";
-    expect(back, "the sign-in had no way back to the board").toMatch(/^\/jobs\?/);
-    expect(new URLSearchParams(back.split("?")[1]).get("mode"), "the way back lost the reader's filter").toBe("remote");
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(DEVICE_SAVED_JOBS_KEY) ?? "[]").map((j: { id: string }) => j.id)).toEqual(["greenhouse:acme:1001"]), SLOW);
+    expect(screen.queryByTestId("auth"), "a signed-out Save sent the reader away to sign in").toBeNull();
     expect(saves()).toEqual([]);
   });
 
@@ -99,17 +106,31 @@ describe("a sign-in the board asked for finishes the click that asked", () => {
     mount("/jobs");
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Save Analyst 1" }).length).toBeGreaterThan(0), SLOW);
     fireEvent.click(screen.getAllByRole("button", { name: "Save Analyst 1" })[0]);
-    await screen.findByTestId("auth", undefined, SLOW);
+    await waitFor(() => expect(localStorage.getItem(DEVICE_SAVED_JOBS_KEY)).not.toBeNull(), SLOW);
     cleanup();
     auth.value = { user: { id: "u1" }, session: { user: { id: "u1" }, access_token: "t" } };
     mount("/jobs");
-    await waitFor(() => expect(saves().length, "the click that sent the reader to sign in was never done").toBe(1), SLOW);
-    expect(saves()[0].row).toMatchObject({ job_id: "greenhouse:acme:1001" });
+    // ASKED, NOT IMPORTED (review M2): nothing is written until "Add".
+    const add = await screen.findByRole("button", { name: "Add" }, SLOW);
+    expect(saves(), "the kept posting was written before the reader was asked").toEqual([]);
+    fireEvent.click(add);
+    await waitFor(() => expect(saves().length, "the posting kept on the device never reached the tracker").toBe(1), SLOW);
+    await waitFor(() => expect(localStorage.getItem(DEVICE_SAVED_JOBS_KEY), "a moved posting stayed on the device").toBeNull(), SLOW);
+    expect(saves()[0].row).toMatchObject({ job_id: "greenhouse:acme:1001", status: "saved", user_id: "u1" });
     cleanup();
     mount("/jobs");
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Save Analyst 0" }).length).toBeGreaterThan(0), SLOW);
     await new Promise((r) => setTimeout(r, 200));
-    expect(saves().length, "the remembered click was done twice").toBe(1);
+    expect(saves().length, "the kept save was written twice").toBe(1);
+  });
+
+  it("a sign-in the board still asks for (Prepare) comes back to this page with its filters, and keeps the click", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/pages/Jobs.tsx", "utf8");
+    const fn = src.slice(src.indexOf("const requireAuth = "), src.indexOf("const saveJob = "));
+    expect(fn).toContain("stashBoardAction(action)");
+    expect(fn).toContain("navigate(`/auth?next=${encodeURIComponent(window.location.pathname + window.location.search)}`)");
+    expect(src).toMatch(/return requireAuth\(\{ kind: "prepare"/);
   });
 
   it("control: a signed-in visit with nothing remembered saves nothing", async () => {

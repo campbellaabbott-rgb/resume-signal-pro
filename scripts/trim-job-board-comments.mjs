@@ -19,6 +19,10 @@
  * comment line, trimmed; a block by a `block:<phrase>` line naming text inside it) stays, for the guards that read a reason beside its
  * code. The file's code is proved unchanged: every comment stripped from both
  * versions, whitespace collapsed, the two must be equal, or nothing is written.
+ *
+ * The pointer names only the section's id (#n2027), not its whole heading
+ * slug: the heading starts with that id and the guards resolve a pointer by it
+ * (free-jobs round 4, 2026-12-30: the slugs weighed ~46 KB of the upload).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -103,7 +107,7 @@ for (let i = 0; i < lines.length;) {
     const indent = run[0].slice(0, run[0].length - run[0].trimStart().length);
     const codeLine = (lines.slice(j).find((l) => l.trim() && !l.trim().startsWith("//") && !l.trim().startsWith("/*") && !l.trim().startsWith("*")) ?? "").trim();
     const slug = `n${String(next++).padStart(3, "0")}-${slugOf(codeLine)}`;
-    const pointer = `${indent}// Rationale: docs/job-board-index-notes.md#${slug}`;
+    const pointer = `${indent}// Rationale: docs/job-board-index-notes.md#${slug.split("-")[0]}`;
     out.push(pointer);
     const body = run
       .map((l) => l.trim().replace(/^\/\*\*?\s?/, "").replace(/\s*\*\/$/, "").replace(/^\* ?/, "").replace(/^\*$/, ""))
@@ -130,7 +134,7 @@ for (let i = 0; i < lines.length;) {
   const indent = run[0].slice(0, run[0].length - run[0].trimStart().length);
   const codeLine = (lines.slice(j).find((l) => l.trim() && !l.trim().startsWith("//")) ?? "").trim();
   const slug = `n${String(next++).padStart(3, "0")}-${slugOf(codeLine)}`;
-  const pointer = `${indent}// Rationale: docs/job-board-index-notes.md#${slug}`;
+  const pointer = `${indent}// Rationale: docs/job-board-index-notes.md#${slug.split("-")[0]}`;
   out.push(pointer, ...tail);
   const body = run.map((l) => l.trim().replace(/^\/\/ ?/, "")).join("\n").replace(/^## /gm, " ## ");
   sections.push(`## ${slug}\n\nIn \`${relFile}\`, above: \`${codeLine.slice(0, 140).replace(/`/g, "'")}\`\n\n${body}\n`);

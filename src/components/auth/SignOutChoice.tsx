@@ -23,9 +23,18 @@ type Props = {
   children: ReactNode;
   /** Where the page goes once signed out. */
   after?: string;
+  /**
+   * Work the page must finish while the session still holds (accounts-tools
+   * round 2, L2): the account's tracker deletes waiting out their Undo window
+   * are sent here, so a sign-out inside it does not fail them after.
+   */
+  beforeSignOut?: () => Promise<unknown> | unknown;
 };
 
-export function SignOutChoice({ everywhere = false, className, children, after = "/" }: Props) {
+/** The longest a sign-out waits for the page's own work before it goes ahead. */
+const BEFORE_SIGN_OUT_MS = 5_000;
+
+export function SignOutChoice({ everywhere = false, className, children, after = "/", beforeSignOut }: Props) {
   const { t } = useTranslation();
   useAuthStrings();
   const navigate = useNavigate();
@@ -46,6 +55,20 @@ export function SignOutChoice({ everywhere = false, className, children, after =
   const leave = async (keepLocalDrafts: boolean) => {
     setBusy(true);
     try {
+      // What the page still owes the server goes first; its failure never stops the sign-out.
+      // Round 2 review: it is waited for at most BEFORE_SIGN_OUT_MS, so a send
+      // that never answers (a stalled network) cannot hold the person signed in.
+      if (beforeSignOut) {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const work = Promise.resolve().then(() => beforeSignOut());
+        work.catch(() => { /* a late failure after the wait is the page's to say */ });
+        try {
+          await Promise.race([
+            work,
+            new Promise((done) => { timer = setTimeout(done, BEFORE_SIGN_OUT_MS); }),
+          ]);
+        } catch { /* the page has said what failed */ } finally { clearTimeout(timer); }
+      }
       if (everywhere) await signOutEverywhere({ keepLocalDrafts });
       else await signOut({ keepLocalDrafts });
     } finally {

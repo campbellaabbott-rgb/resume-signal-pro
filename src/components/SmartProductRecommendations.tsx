@@ -97,6 +97,7 @@ export function SmartProductRecommendations({ onSelectProduct, className }: Smar
           return (
             <Card 
               key={rec.productId}
+              data-track={`product-recommendation:${rec.productId}`}
               className={cn(
                 "relative overflow-hidden transition-all hover:shadow-md cursor-pointer group",
                 rec.priority === 'high' && "ring-1 ring-primary/50"

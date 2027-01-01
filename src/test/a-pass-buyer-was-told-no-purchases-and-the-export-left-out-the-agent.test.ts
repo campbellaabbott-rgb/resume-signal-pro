@@ -141,6 +141,14 @@ describe("the export collects every record the account can read about itself", (
     expect(calls.find((c) => c.table === "shortlist_roles")?.key).toBe("owner_id");
   });
 
+  it("carries a tracker row's private notes (acct round 9, U10): every column of the row, the notes too", async () => {
+    const { client } = fakeClient({
+      user_applications: [{ id: "a1", user_id: USER_ID, company: "Acme", notes: "Recruiter: Jane. Next: references by Friday." }],
+    }, []);
+    const out = await collectAccountExport(client, USER_ID);
+    expect(out.applications).toEqual([expect.objectContaining({ id: "a1", notes: "Recruiter: Jane. Next: references by Friday." })]);
+  });
+
   it("names a table it could not read instead of exporting it as empty", async () => {
     const client: ExportClient = {
       from: () => {

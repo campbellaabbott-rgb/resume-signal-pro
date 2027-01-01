@@ -72,12 +72,20 @@ describe("the four D7 company pages are one named list", () => {
 describe("main's ceiling rotated Martin Brower out (the defect, measured)", () => {
   it("without the pin, Martin Brower (107, under half of the 299 cut) is not chosen, even counted as indexable today", () => {
     const keep = new Set(["jobportal.martinbrower.com", "talent.reyesholdings.com", "icfcjb~ocs~CX_1", "eexs~us2~CX_3001"]);
-    const chosen = tokens(selectLanders(facet, { openOf, max: 500, keep }));
+    // The ratio rule as main had it (keepFloor: 0, the floor came 2026-12-06).
+    const chosen = tokens(selectLanders(facet, { openOf, max: 500, keep, keepFloor: 0 }));
     expect(chosen).toHaveLength(500);
     expect(chosen).not.toContain("jobportal.martinbrower.com");
     expect(chosen).not.toContain("eexs~us2~CX_3001");
     // Reyes Beverage Group (269) still clears half the cut, and Honeywell is in the plain top 500.
     expect(chosen).toEqual(expect.arrayContaining(["talent.reyesholdings.com", "icfcjb~ocs~CX_1"]));
+  });
+
+  it("with the live-page floor (SEO audit 2026-12-06, upgrade 4), Martin Brower's 107 roles keep it even unpinned; LCS's 13 do not", () => {
+    const keep = new Set(["jobportal.martinbrower.com", "talent.reyesholdings.com", "icfcjb~ocs~CX_1", "eexs~us2~CX_3001"]);
+    const chosen = tokens(selectLanders(facet, { openOf, max: 500, keep }));
+    expect(chosen).toContain("jobportal.martinbrower.com");
+    expect(chosen).not.toContain("eexs~us2~CX_3001");
   });
 });
 
@@ -137,7 +145,9 @@ describe("the bake pins the list when it chooses its company pages", () => {
   const GEN = readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8");
   it("imports D7_TRUSTED_COMPANY_TOKENS and passes it as `pin` to the bakeLanders call that sets LANDERS", () => {
     expect(GEN).toMatch(/import \{[^}]*\bD7_TRUSTED_COMPANY_TOKENS\b[^}]*\} from "\.\/prerender-pages\.mjs";/);
-    const call = /const LANDERS = bakeLanders\([^;]*?\}\);/.exec(GEN);
+    // Get-found round 13: the call sits in landersWith (the growth switch), and LANDERS is its answer.
+    expect(GEN).toMatch(/const LANDERS = landersWith\(GROWTH_LIVE\);/);
+    const call = /const landersWith = \(growth\) => bakeLanders\([^;]*?\}\);/.exec(GEN);
     expect(call, "the LANDERS call").not.toBeNull();
     expect(call![0]).toMatch(/\bpin: new Set\(D7_TRUSTED_COMPANY_TOKENS\)/);
     expect(call![0]).toMatch(/\bkeep: INDEXABLE_TODAY_TOKENS\b/);

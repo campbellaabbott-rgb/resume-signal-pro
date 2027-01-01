@@ -138,17 +138,39 @@ export const STATE_ALIASES: Record<string, { names: string[]; keepRaw: boolean }
   "on": { names: ["Ontario", ", ON"], keepRaw: false },
   "prince edward island": { names: ["Prince Edward Island", ", PE"], keepRaw: false },
   "pe": { names: ["Prince Edward Island", ", PE"], keepRaw: false },
-  "quebec": { names: ["Quebec", ", QC"], keepRaw: false },
+  "quebec": { names: ["Quebec", ", QC", "Québec"], keepRaw: false },
+  "québec": { names: ["Quebec", ", QC", "Québec"], keepRaw: false },
   "qc": { names: ["Quebec", ", QC"], keepRaw: false },
   "saskatchewan": { names: ["Saskatchewan", ", SK"], keepRaw: false },
   "sk": { names: ["Saskatchewan", ", SK"], keepRaw: false },
 };
+
+/** The metros below, by size on the board (measured 2026-12-19). The city first: it is the canonical name. */
+export const CHICAGO_METRO = [
+  "Chicago", "Naperville", "Schaumburg", "Arlington Heights", "Oak Brook", "Northbrook", "Glenview", "Skokie",
+  "Mettawa", "Downers Grove", "Orland Park", "Bolingbrook", "Romeoville", "Waukegan", "Des Plaines", "Vernon Hills",
+  "Hoffman Estates",
+];
+/**
+ * Bastrop, TX, written only with its state (2026-12-19): the board's 271 Bastrop postings read "Bastrop, TX",
+ * "Bastrop, Texas", "TX - Bastrop" and "USA - TX - Bastrop - ..."; one reads "Bastrop, LA", which none of these holds.
+ */
+export const BASTROP_TX = ["Bastrop, TX", "Bastrop, Texas", "TX - Bastrop"];
+export const AUSTIN_METRO = ["Austin", "Round Rock", "Cedar Park", "Pflugerville", "Leander", "Lakeway", "Bee Cave", ...BASTROP_TX];
+export const DENVER_METRO = ["Denver", "Broomfield", "Arvada", "Highlands Ranch", "Greenwood Village", "Lone Tree", "Boulder"];
+/** Which state a metro is in: "Chicago, IL" is the metro, "Austin, MN" is not (query-place.ts). */
+export const METRO_STATE: Record<string, string> = { chicago: "IL", chicagoland: "IL", austin: "TX", denver: "CO", bastrop: "TX" };
 
 export const METRO_ALIASES: Record<string, { names: string[]; keepRaw: boolean; anchor?: string }> = {
   nyc: { names: ["New York"], keepRaw: true },
   "new york city": { names: ["New York"], keepRaw: false },
   sf: { names: ["San Francisco"], keepRaw: false },
   "bay area": { names: ["San Francisco", "Oakland", "San Jose"], keepRaw: false },
+  // How people and LinkedIn write it. Measured live 2026-12-14 through the
+  // connector: "nurse" in "Bay Area" 135, in "San Francisco Bay Area" ZERO (the
+  // literal string is on 2 postings). "San Francisco" already holds the literal.
+  "san francisco bay area": { names: ["San Francisco", "Oakland", "San Jose"], keepRaw: false },
+  "sf bay area": { names: ["San Francisco", "Oakland", "San Jose"], keepRaw: false },
   la: { names: ["Los Angeles"], keepRaw: false },
   philly: { names: ["Philadelphia"], keepRaw: false },
   atl: { names: ["Atlanta"], keepRaw: false },
@@ -156,42 +178,31 @@ export const METRO_ALIASES: Record<string, { names: string[]; keepRaw: boolean; 
   nola: { names: ["New Orleans"], keepRaw: false },
   "the city": { names: ["New York"], keepRaw: false },
 
+  // A CITY IS ITS COMMUTE (2026-12-19). The owner's 30-day search record
+  // names Chicago, IL as the most-searched place (32), then Colorado (17),
+  // Austin, TX (12) and New York (7), and a Chicago staff accountant found
+  // ONE posting: Chicago-area employers list Schaumburg, Naperville, Oak
+  // Brook. Each metro is the city plus its sixteen (or fewer) largest
+  // suburbs on this board, every one MEASURED LIVE that day for a namesake
+  // elsewhere: Joliet (Joliette, QC), Lisle (CarLISLE), Lombard (Lombardy),
+  // Deerfield (Deerfield Beach, FL), Wheaton (MD), Rosemont (MN), Lake Forest
+  // (CA), Aurora, Elgin, Elmhurst, Itasca, Evanston; Georgetown, San Marcos,
+  // Kyle; Englewood, Littleton, Westminster, Centennial, Golden, Lakewood,
+  // Thornton, Louisville were all left out for one. The search says back
+  // every name it used (locationSearched), so a reader sees the widening.
+  chicago: { names: CHICAGO_METRO, keepRaw: false },
+  chicagoland: { names: CHICAGO_METRO, keepRaw: false },
+  austin: { names: AUSTIN_METRO, keepRaw: false },
+  denver: { names: DENVER_METRO, keepRaw: false },
+  // Bastrop alone is Bastrop, TX: "Bastrop, LA" (and "Bastrop LA") stays Louisiana through METRO_STATE.
+  bastrop: { names: BASTROP_TX, keepRaw: false },
+
   // A CITY WRITTEN IN ITS OWN LANGUAGE IS A DIFFERENT STRING, AND SUBSTRING
   // MATCHING CANNOT BRIDGE THAT. Nothing connects "Munich" to "München" — a
   // visitor sees whichever spelling their own vocabulary happens to share with
   // the employer's HR system, and never learns the rest exists.
   //
-  // MEASURED LIVE 2026-08-22 (fresh, present postings), English form vs local:
-  //   Bangalore  3,074  /  Bengaluru 3,181   — either speller misses about half
-  //   Munich       966  /  München     757
-  //   Warsaw     1,017  /  Warszawa    265
-  //   Milan        642  /  Milano      240
-  //   Lisbon       535  /  Lisboa      163
-  //   Prague       449  /  Praha       113
-  //   Florence     425  /  Firenze      17
-  //   Geneva       351  /  Genève       48
-  //   Brussels     314  /  Bruxelles   124
-  //   Vienna       294  /  Wien        193
-  //   Zurich       288  /  Zürich      178
-  //   Copenhagen   206  /  København    39
-  //   Cologne      119  /  Köln        346   — the English speller sees 26%
-  //   Krakow       398  /  Kraków      148
-  //   Gothenburg    42  /  Göteborg     18
-  //
-  // EVERY LOCAL FORM WAS CHECKED FOR SUBSTRING POISON before being listed, the
-  // same test that keeps "LA" from matching "Plain City". Each of the forms
-  // below returns only its own city.
-  //
-  // ROME IS DELIBERATELY ABSENT. "%Roma%" looked like the biggest win in the
-  // set at 1,270 hits and is almost entirely ROMANIA — Bucharest, Cluj-Napoca,
-  // Timișoara. Anchoring it as "Roma," survives Romania but still collects
-  // "Roma, QLD, Australia" and "VIA ROMA," in Talamona, for 70 hits. A filter
-  // that answers "Rome" with Bucharest is worse than one that answers with
-  // less, so Rome keeps the plain substring it already had.
-  //
-  // Mumbai/Bombay and The Hague/Den Haag are absent for the opposite reason:
-  // the alternate spelling returns ZERO postings, so the entry would be dead
-  // weight pretending to be coverage.
+  // Counts, and why Rome, Mumbai and The Hague are absent: docs/job-board-index-notes.md#n2054-cities-in-their-own-language
   munich: { names: ["Munich", "München"], keepRaw: false },
   "münchen": { names: ["Munich", "München"], keepRaw: false, anchor: "Germany" },
   muenchen: { names: ["Munich", "München"], keepRaw: false, anchor: "Germany" },
@@ -229,6 +240,11 @@ export const METRO_ALIASES: Record<string, { names: string[]; keepRaw: boolean; 
   bangalore: { names: ["Bangalore", "Bengaluru"], keepRaw: false },
   bengaluru: { names: ["Bangalore", "Bengaluru"], keepRaw: false, anchor: "India" },
 };
+/** One city, with and without its accents: either spelling searches both (2026-12-21; "Dusseldorf" found 91 of 554). */
+for (const pair of "Montreal Montréal|Dusseldorf Düsseldorf|Nuremberg Nürnberg|Bogota Bogotá|Medellin Medellín|Malaga Málaga|Malmo Malmö|Wroclaw Wrocław|Gdansk Gdańsk|Poznan Poznań|Lodz Łódź|Queretaro Querétaro|Bucharest București|Sao_Paulo São_Paulo".split("|")) {
+  const names = pair.split(" ").map((n) => n.replace("_", " "));
+  for (const n of names) METRO_ALIASES[n.toLowerCase()] = { names, keepRaw: false };
+}
 
 /**
  * Expand a typed location into the strings actually worth searching.
@@ -285,13 +301,37 @@ export function rankedLocationParam(raw: unknown): string | null {
   return joined || null;
 }
 
+/**
+ * "Greater Boston Area", "Atlanta Metro", "Greater London": the place inside a
+ * region's wrapper words, or null. The core is a substring of what was typed,
+ * so every posting the typed string matched, the core matches too: this only
+ * widens, from the handful of postings that spell the wrapper out to the city
+ * they are in (2026-12-14, the connector sweep). Three letters at least, so a
+ * wrapper never leaves a two-letter code to match inside words.
+ */
+export function regionCore(clean: string): string | null {
+  const core = clean
+    .replace(/^greater\s+/i, "")
+    .replace(/\s+(?:metropolitan\s+area|metro\s+area|metro|area)$/i, "")
+    .trim();
+  return core !== clean && core.length >= 3 ? core : null;
+}
+
 export function locationTerms(raw: unknown): { terms: string[]; expandedFrom: string | null } {
   const clean = sanitizeTerm(foldTypedApostrophes(String(raw ?? "")));
   if (!clean) return { terms: [], expandedFrom: null };
   // Metro first: "NYC" and "LA" are cities, not states, and must not be
   // shadowed by a same-spelled code.
   const hit: { names: string[]; keepRaw: boolean; anchor?: string } | undefined = METRO_ALIASES[clean.toLowerCase()] ?? STATE_ALIASES[clean.toLowerCase()];
-  if (!hit) return { terms: [clean], expandedFrom: null };
+  if (!hit) {
+    const core = regionCore(clean);
+    if (!core) return { terms: [clean], expandedFrom: null };
+    // "Greater NYC" is NYC's names; "Greater Seattle Area" is Seattle. Never a state code ("Greater CA" stays as typed).
+    const inner: { names: string[]; keepRaw: boolean; anchor?: string } | undefined = METRO_ALIASES[core.toLowerCase()] ?? (core.length > 2 ? STATE_ALIASES[core.toLowerCase()] : undefined);
+    if (!inner) return { terms: [core], expandedFrom: clean };
+    const innerNames = inner.anchor ? inner.names.map((n) => n.toLowerCase() === core.toLowerCase() ? n : `${n}@${inner.anchor}`) : inner.names;
+    return { terms: inner.keepRaw ? [core, ...innerNames] : [...innerNames], expandedFrom: clean };
+  }
   // S13-006: a city typed in its own language binds every other name to its country, "Vienna@Austria" (n1416).
   const names = hit.anchor ? hit.names.map((n) => n.toLowerCase() === clean.toLowerCase() ? n : `${n}@${hit.anchor}`) : hit.names;
   return {

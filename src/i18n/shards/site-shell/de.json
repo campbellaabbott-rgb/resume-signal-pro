@@ -1,5 +1,6 @@
 {
   "siteShell": {
+    "skipToMain": "Zum Hauptinhalt springen",
     "crashHome": "Zur Startseite",
     "newVersion": {
       "loading": "Die neue Version wird geladen …",
@@ -24,6 +25,28 @@
       "errors": "Fehlerprotokoll",
       "healthCheck": "Systemprüfung",
       "scanMetrics": "Scan-Kennzahlen"
+    },
+    "share": {
+      "group": "Diese Seite teilen",
+      "copy": "Link kopieren",
+      "copied": "Kopiert",
+      "copiedSaid": "Link kopiert",
+      "native": "Teilen…",
+      "failed": "Der Link konnte nicht kopiert werden. Er ist im Feld unten markiert: Kopieren Sie ihn von dort.",
+      "manualLabel": "Link zu dieser Seite",
+      "failedShort": "Der Link konnte nicht kopiert werden",
+      "email": "Per E-Mail senden",
+      "emailHint": "(öffnet Ihr E-Mail-Programm)",
+      "emailBody": "Das habe ich auf Resume Booster gefunden und dabei an dich gedacht:",
+      "emailBodyPosting": "Diese Stelle habe ich auf Resume Booster gefunden und dabei an dich gedacht:"
+    },
+    "alert": {
+      "labelRemoteUs": "Homeoffice-Jobs in den USA",
+      "labelRemote": "Homeoffice-Jobs",
+      "labelFieldIn": "{{field}}-Jobs in {{place}}",
+      "labelIn": "Jobs in {{place}}",
+      "nameRole": "Kostenlose E-Mail-Alarme für eine Stelle Ihrer Wahl",
+      "poolCut": "Dieser Alarm beobachtet die ersten 12 der {{n}} Jobbörsen dieses Arbeitgebers."
     }
   }
 }

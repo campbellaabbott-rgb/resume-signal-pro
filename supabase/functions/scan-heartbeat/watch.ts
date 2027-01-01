@@ -119,13 +119,27 @@ export const HEARTBEAT_PING_ENV = "HC_HEARTBEAT_PING_URL";
 /**
  * THE OTHER HALF OF THE DEAD-MAN PAIR. mail-watch (every 15 minutes) alarms
  * when the heartbeat's cron stops; the heartbeat alarms when mail-watch's run
- * stamp (job_board_meta mail_watch_run) is older than three of its runs. No
- * stamp at all is no verdict: mail-watch has not run here yet.
+ * stamp (job_board_meta mail_watch_run) is older than three of its runs.
+ *
+ * NO STAMP AT ALL FAILS TOO (bug round of 2026-11-19, BA1031-W4). It was no
+ * verdict ("mail-watch has not run here yet"), which held only before
+ * mail-watch was deployed; it has run every 15 minutes for weeks since, so a
+ * mail-watch that never writes its stamp (a renamed key, a write that fails
+ * every run, a job aimed at the wrong function) was a skip forever, and the
+ * alarms on mail that stopped, bounced or never left went silent with nothing
+ * said. A stamp the row holds but no date can be read from fails the same way.
  */
 export const MAIL_WATCH_STALE_MIN = 45;
-export function mailWatchCheck(updatedAt: string | null | undefined, now = Date.now()): { passed: boolean; error?: string } | null {
+export function mailWatchCheck(updatedAt: string | null | undefined, now = Date.now()): { passed: boolean; error?: string } {
   const at = Date.parse(String(updatedAt ?? ""));
-  if (!Number.isFinite(at)) return null;
+  if (!Number.isFinite(at)) {
+    return {
+      passed: false,
+      error: updatedAt === null || updatedAt === undefined || updatedAt === ""
+        ? "mail-watch has never written its run stamp (job_board_meta mail_watch_run): it runs every 15 minutes, so its alarms on mail that stopped, bounced or never left are not running"
+        : `mail-watch's run stamp holds no readable time (${String(updatedAt).slice(0, 40)}): when it last ran cannot be told, so its alarms cannot be trusted to be running`,
+    };
+  }
   const age = Math.max(0, Math.floor((now - at) / 60_000));
   return age <= MAIL_WATCH_STALE_MIN
     ? { passed: true }
@@ -203,6 +217,30 @@ export const FACETS_STALE_MIN = 90;
  * until the next full run looks again.
  */
 export const HOURLY_CHECKS = ["e2e_scan", "job_board_storage", "job_board_verification_ceiling", "job_board_filter_contract", "job_board_vendors"] as const;
+/**
+ * THE RUN'S OWN LATENCY, NAMED (bug round of 2026-11-19, S10-040). A run that
+ * took longer than RUN_LATENCY_MS read 'degraded' with no failed check, and
+ * the owner's mail is decided on failed checks only (decideHeartbeatMail), so
+ * a slow heartbeat said nothing to anyone. It is a failed check of its own
+ * now. Judged only on a run every other check called healthy (a run already
+ * degraded is mailed for what failed). A full run waits for the end-to-end
+ * scan and the off-hour runs do not, so a slow full run's latency is kept with
+ * the hour's verdict and carried like an hourly check: without that, each
+ * slow hour would mail an alert at :00 and a recovery at :10.
+ */
+export const RUN_LATENCY_CHECK = "run_latency";
+export const RUN_LATENCY_MS = 60_000;
+export function runLatencyCheck(elapsedMs: number): { name: string; passed: false; responseTimeMs: number; error: string } | null {
+  if (!(elapsedMs > RUN_LATENCY_MS)) return null;
+  return {
+    name: RUN_LATENCY_CHECK,
+    passed: false,
+    responseTimeMs: elapsedMs,
+    error: `the heartbeat run took ${Math.round(elapsedMs / 1000)} s, over its ${Math.round(RUN_LATENCY_MS / 1000)} s bar, while every check it finished passed: something it waits on (the scan, the AI gateway or the database) is slow`,
+  };
+}
+/** The checks a full run's verdict keeps for the off-hour runs: the hourly ones and the full run's own latency. */
+const CARRIED_CHECKS: readonly string[] = [...HOURLY_CHECKS, RUN_LATENCY_CHECK];
 export const HOURLY_VERDICT_KEY = "heartbeat_hourly_verdict";
 /** An hour between full runs, and the ten minutes a full run may start late. */
 export const CARRY_MS = 70 * 60_000;
@@ -214,12 +252,12 @@ const RANK: Record<string, number> = { healthy: 0, degraded: 1, unhealthy: 2, do
 export function worse(a: string, b: string): string {
   return (RANK[b] ?? 0) > (RANK[a] ?? 0) ? b : a;
 }
-/** The full run's verdict on the hourly checks: each failed one, with the severity it gave the run. */
+/** The full run's verdict on the hourly checks (and its own latency): each failed one, with the severity it gave the run. */
 export function hourlyVerdictOf(
   at: Date,
   checks: Array<{ name: string; passed: boolean; error?: string; severity?: Severity }>,
 ): HourlyVerdict {
-  const hourly = new Set<string>(HOURLY_CHECKS);
+  const hourly = new Set<string>(CARRIED_CHECKS);
   return {
     at: at.toISOString(),
     failed: checks
@@ -233,7 +271,7 @@ export function carriedFailures(v: unknown, now: Date): { from: string; failed: 
   const o = v as { at?: unknown; failed?: unknown };
   const at = typeof o.at === "string" ? Date.parse(o.at) : NaN;
   if (!Number.isFinite(at) || now.getTime() - at > CARRY_MS || at > now.getTime() + 60_000 || !Array.isArray(o.failed)) return null;
-  const hourly = new Set<string>(HOURLY_CHECKS);
+  const hourly = new Set<string>(CARRIED_CHECKS);
   const failed = o.failed.filter((f): f is HourlyFailure =>
     !!f && typeof f === "object" && hourly.has((f as HourlyFailure).name) && typeof (f as HourlyFailure).error === "string"
     && ["degraded", "unhealthy", "down"].includes((f as HourlyFailure).severity));

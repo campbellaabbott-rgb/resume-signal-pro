@@ -8,12 +8,12 @@
  * and an unsubscribe a scanner's prefetch could perform would not be the
  * person's choice (register L10-14).
  */
-export type UnsubscribeList = "search-digest" | "market-pulse" | "scan-report" | "agent-digest";
+export type UnsubscribeList = "search-digest" | "market-pulse" | "scan-report" | "agent-digest" | "job-alert";
 
 export type UnsubscribeTarget = {
   list: UnsubscribeList;
   /** The edge function that unsubscribes this list. */
-  fn: "send-search-digest" | "send-market-pulse" | "send-scan-report" | "send-agent-digest";
+  fn: "send-search-digest" | "send-market-pulse" | "send-scan-report" | "send-agent-digest" | "job-alerts";
   params: Record<string, string>;
 };
 
@@ -41,6 +41,11 @@ export function unsubscribeFromHash(hash: string): UnsubscribeTarget | null {
     case "agent-digest": {
       const id = p.get("id") ?? "";
       return UUID.test(id) ? { list: "agent-digest", fn: "send-agent-digest", params: { id, token } } : null;
+    }
+    // An email-only job alert, keyed by the alert (job-alerts, 2026-12-06).
+    case "job-alert": {
+      const id = p.get("id") ?? "";
+      return UUID.test(id) ? { list: "job-alert", fn: "job-alerts", params: { id, token } } : null;
     }
     default:
       return null;

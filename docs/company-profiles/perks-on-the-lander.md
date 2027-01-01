@@ -11,7 +11,7 @@ heading, no placeholder, no "being checked".
 
 | Piece | What it is |
 |---|---|
-| `src/lib/employer-perks.ts` | The pure half: reads the reader's answer and decides what may print (`perksView`). Mirrors the candidate keys, the claim threshold (n >= 5, k >= 2, k/n >= 10%) and the visa bar (k >= 3); a guard reads each back from the migration and `_shared/perks-extract.ts`. |
+| `src/lib/employer-perks.ts` | The pure half: reads the reader's answer and decides what may print (`perksView`). Mirrors the candidate keys, the claim threshold (n >= 5, k >= 2, k/n >= 10%) and the visa bar (k >= 3); a guard reads each back from the migration and `employer-profiles/perks-extract.ts`. |
 | `src/components/jobs/CompanyPerks.tsx` | The block, mounted in `src/pages/Jobs.tsx` under `landerCompany`, after the intel strip. |
 | `jobsPage.perks.*` | 29 strings in all nine locales. |
 | `20261012110000` (edited, still unapplied) | The reader now names the keys live right now (`published_keys`), and a stated visa limit needs three postings in the reader and in the owner's draw (plan section 4, "Stated limits"). |

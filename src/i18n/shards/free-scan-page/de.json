@@ -2,7 +2,12 @@
   "freeScanPage": {
     "a11y": {
       "resumeText": "Text deines Lebenslaufs",
-      "emailAddress": "Deine E-Mail-Adresse"
+      "emailAddress": "Deine E-Mail-Adresse",
+      "closeIndustryList": "Liste der Branchen schließen",
+      "removeJob": "Ausgewählte Stelle entfernen",
+      "removeSpreadsheet": "Diese Tabelle entfernen",
+      "clearPosting": "Stellenanzeige leeren",
+      "removeProfilePdf": "Dieses Profil-PDF entfernen"
     },
     "jobUrl": {
       "truncated": "Diese Stellenanzeige war länger, als wir lesen können, daher steht nur ihr erster Teil im Feld."
@@ -170,7 +175,19 @@
       "levelDense": "Dicht",
       "levelModerate": "Mittel",
       "levelSparse": "Dünn",
-      "learnAbout": "Mehr zu {{title}}"
+      "learnAbout": "Mehr zu {{title}}",
+      "section": {
+        "contact": "Kontaktdaten",
+        "summary": "Profil",
+        "experience": "Berufserfahrung",
+        "education": "Ausbildung",
+        "skills": "Kenntnisse"
+      },
+      "contact": {
+        "email": "eine E-Mail-Adresse",
+        "phone": "eine Telefonnummer",
+        "linkedIn": "ein LinkedIn-Profil"
+      }
     },
     "keywordImpact": {
       "critical": "Pflicht",
@@ -222,7 +239,17 @@
     },
     "report": {
       "scoreBand": "Der Score {{score}} liegt in einem Modellbereich von {{low}}–{{high}}. Der Bereich reicht von unserer regelbasierten Berechnung bis zur KI-Schätzung: eine einzige exakte Zahl würde mehr Genauigkeit behaupten, als es gibt.",
-      "preparing": "Dein Bericht wird vorbereitet…"
+      "preparing": "Dein Bericht wird vorbereitet…",
+      "skillsFreshness": "Wie aktuell deine Kenntnisse sind",
+      "careerTrajectory": "Dein beruflicher Werdegang",
+      "levelKeywords": "Erwartete Schlüsselwörter für deine Stufe",
+      "employmentTimeline": "Zeitleiste deiner Berufserfahrung",
+      "gapFound": "Eine Lücke zwischen zwei Stellen",
+      "breakdown": "Woraus sich die Punktzahl zusammensetzt",
+      "breakdownKeywords": "Schlüsselwörter",
+      "breakdownFormat": "Format",
+      "breakdownQuantification": "Zahlen in deinen Aufzählungspunkten",
+      "estImpact": "Geschätzte Wirkung: {{impact}}"
     },
     "market": {
       "title": "Marktinformationen: {{country}}",
@@ -299,6 +326,129 @@
         "garbled": "unleserliche Zeichen",
         "noSections": "keine Standardabschnitte eines Lebenslaufs"
       }
+    },
+    "fallback": {
+      "automated_review_only": "Nur automatische Formatprüfung: Die KI-Prüfung war für diesen Scan nicht verfügbar.",
+      "duty_not_result": "Ein Aufzählungspunkt nennt eine Aufgabe, kein Ergebnis",
+      "add_numbers": "Ergänze Zahlen in den Aufzählungspunkten ohne Zahlen: So hebst du die Punktzahl am schnellsten",
+      "rewrite_passive_openers": "Formuliere die Aufzählungspunkte um, die mit einer passiven Wendung beginnen",
+      "number_top_three": "Ergänze in jedem deiner drei wichtigsten Aufzählungspunkte eine konkrete Zahl",
+      "numberTopThreeWhy": "Ein messbares Ergebnis gehört zu dem, worauf Personaler am stärksten achten",
+      "numberTopThreeImpact": "+5 bis 8 Punkte",
+      "startsWith": "beginnt mit „{{opener}}“"
+    },
+    "insights": {
+      "lengthExact_one": "Empfohlene Länge des Lebenslaufs für diesen Markt: {{count}} Seite",
+      "lengthExact_other": "Empfohlene Länge des Lebenslaufs für diesen Markt: {{count}} Seiten",
+      "lengthRange": "Empfohlene Länge des Lebenslaufs für diesen Markt: {{min}} bis {{max}} Seiten"
+    },
+    "partial": {
+      "noPostingComparison": "Er wurde nicht mit der Stellenanzeige verglichen, die du hinzugefügt hast: Scanne erneut, um ihn mit der Anzeige abzugleichen."
+    },
+    "since": {
+      "title": "Seit deinem letzten Scan: {{before}} → {{after}}",
+      "flags": "Warnsignale {{before}} → {{after}}.",
+      "up": "Höher als beim letzten Mal. Die Befunde unten erklären jeden Punkt.",
+      "down": "Niedriger als beim letzten Mal, oft wegen eines anderen Ziels oder gekürzter Inhalte. Die Befunde unten erklären jeden Punkt.",
+      "same": "Die Punktzahl ist unverändert. Die Befunde unten zeigen, was sie bewegen würde."
+    },
+    "detection": {
+      "title": "Branche automatisch erkannt – stimmt das?",
+      "body": "Wir haben diesen Lebenslauf anhand weniger Signale als {{industry}} gelesen. Falls das nicht stimmt, wähle oben in der Branchenauswahl dein Feld: Die Keyword-Listen, die Tipps und das Interviewtraining in diesem Bericht folgen deiner Wahl sofort. Der Score, die Befunde und die Formatempfehlung stammen aus diesem Scan und wurden für {{industry}} geschrieben; scanne erneut, dann werden sie für das gewählte Feld geschrieben."
+    },
+    "refusal": {
+      "kept": "Dein Lebenslauf ist noch auf der Seite.",
+      "stillFree": "Die Jobbörse und Job-Alerts bleiben in der Zwischenzeit kostenlos.",
+      "dailyUsed": "Du hast heute alle {{limit}} kostenlosen Scans genutzt.",
+      "dailyReset": "Sie stehen in etwa {{hours}} Std. wieder zur Verfügung.",
+      "dailyResetUnknown": "Sie stehen innerhalb von 24 Stunden wieder zur Verfügung.",
+      "dailySignIn": "Ein kostenloses Konto bekommt {{limit}} Scans pro Tag.",
+      "dailyUnproven": "Pro oder Scan-Credits unter der Adresse dieses Kontos werden genutzt, sobald die Adresse bestätigt ist: Melde dich mit Google über diese Adresse an.",
+      "tooShortTitle": "Das ist zu kurz für einen ganzen Lebenslauf",
+      "tooShortBody": "Ein Scan braucht mindestens {{min}} Zeichen, dieser Text hat {{count}}. Füge deinen ganzen Lebenslauf ein oder lade die Datei hoch.",
+      "tooLongBody": "Füge nur deinen Lebenslauf ein, ohne Anschreiben oder Stellenanzeigen, und scanne erneut.",
+      "regionTitle": "Der kostenlose Scan ist in deiner Region nicht verfügbar",
+      "regionBody": "Von deinem Standort aus können gerade keine Scans laufen.",
+      "timeoutTitle": "Der Scan hat zu lange gedauert",
+      "timeoutBody": "Versuch es noch einmal: Der zweite Versuch klappt meistens.",
+      "networkTitle": "Die Verbindung ist abgebrochen",
+      "networkBody": "Wir konnten den Scanner nicht erreichen. Prüfe deine Verbindung und versuch es erneut.",
+      "outageTitle": "Beim Scanner ist ein Problem aufgetreten",
+      "outageBody": "Bei uns ist etwas schiefgelaufen, nicht bei deinem Lebenslauf. Versuch es in einer Minute erneut.",
+      "tryAgain": "Erneut versuchen",
+      "pasteShort": "Ein Scan braucht mindestens {{min}} Zeichen; dieser Text hat {{count}}. Füge deinen ganzen Lebenslauf ein."
+    },
+    "upload": {
+      "noTextTitle": "Wir haben in dieser Datei keinen Text gefunden",
+      "noTextBody": "Wenn es ein Scan oder Foto ist, füge stattdessen den Text deines Lebenslaufs ein oder speichere ihn in deinem Editor erneut als .docx oder PDF.",
+      "timeoutTitle": "Das Lesen der Datei hat zu lange gedauert",
+      "timeoutBody": "Versuch die Datei erneut oder füge stattdessen den Text deines Lebenslaufs ein.",
+      "networkTitle": "Der Upload ist nicht angekommen",
+      "networkBody": "Prüfe deine Verbindung und versuch die Datei erneut oder füge stattdessen den Text deines Lebenslaufs ein.",
+      "busyTitle": "Das Dateilesen ist ausgelastet",
+      "busyBody": "Versuch es in einer Minute erneut. Das Einfügen des Lebenslauftexts funktioniert jetzt.",
+      "failedTitle": "Wir konnten diese Datei nicht lesen",
+      "failedBody": "Bei uns ist etwas schiefgelaufen. Versuch es erneut oder füge stattdessen den Text deines Lebenslaufs ein.",
+      "keptPrevious": "Dein vorheriger Lebenslauf ist noch auf der Seite.",
+      "linkedinNotPdfTitle": "Das ist kein PDF",
+      "linkedinNotPdfBody": "Speichere dein LinkedIn-Profil als PDF (Mehr, dann Als PDF speichern) und lade diese Datei hoch, oder füge den Profiltext ein.",
+      "linkedinFailedTitle": "Wir konnten dieses LinkedIn-PDF nicht lesen",
+      "linkedinFailedBody": "Es wurde nichts geändert. Versuch die Datei erneut oder füge stattdessen deinen Profiltext ein.",
+      "sheetWrongTypeTitle": "Das ist keine Tabelle",
+      "sheetWrongTypeBody": "Lade eine .xlsx-, .xls- oder .csv-Datei hoch oder füge eine Stellenanzeige in das Feld ein.",
+      "sheetFailedTitle": "Wir konnten daraus keine Stellenanzeigen lesen",
+      "sheetFailedBody": "Zur Stellenbeschreibung wurde nichts hinzugefügt. Prüfe, ob die Datei eine Spalte mit Stellenbeschreibungen hat, oder füge eine Anzeige in das Feld ein.",
+      "sheetNoJobsTitle": "Keine Stellenanzeigen gefunden",
+      "sheetNoJobsBody": "Wir haben keine Zeilen mit einer Stellenbeschreibung gefunden. Füge stattdessen eine Anzeige in das Feld ein.",
+      "sheetLimitTitle": "Zu viele Tabellen-Importe in dieser Stunde",
+      "sheetLimitBody": "Importe von deiner Verbindung haben das Stundenlimit erreicht. Versuch es in etwa einer Stunde erneut oder füge jetzt eine Stellenanzeige in das Feld ein."
+    },
+    "limitDialog": {
+      "stillFreeTitle": "Weiterhin kostenlos, während du wartest",
+      "jobs": "Die Jobbörse durchsuchen",
+      "alerts": "Job-Alerts per E-Mail erhalten"
+    },
+    "validation": {
+      "title": "Wir konnten diesen Lebenslauf nicht prüfen"
+    },
+    "download": {
+      "button": "Als Markdown herunterladen",
+      "copy": "Als Text kopieren",
+      "hint": "Behalte ihn oder öffne ihn in Claude oder ChatGPT, um die Korrekturen durchzugehen.",
+      "saved": "Gespeichert als {{name}}.",
+      "failed": "Dieser Browser hat die Datei nicht gespeichert. Versuch stattdessen „Als Text kopieren“.",
+      "copied": "Kopiert. Füge es ein, wo du möchtest.",
+      "copyFailed": "Dieser Browser hat das Kopieren blockiert. Nutze stattdessen „Als Markdown herunterladen“.",
+      "md": {
+        "title": "Bericht zum Lebenslauf-Scan",
+        "partial": "Ein Teil dieses Berichts fehlt, weil der Scan früh beendet wurde. Scanne erneut für den ganzen Bericht.",
+        "scoreHeading": "Punktzahl",
+        "score": "ATS-Punktzahl: {{score}}/100",
+        "band": "(wahrscheinlicher Bereich {{low}}–{{high}})",
+        "projected": "Nach den Korrekturen unten: etwa {{score}}",
+        "format": "Formatnote: {{grade}}",
+        "strength": "Größte Stärke",
+        "fixFirst": "Zuerst beheben",
+        "plan": "Korrekturplan",
+        "planMinutes": "Korrekturplan (etwa {{minutes}} Min.)",
+        "minutes": "~{{minutes}} Min.",
+        "points": "+{{points}} Pkt.",
+        "after": "dann etwa {{score}}",
+        "quickWins": "Schnelle Verbesserungen",
+        "keywords": "Schlüsselwörter zum Ergänzen",
+        "weakPhrases": "Schwache Formulierungen",
+        "rewrites": "Umformulierte Aufzählungspunkte",
+        "before": "Vorher",
+        "afterLabel": "Nachher",
+        "missing": "Fehlende Abschnitte",
+        "more": "…und {{count}} weitere",
+        "empty": "Der Scan hat nichts zum Auflisten gefunden.",
+        "footer": "Aus dem kostenlosen Lebenslauf-Scan auf {{site}}. Öffne diese Datei in Claude oder ChatGPT und bitte um Hilfe bei den Korrekturen.",
+        "reportId": "Bericht {{id}}"
+      }
+    },
+    "landing": {
+      "faqTitle": "Häufige Fragen"
     }
   }
 }

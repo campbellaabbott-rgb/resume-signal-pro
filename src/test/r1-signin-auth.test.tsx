@@ -214,7 +214,8 @@ describe("the password path: sign in first, a new account only when asked", () =
     expect(screen.getByTestId("offer-create")).toHaveTextContent("New here? You can create an account for jane@gmial.com with this password.");
     expect(document.body.textContent).not.toMatch(/already|exists|have an account/i);
     expect(screen.getByLabelText(/^Email$/)).toHaveAttribute("aria-describedby", screen.getByRole("alert").id);
-    expect(screen.getByText(/Can't sign in\? Email/)).toBeInTheDocument();
+    // Acct round 4 (X4): the first step of a sign-up is not a support case.
+    expect(screen.queryByText(/Can't sign in\? Email/)).toBeNull();
     expect(localStorage.getItem("rb_auth_pending"), "a refused password left a marker a crafted link could ride").toBeNull();
     // Editing the address withdraws the offer for the old one.
     typeIn(/^Email$/, "jane@gmail.com");
@@ -241,7 +242,8 @@ describe("the password path: sign in first, a new account only when asked", () =
     expect(localStorage.getItem("rb_auth_pending"), "a sign-up with a session leaves no marker for a later link to ride").toBeNull();
   });
 
-  it("a new account refused for an address that has one says neither 'exists' nor 'on its way'", async () => {
+  // Acct round 5: the address's account is named (the auth server's empty identities say so); never "on its way".
+  it("a new account refused for an address that has one says so, never 'on its way'", async () => {
     h.signInWithPassword.mockResolvedValue({ data: {}, error: { message: "Invalid login credentials" } });
     h.signUp.mockResolvedValue({ data: { user: { identities: [] }, session: null }, error: null });
     mount("/auth");
@@ -249,8 +251,8 @@ describe("the password path: sign in first, a new account only when asked", () =
     typeIn(/^Password$/, "wrongpassword");
     await press(/^Continue$/);
     await press("Create a new account");
-    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't create an account with that email and password.");
-    expect(document.body.textContent).not.toMatch(/on its way|already|exists/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent("member@example.com already has an account.");
+    expect(document.body.textContent).not.toMatch(/on its way/i);
     expect(localStorage.getItem("rb_auth_pending")).toBeNull();
   });
 
@@ -263,6 +265,25 @@ describe("the password path: sign in first, a new account only when asked", () =
     await press("Create a new account");
     expect(h.signUp).not.toHaveBeenCalled();
     expect(await screen.findByRole("alert")).toHaveTextContent("A new account needs a password of at least 8 characters.");
+  });
+
+  it("a new account's password rule is shown with the offer, and a weak password keeps the offer up to try again", async () => {
+    h.signInWithPassword.mockResolvedValue({ data: {}, error: { message: "Invalid login credentials" } });
+    h.signUp.mockResolvedValueOnce({ data: { user: null, session: null }, error: { message: "Password is known to be weak and easy to guess, please choose a different one." } });
+    mount("/auth");
+    typeIn(/^Email$/, "new@example.com");
+    typeIn(/^Password$/, "Password1");
+    await press(/^Continue$/);
+    expect(screen.getByTestId("offer-create-rule")).toHaveTextContent("A new password needs at least 8 characters and can't be a common one.");
+    expect(screen.getByRole("alert").className, "the first step of a sign-up reads as a failure").not.toMatch(/text-destructive/);
+    await press("Create a new account");
+    expect(await screen.findByRole("alert")).toHaveTextContent("That password is too weak or too common.");
+    expect(screen.getByTestId("offer-create"), "a weak password sent the person back to Continue").toBeInTheDocument();
+    h.signUp.mockResolvedValueOnce({ data: { session: sessionFor("new@example.com"), user: { identities: [{}] } }, error: null });
+    typeIn(/^Password$/, "a-much-longer-phrase-9");
+    await press("Create a new account");
+    expect(h.signUp).toHaveBeenCalledTimes(2);
+    expect((h.signUp.mock.calls[1][0] as { password: string }).password).toBe("a-much-longer-phrase-9");
   });
 
   it("any other refusal clears a marker left from an earlier request, and names the support address", async () => {
@@ -353,9 +374,11 @@ describe("a confirmation link from the mail (?mode=confirm)", () => {
     marker("/jobs", "me@example.com");
     h.verifyLink.mockResolvedValue({ error: "Token has expired or is invalid" });
     mount("/auth?mode=confirm");
-    await screen.findByRole("heading", { name: "Finish signing in" });
+    // A sign-up's link is named as what it is (2026-12-19).
+    await screen.findByRole("heading", { name: "Confirm your email" });
     await press(/^Continue$/);
     expect(await screen.findByRole("alert")).toHaveTextContent(/expired or was already used/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/If you already confirmed your address, just sign in/);
     expect(localStorage.getItem("rb_auth_pending")).toBeNull();
   });
 });

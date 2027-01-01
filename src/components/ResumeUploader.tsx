@@ -13,6 +13,9 @@ import { JobSelector, type JobEntry } from "@/components/JobSelector";
 import { JobComparisonCTA } from "@/components/JobComparisonCTA";
 import { PRODUCTS } from "@/config/products";
 import { resilientCallers } from "@/lib/resilient-edge-function";
+import { resumeFileKind } from "@/lib/upload-file-kind";
+import { parseFailureCopy } from "@/lib/parse-failure-copy";
+import { SCAN_MIN_CHARS } from "@/lib/scan-refusal";
 import { useToast } from "@/hooks/use-toast";
 import { ScanGuideArrow } from "@/components/ScanGuideArrow";
 import { useScanPrefetch } from "@/hooks/use-scan-prefetch";
@@ -185,6 +188,12 @@ interface ResumeUploaderProps {
   uploadResetSignal?: number;
   /** Bumped on Clear: the paste box empties with the page's résumé. */
   pasteResetSignal?: number;
+  /**
+   * The page's résumé came from the job board's fit panel ("Full report",
+   * round 2): step 1 says it is using that résumé instead of asking for a
+   * file, with one press to choose another.
+   */
+  handedResume?: boolean;
   streamingProgress?: {
     stage: string;
     message: string;
@@ -242,6 +251,7 @@ export function ResumeUploader({
   onJobsChange,
   uploadResetSignal = 0,
   pasteResetSignal = 0,
+  handedResume = false,
   streamingProgress
 }: ResumeUploaderProps) {
   const { t, i18n } = useTranslation();
@@ -253,6 +263,7 @@ export function ResumeUploader({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [textInput, setTextInput] = useState("");
   const [resumeMode, setResumeMode] = useState<"upload" | "paste">("upload");
+  const [handedDismissed, setHandedDismissed] = useState(false);
   const [linkedInMode, setLinkedInMode] = useState<"upload" | "paste">("upload");
 
   // Keep parent in sync with paste textarea so the UI matches the upload flow.
@@ -333,13 +344,16 @@ export function ResumeUploader({
     setDragOver(false);
   }, []);
 
-  const isValidFileType = (file: File) => {
-    const validTypes = [
-      "application/pdf",
-      "text/plain",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    ];
-    return validTypes.includes(file.type) || file.name.endsWith(".docx");
+  // One rule for the drop, the picker and the page (round 5, audit L18):
+  // the name in any case, the MIME type when there is no extension.
+  const isValidFileType = (file: File) => resumeFileKind(file) !== null;
+  const refuseFileType = () => {
+    // In the reader's language (S14X-253): the keys every locale has.
+    toast({
+      title: t('homepage.toast.unsupportedFileType'),
+      description: t('homepage.toast.unsupportedFileTypeDescription'),
+      variant: "destructive",
+    });
   };
 
   const handleDrop = useCallback((e: React.DragEvent) => {
@@ -353,22 +367,23 @@ export function ResumeUploader({
       setSelectedFile(file);
       onFileSelect(file);
     } else {
-      // In the reader's language (S14X-253): the keys every locale has.
-      toast({
-        title: t('homepage.toast.unsupportedFileType'),
-        description: t('homepage.toast.unsupportedFileTypeDescription'),
-        variant: "destructive",
-      });
+      refuseFileType();
     }
   }, [onFileSelect, toast, t]);
 
+  // The picker checks the kind too (audit L19): a refused file is never
+  // shown as picked, and the résumé on the page stays.
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      onFileSelect(file);
+    if (!file) return;
+    if (!isValidFileType(file)) {
+      refuseFileType();
+      e.target.value = "";
+      return;
     }
-  }, [onFileSelect]);
+    setSelectedFile(file);
+    onFileSelect(file);
+  }, [onFileSelect, toast, t]);
 
   // Removing the file removes the résumé it gave the page (S11-030): the scan
   // and the $5 button follow the page's text, which would otherwise stay.
@@ -377,8 +392,12 @@ export function ResumeUploader({
     onClearResume?.();
   };
 
+  // EVERY LINKEDIN FAILURE IS SAID (round 5, audit M17): a file that is
+  // not a PDF, a refused read and an answer with no text each toast, in the
+  // reader's language; the profile box is left as it was.
   const handleLinkedInFileUpload = async (file: File) => {
     if (!file.type.includes("pdf") && !file.name.toLowerCase().endsWith(".pdf")) {
+      toast({ title: t('freeScanPage.upload.linkedinNotPdfTitle'), description: t('freeScanPage.upload.linkedinNotPdfBody'), variant: "destructive" });
       return;
     }
     
@@ -392,26 +411,40 @@ export function ResumeUploader({
       const result = await resilientCallers.parsePdf(formData);
 
       if (result.error) {
-        toast({
-          title: result.error.title,
-          description: result.error.description,
-          variant: "destructive",
-        });
-        throw new Error(result.error.description);
+        // The parser's coded copy (its limits included), else the LinkedIn
+        // copy: the résumé-upload sentences do not fit a profile (review M1).
+        const copy = parseFailureCopy(t, result.errorBody)
+          ?? { title: t('freeScanPage.upload.linkedinFailedTitle'), description: t('freeScanPage.upload.linkedinFailedBody') };
+        toast({ title: copy.title, description: copy.description, variant: "destructive" });
+        setLinkedInFile(null);
+        return;
       }
 
       const data = result.data as { success?: boolean; text?: string; error?: string };
       if (data?.success && data?.text) {
         onLinkedInTextChange?.(data.text);
       } else {
-        throw new Error(data?.error || "Failed to parse LinkedIn PDF");
+        toast({ title: t('freeScanPage.upload.linkedinFailedTitle'), description: t('freeScanPage.upload.linkedinFailedBody'), variant: "destructive" });
+        setLinkedInFile(null);
       }
     } catch (error) {
       console.error("LinkedIn PDF parsing error:", error);
+      toast({ title: t('freeScanPage.upload.linkedinFailedTitle'), description: t('freeScanPage.upload.linkedinFailedBody'), variant: "destructive" });
       setLinkedInFile(null);
     } finally {
       setIsParsingLinkedIn(false);
     }
+  };
+
+  // A REFUSED SPREADSHEET IMPORT, said for a job-posting import (round 5
+  // review M1): its 429 is parse-spreadsheet's hourly limit, never "busy",
+  // and nothing here offers pasting a résumé.
+  const sheetFailureCopy = (httpStatus: number | undefined, body: Record<string, unknown> | null | undefined, otherwise?: string) => {
+    const code = typeof body?.code === "string" ? body.code : "";
+    if (httpStatus === 429 || code.startsWith("rate_limited")) {
+      return { title: t('freeScanPage.upload.sheetLimitTitle'), description: t('freeScanPage.upload.sheetLimitBody') };
+    }
+    return { title: t('freeScanPage.upload.sheetFailedTitle'), description: otherwise ?? t('freeScanPage.upload.sheetFailedBody') };
   };
 
   const handleJobDescriptionSpreadsheetUpload = async (file: File) => {
@@ -425,7 +458,10 @@ export function ResumeUploader({
                    file.name.endsWith(".xls") || 
                    file.name.endsWith(".csv");
     
-    if (!isValid) return;
+    if (!isValid) {
+      toast({ title: t('freeScanPage.upload.sheetWrongTypeTitle'), description: t('freeScanPage.upload.sheetWrongTypeBody'), variant: "destructive" });
+      return;
+    }
     
     setJobDescriptionFile(file);
     setIsParsingJobDescription(true);
@@ -440,11 +476,8 @@ export function ResumeUploader({
       const result = await resilientCallers.parseSpreadsheet(formData);
       
       if (result.error) {
-        toast({
-          title: result.error.title,
-          description: result.error.description,
-          variant: "destructive",
-        });
+        const copy = sheetFailureCopy(result.httpStatus, result.errorBody);
+        toast({ title: copy.title, description: copy.description, variant: "destructive" });
         setJobDescriptionFile(null);
         return;
       }
@@ -457,12 +490,19 @@ export function ResumeUploader({
         if (data.jobs.length === 1) {
           handleJobSelect(data.jobs[0]);
         }
-      } else if (data?.error) {
-        console.error("Spreadsheet parsing error:", data.error);
-        setLocalJobDescriptionText(`Error: ${data.error}\n\n${data.suggestion || ''}`);
+      } else {
+        // NOTHING IS PASTED INTO THE POSTING BOX (round 5, audit M16): the
+        // server's error used to be written there, and the next scan sent it
+        // as the job description. Said in a toast; the box keeps what it had.
+        if (data?.error) console.error("Spreadsheet parsing error:", data.error);
+        toast(data?.error
+          ? { title: t('freeScanPage.upload.sheetFailedTitle'), description: t('freeScanPage.upload.sheetFailedBody'), variant: "destructive" }
+          : { title: t('freeScanPage.upload.sheetNoJobsTitle'), description: t('freeScanPage.upload.sheetNoJobsBody'), variant: "destructive" });
+        setJobDescriptionFile(null);
       }
     } catch (error) {
       console.error("Spreadsheet parsing error:", error);
+      toast({ title: t('freeScanPage.upload.sheetFailedTitle'), description: t('freeScanPage.upload.sheetFailedBody'), variant: "destructive" });
       setJobDescriptionFile(null);
     } finally {
       setIsParsingJobDescription(false);
@@ -498,12 +538,9 @@ export function ResumeUploader({
       const result = await resilientCallers.parseSpreadsheet({ googleSheetsUrl: googleSheetsUrl.trim() });
       
       if (result.error) {
-        toast({
-          title: result.error.title,
-          description: result.error.description,
-          variant: "destructive",
-        });
-        setLocalJobDescriptionText(t('uploader.gsheetsImportFailed'));
+        // Said in a toast; the posting box is not written to (audit M16).
+        const copy = sheetFailureCopy(result.httpStatus, result.errorBody, t('uploader.gsheetsImportFailedShared'));
+        toast({ title: copy.title, description: copy.description, variant: "destructive" });
         return;
       }
       
@@ -514,13 +551,15 @@ export function ResumeUploader({
         if (data.jobs.length === 1) {
           handleJobSelect(data.jobs[0]);
         }
-      } else if (data?.error) {
-        console.error("Google Sheets parsing error:", data.error);
-        setLocalJobDescriptionText(`Error: ${data.error}\n\n${data.suggestion || ''}`);
+      } else {
+        if (data?.error) console.error("Google Sheets parsing error:", data.error);
+        toast(data?.error
+          ? { title: t('freeScanPage.upload.sheetFailedTitle'), description: t('uploader.gsheetsImportFailedShared'), variant: "destructive" }
+          : { title: t('freeScanPage.upload.sheetNoJobsTitle'), description: t('freeScanPage.upload.sheetNoJobsBody'), variant: "destructive" });
       }
     } catch (error) {
       console.error("Google Sheets import error:", error);
-      setLocalJobDescriptionText(t('uploader.gsheetsImportFailedShared'));
+      toast({ title: t('freeScanPage.upload.sheetFailedTitle'), description: t('uploader.gsheetsImportFailedShared'), variant: "destructive" });
     } finally {
       setIsLoadingGoogleSheet(false);
     }
@@ -664,7 +703,13 @@ export function ResumeUploader({
   // résumé (a parsed file, or one it restored on reload or from the board)
   // and is not still reading one.
   const pageHasResume = resumeText.trim().length >= 100;
-  const canProceed = resumeMode === "upload" ? pageHasResume && !isLoading : !!textInput.trim();
+  // A PASTE SHORTER THAN THE SCANNERS' FLOOR IS NOT "READY" (round 5, audit
+  // M23): the box said "ready" past 100 characters and the scanner refused
+  // anything under 120 with an English 400. The floor is the scanners' own
+  // (SCAN_MIN_CHARS), and the box says how far off it is.
+  const pastedLength = textInput.trim().length;
+  const pasteTooShort = pastedLength > 0 && pastedLength < SCAN_MIN_CHARS;
+  const canProceed = resumeMode === "upload" ? pageHasResume && !isLoading : pastedLength >= SCAN_MIN_CHARS;
   // "Uploaded" only over a file the page has finished reading into a résumé.
   const uploadReady = !!selectedFile && pageHasResume && !isLoading;
   const uploadReading = !!selectedFile && !!isLoading;
@@ -707,7 +752,7 @@ export function ResumeUploader({
           </div>
 
           {/* STEP 1: Resume Section - FIRST (Required) */}
-          <div className="mb-6 p-4 -mx-4 sm:mx-0 sm:p-0 bg-primary/5 sm:bg-transparent rounded-xl border border-primary/20 sm:border-0">
+          <div id="upload-step" className="scroll-mt-24 mb-6 p-4 -mx-4 sm:mx-0 sm:p-0 bg-primary/5 sm:bg-transparent rounded-xl border border-primary/20 sm:border-0">
             <StepIndicator 
               number={1} 
               label={t('uploader.resume.title')} 
@@ -753,7 +798,17 @@ export function ResumeUploader({
               </div>
             </div>
 
-            {resumeMode === "upload" ? (
+            {resumeMode === "upload" && handedResume && !handedDismissed && !selectedFile && resumeText.trim().length >= 100 ? (
+              <div id="resume-upload-panel" role="tabpanel" aria-labelledby="resume-upload-tab" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-success/40 bg-success/5 p-4" data-handed-resume="">
+                <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                  {t('uploader.handedResume', 'Using the résumé you gave the job board.')}
+                </p>
+                <button type="button" onClick={() => setHandedDismissed(true)} className="text-sm text-primary underline underline-offset-2">
+                  {t('uploader.handedResumeOther', 'Use a different file')}
+                </button>
+              </div>
+            ) : resumeMode === "upload" ? (
               <div
                 id="resume-upload-panel"
                 role="tabpanel"
@@ -763,9 +818,10 @@ export function ResumeUploader({
                 onDrop={handleDrop}
                 className={cn(
                   "relative rounded-2xl bg-card/50 backdrop-blur-sm p-6 sm:p-8 text-center cursor-pointer border-2 border-dashed transition-all duration-300",
+                  // Dragged over, the zone lights: primary border, tint and the glow.
                   dragOver 
-                    ? "border-primary bg-primary/5 scale-[1.01]" 
-                    : "border-border/50 hover:border-primary/40 hover:bg-card/80 active:bg-card/90",
+                    ? "border-primary bg-primary-tint shadow-glow scale-[1.01]" 
+                    : "border-border-strong shadow-highlight hover:border-primary/50 hover:bg-card/80 active:bg-card/90",
                   uploadReady && "border-success/50 bg-success/5"
                 )}
               >
@@ -842,10 +898,11 @@ export function ResumeUploader({
                     value={textInput}
                     onChange={(e) => setTextInput(e.target.value)}
                     aria-label={t('freeScanPage.a11y.resumeText')}
+                    aria-describedby={pasteTooShort ? "resume-paste-too-short" : undefined}
                     placeholder={t('uploader.resume.pasteHere')}
                     className={cn(
                       "w-full h-48 p-4 rounded-2xl bg-card/50 backdrop-blur-sm border text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 resize-none text-sm leading-relaxed transition-all",
-                      textInput.length > 100 
+                      pastedLength >= SCAN_MIN_CHARS
                         ? "border-success/50 focus:ring-success/50 focus:border-success/50" 
                         : "border-border/50 focus:ring-primary/50 focus:border-primary/50"
                     )}
@@ -856,7 +913,12 @@ export function ResumeUploader({
                 </div>
                 
                 {/* Arrow guide when text is pasted - same as upload flow */}
-                {textInput.length > 100 && !tooLongToScan && (
+                {pasteTooShort && (
+                  <p id="resume-paste-too-short" data-paste-too-short className="text-sm text-muted-foreground">
+                    {t('freeScanPage.refusal.pasteShort', { min: SCAN_MIN_CHARS, count: pastedLength })}
+                  </p>
+                )}
+                {pastedLength >= SCAN_MIN_CHARS && !tooLongToScan && (
                   <div className="p-4 rounded-xl bg-success/10 border border-success/30 animate-fade-in">
                     <p className="text-sm font-semibold text-success flex items-center justify-center gap-2 mb-3">
                       <Zap className="w-4 h-4" />
@@ -1134,6 +1196,8 @@ export function ResumeUploader({
                             <span className="text-xs text-success/70">{selectedJob.company}</span>
                           </div>
                           <button
+                            type="button"
+                            aria-label={t('freeScanPage.a11y.removeJob')}
                             onClick={() => {
                               if (parsedJobs.length > 1) {
                                 setSelectedJob(null);
@@ -1144,7 +1208,7 @@ export function ResumeUploader({
                             }}
                             className="p-1 hover:bg-success/10 rounded-lg transition-colors"
                           >
-                            <X className="w-3 h-3 text-success" />
+                            <X className="w-3 h-3 text-success" aria-hidden="true" />
                           </button>
                         </div>
                         {parsedJobs.length > 1 && (
@@ -1159,10 +1223,12 @@ export function ResumeUploader({
                         <Table2 className="w-4 h-4 text-success shrink-0" />
                         <span className="text-sm text-success truncate">{jobDescriptionFile.name}</span>
                         <button
+                          type="button"
                           onClick={handleCancelJobSelection}
+                          aria-label={t('freeScanPage.a11y.removeSpreadsheet')}
                           className="ml-auto p-1 hover:bg-success/10 rounded-lg transition-colors"
                         >
-                          <X className="w-3 h-3 text-success" />
+                          <X className="w-3 h-3 text-success" aria-hidden="true" />
                         </button>
                       </div>
                     ) : parsedJobs.length === 0 && !jobDescriptionFile ? (
@@ -1235,6 +1301,8 @@ export function ResumeUploader({
                             <span className="text-xs text-success/70">{selectedJob.company}</span>
                           </div>
                           <button
+                            type="button"
+                            aria-label={t('freeScanPage.a11y.removeJob')}
                             onClick={() => {
                               if (parsedJobs.length > 1) {
                                 setSelectedJob(null);
@@ -1245,7 +1313,7 @@ export function ResumeUploader({
                             }}
                             className="p-1 hover:bg-success/10 rounded-lg transition-colors"
                           >
-                            <X className="w-3 h-3 text-success" />
+                            <X className="w-3 h-3 text-success" aria-hidden="true" />
                           </button>
                         </div>
                         {parsedJobs.length > 1 && (
@@ -1265,6 +1333,7 @@ export function ResumeUploader({
                             value={googleSheetsUrl}
                             onChange={(e) => setGoogleSheetsUrl(e.target.value)}
                             placeholder={t('uploader.gsheetsUrlPlaceholder')}
+                            aria-label={t('uploader.modeTabs.googleSheets')}
                             className="w-full h-12 pl-11 pr-4 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-success/50 focus:border-success/50 text-sm transition-all"
                             disabled={isLoadingGoogleSheet}
                           />
@@ -1311,10 +1380,12 @@ export function ResumeUploader({
                     <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                     <span className="text-sm text-success">{t('uploader.jdAdded')}</span>
                     <button
+                      type="button"
                       onClick={() => setLocalJobDescriptionText("")}
+                      aria-label={t('freeScanPage.a11y.clearPosting')}
                       className="ml-auto p-1 hover:bg-success/10 rounded-lg transition-colors"
                     >
-                      <X className="w-3 h-3 text-success" />
+                      <X className="w-3 h-3 text-success" aria-hidden="true" />
                     </button>
                   </div>
                 )}
@@ -1393,13 +1464,15 @@ export function ResumeUploader({
                         <span className="text-sm text-success truncate max-w-[200px]">{linkedInFile.name}</span>
                         <span className="text-sm text-success">({linkedInText.length.toLocaleString(i18n.language)} {t('uploader.resume.chars')})</span>
                         <button
+                          type="button"
                           onClick={() => {
                             setLinkedInFile(null);
                             onLinkedInTextChange?.("");
                           }}
+                          aria-label={t('freeScanPage.a11y.removeProfilePdf')}
                           className="ml-auto p-1 hover:bg-success/10 rounded-lg transition-colors"
                         >
-                          <X className="w-3 h-3 text-success" />
+                          <X className="w-3 h-3 text-success" aria-hidden="true" />
                         </button>
                       </div>
                     ) : (

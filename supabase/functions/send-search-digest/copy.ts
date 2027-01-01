@@ -52,6 +52,14 @@ export interface DigestCopy {
   /** `what` is the search's category in words, or the words searched for; null when it has neither. */
   subjectPlain: (count: string, n: number, what: string | null, name: string) => string;
   category: Record<string, string>;
+  /** Section 2 (more-jobs.ts): the same search's postings that are not new and were never mailed to it. */
+  stillOpenHeading: string;
+  stillOpenNote: string;
+  /** Section 3: the search with its level taken off. `near` when the search names a place. */
+  similarHeading: (near: boolean) => string;
+  /** The widened words arrive escaped. */
+  similarNote: (roleHtml: string) => string;
+  seeSimilar: (roleHtml: string) => string;
 }
 
 const EN: DigestCopy = {
@@ -77,6 +85,11 @@ const EN: DigestCopy = {
     science: "science", education: "education", hospitality_retail: "retail & hospitality",
     security: "security", admin: "admin",
   },
+  stillOpenHeading: "Still open and matching your search",
+  stillOpenNote: "Not new since our last email, and never sent to you before.",
+  similarHeading: (near) => (near ? "Similar roles near you" : "Similar roles"),
+  similarNote: (r) => `Postings with “${r}” in the title: a wider search than yours, with your other filters kept.`,
+  seeSimilar: (r) => `See all “${r}” jobs on the board`,
 };
 
 export const DIGEST_COPY: Record<MailLanguage, DigestCopy> = {
@@ -110,6 +123,11 @@ export const DIGEST_COPY: Record<MailLanguage, DigestCopy> = {
       science: "Wissenschaft", education: "Bildung", hospitality_retail: "Handel & Gastgewerbe",
       security: "Sicherheit", admin: "Verwaltung",
     },
+    stillOpenHeading: "Weiterhin offen und passend zu Ihrer Suche",
+    stillOpenNote: "Nicht neu seit unserer letzten E-Mail, aber noch nie an Sie gesendet.",
+    similarHeading: (near) => (near ? "Ähnliche Stellen in Ihrer Nähe" : "Ähnliche Stellen"),
+    similarNote: (r) => `Stellen mit „${r}“ im Titel: eine breitere Suche als Ihre, mit Ihren übrigen Filtern.`,
+    seeSimilar: (r) => `Alle Stellen „${r}“ auf der Jobbörse ansehen`,
   },
   es: {
     tagline: "Búsqueda guardada",
@@ -136,6 +154,11 @@ export const DIGEST_COPY: Record<MailLanguage, DigestCopy> = {
       science: "ciencia", education: "educación", hospitality_retail: "hostelería y retail",
       security: "seguridad", admin: "administración",
     },
+    stillOpenHeading: "Siguen abiertas y coinciden con tu búsqueda",
+    stillOpenNote: "No son nuevas desde nuestro último correo, y nunca te las habíamos enviado.",
+    similarHeading: (near) => (near ? "Puestos similares cerca de ti" : "Puestos similares"),
+    similarNote: (r) => `Ofertas con “${r}” en el título: una búsqueda más amplia que la tuya, con tus demás filtros.`,
+    seeSimilar: (r) => `Ver todas las ofertas de “${r}” en la bolsa de empleo`,
   },
   fr: {
     tagline: "Recherche enregistrée",
@@ -162,6 +185,11 @@ export const DIGEST_COPY: Record<MailLanguage, DigestCopy> = {
       science: "sciences", education: "éducation", hospitality_retail: "hôtellerie et commerce",
       security: "sécurité", admin: "administration",
     },
+    stillOpenHeading: "Toujours ouvertes et correspondant à votre recherche",
+    stillOpenNote: "Pas nouvelles depuis notre dernier e-mail, et jamais envoyées auparavant.",
+    similarHeading: (near) => (near ? "Postes similaires près de chez vous" : "Postes similaires"),
+    similarNote: (r) => `Offres avec « ${r} » dans l'intitulé : une recherche plus large que la vôtre, avec vos autres filtres.`,
+    seeSimilar: (r) => `Voir toutes les offres « ${r} » sur le site d'emploi`,
   },
   hi: {
     tagline: "सहेजी गई खोज",
@@ -188,6 +216,11 @@ export const DIGEST_COPY: Record<MailLanguage, DigestCopy> = {
       science: "साइंस", education: "शिक्षा", hospitality_retail: "रिटेल और आतिथ्य",
       security: "सिक्योरिटी", admin: "एडमिन",
     },
+    stillOpenHeading: "अब भी खुले और आपकी खोज से मेल खाते",
+    stillOpenNote: "हमारे पिछले ईमेल के बाद नए नहीं, और पहले कभी आपको नहीं भेजे गए।",
+    similarHeading: (near) => (near ? "आपके आस-पास मिलते-जुलते पद" : "मिलते-जुलते पद"),
+    similarNote: (r) => `शीर्षक में “${r}” वाले पद: आपकी खोज से व्यापक खोज, आपके बाकी फ़िल्टर वही।`,
+    seeSimilar: (r) => `बोर्ड पर सभी “${r}” नौकरियाँ देखें`,
   },
   nl: {
     tagline: "Opgeslagen zoekopdracht",
@@ -214,6 +247,11 @@ export const DIGEST_COPY: Record<MailLanguage, DigestCopy> = {
       science: "wetenschap", education: "onderwijs", hospitality_retail: "horeca & retail",
       security: "beveiliging", admin: "administratie",
     },
+    stillOpenHeading: "Nog open en passend bij je zoekopdracht",
+    stillOpenNote: "Niet nieuw sinds onze laatste e-mail, en nooit eerder naar je gestuurd.",
+    similarHeading: (near) => (near ? "Vergelijkbare functies bij jou in de buurt" : "Vergelijkbare functies"),
+    similarNote: (r) => `Vacatures met “${r}” in de titel: een bredere zoekopdracht dan de jouwe, met je andere filters.`,
+    seeSimilar: (r) => `Bekijk alle vacatures “${r}” op de vacaturebank`,
   },
   pt: {
     tagline: "Busca salva",
@@ -240,6 +278,11 @@ export const DIGEST_COPY: Record<MailLanguage, DigestCopy> = {
       science: "ciências", education: "educação", hospitality_retail: "hotelaria e varejo",
       security: "segurança", admin: "administrativo",
     },
+    stillOpenHeading: "Ainda abertas e de acordo com sua busca",
+    stillOpenNote: "Não são novas desde o nosso último e-mail, e nunca foram enviadas a você.",
+    similarHeading: (near) => (near ? "Vagas semelhantes perto de você" : "Vagas semelhantes"),
+    similarNote: (r) => `Vagas com “${r}” no título: uma busca mais ampla que a sua, com seus outros filtros.`,
+    seeSimilar: (r) => `Ver todas as vagas de “${r}” no mural de vagas`,
   },
   tl: {
     tagline: "Naka-save na paghahanap",
@@ -266,5 +309,10 @@ export const DIGEST_COPY: Record<MailLanguage, DigestCopy> = {
       science: "agham", education: "edukasyon", hospitality_retail: "hospitality at retail",
       security: "seguridad", admin: "admin",
     },
+    stillOpenHeading: "Bukas pa rin at tugma sa paghahanap mo",
+    stillOpenNote: "Hindi bago mula sa huli naming email, at hindi pa namin naipadala sa iyo.",
+    similarHeading: (near) => (near ? "Mga katulad na trabaho malapit sa iyo" : "Mga katulad na trabaho"),
+    similarNote: (r) => `Mga posting na may “${r}” sa titulo: mas malawak na paghahanap kaysa sa iyo, pareho ang iba mong filter.`,
+    seeSimilar: (r) => `Tingnan ang lahat ng trabahong “${r}” sa board`,
   },
 };

@@ -120,6 +120,18 @@ describe("the shipped list resolves a name and names what it could not", () => {
     expect(r.unknownCompanies).toEqual(["Humana Hospitals Worldwide"]);
     expect(r.total).toBe(0);
     expect((r.companiesUnresolved as Array<{ asked: string }>)?.[0]?.asked).toBe("Humana Hospitals Worldwide");
+    // Since board .104 one space between words is a token's shape (an Ashby board is named "Hippocratic AI",
+    // n1604), so this name is an unknown employer, named above, and not a refused value of the filter.
+    expect(r.ignoredFilters).toBeUndefined();
+    expect(board.db.queries.some((q: Query) => q.rpc === "search_jobs" || q.table === "job_board_postings"), "the board was searched without the scope").toBe(false);
+  });
+
+  it("a name no token could be is the empty scope too, and the refused value is named", async () => {
+    board.reset();
+    withFacet();
+    const r = await board.post({ action: "list", companies: ["Humana & Hospitals"], limit: 10 });
+    expect(r.total).toBe(0);
+    expect((r.companiesUnresolved as Array<{ asked: string }>)?.[0]?.asked).toBe("Humana & Hospitals");
     expect(r.ignoredFilters, "a value no token could be is a refused filter value").toContain("companies");
     expect(board.db.queries.some((q: Query) => q.rpc === "search_jobs" || q.table === "job_board_postings"), "the board was searched without the scope").toBe(false);
   });

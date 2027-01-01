@@ -43,7 +43,7 @@
       "newTab": "(öffnet in einem neuen Tab)",
       "applyCaption": "Öffnet {{system}} in einem neuen Tab.",
       "applyCaptionPlain": "Öffnet die eigene Website des Arbeitgebers in einem neuen Tab.",
-      "checkFit": "Meine Passung prüfen, kostenlos",
+      "checkFit": "Passung prüfen",
       "checkFitCaption": "Gleicht deinen Lebenslauf mit der eigenen Beschreibung dieser Stelle ab."
     },
     "facts": {
@@ -98,12 +98,19 @@
     },
     "page": {
       "breadcrumb": "Brotkrümelnavigation",
-      "jobs": "Jobs"
+      "jobs": "Jobs",
+      "moreFieldJobs": "Weitere Stellen in {{field}}"
     },
     "more": {
       "heading": "Weitere Stellen bei {{employer}}",
       "seeAll": "Alle offenen Stellen bei {{employer}} ansehen",
       "loading": "Weitere Stellen werden geladen …"
-    }
+    },
+    "otherFields": "Weitere Bereiche",
+    "bakedPostings": {
+      "title": "Stellen mit eigener Seite"
+    },
+    "fitNoDescriptionSite": "Die Website von {{company}} zeigt uns nicht die ganze Beschreibung. Fügen Sie sie aus der Anzeige ein oder bewerben Sie sich dort.",
+    "fitTheEmployer": "dem Arbeitgeber"
   }
 }

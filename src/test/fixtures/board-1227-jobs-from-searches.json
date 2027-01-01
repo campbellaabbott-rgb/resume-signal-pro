@@ -1,0 +1,763 @@
+{
+ "build": "2026-09-09.119",
+ "readOn": "2026-12-27",
+ "base": {
+  "ref": "origin/main",
+  "commit": "d0bb485df",
+  "catalogSize": 44592,
+  "appendedAfter": "jazzhr:nationalsafetycouncil"
+ },
+ "why": "Owner, 2026-12-26: \"can we add more jobs using these searches from users as reference\". Each board was found by a web search for a term seekers searched (2026-12-20 to 12-26) on a CLEAR vendor's own job-board domain; its feed was read once, robots.txt first, at most one request per 1.6 s per vendor.",
+ "inWindowBasis": "The date in the feed: Personio createdAt, Greenhouse first_published (else updated_at), Ashby publishedAt, Workable published_on. A board is added only with at least 3 open postings and at least 1 dated in the 30 days before readOn.",
+ "catalogue": {
+  "before": 44592,
+  "after": 44623
+ },
+ "appended": [
+  {
+   "key": "workable:vitalhire",
+   "name": "VitalHire",
+   "agency": true,
+   "total": 155,
+   "inWindow": 91,
+   "searchedTerms": {
+    "nurse / RN": 24
+   },
+   "places": {},
+   "nameEvidence": "Workable account name 'VitalHire'; https://apply.workable.com/vitalhire/"
+  },
+  {
+   "key": "workable:workfitstaffing",
+   "name": "WorkFit Medical Staffing",
+   "agency": true,
+   "total": 30,
+   "inWindow": 14,
+   "searchedTerms": {
+    "nurse / RN": 12
+   },
+   "places": {
+    "New York": 14
+   },
+   "nameEvidence": "Workable account name 'WorkFit Medical Staffing'; https://apply.workable.com/workfitstaffing/"
+  },
+  {
+   "key": "personio:inwerk-gmbh",
+   "name": "Inwerk GmbH",
+   "total": 4,
+   "inWindow": 1,
+   "searchedTerms": {
+    "softwareentwickler (German developer titles)": 1
+   },
+   "places": {},
+   "nameEvidence": "careers page title and feed subcompany; https://inwerk-gmbh.jobs.personio.de/"
+  },
+  {
+   "key": "personio:advasolutions",
+   "name": "advasolutions SE",
+   "total": 8,
+   "inWindow": 2,
+   "searchedTerms": {
+    "werkstudent": 1
+   },
+   "places": {
+    "Germany": 2
+   },
+   "nameEvidence": "careers page title and feed subcompany; https://advasolutions.jobs.personio.de/"
+  },
+  {
+   "key": "personio:moll-group",
+   "name": "MOLL bauökologische Produkte GmbH",
+   "total": 8,
+   "inWindow": 1,
+   "searchedTerms": {
+    "softwareentwickler (German developer titles)": 1
+   },
+   "places": {},
+   "nameEvidence": "careers page title and feed subcompany; https://moll-group.jobs.personio.de/"
+  },
+  {
+   "key": "personio:taskom",
+   "name": "Taskom",
+   "total": 6,
+   "inWindow": 2,
+   "searchedTerms": {},
+   "places": {
+    "Germany": 2
+   },
+   "nameEvidence": "careers page title and feed subcompany; https://taskom.jobs.personio.de/"
+  },
+  {
+   "key": "personio:johner-institut-gmbh",
+   "name": "Johner Institut GmbH",
+   "total": 5,
+   "inWindow": 1,
+   "searchedTerms": {
+    "softwareentwickler (German developer titles)": 1,
+    "werkstudent": 1
+   },
+   "places": {},
+   "nameEvidence": "careers page title and feed subcompany; https://johner-institut-gmbh.jobs.personio.de/"
+  },
+  {
+   "key": "personio:k2-systems-gmbh",
+   "name": "K2 Systems GmbH",
+   "total": 3,
+   "inWindow": 2,
+   "searchedTerms": {},
+   "places": {
+    "Germany": 1
+   },
+   "nameEvidence": "careers page title and feed subcompany; https://k2-systems-gmbh.jobs.personio.de/"
+  },
+  {
+   "key": "personio:heidelbergengineering",
+   "name": "Heidelberg Engineering GmbH",
+   "total": 22,
+   "inWindow": 3,
+   "searchedTerms": {},
+   "places": {
+    "Germany": 2
+   },
+   "nameEvidence": "careers page title and feed subcompany; https://heidelbergengineering.jobs.personio.de/"
+  },
+  {
+   "key": "personio:nexia",
+   "name": "Nexia GmbH",
+   "total": 97,
+   "inWindow": 2,
+   "searchedTerms": {
+    "werkstudent": 1
+   },
+   "places": {
+    "Germany": 2
+   },
+   "nameEvidence": "careers page title and feed subcompany; https://nexia.jobs.personio.de/"
+  },
+  {
+   "key": "personio:wohnungsunternehmen-plambeck",
+   "name": "Plambeck",
+   "total": 3,
+   "inWindow": 1,
+   "searchedTerms": {
+    "accountant": 1
+   },
+   "places": {
+    "Germany": 1
+   },
+   "nameEvidence": "careers page title and feed subcompany; https://wohnungsunternehmen-plambeck.jobs.personio.de/"
+  },
+  {
+   "key": "personio:wellcosan-gmbh",
+   "name": "Wellcosan GmbH",
+   "total": 10,
+   "inWindow": 1,
+   "searchedTerms": {
+    "werkstudent": 1
+   },
+   "places": {},
+   "nameEvidence": "careers page title and feed subcompany; https://wellcosan-gmbh.jobs.personio.de/"
+  },
+  {
+   "key": "personio:pointsharp",
+   "name": "Pointsharp",
+   "total": 7,
+   "inWindow": 2,
+   "searchedTerms": {},
+   "places": {
+    "Germany": 2
+   },
+   "nameEvidence": "careers page title and feed subcompany; https://pointsharp.jobs.personio.de/"
+  },
+  {
+   "key": "personio:gcs",
+   "name": "GCS Global Clearance Solutions",
+   "total": 19,
+   "inWindow": 4,
+   "searchedTerms": {},
+   "places": {
+    "Germany": 1
+   },
+   "nameEvidence": "careers page title and feed subcompany; https://gcs.jobs.personio.de/"
+  },
+  {
+   "key": "personio:qemetica-salz-deutschland-gmbh",
+   "name": "QEMETICA Salz Deutschland GmbH",
+   "total": 5,
+   "inWindow": 1,
+   "searchedTerms": {},
+   "places": {},
+   "nameEvidence": "careers page title and feed subcompany; https://qemetica-salz-deutschland-gmbh.jobs.personio.de/"
+  },
+  {
+   "key": "ashby:Zable",
+   "name": "Zable",
+   "total": 51,
+   "inWindow": 18,
+   "searchedTerms": {
+    "software engineer": 2,
+    "data analyst": 1
+   },
+   "places": {
+    "London": 12
+   },
+   "nameEvidence": "board page title 'Zable Jobs'; https://jobs.ashbyhq.com/Zable"
+  },
+  {
+   "key": "greenhouse:archerlewisservicesllc",
+   "name": "Archer Lewis",
+   "total": 21,
+   "inWindow": 5,
+   "searchedTerms": {
+    "accountant": 3
+   },
+   "places": {
+    "New York": 1
+   },
+   "nameEvidence": "Greenhouse company_name 'Archer Lewis'; https://job-boards.greenhouse.io/archerlewisservicesllc"
+  },
+  {
+   "key": "greenhouse:eu~hsogroupbv",
+   "name": "HSO",
+   "total": 161,
+   "inWindow": 23,
+   "searchedTerms": {},
+   "places": {
+    "Germany": 2
+   },
+   "nameEvidence": "Greenhouse company_name 'HSO Group B.V.'; https://job-boards.eu.greenhouse.io/hsogroupbv"
+  },
+  {
+   "key": "greenhouse:eu~siriuspoint",
+   "name": "SiriusPoint",
+   "total": 13,
+   "inWindow": 1,
+   "searchedTerms": {},
+   "places": {},
+   "nameEvidence": "Greenhouse company_name 'SiriusPoint'; https://job-boards.eu.greenhouse.io/siriuspoint"
+  },
+  {
+   "key": "greenhouse:eu~accountsiq",
+   "name": "AccountsIQ",
+   "total": 4,
+   "inWindow": 2,
+   "searchedTerms": {},
+   "places": {
+    "London": 1
+   },
+   "nameEvidence": "Greenhouse company_name 'AccountsIQ'; https://job-boards.eu.greenhouse.io/accountsiq"
+  },
+  {
+   "key": "greenhouse:eu~kununu",
+   "name": "kununu",
+   "total": 7,
+   "inWindow": 3,
+   "searchedTerms": {
+    "werkstudent": 2
+   },
+   "places": {},
+   "nameEvidence": "Greenhouse company_name 'kununu'; https://job-boards.eu.greenhouse.io/kununu"
+  },
+  {
+   "key": "greenhouse:knightedventures",
+   "name": "Knighted Ventures",
+   "total": 17,
+   "inWindow": 1,
+   "searchedTerms": {
+    "accountant": 1
+   },
+   "places": {
+    "Texas": 1
+   },
+   "nameEvidence": "Greenhouse company_name 'Knighted Ventures'; https://job-boards.greenhouse.io/knightedventures"
+  },
+  {
+   "key": "workable:kitt",
+   "name": "Kitt",
+   "total": 4,
+   "inWindow": 3,
+   "searchedTerms": {
+    "accountant": 1
+   },
+   "places": {
+    "London": 3
+   },
+   "nameEvidence": "Workable account name 'Kitt'; https://apply.workable.com/kitt/"
+  },
+  {
+   "key": "workable:mumsnet",
+   "name": "Mumsnet",
+   "total": 3,
+   "inWindow": 2,
+   "searchedTerms": {},
+   "places": {
+    "London": 2
+   },
+   "nameEvidence": "Workable account name 'Mumsnet'; https://apply.workable.com/mumsnet/"
+  },
+  {
+   "key": "workable:unimacts",
+   "name": "Unimacts Global",
+   "total": 10,
+   "inWindow": 5,
+   "searchedTerms": {},
+   "places": {},
+   "nameEvidence": "Workable account name 'Unimacts Global'; https://apply.workable.com/unimacts/"
+  },
+  {
+   "key": "workable:conner-industries-inc",
+   "name": "Conner Industries",
+   "total": 21,
+   "inWindow": 8,
+   "searchedTerms": {
+    "maintenance technician": 2
+   },
+   "places": {
+    "Texas": 2
+   },
+   "nameEvidence": "Workable account name 'Conner Industries Inc.'; https://apply.workable.com/conner-industries-inc/"
+  },
+  {
+   "key": "workable:krush-tech-inc",
+   "name": "KRUSH Tech",
+   "total": 65,
+   "inWindow": 60,
+   "searchedTerms": {
+    "software engineer": 1,
+    "accountant": 1,
+    "maintenance technician": 1
+   },
+   "places": {
+    "Texas": 44
+   },
+   "nameEvidence": "Workable account name 'KRUSH Tech Inc'; https://apply.workable.com/krush-tech-inc/"
+  },
+  {
+   "key": "workable:dbhh",
+   "name": "Dallas Behavioral Healthcare Hospital",
+   "total": 17,
+   "inWindow": 7,
+   "searchedTerms": {
+    "nurse / RN": 4
+   },
+   "places": {
+    "Texas": 7
+   },
+   "nameEvidence": "Workable account name 'Dallas Behavioral Healthcare Hospital'; https://apply.workable.com/dbhh/"
+  },
+  {
+   "key": "workable:gunnebo",
+   "name": "Gunnebo Safe Storage",
+   "total": 9,
+   "inWindow": 4,
+   "searchedTerms": {},
+   "places": {
+    "Germany": 2
+   },
+   "nameEvidence": "Workable account name 'Gunnebo Safe Storage'; https://apply.workable.com/gunnebo/"
+  },
+  {
+   "key": "workable:avacone",
+   "name": "Avacone",
+   "total": 11,
+   "inWindow": 5,
+   "searchedTerms": {},
+   "places": {
+    "Germany": 1
+   },
+   "nameEvidence": "Workable account name 'Avacone'; https://apply.workable.com/avacone/"
+  },
+  {
+   "key": "workable:convoy-finance",
+   "name": "Convoy Finance",
+   "total": 13,
+   "inWindow": 1,
+   "searchedTerms": {},
+   "places": {
+    "New York": 1
+   },
+   "nameEvidence": "Workable account name 'Convoy Finance'; https://apply.workable.com/convoy-finance/"
+  }
+ ],
+ "notAdded": [
+  {
+   "key": "ashby:project-q",
+   "why": "shares its name and token with the carried personio:project-q"
+  },
+  {
+   "key": "greenhouse:eu~agilerobotsse",
+   "why": "the employer is carried as workable:agile-robots"
+  },
+  {
+   "key": "greenhouse:terraquantum",
+   "why": "the same board is carried as greenhouse:eu~terraquantum"
+  },
+  {
+   "key": "workable:1-resource-group",
+   "why": "staffing firm its own account text says sources candidates for others; refused on 2026-12-21 for that reason (board-1221-more-jobs.json)"
+  },
+  {
+   "key": "workable:turing-enterprise-inc",
+   "why": "AI-training contractor: 269 postings, mostly expert-task roles repeated per city (\"Accountants and Auditors\" in New York, San Francisco, Seattle...), not jobs at its own sites"
+  },
+  {
+   "key": "workable:hurley-medical-center",
+   "why": "the account lists no posting through Workable's public widget feed (0)"
+  },
+  {
+   "key": "personio:bright-consulting",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:formware-gmbh",
+   "why": "its robots.txt disallows the feed"
+  },
+  {
+   "key": "personio:interface-ag",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:hcd-consulting",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:mayflower",
+   "why": "no posting dated in the 30 days before 2026-12-27 (8 open)"
+  },
+  {
+   "key": "personio:brayn",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:isico-datenschutz",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:nerdware",
+   "why": "2 postings (under 3)"
+  },
+  {
+   "key": "personio:pripares",
+   "why": "0 postings (under 3)"
+  },
+  {
+   "key": "personio:fintus-gmbh",
+   "why": "no posting dated in the 30 days before 2026-12-27 (4 open)"
+  },
+  {
+   "key": "personio:we4it-group",
+   "why": "no posting dated in the 30 days before 2026-12-27 (4 open)"
+  },
+  {
+   "key": "personio:advastore",
+   "why": "its robots.txt disallows the feed"
+  },
+  {
+   "key": "personio:stoerk-tronic",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:complero-gmbh",
+   "why": "2 postings (under 3)"
+  },
+  {
+   "key": "personio:mobimeo",
+   "why": "1 postings (under 3)"
+  },
+  {
+   "key": "personio:equipme",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:slenderiser-gmbh",
+   "why": "no posting dated in the 30 days before 2026-12-27 (8 open)"
+  },
+  {
+   "key": "personio:gicon-gruppe",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:deecoob",
+   "why": "1 postings (under 3)"
+  },
+  {
+   "key": "personio:mindbox",
+   "why": "its robots.txt disallows the feed"
+  },
+  {
+   "key": "personio:prodato",
+   "why": "its robots.txt disallows the feed"
+  },
+  {
+   "key": "personio:u2d",
+   "why": "1 postings (under 3)"
+  },
+  {
+   "key": "personio:hmmh",
+   "why": "no posting dated in the 30 days before 2026-12-27 (4 open)"
+  },
+  {
+   "key": "personio:synaos-gmbh",
+   "why": "2 postings (under 3)"
+  },
+  {
+   "key": "personio:ppc-ag",
+   "why": "no posting dated in the 30 days before 2026-12-27 (21 open)"
+  },
+  {
+   "key": "personio:macits",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:fulfin",
+   "why": "0 postings (under 3)"
+  },
+  {
+   "key": "personio:pragmaticminds",
+   "why": "2 postings (under 3)"
+  },
+  {
+   "key": "personio:sla",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:zmi-gmbh",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:eclear",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:june",
+   "why": "2 postings (under 3)"
+  },
+  {
+   "key": "personio:i22",
+   "why": "no posting dated in the 30 days before 2026-12-27 (7 open)"
+  },
+  {
+   "key": "personio:ki-p",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:tdsoftware",
+   "why": "0 postings (under 3)"
+  },
+  {
+   "key": "personio:dmk",
+   "why": "its robots.txt disallows the feed"
+  },
+  {
+   "key": "personio:uandi",
+   "why": "its robots.txt disallows the feed"
+  },
+  {
+   "key": "personio:statista",
+   "why": "its robots.txt disallows the feed"
+  },
+  {
+   "key": "personio:digitup",
+   "why": "its robots.txt disallows the feed"
+  },
+  {
+   "key": "personio:amzscale",
+   "why": "its robots.txt disallows the feed"
+  },
+  {
+   "key": "personio:ion2s",
+   "why": "no posting dated in the 30 days before 2026-12-27 (3 open)"
+  },
+  {
+   "key": "personio:pickware",
+   "why": "no posting dated in the 30 days before 2026-12-27 (6 open)"
+  },
+  {
+   "key": "personio:everlastconsulting",
+   "why": "no posting dated in the 30 days before 2026-12-27 (22 open)"
+  },
+  {
+   "key": "personio:team-gmbh",
+   "why": "no posting dated in the 30 days before 2026-12-27 (17 open)"
+  },
+  {
+   "key": "personio:pas",
+   "why": "its robots.txt disallows the feed"
+  },
+  {
+   "key": "personio:dcblue",
+   "why": "no posting dated in the 30 days before 2026-12-27 (21 open)"
+  },
+  {
+   "key": "personio:muelheimer-seniorendienste-ggmbh",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:healthcare-deutschland-gmbh",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:beethoven-klinik-koeln",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:prima-pflege-neukirchen-vluyn",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:philoscare",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:appsfactory-gmbh",
+   "why": "its robots.txt disallows the feed"
+  },
+  {
+   "key": "personio:upstart",
+   "why": "no posting dated in the 30 days before 2026-12-27 (42 open)"
+  },
+  {
+   "key": "personio:activemind",
+   "why": "no posting dated in the 30 days before 2026-12-27 (7 open)"
+  },
+  {
+   "key": "personio:neeyo",
+   "why": "no posting dated in the 30 days before 2026-12-27 (12 open)"
+  },
+  {
+   "key": "personio:auticon-swiss-ag",
+   "why": "2 postings (under 3)"
+  },
+  {
+   "key": "personio:knuthwerkzeugmaschinengmbh",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:bright-works",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:jobrad-oesterreich-gmbh",
+   "why": "2 postings (under 3)"
+  },
+  {
+   "key": "personio:mam-baby",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "personio:pxl-vision",
+   "why": "2 postings (under 3)"
+  },
+  {
+   "key": "greenhouse:kreischermiller",
+   "why": "no posting dated in the 30 days before 2026-12-27 (7 open)"
+  },
+  {
+   "key": "workable:more-staffing-llc",
+   "why": "0 postings (under 3)"
+  },
+  {
+   "key": "greenhouse:momentumcompany3",
+   "why": "no posting dated in the 30 days before 2026-12-27 (14 open)"
+  },
+  {
+   "key": "workable:tl-squared-llp",
+   "why": "0 postings (under 3)"
+  },
+  {
+   "key": "greenhouse:propertymanagementassociates",
+   "why": "feed answered 0"
+  },
+  {
+   "key": "workable:wayman-group",
+   "why": "feed answered 0"
+  },
+  {
+   "key": "greenhouse:centennial",
+   "why": "feed answered 0"
+  },
+  {
+   "key": "workable:resident-advisor",
+   "why": "feed answered 0"
+  },
+  {
+   "key": "greenhouse:tuscaloosaophthalmology",
+   "why": "0 postings (under 3)"
+  },
+  {
+   "key": "greenhouse:cio",
+   "why": "1 postings (under 3)"
+  },
+  {
+   "key": "workable:kgarnermfg",
+   "why": "2 postings (under 3)"
+  },
+  {
+   "key": "workable:gototelemed",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "ashby:neotaste",
+   "why": "2 postings (under 3)"
+  },
+  {
+   "key": "greenhouse:eu~sedo",
+   "why": "1 postings (under 3)"
+  },
+  {
+   "key": "teamtailor:sandboxinteractive",
+   "why": "no posting dated in the 30 days before 2026-12-27 (4 open)"
+  },
+  {
+   "key": "workable:denovo",
+   "why": "no posting dated in the 30 days before 2026-12-27 (3 open)"
+  },
+  {
+   "key": "greenhouse:eu~strato",
+   "why": "1 postings (under 3)"
+  },
+  {
+   "key": "teamtailor:encoway",
+   "why": "no posting dated in the 30 days before 2026-12-27 (5 open)"
+  },
+  {
+   "key": "workable:magicplan",
+   "why": "0 postings (under 3)"
+  },
+  {
+   "key": "greenhouse:eu~wedev",
+   "why": "0 postings (under 3)"
+  },
+  {
+   "key": "teamtailor:timbertec",
+   "why": "1 postings (under 3)"
+  },
+  {
+   "key": "greenhouse:eu~digitalserviceen",
+   "why": "0 postings (under 3)"
+  },
+  {
+   "key": "greenhouse:eu~kazimi",
+   "why": "0 postings (under 3)"
+  },
+  {
+   "key": "teamtailor:playagames",
+   "why": "2 postings (under 3)"
+  },
+  {
+   "key": "greenhouse:eu~capitaldynamicsag",
+   "why": "feed answered 404"
+  },
+  {
+   "key": "greenhouse:eu~laminapoint",
+   "why": "0 postings (under 3)"
+  },
+  {
+   "key": "ashby:new-york-cares",
+   "why": "no posting dated in the 30 days before 2026-12-27 (4 open)"
+  },
+  {
+   "key": "workable:delphi-healthcare",
+   "why": "feed answered 404"
+  }
+ ]
+}

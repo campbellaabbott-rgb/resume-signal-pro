@@ -50,6 +50,10 @@ import { transformSync } from "esbuild";
 
 const SRC = resolve(__dirname, "../../supabase/functions/job-board/index.ts");
 const RAW = readFileSync(SRC, "utf8");
+// The prose moved to docs/job-board-index-notes.md with the comment trim of
+// 2026-12-13 (job-board's upload sits under Lovable's 4.44 MB trigger); the
+// source keeps a "Rationale:" pointer to it.
+const NOTES = readFileSync(resolve(__dirname, "../../docs/job-board-index-notes.md"), "utf8");
 /**
  * Comment-stripped source. Line comments first — a block-first strip treats the
  * `/*` inside a line comment as an opener and silently deletes real code — and
@@ -139,6 +143,7 @@ async function probe(
     fetchWithTimeout: async () => { throw new Error("a membership vendor must not hit a per-job endpoint"); },
     greenhouseApi: () => ({ host: "x", token: "y" }),
     leverApi: () => ({ host: "x", token: "y" }),
+    vendorBoard: (s: { token: string; board?: string }) => s.board ?? s.token,
     workdayCxsUrl: () => null,
   });
   const first = await fn(src, opts.ask, null);
@@ -179,6 +184,7 @@ describe("a window of ours is not a closure of theirs", () => {
       fetchWithTimeout: async (u: string) => ({ status: u.includes("dead") ? 404 : 200, ok: !u.includes("dead") }),
       greenhouseApi: (t: string) => ({ host: "boards-api.greenhouse.io", token: t }),
       leverApi: (t: string) => ({ host: "api.lever.co", token: t }),
+      vendorBoard: (s: { token: string; board?: string }) => s.board ?? s.token,
       workdayCxsUrl: () => null,
     });
     const gh = { name: "Acme", source: "greenhouse", token: "acme" };
@@ -440,7 +446,7 @@ describe("a window of ours is not a closure of theirs", () => {
       body,
       "the stale 'Only ashby / workable / bamboohr reach here' comment is what made the missing guard easy to miss",
     ).not.toMatch(/Only ashby \/ workable \/ bamboohr reach here/);
-    const prose = body.replace(/\n\s*\/?\/?\s*/g, " ");
+    const prose = NOTES.replace(/\n\s*\/?\/?\s*/g, " ");
     expect(prose, "the fallback must say how many vendors actually reach it").toMatch(/FIFTEEN vendors reach here/i);
     expect(prose, "and name the rule it applies").toMatch(/WINDOWED-ABSENCE RULE/);
   });

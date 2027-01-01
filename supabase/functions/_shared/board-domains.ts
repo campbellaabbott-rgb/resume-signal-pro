@@ -43,6 +43,7 @@ export const BOARD_VENDORS = [
   "ukg",
   "adp",
   "jazzhr",
+  "appvault",
 ] as const;
 
 export const JOB_CATEGORIES = [

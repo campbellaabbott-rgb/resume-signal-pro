@@ -20,5 +20,5 @@ export const EU_UK_SALES_ON = import.meta.env.VITE_EU_UK_SALES === "on";
 /** The checkbox wording's version; checkout-policy.ts WITHDRAWAL_WAIVER_VERSION holds the same string. */
 export const WITHDRAWAL_WAIVER_VERSION = "2026-10-09";
 
-/** The statutory withdrawal period, in days, as the checkbox states it. */
-export const WITHDRAWAL_DAYS = 14;
+/** The statutory withdrawal period, in days, as the checkbox states it (src/config/withdrawal.ts). */
+export { WITHDRAWAL_DAYS } from "./withdrawal";

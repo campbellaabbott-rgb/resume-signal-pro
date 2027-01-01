@@ -60,6 +60,7 @@ export function JobSelector({ jobs, selectedJobId, onSelect, onCancel }: JobSele
             >
               <div 
                 className="p-4"
+                data-track="job-selector-card"
                 onClick={() => onSelect(job)}
               >
                 <div className="flex items-start gap-3">

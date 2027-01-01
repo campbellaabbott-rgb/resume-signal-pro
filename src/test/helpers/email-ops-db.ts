@@ -9,6 +9,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { CRON_STAND_IN } from "./mail-door-db";
+import { SUPABASE_DEFAULTS } from "./supabase-defaults";
 
 const MIG_DIR = resolve(__dirname, "../../../supabase/migrations");
 
@@ -26,7 +27,7 @@ export function splitVerify(sql: string): [string, string] {
 }
 
 export const BEFORE = `
-  CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+  ${SUPABASE_DEFAULTS}
   CREATE SCHEMA auth;
   CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql AS $$ SELECT 'service_role'::text $$;
   CREATE TABLE public.user_job_searches (

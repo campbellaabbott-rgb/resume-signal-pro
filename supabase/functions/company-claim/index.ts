@@ -60,7 +60,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { networkBucket } from "../_shared/network-bucket.ts";
-import { sameSecret } from "../_shared/service-caller.ts";
+import { adminKeyAccepted, adminKeyRefusal } from "../_shared/admin-key.ts";
 import { alertOwnerOnce } from "../_shared/owner-alert.ts";
 import { domainProven, employerDomains } from "./domain-proof.ts";
 import { CUSTOMER_REPLY_TO } from "../_shared/customer-mail.ts";
@@ -76,7 +76,11 @@ import { companyLanderPath } from "./public-href.ts";
 // "verified" notice the owner's decision sends later.
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, site-shell lane, S14X-061): both mails link the company page in the form this host serves, and an inbox that bounced or complained is answered sent with nothing written, counted or mailed.
-const FN_BUILD = "company-claim.2026-11-12.1";
+// 2026-11-21.1 (bug reconcile of 2026-11-19, lane identity, CRITIC-01): a claim the owner declined answers 410 claim_declined to a new request, before any count, mail or owner note, and its link answers the same code.
+// 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "company-claim.2026-12-27.3";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -166,9 +170,10 @@ Deno.serve(async (req) => {
     // as the analytics/error dashboards), and exempt from the public limits so
     // reviewing a batch of claims can't lock the owner out.
     if (body.action === "admin-list" || body.action === "admin-decide") {
-      const adminApiKey = Deno.env.get("ADMIN_API_KEY") ?? "";
       const provided = req.headers.get("x-admin-key") ?? "";
-      if (!adminApiKey || !sameSecret(provided, adminApiKey)) {
+      const refused = await adminKeyRefusal(req.headers, provided);
+      if (refused) return json({ error: refused.error }, refused.status);
+      if (!adminKeyAccepted(provided)) {
         return json({ error: "Unauthorized." }, 401);
       }
 
@@ -266,7 +271,7 @@ Deno.serve(async (req) => {
       if (claim.status === "verified" || claim.status === "email_confirmed") {
         return json({ status: claim.status });
       }
-      if (claim.status === "rejected") return json({ error: "This claim was declined." }, 410);
+      if (claim.status === "rejected") return json({ error: "This claim was declined.", code: "claim_declined" }, 410);
 
       // The proof is taken again at the click, never read from the row: a
       // claim still pending from before 2026-10-08 carries the old substring
@@ -322,6 +327,13 @@ Deno.serve(async (req) => {
         .from("company_claims").select("id, status, verify_token, created_at, last_sent_at")
         .eq("company_token", companyToken).eq("work_email", workEmail).maybeSingle();
       if (existing?.status === "verified") return json({ status: "verified" });
+      // A DECLINED CLAIM GETS NO SECOND LINK (CRITIC-01). Its row keeps its
+      // token, so a request re-mailed a link whose click answers "declined",
+      // spent the inbox's and the day's counts, and noted the owner again
+      // each time. The answer names the decision, and nothing below runs.
+      if (existing?.status === "rejected") {
+        return json({ error: "This claim was declined.", code: "claim_declined" }, 410);
+      }
       // From the last send that left, never the row's creation (S13-098).
       const lastSent = existing?.last_sent_at ? Date.parse(String(existing.last_sent_at)) : NaN;
       if (existing && Number.isFinite(lastSent) && Date.now() - lastSent < RESEND_AFTER_MS) {

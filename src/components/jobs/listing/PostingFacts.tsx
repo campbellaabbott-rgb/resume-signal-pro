@@ -56,7 +56,7 @@ export interface PostingFactsProps {
   now?: Date;
 }
 
-const DT = "pt-0.5 text-xs text-muted-foreground";
+const DT = "pt-0.5 text-xs font-medium uppercase tracking-[0.06em] text-muted-foreground";
 const DD = "mb-1.5 min-w-0 text-sm text-foreground last:mb-0 sm:mb-0";
 const NOTE = "block text-xs text-muted-foreground";
 
@@ -84,7 +84,7 @@ export function PostingFacts({ job, showPayAbsence, payContext, onCategory, now 
   const category = typeof job.category === "string" && job.category ? job.category : null;
 
   return (
-    <dl className="grid grid-cols-1 gap-y-0.5 sm:grid-cols-[minmax(0,auto)_minmax(0,1fr)] sm:gap-x-4 sm:gap-y-2.5" data-posting-facts="">
+    <dl className="grid grid-cols-1 gap-y-0.5 rounded-lg border border-border bg-card p-4 shadow-surface sm:grid-cols-[minmax(0,auto)_minmax(0,1fr)] sm:gap-x-6 sm:gap-y-3" data-posting-facts="">
       {(pay || showPayAbsence) && (
         <>
           <dt className={DT}>{t("jobsPage.factPay", "Pay")}</dt>

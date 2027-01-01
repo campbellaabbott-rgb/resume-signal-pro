@@ -111,7 +111,8 @@ describe("the account page", () => {
     const code = codeOf(readFileSync(resolve(__dirname, "../pages/Account.tsx"), "utf8"));
     expect(code).toMatch(/skillGapOf\(applications, gapBasis, freshFits\)/);
     expect(code).toMatch(/rowsToRemeasure\(gapRowsRef\.current, gapBasis, fits, Math\.min\(REMEASURE_PER_LOAD, autoRemeasureAllowance\(\)\)\)/);
-    expect(code).toMatch(/\[session, gapResume, gapBasis, gapRowsKey\]/);
+    // Keyed on who is signed in, not the session object a token refresh replaces (debug A, 2026-12-19).
+    expect(code).toMatch(/\[uid, gapResume, gapBasis, gapRowsKey\]/);
     expect(code).toMatch(/resumeText=\{gapResume\}/);
   });
 });

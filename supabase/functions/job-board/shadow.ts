@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1359-import-type-jobcategory-from-categories
+// Rationale: docs/job-board-index-notes.md#n1359
 
 import type { JobCategory } from "./categories.ts";
 import { CATEGORIZE_VERSION, proposeCategory } from "./categories.ts";
@@ -7,13 +7,9 @@ import { CATEGORIZE_VERSION, proposeCategory } from "./categories.ts";
 export type Field = Exclude<JobCategory, "other">;
 
 // ── Versions ───────────────────────────────────────────────────────────────
-/**
- * The employer table rides THIS version, not CATEGORIZE_VERSION: a shadow
- * re-pass can be kicked without touching the rules version (journal pipeline,
- * STEP 6). Bump when an employer entry or guard changes.
- */
+// Rationale: docs/job-board-index-notes.md#t105-58
 export const CATEGORY_SHADOW_VERSION = 1;
-// Rationale: docs/job-board-index-notes.md#n1360-export-const-employer_defaults_valid_thr
+// Rationale: docs/job-board-index-notes.md#n1360
 export const EMPLOYER_DEFAULTS_VALID_THROUGH_CATEGORIZE_VERSION = 10;
 
 // ── Mechanism 1: RULE gates (categories.ts V10_TERMS) ──────────────────────
@@ -31,12 +27,10 @@ export const EMPLOYER_MIN_PURITY = 0.95;
 export const EMPLOYER_MIN_N = 40;
 /** An independent second page, drawn deep, must also clear 0.95 (the Bass Pro lesson: 55/60 on page one, 41/60 at offset 370). */
 export const EMPLOYER_SECOND_PAGE_MIN = 0.95;
-// Rationale: docs/job-board-index-notes.md#n1361-export-const-employer_second_page_offset
+// Rationale: docs/job-board-index-notes.md#n1361
 export const EMPLOYER_SECOND_PAGE_OFFSET_BAND: readonly [number, number] = [0.4, 0.6];
 
-// ── Mechanism 3: EMBED gates (F2; mechA/score.mjs; 160 hand-judged rows) ───
-// Mirrored in embed-classify.ts, which owns the scorer; a guard asserts the
-// two spellings agree so the gate that is audited is the gate that ships.
+// Rationale: docs/job-board-index-notes.md#t105-59
 /** Neighbours per query over the 2,272 title-only anchors (mechA/classify.mjs K = 15). */
 export const EMBED_K = 15;
 /** Similarity-weighted share of the top field among the K neighbours (share >= 0.6 alone is 15% wrong; with the bars below, 5/160 = 3.1%). */
@@ -81,7 +75,7 @@ export interface ShadowProposal {
   confidence: number;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1362-export-interface-shadowpatch
+// Rationale: docs/job-board-index-notes.md#n1362
 export interface ShadowPatch {
   category_proposed: Field | null;
   category_basis: CategoryBasis | null;
@@ -116,7 +110,7 @@ export interface EmployerDefault {
   bucketTotal: number;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1363-export-const-employer_defaults-readonlya
+// Rationale: docs/job-board-index-notes.md#n1363
 export const EMPLOYER_DEFAULTS: ReadonlyArray<EmployerDefault> = [
   // Chili's — 120/120 on both pages, no guard needed (the cleanest default).
   {
@@ -124,48 +118,37 @@ export const EMPLOYER_DEFAULTS: ReadonlyArray<EmployerDefault> = [
     target: "hospitality_retail", mode: "strict", guard: null,
     purity: 120 / 120, n: 120, unguarded: { right: 120, n: 120 }, secondPage: { right: 60, n: 60, offset: 150 }, bucketTotal: 317,
   },
-  // JCPenney — 130/131 unguarded; the survivor is "Program Mgr Wholesale
-  // Digital" (product), now guarded out.
+  // Rationale: docs/job-board-index-notes.md#t105-60
   {
     token: "jobs.jcp.com", name: "JCPenney", judgedKey: "jobs.jcp.com",
     target: "hospitality_retail", mode: "strict", guard: /Program Mgr/i,
     purity: 130 / 130, n: 130, unguarded: { right: 130, n: 131 }, secondPage: { right: 60, n: 60, offset: 400 }, bucketTotal: 830,
   },
-  // Dollar Tree — 130/133 unguarded (two WMS coordinators, one 2nd-shift
-  // department supervisor); WMS/shift/distribution/DC rows stay.
+  // Rationale: docs/job-board-index-notes.md#t105-61
   {
     token: "dollartree~wd5~dollartreeus", name: "Dollar Tree", judgedKey: "dollartree~wd5~dollartreeus",
     target: "hospitality_retail", mode: "strict", guard: /WMS|shift|distribution|\bDC\b/i,
     purity: 130 / 130, n: 130, unguarded: { right: 130, n: 133 }, secondPage: { right: 57, n: 57, offset: 1500 }, bucketTotal: 3156,
   },
-  // Kroger — 115/120 unguarded. Titles are "DEPARTMENT/ROLE"; the guard reads
-  // ONLY the text before the first slash (DISTRIBUTION - ORDER SELECTOR,
-  // TRANSPORTATION/HOSTLER, LOSS PREV/... stay; GROCERY/DISTRIBUTION HELPER
-  // does not trip it). Two ambiguous HR-support rows are KEPT and count
-  // against: 115/117 = 0.983.
+  // Rationale: docs/job-board-index-notes.md#t105-62
   {
     token: "eluq~us2~CX_1", name: "The Kroger Co.", judgedKey: "eluq~us2~CX_1",
     target: "hospitality_retail", mode: "strict", guard: /^[^/]*\b(DISTRIBUTION|TRANSPORTATION|LOSS PREV)\b/i,
     purity: 115 / 117, n: 117, unguarded: { right: 115, n: 120 }, secondPage: { right: 57, n: 57, offset: 380 }, bucketTotal: 760,
   },
-  // Myview (the paradox_careers tenant: the FR grocery titles) — 114/120
-  // unguarded, exactly the bar; Director / Senior Manager / Coordinator /
-  // Co-Op rows stay. Two ambiguous rows kept (Store Administrator, Receiver):
-  // 114/116 = 0.983.
+  // Rationale: docs/job-board-index-notes.md#t105-63
   {
     token: "myview~wd3~paradox_careers", name: "Myview", judgedKey: "myview~wd3~paradox_careers",
     target: "hospitality_retail", mode: "strict", guard: /Director|Senior Manager|Coordinator|Co-Op/i,
     purity: 114 / 116, n: 116, unguarded: { right: 114, n: 120 }, secondPage: { right: 58, n: 58, offset: 750 }, bucketTotal: 1501,
   },
-  // Albertsons — CONDITIONAL: 112/120 unguarded (0.933 fails the bar);
-  // guarded 112/112 on both pages. fuel / receiver / (prod) / insights /
-  // senior manager rows stay.
+  // Rationale: docs/job-board-index-notes.md#t105-64
   {
     token: "eofd~us6~CX_1", name: "Albertsons Companies", judgedKey: "eofd~us6~CX_1",
     target: "hospitality_retail", mode: "conditional", guard: /fuel|receiver|\(prod\)|insights|senior manager/i,
     purity: 112 / 112, n: 112, unguarded: { right: 112, n: 120 }, secondPage: { right: 55, n: 55, offset: 1000 }, bucketTotal: 2018,
   },
-  // Rationale: docs/job-board-index-notes.md#n1364-block
+  // Rationale: docs/job-board-index-notes.md#n1364
   {
     token: "dominos", name: "Domino's", judgedKey: "dominos",
     target: "hospitality_retail", mode: "conditional", guard: /delivery|e-biker|driver|\bCSR\b/i,
@@ -173,7 +156,7 @@ export const EMPLOYER_DEFAULTS: ReadonlyArray<EmployerDefault> = [
   },
 ];
 
-// Rationale: docs/job-board-index-notes.md#n1365-export-const-refuted_employer_tokens-rea
+// Rationale: docs/job-board-index-notes.md#n1365
 export const REFUTED_EMPLOYER_TOKENS: ReadonlyArray<[judgedKey: string, name: string, why: string]> = [
   ["ejwl~us2~CX", "Marriott", "0.83 — enriched for Executive Resolution / finance / receiving"],
   ["efet~us2~CX_1", "Hilton", "0.78"],
@@ -207,13 +190,13 @@ export function employerGuardExcludes(e: EmployerDefault, title: string): boolea
   return e.guard ? e.guard.test(title ?? "") : false;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1366-export-function-employerholds-companytok
+// Rationale: docs/job-board-index-notes.md#n1366
 export function employerHolds(companyToken: string | null | undefined, title: string): boolean {
   const e = companyToken ? EMPLOYER_BY_TOKEN.get(companyToken) : undefined;
   return e ? employerGuardExcludes(e, title) : false;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1367-export-function-proposebyemployer-compan
+// Rationale: docs/job-board-index-notes.md#n1367
 export function proposeByEmployer(companyToken: string | null | undefined, title: string): ShadowProposal | null {
   const e = companyToken ? EMPLOYER_BY_TOKEN.get(companyToken) : undefined;
   if (!e) return null;
@@ -221,7 +204,7 @@ export function proposeByEmployer(companyToken: string | null | undefined, title
   return { basis: "employer", key: e.token, target: e.target, confidence: e.purity };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1368-export-function-validateemployerdefaults
+// Rationale: docs/job-board-index-notes.md#n1368
 export function validateEmployerDefaults(
   defaults: ReadonlyArray<EmployerDefault>,
   catalogTokens: ReadonlySet<string>,
@@ -254,7 +237,7 @@ export function validateEmployerDefaults(
 }
 
 // ── Mechanism 3: the embed verdict, as the resolver receives it ────────────
-// Rationale: docs/job-board-index-notes.md#n1369-export-function-embedtoshadow-p-field-st
+// Rationale: docs/job-board-index-notes.md#n1369
 export function embedToShadow(p: { field: string; key: string; confidence: number } | null | undefined): ShadowProposal | null {
   if (!p) return null;
   if (p.key !== EMBED_ANCHOR_VERSION) return null;
@@ -286,7 +269,7 @@ function admissible(p: ShadowProposal | null | undefined): p is ShadowProposal {
   return true;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1370-export-function-resolvefirstclaim-propos
+// Rationale: docs/job-board-index-notes.md#n1370
 export function resolveFirstClaim(proposals: ReadonlyArray<ShadowProposal | null | undefined>): ShadowResolution {
   const fired = proposals.filter(admissible).sort((a, b) => BASIS_RANK[a.basis] - BASIS_RANK[b.basis]);
   if (fired.length === 0) return { kind: "silent" };
@@ -295,7 +278,7 @@ export function resolveFirstClaim(proposals: ReadonlyArray<ShadowProposal | null
   return { kind: "claim", proposal: fired[0], agreed: fired };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1371-export-function-shadowrowpatch-res-shado
+// Rationale: docs/job-board-index-notes.md#n1371
 export function shadowRowPatch(res: ShadowResolution, version: number, at: string = new Date().toISOString()): ShadowPatch | null {
   if (res.kind === "silent" || res.kind === "held") return null;
   if (res.kind === "conflict") {
@@ -319,7 +302,7 @@ export interface ShadowRowInput {
   embed?: { field: string; key: string; confidence: number } | null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1372-export-function-resolveshadowrow-input-s
+// Rationale: docs/job-board-index-notes.md#n1372
 export function resolveShadowRow(input: ShadowRowInput): ShadowResolution {
   const token = input.company_token ?? null;
   if (employerHolds(token, input.title ?? "")) return { kind: "held", token: token as string };
@@ -335,7 +318,7 @@ export function resolveShadowRow(input: ShadowRowInput): ShadowResolution {
 export const SHADOW_PROPOSED_VERSION = CATEGORIZE_VERSION;
 
 // ── The promotion reader (job_board_meta.category_promotions) ──────────────
-// Rationale: docs/job-board-index-notes.md#n1373-export-interface-promotion
+// Rationale: docs/job-board-index-notes.md#n1373
 export interface Promotion {
   basis: CategoryBasis;
   key: string;
@@ -354,7 +337,7 @@ const asCount = (v: unknown): number | null => {
   return null;
 };
 
-// Rationale: docs/job-board-index-notes.md#n1374-export-function-readpromotions-value-unk
+// Rationale: docs/job-board-index-notes.md#n1374
 export function readPromotions(value: unknown): Promotion[] {
   let list: unknown[] = [];
   if (Array.isArray(value)) list = value;
@@ -383,7 +366,7 @@ export function readPromotions(value: unknown): Promotion[] {
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1375-export-function-promotionclearsbar-p-pro
+// Rationale: docs/job-board-index-notes.md#n1375
 export function promotionClearsBar(p: Promotion): boolean {
   if (!p.audit) return false;
   if (p.judged === null || p.wrong === null) return false;
@@ -397,7 +380,7 @@ export function isPromoted(list: ReadonlyArray<Promotion>, basis: CategoryBasis,
   return list.some((p) => p.basis === basis && p.key === key && p.target === target);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1376-export-function-promotionsvalidforanchor
+// Rationale: docs/job-board-index-notes.md#n1376
 export function promotionsValidForAnchors(list: ReadonlyArray<Promotion>, anchorVersion: string = EMBED_ANCHOR_VERSION): Promotion[] {
   return list.filter((p) => p.basis !== "embed" || p.key === anchorVersion);
 }

@@ -475,8 +475,11 @@ describe("a median drawn from a window that cannot hold one — the seven-day fl
     // (it rolled by instant and overwrote the month, and on the NULL the cron
     // passes it rolled nothing). The aggregates were carried verbatim; the two
     // properties below are asserted against whatever body is live.
-    const CLOSURE_KEEP_FIX = "20261008112500_the_closure_rollup_rolls_whole_months_and_rolls_them_when_nothing_is_pruned.sql";
-    expect(LIVE.get("roll_up_and_prune_closures")?.file, "roll_up_and_prune_closures must resolve to the migration that made its rollup read whole months").toBe(CLOSURE_KEEP_FIX);
+    // MOVED AGAIN ON 20261113100000 (S14X-159): a suspect takedown gets its own
+    // column, and the prune counts the rows it deletes in the same statement.
+    // The whole-month roll and both properties below were carried forward.
+    const CLOSURE_KEEP_FIX = "20261113100000_a_pruned_takedown_is_counted_in_the_column_its_mark_names.sql";
+    expect(LIVE.get("roll_up_and_prune_closures")?.file, "roll_up_and_prune_closures must resolve to the migration that last re-issued its whole-month rollup").toBe(CLOSURE_KEEP_FIX);
     expect(
       LIVE.get("roll_up_and_prune_closures")?.code,
       "the re-issue must carry the late-closed_at fix forward: lap_backfill rows are excluded from the duration statistics",
@@ -573,7 +576,13 @@ describe("a median drawn from a window that cannot hold one — the seven-day fl
     // text with one change, a role that came back counted as a re-list rather
     // than a second fill. The seven-day-floor property is untouched; the pins
     // follow the definitions that run.
-    const COMPANY_CURVE = "20261112192000_a_role_that_came_back_is_no_fill_in_the_chain.sql";
+    // MOVED, NOT DROPPED, a tenth time, the company curve alone: on
+    // 2026-11-21 (bug-fix build, data-pages lane, S10-036) it is re-issued
+    // letter for letter except that its two reads of the token list pass
+    // through a cap on how many boards a page may ask for at once. The
+    // seven-day-floor property is untouched; the pin follows the definition
+    // that runs.
+    const COMPANY_CURVE = "20261207151000_a_company_curve_takes_no_more_boards_than_a_page_sends.sql";
     const CATEGORY_CURVE = "20261112192500_a_role_that_came_back_is_no_fill_in_the_field_pool.sql";
     expect(LIVE.get("get_company_fill_curve")?.file).toBe(COMPANY_CURVE);
     expect(LIVE.get("get_category_fill_curve")?.file).toBe(CATEGORY_CURVE);

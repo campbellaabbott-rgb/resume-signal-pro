@@ -122,6 +122,8 @@ describe("the inline English defaults are the English shard", () => {
   };
   walk(resolve(ROOT, "src/components/jobs"));
   walk(resolve(ROOT, "src/lib/company"));
+  // The /companies directory's own components (feat/1227-companies-insights).
+  walk(resolve(ROOT, "src/components/companies"));
   files.push(resolve(ROOT, "src/pages/Companies.tsx"));
   const en = shardFlat("en");
   const unq = (s: string) => JSON.parse(`"${s}"`) as string;

@@ -10,7 +10,7 @@
 // TWC as the source and stored as fields; the file itself is never
 // republished and no PDF is fetched.
 
-import * as XLSX from "https://esm.sh/xlsx@0.18.5";
+import * as XLSX from "npm:xlsx@0.18.5";
 import type { Http } from "./http.ts";
 import type { Table } from "./warn.ts";
 import { TX } from "./warn-maps/tx.ts";

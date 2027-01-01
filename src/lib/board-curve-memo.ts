@@ -15,10 +15,15 @@
  * rest follow in later calls, one at a time (the database sees no more
  * concurrent work than it did). Each answered employer is kept in a memo the
  * board's route wrapper owns, so a board page it remounts for draws them
- * without asking, for CURVE_MEMO_TTL_MS. The memo lives as long as the
- * wrapper: leaving the board, or a reload, starts empty. The employer page's
- * own record does not read from here: it states when it was counted, so it
- * always asks.
+ * without asking, for CURVE_MEMO_TTL_MS. The employer page's own record does
+ * not read from here: it states when it was counted, so it always asks.
+ *
+ * KEPT FOR THE VISIT, NOT FOR ONE MOUNT OF THE BOARD (load-time round,
+ * 2026-12-24). The memo used to live as long as the board's route wrapper, so
+ * the commonest path off the board, a posting page and then Back, unmounted it
+ * and asked for every employer again: measured live, the board's two calls
+ * took 9.5 s and 8.9 s in the database. The memo is now this tab's
+ * (SESSION_CURVE_MEMO), inside the same TTL; a reload still starts empty.
  */
 /** Token -> when it was answered, and the row (null: asked, and no row came back). */
 export type CurveMemo = Map<string, { at: number; row: Record<string, unknown> | null }>;
@@ -26,6 +31,14 @@ export type CurveMemo = Map<string, { at: number; row: Record<string, unknown> |
 export const CURVE_MEMO_TTL_MS = 20 * 60_000;
 /** At most this many employers are kept. */
 export const CURVE_MEMO_CAP = 600;
+/** The memo the board reads, kept for as long as this tab keeps the app loaded. */
+export const SESSION_CURVE_MEMO: CurveMemo = new Map();
+
+/** Empty the tab's memo (each test starts from nothing; src/test/setup.ts). */
+export function forgetSessionCurves(): void {
+  SESSION_CURVE_MEMO.clear();
+}
+
 /** The first call: the employers a first screen of cards shows. */
 export const CURVE_FIRST_CHUNK = 12;
 /** Every later call. */

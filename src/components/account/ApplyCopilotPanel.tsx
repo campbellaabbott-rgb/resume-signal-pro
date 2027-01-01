@@ -4,17 +4,19 @@
 // company's own site). No auto-submission — that would violate the ATS
 // vendors' terms and hurt the candidate. Pro feature; per-item prep for
 // everyone lives in ApplyKitPanel.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Sparkles, Loader2, ExternalLink, ChevronDown, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, Sparkles, Loader2, ExternalLink, ChevronDown, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { ApplicationAnswers } from "@/components/apply/ApplicationAnswers";
-import { ApplyAssistantResults, type ApplyPackageData } from "@/components/ApplyAssistantResults";
+import { ApplicationAnswers, type SavedAnswers } from "@/components/apply/ApplicationAnswers";
+import { ApplyAssistantResults } from "@/components/ApplyAssistantResults";
 import { CardErrorBoundary } from "@/components/CardErrorBoundary";
-import { normalizeBuilderResume } from "@/types/resume-builder";
 import { toast } from "sonner";
 import { writingRefusalOf, writingRefusalText } from "@/lib/writing-refusal";
+import { aiOutageOf, purchaseRequiredOf, saveKit, toKit } from "@/lib/account-kit";
+
+export { aiOutageOf, purchaseRequiredOf, saveKit, toKit };
 
 type TFn = (key: string, fallback: string, vars?: Record<string, unknown>) => string;
 
@@ -55,43 +57,7 @@ async function limitTextOf(error: unknown, t: TFn): Promise<string> {
   return copilotLimitText(body, retryAfter, t);
 }
 
-/**
- * WHETHER A 402 IS A PURCHASE QUESTION (S13-084). generate-apply-package
- * answers 402 two ways: { requiresPurchase: true } when the caller has no
- * plan or kit purchase, and { retryable: false } when the AI gateway has run
- * out of credits. The panel told a paying member "Batch prep needs Pro" for
- * the second; only the first is that.
- */
-export async function purchaseRequiredOf(error: unknown): Promise<boolean> {
-  const ctx = (error as { context?: Response } | null)?.context;
-  try {
-    const copy = ctx && typeof ctx.clone === "function" ? ctx.clone() : ctx;
-    const parsed = copy && typeof copy.json === "function" ? await copy.json() : null;
-    return !!parsed && typeof parsed === "object" && (parsed as { requiresPurchase?: unknown }).requiresPurchase === true;
-  } catch {
-    return false;
-  }
-}
 
-/**
- * AN AI OUTAGE, NOT A PURCHASE (S14X-109). The writers answer the AI
- * provider running out of credits as 503 { code: "ai_unavailable" } (older
- * builds sent a 402 without requiresPurchase); either way the batch stops and
- * says the service is down, never "needs Pro".
- */
-export async function aiOutageOf(error: unknown): Promise<boolean> {
-  const ctx = (error as { context?: Response } | null)?.context;
-  const status = ctx?.status;
-  if (status !== 402 && status !== 503) return false;
-  try {
-    const copy = ctx && typeof ctx.clone === "function" ? ctx.clone() : ctx;
-    const parsed = copy && typeof copy.json === "function" ? await copy.json() : null;
-    const b = (parsed && typeof parsed === "object" ? parsed : {}) as { code?: unknown; requiresPurchase?: unknown };
-    return status === 503 ? b.code === "ai_unavailable" : b.requiresPurchase !== true;
-  } catch {
-    return false;
-  }
-}
 
 export interface CopilotApp {
   id: string;
@@ -118,50 +84,78 @@ function fitTier(pct: number | null | undefined): { key: string; label: string; 
   return { key: "accountPage.acStretch", label: "Stretch", cls: "bg-muted text-muted-foreground" };
 }
 
-const appsTable = () => (supabase as unknown as { from: (t: string) => any }).from("user_applications");
 
-function toKit(raw: unknown): (ApplyPackageData & { coverLetter?: string }) | null {
-  if (!raw || typeof raw !== "object") return null;
-  const r = raw as Record<string, unknown>;
-  if (!r.tailoredResume) return null;
-  const jm = (r.jobMetadata ?? {}) as Record<string, unknown>;
-  return {
-    ...(r as unknown as ApplyPackageData),
-    tailoredResume: normalizeBuilderResume(r.tailoredResume as Record<string, unknown>),
-    // Defensive defaults: a truncated/legacy stored kit missing these would
-    // otherwise crash ApplyAssistantResults (which reads jobMetadata.company
-    // etc. directly). Belt-and-suspenders with the CardErrorBoundary below.
-    jobMetadata: { company: String(jm.company ?? ""), roleTitle: String(jm.roleTitle ?? ""), applyMethodHint: String(jm.applyMethodHint ?? "") },
-    skillGaps: Array.isArray(r.skillGaps) ? (r.skillGaps as string[]) : [],
-    checklist: Array.isArray(r.checklist) ? (r.checklist as string[]) : [],
-    coverLetter: typeof r.coverLetter === "string" ? r.coverLetter : undefined,
-  };
-}
 
 // The agent's screening-answer step lives in the shared ApplicationAnswers
 // component (also used by the live board). Here we feed it each saved app.
 
 export function ApplyCopilotPanel({
-  apps,
+  apps: savedApps,
   resumeFor,
   proActive,
   onKit,
-  onStatus,
+  onApplyOpen,
 }: {
   apps: CopilotApp[];
   resumeFor: (app: CopilotApp) => string | null;
   proActive: boolean;
   onKit: (appId: string, kit: unknown) => void;
-  onStatus: (appId: string, status: string) => void;
+  /** No longer called on Apply (T7): kept so older callers still compile. */
+  onStatus?: (appId: string, status: string) => void;
+  /**
+   * The employer's page opened from Apply (T7): the row is NOT marked Applied
+   * on the click, before anything was sent; the account asks on return (U3).
+   */
+  onApplyOpen?: (app: CopilotApp) => void;
 }) {
   const { t, i18n } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number; company: string } | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  // A KIT THE DATABASE DID NOT TAKE (2026-12-21). The failed save was ignored:
+  // the row read "Prepped" and the kit was gone on reload. It stays here, on
+  // screen and marked not saved, until its save lands; only the save is tried
+  // again, never the writing.
+  const [unsaved, setUnsaved] = useState<Record<string, Record<string, unknown>>>({});
+  const [savingKit, setSavingKit] = useState<string | null>(null);
+  const hasUnsaved = Object.keys(unsaved).length > 0;
+  useEffect(() => {
+    if (!hasUnsaved) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasUnsaved]);
+  const apps = useMemo(() => savedApps.map((a) => (unsaved[a.id] ? { ...a, kit: unsaved[a.id] } : a)), [savedApps, unsaved]);
+  const kitSaved = (id: string, kit: Record<string, unknown>) => {
+    setUnsaved((prev) => { const { [id]: _saved, ...rest } = prev; return rest; });
+    onKit(id, kit);
+  };
+  const retrySave = async (id: string) => {
+    const kit = unsaved[id];
+    if (!kit || savingKit) return;
+    setSavingKit(id);
+    const ok = await saveKit(id, kit);
+    setSavingKit(null);
+    if (!ok) { toast.error(t("accountView.kitStillNotSaved", "Still not saved. Copy what you need, then try again.")); return; }
+    kitSaved(id, kit);
+    toast.success(t("accountView.kitSaved", "Kit saved."));
+  };
 
-  // Ready to prep = has a posting description + a resume to tailor, no kit yet.
+  // THE SCREENING ANSWERS, KEPT WITH THE KIT (T2): shown again on the next
+  // visit instead of drafted (and charged) again.
+  const saveAnswers = async (id: string, answers: SavedAnswers) => {
+    const row = apps.find((x) => x.id === id);
+    const base = row?.kit && typeof row.kit === "object" ? (row.kit as Record<string, unknown>) : null;
+    if (!base || unsaved[id]) return;
+    const next = { ...base, answers };
+    if (await saveKit(id, next)) { onKit(id, next); return; }
+    toast.error(t("accountView.answersNotSaved", "These answers aren't saved yet. Copy them now: they are lost if you leave this page."));
+  };
+
+  // Ready to prep = still only saved, with a posting description and a resume to
+  // tailor. A job already applied to needs no prepping (2026-12-21).
   const preppable = useMemo(
-    () => apps.filter((a) => (a.job_posting?.trim().length ?? 0) > 30 && (resumeFor(a)?.trim().length ?? 0) >= 50),
+    () => apps.filter((a) => a.status === "saved" && (a.job_posting?.trim().length ?? 0) > 30 && (resumeFor(a)?.trim().length ?? 0) >= 50),
     [apps, resumeFor],
   );
   // Prep strongest fit first: if the daily generation limit cuts the batch
@@ -171,11 +165,13 @@ export function ApplyCopilotPanel({
   // before the co-pilot wrote letters) is still owed one (S11-038).
   const missingLetter = (a: CopilotApp) => !!a.kit && !toKit(a.kit)?.coverLetter;
   const pending = preppable
-    .filter((a) => !a.kit || missingLetter(a))
+    .filter((a) => !unsaved[a.id] && (!a.kit || missingLetter(a)))
     .sort((a, b) => (b.fit_pct ?? -1) - (a.fit_pct ?? -1));
-  const prepped = preppable.filter((a) => a.kit);
+  // A kit made earlier stays here to open whatever became of the job.
+  const prepped = apps.filter((a) => a.kit);
+  const total = new Set([...preppable, ...prepped].map((a) => a.id)).size;
 
-  if (preppable.length === 0) return null;
+  if (total === 0) return null;
 
   const prepAll = async () => {
     if (!proActive || busy) return;
@@ -253,8 +249,16 @@ export function ApplyCopilotPanel({
         const full = typeof letter === "string" && letter.trim() ? { ...kit, coverLetter: letter } : kit;
         // Persist the kit so it survives reloads and never re-charges; one
         // without its letter is asked for the letter alone next time.
-        await appsTable().update({ kit: full, kit_generated_at: new Date().toISOString() }).eq("id", a.id);
-        onKit(a.id, full);
+        if (!(await saveKit(a.id, full))) {
+          // Kept on screen, said, and the batch stops: the next kit would be
+          // written against a database that is not taking them.
+          setUnsaved((prev) => ({ ...prev, [a.id]: full }));
+          setOpenId(a.id);
+          toast.error(t("accountView.kitNotSaved", "This kit isn't saved yet. Copy or download it now: it is lost if you leave this page."));
+          told = true;
+          break;
+        }
+        kitSaved(a.id, full);
         if (full !== kit) succeeded++;
         else if (madeNow) savedWithoutLetter++;
         else lettersStillOwed++;
@@ -285,7 +289,7 @@ export function ApplyCopilotPanel({
       <div className="flex items-center gap-2 mb-1">
         <Sparkles className="w-4 h-4 text-primary" />
         <h2 className="font-semibold text-foreground text-sm">{t("accountPage.acTitle", "Application co-pilot")}</h2>
-        <span className="ml-auto text-xs text-muted-foreground">{t("accountPage.acPreppedCount", "{{done}}/{{total}} prepped", { done: prepped.length, total: preppable.length })}</span>
+        <span className="ml-auto text-xs text-muted-foreground">{t("accountPage.acPreppedCount", "{{done}}/{{total}} prepped", { done: prepped.filter((a) => !unsaved[a.id]).length, total })}</span>
       </div>
       <p className="text-[11px] text-muted-foreground mb-3">
         {t("accountPage.acBlurb", "We tailor a resume + cover letter to each saved posting — grounded against your real resume, no invented facts. You review and apply on the company's own site.")}
@@ -301,7 +305,11 @@ export function ApplyCopilotPanel({
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             {busy && progress
               ? t("accountPage.acPrepProgress", "Prepping {{i}} of {{total}} — {{company}}…", { i: progress.done + 1, total: progress.total, company: progress.company })
-              : t("accountPage.acPrepAll", "Prep {{count}} tailored applications", { count: pending.length })}
+              // Every row left already has its tailored résumé (a row kit, or a
+              // letter a limit stopped): the run writes only their letters, and says so.
+              : pending.every(missingLetter)
+                ? t("accountView.acLettersAll", { count: pending.length, defaultValue: "Write {{count}} cover letters" })
+                : t("accountPage.acPrepAll", "Prep {{count}} tailored applications", { count: pending.length })}
           </button>
         ) : (
           <Link to="/pricing" className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-primary/40 text-primary text-sm font-semibold hover:bg-primary/10 transition-colors">
@@ -320,14 +328,16 @@ export function ApplyCopilotPanel({
             return (
               <div key={a.id} className="border border-border/60 rounded-lg bg-card">
                 <div className="flex items-center gap-2 px-3 py-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />
+                  {unsaved[a.id]
+                    ? <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0" />
+                    : <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />}
                   <button onClick={() => setOpenId(isOpen ? null : a.id)} className="flex-1 min-w-0 text-left">
                     <span className="text-sm font-medium text-foreground truncate block">
                       {a.company}{a.role ? <span className="text-muted-foreground font-normal"> · {a.role}</span> : null}
                     </span>
                   </button>
                   {tier && (
-                    <span className={`shrink-0 text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${tier.cls}`} title={t("accountPage.acFitTitle", "{{pct}}% of the posting's recognized keywords are in your resume", { pct: a.fit_pct })}>
+                    <span className={`shrink-0 text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${tier.cls}`} title={t("accountPage.acFitTitle", "{{pct}}% of the posting's recognized keywords are in your résumé", { pct: a.fit_pct })}>
                       {t(tier.key, tier.label)}
                     </span>
                   )}
@@ -336,7 +346,7 @@ export function ApplyCopilotPanel({
                       href={a.apply_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => a.status === "saved" && onStatus(a.id, "applied")}
+                      onClick={() => { if (a.status === "saved") onApplyOpen?.(a); }}
                       className="shrink-0 inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-full bg-primary text-primary-foreground font-semibold"
                     >
                       {t("accountPage.acApply", "Apply")} <ExternalLink className="w-3 h-3" />
@@ -346,6 +356,20 @@ export function ApplyCopilotPanel({
                     <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
                   </button>
                 </div>
+                {unsaved[a.id] && (
+                  <div className="mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2" role="alert" data-kit-unsaved>
+                    <p className="flex-1 min-w-[12rem] text-xs text-foreground">{t("accountView.kitNotSaved", "This kit isn't saved yet. Copy or download it now: it is lost if you leave this page.")}</p>
+                    <button
+                      type="button"
+                      onClick={() => void retrySave(a.id)}
+                      disabled={savingKit !== null || busy}
+                      className="inline-flex min-h-9 coarse:min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-60"
+                    >
+                      {savingKit === a.id && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+                      {t("accountView.kitSaveAgain", "Try saving again")}
+                    </button>
+                  </div>
+                )}
                 {isOpen && kit && (
                   <div className="px-3 pb-3 pt-1 border-t border-border/50">
                     <CardErrorBoundary section="apply-kit">
@@ -358,6 +382,8 @@ export function ApplyCopilotPanel({
                         jobCompany={a.company}
                         jobDescription={a.job_posting}
                         jobId={a.job_id}
+                        saved={(a.kit as { answers?: unknown } | null)?.answers}
+                        onAnswers={(answers) => void saveAnswers(a.id, answers)}
                       />
                     </CardErrorBoundary>
                   </div>

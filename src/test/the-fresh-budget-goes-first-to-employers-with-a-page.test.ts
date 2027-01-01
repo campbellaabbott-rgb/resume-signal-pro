@@ -64,7 +64,10 @@ describe("the bake spends the budget in that order", () => {
   const src = readFileSync(resolve(__dirname, "../../scripts/prerender-seo.mjs"), "utf8");
   it("builds the order from the pool, this bake's employer pages and their cached openings", () => {
     expect(src).toMatch(/const freshOrder = freshPoolOrder\(\{\s*pool,\s*pageTokens: LANDERS\.map\(\(c\) => c\.token\),\s*hasPage: \(t\) => !!landerFor\(t\),/);
-    expect(src).toMatch(/cached: \(t\) => \(landerOpeningsCache\[t\]/);
+    // Round 11 moved the listing reads into the company verdict, ahead of the
+    // posting pages: the cached openings are this bake's reads first, else
+    // the previous ledger's rows, and only their rows.
+    expect(src).toMatch(/cached: \(t\) => \{ const e = landerOpeningsCache\[t\] \?\? COMPANY_VERDICT\.priorOpenings\[t\]; return e && Array\.isArray\(e\.rows\) \? e\.rows : \[\]; \}/);
   });
   it("judges a cached opening after its detail read by the same rules as a pool row", () => {
     const loop = src.slice(src.indexOf("const freshOrder = freshPoolOrder"), src.indexOf("let freshWritten = 0;"));

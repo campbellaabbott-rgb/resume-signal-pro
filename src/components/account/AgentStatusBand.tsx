@@ -64,6 +64,9 @@ export function AgentStatusBand({ userId, email }: { userId: string; email: stri
         // (L3-02). The body carries the caller's own address only so an
         // older agent-access still answers during the deploy window; the
         // 2026-10-05 function ignores it.
+        // Switched off: no call (the live function answered a signed-in
+        // account 401, 2026-12-19), and null is "we do not know".
+        if (!APPLY_AGENT_ON) return null;
         try {
           const { data } = await sb.functions.invoke("agent-access", { body: email ? { email } : {} });
           if (data?.agentSwitchedOff === true) setSwitchedOff(true);

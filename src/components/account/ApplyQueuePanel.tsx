@@ -101,15 +101,40 @@ const TONE: Record<Status, string> = {
   failed: "border-destructive/40 bg-destructive/5",
 };
 
+/**
+ * ONE READ PER SESSION WHILE THE AGENT IS OFF (B14, 2026-12-24). Switched off,
+ * nothing adds a packet, so what a past buyer holds cannot change except by
+ * their own press here (which reads again). The Applications view read
+ * agent_submissions on every open, for every account, to render nothing for
+ * almost all of them. Now: the rows are kept for this tab, and an account with
+ * none is remembered for the browser session (only "none", never a row).
+ */
+const offRows = new Map<string, Packet[]>();
+const NONE_KEY = (userId: string) => `rb:agent-subs-none:${userId}`;
+const knownNone = (userId: string) => { try { return sessionStorage.getItem(NONE_KEY(userId)) === "1"; } catch { return false; } };
+const rememberNone = (userId: string, none: boolean) => {
+  try { if (none) sessionStorage.setItem(NONE_KEY(userId), "1"); else sessionStorage.removeItem(NONE_KEY(userId)); } catch { /* private mode: the tab cache still holds */ }
+};
+/** For tests: forget what this tab has read. */
+export function resetApplyQueueCache(): void {
+  offRows.clear();
+}
+const cachedOff = (userId: string): Packet[] | null =>
+  APPLY_AGENT_ON ? null : offRows.get(userId) ?? (knownNone(userId) ? [] : null);
+
 export function ApplyQueuePanel({ userId }: { userId: string }) {
   const { t, i18n } = useTranslation();
-  const [rows, setRows] = useState<Packet[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [rows, setRows] = useState<Packet[]>(() => cachedOff(userId) ?? []);
+  const [loading, setLoading] = useState(() => cachedOff(userId) === null);
   const [open, setOpen] = useState<number | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
 
-  const load = useCallback(async () => {
-    const { data } = await sb.from("agent_submissions")
+  const load = useCallback(async (opts?: { initial?: boolean }) => {
+    if (opts?.initial) {
+      const kept = cachedOff(userId);
+      if (kept) { setRows(kept); setLoading(false); return; }
+    }
+    const { data, error } = await sb.from("agent_submissions")
       .select("id,posting_id,title,company,apply_url,source,status,fields,questions," +
         "questions_are_real,blockers,fit_pct,prepared_at,submitted_at,submitted_via," +
         "release_refusal,attempts,claimed_at,released_at,claimable_at," +
@@ -118,10 +143,16 @@ export function ApplyQueuePanel({ userId }: { userId: string }) {
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(50);
-    setRows((data ?? []) as Packet[]);
+    const got = (data ?? []) as Packet[];
+    // A failed read is not "none": it is asked again on the next open.
+    if (!APPLY_AGENT_ON && !error) {
+      offRows.set(userId, got);
+      rememberNone(userId, got.length === 0);
+    }
+    setRows(got);
     setLoading(false);
   }, [userId]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load({ initial: true }); }, [load]);
 
   // Marking a send is the candidate reporting a FACT, not the app deciding one.
   // The database trigger refuses `submitted` without both a timestamp and a

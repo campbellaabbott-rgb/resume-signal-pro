@@ -31,21 +31,21 @@ const NotFound = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
+    <div className="flex min-h-screen items-center justify-center px-4">
       <Helmet>
         <title>{`${t("siteShell.notFound.title")} — ${SITE_NAME}`}</title>
       </Helmet>
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">{t('notFound.code')}</h1>
+      <div className="max-w-xl rounded-xl border border-border bg-card/60 px-8 py-10 text-center shadow-lift">
+        <h1 className="type-display text-gradient mb-4">{t('notFound.code')}</h1>
         <p className="mb-4 text-xl text-muted-foreground">{t('notFound.message')}</p>
         <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-          <Link to="/" className="text-primary underline hover:text-primary/90">
+          <Link to="/" className="link inline-flex min-h-6 items-center">
             {t('notFound.returnHome')}
           </Link>
-          <Link to="/jobs" className="text-primary underline hover:text-primary/90">
+          <Link to="/jobs" className="link inline-flex min-h-6 items-center">
             {t('siteShell.notFound.jobs')}
           </Link>
-          <Link to="/pricing" className="text-primary underline hover:text-primary/90">
+          <Link to="/pricing" className="link inline-flex min-h-6 items-center">
             {t('siteShell.notFound.pricing')}
           </Link>
         </p>

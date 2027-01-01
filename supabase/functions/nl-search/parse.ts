@@ -68,7 +68,7 @@ export const PAY_BASES = ["hourly", "salaried"] as const;
 export const VENDORS = [
   "greenhouse", "lever", "ashby", "smartrecruiters", "workable", "bamboohr",
   "recruitee", "teamtailor", "personio", "breezy", "rippling", "workday",
-  "pinpoint", "oracle", "icims", "usajobs", "paylocity", "ukg", "adp", "jazzhr",
+  "pinpoint", "oracle", "icims", "usajobs", "paylocity", "ukg", "adp", "jazzhr", "appvault",
 ] as const;
 
 /**
@@ -203,7 +203,11 @@ export const NL_FILTERS: readonly NlFilter[] = [
   },
   {
     key: "category",
-    prompt: `up to ${CAPS.category}, comma-separated, from [${CATEGORIES.join(", ")}]. The posting's FIELD. Map only when it is unambiguous.`,
+    // ONLY WITHOUT ROLE WORDS (full debug D1, 2026-12-31). Live on job-board .126, "data analyst" found 1,516
+    // and the same q with category data_ai 879: a field filter beside the role's own words hides every analyst
+    // filed under another field and the quarter of the board filed under none, and it switched off the
+    // description-match segment ("remote entry-level data analyst, this week": 23 rows, 2 with the field).
+    prompt: `up to ${CAPS.category}, comma-separated, from [${CATEGORIES.join(", ")}]. The posting's FIELD, ONLY when the user names a field and no role, title or skill ("healthcare jobs in Leeds"). When q has role words, leave category out: q already finds the role, and a field beside it hides the same roles filed under another field. "manager jobs in finance" is q "finance manager", no category.`,
     type: "string",
     schema: `Comma-separated, max ${CAPS.category}, from: ${CATEGORIES.join(", ")}`,
     take: list(CATEGORIES, CAPS.category),
@@ -523,6 +527,37 @@ export function validateParse(parsed: Record<string, unknown>): NlParse {
     else filters[f.key] = v;
   }
 
+  // A field beside role words narrows past the role (the category prompt above), so it is left out here too.
+  // SILENTLY: `dropped` makes the page print "isn't a value that filter takes", which the reader never asked for
+  // (review of the D1 change). Kept when q is only the field's own words ("healthcare" + healthcare): that is the
+  // field the reader asked for, not a role.
+  if (typeof filters.q === "string" && typeof filters.category === "string" && !qIsTheField(filters.q, filters.category)) {
+    const { category: field, ...rest } = filters;
+    // The model's own chip for the field goes with it: the page builds "Read as:" from `interpreted` when nothing
+    // was dropped, and a "Data & AI" chip there would state a filter the board never applied (re-review, live
+    // interpreted ["Remote","Entry-level","Data & AI"]). A chip goes when it has a word of the field's that q does not.
+    const fieldWords = new Set(String(field).toLowerCase().split(/[,_\s]+/).filter(Boolean));
+    const qWords = new Set(String(filters.q).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
+    const chips = Array.isArray(parsed.interpreted)
+      ? parsed.interpreted.filter((c) => {
+        if (typeof c !== "string") return false;
+        const words = c.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+        return !words.some((w) => (fieldWords.has(w) || fieldWords.has(w.replace(/s$/, ""))) && !qWords.has(w));
+      })
+      : parsed.interpreted;
+    return finish(rest, dropped, { ...parsed, interpreted: chips });
+  }
+  return finish(filters, dropped, parsed);
+}
+
+/** q is only the words of the field(s) it sits beside ("healthcare", "data ai"), not a role. */
+function qIsTheField(q: string, category: string): boolean {
+  const fieldWords = new Set(category.toLowerCase().split(/[,_\s]+/).filter(Boolean));
+  const words = q.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && w !== "jobs" && w !== "job" && w !== "roles");
+  return words.length > 0 && words.every((w) => fieldWords.has(w));
+}
+
+function finish(filters: Record<string, NlValue>, dropped: string[], parsed: Record<string, unknown>): NlParse {
   const strings = (v: unknown, n: number): string[] =>
     Array.isArray(v)
       ? v.filter((x): x is string => typeof x === "string").map((s) => s.trim()).filter(Boolean).slice(0, n)

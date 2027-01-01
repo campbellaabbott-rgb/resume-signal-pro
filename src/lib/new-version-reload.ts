@@ -17,8 +17,16 @@
  *   - a second failure inside RELOAD_GUARD_MS is left alone (no loop), so
  *     the import's own error reaches the boundary;
  *   - both error boundaries (src/components/ErrorBoundary.tsx) show "Loading
- *     the new version" and send nothing while the page is reloading, or when
- *     the error is a chunk that could not be fetched.
+ *     the new version" and send nothing ONLY while the page is reloading.
+ *
+ * A CHUNK THAT STAYS MISSING IS A CRASH (REG-02). The boundaries used to
+ * treat any chunk the browser could not fetch as a deploy, mark or no mark.
+ * But every lazy import passes through Vite's preload helper, which raises
+ * vite:preloadError before the import fails, so a chunk error that reaches a
+ * boundary unmarked is the second failure above: the chunk is still missing
+ * a moment after a reload. That tab was told "Loading the new version" when
+ * nothing was loading, and the owner's error log heard nothing of a page
+ * that could not open. It is now the crash screen, and filed.
  */
 
 let reloading = false;
@@ -39,9 +47,11 @@ export function resetNewVersionReloadForTests(): void {
 }
 
 /**
- * Whether an error is a lazy chunk the browser could not fetch: the import a
- * deploy left behind. Chrome, Firefox and Safari word it differently; Vite's
- * CSS preload has its own sentence.
+ * Whether an error is a lazy chunk the browser could not fetch. Chrome,
+ * Firefox and Safari word it differently; Vite's CSS preload has its own
+ * sentence. The boundaries no longer read it (REG-02): the error log reads it
+ * for a rejection or window error nobody caught, such as a prefetch, which
+ * opens no page (src/lib/client-crash-report.ts).
  */
 export function isChunkLoadError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;

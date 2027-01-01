@@ -76,6 +76,19 @@
 // so what deleting the account removes, the download shows. Each table is
 // read a page at a time; a table that fails is named {error}, never an empty
 // list; an api key is listed by its prefix, never its hash.
+//
+// THE ACTIVITY RECORD AND THE REST OF WHAT IS HELD (accounts-tools round 2,
+// audit H2 and M1, 2026-12-29). The file left out the largest thing held about
+// a member: the events 20261227100000 records (page views, clicks, searches,
+// Check fits, saves) and the browsers joined to the account. It now holds
+// activityEvents (the account's events, by user id only, newest first, at most ACTIVITY_EXPORT_CAP; past it, activityEventsCapped
+// says how many are in the file and that older ones are not) and
+// activityBrowsers. It also holds the tables the eraser deletes or that name
+// the account and were missing: the plan cache rows (pro_subscribers,
+// agent_subscribers), the auto-renew consents, job alerts and mail sent to a
+// proven address, the tracker's closure reads, agent-key mints and password
+// clears. The file is a superset of what the eraser deletes: payment-side
+// rows that stay after a delete are in it too.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { accountProvenEmail } from "../_shared/account-proof.ts";
@@ -100,7 +113,9 @@ import { requireWebsiteSession } from "../_shared/website-session.ts";
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // Also (Worth doing, small sequential hops): the checkout_buyers read starts with the mailbox proof, right after the session is accepted, instead of after the proof and the proof row.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, account lane, S14X-108, S14X-221, S14X-223, S14X-100; auth-signin lane, S14X-228, through the shared mailbox guard): each order is listed once under the reference it opens by, statuses are the ones the writers store, a granted agent product is no order, the export holds what only the server can read, and proving the address revokes keys made before it.
-const FN_BUILD = "get-account-data.2026-11-12.1";
+// 2026-12-29.1 (accounts-tools round 2, H2 and M1): the export holds the activity record (events newest first, capped and said so; the browsers) and the eight tables it left out. Round 2 review (same build, never deployed): the cap keeps the newest across the account's and its browsers' events.
+// 2026-12-30.1 (accounts-tools round 3, R4-04): the activity record is read by user id only. A browser's signed-out events are never read for the account (on a shared computer they may be another person's; the analytics stitch already puts the member's own same-visit ones on their user id), and a browser row is exported without the visit counts and first and last touch that describe every person who used it.
+const FN_BUILD = "get-account-data.2026-12-30.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -255,6 +270,10 @@ const EXPORT_MAX_PAGES = 10;
 const CREDENTIAL_FIELD = /hash|token/i;
 /** An api key is exported by what identifies it to its owner. */
 const API_KEY_COLS = "id, key_prefix, name, tier, rate_per_min, daily_quota, created_at, last_used_at, revoked_at";
+/** A job alert by what it is; its confirm token's hash and the sign-up network's hash are never exported. */
+const JOB_ALERT_COLS = "id, email, params, label, page, locale, status, created_at, confirm_sent_at, confirmed_at, unsubscribed_at, last_sent_at";
+/** Mail sent to the address: which mail, when and what became of it. */
+const MAIL_LOG_COLS = "id, template_name, recipient_email, status, created_at";
 
 const withoutCredentials = (row: Row): Row => Object.fromEntries(Object.entries(row).filter(([k]) => !CREDENTIAL_FIELD.test(k)));
 
@@ -287,12 +306,77 @@ const shareIdOf = (content: unknown): string | null => {
 
 type ServiceDb = { from: (table: string) => { select: (cols: string) => { eq: (c: string, v: string) => PageQuery; in: (c: string, v: string[]) => PageQuery } } };
 
+/** The activity read: by the account's user id, newest first. */
+type ActivityQuery = {
+  eq: (c: string, v: string) => ActivityQuery;
+  order: (c: string, o: { ascending: boolean }) => ActivityQuery;
+  range: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>;
+};
+type ActivityDb = { from: (table: string) => { select: (cols: string) => ActivityQuery } };
+
+/** The most activity events the file holds: the newest, so a long record still downloads. */
+export const ACTIVITY_EXPORT_CAP = 10_000;
 /**
- * The rows "Download all my data" cannot read from the browser: the same
- * tables account_erase_personal_data deletes, by the account's user id and,
- * only for a proven address, by that address.
+ * What a browser row says that is the browser's, not every visitor's: the
+ * visit counts and first and last touch (referrer, campaign) of a shared
+ * computer describe whoever used it, so they stay out of one member's file.
  */
-export async function serverRecordsOf(db: ServiceDb, userId: string, provenEmail: string | null): Promise<Record<string, ExportRows>> {
+export const BROWSER_EXPORT_COLUMNS = "visitor_id,first_seen,last_seen,country,device,browser,os,language,timezone";
+
+export type ActivityExport = {
+  activityEvents: ExportRows;
+  activityBrowsers: ExportRows;
+  /** Present only when the record is longer than the file holds. */
+  activityEventsCapped?: { included: number; cap: number; note: string };
+};
+
+/**
+ * The account's activity record (20261227100000): the browsers whose row names
+ * it, and its own events (user_id), newest first, until ACTIVITY_EXPORT_CAP.
+ * The same events account_erase_personal_data deletes (20261229100000). Round 3
+ * (R4-04): never a browser's signed-out events, which on a shared computer may
+ * be another person's. A table that is not there yet is no rows; a failed read
+ * names itself.
+ */
+export async function activityRecordOf(db: ActivityDb, userId: string, cap = ACTIVITY_EXPORT_CAP): Promise<ActivityExport> {
+  const browsers = await readEveryPage(() => db.from("analytics_visitors").select(BROWSER_EXPORT_COLUMNS).eq("user_id", userId) as unknown as PageQuery);
+  // Read newest first up to the cap, then sorted and cut to the cap, so "the
+  // newest N" is true.
+  const events: Row[] = [];
+  let more = false;
+  const take = async (make: () => ActivityQuery): Promise<boolean> => {
+    let got = 0;
+    for (let from = 0; got < cap; from += EXPORT_PAGE) {
+      const { data, error } = await make().order("at", { ascending: false }).range(from, from + EXPORT_PAGE - 1);
+      if (error) return missingTable(error);
+      const rows = (Array.isArray(data) ? data : []) as Row[];
+      const room = cap - got;
+      events.push(...rows.slice(0, room).map(withoutCredentials));
+      got += Math.min(rows.length, room);
+      if (rows.length > room) { more = true; return true; }
+      if (rows.length < EXPORT_PAGE) return true;
+    }
+    // The cap was reached on a full page: there may be more.
+    more = true;
+    return true;
+  };
+  const ok = await take(() => db.from("analytics_events").select("*").eq("user_id", userId));
+  if (!ok) return { activityEvents: { error: "could not be read" }, activityBrowsers: browsers };
+  events.sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")));
+  if (events.length > cap) { events.length = cap; more = true; }
+  return {
+    activityEvents: events,
+    activityBrowsers: browsers,
+    ...(more ? { activityEventsCapped: { included: events.length, cap, note: `the newest ${events.length} events are in this file; older ones are kept and are not in it` } } : {}),
+  };
+}
+
+/**
+ * The rows "Download all my data" cannot read from the browser: every table
+ * account_erase_personal_data deletes, and the ones that stay after it, by the
+ * account's user id and, only for a proven address, by that address.
+ */
+export async function serverRecordsOf(db: ServiceDb, userId: string, provenEmail: string | null): Promise<Record<string, ExportRows | NonNullable<ActivityExport["activityEventsCapped"]>>> {
   const read = (table: string, cols: string, col: string, val: string) => readEveryPage(() => db.from(table).select(cols).eq(col, val));
   const byAddress = (table: string, cols: string, col: string): Promise<ExportRows> => (provenEmail ? read(table, cols, col, provenEmail) : Promise.resolve([]));
   const readIn = async (table: string, col: string, vals: string[], key: string): Promise<ExportRows> => {
@@ -313,6 +397,21 @@ export async function serverRecordsOf(db: ServiceDb, userId: string, provenEmail
     byAddress("market_pulse_subscribers", "*", "email"),
     byAddress("free_scan_leads", "*", "email"),
   ]);
+  // The rest of what names the account or its proven address (audit M1),
+  // after the first batch so one export never holds more than ten reads open.
+  const [proById, proByAddress, agentById, agentByAddress, renewConsents, jobAlerts, mailSent, lifecycleReads, agentKeyMints, passwordClears] = await Promise.all([
+    read("pro_subscribers", "*", "user_id", userId),
+    byAddress("pro_subscribers", "*", "email"),
+    read("agent_subscribers", "*", "user_id", userId),
+    byAddress("agent_subscribers", "*", "email"),
+    read("pro_auto_renew_consents", "*", "user_id", userId),
+    byAddress("job_alerts", JOB_ALERT_COLS, "email"),
+    byAddress("email_send_log", MAIL_LOG_COLS, "recipient_email"),
+    read("lifecycle_reads", "*", "user_id", userId),
+    read("api_key_agent_mints", "id, via, paying, created_at", "user_id", userId),
+    read("account_password_clears", "user_id, cleared_at", "user_id", userId),
+  ]);
+  const activity = await activityRecordOf(db as unknown as ActivityDb, userId);
   const proGrants = unionRows("id", grantsById, grantsByAddress);
 
   // The documents made for the account's purchases: its bound checkouts, its
@@ -350,6 +449,15 @@ export async function serverRecordsOf(db: ServiceDb, userId: string, provenEmail
     checkoutBuyers,
     marketPulseSubscriptions: marketPulse,
     freeScanLeads,
+    proSubscriptionRecords: unionRows("email", proById, proByAddress),
+    agentSubscriptionRecords: unionRows("email", agentById, agentByAddress),
+    autoRenewConsents: renewConsents,
+    jobAlerts,
+    mailSentToYou: mailSent,
+    trackerClosureReads: lifecycleReads,
+    agentKeyMints,
+    passwordClears,
+    ...activity,
   };
 }
 

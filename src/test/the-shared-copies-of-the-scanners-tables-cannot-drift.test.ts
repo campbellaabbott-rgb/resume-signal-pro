@@ -10,7 +10,7 @@
  * scanner would not have reached them.
  *
  * The _shared copy is now the scanner's file, byte for byte, and this test
- * holds all three copies together. _shared/market-intelligence.ts stays a
+ * holds all three copies together. send-market-pulse/market-intelligence.ts stays a
  * smaller file (its one reader, send-market-pulse, takes KEYWORD_FREQUENCY;
  * copying the scanner's 106 KB file would add to every function's deploy
  * tally, which counts the whole _shared folder), so the table it serves is
@@ -27,7 +27,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { detectIndustry } from "../../supabase/functions/_shared/industry-detection";
-import { KEYWORD_FREQUENCY as SHARED_FREQ } from "../../supabase/functions/_shared/market-intelligence";
+import { KEYWORD_FREQUENCY as SHARED_FREQ } from "../../supabase/functions/send-market-pulse/market-intelligence";
 import { KEYWORD_FREQUENCY as SCANNER_FREQ } from "../../supabase/functions/free-keyword-scan/market-intelligence";
 import { NON_HEALTHCARE_POSTINGS } from "./fixtures/non-healthcare-postings";
 
