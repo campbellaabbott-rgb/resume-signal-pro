@@ -58,6 +58,8 @@
     },
     "posting": {
       "goneLink": "Kumuha ng libreng email alert para sa mga trabahong tulad nito"
-    }
+    },
+    "sentTo": "Ipinadala sa {{email}}.",
+    "wrongAddress": "Maling address?"
   }
 }

@@ -71,7 +71,8 @@ describe("the function", () => {
   it("confirms only on a POST with the token whose hash it stored, and never on a GET", () => {
     expect(FN).toMatch(/if \(body\.action === "confirm"\)/);
     expect(FN).not.toMatch(/searchParams\.get\("action"\) === "confirm"/);
-    expect(FN).toMatch(/sameSecret\(await sha256Hex\(token\), row\.confirm_token_hash\)/);
+    // Round 4 (M8): the newest token's hash, or the one mailed before it.
+    expect(FN).toMatch(/const presented = await sha256Hex\(token\);[\s\S]{0,400}sameSecret\(presented, row\.confirm_token_hash\)/);
     expect(FN).toMatch(/confirmUrl = `\$\{SITE_URL\}\/alerts\/confirm#/);
   });
 

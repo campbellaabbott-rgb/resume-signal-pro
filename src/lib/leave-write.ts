@@ -84,3 +84,28 @@ export function writeOnLeave(table: string, id: string, method: "DELETE" | "PATC
     return { data: Array.isArray(json) ? json as Array<{ id?: unknown }> : [], error: null };
   }, (e: unknown) => ({ data: null, error: { message: e instanceof Error ? e.message : "network" } }));
 }
+
+/**
+ * POST one edge function with keepalive, as the tab closes (accounts round 4:
+ * an email alert's stop waiting out its Undo). Same rules as writeOnLeave:
+ * fetch before the first await, the member's own token, `null` when it cannot
+ * be sent this way. Answers whether the function said 2xx.
+ */
+export function invokeOnLeave(fn: string, body: Record<string, unknown>): Promise<boolean> | null {
+  const token = heldToken;
+  const base = projectUrl().replace(/\/+$/, "");
+  const key = publishableKey();
+  if (!token || !base || !key || typeof fetch !== "function") return null;
+  let sent: Promise<Response>;
+  try {
+    sent = fetch(`${base}/functions/v1/${encodeURIComponent(fn)}`, {
+      method: "POST",
+      keepalive: true,
+      headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    return null;
+  }
+  return sent.then((res) => res.ok, () => false);
+}

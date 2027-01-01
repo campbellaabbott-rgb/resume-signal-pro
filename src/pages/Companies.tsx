@@ -59,6 +59,9 @@ import { WELL_KNOWN, type KnownCategory } from "@/components/companies/well-know
 import { DirectoryGlance } from "@/components/companies/DirectoryGlance";
 import { DirectoryTable } from "@/components/companies/DirectoryTable";
 import { CompanyLetterNav } from "@/components/companies/CompanyLetterNav";
+import { CompareTray } from "@/components/companies/CompareTray";
+import { CompareContext, type CompareApi } from "@/components/companies/TileActions";
+import { COMPARE_MAX, compareKey, toggleCompare } from "@/components/companies/compare-model";
 import { useBoardCounts, useBoardGrowth, useDirectoryFacts, useFieldBoards } from "@/components/companies/use-directory-facts";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 import {
@@ -171,6 +174,24 @@ export default function Companies() {
   const [knownCategory, setKnownCategory] = useState<KnownCategory | "">("");
   // The directory below as cards (default) or as a table for comparing.
   const [view, setView] = useState<"cards" | "table">("cards");
+  // COMPARE (round 11): up to COMPARE_MAX rows, in the order chosen; their facts are read at render.
+  const [compare, setCompare] = useState<DirectoryRow[]>([]);
+  // What the comparison just did, said once in an always-present status region (review L4).
+  const [compareSaid, setCompareSaid] = useState("");
+  const compareApi: CompareApi = useMemo(() => ({
+    has: (token) => compare.some((r) => compareKey(r) === token),
+    toggle: (row) => {
+      // From the list as it is now, so two quick presses in one render both count.
+      let next = toggleCompare(compare, row);
+      setCompare((list) => (next = toggleCompare(list, row)).list);
+      setCompareSaid(next.refused
+        ? t("companyProfile.directory.compareFull", "You can compare up to {{max}} companies. Remove one first.", { max: fmtCount(COMPARE_MAX, { lng: lang }) })
+        : next.added
+          ? t("companyProfile.directory.compareAdded", "{{company}} added to the comparison", { company: row.name })
+          : t("companyProfile.directory.compareRemoved", "{{company}} removed from the comparison", { company: row.name }));
+    },
+    full: compare.length >= COMPARE_MAX,
+  }), [compare, t, lang]);
 
   useEffect(() => {
     let cancelled = false;
@@ -479,7 +500,7 @@ export default function Companies() {
             </ul>
           ) : null}
           {companies.length > 0 && (
-            <>
+            <CompareContext.Provider value={compareApi}>
               {railsShown ? <CategoryRails rails={rails} featured /> : null}
               {showKnown ? (
                 <KnownEmployers
@@ -619,7 +640,18 @@ export default function Companies() {
                   </div>
                 ) : null}
               </section>
-            </>
+              <CompareTray
+                // A field-mode answer is one board's: only a single-board row may take it (review M7).
+                subjects={compare.map((row) => ({ row, facts: field && row.scope.length === 1 ? fieldFacts.get(row.token) ?? factsFor(row.scope) : factsFor(row.scope), countedAt }))}
+                onRemove={(token) => {
+                  const gone = compare.find((r) => compareKey(r) === token);
+                  setCompare((list) => list.filter((r) => compareKey(r) !== token));
+                  if (gone) setCompareSaid(t("companyProfile.directory.compareRemoved", "{{company}} removed from the comparison", { company: gone.name }));
+                }}
+                onClear={() => setCompare([])}
+              />
+              <p role="status" className="sr-only" data-compare-said="">{compareSaid}</p>
+            </CompareContext.Provider>
           )}
         </div>
       </main>
