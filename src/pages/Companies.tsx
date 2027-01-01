@@ -32,7 +32,7 @@
 // page says when that was. A reply that carries no such time prints no
 // counts at all: names only.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SEO } from "@/components/seo/SEO";
 import { ago as fmtAgo, count as fmtCount } from "@/lib/format";
@@ -61,7 +61,7 @@ import { DirectoryTable } from "@/components/companies/DirectoryTable";
 import { CompanyLetterNav } from "@/components/companies/CompanyLetterNav";
 import { CompareTray } from "@/components/companies/CompareTray";
 import { CompareContext, type CompareApi } from "@/components/companies/TileActions";
-import { COMPARE_MAX, compareKey, toggleCompare } from "@/components/companies/compare-model";
+import { COMPARE_MAX, COMPARE_NAME_PARAM, COMPARE_PARAM, compareKey, listedRowFor, readStoredCompare, seedCompare, toggleCompare, writeStoredCompare, type StoredCompare } from "@/components/companies/compare-model";
 import { useBoardCounts, useBoardGrowth, useDirectoryFacts, useFieldBoards } from "@/components/companies/use-directory-facts";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 import {
@@ -178,6 +178,14 @@ export default function Companies() {
   const [compare, setCompare] = useState<DirectoryRow[]>([]);
   // What the comparison just did, said once in an always-present status region (review L4).
   const [compareSaid, setCompareSaid] = useState("");
+  // Round 12: companies brought in from their own page or this tab's last
+  // comparison that the list does not carry; their open figure is the facts
+  // reader's own count (compare-model seedCompare).
+  const [compareFromFacts, setCompareFromFacts] = useState<ReadonlySet<string>>(new Set());
+  const [searchParams, setSearchParams] = useSearchParams();
+  // The comparison is written back to this tab's storage only once it has
+  // been seeded from it: an empty first render must not erase it.
+  const compareSeeded = useRef(false);
   const compareApi: CompareApi = useMemo(() => ({
     has: (token) => compare.some((r) => compareKey(r) === token),
     toggle: (row) => {
@@ -249,6 +257,65 @@ export default function Companies() {
   }), [companies, counted]);
   const nameOf = useMemo(() => new Map(companies.map((c) => [c.token, c.name] as const)), [companies]);
 
+  // COMPARE ARRIVES WITH THE READER (round 12): this tab's last comparison,
+  // then the company whose page sent them here (?compare=<token>&name=),
+  // seeded once the list has answered so each is matched to its own row.
+  // The address loses the parameter at once, so a reload or Back does not
+  // add the company again after the reader removed it.
+  useEffect(() => {
+    if (compareSeeded.current || companies.length === 0) return;
+    compareSeeded.current = true;
+    const stored = readStoredCompare(typeof window !== "undefined" ? window.sessionStorage : null);
+    const asked = (searchParams.get(COMPARE_PARAM) ?? "").trim();
+    const askedName = (searchParams.get(COMPARE_NAME_PARAM) ?? "").trim();
+    // A board anywhere in a group belongs to the group's row, even past the cut scope (review M1).
+    const groupTokens = new Map<string, string>();
+    for (const c of companies) for (const tok of c.tokens ?? []) if (tok && !groupTokens.has(tok)) groupTokens.set(tok, c.token);
+    const groupOf = (tok: string) => groupTokens.get(tok) ?? null;
+    const wanted: StoredCompare[] = [...stored];
+    let refused = false;
+    let added: string | null = null;
+    if (asked && !wanted.some((w) => w.token === asked)) {
+      const listed = listedRowFor(asked, listRows, groupOf);
+      // A name equal to the board's own address is no name (review L2).
+      const name = listed?.name ?? (askedName === asked ? "" : askedName);
+      if (listed && wanted.some((w) => w.token === listed.token)) {
+        // Already compared under its row's own token.
+      } else if (!name) {
+        // No name from data: a board is never named by its address.
+      } else if (wanted.length >= COMPARE_MAX) {
+        refused = true;
+      } else {
+        wanted.push({ token: listed?.token ?? asked, name, scope: listed ? listed.scope : [asked] });
+        added = name;
+      }
+    }
+    if (asked) {
+      const next = new URLSearchParams(searchParams);
+      next.delete(COMPARE_PARAM);
+      next.delete(COMPARE_NAME_PARAM);
+      setSearchParams(next, { replace: true });
+    }
+    if (wanted.length === 0) return;
+    const seeded = seedCompare(wanted, listRows, isCollidedToken, groupOf);
+    setCompare(seeded.rows);
+    setCompareFromFacts(seeded.fromFacts);
+    if (refused) setCompareSaid(t("companyProfile.directory.compareFull", "You can compare up to {{max}} companies. Remove one first.", { max: fmtCount(COMPARE_MAX, { lng: lang }) }));
+    else if (added) setCompareSaid(t("companyProfile.directory.compareAdded", "{{company}} added to the comparison", { company: added }));
+    // Seeded once, when the list first answers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companies.length]);
+  useEffect(() => {
+    if (!compareSeeded.current) return;
+    writeStoredCompare(typeof window !== "undefined" ? window.sessionStorage : null, compare);
+    // A company taken out stops being counted by the facts reader: added back
+    // from a tile, it is the list's row with the list's own figure.
+    setCompareFromFacts((prev) => {
+      const keep = new Set(compare.map(compareKey));
+      return [...prev].every((k) => keep.has(k)) ? prev : new Set([...prev].filter((k) => keep.has(k)));
+    });
+  }, [compare]);
+
   // Field mode: the server's boards with the most open roles in one field.
   const fieldBoards = useFieldBoards(field, factsAttempt);
   const fieldRows: DirectoryRow[] = useMemo(() => (fieldBoards.rows ?? []).map((f) => ({
@@ -298,10 +365,14 @@ export default function Companies() {
   // fill the window whichever tiles end up shown (the window can only move
   // down the list by as many rows as there are tiles).
   const askRows = field ? [] : nameOnly ? listRows : listRows.slice(0, limit + knownLimit);
-  const openTokens = companies.length > 0 && !field ? openCountTokens([...knownCandidates, ...railAsk], listRows, COMPANY_SCOPE_MAX) : [];
+  // A compared company the list does not carry is counted by the facts reader (round 12).
+  const compareFactsTokens = compare.filter((r) => compareFromFacts.has(compareKey(r)) && !r.collided).flatMap((r) => r.scope);
+  const openTokens = companies.length > 0 && !field ? [...openCountTokens([...knownCandidates, ...railAsk], listRows, COMPANY_SCOPE_MAX), ...compareFactsTokens] : [];
   const facts = useDirectoryFacts(
     // The tiles first, then the list, then the rails: the top of the page answers first.
-    [...knownTokens, ...askRows.filter((r) => !r.collided).flatMap((r) => r.scope), ...railTokens],
+    // The compared companies too (round 12): one restored or brought from its
+    // own page may be on no tile and in no window, and its cells would wait forever.
+    [...knownTokens, ...askRows.filter((r) => !r.collided).flatMap((r) => r.scope), ...railTokens, ...compare.filter((r) => !r.collided).flatMap((r) => r.scope)],
     !field,
     factsAttempt,
     openTokens,
@@ -642,7 +713,12 @@ export default function Companies() {
               </section>
               <CompareTray
                 // A field-mode answer is one board's: only a single-board row may take it (review M7).
-                subjects={compare.map((row) => ({ row, facts: field && row.scope.length === 1 ? fieldFacts.get(row.token) ?? factsFor(row.scope) : factsFor(row.scope), countedAt }))}
+                subjects={compare.map((row) => {
+                  const f = field && row.scope.length === 1 ? fieldFacts.get(row.token) ?? factsFor(row.scope) : factsFor(row.scope);
+                  // In flight: asked (facts are read outside field mode), unanswered, and neither failed nor missing.
+                  const pending = f === undefined && !field && !row.collided && !facts.unavailable && !row.scope.some((tok) => facts.failedTokens.has(tok));
+                  return { row, facts: f, countedAt, pending, openFromFacts: compareFromFacts.has(compareKey(row)) };
+                })}
                 onRemove={(token) => {
                   const gone = compare.find((r) => compareKey(r) === token);
                   setCompare((list) => list.filter((r) => compareKey(r) !== token));

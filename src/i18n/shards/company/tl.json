@@ -20,7 +20,9 @@
       "moreThis": "Iba pang aksyon para sa board na ito",
       "watchBoards": "Bantayan ang mga board na may pangalang “{{token}}”",
       "watchGeneric": "Bantayan ang board na “{{label}}”",
-      "watchThis": "Bantayan ang board na ito"
+      "watchThis": "Bantayan ang board na ito",
+      "compare": "Ihambing",
+      "compareWith": "Ihambing ang {{company}} sa ibang mga kumpanya"
     },
     "agency": {
       "banner": "Board ito ng isang staffing agency. Karaniwang para sa mga kliyente nito ang mga role dito."
@@ -265,7 +267,8 @@
       "followLabel": "I-follow ang {{company}}: kunin ang mga bago nitong trabaho",
       "compareBasisWeekFloorGroup": "Hindi bababa rito: sa isa sa mga board nito, ganito kabago ang bawat trabahong binasa. Binasa {{ago}}",
       "compareAdded": "Idinagdag ang {{company}} sa paghahambing",
-      "compareRemoved": "Inalis ang {{company}} sa paghahambing"
+      "compareRemoved": "Inalis ang {{company}} sa paghahambing",
+      "compareCellLoading": "Binabasa pa"
     },
     "facts": {
       "countriesLabel": "Karamihan ng role sa",
@@ -429,6 +432,7 @@
       "seeAll": "Lahat ng {{figure}} kompanya sa {{letter}}",
       "navLabel": "Mga Kompanya A–Z",
       "readFailed": "Hindi mabasa ang listahan ngayon; nasa index ng mga kompanya ang bawat kompanyang may sariling pahina."
-    }
+    },
+    "railLoading": "Nilo-load ang alam namin tungkol sa employer na ito"
   }
 }

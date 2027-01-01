@@ -45,9 +45,16 @@
 // tenant's countries as this page's. When the reader's counts exceed the
 // page's own figure (pooled-scope.ts), the fact says whose roles they are,
 // and on a page with no name to say it with, it is left out.
+//
+// COMPARE, AS ON THE DIRECTORY (round 12). An employer's own page with a name
+// from data carries a Compare link beside Watch: it opens /companies with
+// this company already in the comparison (compare-model compareHref), where
+// the reader picks one or two more. Not on a generic board label, a zero
+// page (nothing to compare yet), a collision or the USAJOBS hub. On a phone
+// it is an icon with its name for a screen reader; at sm and up, a word.
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Activity, BookmarkCheck, ChevronRight, MoreHorizontal } from "lucide-react";
+import { Activity, BookmarkCheck, ChevronRight, GitCompareArrows, MoreHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import {
@@ -65,6 +72,7 @@ import { SERVED_WINDOW_DAYS, type LanderModel, type OpenRolesValue } from "@/lib
 import { AgencyBanner } from "./AgencyBanner";
 import type { IntelScope } from "./pooled-scope";
 import { Chip } from "@/components/ui/chip";
+import { compareHref } from "@/components/companies/compare-model";
 
 /** A measured work-mode split; "not stated" is counted, never folded into a mode. */
 export interface WorkModeSplit { remote: number; hybrid: number; onsite: number; unstated: number }
@@ -239,8 +247,10 @@ export function CompanyBreadcrumb({ name }: { name: string | null }) {
 }
 
 /** Watch (wraps, never widens the page) and a ⋯ menu. Shared by every header variant. */
-export function HeaderActions({ watchLabel, menuLabel, onWatch, onClaim, onCopyLink, note }: {
+export function HeaderActions({ watchLabel, menuLabel, onWatch, onClaim, onCopyLink, note, compare }: {
   watchLabel: string;
+  /** Round 12: the Compare link, on an employer's own page only. */
+  compare?: { href: string; label: string } | null;
   /** "More actions for {name}". */
   menuLabel: string;
   onWatch: () => void;
@@ -263,11 +273,22 @@ export function HeaderActions({ watchLabel, menuLabel, onWatch, onClaim, onCopyL
       <button
         type="button"
         onClick={onWatch}
-        className="inline-flex min-h-9 min-w-0 max-w-full shrink items-center gap-1.5 whitespace-normal rounded-md border border-border-strong bg-secondary px-3 py-1.5 text-left text-sm font-medium text-secondary-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="inline-flex min-h-9 coarse:min-h-11 min-w-0 max-w-full shrink items-center gap-1.5 whitespace-normal rounded-md border border-border-strong bg-secondary px-3 py-1.5 text-left text-sm font-medium text-secondary-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <BookmarkCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="min-w-0 break-words">{watchLabel}</span>
       </button>
+      {compare ? (
+        <Link
+          to={compare.href}
+          aria-label={compare.label}
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-border-strong bg-card px-2.5 text-sm font-medium text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background coarse:h-11 coarse:min-w-11 sm:px-3"
+          data-company-compare=""
+        >
+          <GitCompareArrows className="h-4 w-4" aria-hidden="true" />
+          <span className="hidden sm:inline" aria-hidden="true">{t("companyProfile.actions.compare", "Compare")}</span>
+        </Link>
+      ) : null}
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={menuLabel}
@@ -475,6 +496,9 @@ export function CompanyHeader({ model, token, system, countries = [], countriesS
           onWatch={onWatch}
           onClaim={model.sections.claim && name ? () => setClaimOpen(true) : undefined}
           onCopyLink={onCopyLink}
+          compare={name && !generic && !zero
+            ? { href: compareHref(token, name), label: t("companyProfile.actions.compareWith", "Compare {{company}} with other companies", { company: name }) }
+            : null}
         />
       </div>
       {model.sections.claim && name && (
