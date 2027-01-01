@@ -27,6 +27,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { replayMigrations } from "../helpers/function-acl";
+import { SUPABASE_DEFAULTS } from "../helpers/supabase-defaults";
 
 const DIR = resolve(__dirname, "../../../supabase/migrations");
 const all = readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort();
@@ -124,12 +125,10 @@ describe("1. the text: each reader is its latest definition with only the fence 
   }
 });
 
-const ROLES = `
-  DO $r$ BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN CREATE ROLE service_role NOLOGIN; END IF;
-  END $r$;`;
+// The client roles as Supabase makes them (S14X-140): every function created
+// in public starts granted to anon and authenticated, so a closed helper here
+// is closed only by the migration's own REVOKE.
+const ROLES = SUPABASE_DEFAULTS;
 
 describe("2. the helper", () => {
   let db: PGlite;
