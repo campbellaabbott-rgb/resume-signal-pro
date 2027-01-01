@@ -296,17 +296,20 @@
       "noMatchTry": "Quite un filtro:",
       "noMatchWithout_one": "Sin «{{filter}}»: {{n}} coincide",
       "noMatchWithout_many": "Sin «{{filter}}»: {{n}} coinciden",
-      "noMatchWithout_other": "Sin «{{filter}}»: {{n}} coinciden"
+      "noMatchWithout_other": "Sin «{{filter}}»: {{n}} coinciden",
+      "arrowSpoken": "a"
     },
     "facts": {
       "countriesLabel": "La mayoría de las vacantes en",
       "countriesLabelPooled": "La mayoría de las vacantes de todo el sistema de contratación de {{company}} en",
       "payLabel": "Salario indicado en",
-      "payValue": "{{k}} de {{n}}",
       "systemLabel": "Sistema de contratación",
       "workMode": "{{remote}} en remoto · {{hybrid}} híbridas · {{onsite}} presenciales · {{unstated}} sin indicar",
       "workModeLabel": "Modalidad",
-      "headcountLabel": "Plantilla"
+      "headcountLabel": "Plantilla",
+      "bandSmall": "empresa pequeña",
+      "payValueNewest": "{{k}} de sus {{n}} puestos más recientes",
+      "payValueNewestBoards": "{{k}} de los {{n}} puestos más recientes de sus {{boards}} portales"
     },
     "factsLabel": "Sobre este portal",
     "h1Generic": "Vacantes en el portal «{{label}}»",
@@ -341,7 +344,6 @@
       "floorPooled_many": "Parte baja típica del rango salarial indicado: {{amount}} · mediana de {{m}} ofertas en {{currency}} en todo el sistema de contratación de esta empresa",
       "floorPooled_other": "Parte baja típica del rango salarial indicado: {{amount}} · mediana de {{m}} ofertas en {{currency}} en todo el sistema de contratación de esta empresa",
       "read": "leído el {{date}}",
-      "stated": "Salario indicado en {{k}} de {{n}} ofertas",
       "title": "Salario",
       "statedNewest": "Salario indicado en {{k}} de sus {{n}} puestos abiertos fechados más recientes, leído {{ago}}.",
       "statedNewestBoards": "Salario indicado en {{k}} de los {{n}} puestos abiertos fechados más recientes de sus {{boards}} portales, leído {{ago}}."

@@ -30,10 +30,14 @@ export function FollowCompany({ row, variant = "icon" }: { row: DirectoryRow; va
   const { session } = useAuth();
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
+  // Signed out, the alert dialog mounts on the first open and stays for its
+  // close animation (round 16; round 11 review L7: every tile on the page
+  // mounted a closed dialog no one opened).
+  const [opened, setOpened] = useState(false);
   if (row.collided) return null;
   const label = t("companyProfile.directory.followLabel", "Follow {{company}}: get its new roles", { company: row.name });
   const follow = async () => {
-    if (!session) { setOpen(true); return; }
+    if (!session) { setOpened(true); setOpen(true); return; }
     if (busy) return;
     setBusy(true);
     const outcome = await followSignedIn(supabase as never, {
@@ -83,7 +87,7 @@ export function FollowCompany({ row, variant = "icon" }: { row: DirectoryRow; va
           {t("companyProfile.directory.follow", "Follow")}
         </button>
       )}
-      {!session ? (
+      {!session && opened ? (
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent className="max-w-lg overflow-hidden p-0" data-follow-dialog="">
             {open ? (

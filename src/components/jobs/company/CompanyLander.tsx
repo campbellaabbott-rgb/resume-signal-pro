@@ -166,7 +166,9 @@ function CompanyLanderHeaderOf(p: CompanyLanderHeaderProps) {
       countriesScope={intelScope(p.profile?.intel.intel, p.model)}
       workMode={p.workMode}
       workModeAsOf={p.workModeAsOf}
-      payStated={p.payStated}
+      // The page's own reading when it hands one, else the one the profile
+      // read from the directory's facts reader (round 15); Jobs hands none.
+      payStated={p.payStated ?? p.profile?.payRead ?? null}
       employerChipTip={p.employerChipTip}
       hiringState={p.hiringState}
       boardReadAt={p.boardReadAt}

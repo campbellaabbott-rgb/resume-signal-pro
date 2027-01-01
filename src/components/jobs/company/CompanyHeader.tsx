@@ -79,6 +79,8 @@ import { AgencyBanner } from "./AgencyBanner";
 import type { IntelScope } from "./pooled-scope";
 import { Chip } from "@/components/ui/chip";
 import { compareHref } from "@/components/companies/compare-model";
+import { HeaderLogo } from "./HeaderLogo";
+import type { PayStated } from "./PaySummary";
 
 /**
  * The header's hiring state when it is not a yes (companies round 14).
@@ -380,7 +382,8 @@ export interface CompanyHeaderProps {
    */
   countriesScope?: IntelScope;
   workMode?: WorkModeSplit | null;
-  payStated?: { k: number; n: number; asOf: string | null } | null;
+  /** Pay stated on k of the n newest dated open roles the facts reader read (round 15), summed over `boards` when more than one. */
+  payStated?: PayStated | null;
   /** When the work-mode split was counted; this board's own read when absent. */
   workModeAsOf?: string | null;
   /** The chip's basis, the page's hiringBadgeTip. */
@@ -491,7 +494,7 @@ export function CompanyHeader({ model, token, system, countries = [], countriesS
   if (headcount && model.sections.perks && headcount.n > 0 && /^\d{4}-\d{2}-\d{2}$/.test(headcount.asOf)) {
     const band = headcount.n >= 1000 ? t("jobsPage.intel.bandEnterprise", "enterprise")
       : headcount.n >= 100 ? t("jobsPage.intel.bandMid", "mid-market")
-      : t("jobsPage.intel.bandSmall", "startup-size");
+      : t("companyProfile.facts.bandSmall", "small company");
     facts.push(["headcount", t("companyProfile.facts.headcountLabel", "Headcount"), `${t("jobsPage.intel.employees", "≈{{n}} employees ({{basis}}) · {{band}}", {
       n: fmtCount(headcount.n, { lng: lang }),
       basis: headcount.basis === "yc_self_reported" ? t("jobsPage.intel.basisYc", "YC profile") : t("jobsPage.intel.basisPr", "public records"),
@@ -499,7 +502,14 @@ export function CompanyHeader({ model, token, system, countries = [], countriesS
     })} · ${t("jobsPage.intel.asOf", "as of {{date}}", { date: fmtDate(headcount.asOf, { lng: lang }) })}`]);
   }
   if (payStated && payStated.n > 0 && payRead) {
-    facts.push(["pay", t("companyProfile.facts.payLabel", "Pay stated on"), `${t("companyProfile.facts.payValue", "{{k}} of {{n}}", { k: fmtCount(payStated.k, { lng: lang }), n: fmtCount(payStated.n, { lng: lang }) })} · ${t("companyProfile.pay.read", "read {{date}}", { date: payRead })}`]);
+    // n is the newest dated open roles the reader read (at most 400), not the
+    // page's open roles: the value says so, and a group says across how many
+    // boards (round 16).
+    const kn = { k: fmtCount(payStated.k, { lng: lang }), n: fmtCount(payStated.n, { lng: lang }) };
+    const value = payStated.boards && payStated.boards > 1
+      ? t("companyProfile.facts.payValueNewestBoards", "{{k}} of the {{n}} newest roles across its {{boards}} boards", { ...kn, boards: fmtCount(payStated.boards, { lng: lang }) })
+      : t("companyProfile.facts.payValueNewest", "{{k}} of its {{n}} newest roles", kn);
+    facts.push(["pay", t("companyProfile.facts.payLabel", "Pay stated on"), `${value} · ${t("companyProfile.pay.read", "read {{date}}", { date: payRead })}`]);
   }
 
   const displayName = name ?? (tokenIsSystemCode(token) ? null : token);
@@ -513,11 +523,8 @@ export function CompanyHeader({ model, token, system, countries = [], countriesS
     <header data-company-header={model.variant} className="mb-4 space-y-3">
       <CompanyBreadcrumb name={name} />
       <div className="flex items-start gap-3">
-        {name && !generic && (
-          <span aria-hidden="true" className="hidden sm:inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-lg font-semibold text-muted-foreground">
-            {name.slice(0, 1).toUpperCase()}
-          </span>
-        )}
+        {/* The employer's own logo, as the directory shows it (round 16), at every width. */}
+        {name && !generic && <HeaderLogo name={name} tokens={[token]} />}
         <div className="min-w-0 space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground break-words sm:text-3xl">{h1}</h1>
           {/* THE ANSWER LINE'S PLACE IS HELD WHILE THE LIST LOADS (R9): it

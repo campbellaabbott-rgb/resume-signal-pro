@@ -279,17 +279,20 @@
       "clearAll": "I-clear lahat",
       "noMatchTry": "Mag-alis ng isang filter:",
       "noMatchWithout_one": "Kung wala ang “{{filter}}”: {{n}} ang tumutugma",
-      "noMatchWithout_other": "Kung wala ang “{{filter}}”: {{n}} ang tumutugma"
+      "noMatchWithout_other": "Kung wala ang “{{filter}}”: {{n}} ang tumutugma",
+      "arrowSpoken": "hanggang"
     },
     "facts": {
       "countriesLabel": "Karamihan ng role sa",
       "countriesLabelPooled": "Karamihan ng role sa buong hiring system ng {{company}} ay nasa",
       "payLabel": "May sahod sa",
-      "payValue": "{{k}} sa {{n}}",
       "systemLabel": "Hiring system",
       "workMode": "{{remote}} remote · {{hybrid}} hybrid · {{onsite}} on-site · {{unstated}} hindi nakasaad",
       "workModeLabel": "Paraan ng trabaho",
-      "headcountLabel": "Bilang ng empleyado"
+      "headcountLabel": "Bilang ng empleyado",
+      "bandSmall": "maliit na kompanya",
+      "payValueNewest": "{{k}} sa {{n}} pinakabagong role nito",
+      "payValueNewestBoards": "{{k}} sa {{n}} pinakabagong role sa {{boards}} board nito"
     },
     "factsLabel": "Tungkol sa board na ito",
     "h1Generic": "Mga role sa board na “{{label}}”",
@@ -321,7 +324,6 @@
       "floorPooled_one": "Karaniwang pinakamababa sa nakasaad na saklaw ng sahod: {{amount}} · median sa {{m}} posting na {{currency}} sa buong hiring system ng employer na ito",
       "floorPooled_other": "Karaniwang pinakamababa sa nakasaad na saklaw ng sahod: {{amount}} · median sa {{m}} posting na {{currency}} sa buong hiring system ng employer na ito",
       "read": "nabasa noong {{date}}",
-      "stated": "May sahod sa {{k}} sa {{n}} posting",
       "title": "Sahod",
       "statedNewest": "May nakasaad na sahod sa {{k}} sa {{n}} pinakabagong may-petsang bukas na role nito, binasa {{ago}}.",
       "statedNewestBoards": "May nakasaad na sahod sa {{k}} sa {{n}} pinakabagong may-petsang bukas na role sa {{boards}} board nito, binasa {{ago}}."
