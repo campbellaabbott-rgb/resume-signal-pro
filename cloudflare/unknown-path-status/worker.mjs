@@ -50,7 +50,7 @@ export const ROUTES = [
   "/mcp", "/docs", "/docs/mcp", "/pay-transparency", "/privacy", "/pricing", "/methodology", "/about", "/v1",
   "/companies", "/companies/:letter", "/affiliates", "/market-pulse/confirm", "/fix-plan/confirm", "/email/unsubscribe",
   "/job-alerts", "/job-board-widget", "/embed/jobs", "/alerts/confirm", "/r/:code",
-  "/dev/checkout-test", "/analytics", "/errors", "/admin/claims", "/admin/analytics",
+  "/dev/checkout-test", "/analytics", "/errors", "/admin/claims", "/admin/self-posts", "/admin/analytics",
   "/health-check", "/scan-metrics", "/trust", "/builder", "/changelog", "/freelance-boost",
   "/industries", "/industries/:slug", "/ats/:vendor", "/vs/:slug", "/es/industrias/:slug",
   "/roles/:slug", "/cv-standards", "/cv-standards/:country", "/es/normas-cv/:country",
