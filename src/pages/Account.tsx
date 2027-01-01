@@ -3175,7 +3175,7 @@ function AccountPage() {
         {/* Connected AIs and the mail this account gets (plan CP-H, D12) */}
         <AccountCardBoundary name="settings"><AccountSettingsCards /></AccountCardBoundary>
         {/* Sign-in and security, then the data card: export and delete (S12-060, S12-137, D9) */}
-        <AccountCardBoundary name="security"><SecurityCard proven={account ? account.mailboxProven : undefined} proof={account?.mailboxProof ?? null} /></AccountCardBoundary>
+        <AccountCardBoundary name="security"><SecurityCard proven={account ? account.mailboxProven : undefined} proof={account?.mailboxProof ?? null} beforeSignOut={flushPendingDeletes} /></AccountCardBoundary>
         {/* What we recorded about you, read only when opened (accounts-tools round 2, F23) */}
         <AccountCardBoundary name="activity"><MyActivityCard /></AccountCardBoundary>
         <AccountCardBoundary name="data"><DataPrivacyCard onExport={exportData} onDelete={deleteAccount} /></AccountCardBoundary>
