@@ -71,7 +71,16 @@
       "addressConfirmed": "Ihre E-Mail-Adresse ist bestätigt.",
       "emailChanged": "Ihre E-Mail-Adresse ist geändert. Melden Sie sich beim nächsten Mal mit der neuen Adresse an.",
       "emailTaken": "Ein anderes Affiliate-Konto nutzt diese Adresse bereits.",
-      "failed": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+      "failed": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      "loginTitle": "Partner-Anmeldung",
+      "joinTitle": "Werden Sie Teil unseres Partnerprogramms",
+      "loginIntro": "Melden Sie sich an, um Ihr Partner-Dashboard zu öffnen",
+      "signIn": "Anmelden",
+      "createAccount": "Konto erstellen",
+      "toSignUp": "Noch kein Konto? Registrieren",
+      "toSignIn": "Schon ein Konto? Anmelden",
+      "welcomeBack": "Willkommen zurück!",
+      "accountCreated": "Konto erstellt! Willkommen im Partnerprogramm."
     },
     "confirm": {
       "bannerTitle": "Bestätigen Sie Ihre E-Mail-Adresse, um ausgezahlt zu werden",

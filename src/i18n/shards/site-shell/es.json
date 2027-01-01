@@ -47,6 +47,7 @@
       "labelIn": "empleos en {{place}}",
       "nameRole": "Recibe alertas gratis por correo del puesto que elijas",
       "poolCut": "Esta alerta sigue los primeros 12 de los {{n}} portales de empleo de esta empresa."
-    }
+    },
+    "notificationsRegion": "Notificaciones"
   }
 }
