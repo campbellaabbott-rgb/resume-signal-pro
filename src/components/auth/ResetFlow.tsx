@@ -35,7 +35,7 @@
  * reset link the confirm page's press got a definite refusal for opens this
  * screen on that same "expired" step.
  */
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { Session } from "@supabase/supabase-js";
@@ -46,7 +46,8 @@ import { AUTH_SUPPORT_EMAIL, GOOGLE_SIGN_IN_LIVE, MIN_PASSWORD_LENGTH, RECOVERY_
 import { DEFAULT_AFTER_AUTH, clearPendingSignIn, setPendingSignIn } from "@/lib/auth-fragment";
 import { CodeEntry } from "@/components/auth/CodeEntry";
 import { GoogleOnlyAccount } from "@/components/auth/ProviderButtons";
-import { Card, EMAIL_RE, Working, explainAuthError, explainSendError, eyeBtn, inputCls, primaryBtn, quietBtn, type Msg } from "@/components/auth/shared";
+import { CapsLockNote, Card, EMAIL_RE, Working, explainAuthError, explainSendError, eyeBtn, inputCls, isRateLimited, primaryBtn, quietBtn, thrownMsg, useCapsLock, type Msg } from "@/components/auth/shared";
+import { withTimeout } from "@/lib/settings-call";
 
 /** The "Forgot password?" link under the password field; nothing while recovery is off. */
 export function ForgotPasswordLink({ next, emphasis = false }: { next: string; emphasis?: boolean }) {
@@ -118,6 +119,14 @@ export function ResetFlow({ next, initialSession, initialExpired }: { next: stri
   // The guard ended every session, this one too: the session still held here
   // is on its way out and is no ordinary sign-in.
   const [ended, setEnded] = useState(false);
+  // A save whose answer never came (debug D3): the password may have been set.
+  // A second press that the auth server refuses as the same password means
+  // the first one was saved.
+  const saveUnsure = useRef(false);
+  // A code check given up on (thrown or timed out) whose answer may still
+  // arrive: the client then holds the recovery session the screen asked for.
+  const verifyLate = useRef(false);
+  const caps = useCapsLock();
 
   // The guard's "old password cleared" notice is for a sign-in, not for this screen.
   useEffect(() => {
@@ -152,6 +161,26 @@ export function ResetFlow({ next, initialSession, initialExpired }: { next: stri
     if (stashState.kind === "adopted" && stashState.type === "recovery") { setRecoverySession(session); setStep("checking"); return; }
     if (step === "request") setStep("signedIn");
   }, [session, loading, stashState, recoverySession, step, ended]);
+
+  // Each recovery session starts with no unknown save behind it (review of D3).
+  useEffect(() => { saveUnsure.current = false; }, [recoverySession]);
+
+  // A CODE CHECK THAT ANSWERED LATE (review of D3): withTimeout stops waiting
+  // but does not cancel verifyOtp. When its answer lands after the screen said
+  // the server could not be reached, the client holds a recovery session for
+  // the address typed here, and the code is spent: the screen adopts it
+  // instead of asking for the same code again.
+  useEffect(() => {
+    if (step !== "code" || !verifyLate.current || recoverySession || !session) return;
+    if ((session.user?.email ?? "").trim().toLowerCase() !== email.trim().toLowerCase()) return;
+    verifyLate.current = false;
+    clearPendingSignIn();
+    setError(null);
+    setEnded(false);
+    setRecoverySession(session);
+    setStep("checking");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, step, recoverySession, email]);
 
   /** What the guard's answer means for this screen. */
   const afterGuard = (r: GuardResult): Step => {
@@ -190,6 +219,8 @@ export function ResetFlow({ next, initialSession, initialExpired }: { next: stri
     setEnded(true);
     setError(null);
     setNotice(null);
+    saveUnsure.current = false;
+    verifyLate.current = false;
     setStep("request");
   };
 
@@ -223,16 +254,28 @@ export function ResetFlow({ next, initialSession, initialExpired }: { next: stri
     }
   };
 
+  // A CODE CHECK THAT THREW OR NEVER ANSWERED (debug D3, 2026-12-31): the
+  // rejection left CodeEntry's press unhandled and the page said nothing. It
+  // now has CALL_TIMEOUT_MS, and a throw or a timeout says which (thrownMsg),
+  // as the sign-in page's own calls do.
   const verify = async (code: string) => {
     setError(null);
     setBusy(true);
+    verifyLate.current = false;
     try {
-      const { data, error: err } = await supabase.auth.verifyOtp({ email: email.trim(), token: code, type: "recovery" });
-      if (err || !data?.session) { setError((t) => t("auth.code.invalid", "That code didn't work. Check it, or ask for a new one.")); return; }
+      const { data, error: err } = await withTimeout(supabase.auth.verifyOtp({ email: email.trim(), token: code, type: "recovery" }));
+      if (err || !data?.session) {
+        const m = err?.message ?? "";
+        setError(err && isRateLimited(m) ? (t) => explainAuthError(t, m) : (t) => t("auth.code.invalid", "That code didn't work. Check it, or ask for a new one."));
+        return;
+      }
       clearPendingSignIn();
       setEnded(false);
       setRecoverySession(data.session);
       setStep("checking");
+    } catch (e2) {
+      verifyLate.current = true;
+      setError(thrownMsg(e2));
     } finally {
       setBusy(false);
     }
@@ -248,13 +291,32 @@ export function ResetFlow({ next, initialSession, initialExpired }: { next: stri
       const g = await ensureGuard(recoverySession);
       const after = afterGuard(g);
       if (after !== "password") { setStep(after); return; }
-      const { error: err } = await supabase.auth.updateUser({ password });
-      if (err) { const m = err.message; setError((t) => explainAuthError(t, m)); return; }
+      // A SAVE THAT THREW OR NEVER ANSWERED (debug D3, 2026-12-31): the
+      // button came back and nothing was said, so the person could not tell
+      // whether the new password was set. It now has CALL_TIMEOUT_MS; an
+      // unknown outcome says so, and a second press the auth server refuses
+      // as the same password is the proof that the first one was saved.
+      let err: { message: string } | null;
       try {
-        const { error: outErr } = await supabase.auth.signOut({ scope: "others" });
+        ({ error: err } = await withTimeout(supabase.auth.updateUser({ password })));
+      } catch {
+        saveUnsure.current = true;
+        setError((t) => t("auth.reset.unsure", "The sign-in server didn't answer, so we can't tell whether your new password was saved. Check your connection and press Set new password again."));
+        return;
+      }
+      if (err && !(saveUnsure.current && /should be different|same_password/i.test(err.message))) {
+        const m = err.message;
+        setError((t) => explainAuthError(t, m));
+        return;
+      }
+      saveUnsure.current = false;
+      try {
+        const { error: outErr } = await withTimeout(supabase.auth.signOut({ scope: "others" }));
         setOthersSignedOut(!outErr);
       } catch { setOthersSignedOut(false); }
       setStep("done");
+    } catch (e2) {
+      setError(thrownMsg(e2));
     } finally {
       setBusy(false);
     }
@@ -266,6 +328,8 @@ export function ResetFlow({ next, initialSession, initialExpired }: { next: stri
     try {
       const { error: err } = await signInWithGoogle(next);
       if (err) setError((t) => t("auth.return.failed", "Sign-in didn't finish. Please try again."));
+    } catch {
+      setError((t) => t("auth.return.failed", "Sign-in didn't finish. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -358,12 +422,14 @@ export function ResetFlow({ next, initialSession, initialExpired }: { next: stri
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
             <input id={passwordId} type={showPassword ? "text" : "password"} name="new-password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH}
               value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("auth.password.placeholder", "At least 8 characters")}
-              aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} className={`${inputCls} pr-12`} />
+              {...caps.inputProps}
+              aria-invalid={error ? true : undefined} aria-describedby={[error ? errorId : "", caps.on ? caps.id : ""].filter(Boolean).join(" ") || undefined} className={`${inputCls} pr-12`} />
             <button type="button" onClick={() => setShowPassword(!showPassword)} aria-pressed={showPassword}
               aria-label={showPassword ? t("auth.password.hide", "Hide password") : t("auth.password.show", "Show password")} className={eyeBtn}>
               {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
             </button>
           </div>
+          <CapsLockNote caps={caps} />
           {error && <p id={errorId} role="alert" className="text-xs text-destructive mb-3">{error(t)}</p>}
           <button type="submit" disabled={busy} className={primaryBtn}>
             {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}

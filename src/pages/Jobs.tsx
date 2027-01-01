@@ -39,6 +39,7 @@ import { SERVING_SOURCE_LIST } from "@/config/ats-vendors";
 import { MultiSelectFilter } from "@/components/board/MultiSelectFilter";
 import { markDeadForRobots, clearDeadForRobots } from "@/lib/seo-robots";
 import { writeWithDigestLocale } from "@/lib/saved-search-locale";
+import { alreadyFollowing, watchBoards } from "@/lib/follow-company";
 import { BOARD_BUDGET_ERROR, boardBudgetRefusal, httpStatusOf, liftBoardPassRefusal, markBoardBudgetRefused, readBoardBudgetRefusal, useBoardBudgetRefusal } from "@/lib/board-budget";
 import { BoardBudgetNotice } from "@/components/jobs/BoardBudgetNotice";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom";
@@ -67,9 +68,9 @@ import { HIRING_RECORD_GATE_COPY, LAP_BUCKET, LAP_MODE_BUCKETS, feedReadStatable
 import { datedHeadcount } from "@/lib/headcount";
 import { SavedSearchPills } from "@/components/jobs/SavedSearchPills";
 import { LayoffFilingChip, LayoffFilingLine, layoffHidesForCountry, useEmployerLayoffFilings, useEmployerLayoffFilingsAll } from "@/components/jobs/LayoffFilingLine";
-import { CompanyLanderAccordion, CompanyLanderEmpty, CompanyLanderHeader, CompanyLanderRail, CompanyResultsLine, CompanySimilarAfterFirstPage, useCompanyProfile, useRailSettled } from "@/components/jobs/company/CompanyLander";
+import { CompanyLanderAccordion, CompanyLanderEmpty, CompanyLanderHeader, CompanyLanderRail, CompanyResultsLine, CompanySimilarAfterFirstPage, useCompanyProfile, useRailSettled, useSettledFor } from "@/components/jobs/company/CompanyLander";
 import type { HiringRecordInput } from "@/components/jobs/company/HiringRecordCard";
-import { buildLanderModel, isUsajobsBoard, FEDERAL_LISTING_RESULT_CAP, type OpenRolesValue as LanderOpenRoles } from "@/lib/company/lander-model";
+import { buildLanderModel, headerHiringState, isUsajobsBoard, FEDERAL_LISTING_RESULT_CAP, type OpenRolesValue as LanderOpenRoles } from "@/lib/company/lander-model";
 import { companyBoardHead, fieldBoardHead, jobsBoardHead, type HeadT } from "@/lib/seo/board-heads";
 import { count as fmtCount } from "@/lib/format";
 import { readTextFile } from "@/lib/resumeText";
@@ -77,7 +78,7 @@ import { VERIFY_ON_VIEW_AFTER_HOURS } from "@/lib/seo/source-copy";
 import { keyBelongsToALayer } from "@/lib/board-keys";
 import { tPlural } from "@/lib/company/plural";
 import { bakedLanderName, cachedLanderName, rememberLanderName } from "@/lib/display-name";
-import { zeroPageHead } from "@/components/jobs/company/CompanyHeader";
+import { zeroPageHead, type HeaderHiringStateLine } from "@/components/jobs/company/CompanyHeader";
 import { JobCard, type UnscoredFitReason } from "@/components/jobs/listing/JobCard";
 import { PostingDetail } from "@/components/jobs/listing/PostingDetail";
 import { PostingSheet } from "@/components/jobs/listing/PostingSheet";
@@ -3912,13 +3913,18 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // its board-level count is "counted" at that moment. Null until it answers.
   const [curveAnsweredAt, setCurveAnsweredAt] = useState<string | null>(null);
   // Whether the record reader has answered (or failed): the company rail waits for it (R9).
-  const [curveSettled, setCurveSettled] = useState(false);
+  // Named for the company it answered for (useSettledFor): a board instance
+  // reused for another company starts unsettled from its first render (r14 L6).
+  const [curveSettled, settleCurveFor] = useSettledFor(landerCompany ?? "");
   // When the served list last answered, the date of the list's figure when
   // the board's read stamp is missing (lander-model listAnsweredAt).
   const [listAnsweredAt, setListAnsweredAt] = useState<string | null>(null);
   // The company page's growth row (get_company_growth, one token), beside the
   // curve: the health panel prints the rate with its window and both dates.
   const [landerGrowth, setLanderGrowth] = useState<GrowthRow | null>(null);
+  // Whether that growth read has answered (or failed): the header's hiring
+  // state waits for it, so an "unread" row in flight never prints as a state.
+  const [growthSettled, settleGrowthFor] = useSettledFor(landerCompany ?? "");
   // THE EMPLOYER PAGE'S RECORD, THROUGH THE SHARED GATE (src/lib/hiring-record-
   // gate.ts, the same module the profile bake, MCP and /v1 will print through).
   // It refuses the fourteen-day share and the median on a lap_proven board, the
@@ -5903,6 +5909,51 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     // The employer's boards (S12-021) ride as `companies`; `company` stays the
     // page's own board, which is all a digest older than the list reads.
     const params = landerScope ? { company: landerCompany, companies: landerScope } : { company: landerCompany };
+    // ONE WATCH PER EMPLOYER, WHATEVER IT IS NAMED (companies round 11 review M2):
+    // /companies names its watch for the tile's name ("NVIDIA"), this page for
+    // the lander's ("NVIDIA Corporation"), so the (user_id, name) key alone let
+    // both exist and mail twice. A held plain watch over these boards that
+    // already mails answers "already watching" here too.
+    const watchBoardsHere = landerScope ?? [landerCompany];
+    const sayExists = () => toast({ title: boardsNamed
+      ? t("jobsPage.watchExistsBoards", "You're already watching boards named “{{token}}”.", { token: landerCompany })
+      : t("jobsPage.watchExists", "You're already watching {{company}}.", { company: landerCompanyName }) });
+    const sayWatching = () => toast({
+      title: boardsNamed
+        ? t("jobsPage.watchSavedBoards", "Watching boards named “{{token}}”", { token: landerCompany })
+        : t("jobsPage.watchSaved", "Watching {{company}}", { company: landerCompanyName }),
+      ...(promise ? { description: t("jobsPage.watchSavedDescAlert", "We'll email you when they post new roles (daily at most — unsubscribe any time), and your account shows the new-since-last-look count.") } : {}),
+    });
+    // A HELD WATCH THAT MAILS NOTHING IS SWITCHED ON, NOT CLAIMED (companies
+    // round 15, as /companies' Follow does: follow-company.ts). A watch saved
+    // before the digest flag existed covers the boards but sends no email; the
+    // click is the ask, so it is opted into the daily mail (with `extra`, the
+    // widened boards, in the same write) and the toast says it is watching.
+    const switchOn = async (rowName: string, extra: Record<string, unknown> = {}): Promise<boolean> => {
+      const on = (cadence: boolean) => searchesTable()
+        .update({ ...extra, digest_opt_in: true, ...(cadence ? { digest_cadence: "daily" } : {}) })
+        .eq("user_id", session.user.id).eq("name", rowName);
+      let { error: onErr } = (await on(true)) as { error?: { message?: string } | null };
+      if (onErr && /digest_cadence/.test(onErr.message ?? "")) ({ error: onErr } = (await on(false)) as { error?: { message?: string } | null });
+      return !onErr;
+    };
+    try {
+      const { data: held, error: heldErr } = await searchesTable().select("name, params, digest_opt_in").eq("user_id", session.user.id).limit(500);
+      // An unread list proves nothing either way: the insert below still runs.
+      const rows = (heldErr || !Array.isArray(held) ? [] : held) as Array<{ name?: unknown; params?: unknown; digest_opt_in?: unknown }>;
+      if (alreadyFollowing(rows.filter((r) => r.digest_opt_in === true), watchBoardsHere)) { sayExists(); return; }
+      // A silent watch over these boards, under any name: switched on, no second row.
+      const silent = rows.find((r) => typeof r.name === "string" && alreadyFollowing([r], watchBoardsHere));
+      if (silent) {
+        // A throw here must not fall through to the insert below: that is the
+        // second row this path exists to prevent (review L5).
+        let ok = false;
+        try { ok = await switchOn(silent.name as string); } catch { ok = false; }
+        if (ok) sayWatching();
+        else toast({ title: t("jobsPage.saveFailed", "Couldn't save — try again.") });
+        return;
+      }
+    } catch { /* an unread list never blocks the watch; the unique name still holds */ }
     // digest_opt_in was never set here, so "watching" fed the account counts
     // but produced NO email, ever — the watch list had no outbound consumer.
     // A watch click is an explicit ask to hear about new roles: opt the
@@ -5936,27 +5987,31 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       // covering one board. The held watch is read and widened to the union
       // of its boards and this page's. Only a watch that is nothing but an
       // employer scope is touched; a row that cannot be read is left as it was.
+      //
+      // AND A HELD WATCH OF THIS NAME THAT MAILS NOTHING IS SWITCHED ON in the
+      // same write (companies round 15): "already watching" over a silent row
+      // promised mail that never came. Only a plain employer watch read as
+      // mailing nothing (digest_opt_in false) is switched; a row read without
+      // the flag is left as it was.
       try {
-        const { data: row } = await searchesTable().select("params").eq("user_id", session.user.id).eq("name", watchName).maybeSingle();
-        const held = (row as { params?: unknown } | null)?.params;
-        const widened = widenedWatchParams(held, landerScope ?? [landerCompany]);
+        const { data: row } = await searchesTable().select("params, digest_opt_in").eq("user_id", session.user.id).eq("name", watchName).maybeSingle();
+        const held = (row as { params?: unknown; digest_opt_in?: unknown } | null);
+        const widened = widenedWatchParams(held?.params, watchBoardsHere);
+        if (held && held.digest_opt_in === false && watchBoards(held.params)) {
+          if (await switchOn(watchName, widened ? { params: widened } : {})) sayWatching();
+          else toast({ title: t("jobsPage.saveFailed", "Couldn't save — try again.") });
+          return;
+        }
         if (widened) await searchesTable().update({ params: widened }).eq("user_id", session.user.id).eq("name", watchName);
       } catch { /* the watch that exists still stands */ }
-      toast({ title: boardsNamed
-        ? t("jobsPage.watchExistsBoards", "You're already watching boards named “{{token}}”.", { token: landerCompany })
-        : t("jobsPage.watchExists", "You're already watching {{company}}.", { company: landerCompanyName }) });
+      sayExists();
       return;
     }
     if (err) {
       toast({ title: t("jobsPage.saveFailed", "Couldn't save — try again.") });
       return;
     }
-    toast({
-      title: boardsNamed
-        ? t("jobsPage.watchSavedBoards", "Watching boards named “{{token}}”", { token: landerCompany })
-        : t("jobsPage.watchSaved", "Watching {{company}}", { company: landerCompanyName }),
-      ...(promise ? { description: t("jobsPage.watchSavedDescAlert", "We'll email you when they post new roles (daily at most — unsubscribe any time), and your account shows the new-since-last-look count.") } : {}),
-    });
+    sayWatching();
   };
 
   // CHECK FIT SCORES IN PLACE (owner, 2026-12-22). It used to verify the
@@ -7730,6 +7785,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     }
     return best;
   }, [jobs, landerCompany, hiringCurve]);
+  // The read stamp waits for the hiring record, but never longer than the
+  // rail does (RAIL_SETTLE_MAX_MS): a record that never answers leaves the
+  // list's figure dated by its answer, not blank (round 14 review M2).
+  const boardReadWaitOver = useRailSettled(curveSettled, landerCompany ?? "");
   // The hiring system of the board's rows, when they all share one.
   const landerSource = useMemo(() => {
     if (!landerCompany) return null;
@@ -7805,6 +7864,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       lastUnfiltered: lastUnfilteredRoles.current?.token === landerCompany ? lastUnfilteredRoles.current.value : null,
       relatedTotal: typeof data?.relatedTotal === "number" ? data.relatedTotal : null,
       listAnsweredAt,
+      // This board's read stamp comes only with the hiring record (feedReadStatable):
+      // until it settles, the list's figure waits rather than flip its basis.
+      boardReadSettled: boardReadWaitOver,
       boardTotal: curveAnsweredAt === null ? undefined : hiringCurve
         ? { total: hiringCurve.feed_total, readAt: hiringCurve.feed_read_at, state: hiringCurve.feed_state, capped: hiringCurve.feed_capped, bucket: hiringCurve.observability_bucket, trackingDays: hiringCurve.tracking_days }
         : null,
@@ -7815,8 +7877,26 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     });
   }, [landerCompany, landerStoredName, data, hiringCurve, landerFeedTotal, curveAnsweredAt, landerBoardReadAt, landerSource, jobs,
     landerCollision, loading, error, budgetRefusal, landerRecord, landerGrowthVerdict, landerLayoffFilings, landerVisitorFilters, listAnsweredAt,
-    landerReplyCurrent, landerUncarried, landerScope]);
+    landerReplyCurrent, landerUncarried, landerScope, boardReadWaitOver]);
   const onCompanyPage = !!landerCompany && !!landerModel;
+  // THE HEADER'S HIRING STATE, THE OTHER TWO OF THREE (companies round 14).
+  // The yes is the chip; a read board that did not clear the bar and a board
+  // we could not read are each said as a fact with its reason, never "not
+  // hiring". Held until both readers settled (headerHiringState).
+  const landerHiringState = useMemo((): HeaderHiringStateLine | null => {
+    const st = headerHiringState({
+      settled: curveSettled && growthSettled,
+      actively: activelyHiringVerdict(landerRecord, landerGrowthVerdict),
+      growth: landerGrowthVerdict,
+    });
+    if (!st) return null;
+    if (st.kind === "negative") {
+      return { kind: st.kind, bars: { minNet: GROWTH_MIN_NET_ADD, minRatePct: Math.round(GROWTH_MIN_RATE * 100), days: GROWTH_WINDOW_DAYS } };
+    }
+    // The growth half's reason in the reader's language; the takedown half's
+    // is the header's own sentence (null).
+    return { kind: st.kind, reason: st.half === "growth" ? growthWhy(growthUnknownReason(landerGrowth)) : null };
+  }, [curveSettled, growthSettled, landerRecord, landerGrowthVerdict, landerGrowth, growthWhy]);
   // THE CLICK A SIGN-IN INTERRUPTED, DONE ONCE (NB-3). A watch waits for the
   // page's model (its name and variant), a Prepare for its posting to be on
   // the page; a kept click for another page, or past its hour, is dropped.
@@ -7869,7 +7949,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   }, [landerCompany, landerModel]);
   // The employer readers, once per token, none on a board name two hiring
   // systems share (useCompanyProfile gates each on the model's sections).
-  const landerProfile = useCompanyProfile(landerCompany ?? null, landerModel ?? NO_LANDER_MODEL);
+  const landerProfile = useCompanyProfile(landerCompany ?? null, landerModel ?? NO_LANDER_MODEL, landerScope);
   const landerRailShown = useRailSettled(!landerProfile.intel.loading && curveSettled, landerCompany ?? "");
   // The hiring record, assembled from the gated reading the page already
   // holds; the card re-derives no bar.
@@ -7913,8 +7993,16 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   useEffect(() => {
     // A token two hiring systems carry has no one employer's record to read.
     setCurveAnsweredAt(null);
-    setCurveSettled(false);
-    if (!landerCompany || landerCollision) { setHiringCurve(null); setLanderFeedTotal(null); setLanderGrowth(null); setCurveSettled(true); return; }
+    // The settled flags are this company's: a new company is unsettled from its
+    // first render, and an answer below settles only the company it was asked for.
+    const settledKey = landerCompany ?? "";
+    // Forget an answer for a company left behind: back to it before the next
+    // one answered starts unsettled too (round 15 review L4).
+    settleCurveFor(null);
+    settleGrowthFor(null);
+    const setCurveSettled = () => settleCurveFor(settledKey);
+    const setGrowthSettled = () => settleGrowthFor(settledKey);
+    if (!landerCompany || landerCollision) { setHiringCurve(null); setLanderFeedTotal(null); setLanderGrowth(null); setCurveSettled(); setGrowthSettled(); return; }
     let cancelled = false;
     (async () => {
       try {
@@ -7926,9 +8014,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
         }).rpc("get_company_fill_curve", { p_tokens: [landerCompany] });
         const row = error || !Array.isArray(rows) ? undefined : (rows[0] as FillCurve | undefined);
-        if (!cancelled) { setHiringCurve(row ? normaliseCurve(row) : null); if (!error) setCurveAnsweredAt(new Date().toISOString()); setCurveSettled(true); }
+        if (!cancelled) { setHiringCurve(row ? normaliseCurve(row) : null); if (!error) setCurveAnsweredAt(new Date().toISOString()); setCurveSettled(); }
       } catch {
-        if (!cancelled) { setHiringCurve(null); setCurveSettled(true); } // non-fatal — the panel just hides
+        if (!cancelled) { setHiringCurve(null); setCurveSettled(); } // non-fatal — the panel just hides
       }
     })();
     (async () => {
@@ -7954,12 +8042,14 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
         }).rpc("get_company_growth", { p_tokens: [landerCompany] });
         const row = error || !Array.isArray(rows) ? undefined : (rows[0] as GrowthRow | undefined);
-        if (!cancelled) setLanderGrowth(row ? normaliseGrowth(row) : null);
+        if (!cancelled) { setLanderGrowth(row ? normaliseGrowth(row) : null); setGrowthSettled(); }
       } catch {
-        if (!cancelled) setLanderGrowth(null);
+        if (!cancelled) { setLanderGrowth(null); setGrowthSettled(); }
       }
     })();
     return () => { cancelled = true; };
+    // settleCurveFor / settleGrowthFor are state setters: stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [landerCompany, landerCollision]);
 
   // What actually happens to roles in a FIELD, from the lifecycle log. The
@@ -9899,7 +9989,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   const boardAlert = (): { params: JobAlertParams; label: string } => {
     const qText = q.trim();
     const one = (v: string, re: RegExp) => (re.test(v) ? v : undefined);
-    const companies = company ? company.split(",").map((c) => c.trim()).filter(Boolean) : [];
+    // A company lander alerts on the employer's whole scope, the same boards
+    // /companies' Follow sends, so both keys match (companies round 11 review M3).
+    const companies = landerCompany && landerScope?.length ? landerScope : company ? company.split(",").map((c) => c.trim()).filter(Boolean) : [];
     const params: JobAlertParams = {
       q: qText || undefined,
       category: category || undefined,
@@ -10023,6 +10115,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               source={landerSource}
               profile={landerProfile}
               employerChipTip={hiringCurve ? hiringBadgeTip(landerRecord, landerGrowthVerdict, hiringCurve, landerGrowth) : undefined}
+              hiringState={landerHiringState}
               boardReadAt={landerBoardReadAt}
               onWatch={() => { void watchCompany(landerModel.watchPromise); }}
               onShowOnly={(s) => setVendor(s)}
@@ -10191,7 +10284,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     what closed, not just what is open. */}
                 {!!data?.trackedTotal && t("jobsPage.trackedCorpus", "{{n}} postings tracked including closed roles", { n: fmtCount(data.trackedTotal) })}
                 {!!data?.trackedTotal && (takedownsToday !== null || recheckP50Min !== null) && " · "}
-                {takedownsToday !== null && t("jobsPage.takedownsLast24h", "{{n}} roles filled or closed in the last 24 hours", { n: fmtCount(takedownsToday) })}
+                {takedownsToday !== null && t("jobsPage.takedownsLast24h", "{{n}} postings taken down by their employers in the last 24 hours, cleared to keep the board fresh", { n: fmtCount(takedownsToday) })}
                 {takedownsToday !== null && recheckP50Min !== null && " · "}
                 {recheckP50Min !== null && t("jobsPage.recheckLine", "median feed re-checked {{m}} min ago", { m: recheckP50Min })}
               </span>

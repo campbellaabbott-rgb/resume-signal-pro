@@ -25,7 +25,8 @@
  * plain employer watch that already covers every one of these boards answers
  * "already following" with nothing written. A name clash over other boards
  * widens that watch to cover these too (the S10-157 rule the company page
- * follows), and writes nothing new.
+ * follows), and writes nothing new; if that watch mails nothing, the same write
+ * switches it on and the answer is "saved" (round 15).
  */
 import { writeWithDigestLocale } from "@/lib/saved-search-locale";
 
@@ -100,9 +101,18 @@ export async function followSignedIn(db: Db, opts: { userId: string; name: strin
       if (!boards) return "failed";
       const before = boards.size;
       for (const x of scope) boards.add(x);
-      if (boards.size > before) {
-        const own = (same!.params as { company?: unknown }).company;
-        const { error: upErr } = await table().update({ params: { ...(typeof own === "string" && own ? { company: own } : {}), companies: [...boards] } }).eq("user_id", opts.userId).eq("name", opts.name);
+      const own = (same!.params as { company?: unknown }).company;
+      const widened = boards.size > before ? { params: { ...(typeof own === "string" && own ? { company: own } : {}), companies: [...boards] } } : null;
+      // That watch mailing nothing is switched on in the same write (round 15):
+      // widened but left silent, "already following" promised mail that never came.
+      if (same!.digest_opt_in === false) {
+        const on = (cadence: boolean) => table().update({ ...(widened ?? {}), digest_opt_in: true, ...(cadence ? { digest_cadence: "daily" } : {}) }).eq("user_id", opts.userId).eq("name", opts.name);
+        let { error: onErr } = (await on(true)) as { error?: { message?: string } | null };
+        if (onErr && /digest_cadence/.test(onErr.message ?? "")) ({ error: onErr } = (await on(false)) as { error?: { message?: string } | null });
+        return onErr ? "failed" : "saved";
+      }
+      if (widened) {
+        const { error: upErr } = await table().update(widened).eq("user_id", opts.userId).eq("name", opts.name);
         if (upErr) return "failed";
       }
       return "exists";

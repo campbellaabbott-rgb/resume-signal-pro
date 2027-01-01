@@ -168,6 +168,12 @@
       "applyA": "No site do empregador, à mão ou com a ajuda do Claude, do ChatGPT ou do Claude Code. O Pro escreve rascunhos para as vagas que você escolhe, e você revisa cada rascunho antes de enviá-lo.",
       "interviewsQ": "Pagar vai me garantir entrevistas?",
       "interviewsA": "Não podemos prometer isso, e não estimamos as chances de ninguém. As ferramentas melhoram o que você envia; quem decide são os empregadores."
+    },
+    "checkoutClosed": {
+      "title": "Você fechou o pagamento do Pro.",
+      "body": "Nada foi cobrado e nenhum plano foi iniciado.",
+      "toPro": "Voltar ao Pro",
+      "dismiss": "Fechar este aviso"
     }
   }
 }

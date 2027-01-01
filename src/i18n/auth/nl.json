@@ -93,7 +93,8 @@
       "label": "Wachtwoord",
       "missing": "Vul een wachtwoord in.",
       "placeholder": "Minstens 8 tekens",
-      "show": "Wachtwoord tonen"
+      "show": "Wachtwoord tonen",
+      "capsLock": "Caps Lock staat aan."
     },
     "privacy": "Privacy",
     "provider": {
@@ -125,7 +126,8 @@
       "toAccount": "Naar je account",
       "tooShort": "Gebruik minstens 8 tekens.",
       "verify": "Doorgaan",
-      "wrongPassword": "Verkeerd wachtwoord?"
+      "wrongPassword": "Verkeerd wachtwoord?",
+      "unsure": "De inlogserver gaf geen antwoord, dus we weten niet of je nieuwe wachtwoord is opgeslagen. Controleer je verbinding en druk nog een keer op 'Nieuw wachtwoord instellen'."
     },
     "return": {
       "failed": "Het inloggen is niet afgerond. Probeer het opnieuw."

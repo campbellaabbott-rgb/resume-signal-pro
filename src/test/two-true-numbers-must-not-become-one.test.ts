@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+// WINDOW-90 W2 (2026-12-31): the fence may read the window from public.serving_window_days(),
+// which answers 30 (pinned by window-90-the-serving-window-is-one-number-everywhere).
+
 /**
  * THE BOARD NOW PUBLISHES TWO COUNTS, AND THEY MUST NEVER TRADE PLACES.
  *
@@ -37,7 +40,7 @@ describe("two true numbers must not become one", () => {
   it("the headline still counts only what is servable", () => {
     expect(MIG_CODE).toMatch(/count\(\*\) FILTER \(/);
     expect(MIG_CODE).toMatch(/p\.missing_since IS NULL/);
-    expect(MIG_CODE).toMatch(/p\.effective_posted >= now\(\) - interval '30 days'/);
+    expect(MIG_CODE).toMatch(/p\.effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
   });
 
   it("tracked is the corpus, counted in the SAME scan", () => {

@@ -70,19 +70,27 @@ describe("the stored reading", () => {
   });
 });
 
+/** The window fence either types the study's window or, since WINDOW-90 W2 (2026-12-31), reads
+ *  public.serving_window_days(), whose body must then answer the study's window. */
+const HELPER_DAYS = Number(/AS \$fn\$\s*SELECT (\d+)\s*\$fn\$/.exec(readFileSync(join(migrations, migrationFiles.filter((f) => readFileSync(join(migrations, f), "utf8").includes("FUNCTION public.serving_window_days()")).pop()!), "utf8"))?.[1]);
+const windowFence = (prefix: string) => {
+  const typed = `${prefix}effective_posted >= now() - interval '${ENTRY_SHARE_WINDOW_DAYS} days'`;
+  const helper = `${prefix}effective_posted >= now() - public.serving_window_days() * interval '1 day'`;
+  return (sql: string) => sql.includes(typed) || (HELPER_DAYS === ENTRY_SHARE_WINDOW_DAYS && sql.includes(helper));
+};
 describe("the two counts use the same rule (the SQL, not a comment)", () => {
   const entry = latestDef("get_entry_level_stats");
   const facets = latestDef("refresh_job_board_facets");
   it("the numerator: entry-labelled, still listed, inside the window, top fields only", () => {
     expect(entry).toContain("p.experience_band = 'entry'");
     expect(entry).toContain("p.missing_since IS NULL");
-    expect(entry).toContain(`p.effective_posted >= now() - interval '${ENTRY_SHARE_WINDOW_DAYS} days'`);
+    expect(windowFence("p.")(entry), "the numerator's window fence").toBe(true);
     expect(entry).toMatch(new RegExp(`GROUP BY category ORDER BY n DESC LIMIT ${ENTRY_CACHE_FIELD_LIMIT}\\)`));
   });
   it("the denominator: every posting per field under the same two predicates", () => {
     const cat = (facets.match(/'categoriesFacet'[\s\S]*?GROUP BY category/) ?? [""])[0];
     expect(cat).toContain("WHERE missing_since IS NULL");
-    expect(cat).toContain(`AND effective_posted >= now() - interval '${ENTRY_SHARE_WINDOW_DAYS} days'`);
+    expect(windowFence("AND ")(cat), "the denominator's window fence").toBe(true);
     expect(cat).not.toContain("experience_band");
   });
   it("the cache's entry_stats is that function's row", () => {

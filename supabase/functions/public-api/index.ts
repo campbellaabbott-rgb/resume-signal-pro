@@ -649,6 +649,7 @@ const LIST_FILTERS = [
 // 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): carries _shared/fit-score.ts (years from month ranges, overlaps merged); nothing of its own changed.
 // 2026-12-31.1 (free jobs search R11): carries _shared/application-form.ts: a Recruitee posting's form is read from its own offer page (the keyless API, retired 2027-02-10, only when the page gives nothing), and a board catalogued under a source-scoped key (Forvis Mazars Germany, Greenpeace USA, four BambooHR boards; job-board .128) is asked for by its own board name, so its form reads instead of "absent".
 // 2027-01-01.1 (free jobs search R13, job-board .138): carries _shared/vendor-boards.ts with two more source-scoped boards (Aristotle Capital Management on JazzHR, Polar IT Services on BambooHR), so Polar's BambooHR forms are asked for under its own board name (the JazzHR form reader does not read vendor-boards); nothing of its own changed.
+// 2027-01-01.1 (full debug D6, fix/0101-debug-d6-connector): POST /v1/fit refuses a body that is no JSON object (null, a number, a list) with 400 invalid_json, not 500 internal_error; a board read that fails answers 500 query_failed as /v1/jobs does, and a scorer that never answers 502 scorer_unavailable.
 const FN_BUILD = "public-api.2027-01-01.1";
 
 const cors = {
@@ -2931,6 +2932,12 @@ async function fitResumeScored(
   if (!gate.open) return fitRefusal(gate, headers);
   let body: { resumeText?: unknown; q?: unknown; limit?: unknown; country?: unknown; remote?: unknown };
   try { body = await req.json(); } catch { return fail(400, "invalid_json", "Send a JSON body: { resumeText, q?, limit?, country?, remote? }.", headers); }
+  // A body that parses but is no object (null, a number, a string, a list) is
+  // the same refusal (debug D6-04): reading resumeText off null threw, and the
+  // call answered 500 internal_error for the caller's own mistake.
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return fail(400, "invalid_json", "Send a JSON object: { resumeText, q?, limit?, country?, remote? }.", headers);
+  }
   const resumeText = typeof body.resumeText === "string" ? body.resumeText.slice(0, 50000) : "";
   if (resumeText.trim().length < 100) return fail(400, "invalid_value", "resumeText must be at least 100 characters.", headers);
   const terms = resumeRoleTerms(resumeText, 4);
@@ -2971,7 +2978,18 @@ async function fitResumeScored(
     groupSimilar: false,
     ...(fitCountry && fitCountry.codes.length ? { country: fitCountry.codes.join(",") } : {}),
     ...(body.remote === true ? { remote: true } : {}) };
-  const r = await board(fitBody);
+  // THE BOARD NOT ANSWERING IS query_failed, as on /v1/jobs (debug D6-05),
+  // never the catch-all 500 internal_error; nothing was scored, so the fit
+  // allowance is given back by the caller's finally.
+  let r: Record<string, unknown>;
+  let jobs: Array<Record<string, unknown>>;
+  try {
+    r = await board(fitBody);
+    jobs = (await fillProxiedPage(fitBody, r, startedAt, limit, 0)).rows;
+  } catch (e) {
+    console.error("[PUBLIC-API] fit board read failed:", String((e as Error)?.message ?? e).slice(0, 160));
+    return fail(500, "query_failed", "The query could not be completed.", headers);
+  }
   // DROPPED BEFORE SCORING, not after. This endpoint returns a job card per
   // row (title, employer, apply URL) exactly as /v1/jobs does, so it is a
   // redistribution path like any other; filtering here also means we never
@@ -2980,12 +2998,13 @@ async function fitResumeScored(
   // nor returned.
   // AND REFILLED (item 1): a page the gate thinned is read on, so the scorer
   // is handed `limit` servable postings whenever the board has them.
-  const { rows: jobs } = await fillProxiedPage(fitBody, r, startedAt, limit, 0);
   const ids = jobs.map((j) => String(j.id)).slice(0, 20);
   let fits: Record<string, number | null> = {}, matched: Record<string, string[]> = {}, missing: Record<string, string[]> = {};
   if (ids.length) {
     const anon = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
     const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    // A scorer that never answers (the 30 s timeout, a dropped connection) is
+    // scorer_unavailable, as a scorer that answered badly is (debug D6-05).
     const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/job-fit`, {
       method: "POST",
       headers: {
@@ -2995,7 +3014,7 @@ async function fitResumeScored(
         ...(apiKeyId ? { "x-rb-bucket": `key:${apiKeyId}` } : {}),
       },
       body: JSON.stringify({ action: "fit-batch", resumeText, ids }), signal: AbortSignal.timeout(30_000),
-    });
+    }).catch(() => new Response(null, { status: 504 }));
     const f = await res.json().catch(() => ({}));
     if (res.status === 429) {
       // The scorer's bucket for THIS key is spent — a limit, not an outage.

@@ -60,6 +60,12 @@ export interface BatchState<T> {
   unavailable: boolean;
   /** A batch is in flight. */
   pending: boolean;
+  /**
+   * The tokens being asked right now (round 13, r12 review L6). A token that
+   * failed stays in failedTokens until its retry answers, so a reader that
+   * needs "still being read" asks this, not failedTokens.
+   */
+  asking: ReadonlySet<string>;
 }
 
 function useBatched<T>(
@@ -80,6 +86,7 @@ function useBatched<T>(
   const [failedTokens, setFailedTokens] = useState<ReadonlySet<string>>(new Set());
   const [unavailable, setUnavailable] = useState(() => unavailableReaders.has(name));
   const [pending, setPending] = useState(false);
+  const [asking, setAsking] = useState<ReadonlySet<string>>(new Set());
   const key = Array.from(new Set(tokens)).join("\n");
   useEffect(() => {
     const retried = retryKey !== lastRetry.current;
@@ -98,6 +105,7 @@ function useBatched<T>(
     for (let i = 0; i < todo.length; i += DIRECTORY_PAGE) batches.push(todo.slice(i, i + DIRECTORY_PAGE));
     todo.forEach((tok) => seen.add(tok));
     setPending(true);
+    setAsking((prev) => new Set([...prev, ...todo]));
     inFlight.current += batches.length;
     for (const batch of batches) void (async () => {
       let rows: ReadResult<T> = null;
@@ -111,6 +119,7 @@ function useBatched<T>(
       inFlight.current -= 1;
       if (!alive.current) return;
       if (inFlight.current === 0) setPending(false);
+      setAsking((prev) => (batch.some((tok) => prev.has(tok)) ? new Set([...prev].filter((tok) => !batch.includes(tok))) : prev));
       if (rows === UNAVAILABLE) {
         unavailableReaders.add(name);
         setUnavailable(true);
@@ -132,7 +141,7 @@ function useBatched<T>(
     // `read` is stable per hook below; `key` is the deduped token list.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, enabled, retryKey]);
-  return { byToken, failedTokens, failed: failedTokens.size > 0, unavailable, pending };
+  return { byToken, failedTokens, failed: failedTokens.size > 0, unavailable, pending, asking };
 }
 
 async function readGrowth(batch: string[]): Promise<ReadResult<BoardGrowth>> {
