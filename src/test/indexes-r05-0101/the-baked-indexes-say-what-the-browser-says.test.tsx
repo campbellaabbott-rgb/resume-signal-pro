@@ -119,7 +119,7 @@ function entryParts(root: ParentNode, kind: "react" | "bake") {
     tiles: tilesOf(root, "[data-entry-tiles]"),
     leadersTitle: texts(root, "[data-entry-leaders] h2"),
     rows: [...root.querySelectorAll("[data-entry-row]")].map((r) => texts(r, "[data-c]")),
-    leadersCaption: texts(root, "[data-entry-leaders-caption]").map((x) => x.replace(/ Placement cannot be bought\.$/, "")),
+    leadersCaption: texts(root, "[data-entry-leaders-caption]"),
     fieldsTitle: fields ? texts(fields, "h2") : [],
     fieldRows: fields ? (kind === "react"
       ? [...fields.querySelectorAll("li")].map((li) => [...li.querySelectorAll(":scope > span")].filter((s) => !s.querySelector("span")).map((s) => norm(s.textContent)).filter(Boolean))

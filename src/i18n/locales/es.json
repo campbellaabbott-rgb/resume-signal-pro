@@ -5807,7 +5807,7 @@
     "partCounts": "los recuentos de puestos abiertos",
     "partMedian": "la antigüedad mediana",
     "partClosures": "las cifras de retiradas",
-    "freshnessP95": "Medido el {{when}} en {{boards}} portales de empleo que leemos y que tienen alguna oferta activa: el portal mediano se había vuelto a comprobar <b>{{p50}} minutos</b> antes — el 95% de ellos, en menos de <b>{{p95}} horas</b>.",
+    "freshnessP95": "Medido el {{when}} en {{boards}} portales de empleo que leemos y que tienen alguna oferta activa: el portal mediano se había vuelto a comprobar <b>{{p50}} minutos</b> antes — el 95% de ellos, en un máximo de <b>{{p95}} horas</b>.",
     "freshness": "Medido el {{when}} en {{boards}} portales de empleo que leemos y que tienen alguna oferta activa: el portal mediano se había vuelto a comprobar <b>{{p50}} minutos</b> antes.",
     "freshnessAtLoadP95": "Medido al cargar la página en {{boards}} portales de empleo que leemos y que tienen alguna oferta activa: el portal mediano se había vuelto a comprobar <b>{{p50}} minutos</b> antes — el 95% de ellos, en menos de <b>{{p95}} horas</b>.",
     "freshnessAtLoad": "Medido al cargar la página en {{boards}} portales de empleo que leemos y que tienen alguna oferta activa: el portal mediano se había vuelto a comprobar <b>{{p50}} minutos</b> antes.",

@@ -5773,7 +5773,7 @@
     "auditStale": "Diese Prüfung soll jeden Tag laufen, aber dies ist der letzte erfasste Lauf, {{age}} alt.",
     "ageDays": "{{n}} Tage",
     "ageHours": "{{n}} Stunden",
-    "auditNarrow": "<b>Lesen Sie diese Zahl eng.</b> Dieser Lauf erreichte <b>{{share}}</b> des Boards ({{sampled}} von {{total}} Bewerbersystemen). Nicht abgedeckt: {{missing}}. Die Zahl oben beschreibt nur die Systeme, die gezogen wurden; betrachten Sie sie für diese als Untergrenze und für die übrigen als nicht gemessen.",
+    "auditNarrow": "<b>Lesen Sie diese Zahl eng begrenzt.</b> Dieser Lauf erreichte <b>{{share}}</b> des Boards ({{sampled}} von {{total}} Bewerbersystemen). Nicht abgedeckt: {{missing}}. Die Zahl oben beschreibt nur die Systeme, die gezogen wurden; betrachten Sie sie für diese als Untergrenze und für die übrigen als nicht gemessen.",
     "auditMissingItem": "{{name}} ({{share}} der Anzeigen)",
     "auditMissingItemUnknown": "{{name}} (Größe unbekannt)",
     "auditAllCovered": "Dieser Lauf erreichte jedes Bewerbersystem mit Anzeigen auf dem Board ({{sampled}} von {{total}}).",
@@ -5782,7 +5782,7 @@
     "auditDeepened": "{{name}} lag bei der gleichmäßigen Ziehung niedrig ({{pct}}), daher haben wir vor der Veröffentlichung der Zahl oben {{n}} weitere seiner Anzeigen erneut geprüft",
     "auditDeepenedList": "{{list}}.",
     "auditBarTitle": "{{date}}: {{pct}} von {{sampled}} gezogenen als aktiv bestätigt",
-    "auditTrendOne": "Letzter {{n}} Lauf, {{span}} — jeder Balken zeigt beim Darüberfahren die datierte Messung.",
+    "auditTrendOne": "Der letzte Lauf ({{n}}), {{span}} — jeder Balken zeigt beim Darüberfahren die datierte Messung.",
     "auditTrendMany": "Letzte {{n}} Läufe, {{span}} — jeder Balken zeigt beim Darüberfahren die datierte Messung.",
     "closureTitle": "Nehmen diese Unternehmen ihre Stellen wieder herunter?",
     "closureLoggedWindow": "In den letzten {{days}} Tagen haben wir <b>{{n}}</b> Schließungsereignisse auf dem Board verbucht. Anzeigen, die nie geschlossen werden, sind genau die Ghost Jobs, die wir entfernen.",
@@ -5826,7 +5826,7 @@
     "dateCovSystem": "Bewerbersystem",
     "dateCovOpen": "Offene Anzeigen",
     "dateCovDated": "Mit Veröffentlichungsdatum",
-    "linkBoard": "Zum aktuellen Stellenmarkt →",
+    "linkBoard": "Zum aktuellen Board →",
     "linkEntry": "Der Einstiegs-Index",
     "linkTrends": "Wöchentliche Einstellungstrends",
     "bakeStockTitle": "Was das Board gerade enthält",
@@ -5839,7 +5839,7 @@
     "bakeAnswerAudit": "Bei der täglichen erneuten Prüfung am {{date}} waren {{pct}} von {{decided}} gezogenen Anzeigen, die entschieden werden konnten, an der eigenen Quelle des Arbeitgebers noch aktiv ({{interval}}).",
     "bakeAnswerAuditStale": "Bei der letzten erfassten erneuten Prüfung, am {{date}}, waren {{pct}} von {{decided}} gezogenen Anzeigen, die entschieden werden konnten, an der eigenen Quelle des Arbeitgebers noch aktiv ({{interval}}).",
     "bakeAnswerInterval": "95%-Intervall {{lo}}–{{hi}}; {{weighting}}",
-    "bakeUnread": "Diese Fassung der Seite konnte die Messwerte des Stellenmarkts nicht lesen und nennt deshalb keine Zahl, statt eine ohne Quelle. Die Live-Seite liest sie, sobald sie im Browser geöffnet wird."
+    "bakeUnread": "Diese Fassung der Seite konnte die Messwerte des Boards nicht lesen und nennt deshalb keine Zahl, statt eine ohne Quelle. Die Live-Seite liest sie, sobald sie im Browser geöffnet wird."
   },
   "agentPass": {
     "checkingSignIn": "Anmeldung wird geprüft…",
@@ -6402,7 +6402,7 @@
     "partCompanies": "die Rangliste der Jobbörsen",
     "partsOr": "{{a}} oder {{b}}",
     "countedLive": "Gezählt beim Laden dieser Seite.",
-    "unavailable": "Wir konnten die Zahlen der Einstiegsstellen gerade nicht lesen. Das sagen wir lieber, als eine Zahl zu drucken, die wir nicht gezählt haben. Laden Sie die Seite neu, um es erneut zu versuchen, oder <browse>durchsuchen Sie die Einstiegsstellen</browse> auf dem aktuellen Stellenmarkt.",
+    "unavailable": "Wir konnten die Zahlen der Einstiegsstellen gerade nicht lesen. Das sagen wir lieber, als eine Zahl zu drucken, die wir nicht gezählt haben. Laden Sie die Seite neu, um es erneut zu versuchen, oder <browse>durchsuchen Sie die Einstiegsstellen</browse> auf dem aktuellen Board.",
     "tileBoards": "Unternehmens-Jobbörsen mit mindestens einer — nach Feed-Kennung, sodass ein Arbeitgeber mit mehreren Unter-Jobbörsen einmal pro Jobbörse zählt",
     "tileRemote": "davon remote",
     "tileShare": "Anteil an allen Stellen auf diesem Board",
@@ -6425,7 +6425,7 @@
     "howCountsTerm": "Zahlen",
     "howCountsMethod": "Exakte Zahlen aus der Anzeigentabelle, jede Stunde neu gezählt — dieselben Zeilen, die das Board ausliefert, unter derselben 30-Tage-Frischegrenze. Die Stunde der letzten Zählung steht oben auf der Seite, und eine Zahl, die die letzte Aktualisierung nicht neu berechnen konnte, wird dort genannt.",
     "bakeBasis": "Gemessen {{when}}, {{cadence}}.",
-    "bakeUnread": "Diese Fassung der Seite konnte die Messwerte des Stellenmarkts nicht lesen und nennt deshalb keine Zahl, statt eine ohne Quelle. Die Live-Seite liest sie, sobald sie im Browser geöffnet wird."
+    "bakeUnread": "Diese Fassung der Seite konnte die Messwerte des Boards nicht lesen und nennt deshalb keine Zahl, statt eine ohne Quelle. Die Live-Seite liest sie, sobald sie im Browser geöffnet wird."
   },
   "aboutPage": {
     "metaTitle": "Über Resume Booster — eine Live-Jobbörse und ein kostenloser Lebenslauf-Check",

@@ -1714,7 +1714,8 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
       const gParts = g && Array.isArray(g.stale_parts) ? g.stale_parts.map((x) => String(x)) : [];
       const gCarried = Boolean(g) && ((Array.isArray(P.stats?.stale_parts) && P.stats.stale_parts.includes("ghost_stats")) || gParts.length > 0);
       const PART_KEYS = { counts: "ghostIndex.partCounts", median_days_open: "ghostIndex.partMedian", closures: "ghostIndex.partClosures" };
-      const span = g ? num(g.observed_days) : null;
+      // The React page's fallback, mirrored: the pre-rename column when the current one is absent.
+      const span = g ? (num(g.observed_days) ?? num(g.tracking_days)) : null;
       const coverage = g ? num(g.posted_coverage_pct) : null;
       const gAgeH = g && typeof g.computed_at === "string" && num(P.now) !== null ? (P.now - new Date(g.computed_at).getTime()) / 3_600_000 : null;
       // THE FOUR TILES, as the React page draws them: "right now" only off a
@@ -1728,6 +1729,8 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
           + `<div data-ghost-tiles="" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">`
           + tile(IN(g.total_open), (gAgeH !== null && gAgeH >= 3) || (gCarried && gAt) ? IT("ghostIndex.tileOpenAsOf", { when: gAt }) : IT("ghostIndex.tileOpenNow"))
           + tile(IN(g.total_company_names), IT("ghostIndex.tileEmployers"))
+          // capTileHard only: the browser's capTileWithReading points at the
+          // field table's day-30 lines, which the bake does not print.
           + tile(IT("ghostIndex.tileCapValue"), IT("ghostIndex.capTileHard"))
           + tile(num(g.median_days_open) !== null ? IT("ghostIndex.tileMedianValue", { n: IN(g.median_days_open) }) : "—",
               coverage !== null ? IT("ghostIndex.tileMedianCoverage", { pct: pct1(coverage) }) : IT("ghostIndex.tileMedianNoCoverage"))
@@ -1926,7 +1929,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
       const board = rows.length
         ? `<section data-entry-leaders="" class="mb-8"><h2 class="text-xl font-bold mb-3">${IT("entryLevelIndex.leadersHeading")}</h2><ol>`
           + rows.map((c) => `<li data-entry-row=""><span data-c=""><a href="${esc(companyHref(c.company_token, "experience=entry"))}">${esc(companyName(c.company_token, c.company))}</a></span> · <span data-c="">${IT("entryLevelIndex.rowShare", { pct: IPCT(Math.round((100 * c.entry_roles) / c.open_roles)) })}</span> · <span data-c="">${IT("entryLevelIndex.rowCount", { entry: IN(c.entry_roles), open: IN(c.open_roles) })}</span></li>`).join("")
-          + `</ol><p data-entry-leaders-caption="" class="text-xs text-muted-foreground">${IT("entryLevelIndex.leadersCaption", { minEntry: 10, minOpen: 50 })} Placement cannot be bought.</p></section>`
+          + `</ol><p data-entry-leaders-caption="" class="text-xs text-muted-foreground">${IT("entryLevelIndex.leadersCaption", { minEntry: 10, minOpen: 50 })}</p></section>`
         : "";
       const byCat = isObj(e?.by_category)
         ? Object.entries(e.by_category).filter(([, n]) => num(n) !== null).sort((x, y) => y[1] - x[1]).slice(0, 8)

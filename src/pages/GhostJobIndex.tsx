@@ -1353,14 +1353,15 @@ export default function GhostJobIndex() {
             Computed from per-board verification stamps at page load. Shown only
             when measured; never an aspiration — if this block stops rendering,
             those surfaces are pointing at nothing. */}
-        {freshness && (
+        {/* No median, no sentence: "0 minutes" would be a number we did not measure (the bake mirrors this). */}
+        {freshness && typeof freshness.p50_min === "number" && (
           <p data-ghost-freshness="" className="text-xs text-muted-foreground -mt-5 mb-8">
             {/* WHAT IT COUNTS AND WHEN (S14X-194): the rollup's boards are the
                 ones holding a live posting, measured at its own stamp. */}
             <Trans
               i18nKey={`ghostIndex.freshness${freshness.computed_at ? "" : "AtLoad"}${typeof freshness.p95_min === "number" ? "P95" : ""}`}
               values={{
-                when: stamp(freshness.computed_at), boards: fmt(freshness.boards), p50: fmt(Math.round(freshness.p50_min ?? 0)),
+                when: stamp(freshness.computed_at), boards: fmt(freshness.boards), p50: fmt(Math.round(freshness.p50_min)),
                 p95: typeof freshness.p95_min === "number" ? (freshness.p95_min / 60).toLocaleString(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "",
               }}
               components={{ b: <b className="text-foreground" /> }}

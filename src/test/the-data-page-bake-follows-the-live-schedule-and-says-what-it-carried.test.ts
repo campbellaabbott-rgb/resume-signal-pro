@@ -101,8 +101,8 @@ describe("the re-check's age (SEO-F07)", () => {
   it("names the age of a run more than 36 hours older than the build and does not call it daily", () => {
     const g = build({ stats: STATS(), audit: AUDIT, now: NOW, fenceDays: FRESH_FENCE_DAYS }).ghost;
     // The browser's audit sentences since indexes round 5: the age is the
-    // run's against the build clock, as the browser's is against its own.
-    expect(text(g.html)).toContain("This audit is scheduled to run every day, but this is the latest run on record, 8 days old.");
+    // run's against the build clock (bakeAuditStale), the browser's against its own.
+    expect(text(g.html)).toContain("This audit is scheduled to run every day, but this is the latest run on record, 8 days older than this page's build.");
     expect(text(g.html)).not.toContain("We run this audit every day.");
     expect(g.answer).toContain("In the latest re-check on record, 2026-11-07,");
   });
