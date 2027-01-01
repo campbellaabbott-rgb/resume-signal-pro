@@ -6,10 +6,12 @@
  * .133 only appends: this cuts the 204 boards appended after .128's last (Verto Education), in the order of
  * src/test/fixtures/board-1230-free-jobs-search-r12.json, and throws when they are not the last boards. No board moves,
  * is renamed or repointed, and RETIRED_TWIN_KEYS is unchanged, so there is no twins128.
+ * Since .138 it first undoes .138's appends (as137.ts), so callers keep judging .128's catalogue.
  * (Kept beside the round's test, not in src/test/helpers/, which this round does not edit.)
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { as137 } from "./as137";
 
 export const APPENDED_133: readonly string[] = (
   JSON.parse(readFileSync(resolve(__dirname, "../fixtures/board-1230-free-jobs-search-r12.json"), "utf8")) as { appended: Array<{ key: string }> }
@@ -17,7 +19,9 @@ export const APPENDED_133: readonly string[] = (
 
 const keyOf = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 
-export function as128<T extends { source: string; token: string; name: string }>(boards: readonly T[]): T[] {
+export function as128<T extends { source: string; token: string; name: string }>(live: readonly T[]): T[] {
+  // .138 (free jobs search R13) appends after .137 (this build re-stamped): undo it first.
+  const boards = as137(live);
   if (APPENDED_133.length !== 204) throw new Error(`the R12 fixture lists ${APPENDED_133.length} appends, not 204`);
   const n = boards.length - APPENDED_133.length;
   const tail = boards.slice(n).map(keyOf);

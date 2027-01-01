@@ -14,6 +14,9 @@ export const SCOPED_BOARDS: Readonly<Record<string, string>> = {
   "greenhouse:greenpeace-greenhouse": "greenpeace",
   "bamboohr:applied-bamboohr": "applied",
   "bamboohr:verto-bamboohr": "verto",
+  // job-board .138 (free jobs search R13): round 12's two collisions of different employers.
+  "jazzhr:aristotle-jazzhr": "aristotle",
+  "bamboohr:polar-bamboohr": "polar",
 };
 
 /** `${source}:${board, case folded}` → token. */

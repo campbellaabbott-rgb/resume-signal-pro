@@ -731,11 +731,12 @@ const ROUTES: Readonly<Record<string, RouteDoc>> = {
     conditional: false,
     ok: { description: "The scored postings.", schema: ref("FitResult") },
     errors: (f) => [
-      [400, "invalid_json", "The body is not JSON."],
+      [400, "invalid_json", "The body is not a JSON object."],
       [400, "invalid_value", `resumeText is missing or shorter than ${f.fit.resumeTextMinChars} characters, or country names no country this API can read.`],
       [402, "fit_allowance_used", `The free allowance (${FIT_FREE_DAILY} scored calls a UTC day) is used. Retry-After counts the seconds to midnight UTC.`],
       [403, "confirmed_key_required", "A free key that was not issued through a confirmed link, on an account that has not proven its mailbox."],
       [429, "rate_limited", "The scorer's own daily allowance for this key is used. Retry-After says 3600."],
+      QUERY_FAILED,
       [502, "scorer_unavailable", "The fit scorer did not answer. Retry shortly."],
       [503, "fit_allowance_unavailable", "The key's fit allowance could not be read just now. Retry-After says 30."],
     ],
