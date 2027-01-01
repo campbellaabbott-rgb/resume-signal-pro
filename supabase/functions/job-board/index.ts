@@ -105,6 +105,7 @@ import { ROUTE_BRANDS } from "./route-brands.ts";
 import { expandQuery, joinCompoundRoleWords, ROLE_ALIASES, roleAliasesFor } from "./search-alias.ts";
 import { rankedWithDeadline } from "./ranked-deadline.ts";
 import { classifyQuestion } from "../_shared/application-questions.ts";
+import { readRecruiteeOffer } from "../_shared/recruitee-offer.ts";
 import { parseBreezyQuestions, parsePinpointQuestions, breezyApplyUrl, pinpointApplyUrl } from "../_shared/vendor-questions.ts";
 import { realQuestionVendors, SENDABLE_VENDORS } from "../_shared/apply-automation.ts";
 import { beforeDeadline, SLIM_SPECS, streamSlim } from "./slim-stream.ts";
@@ -159,7 +160,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002
-const BUILD_VERSION = "2026-09-09.135"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.136"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003
 
 // Rationale: docs/job-board-index-notes.md#n483
@@ -9503,28 +9504,26 @@ async function handleRequest(req: Request): Promise<Response> {
       }
 
       if (source === "recruitee") {
-        const res = await fetchWithTimeout(`https://${token}.recruitee.com/api/offers/${externalId}`);
-        if (!res.ok) return unsupported();
-        // deno-lint-ignore no-explicit-any
-        const rec = await res.json() as any;
-        const offer = rec?.offer ?? rec;
-        if (!offer || typeof offer !== "object") return unsupported();
-        const questions: Q[] = (Array.isArray(offer.open_questions) ? offer.open_questions : [])
-          // deno-lint-ignore no-explicit-any
-          .map((q: any) => {
-            const label = String(q?.body ?? "").trim();
-            const type = String(q?.kind ?? "");
-            return { label, required: !!q?.required, type, class: classifyQuestion(label, type) };
+        // Rationale: docs/job-board-index-notes.md#n2072
+        const { data: row } = await client
+          .from("job_board_postings").select("apply_url").eq("id", id).maybeSingle();
+        const read = await readRecruiteeOffer(token, externalId, (row as { apply_url?: string } | null)?.apply_url ?? null, (u, init) => fetchWithTimeout(u, init));
+        if (read.kind !== "offer") return unsupported();
+        const offer = read.offer;
+        const questions: Q[] = offer.open_questions
+          .map((q) => {
+            const label = q.body.trim();
+            return { label, required: q.required, type: q.kind, class: classifyQuestion(label, q.kind) };
           })
           .filter((q: Q) => q.label);
         // Document config lives beside the questions ("required"/"optional"/"off").
         const requirements: string[] = [];
         for (const [key, name] of [["options_cv", "Resume / CV"], ["options_cover_letter", "Cover letter"], ["options_photo", "Photo"]] as const) {
-          const v = String(offer[key] ?? "off");
+          const v = offer[key];
           if (v === "required" || v === "optional") requirements.push(`${name} (${v})`);
         }
         // Rationale: docs/job-board-index-notes.md#t105-131
-        return json({ vendor: source, supported: true, questions, requirements });
+        return json({ vendor: source, supported: true, questions, requirements, from: read.from });
       }
 
       // Rationale: docs/job-board-index-notes.md#n276
