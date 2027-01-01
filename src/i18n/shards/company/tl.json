@@ -381,7 +381,8 @@
     "similar": {
       "openRolesAsOf_one": "{{n}} bukas na role · hanggang {{date}}",
       "openRolesAsOf_other": "{{n}} bukas na role · hanggang {{date}}",
-      "title": "Nagha-hire din sa {{field}} (kahit anong bansa)"
+      "title": "Nagha-hire din sa {{field}} (kahit anong bansa)",
+      "fieldLink": "Tingnan ang lahat ng trabaho sa {{field}}"
     },
     "subtitle": "Live na trabaho nang direkta mula sa sariling hiring system ng {{company}}.",
     "subtitleGeneric": "Live na trabaho nang direkta mula sa sariling hiring system ng board na ito.",

@@ -408,7 +408,8 @@
       "openRolesAsOf_one": "{{n}} vacante abierta · a fecha de {{date}}",
       "openRolesAsOf_other": "{{n}} vacantes abiertas · a fecha de {{date}}",
       "openRolesAsOf_many": "{{n}} vacantes abiertas · a fecha de {{date}}",
-      "title": "También contratan en {{field}} (cualquier país)"
+      "title": "También contratan en {{field}} (cualquier país)",
+      "fieldLink": "Ver todos los empleos de {{field}}"
     },
     "subtitle": "Empleos en vivo directamente del propio sistema de contratación de {{company}}.",
     "subtitleGeneric": "Empleos en vivo directamente del propio sistema de contratación de este portal.",

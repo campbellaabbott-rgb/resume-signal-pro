@@ -101,7 +101,7 @@ import { employerCtxKey, getEmployerCtx, type EmployerCtx } from "@/lib/employer
 import { postingSource } from "@/lib/employer-key";
 import { collidedBoards, isCollidedToken } from "@/lib/board-collisions";
 import { BoardCollisionNotice } from "@/components/jobs/BoardCollisionNotice";
-import { SimilarCompanies } from "@/components/jobs/SimilarCompanies";
+import { SimilarCompanies, similarFootPlacement } from "@/components/jobs/SimilarCompanies";
 import { OlderRolesStillOpen } from "@/components/jobs/OlderRolesStillOpen";
 import { BoardLanderLinks } from "@/components/jobs/listing/BoardLanderLinks";
 import { JobAlertSignup, ShareSearchLink, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
@@ -7950,6 +7950,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // The employer readers, once per token, none on a board name two hiring
   // systems share (useCompanyProfile gates each on the model's sections).
   const landerProfile = useCompanyProfile(landerCompany ?? null, landerModel ?? NO_LANDER_MODEL, landerScope);
+  // The foot's similar employers, only where the lander shows none (round 17).
+  const similarFoot = similarFootPlacement(landerModel, !!detailJob);
   const landerRailShown = useRailSettled(!landerProfile.intel.loading && curveSettled, landerCompany ?? "");
   // The hiring record, assembled from the gated reading the page already
   // holds; the card re-derives no bar.
@@ -14548,8 +14550,14 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       <BoardLanderLinks field={landerCategory ?? null} token={landerCompany && !landerCollision ? landerCompany : null} />
       {/* Older roles still open (31-90 days, its own list; never in the search above): job-board .112. */}
       {landerCompany && !landerCollision && <OlderRolesStillOpen companyToken={landerCompany} />}
-      {/* Lander hub: other companies hiring in this company's dominant field. */}
-      {landerCompany && !landerCollision && <SimilarCompanies companyToken={landerCompany} />}
+      {/* Lander hub: other companies hiring in this company's dominant field, only
+          where the lander does not show them already (rail, phone list, empty
+          state): companies round 17, the same six were drawn twice. */}
+      {landerCompany && !landerCollision && similarFoot ? (
+        similarFoot === "desktop"
+          ? <div className="hidden lg:block"><SimilarCompanies companyToken={landerCompany} /></div>
+          : <SimilarCompanies companyToken={landerCompany} />
+      ) : null}
       <Footer />
     </div>
   );
