@@ -21,7 +21,9 @@
       "moreThis": "Plus d'actions pour ce site carrières",
       "watchBoards": "Suivre les sites carrières nommés « {{token}} »",
       "watchGeneric": "Suivre le site carrières « {{label}} »",
-      "watchThis": "Suivre ce site carrières"
+      "watchThis": "Suivre ce site carrières",
+      "compare": "Comparer",
+      "compareWith": "Comparer {{company}} avec d’autres entreprises"
     },
     "agency": {
       "banner": "Ce site carrières est celui d'une agence de recrutement. Les postes proposés ici sont généralement pour ses clients."
@@ -281,7 +283,8 @@
       "followLabel": "Suivre {{company}} : recevoir ses nouvelles offres",
       "compareBasisWeekFloorGroup": "Au moins autant : sur l’un de ses tableaux, chaque offre lue était aussi récente. Lues {{ago}}",
       "compareAdded": "{{company}} ajoutée à la comparaison",
-      "compareRemoved": "{{company}} retirée de la comparaison"
+      "compareRemoved": "{{company}} retirée de la comparaison",
+      "compareCellLoading": "Lecture en cours"
     },
     "facts": {
       "countriesLabel": "La plupart des postes en",
@@ -459,6 +462,7 @@
       "seeAll": "Les {{figure}} entreprises sous {{letter}}",
       "navLabel": "Entreprises A–Z",
       "readFailed": "La liste n'a pas pu être lue pour l'instant ; chaque entreprise ayant une page figure dans l'index des entreprises."
-    }
+    },
+    "railLoading": "Chargement de ce que nous savons de cet employeur"
   }
 }

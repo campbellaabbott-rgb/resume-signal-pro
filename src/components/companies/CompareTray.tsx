@@ -16,6 +16,12 @@
  * has a caption, column headers (the companies) and row headers (the facts);
  * the dialog's title and description name it; Remove buttons name their
  * company. The table scrolls sideways on a phone with the facts column held.
+ *
+ * A CELL STILL BEING READ SAYS SO (round 12, review L2 of round 11): a
+ * company whose facts are in flight shows a bar the height of a figure and
+ * its basis, and "Still reading" to a screen reader, and the table is
+ * aria-busy until every column has answered. A blank cell keeps its one
+ * meaning: no reading.
  */
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
@@ -26,7 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ago as fmtAgo, count as fmtCount, date as fmtDate, money as fmtMoney, percent as fmtPercent } from "@/lib/format";
 import { tPlural } from "@/lib/company/plural";
-import { COMPARE_MAX, COMPARE_MIN, compareColumn, compareKey, compareRowsShown, type CompareCell, type CompareRowId, type CompareSubject } from "./compare-model";
+import { COMPARE_MAX, COMPARE_MIN, compareCellPending, compareColumn, compareKey, compareRowsShown, type CompareCell, type CompareRowId, type CompareSubject } from "./compare-model";
 import { CompanyLogo } from "./CompanyLogo";
 import { FollowCompany } from "./FollowCompany";
 import { TREND_SPAN_DAYS, rolesHref } from "./directory-model";
@@ -141,7 +147,8 @@ export function CompareTray({ subjects, onRemove, onClear }: {
   };
   if (count === 0) return null;
   const cols = subjects.map(compareColumn);
-  const rows = compareRowsShown(cols);
+  const rows = compareRowsShown(cols, subjects);
+  const busy = subjects.some((s, i) => rows.some((rid) => compareCellPending(s, cols[i], rid)));
   return (
     <>
       <section
@@ -206,7 +213,7 @@ export function CompareTray({ subjects, onRemove, onClear }: {
             </DialogDescription>
           </div>
           <div className="overflow-auto px-5 pb-5">
-            <table className="w-full min-w-[34rem] border-separate border-spacing-0 text-sm" data-compare-table="">
+            <table className="w-full min-w-[34rem] border-separate border-spacing-0 text-sm" aria-busy={busy || undefined} data-compare-table="">
               <caption className="sr-only">{t("companyProfile.directory.compareTitle", "Compare companies")}</caption>
               <thead>
                 <tr>
@@ -231,12 +238,19 @@ export function CompareTray({ subjects, onRemove, onClear }: {
                     {cols.map((c, i) => {
                       const cell = c[rid];
                       const text = cell ? compareCellText(t, cell, lang) : null;
+                      const pending = !text && compareCellPending(subjects[i], c, rid);
                       return (
-                        <td key={compareKey(subjects[i].row)} className="border-b border-border px-3 py-3 align-top" data-compare-cell={rid}>
+                        <td key={compareKey(subjects[i].row)} className="border-b border-border px-3 py-3 align-top" data-compare-cell={rid} data-compare-pending={pending ? "" : undefined}>
                           {text ? (
                             <>
                               <span className={`block text-foreground ${rid === "open" ? "text-xl font-semibold tabular-nums" : "font-medium"}`}>{text.value}</span>
                               <span className="mt-0.5 block text-xs text-subtle-foreground" data-compare-basis="">{text.basis}</span>
+                            </>
+                          ) : pending ? (
+                            <>
+                              <span aria-hidden="true" className={`block rounded bg-muted animate-pulse motion-reduce:animate-none ${rid === "open" ? "h-7 w-16" : "h-5 w-24"}`} />
+                              <span aria-hidden="true" className="mt-1.5 block h-3 w-32 max-w-full rounded bg-muted animate-pulse motion-reduce:animate-none" />
+                              <span className="sr-only">{t("companyProfile.directory.compareCellLoading", "Still reading")}</span>
                             </>
                           ) : null}
                         </td>
