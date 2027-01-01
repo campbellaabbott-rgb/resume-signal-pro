@@ -20,6 +20,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { TrendingUp, ShieldCheck, CalendarDays, ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
 import ShareLink from "@/components/share/ShareLink";
+import { FigureLink } from "@/components/FigureLink";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -298,14 +299,15 @@ export default function HiringTrends() {
         {/* Week-over-week headline */}
         {lastFull && (
           <div data-trends-tiles="" className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-            <div className="rounded-xl border border-border bg-card p-4">
+            <div id="week-postings" data-figure="" className="rounded-xl border border-border bg-card p-4">
               <div data-v="" className="text-2xl font-bold text-foreground">{fmt(lastFull.new_postings)}</div>
               {/* The week by its Monday and Sunday, not "w/o Dec 21" (audit #18). */}
               <div data-l="" className="text-[11px] text-muted-foreground mt-0.5">
                 {t(fillingIn.length > 0 ? "hiringTrends.tileNewSettled" : "hiringTrends.tileNewLast", { span: weekSpan(lastFull.week_start) })}
               </div>
+              <FigureLink id="week-postings" />
             </div>
-            <div className="rounded-xl border border-border bg-card p-4">
+            <div id="week-change" data-figure="" className="rounded-xl border border-border bg-card p-4">
               <div data-v="" className={`text-2xl font-bold inline-flex items-center gap-1 ${wow == null ? "text-foreground" : wow > 0 ? "text-success" : wow < 0 ? "text-destructive" : "text-foreground"}`}>
                 {wow == null ? "—" : (
                   <>
@@ -317,14 +319,16 @@ export default function HiringTrends() {
                 )}
               </div>
               <div data-l="" className="text-[11px] text-muted-foreground mt-0.5">{t("hiringTrends.tileChange")}</div>
+              <FigureLink id="week-change" />
             </div>
-            <div className="rounded-xl border border-border bg-card p-4">
+            <div id="week-remote-share" data-figure="" className="rounded-xl border border-border bg-card p-4">
               <div data-v="" className="text-2xl font-bold text-foreground">
                 {lastRemoteShare !== null ? trendsPercent(Math.round(100 * lastRemoteShare), loc) : "—"}
               </div>
               <div data-l="" className="text-[11px] text-muted-foreground mt-0.5">{t(fillingIn.length > 0 ? "hiringTrends.tileRemoteSettled" : "hiringTrends.tileRemoteLast")}</div>
+              <FigureLink id="week-remote-share" />
             </div>
-            <div className="rounded-xl border border-border bg-card p-4">
+            <div id="week-closures" data-figure="" className="rounded-xl border border-border bg-card p-4">
               <div data-v="" className="text-2xl font-bold text-foreground">
                 {lastClosure?.state === "published" ? fmt(lastClosure.closed) : "—"}
               </div>
@@ -337,6 +341,7 @@ export default function HiringTrends() {
               {lastClosure?.state === "held" && (
                 <div data-s="" className="text-[10px] leading-snug text-muted-foreground mt-1">{t(`hiringTrends.heldTile_${lastClosure.reason}`, { flagged: fmt(lastClosure.flagged ?? 0), closed: fmt(lastClosure.closed ?? 0) })}</div>
               )}
+              <FigureLink id="week-closures" />
             </div>
           </div>
         )}
