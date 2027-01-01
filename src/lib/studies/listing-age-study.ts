@@ -269,13 +269,13 @@ function systemsTable(rows: AgeSystemRow[], S: StudyStrings, lang: string): stri
   const { fmt, pct } = studyFormat(lang);
   const head = [S.colSystem, S.colPostings, S.ageColDated, S.ageColClass];
   const body = rows.map((r) => `<tr><td class="py-1 pr-4">${esc(r.label)}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(fmt(r.total))}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(pct(r.datedPct))}</td><td class="py-1">${esc(S[`ageClass_${r.dateClass}`])}</td></tr>`).join("");
-  return `<table class="w-full text-sm mt-2"><thead><tr>${head.map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i === 1 || i === 2 ? "text-right" : "text-left"}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
+  return `<div class="overflow-x-auto" tabindex="0" role="region" aria-label="${esc(S.tableRegionLabel)}"><table class="w-full text-sm mt-2"><thead><tr>${head.map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i === 1 || i === 2 ? "text-right" : "text-left"}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 function classTable(rows: AgeClassRow[], S: StudyStrings, lang: string): string {
   const { fmt, pct } = studyFormat(lang);
   const body = rows.map((c) => `<tr><td class="py-1 pr-4">${esc(S[`ageClass_${c.key}`])}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(fmt(c.total))}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(pct(c.pct))}</td><td class="py-1">${esc(c.systems.join(", "))}</td></tr>`).join("");
-  return `<details class="mt-2"><summary class="text-sm cursor-pointer">${esc(S.tableSummary)}</summary><table class="w-full text-sm mt-2"><thead><tr>${[S.ageColClass, S.colPostings, S.ageColShare, S.ageColSystems].map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i === 1 || i === 2 ? "text-right" : "text-left"}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></details>`;
+  return `<details class="mt-2"><summary class="text-sm cursor-pointer">${esc(S.tableSummary)}</summary><div class="overflow-x-auto" tabindex="0" role="region" aria-label="${esc(S.tableRegionLabel)}"><table class="w-full text-sm mt-2"><thead><tr>${[S.ageColClass, S.colPostings, S.ageColShare, S.ageColSystems].map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i === 1 || i === 2 ? "text-right" : "text-left"}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div></details>`;
 }
 
 /** The bands part, or "" when no drawable reading exists (it never prints a band it has not measured). */
@@ -305,7 +305,7 @@ ${own.length ? `<p class="text-sm mb-2">${esc(fill(S.ageBandsFinding, { days: fm
 <p class="text-sm text-muted-foreground mb-2">${esc(fill(S.ageBandsFloor, { max: fmt(r.max_days) }))}</p>
 ${ashby ? `<p class="text-sm text-muted-foreground mb-2">${esc(fill(S.ageBandsRepublish, { label: ashby.label }))}</p>` : ""}
 <figure class="mt-4"><figcaption class="text-base font-semibold mb-2">${esc(S.ageBandsFigTitle)}</figcaption>${fig}
-<details class="mt-2"><summary class="text-sm cursor-pointer">${esc(S.tableSummary)}</summary><table class="w-full text-sm mt-2"><thead><tr>${heads.map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i ? "text-right" : "text-left"}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></details></figure>
+<details class="mt-2"><summary class="text-sm cursor-pointer">${esc(S.tableSummary)}</summary><div class="overflow-x-auto" tabindex="0" role="region" aria-label="${esc(S.tableRegionLabel)}"><table class="w-full text-sm mt-2"><thead><tr>${heads.map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i ? "text-right" : "text-left"}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div></details></figure>
 <p class="text-sm mb-2"><a href="${esc(listingAgeBandsCsvPath(r))}" download class="text-primary underline font-semibold">${esc(S.ageBandsDownload)}</a></p>
 </div>`;
 }

@@ -266,7 +266,7 @@ export function entryBandsHtml(r: EntryBandReading | null | undefined, S: StudyS
 <h3 class="text-lg font-semibold mb-2">${esc(S.entryBandsHeading)}</h3>
 <p class="text-sm mb-2">${esc(fill(S.entryBandsIntro, { measured, window: fmt(r.window_days) }))}</p>
 <p class="text-sm text-muted-foreground mb-2">${esc(fill(S.entryBandsContradicted, { years: fmt(ENTRY_AUDIT_YEARS), k: fmt(contradicted), n: fmt(checked), pct: pct(share1(contradicted, checked)) }))}</p>
-<table class="w-full text-sm mt-2"><thead><tr>${heads.map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i ? "text-right" : "text-left"}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>
+<div class="overflow-x-auto" tabindex="0" role="region" aria-label="${esc(S.tableRegionLabel)}"><table class="w-full text-sm mt-2"><thead><tr>${heads.map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i ? "text-right" : "text-left"}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>
 <p class="text-sm mb-2 mt-2"><a href="${esc(entryBandsCsvPath(r))}" download class="text-primary underline font-semibold">${esc(S.entryBandsDownload)}</a></p>
 </div>`;
 }
@@ -276,7 +276,7 @@ function fieldsTable(rows: EntryFieldRow[], S: StudyStrings, lang: string): stri
   const { fmt, pct } = studyFormat(lang);
   const head = [S.colField, S.entryColShare, S.entryColEntry, S.colPostings];
   const body = rows.map((r) => `<tr><td class="py-1 pr-4">${esc(r.label)}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(r.pct === null ? S.entryNotSplit : pct(r.pct))}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(r.entry === null ? "—" : fmt(r.entry))}</td><td class="py-1 text-right tabular-nums">${esc(fmt(r.postings))}</td></tr>`).join("");
-  return `<details class="mt-2"><summary class="text-sm cursor-pointer">${esc(S.tableSummary)}</summary><table class="w-full text-sm mt-2"><thead><tr>${head.map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i ? "text-right" : "text-left"}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></details>`;
+  return `<details class="mt-2"><summary class="text-sm cursor-pointer">${esc(S.tableSummary)}</summary><div class="overflow-x-auto" tabindex="0" role="region" aria-label="${esc(S.tableRegionLabel)}"><table class="w-full text-sm mt-2"><thead><tr>${head.map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i ? "text-right" : "text-left"}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div></details>`;
 }
 
 /**

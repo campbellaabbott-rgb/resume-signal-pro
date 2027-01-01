@@ -47,6 +47,7 @@
       "labelIn": "Jobs in {{place}}",
       "nameRole": "Kostenlose E-Mail-Alarme für eine Stelle Ihrer Wahl",
       "poolCut": "Dieser Alarm beobachtet die ersten 12 der {{n}} Jobbörsen dieses Arbeitgebers."
-    }
+    },
+    "notificationsRegion": "Benachrichtigungen"
   }
 }

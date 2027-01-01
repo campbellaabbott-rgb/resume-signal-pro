@@ -13,7 +13,7 @@ import { clientAddressOr } from "../_shared/client-address.ts";
 import { checkoutSessionSettled } from "../_shared/pass-settlement.ts";
 import { accountProStanding } from "../_shared/pro.ts";
 import { REFUNDED_PURCHASE_MESSAGE, sessionWasRefunded } from "../_shared/payment-revocation.ts";
-import { purchaseSpendGate, spendRefusal } from "../_shared/model-spend-gate.ts";
+import { clipField, purchaseSpendGate, spendRefusal } from "../_shared/model-spend-gate.ts";
 import { WRITING_ALLOWANCE, refundWriting, takeWriting, type WritingPass } from "../_shared/writing-allowance.ts";
 import { websiteSessionOf } from "../_shared/website-session.ts";
 import { fencePosting, postingText, POSTING_DATA_RULE } from "../_shared/posting-text.ts";
@@ -97,7 +97,7 @@ import { fencePosting, postingText, POSTING_DATA_RULE } from "../_shared/posting
 // 2026-11-12.1 (bug round of 2026-11-08, part A, writing-tools lane, RC-S12-051, S14X-266, S14X-169, RC-S13-064, S14X-109; payments lane, S14X-078): Retry-After is exposed, a cut-off reply goes to the next model under a cap sized for the largest kit, an unreadable plan is a 503, a rejected draft is logged as counts, a gateway out of credits is a retryable 503, and a grant keeps its paid month.
 // generate-apply-package.2027-01-01.1 (job-board .135 upload room): apply-kit.ts moved from _shared into this folder, the only function
 // importing it; code unchanged. Lovable uploads job-board with the whole of _shared.
-const FN_BUILD = "generate-apply-package.2027-01-01.1";
+const FN_BUILD = "generate-apply-package.2027-01-01.2";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -324,7 +324,11 @@ async function handleKit(req: Request, holder: { pass: WritingPass | null }, dea
     // actually applying in could quietly damage their real application. The
     // AI naturally preserves the input resume's own language by default,
     // which is the safer behavior here.
-    const { resumeText, jobPostingText: rawPosting, jobTitle, jobCompany, sessionId, jobCategory, experienceBand } = await req.json();
+    const { resumeText, jobPostingText: rawPosting, jobTitle: rawJobTitle, jobCompany: rawJobCompany, sessionId, jobCategory, experienceBand } = await req.json();
+    // Short fields reach the prompt cut to a line, as every other writer's do
+    // (defect sweep 1.64; D7-12): these went in whole, of any length or type.
+    const jobTitle = clipField(rawJobTitle, 200);
+    const jobCompany = clipField(rawJobCompany, 200);
     // A posting that arrives as HTML is read as the text a reader sees (S12-147).
     const jobPostingText = typeof rawPosting === "string" ? postingText(rawPosting) : rawPosting;
 

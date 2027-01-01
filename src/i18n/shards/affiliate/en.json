@@ -71,7 +71,16 @@
       "addressConfirmed": "Your email address is confirmed.",
       "emailChanged": "Your email address is changed. Sign in with the new address next time.",
       "emailTaken": "Another affiliate account already uses that address.",
-      "failed": "Something went wrong. Please try again."
+      "failed": "Something went wrong. Please try again.",
+      "loginTitle": "Affiliate Login",
+      "joinTitle": "Join Our Affiliate Program",
+      "loginIntro": "Sign in to access your affiliate dashboard",
+      "signIn": "Sign In",
+      "createAccount": "Create Account",
+      "toSignUp": "Don't have an account? Sign up",
+      "toSignIn": "Already have an account? Sign in",
+      "welcomeBack": "Welcome back!",
+      "accountCreated": "Account created! Welcome to the affiliate program."
     },
     "confirm": {
       "bannerTitle": "Confirm your email address to be paid",

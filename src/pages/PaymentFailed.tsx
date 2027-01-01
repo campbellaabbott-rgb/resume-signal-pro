@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { AlertCircle, RefreshCcw, CreditCard, HelpCircle, ArrowLeft, Loader2 } from "lucide-react";
 import { PRODUCTS, type ProductId } from "@/config/products";
 import { MADE_FROM_THE_RESUME, readCheckoutRetry, useProductCheckout } from "@/hooks/use-product-checkout";
@@ -60,7 +60,8 @@ const PaymentFailed = () => {
           <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
             <ArrowLeft className="w-8 h-8 text-muted-foreground" />
           </div>
-          <CardTitle className="text-2xl">{t("paymentFailed.title")}</CardTitle>
+          {/* The page's one heading (D10): a CardTitle is an h3, so this page had no h1. */}
+          <h1 className="text-2xl font-semibold leading-tight">{t("paymentFailed.title")}</h1>
           <CardDescription className="text-base mt-2">
             {t("paymentFailed.subtitle")}
           </CardDescription>
