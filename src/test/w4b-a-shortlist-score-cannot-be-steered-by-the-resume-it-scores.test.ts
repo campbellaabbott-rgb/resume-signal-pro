@@ -27,8 +27,8 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeDb, loadEdgeHandler, type EdgeHandler } from "./helpers/edge-harness";
 import { buildIsAtLeast } from "./helpers/fn-build";
-import { PLANTED_INSTRUCTIONS_FLAG, plantedInstructions } from "../../supabase/functions/_shared/planted-instructions";
-import { SHORTLIST_ATTESTATION_TEXT } from "../../supabase/functions/_shared/shortlist-attestation";
+import { PLANTED_INSTRUCTIONS_FLAG, plantedInstructions } from "../../supabase/functions/shortlist-evaluate/planted-instructions";
+import { SHORTLIST_ATTESTATION_TEXT } from "../../supabase/functions/shortlist-evaluate/shortlist-attestation";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 180_000 });
 

@@ -24,7 +24,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { boardsOf, encodeBoard, type TakenRow } from "../../supabase/functions/employer-profiles/sweep";
-import { EXTRACTOR_VERSION, readPosting } from "../../supabase/functions/_shared/perks-extract";
+import { EXTRACTOR_VERSION, readPosting } from "../../supabase/functions/employer-profiles/perks-extract";
 import { liveDefinitionOf } from "./helpers/live-sql";
 
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 180_000 });
@@ -262,7 +262,7 @@ describe("the extractor version, as SQL", () => {
     const def = liveDefinitionOf("employer_perk_extractor_version");
     const m = /SELECT\s+(\d+)::smallint/.exec(def.body);
     expect(m, `${def.file} holds no constant`).toBeTruthy();
-    expect(Number(m![1]), `raise ${def.file}'s copy with supabase/functions/_shared/perks-extract.ts`).toBe(EXTRACTOR_VERSION);
+    expect(Number(m![1]), `raise ${def.file}'s copy with supabase/functions/employer-profiles/perks-extract.ts`).toBe(EXTRACTOR_VERSION);
     const db = await boot();
     expect((await db.query<{ v: number }>("SELECT public.employer_perk_extractor_version() AS v")).rows[0].v).toBe(EXTRACTOR_VERSION);
   });

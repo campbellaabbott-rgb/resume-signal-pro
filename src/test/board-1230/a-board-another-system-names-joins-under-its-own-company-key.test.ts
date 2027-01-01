@@ -109,7 +109,8 @@ describe(".128 is .127 with the fixture's appends: no carried board's company pa
     const built = /const BUILD_VERSION = "([^"]+)"/.exec(INDEX)?.[1] ?? "";
     expect(built.startsWith("2026-09-09.") && seq(built) >= seq(FX.build), built).toBe(true);
     const layoff = /export const BUILD_VERSION = "([^"]+)"/.exec(LAYOFF_INDEX)?.[1] ?? "";
-    expect(layoff.startsWith("2026-12-30.") && seq(layoff) >= 7, `layoff-filings ships the copy as ${layoff}`).toBe(true);
+    expect((layoff.startsWith("2026-12-30.") && seq(layoff) >= 7) || layoff > "2026-12-31", // a later day's copy (2027-01-01.1, board .135) carries it too
+       `layoff-filings ships the copy as ${layoff}`).toBe(true);
     expect(JOB_SOURCES.length).toBe(FX.catalogue.after);
     expect(FX.catalogue.before + FX.catalogue.appended).toBe(FX.catalogue.after);
     expect(FX.appended.length).toBe(FX.catalogue.appended);
@@ -125,7 +126,8 @@ describe(".128 is .127 with the fixture's appends: no carried board's company pa
   });
 
   it("the bytes: recorded before and after, and the upload stays under the trigger", () => {
-    expect(statSync(resolve(ROOT, "supabase/functions/job-board/sources.ts")).size).toBe(FX.bytes.sourcesAfter);
+    // .135 respelled the field separators as \v (89,260 bytes more raw source, the same boards): at least the fixture's size.
+    expect(statSync(resolve(ROOT, "supabase/functions/job-board/sources.ts")).size).toBeGreaterThanOrEqual(FX.bytes.sourcesAfter);
     expect(FX.bytes.sourcesAfter).toBeGreaterThan(FX.bytes.sourcesBefore);
     expect(FX.bytes.uploadAfter).toBeGreaterThan(FX.bytes.uploadBefore);
     expect(FX.bytes.uploadAfter).toBeLessThan(FX.bytes.trigger);

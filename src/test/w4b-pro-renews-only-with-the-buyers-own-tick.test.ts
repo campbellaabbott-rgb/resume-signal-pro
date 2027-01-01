@@ -28,7 +28,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import type { EdgeHandler } from "./helpers/edge-harness";
 import { freshWorld, installDeno, loadCheckouts, post, type W4bWorld } from "./helpers/w4b-checkout-harness";
 import { agentDb, migration } from "./helpers/agent-db";
-import { AUTO_RENEW_CONSENT_VERSION, autoRenewConsentOf } from "../../supabase/functions/_shared/auto-renew-consent";
+import { AUTO_RENEW_CONSENT_VERSION, autoRenewConsentOf } from "../../supabase/functions/create-subscription-checkout/auto-renew-consent";
 import { TERMS_VERSION } from "../../supabase/functions/_shared/checkout-policy";
 
 const BUYER = { id: "00000000-0000-4000-8000-00000000a501", email: "buyer@example.com" };
