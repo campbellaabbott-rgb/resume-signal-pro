@@ -7,9 +7,12 @@
  *   1. OPTIONS → CORS, no body.
  *   2. Not POST / not JSON / too large / unknown action → 400 bad_request.
  *   3. status → { open, projectsOpen, termsVersion }, always (the pages ask it to draw).
- *   4. Owner actions (x-admin-key): the test path and the expiry sweep. They work
- *      while closed (the smoke test runs BEFORE the switch is flipped) and
- *      touch only rb~test rows or the daily sweep.
+ *   4. Owner actions (x-admin-key): the test path, the expiry sweep and the
+ *      owner's queue (core/admin.ts, self-post R7). The key is checked the way
+ *      every owner dashboard checks it: the lock-out first (adminKeyRefusal),
+ *      then the constant-time match; no key or a wrong one is 401 before any
+ *      row is read. They work while closed (the smoke test and the queue are
+ *      the owner's before the switch is flipped).
  *   5. No website session → 401 (connector tokens are refused: websiteSessionOf).
  *   6. Switch off → 403 self_post_closed, before a single row is read.
  *   7. The action.
@@ -25,11 +28,12 @@ import { websiteSessionOf } from "../../_shared/website-session.ts";
 import { networkBucket } from "../../_shared/network-bucket.ts";
 import { adminKeyAcceptedWith, adminKeyRefusal } from "../../_shared/admin-key.ts";
 import { take, LIMITS } from "./ctx.ts";
+import { ADMIN_ACTIONS, type AdminAction, adminAction, ownerOf } from "./admin.ts";
 
 export const POSTER_ACTIONS = [
   "me", "accept-terms", "verify-request", "verify-confirm", "draft-save", "submit", "my-posts", "get-post", "renew", "close", "withdraw",
 ] as const;
-export const OWNER_ACTIONS = ["admin-test-submit", "admin-expire-sweep"] as const;
+export const OWNER_ACTIONS = ["admin-test-submit", "admin-expire-sweep", ...ADMIN_ACTIONS] as const;
 
 export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -93,7 +97,8 @@ export function makeHandler(deps: Deps): (req: Request) => Promise<Response> {
         if (refused) return json({ code: refused.status === 429 ? "rate_limited" : "unavailable", error: refused.error }, refused.status);
         if (!presented || !adminKeyAcceptedWith(presented, deps.env)) return json({ code: "unauthorized" }, 401);
         if (action === "admin-test-submit") return json(await adminTestSubmit(deps, body, network));
-        return json(await sweepExpire(deps));
+        if (action === "admin-expire-sweep") return json(await sweepExpire(deps));
+        return json(await adminAction(deps, await ownerOf(presented), action as AdminAction, body));
       }
 
       // Every poster action: a website session first, then the switch.

@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { readWeeks, weekSpanLabel } from "@/lib/trends-weeks";
 import { closureVerdict, remoteShareOf, weekInsideFence } from "@/lib/hiring-trends-trust";
+import { withTrendsCopy } from "../indexes-r04-0101/trends-copy";
 
 const SRC = readFileSync(resolve(__dirname, "../../../scripts/prerender-seo.mjs"), "utf8");
 const START = "// >>> DATA-PAGE FIGURE BUILDER START";
@@ -19,7 +20,9 @@ const END = "// <<< DATA-PAGE FIGURE BUILDER END";
 const build = (() => {
   const a = SRC.indexOf(START);
   const b = SRC.indexOf(END);
-  return new Function(`${SRC.slice(a, b)}; return dataPageFigures;`)() as (p: unknown) => { trends: { html: string } };
+  const raw = new Function(`${SRC.slice(a, b)}; return dataPageFigures;`)() as (p: unknown) => { trends: { html: string } };
+  // The real caller hands /hiring-trends its copy (indexes round 4).
+  return (p: unknown) => raw(withTrendsCopy(p));
 })();
 const parse = (html: string) => new DOMParser().parseFromString(`<body>${html}</body>`, "text/html").body;
 
@@ -41,10 +44,11 @@ const bakedRows = (g: (typeof GRID)[number]) => {
     transparency: null, freshness: null,
   }).trends.html;
   const table = parse(html).querySelector("[data-trends-weeks] table");
-  return [...(table?.querySelectorAll("tbody tr") ?? [])].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent ?? ""));
+  // Since indexes round 4 the week cell is a row header (th scope=row), as in the browser's table.
+  return [...(table?.querySelectorAll("tbody tr") ?? [])].map((tr) => [tr.querySelector("th")?.textContent ?? "", ...[...tr.querySelectorAll("td")].map((td) => td.textContent ?? ""), tr.getAttribute("data-week-state") ?? ""]);
 };
-const stateOf = (cell: string) => /so far/.test(cell) ? "so_far" : /filling in/.test(cell) ? "filling_in" : /\(settled\)/.test(cell) ? "settled" : "unknown";
-const changeOf = (cell: string) => (cell === "—" ? null : Number(cell.replace("%", "")));
+const stateOf = (cell: string) => /so far/.test(cell) ? "so_far" : /filling in/.test(cell) ? "filling_in" : /settled/.test(cell) ? "settled" : "unknown";
+const changeOf = (cell: string) => (cell === "—" ? null : Number(cell.replace("%", "").replace("\u2212", "-")));
 
 describe("the baked weekly table and the browser's", () => {
   it.each(GRID.map((g, i) => [i, g] as const))("agree on every week (case %i)", (_i, g) => {
@@ -58,6 +62,7 @@ describe("the baked weekly table and the browser's", () => {
       const label = `${b.week.week_start} at ${g.at}${g.carried ? " carried" : ""}`;
       expect(cells[0], label).toContain(weekSpanLabel(b.week.week_start));
       expect(stateOf(cells[0]), label).toBe(b.state);
+      expect(cells[4], label).toBe(b.state);
       expect(changeOf(cells[2]), label).toBe(b.change);
       const v = closureVerdict(b.week, g.record);
       expect(cells[3], label).toBe(v.state === "published" ? v.closed.toLocaleString("en-US") : "withheld");
@@ -71,7 +76,8 @@ describe("the baked weekly table and the browser's", () => {
     }).trends.html;
     const text = parse(html).textContent ?? "";
     const share = Math.round(100 * remoteShareOf(ROWS[3])!);
-    expect(text).toMatch(new RegExp(`(?:^|\\D)${share}%\\s*—\\s*of that week's roles still on the board state a remote work mode`));
+    // The browser's tile, in its words (indexes round 4).
+    expect(text).toMatch(new RegExp(`(?:^|\\D)${share}%\\s*—\\s*of (?:that|last) week's new roles still on the board state remote`));
     expect(text).not.toMatch(/a FLOOR, not a share/);
   });
 });

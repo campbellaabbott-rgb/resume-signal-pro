@@ -32,6 +32,7 @@ import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fieldWeeks } from "../lib/field-weeks";
+import { TRENDS_EN } from "./indexes-r04-0101/trends-copy";
 
 vi.setConfig({ testTimeout: 180_000 });
 
@@ -116,7 +117,8 @@ const WEEKS = [
   { week_start: "2026-11-16", new_postings: 291000, closed: 100, closed_flagged: 0, remote_new: 1, entry_new: 1 },
 ];
 const page = (body: string) => `<!doctype html><html><body><h1>Weekly Hiring Trends</h1>${body}</body></html>`;
-const baked = (rows: string) => page(figures({ stats: { computed_at: new Date().toISOString(), hiring_trends: WEEKS, trending_categories: JSON.parse(rows) }, fieldWeeks }).trends.html);
+// The real caller hands /hiring-trends its copy (indexes round 4).
+const baked = (rows: string) => page(figures({ stats: { computed_at: new Date().toISOString(), hiring_trends: WEEKS, trending_categories: JSON.parse(rows) }, fieldWeeks, trendsCopy: TRENDS_EN }).trends.html);
 const MAIN_BAKE = page(`<section class="mb-8"><h2 class="text-xl font-bold mb-3">Which fields are hiring, last 7 days</h2><table class="w-full text-sm"><thead><tr><th class="text-left py-1 pr-3 font-medium">Field</th><th class="text-left py-1 pr-3 font-medium">New postings</th><th class="text-left py-1 pr-3 font-medium">vs the 7 days before</th></tr></thead><tbody><tr><td class="py-1 pr-3">Engineering &amp; IT</td><td class="py-1 pr-3">40</td><td class="py-1 pr-3">+33%</td></tr></tbody></table><p class="text-xs text-muted-foreground mt-3">basis</p></section>`);
 
 function routes(o: { trend?: string; curve61?: Answer; curve24?: Answer; layoff?: string; bake?: Answer } = {}): Route[] {
@@ -221,7 +223,8 @@ describe("once the migrations applied, a broken answer FAILs", () => {
   });
 
   it("a served field table marked with an edge whose heading still says the last seven days", () => {
-    const wrong = baked(fields(utcMidnight(4))).replace(/(<h2[^>]*>)Which fields are hiring:[^<]*/, "$1Which fields are hiring, last 7 days");
+    const wrong = baked(fields(utcMidnight(4))).replace(/New postings dated [^<(]*\(UTC\)/, "New postings in the last 7 days");
+    expect(wrong).not.toBe(baked(fields(utcMidnight(4))));
     const r = run(routes({ bake: { body: wrong } }), ALL_APPLIED);
     expect(verdict(r.lines, "B1")).toBe("FAIL");
     expect(line(r.lines, "B1")[0]).toMatch(/is marked with the edge/);
@@ -254,7 +257,7 @@ describe("the served field table, from rows that name no settled edge", () => {
   it("PASSes when the shipped builder prints it, with no change column", () => {
     const r = run(routes({ bake: { body: baked(fields(null)) } }), ALL_APPLIED);
     expect(verdict(r.lines, "B1")).toBe("PASS");
-    expect(line(r.lines, "B1")[0]).toMatch(/prints no change column/);
+    expect(line(r.lines, "B1")[0]).toMatch(/prints no change, only dashes/);
   });
 });
 

@@ -13,6 +13,7 @@ import { searchCallerHeader } from "../_shared/search-caller.ts";
 import { boardTailChecks, dbFailureCheck } from "./board-tail.ts";
 import { AI_PROBE_MS, aiProbeAbortedText, aiProbeCheck, ceilingRefusalCheck, cronAnswersCheck, CRON_ERROR_WINDOW_MIN, CRON_REFUSAL_WINDOW_MIN, E2E_ABORT_MS, e2eAbortedText, FACETS_STALE_MIN, HEARTBEAT_PING_ENV, HOURLY, HOURLY_VERDICT_KEY, carriedFailures, carriedText, hourlyVerdictOf, isAbort, isFullRun, worse, mailWatchCheck, NO_MODEL_FIELD, ALERT_STATE_KEY, decideHeartbeatMail, heartbeatMailWords, type HeartbeatMailDecision, noModelScanCheck, pingDeadMan, RUN_BUDGET_MS, runBudgetText, runLatencyCheck, SCAN_PATH_CHECK } from "./watch.ts";
 import { aiUsageLine } from "./ai-usage.ts";
+import { type PendingRevision, selfPostQueueCheck, type WaitingPost } from "./self-post-queue.ts";
 import { isServiceRoleCaller } from "../_shared/service-caller.ts";
 
 // Declare EdgeRuntime for background tasks
@@ -23,7 +24,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-key, x-email-cron',
   'Access-Control-Expose-Headers': 'x-fn-build',
   // BUILD_VERSION below, as the other functions carry it.
-  'x-fn-build': 'scan-heartbeat.2026-12-27.1',
+  'x-fn-build': 'scan-heartbeat.2026-12-31.1',
 };
 
 // Test resume for heartbeat checks
@@ -132,7 +133,7 @@ function unanswered(r: { timedOut?: boolean; failed?: boolean }, fn: string, ms:
  *
  * BUMP ON EVERY DEPLOY of this function.
  */
-const BUILD_VERSION = "2026-12-27.1"; // 12-27.1 (fix/1227-admin-lockout): a wrong x-admin-key counts toward the admin lockout, and a locked address is a 429 (_shared/admin-key.ts adminKeyRefusal).  11-21.1 (bug round of 2026-11-19, ops-alerts lane): a stalled or missing stats_cache is the failed job_board_stats_cache check and a run over 60 s the failed run_latency check (a slow full run carried by the off-hour runs, like an hourly check), so neither degraded state goes unmailed for want of a named check (S10-040); a missing mail_watch_run stamp fails mail_watch_alive instead of skipping it (BA1031-W4).  11-12.1 (bug round of 2026-11-08, part A, ops-alerts lane): a down state is reminded every two hours and its easing is said, the alert cooldown ends with the incident, a Stripe credential failure reads down, and a stale accuracy reading reads unmeasured.  11-09.2 (cost audit 2026-11-08, heartbeat lane; owner decision 2026-11-08; review 2026-11-15, .2 over the lane tip's 11-09.1): a full run stores its failed hourly checks (job_board_meta heartbeat_hourly_verdict) and the off-hour runs of the next 70 minutes report them again as failed, marked carried, at the severity they gave the run, so an hourly-only failure no longer reads healthy five runs in six, mails a false recovery and resets the alert cooldown; the facets cache is judged against 90 minutes (its rebuild is gated at 40); the full end-to-end scan, the four filter-contract probes, vendor-health, get_storage_footprint and get_stale_board_count run on the first run of each UTC hour (and on every run started by hand); the other five runs skip them as 'runs hourly' and ask free-keyword-scan for its rule-based report with no model call (scan_path); the AI probe passes on any reply that holds a choice, so a thinking model that spent its 100 tokens thinking no longer reads as degraded, and it prints an [AI-USAGE] line; the 10-minute cron, the healthchecks.io ping and job-board status run every time.  11-03.1 (audit-rest money, S13-069): the run keeps its own clock: the AI probe gives up at 30 s, the end-to-end scan starts with the checks, the checks get 115 s in all (what is left is a failed run_budget check), and the alert is decided before the row is written, so a slow gateway or database can no longer take the run past the isolate's cut with no row and no alert.  10-11.30: free scans the hourly ceiling refused in the last hour are counted, and more than ten fail scan_ceiling_refused (S12-142's alarm).  10-11.29: the apply worker's offline alarm is read only while the apply agent is switched on (S12-171): with the agent retired, an active mandate left behind rang "worker offline" every six hours.  10-11.28: the cron check reads cron_http_answers and fails on repeated 5xx (S12-157); the end-to-end scan waits past the scanner's own clock and an abort on ours is degraded (S12-159); each run pings its own healthchecks.io check (HC_HEARTBEAT_PING_URL), and a mail-watch whose run stamp is 45 minutes old fails mail_watch_alive (S12-065).  10-09.7: carries both .6 and .3 (wave-3 fix round integration).  10-09.6: fails job_board_refresh_head (3h), job_board_filter_audit (12h) and job_board_pass_end (a pass-end tail that started and never finished, S11-001) and job_board_db_failures (S11-023).  10-09.3: a partial e2e report, a refused (429) e2e scan and a visitor fallback rate of half or more fail their checks (S11-028).  10-09.1: a paid order that never arrived mails the owner, naming it, newest first (decided after the delivery read, not before); a cron call refused (401/403) in the last hour fails cron_http_refusals.  10-08.1: answers only its cron, the service role and the owner's key; the e2e scan is uncached; alerts stamp only after a send that worked; vendor drift skips when unevaluated; delivery reads email_logs too
+const BUILD_VERSION = "2026-12-31.1"; // 12-31.1 (self-post R7): fails self_post_queue_age when anything has waited in the owner's self-post queue for more than 48 h (hourly; unreadable or unmigrated tables skip).  12-27.1 (fix/1227-admin-lockout): a wrong x-admin-key counts toward the admin lockout, and a locked address is a 429 (_shared/admin-key.ts adminKeyRefusal).  11-21.1 (bug round of 2026-11-19, ops-alerts lane): a stalled or missing stats_cache is the failed job_board_stats_cache check and a run over 60 s the failed run_latency check (a slow full run carried by the off-hour runs, like an hourly check), so neither degraded state goes unmailed for want of a named check (S10-040); a missing mail_watch_run stamp fails mail_watch_alive instead of skipping it (BA1031-W4).  11-12.1 (bug round of 2026-11-08, part A, ops-alerts lane): a down state is reminded every two hours and its easing is said, the alert cooldown ends with the incident, a Stripe credential failure reads down, and a stale accuracy reading reads unmeasured.  11-09.2 (cost audit 2026-11-08, heartbeat lane; owner decision 2026-11-08; review 2026-11-15, .2 over the lane tip's 11-09.1): a full run stores its failed hourly checks (job_board_meta heartbeat_hourly_verdict) and the off-hour runs of the next 70 minutes report them again as failed, marked carried, at the severity they gave the run, so an hourly-only failure no longer reads healthy five runs in six, mails a false recovery and resets the alert cooldown; the facets cache is judged against 90 minutes (its rebuild is gated at 40); the full end-to-end scan, the four filter-contract probes, vendor-health, get_storage_footprint and get_stale_board_count run on the first run of each UTC hour (and on every run started by hand); the other five runs skip them as 'runs hourly' and ask free-keyword-scan for its rule-based report with no model call (scan_path); the AI probe passes on any reply that holds a choice, so a thinking model that spent its 100 tokens thinking no longer reads as degraded, and it prints an [AI-USAGE] line; the 10-minute cron, the healthchecks.io ping and job-board status run every time.  11-03.1 (audit-rest money, S13-069): the run keeps its own clock: the AI probe gives up at 30 s, the end-to-end scan starts with the checks, the checks get 115 s in all (what is left is a failed run_budget check), and the alert is decided before the row is written, so a slow gateway or database can no longer take the run past the isolate's cut with no row and no alert.  10-11.30: free scans the hourly ceiling refused in the last hour are counted, and more than ten fail scan_ceiling_refused (S12-142's alarm).  10-11.29: the apply worker's offline alarm is read only while the apply agent is switched on (S12-171): with the agent retired, an active mandate left behind rang "worker offline" every six hours.  10-11.28: the cron check reads cron_http_answers and fails on repeated 5xx (S12-157); the end-to-end scan waits past the scanner's own clock and an abort on ours is degraded (S12-159); each run pings its own healthchecks.io check (HC_HEARTBEAT_PING_URL), and a mail-watch whose run stamp is 45 minutes old fails mail_watch_alive (S12-065).  10-09.7: carries both .6 and .3 (wave-3 fix round integration).  10-09.6: fails job_board_refresh_head (3h), job_board_filter_audit (12h) and job_board_pass_end (a pass-end tail that started and never finished, S11-001) and job_board_db_failures (S11-023).  10-09.3: a partial e2e report, a refused (429) e2e scan and a visitor fallback rate of half or more fail their checks (S11-028).  10-09.1: a paid order that never arrived mails the owner, naming it, newest first (decided after the delivery read, not before); a cron call refused (401/403) in the last hour fails cron_http_refusals.  10-08.1: answers only its cron, the service role and the owner's key; the e2e scan is uncached; alerts stamp only after a send that worked; vendor drift skips when unevaluated; delivery reads email_logs too
 
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1885,6 +1886,34 @@ serve(async (req) => {
       }
     } catch (e) {
       skip('layoff_feeds', e instanceof Error ? e.message : 'layoff tables unreadable');
+    }
+
+    // Check: SELF-POST QUEUE AGE (self-post R7). Anything waiting in the
+    // owner's /admin/self-posts queue for more than 48 h fails, so a flagged
+    // post never dead-ends unseen (a flagged post never goes live by timeout).
+    // Hourly: the threshold is in days. Tables not there yet (the self-post
+    // migrations unapplied) or unreadable: a skip with the reason, never a pass.
+    if (!fullRun) skip('self_post_queue_age', HOURLY);
+    else try {
+      const waitingR = await supabase.from('self_posts').select('id, pending_rev').gt('pending_rev', 0).in('status', ['waiting_review', 'live']).limit(500);
+      if (waitingR.error) skip('self_post_queue_age', `self_posts unreadable: ${waitingR.error.message ?? 'error'}`);
+      else {
+        const waiting = (waitingR.data ?? []) as WaitingPost[];
+        const revR = waiting.length
+          ? await supabase.from('self_post_revisions').select('post_id, rev, created_at').in('post_id', waiting.map((w) => w.id)).limit(5000)
+          : { data: [], error: null };
+        if (revR.error) skip('self_post_queue_age', `self_post_revisions unreadable: ${revR.error.message ?? 'error'}`);
+        else {
+          const v = selfPostQueueCheck(waiting, (revR.data ?? []) as PendingRevision[], Date.now());
+          checks.push({ name: v.name, passed: v.passed, responseTimeMs: 0, error: v.error });
+          if (!v.passed) {
+            if (overallStatus === 'healthy') overallStatus = 'degraded';
+            errorMessage = errorMessage || 'Self-posts have waited over 48 h for review';
+          }
+        }
+      }
+    } catch (e) {
+      skip('self_post_queue_age', e instanceof Error ? e.message : 'self-post tables unreadable');
     }
 
     // Check: VENDOR SCHEMA DRIFT. The normalizer tests lock our parsing to fixed

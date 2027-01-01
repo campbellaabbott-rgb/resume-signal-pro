@@ -52,6 +52,7 @@ import {
   type ClosureVerdict,
   type ClosureWeek,
 } from "@/lib/hiring-trends-trust";
+import { withTrendsCopy } from "./indexes-r04-0101/trends-copy";
 
 // A pglite boot is not a unit test; neither is a query over ten thousand rows.
 vi.setConfig({ hookTimeout: 120_000, testTimeout: 60_000 });
@@ -474,7 +475,9 @@ function loadSlice(src = PRERENDER): { verdict: (w: unknown, g: unknown) => Clos
   expect(a, "the builder's start marker moved").toBeGreaterThan(-1);
   expect(b).toBeGreaterThan(a);
   // eslint-disable-next-line no-new-func
-  const [verdict, build] = new Function(`${src.slice(a, b)}; return [closureWeekVerdict, dataPageFigures];`)();
+  const [verdict, rawBuild] = new Function(`${src.slice(a, b)}; return [closureWeekVerdict, dataPageFigures];`)();
+  // The real caller hands /hiring-trends its copy (indexes round 4).
+  const build = (p: unknown) => rawBuild(withTrendsCopy(p));
   return { verdict, build };
 }
 
@@ -597,11 +600,11 @@ describe("a crawler and a browser are told the same thing about the same week", 
         const shown = week.closed.toLocaleString("en-US");
         const t = text(out.html);
         if (v.state === "published") {
-          expect(t, `week ${k}: published by the page, not printed by the build`).toContain(`${shown} — closure events logged that week`);
+          expect(t, `week ${k}: published by the page, not printed by the build`).toMatch(new RegExp(`${shown} — takedowns logged (?:last|that) week`));
           expect(out.desc).toContain(`${shown} closure events logged`);
         } else {
-          expect(t, `week ${k}: held by the page, printed by the build`).not.toContain(`${shown} — closure events logged that week`);
-          expect(t).toMatch(/Takedowns — withheld for that week/);
+          expect(t, `week ${k}: held by the page, printed by the build`).not.toMatch(new RegExp(`${shown} — takedowns logged`));
+          expect(t).toMatch(/— — takedowns logged (?:last|that) week Withheld — /);
           expect(out.desc ?? "").not.toContain("closure events logged");
         }
       }
@@ -612,12 +615,12 @@ describe("a crawler and a browser are told the same thing about the same week", 
     const t = text(build(payload(NEW_ROWS.slice(0, 4))).trends.html);
     expect(t).toContain("our collector flagged 700,536 of the week's takedown records as possible read failures of its own, more than the 170,000 it could vouch for");
     const old = text(build(payload(ROWS.slice(0, 4))).trends.html);
-    expect(old).toContain("it reads at more than twice the average week of our own 90-day closure record");
+    expect(old).toContain("the week reads at more than twice the average week of our own 90-day closure record");
   });
 
   it("a published week says how many flagged records it excludes", () => {
     const rows = [{ ...NEW_ROWS[0], closed_flagged: 9000 }, NEW_ROWS[1]];
-    expect(text(build(payload(rows)).trends.html)).toContain("9,000 flagged records were excluded from this week");
+    expect(text(build(payload(rows)).trends.html)).toContain("excludes 9,000 records our collector flagged as possible read failures of its own");
   });
 
   it("teeth: a mirror that always publishes is caught by the grid and prints 806,570", () => {
@@ -630,6 +633,6 @@ describe("a crawler and a browser are told the same thing about the same week", 
     const d = disagreements(closureVerdict as (w: unknown, g: unknown) => ClosureVerdict, broken.verdict);
     expect(d.length).toBeGreaterThan(0);
     expect(d.some((x) => x.startsWith('{"closed":806570'))).toBe(true);
-    expect(text(broken.build(payload(ROWS.slice(0, 5))).trends.html)).toContain("806,570 — closure events logged that week");
+    expect(text(broken.build(payload(ROWS.slice(0, 5))).trends.html)).toMatch(/806,570 — takedowns logged (?:last|that) week/);
   });
 });
