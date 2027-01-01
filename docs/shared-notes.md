@@ -1929,3 +1929,67 @@ affiliate's own network can be flagged. The address itself is never stored.
 Before either affiliate migration the helper or the column is absent and the
 row is written as before.
 ```
+
+## s1123
+
+`supabase/functions/_shared/recruitee-offer.ts`, the module: one Recruitee offer's application form, from its own offer page. Above: `/** The keyless API's last day`
+
+```text
+ONE RECRUITEE OFFER'S APPLICATION FORM, FROM ITS OWN OFFER PAGE (free jobs
+search R11, 2026-12-31).
+
+Recruitee's keyless /api/offers/{id} answers 401 from 2027-02-10
+(docs.recruitee.com, read 2026-12-31). The offer page /o/{slug} carries the
+same offer in its PublicApp data-props: appConfig.offer, which comes before
+the board's offer list. Measured 2026-12-31 on 25 offers of 10 boards
+(free-jobs-search-1230/round11/parity.py): the questions (kind, required,
+label, options, in `position` order), the CV / cover letter / photo
+settings, the title, the description and the requirements equal the API's
+on 25 of 25 offers and 94 questions. The page lists questions as the
+employer stored them; the API, and so the form, lists them by `position`
+(3 of the 25 differ until sorted).
+
+The reader is handed its fetch. It reads the page only to the offer's
+closing brace (by 393 KB on every page measured; a page is up to 2.3 MB) and
+cancels the rest of the body (the scan keeps its place between chunks). It
+answers the offer only when the page's offer has the posting's own
+externalId (a renamed slug still reads). A page it does not know is null,
+never a guess. The order: the page first; the keyless API only when the page
+gave nothing and the API is not gone for that tenant (before 2027-02-10, and
+until that tenant's API answers 401 or 410 in the isolate: per tenant, as
+job-board's list read keeps it, so one private tenant or archived offer does
+not switch the fallback off for every other). A 429, a 5xx or no answer is
+"busy", which the form reader reports as unreachable, as it always has.
+
+Redirects (review M2, L1): the page read follows one, to an offer page
+/o/{any slug} (a tenant on its own domain, or a renamed slug); the API read
+follows one, to the same /api/offers/{id} on a recruitee.com host, as the old
+read (which followed redirects) did. Either only over https, on the default
+port, with no credentials, to a public DNS name: never a number, a trailing
+dot, a local suffix (localhost, local, internal, test, lan, home.arpa ...) or
+a wildcard-DNS name (nip.io, sslip.io).
+
+job-board's application-questions answer says which path served it (`from`:
+page or api), so the verify line can tell a page read from the fallback.
+```
+
+## s1124
+
+`supabase/functions/_shared/vendor-boards.ts`, the module: the boards catalogued under a source-scoped key. Above: `/** \`${source}:${token}\``
+
+```text
+THE BOARDS CATALOGUED UNDER A SOURCE-SCOPED COMPANY KEY (job-board .128),
+for the functions that cannot import the catalogue (free jobs search R11,
+round 7's review M1 and L1).
+
+job-board/sources.ts gives a board whose name another entry carries the
+token `${board}-${source}` and the field `board` (the name its hiring system
+knows it by). Posting ids carry the token; the vendor is asked for the board.
+The form reader (application-form.ts, in public-api and agent-mcp) and a
+pasted employer link (agent-mcp job-link.ts) need the same pairing without
+the 1.7 MB catalogue in their bundles. This is that pairing, row for row: the
+test src/test/board-1231-r11/a-scoped-board-is-asked-for-by-its-own-name.test.ts
+fails when it and sources.ts differ, and when a scoped board's name, case
+folded, is also a token its own source carries (then a link could name
+either, and no lookup by name is safe).
+```
