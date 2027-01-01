@@ -1726,7 +1726,11 @@ const PINNED = {
   // 2026-09-09.130 (free jobs search R9-A, feat/1231-free-jobs-search-r9): Recruitee's career-site path (recruitee-page.ts),
   // the keyless API kept until 2027-02-03 or its first 401/410. sources.ts and the catalog unchanged. .129 is held by the
   // full-debug D1 patch (fix/1231-debug-d1-search); whichever lands second takes the next free number.
-  buildVersion: "2026-09-09.130",
+  // 2026-09-09.135 (fix/0101-job-board-size): Lovable refused .130 as too large (roadmap.md, ef0e22f50), so .130 never
+  // deployed; .131-.134 are held (.131 parked JOIN, .132 free jobs R11, .133 R12, .134 window-90 W2). This build drops
+  // n1602's dated greenhouse pay entry from OUR_READING_CHANGED (its window closed 2026-12-31) and frees upload room.
+  // sources.ts and the catalog unchanged.
+  buildVersion: "2026-09-09.135",
 };
 
 /**

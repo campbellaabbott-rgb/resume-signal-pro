@@ -8,6 +8,16 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.135
+
+Job-board size fix, 2027-01-01 (fix/0101-job-board-size), on .130. .130 never deployed: Lovable refused its upload as too
+large (roadmap.md at ef0e22f50: "job-board 3.02 MB incl. sources.ts 1.77 MB, plus _shared 1.30 MB"), so live stays at
+.126 and this build carries .130's changes. .131-.134 are held by branches in flight (.131 parked JOIN, .132 free jobs
+R11, .133 R12, .134 window-90 W2); each takes its own number above .135 when it lands after this. No migration; sources.ts
+and the catalogue unchanged (catalogSize 45,195, catalogHash as .128).
+- OUR_READING_CHANGED is empty: n1602's dated greenhouse pay entry came out on its date (2026-12-31), so a greenhouse
+  board's stated pay changing logs as an employer edit again, like every other field.
+
 ## 2026-09-09.130
 
 Free jobs search, round 9 (R9-A), 2026-12-31 (feat/1231-free-jobs-search-r9), on .128. No migration, no catalogue change
