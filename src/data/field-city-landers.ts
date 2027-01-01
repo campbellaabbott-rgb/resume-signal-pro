@@ -27,6 +27,8 @@
 // the field page's list.
 import { BOARD_CATEGORY_SLUGS } from "../lib/job-board-categories";
 import { searchToQuery } from "../lib/job-search-params";
+// A row from a system that moves its date prints no posting day; a future day reads today (D2-02).
+import { rowPostedOn } from "../lib/listing/redating";
 
 /** The React route these pages render at; the bake writes none until src/App.tsx routes it. */
 export const FIELD_CITY_ROUTE = "/jobs/field/:category/:city";
@@ -168,8 +170,6 @@ export interface FieldCityRead {
   towns: string[];
 }
 
-const dayOf = (s: unknown) => (typeof s === "string" && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null);
-
 /**
  * The names the board searched for a place that are not the city itself: for
  * Chicago, Naperville, Schaumburg and the rest; for New York, none (its
@@ -211,7 +211,7 @@ export function fieldCityReadFrom(status: number, body: unknown, city: string): 
       company: typeof r.company === "string" ? r.company.trim().slice(0, 120) : "",
       token: typeof r.token === "string" && r.token ? r.token : null,
       place: typeof r.location === "string" ? r.location.trim().slice(0, 120) : "",
-      postedOn: dayOf(r.postedAt),
+      postedOn: rowPostedOn(r),
     });
     if (rows.length >= FIELD_CITY_ROWS_ASKED) break;
   }

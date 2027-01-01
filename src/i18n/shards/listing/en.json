@@ -99,7 +99,11 @@
     "page": {
       "breadcrumb": "Breadcrumb",
       "jobs": "Jobs",
-      "moreFieldJobs": "More {{field}} jobs"
+      "moreFieldJobs": "More {{field}} jobs",
+      "goneNextHeading": "Where to look next",
+      "goneSearchRole": "Search “{{title}}” on the live board",
+      "goneEmployerRoles": "Every open role at {{employer}}",
+      "goneEmployerRolesPlain": "Every open role at this employer"
     },
     "more": {
       "heading": "More roles at {{employer}}",

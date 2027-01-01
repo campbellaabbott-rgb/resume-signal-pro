@@ -32,6 +32,9 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { BAKED_FOOTER_LINKS } from "@/lib/site-links";
 
+// WINDOW-90 W2 (2026-12-31): the fence may read the window from public.serving_window_days(),
+// which answers 30 (pinned by window-90-the-serving-window-is-one-number-everywhere).
+
 // The same per-test budget as the eleven mount guards (helpers/mount-budget.ts),
 // though this file earns it differently: it mounts nothing and waits for
 // nothing, and its slowest case measured 248 ms under the loaded run -- 20x
@@ -448,21 +451,21 @@ describe("the query is made cheap and private, not merely patient", () => {
     const agg = SQL.slice(SQL.indexOf("WITH agg AS ("), SQL.indexOf("top AS ("));
     expect(agg, "agg CTE not located").toContain("GROUP BY company_token");
     expect(agg).toMatch(/missing_since IS NULL/);
-    expect(agg).toMatch(/effective_posted >= now\(\) - interval '30 days'/);
+    expect(agg).toMatch(/effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
 
     // The median must be drawn from the same population it is reported beside.
     const lateral = SQL.slice(SQL.indexOf("LEFT JOIN LATERAL"));
     expect(lateral).toMatch(/p\.missing_since IS NULL/);
-    expect(lateral).toMatch(/p\.effective_posted >= now\(\) - interval '30 days'/);
+    expect(lateral).toMatch(/p\.effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
   });
 
   it("is no longer executable by anon", () => {
     // Nothing on a request path calls it; a 4-minute aggregate any anonymous
     // caller can start is a worker-exhaustion lever, not an API.
-    expect(SQL).toMatch(/REVOKE ALL ON FUNCTION public\.get_transparent_employers\(int\) FROM PUBLIC, anon, authenticated;/);
+    expect(SQL).toMatch(/REVOKE ALL ON FUNCTION public\.get_transparent_employers\((?:int|integer)\) FROM PUBLIC, anon, authenticated;/);
     const afterRevoke = SQL.slice(SQL.indexOf("REVOKE ALL ON FUNCTION public.get_transparent_employers"));
     expect(afterRevoke, "re-granted to anon after the revoke")
-      .not.toMatch(/GRANT EXECUTE ON FUNCTION public\.get_transparent_employers\(int\) TO [^;]*anon/);
+      .not.toMatch(/GRANT EXECUTE ON FUNCTION public\.get_transparent_employers\((?:int|integer)\) TO [^;]*anon/);
   });
 
   it("the dead drill-through is gone, not merely hidden", () => {
@@ -494,7 +497,7 @@ describe("the query is made cheap and private, not merely patient", () => {
  */
 describe("Explore counts only what the board serves", () => {
   const SERVED = /missing_since IS NULL/;
-  const WINDOW = /effective_posted >= now\(\) - interval '30 days'/;
+  const WINDOW = /effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/;
 
   // Functions that COUNT POSTINGS for a figure Explore renders. Trending and
   // newest are deliberately absent: their open_roles comes from
@@ -1446,7 +1449,7 @@ describe("the employer lookup covers the whole board, honestly", () => {
     const openExpr = body.slice(body.indexOf("SELECT count(*)::int"), body.indexOf("AS open_roles"));
     expect(openExpr, "open_roles is not counted off job_board_postings").toMatch(/FROM public\.job_board_postings/);
     expect(openExpr, "open_roles drops the missing_since predicate").toMatch(/missing_since IS NULL/);
-    expect(openExpr, "open_roles drops the freshness predicate").toMatch(/effective_posted >= now\(\) - interval '30 days'/);
+    expect(openExpr, "open_roles drops the freshness predicate").toMatch(/effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
     expect(CODE, "Explore must not render a count on a lookup result")
       .not.toMatch(/h\.count|hit\.count/);
   });
@@ -1582,7 +1585,7 @@ describe("the page the lookup points at answers honestly", () => {
     // trust us.
     const live = body.slice(body.indexOf("live AS ("), body.indexOf("closed AS ("));
     expect(live).toMatch(/missing_since IS NULL/);
-    expect(live).toMatch(/effective_posted >= now\(\) - interval '30 days'/);
+    expect(live).toMatch(/effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
   });
 
   it("tracking_days is per company, not the age of the whole closure log", () => {
@@ -1660,7 +1663,7 @@ describe("the hiring answer ranks by odds, not by size", () => {
   it("open roles use both serving predicates", () => {
     const open = body.slice(body.indexOf("open_now AS ("), body.indexOf("fills AS ("));
     expect(open).toMatch(/missing_since IS NULL/);
-    expect(open).toMatch(/effective_posted >= now\(\) - interval '30 days'/);
+    expect(open).toMatch(/effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
   });
 
   it("floors the denominator high enough that the ratio means something", () => {
@@ -2036,7 +2039,7 @@ describe("the churn warning is gated on a rate and never reads as a clean bill",
     expect(body).toMatch(/JOIN live l ON l\.company_token = a\.company_token/);
     const live = body.slice(body.indexOf("live AS ("));
     expect(live).toMatch(/missing_since IS NULL/);
-    expect(live).toMatch(/effective_posted >= now\(\) - interval '30 days'/);
+    expect(live).toMatch(/effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
   });
 
   it("bounds its lookback, which the collection RPC does not", () => {
@@ -2119,7 +2122,7 @@ describe("field chips count exactly what their destination counts", () => {
     // point, so it is asserted in both directions.
     const fld = cte("fld", "board");
     expect(fld).toMatch(/missing_since IS NULL/);
-    expect(fld).toMatch(/effective_posted >= now\(\) - interval '30 days'/);
+    expect(fld).toMatch(/effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
     expect(fld, "field counts exclude rows the field page shows").not.toMatch(/showcase_excluded/);
     expect(fld, "field counts exclude rows the field page shows").not.toMatch(/company <> ''/);
     const co = cte("co", "fld");

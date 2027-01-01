@@ -99,7 +99,11 @@
     "page": {
       "breadcrumb": "Brotkrümelnavigation",
       "jobs": "Jobs",
-      "moreFieldJobs": "Weitere Stellen in {{field}}"
+      "moreFieldJobs": "Weitere Stellen in {{field}}",
+      "goneNextHeading": "Wo Sie jetzt suchen können",
+      "goneSearchRole": "„{{title}}“ auf der Live-Jobbörse suchen",
+      "goneEmployerRoles": "Alle offenen Stellen bei {{employer}}",
+      "goneEmployerRolesPlain": "Alle offenen Stellen bei diesem Arbeitgeber"
     },
     "more": {
       "heading": "Weitere Stellen bei {{employer}}",

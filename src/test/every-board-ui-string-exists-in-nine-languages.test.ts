@@ -35,6 +35,13 @@ const at = (bundle: Record<string, unknown>, key: string) =>
 
 const vars = (s: string) => [...s.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]).sort();
 
+// Work-mode words German and Tagalog job ads write in English: the same word
+// is the translation. Named one by one, so any other copied sentence fails.
+const SAME_WORD: Record<string, string[]> = {
+  "de.json": ["answer.modeRemote", "answer.modeHybrid"],
+  "tl.json": ["answer.modeRemote", "answer.modeHybrid", "answer.modeOnsite"],
+};
+
 describe("the board's new strings, in every language the app serves", () => {
   it("there are nine bundles", () => {
     expect(LOCALE_FILES).toHaveLength(9);
@@ -62,14 +69,25 @@ describe("the board's new strings, in every language the app serves", () => {
   });
 
   it("every language is translated, and keeps the English sentence's placeholders", () => {
-    const en = readLocale("en.json").boardUi as Record<string, string>;
+    // A group (boardUi.answer, the opening answers) is read as its own dotted
+    // keys, so a nested sentence is checked like any other, never skipped.
+    const flat = (o: unknown, pre = ""): Record<string, string> => {
+      const out: Record<string, string> = {};
+      for (const [k, v] of Object.entries((o ?? {}) as Record<string, unknown>)) {
+        if (typeof v === "string") out[pre + k] = v;
+        else if (v && typeof v === "object") Object.assign(out, flat(v, `${pre}${k}.`));
+      }
+      return out;
+    };
+    const en = flat(readLocale("en.json").boardUi);
     expect(Object.keys(en).length).toBeGreaterThan(10);
+    expect(Object.keys(en).some((k) => k.includes("."))).toBe(true);
     for (const lf of LOCALE_FILES.filter((f) => f !== "en.json")) {
-      const v = readLocale(lf).boardUi as Record<string, string>;
+      const v = flat(readLocale(lf).boardUi);
       for (const [k, s] of Object.entries(en)) {
         expect(vars(v[k] ?? ""), `${lf}: ${k}`).toEqual(vars(s));
         // en-GB shares most English sentences; every other language must not.
-        if (!lf.startsWith("en")) expect(v[k], `${lf}: ${k} is the English copied across`).not.toBe(s);
+        if (!lf.startsWith("en") && !SAME_WORD[lf]?.includes(k)) expect(v[k], `${lf}: ${k} is the English copied across`).not.toBe(s);
       }
     }
   });

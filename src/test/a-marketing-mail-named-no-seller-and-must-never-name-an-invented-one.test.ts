@@ -17,7 +17,7 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { FakeDb, loadEdgeHandler, type EdgeHandler } from "./helpers/edge-harness";
 import { SELLER_IDENTITY } from "../../supabase/functions/_shared/seller-identity";
-import { sellerFooterHtml } from "../../supabase/functions/_shared/seller-footer";
+import { sellerFooterHtml } from "../../supabase/functions/send-agent-digest/seller-footer";
 
 const SERVICE = "service_role_key_for_the_harness_0123456789abcdef";
 const NAME = "Example Seller <LLC>";

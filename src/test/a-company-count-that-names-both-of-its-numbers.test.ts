@@ -5,6 +5,9 @@ import { mergeCompanyFacet } from "../../supabase/functions/job-board/clusters";
 import { companyLanderPage, selectLanders } from "../../scripts/prerender-pages.mjs";
 import { fieldBoardHead } from "../lib/seo/board-heads";
 
+// WINDOW-90 W2 (2026-12-31): the fence may read the window from public.serving_window_days(),
+// which answers 30 (pinned by window-90-the-serving-window-is-one-number-everywhere).
+
 /**
  * TWO COMPANY NUMBERS, ONE OF WHICH MUST NEVER REACH A READER.
  *
@@ -125,7 +128,7 @@ describe("the prune's input stays unfiltered", () => {
     // ...and the sibling carries BOTH predicates, which the facet must not.
     const cte = stmt.slice(stmt.indexOf("WITH open_by_token"), stmt.indexOf("SELECT jsonb_build_object"));
     expect(cte).toMatch(/missing_since IS NULL/);
-    expect(cte).toMatch(/effective_posted >= now\(\) - interval '30 days'/);
+    expect(cte).toMatch(/effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
   });
 
   it("a cold cache reports the servable numbers as NULL, never as 0 or {}", () => {
@@ -281,14 +284,14 @@ describe("one definition of 'open roles', on every surface that says it", () => 
       .pop();
     expect(suggest, "get_company_suggest must exist").toBeTruthy();
     const suggestSql = sqlCode(readFileSync(resolve(MIGRATIONS, suggest!), "utf8"));
-    const openRoles = suggestSql.slice(suggestSql.indexOf("AS open_roles") - 400, suggestSql.indexOf("AS open_roles"));
+    const openRoles = suggestSql.slice(suggestSql.indexOf("AS open_roles") - 480, suggestSql.indexOf("AS open_roles"));
     expect(openRoles).toMatch(/p\.missing_since IS NULL/);
-    expect(openRoles).toMatch(/p\.effective_posted >= now\(\) - interval '30 days'/);
+    expect(openRoles).toMatch(/p\.effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
 
     const facetCte = sqlCode(newestFacetMigration());
     const cte = facetCte.slice(facetCte.indexOf("WITH open_by_token"), facetCte.indexOf("GROUP BY company_token"));
     expect(cte).toMatch(/missing_since IS NULL/);
-    expect(cte).toMatch(/effective_posted >= now\(\) - interval '30 days'/);
+    expect(cte).toMatch(/effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
 
     // And /explore still renders open_roles, not anything else -- now only when
     // the link under it serves the whole group the figure was summed over
