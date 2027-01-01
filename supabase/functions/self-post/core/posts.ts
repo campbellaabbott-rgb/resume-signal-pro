@@ -36,6 +36,7 @@ import { payColumns, projectExtrasProblem, readFields, type ServerFields } from 
 import { mailLocale, statusMail } from "./mail-copy.ts";
 import { DAY_MS, postKey, sha256Hex } from "./util.ts";
 import { claimView, individualProvenEmail, individualView, proofCurrent } from "./verify.ts";
+import { flaggedRules, noteOwner } from "./owner-note.ts";
 
 // ── reading ──────────────────────────────────────────────────────────────────
 
@@ -79,12 +80,12 @@ async function access(deps: Deps, caller: Caller, postId: unknown): Promise<Acce
   throw refuse(404, "not_found");
 }
 
-async function revisions(deps: Deps, postIds: string[]): Promise<Row[]> {
+export async function revisions(deps: Deps, postIds: string[]): Promise<Row[]> {
   if (!postIds.length) return [];
   return await deps.db.select("self_post_revisions", "post_id, rev, fields, outcome, decision, decision_reason, checks, created_at", [["post_id", "in", postIds]], { order: { col: "rev", asc: false }, limit: 5_000 });
 }
 
-const stripMeta = (f: Row | null | undefined): Row => {
+export const stripMeta = (f: Row | null | undefined): Row => {
   if (!f || typeof f !== "object") return {};
   const { _meta: _m, reviewRequest: _r, ...rest } = f as Row;
   return rest;
@@ -97,7 +98,7 @@ export function publicPath(post: Row, token: string | null): string | null {
 
 interface Names { employers: Map<string, Row>; individuals: Map<string, Row> }
 
-async function namesFor(deps: Deps, posts: Row[]): Promise<Names> {
+export async function namesFor(deps: Deps, posts: Row[]): Promise<Names> {
   const domains = [...new Set(posts.map((p) => p.domain).filter(Boolean))] as string[];
   const authors = [...new Set(posts.filter((p) => !p.domain).map((p) => p.author_user_id))] as string[];
   const employers = domains.length ? await deps.db.select("self_post_employers", "*", [["domain", "in", domains]]) : [];
@@ -301,7 +302,7 @@ const whyNot = (t: Transition): string => ("reason" in t ? t.reason : "");
 
 // ── the state machine, against the rows ──────────────────────────────────────
 
-function stateOf(post: Row, revs: Row[], expiryDays: number): PostState {
+export function stateOf(post: Row, revs: Row[], expiryDays: number): PostState {
   const pending = revs.find((r) => r.post_id === post.id && r.rev === post.pending_rev);
   const pk = pending?.fields?._meta?.submission;
   return {
@@ -322,14 +323,14 @@ function stateOf(post: Row, revs: Row[], expiryDays: number): PostState {
  * The post exactly as it was read (review 3): a move written while the owner removed or suspended the post,
  * or while another submission moved it, matches no row and is answered 409, never written over it.
  */
-function unchanged(post: Row): Filter[] {
+export function unchanged(post: Row): Filter[] {
   const same = (c: string): Filter => (post[c] === null || post[c] === undefined ? [c, "is", null] : [c, "eq", post[c]]);
   return [["id", "eq", post.id], ["status", "eq", post.status], same("live_rev"), same("pending_rev"), ["renewals", "eq", post.renewals ?? 0]];
 }
 const changedMeanwhile = () => refuse(409, "bad_request", { reason: "the post changed while this was sent: load it again" });
 
 /** The one update that moves a post: status, revisions and dates together. */
-function patchFor(post: Row, s: PostState, nowIsoStr: string): Row {
+export function patchFor(post: Row, s: PostState, nowIsoStr: string): Row {
   const patch: Row = {
     status: s.status, live_rev: s.liveRev, pending_rev: s.pendingRev, posted_at: s.postedAt, first_posted_at: s.firstPostedAt,
     expires_at: s.expiresAt, renewals: s.renewals,
@@ -339,7 +340,7 @@ function patchFor(post: Row, s: PostState, nowIsoStr: string): Row {
   return patch;
 }
 
-const allowedExpiry = (n: unknown) => (n === 7 || n === 14 || n === 30 ? n : 30);
+export const allowedExpiry = (n: unknown) => (n === 7 || n === 14 || n === 30 ? n : 30);
 
 async function nextRev(deps: Deps, postId: string): Promise<number> {
   const [last] = await deps.db.select("self_post_revisions", "rev", [["post_id", "eq", postId]], { order: { col: "rev", asc: false }, limit: 1 });
@@ -453,7 +454,7 @@ export async function boardSync(deps: Deps, ids: string[]): Promise<boolean> {
   }
 }
 
-async function project(deps: Deps, before: Row, after: Row): Promise<void> {
+export async function project(deps: Deps, before: Row, after: Row): Promise<void> {
   if (after.kind === "project") {
     // The post's own move is already stored; a listing that could not be written is logged, never a failed answer.
     if (after.status === "live") {
@@ -504,12 +505,12 @@ async function limitsForSubmission(deps: Deps, caller: Caller, st: Standing, a: 
   }
 }
 
-async function firstPostByAccount(deps: Deps, authorId: string, postId: string): Promise<boolean> {
+export async function firstPostByAccount(deps: Deps, authorId: string, postId: string): Promise<boolean> {
   const rows = await deps.db.select("self_posts", "id", [["author_user_id", "eq", authorId], ["status", "neq", "draft"]], { limit: 2 });
   return rows.filter((r) => r.id !== postId).length === 0;
 }
 
-async function priorProjects(deps: Deps, authorId: string, postId: string): Promise<number> {
+export async function priorProjects(deps: Deps, authorId: string, postId: string): Promise<number> {
   const rows = await deps.db.select("self_posts", "id, first_posted_at, status", [["author_user_id", "eq", authorId], ["kind", "eq", "project"]], { limit: 500 });
   return rows.filter((r) => r.id !== postId && (r.first_posted_at || r.status === "waiting_review" || r.status === "rejected")).length;
 }
@@ -568,7 +569,10 @@ export async function submit(deps: Deps, caller: Caller, body: Row, flags: { pro
   }
   const answer = outcomeOf(t.ok, outcome, after);
   if (answer === "live" && startStatus !== "live") await mailPoster(deps, caller, st, after, "live", fields.title);
-  if (answer === "waiting_review") await mailPoster(deps, caller, st, after, "waiting", fields.title);
+  if (answer === "waiting_review") {
+    await mailPoster(deps, caller, st, after, "waiting", fields.title);
+    await noteOwner(deps, { kind: a.post.kind, pending: submission, rules: flaggedRules(out) });
+  }
   return { post: await summaryOf(deps, after, caller.user.id), outcome: answer, refusals: posterRefusals({ results: out.results }) };
 }
 
@@ -609,7 +613,10 @@ export async function renew(deps: Deps, caller: Caller, body: Row, flags: { proj
   }
   const answer = outcomeOf(t.ok, outcome, after);
   if (answer === "live") await mailPoster(deps, caller, st, after, "live", fields.title);
-  if (answer === "waiting_review") await mailPoster(deps, caller, st, after, "waiting", fields.title);
+  if (answer === "waiting_review") {
+    await mailPoster(deps, caller, st, after, "waiting", fields.title);
+    await noteOwner(deps, { kind: a.post.kind, pending: "renewal", rules: flaggedRules(out) });
+  }
   return { post: await summaryOf(deps, after, caller.user.id), outcome: answer, refusals: posterRefusals({ results: out.results }) };
 }
 
