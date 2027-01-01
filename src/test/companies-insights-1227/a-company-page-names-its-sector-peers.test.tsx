@@ -29,16 +29,16 @@ import "@/i18n";
 const rpc = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a), from: vi.fn(), functions: { invoke: vi.fn() } } }));
 
-import { SimilarCompaniesView, useSimilarCompanies, type SimilarRow } from "@/components/jobs/SimilarCompanies";
+import { SimilarCompaniesView, resetSectorPeers, useSimilarCompanies, type SimilarRow } from "@/components/jobs/SimilarCompanies";
 import {
   SECTOR_ASK, SECTOR_PEERS_MAX, nameKey, rankSectorPeers, readSectorPeers, sectorCandidates, wellKnownOf,
 } from "@/components/companies/sector-peers";
 import { WELL_KNOWN, KNOWN_CATEGORIES, type WellKnownEntry } from "@/components/companies/well-known";
-import type { DirectoryField } from "@/components/companies/directory-model";
+import { MOSTLY_SHARE, type DirectoryField } from "@/components/companies/directory-model";
 
 const ROOT = resolve(__dirname, "../../..");
 afterEach(() => cleanup());
-beforeEach(() => rpc.mockReset());
+beforeEach(() => { rpc.mockReset(); resetSectorPeers(); });
 
 const entry = (name: string, token: string, category: WellKnownEntry["category"] = "ai"): WellKnownEntry => ({ name, category, tier: 1, tokens: [token] });
 const LIST: WellKnownEntry[] = [
@@ -89,6 +89,7 @@ describe("who a well-known employer's page calls similar", () => {
     expect(peers.map((p) => p.name)).toEqual(["Databricks", "OpenAI", "Harvey", "Zoox", "Replit"]);
     expect(peers.find((p) => p.name === "OpenAI")!.shared).toEqual(["engineering", "sales"]);
     expect(peers.find((p) => p.name === "Zoox")!.tops).toEqual(["operations"]);
+    expect(peers.find((p) => p.name === "Zoox")!.topN).toBe(35);
   });
 
   it("a mix from fewer than ten roles is not trusted: listed after the ranked ones, with no field printed", () => {
@@ -140,34 +141,52 @@ describe("the one read a page sends", () => {
     expect(call).toHaveBeenCalledTimes(1);
   });
 
+  it("a board the list may not show is dropped before the read, so the next one takes its place (review L2)", async () => {
+    const call = vi.fn(async (_f: string, a?: Record<string, unknown>) => ({ data: (a!.p_tokens as string[]).map(raw), error: null }));
+    const peers = await readSectorPeers("anthropic", call, LIST, (t) => t !== "databricks");
+    expect((call.mock.calls[0][1] as { p_tokens: string[] }).p_tokens).not.toContain("databricks");
+    expect(peers!.map((p) => p.name)).toEqual(["OpenAI", "Harvey", "Zoox", "Replit"]);
+  });
+
   it("a failed read is null (the page keeps its field list), never an empty sector", async () => {
     expect(await readSectorPeers("anthropic", async () => ({ data: null, error: { message: "timeout" } }), LIST)).toBeNull();
     expect(await readSectorPeers("anthropic", async () => undefined, LIST)).toBeNull();
   });
 });
 
-const sectorRow = (company: string, token: string, tops: string[]): SimilarRow => ({
-  company, company_token: token, open_roles: 100, employees: null, employee_basis: null, category: tops[0] ?? "",
-  basis: "sector", sector: "ai", shared: tops, top: tops[0] ?? null, tops, read_at: "2027-01-01T10:19:28Z",
+const sectorRow = (company: string, token: string, tops: string[], topN: number | null = null, read: number | null = null): SimilarRow => ({
+  company, company_token: token, open_roles: 0, employees: null, employee_basis: null, category: tops[0] ?? "",
+  basis: "sector", sector: "ai", shared: tops, top: tops[0] ?? null, tops, top_n: topN, read_n: read, read_at: "2027-01-01T10:19:28Z",
 });
 const fieldRow = (company: string, token: string): SimilarRow => ({ company, company_token: token, open_roles: 40, employees: null, employee_basis: null, category: "engineering" });
 
 describe("what the list says", () => {
   it("sector rows: the sector's heading, one line on what similar means with its read day, each row's largest field, a link to the sector on /companies", () => {
-    render(<MemoryRouter><SimilarCompaniesView rows={[sectorRow("OpenAI", "openai", ["engineering"]), sectorRow("Harvey", "harvey", ["legal"]), sectorRow("Replit", "replit", [])]} variant="rail" /></MemoryRouter>);
+    render(<MemoryRouter><SimilarCompaniesView rows={[sectorRow("OpenAI", "openai", ["engineering"], 42, 207), sectorRow("Harvey", "harvey", ["legal"], 60, 103), sectorRow("Replit", "replit", [])]} variant="rail" /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "Similar employers in AI" })).toBeTruthy();
     const basis = document.querySelector('[data-similar-basis="sector"]')!;
-    expect(basis.textContent).toMatch(/^Similar here means: well-known employers we file under AI, as we do this one, those whose newest open roles share the most fields with its own first \(read .*2027\)\.$/);
+    expect(basis.textContent).toMatch(/^Similar here means: well-known employers we file under AI, as we do this one, ranked by how closely the fields of their newest open roles match this employer's own \(read .*2027\)\.$/);
     const why = [...document.querySelectorAll("[data-similar-why]")].map((e) => e.textContent);
     expect(why).toHaveLength(2);
-    expect(why[0]).toBe("Mostly Engineering & IT");
+    // Review H1: 42 of 207 is not "mostly"; 60 of 103 is.
+    expect(why[0]).toBe("Most often Engineering & IT");
     expect(why[1]).toMatch(/^Mostly Legal/);
     const link = document.querySelector("[data-similar-sector-link]")!;
     expect(link.getAttribute("href")).toBe("/companies?sector=ai#known-employers");
     expect(link.textContent).toBe("See every well-known employer in AI");
     expect(document.querySelector("[data-similar-field-link]")).toBeNull();
-    // The link's name is still the employer's name alone (the field line sits outside the name).
-    expect(screen.getByRole("link", { name: /^OpenAI/ })).toBeTruthy();
+    // The field line is part of the row's link, so its name carries the field too (review L7).
+    expect(screen.getByRole("link", { name: /^OpenAI\s*Most often Engineering & IT$/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Replit$/ })).toBeTruthy();
+  });
+
+  it("the row's cut is the directory tiles' own (over half is mostly; exactly half is not)", () => {
+    expect(MOSTLY_SHARE).toBe(0.5);
+    expect(readFileSync(resolve(ROOT, "src/components/jobs/SimilarCompanies.tsx"), "utf8")).toMatch(/const MOSTLY_SHARE = 0\.5;/);
+    render(<MemoryRouter><SimilarCompaniesView rows={[sectorRow("A Co", "a", ["sales"], 50, 100), sectorRow("B Co", "b", ["sales"], 51, 100)]} variant="rail" /></MemoryRouter>);
+    const why = [...document.querySelectorAll("[data-similar-why]")].map((e) => e.textContent);
+    expect(why[0]).toMatch(/^Most often /);
+    expect(why[1]).toMatch(/^Mostly /);
   });
 
   it("field rows: the field heading as before, and one line on what similar means there", () => {
@@ -208,6 +227,18 @@ describe("which list a page gets", () => {
     expect(result.current[0].basis).toBeUndefined();
   });
 
+  it("a later placement (the foot, when a posting opens) shows the same list without asking again (review L1)", async () => {
+    rpc.mockImplementation(answer(FIELD, "ok"));
+    const first = renderHook(() => useSimilarCompanies("anthropic"));
+    await waitFor(() => expect(first.result.current.length).toBeGreaterThanOrEqual(3));
+    const asked = rpc.mock.calls.filter((c) => c[0] === "get_company_directory_facts").length;
+    rpc.mockImplementation(answer(FIELD, "fail"));
+    const later = renderHook(() => useSimilarCompanies("anthropic"));
+    await waitFor(() => expect(later.result.current.length).toBeGreaterThanOrEqual(3));
+    expect(later.result.current.map((r) => r.company)).toEqual(first.result.current.map((r) => r.company));
+    expect(rpc.mock.calls.filter((c) => c[0] === "get_company_directory_facts").length).toBe(asked);
+  });
+
   it("a failed sector read keeps the field list", async () => {
     rpc.mockImplementation(answer(FIELD, "fail"));
     const { result } = renderHook(() => useSimilarCompanies("anthropic"));
@@ -218,6 +249,11 @@ describe("which list a page gets", () => {
 
 describe("the words and the wiring", () => {
   const KEYS = ["sectorTitle", "sectorBasis", "sectorBasisOn", "fieldBasis", "sectorLink"];
+  it("the line says how the list is ranked, not a count of shared fields (review M2)", () => {
+    const en = JSON.parse(readFileSync(resolve(ROOT, "src/i18n/shards/company/en.json"), "utf8")).companyProfile.similar;
+    expect(en.sectorBasis).not.toMatch(/most fields/);
+    expect(en.sectorBasis).toMatch(/how closely the fields of their newest open roles match/);
+  });
   it("every new line is in all nine company shards, with its placeholders, and none says startup", () => {
     const en = JSON.parse(readFileSync(resolve(ROOT, "src/i18n/shards/company/en.json"), "utf8")).companyProfile.similar;
     for (const lng of ["en", "en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"]) {
@@ -239,7 +275,10 @@ describe("the words and the wiring", () => {
   it("/companies opens the sector rail a link names, and only a real sector", () => {
     const code = readFileSync(resolve(ROOT, "src/pages/Companies.tsx"), "utf8");
     expect(code).toMatch(/const SECTOR_PARAM = "sector";/);
-    expect(code).toMatch(/if \(!sectorAsked \|\| !\(KNOWN_CATEGORIES as readonly string\[\]\)\.includes\(sectorAsked\)\) return;\s*setKnownCategory\(sectorAsked as KnownCategory\);/);
+    expect(code).toMatch(/if \(\(KNOWN_CATEGORIES as readonly string\[\]\)\.includes\(sectorAsked\)\) \{\s*setKnownCategory\(sectorAsked as KnownCategory\);/);
+    // Review L8: the parameter is dropped once applied; review M1: the scroll waits for the section to mount.
+    expect(code).toMatch(/next\.delete\(SECTOR_PARAM\);\s*setSearchParams\(next, \{ replace: true \}\);/);
+    expect(code).toMatch(/if \(!sectorScrollPending\.current \|\| !knownMounted\) return;/);
     const kn = readFileSync(resolve(ROOT, "src/components/companies/KnownEmployers.tsx"), "utf8");
     expect(kn).toContain('id="known-employers"');
   });

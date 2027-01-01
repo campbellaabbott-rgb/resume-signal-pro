@@ -384,8 +384,8 @@
       "title": "Nagha-hire din sa {{field}} (kahit anong bansa)",
       "fieldLink": "Tingnan ang lahat ng trabaho sa {{field}}",
       "sectorTitle": "Mga katulad na employer sa {{sector}}",
-      "sectorBasis": "Ang katulad dito ay: mga kilalang employer na inilalagay namin sa {{sector}}, gaya nito, una ang mga may pinakamaraming larangang kapareho ng pinakabago nitong bukas na role.",
-      "sectorBasisOn": "Ang katulad dito ay: mga kilalang employer na inilalagay namin sa {{sector}}, gaya nito, una ang mga may pinakamaraming larangang kapareho ng pinakabago nitong bukas na role (binasa noong {{date}}).",
+      "sectorBasis": "Ang katulad dito ay: mga kilalang employer na inilalagay namin sa {{sector}}, gaya nito, nakaayos ayon sa kung gaano kalapit ang mga larangan ng sarili nilang pinakabagong bukas na role sa mga larangan ng employer na ito.",
+      "sectorBasisOn": "Ang katulad dito ay: mga kilalang employer na inilalagay namin sa {{sector}}, gaya nito, nakaayos ayon sa kung gaano kalapit ang mga larangan ng sarili nilang pinakabagong bukas na role sa mga larangan ng employer na ito (binasa noong {{date}}).",
       "fieldBasis": "Ang katulad dito ay: ang mga employer na may pinakamaraming bukas na role sa {{field}}, ang pinakamalaking larangan ng employer na ito, bawat isa binasa mula sa sarili nitong hiring system.",
       "sectorLink": "Tingnan ang bawat kilalang employer sa {{sector}}"
     },

@@ -411,8 +411,8 @@
       "title": "Recrutent aussi en {{field}} (tous pays)",
       "fieldLink": "Voir tous les emplois en {{field}}",
       "sectorTitle": "Employeurs similaires en {{sector}}",
-      "sectorBasis": "Similaire signifie ici : des employeurs connus que nous classons en {{sector}}, comme celui-ci, d'abord ceux dont les offres ouvertes les plus récentes partagent le plus de domaines avec les siennes.",
-      "sectorBasisOn": "Similaire signifie ici : des employeurs connus que nous classons en {{sector}}, comme celui-ci, d'abord ceux dont les offres ouvertes les plus récentes partagent le plus de domaines avec les siennes (lu le {{date}}).",
+      "sectorBasis": "Similaire signifie ici : des employeurs connus que nous classons en {{sector}}, comme celui-ci, classés selon la proximité entre les domaines de leurs offres ouvertes les plus récentes et ceux de cet employeur.",
+      "sectorBasisOn": "Similaire signifie ici : des employeurs connus que nous classons en {{sector}}, comme celui-ci, classés selon la proximité entre les domaines de leurs offres ouvertes les plus récentes et ceux de cet employeur (lu le {{date}}).",
       "fieldBasis": "Similaire signifie ici : les employeurs qui ont le plus d'offres ouvertes en {{field}}, le plus grand domaine de cet employeur, chacun lu dans son propre système de recrutement.",
       "sectorLink": "Voir tous les employeurs connus en {{sector}}"
     },

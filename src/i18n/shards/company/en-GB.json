@@ -384,8 +384,8 @@
       "title": "Also hiring in {{field}} (any country)",
       "fieldLink": "See all {{field}} jobs",
       "sectorTitle": "Similar employers in {{sector}}",
-      "sectorBasis": "Similar here means: well-known employers we file under {{sector}}, as we do this one, those whose newest open roles share the most fields with its own first.",
-      "sectorBasisOn": "Similar here means: well-known employers we file under {{sector}}, as we do this one, those whose newest open roles share the most fields with its own first (read {{date}}).",
+      "sectorBasis": "Similar here means: well-known employers we file under {{sector}}, as we do this one, ranked by how closely the fields of their newest open roles match this employer's own.",
+      "sectorBasisOn": "Similar here means: well-known employers we file under {{sector}}, as we do this one, ranked by how closely the fields of their newest open roles match this employer's own (read {{date}}).",
       "fieldBasis": "Similar here means: the employers with the most open roles in {{field}}, this employer's largest field, each read from its own hiring system.",
       "sectorLink": "See every well-known employer in {{sector}}"
     },

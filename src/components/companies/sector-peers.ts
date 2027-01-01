@@ -98,6 +98,8 @@ export interface SectorPeer {
   top: string | null;
   /** What the row prints: the peer's own largest fields, at most SECTOR_ROW_FIELDS, in its order ([] when not trusted). */
   tops: string[];
+  /** Roles read in `top`, so the row can say "Mostly" only over half (MOSTLY_SHARE), else "Most often". */
+  topN: number | null;
   /** Roles read (its newest dated open roles) and when: the basis of `shared`. */
   read: number;
   readAt: string | null;
@@ -141,7 +143,7 @@ export function rankSectorPeers(
       shared.push(field);
     }
     const trusted = f.read >= TILE_MIN_READ;
-    rows.push({ name: e.name, token, sector: e.category, shared, top: trusted ? f.fields[0]?.field ?? null : null, tops: trusted ? f.fields.slice(0, SECTOR_ROW_FIELDS).map((x) => x.field) : [], read: f.read, readAt: f.readAt ?? null, overlap, at: trusted ? at : candidates.length + at });
+    rows.push({ name: e.name, token, sector: e.category, shared, top: trusted ? f.fields[0]?.field ?? null : null, tops: trusted ? f.fields.slice(0, SECTOR_ROW_FIELDS).map((x) => x.field) : [], topN: trusted ? f.fields[0]?.n ?? null : null, read: f.read, readAt: f.readAt ?? null, overlap, at: trusted ? at : candidates.length + at });
   });
   // Untrusted mixes have overlap 0 and sort after every trusted one with 0 (their `at` is pushed past the list).
   rows.sort((a, b) => b.overlap - a.overlap || a.at - b.at);
@@ -156,10 +158,16 @@ type Rpc = (fn: string, args?: Record<string, unknown>) => PromiseLike<{ data?: 
  * list (the page keeps its field list) or when the read failed; [] when the
  * sector has too few employers hiring; else the ranked peers.
  */
-export async function readSectorPeers(token: string, rpc: Rpc, entries: readonly WellKnownEntry[] = WELL_KNOWN): Promise<SectorPeer[] | null> {
+export async function readSectorPeers(
+  token: string,
+  rpc: Rpc,
+  entries: readonly WellKnownEntry[] = WELL_KNOWN,
+  /** A board the list may show at all (the page's own rule: no federal listing site, no shared name); asked before ranking, so a dropped board is replaced, not lost (review L2). */
+  shown: (token: string) => boolean = () => true,
+): Promise<SectorPeer[] | null> {
   const own = wellKnownOf(token, entries);
   if (!own) return null;
-  const candidates = sectorCandidates(own, entries);
+  const candidates = sectorCandidates(own, entries).filter((e) => shown(e.tokens[0]));
   if (candidates.length < SECTOR_PEERS_MIN) return [];
   const res = await rpc("get_company_directory_facts", { p_tokens: [token, ...candidates.map((e) => e.tokens[0])], p_category: null, p_open_for: null });
   if (!res || res.error || !Array.isArray(res.data)) return null;

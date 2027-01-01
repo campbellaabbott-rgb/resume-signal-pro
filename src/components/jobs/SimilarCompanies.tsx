@@ -31,9 +31,10 @@
 // most open roles in the page's largest field, so a broad field gave every
 // page the same few big employers (Anthropic's page: Accenture, AECOM,
 // Leidos). A page whose board is on the directory's well-known list now lists
-// the other well-known employers in its sector instead, those whose newest
-// roles share the most fields with its own first (sector-peers.ts, read
-// lazily with the well-known list), each row saying which fields it shares;
+// the other well-known employers in its sector instead, ranked by how closely
+// the field mix of their newest roles matches its own (sector-peers.ts, read
+// lazily with the well-known list), each row naming its largest field
+// ("Mostly" only over half, else "Most often", the directory tiles' rule);
 // the list links the sector on /companies. Any other page, a sector with too
 // few employers hiring, or a failed read keeps the field list. Either list
 // says in one line what "similar" means.
@@ -122,11 +123,16 @@ export interface SimilarRow {
   top?: string | null;
   /** Sector rows: what the row prints, its own largest field(s) (SECTOR_ROW_FIELDS), in its order. */
   tops?: string[];
+  /** Sector rows: roles read in tops[0], and roles read, for "Mostly" (over half) or "Most often" (review H1). */
+  top_n?: number | null;
+  read_n?: number | null;
   /** Sector rows: when its newest roles were read (the basis of `shared`). */
   read_at?: string | null;
 }
 
 const PLAIN_DATE = /^\d{4}-\d{2}-\d{2}/;
+/** The directory's "Mostly" cut (directory-model.ts MOSTLY_SHARE), copied here so this module does not load the directory model; a test holds them equal. */
+const MOSTLY_SHARE = 0.5;
 
 /**
  * A ROW THE LIST MAY SHOW UNDER "companies … from their own career systems"
@@ -140,8 +146,12 @@ export const similarRowShown = (r: SimilarRow): boolean =>
   !!r && typeof r.company === "string" && typeof r.company_token === "string" && !isUsajobsBoard(r.company_token, null) && !isCollidedToken(r.company_token);
 
 /** get_similar_companies for one token, asked once while in flight. Empty until it answers, and on failure. */
+const NO_ROWS: SimilarRow[] = [];
 function useFieldSimilar(companyToken: string | null | undefined, enabled: boolean, limit: number): SimilarRow[] {
-  const [rows, setRows] = useState<SimilarRow[]>([]);
+  const [answer, setAnswer] = useState<{ token: string; rows: SimilarRow[] }>({ token: "", rows: [] });
+  // Rows answered for another token are never shown (review L4).
+  const rows = answer.token === companyToken ? answer.rows : NO_ROWS;
+  const setRows = (r: SimilarRow[]) => setAnswer({ token: companyToken ?? "", rows: r });
   useEffect(() => {
     let cancelled = false;
     setRows([]);
@@ -171,6 +181,16 @@ export const SECTOR_WAIT_MS = 6000;
 type SectorRead = { token: string; rows: SimilarRow[] | null };
 
 /**
+ * A token's settled sector answer, kept for the page's lifetime (review L1):
+ * the foot list mounts only when a posting opens, long after the rail's read
+ * settled, and must show the same list, not ask again and maybe time out into
+ * the field list. Timeouts are kept too, for the same reason.
+ */
+const sectorSettled = new Map<string, SimilarRow[] | null>();
+/** Test hook: forget every settled answer. */
+export function resetSectorPeers(): void { sectorSettled.clear(); }
+
+/**
  * The sector peers for one token (sector-peers.ts, loaded lazily with the
  * well-known list): undefined while asked, null for "use the field list" (not
  * a well-known board, too few hiring, a failed or late read), else the rows.
@@ -179,24 +199,28 @@ function useSectorSimilar(companyToken: string | null | undefined, enabled: bool
   const [read, setRead] = useState<SectorRead | null>(null);
   useEffect(() => {
     let settled = false;
-    setRead(null);
-    if (!companyToken || !enabled) return;
+    if (!companyToken || !enabled) { setRead(null); return; }
     const token = companyToken;
+    if (sectorSettled.has(token)) { setRead({ token, rows: sectorSettled.get(token)! }); return; }
+    setRead(null);
     const land = (rows: SimilarRow[] | null) => {
       if (settled) return;
       settled = true;
-      setRead({ token, rows });
+      if (!sectorSettled.has(token)) sectorSettled.set(token, rows);
+      setRead({ token, rows: sectorSettled.get(token)! });
     };
     const timer = setTimeout(() => land(null), SECTOR_WAIT_MS);
     inflight(`sector_peers:${token}`, async () => {
       const m = await import("@/components/companies/sector-peers");
       return m.readSectorPeers(token, (f, a) => (supabase as unknown as {
         rpc: (f: string, a?: Record<string, unknown>) => PromiseLike<{ data?: unknown; error?: unknown }>;
-      }).rpc(f, a));
+      }).rpc(f, a), undefined, (tok) => similarRowShown({ company: "x", company_token: tok } as SimilarRow));
     }).then((peers) => {
+      // open_roles is left at 0 with no as-of, so it never prints: `read` is a sample size, not the open-role count (review L3).
       const rows = (peers ?? []).map((p): SimilarRow => ({
-        company: p.name, company_token: p.token, open_roles: p.read, employees: null, employee_basis: null,
-        category: p.shared[0] ?? p.top ?? "", basis: "sector", sector: p.sector, shared: p.shared, top: p.top, tops: p.tops, read_at: p.readAt,
+        company: p.name, company_token: p.token, open_roles: 0, employees: null, employee_basis: null,
+        category: p.shared[0] ?? p.top ?? "", basis: "sector", sector: p.sector, shared: p.shared, top: p.top, tops: p.tops,
+        top_n: p.topN, read_n: p.read, read_at: p.readAt,
       })).filter(similarRowShown);
       land(rows.length >= 3 ? rows : null);
     }).catch(() => land(null));
@@ -217,7 +241,7 @@ export function useSimilarCompanies(companyToken: string | null | undefined, ena
   const field = useFieldSimilar(companyToken, enabled, limit);
   const sector = useSectorSimilar(companyToken, enabled);
   return useMemo(() => {
-    if (sector === undefined) return [];
+    if (sector === undefined) return NO_ROWS;
     if (sector && sector.length) return sector.slice(0, limit);
     return field;
   }, [sector, field, limit]);
@@ -281,8 +305,8 @@ export function SimilarCompaniesView({ rows, variant = "page", limit, headingLev
       <p className="text-meta text-muted-foreground mt-0.5 mb-2" data-similar-basis={sector ? "sector" : "field"}>
         {sector
           ? readOn
-            ? t("companyProfile.similar.sectorBasisOn", "Similar here means: well-known employers we file under {{sector}}, as we do this one, those whose newest open roles share the most fields with its own first (read {{date}}).", { sector: sectorLabel, date: fmtDate(readOn, { lng: lang }) })
-            : t("companyProfile.similar.sectorBasis", "Similar here means: well-known employers we file under {{sector}}, as we do this one, those whose newest open roles share the most fields with its own first.", { sector: sectorLabel })
+            ? t("companyProfile.similar.sectorBasisOn", "Similar here means: well-known employers we file under {{sector}}, as we do this one, ranked by how closely the fields of their newest open roles match this employer's own (read {{date}}).", { sector: sectorLabel, date: fmtDate(readOn, { lng: lang }) })
+            : t("companyProfile.similar.sectorBasis", "Similar here means: well-known employers we file under {{sector}}, as we do this one, ranked by how closely the fields of their newest open roles match this employer's own.", { sector: sectorLabel })
           : t("companyProfile.similar.fieldBasis", "Similar here means: the employers with the most open roles in {{field}}, this employer's largest field, each read from its own hiring system.", { field })}
       </p>
       <ul
@@ -300,9 +324,13 @@ export function SimilarCompaniesView({ rows, variant = "page", limit, headingLev
           const counted = typeof r.open_roles === "number" && typeof r.open_roles_as_of === "string" && PLAIN_DATE.test(r.open_roles_as_of);
           // A sector row says what the employer hires for most, from the same read that ranked it (round 18),
           // so a reader can tell OpenAI's mix from Harvey's at a glance.
-          const why = r.basis === "sector" && r.tops && r.tops.length
-            ? t("companyProfile.directory.mostlyField", "Mostly {{field}}", { field: t(`jobsPage.categories.${r.tops[0]}`, r.tops[0]) })
-            : null;
+          // "Mostly" only when that field is over half the roles read, the directory tiles' own rule
+          // (MOSTLY_SHARE, review H1); else "Most often".
+          const topLabel = r.basis === "sector" && r.tops && r.tops.length ? t(`jobsPage.categories.${r.tops[0]}`, r.tops[0]) : null;
+          const mostly = typeof r.top_n === "number" && typeof r.read_n === "number" && r.read_n > 0 && r.top_n / r.read_n > MOSTLY_SHARE;
+          const why = topLabel === null ? null
+            : mostly ? t("companyProfile.directory.mostlyField", "Mostly {{field}}", { field: topLabel })
+            : t("companyProfile.directory.mostOftenField", "Most often {{field}}", { field: topLabel });
           return (
             <li key={r.company_token}>
               <Link

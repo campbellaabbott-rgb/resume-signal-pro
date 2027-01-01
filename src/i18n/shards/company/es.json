@@ -411,8 +411,8 @@
       "title": "También contratan en {{field}} (cualquier país)",
       "fieldLink": "Ver todos los empleos de {{field}}",
       "sectorTitle": "Empleadores similares en {{sector}}",
-      "sectorBasis": "Similar aquí significa: empleadores conocidos que clasificamos en {{sector}}, como a este, primero los que tienen más áreas en común con sus vacantes abiertas más recientes.",
-      "sectorBasisOn": "Similar aquí significa: empleadores conocidos que clasificamos en {{sector}}, como a este, primero los que tienen más áreas en común con sus vacantes abiertas más recientes (leído el {{date}}).",
+      "sectorBasis": "Similar aquí significa: empleadores conocidos que clasificamos en {{sector}}, como a este, ordenados según cuánto se parecen las áreas de sus propias vacantes abiertas más recientes a las de este empleador.",
+      "sectorBasisOn": "Similar aquí significa: empleadores conocidos que clasificamos en {{sector}}, como a este, ordenados según cuánto se parecen las áreas de sus propias vacantes abiertas más recientes a las de este empleador (leído el {{date}}).",
       "fieldBasis": "Similar aquí significa: los empleadores con más vacantes abiertas en {{field}}, el área más grande de este empleador, cada uno leído de su propio sistema de contratación.",
       "sectorLink": "Ver todos los empleadores conocidos en {{sector}}"
     },

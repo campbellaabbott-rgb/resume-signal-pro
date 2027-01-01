@@ -411,8 +411,8 @@
       "title": "Também a contratar em {{field}} (qualquer país)",
       "fieldLink": "Ver todas as vagas em {{field}}",
       "sectorTitle": "Empregadores semelhantes em {{sector}}",
-      "sectorBasis": "Semelhante aqui significa: empregadores conhecidos que classificamos em {{sector}}, como este, primeiro os que têm mais áreas em comum com as suas vagas abertas mais recentes.",
-      "sectorBasisOn": "Semelhante aqui significa: empregadores conhecidos que classificamos em {{sector}}, como este, primeiro os que têm mais áreas em comum com as suas vagas abertas mais recentes (lido em {{date}}).",
+      "sectorBasis": "Semelhante aqui significa: empregadores conhecidos que classificamos em {{sector}}, como este, ordenados pela proximidade entre as áreas das suas próprias vagas abertas mais recentes e as deste empregador.",
+      "sectorBasisOn": "Semelhante aqui significa: empregadores conhecidos que classificamos em {{sector}}, como este, ordenados pela proximidade entre as áreas das suas próprias vagas abertas mais recentes e as deste empregador (lido em {{date}}).",
       "fieldBasis": "Semelhante aqui significa: os empregadores com mais vagas abertas em {{field}}, a maior área deste empregador, cada um lido do seu próprio sistema de contratação.",
       "sectorLink": "Ver todos os empregadores conhecidos em {{sector}}"
     },

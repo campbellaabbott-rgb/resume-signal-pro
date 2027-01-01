@@ -128,8 +128,8 @@ export function companyPeersHtml({ peers, field, fieldLabel, heading, linkText, 
  * peers (src/components/companies/sector-peers.ts): the other well-known
  * employers the directory files under the same sector (well-known.ts
  * `category`, set per employer for the /companies sector rails; no peer list
- * is typed anywhere), those whose roles fall in the most of the same fields
- * first. The bake prints the same kind of list from what it holds: each
+ * is typed anywhere), ranked by how closely their field mix matches the page's
+ * The bake prints the same kind of list from what it holds: each
  * candidate by its first board that has an INDEXABLE employer page (so the
  * page links only indexed pages), its field mix from that page's field counts
  * (landerFieldCounts: the fields its board holds roles in, with counts).
@@ -155,10 +155,10 @@ function mixOfCounts(counts) {
   const rows = (Array.isArray(counts) ? counts : []).filter((r) => r && typeof r.category === "string" && r.category !== "other" && typeof r.n === "number" && Number.isFinite(r.n) && r.n > 0);
   const total = rows.reduce((t, r) => t + r.n, 0);
   const mix = new Map();
-  if (total < SECTOR_MIN_COUNTED) return { mix, top: null };
+  if (total < SECTOR_MIN_COUNTED) return { mix, top: null, topShare: null };
   for (const r of rows) mix.set(r.category, (mix.get(r.category) ?? 0) + r.n / total);
   const top = rows.reduce((best, r) => (!best || r.n > best.n ? r : best), null);
-  return { mix, top: top ? top.category : null };
+  return { mix, top: top ? top.category : null, topShare: top ? top.n / total : null };
 }
 
 /**
@@ -188,28 +188,35 @@ export function sectorPeers({ token, wellKnown, pageFor, max = COMPANY_PEERS_MAX
     let overlap = 0;
     for (const [f, s] of theirs.mix) if (mine.has(f)) overlap += Math.min(s, mine.get(f));
     const trusted = theirs.mix.size > 0;
-    rows.push({ token: tok, name: e.name, href: page.href, sector: e.category, top: theirs.top, overlap, at: trusted ? at : list.length + at });
+    rows.push({ token: tok, name: e.name, href: page.href, sector: e.category, top: theirs.top, topShare: theirs.topShare, overlap, at: trusted ? at : list.length + at });
   });
   rows.sort((a, b) => b.overlap - a.overlap || a.at - b.at);
   const out = rows.slice(0, max).map(({ at: _at, overlap: _o, ...r }) => r);
   return out.length >= COMPANY_PEERS_MIN ? out : [];
 }
 
+/** The directory tiles' "Mostly" cut (directory-model.ts MOSTLY_SHARE): over half, else "Most often" (review H1). */
+export const SECTOR_MOSTLY_SHARE = 0.5;
+
 /**
- * The sector block, or "" with no peers. `heading`, `linkText` and `mostly`
- * (a function of a field label) arrive as the company shard's English words,
- * React's; `labelOf` names a field; `readOn` is the bake's day.
+ * The sector block, or "" with no peers. Every sentence arrives already in
+ * the company shard's English, React's words: `heading`, `basis` (what
+ * "similar" means, with the day), `linkText`; `mostly(label)` and
+ * `mostOften(label)` word a row's largest field, "Mostly" only over
+ * SECTOR_MOSTLY_SHARE of its counted roles; `labelOf` names a field.
  */
-export function sectorPeersHtml({ peers, sector, sectorLabel, heading, linkText, mostly, labelOf, readOn, esc }) {
+export function sectorPeersHtml({ peers, sector, heading, basis, linkText, mostly, mostOften, labelOf, esc }) {
   if (!Array.isArray(peers) || peers.length === 0 || !sector) return "";
-  const label = esc(sectorLabel);
   const rows = peers
-    .map((p) => `<li><a href="${esc(p.href)}">${esc(p.name)}</a>${p.top ? ` — ${esc(mostly(labelOf(p.top)))}` : ""}</li>`)
+    .map((p) => {
+      const field = p.top ? (typeof p.topShare === "number" && p.topShare > SECTOR_MOSTLY_SHARE ? mostly : mostOften)(labelOf(p.top)) : "";
+      return `<li><a href="${esc(p.href)}">${esc(p.name)}</a>${field ? ` — ${esc(field)}` : ""}</li>`;
+    })
     .join("");
   return `
           <section data-company-peers="sector">
           <h2>${esc(heading)}</h2>
-          <p>Similar here means: other well-known employers our companies directory files under ${label}, as it does this one, those whose open roles fall in the most of the same fields first${readOn ? `, read ${esc(readOn)}` : ""}. Each employer links its own page on this site; fields are our own sorting of each posting's title, never a label the employer applied.</p>
+          <p>${esc(basis)} Each employer links its own page on this site; fields are our own sorting of each posting's title, never a label the employer applied.</p>
           <ul>${rows}</ul>
           <p><a href="/companies?sector=${encodeURIComponent(sector)}">${esc(linkText)}</a></p>
           </section>`;

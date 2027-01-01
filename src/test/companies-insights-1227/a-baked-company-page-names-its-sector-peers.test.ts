@@ -64,22 +64,24 @@ describe("which employers a well-known employer's baked page names", () => {
 describe("what the sector block prints", () => {
   const peers = sectorPeers({ token: "anthropic", wellKnown: WK, pageFor });
   const html = sectorPeersHtml({
-    peers, sector: "ai", sectorLabel: "AI", readOn: "2027-01-01", esc,
-    heading: "Similar employers in AI", linkText: "See every well-known employer in AI",
-    mostly: (f: string) => `Mostly ${f}`, labelOf: (f: string) => (f === "engineering" ? "Engineering & IT" : f),
+    peers, sector: "ai", esc,
+    heading: "Similar employers in AI", basis: "Similar here means: X (read 2027-01-01).", linkText: "See every well-known employer in AI",
+    mostly: (f: string) => `Mostly ${f}`, mostOften: (f: string) => `Most often ${f}`, labelOf: (f: string) => (f === "engineering" ? "Engineering & IT" : f),
   });
 
   it("the shard's heading, one line on what similar means with its day, each employer's page and largest field, the sector on /companies", () => {
     expect(html).toContain('data-company-peers="sector"');
     expect(html).toContain("<h2>Similar employers in AI</h2>");
-    expect(html).toMatch(/Similar here means: other well-known employers our companies directory files under AI, as it does this one, those whose open roles fall in the most of the same fields first, read 2027-01-01\./);
-    expect(html).toContain('<li><a href="/jobs/company/openai">OpenAI</a> — Mostly Engineering &amp; IT</li>');
+    expect(html).toContain("<p>Similar here means: X (read 2027-01-01). Each employer links");
+    // Review H1: OpenAI's 42 of 98 is not over half; Zoox's 35 of 35 is.
+    expect(html).toContain('<li><a href="/jobs/company/openai">OpenAI</a> — Most often Engineering &amp; IT</li>');
+    expect(html).toContain('<li><a href="/jobs/company/zoox">Zoox</a> — Mostly operations</li>');
     expect(html).toContain('<li><a href="/jobs/company/replit">Replit</a></li>');
     expect(html).toContain('<a href="/companies?sector=ai">See every well-known employer in AI</a>');
   });
 
   it("nothing without peers or a sector", () => {
-    const args = { sectorLabel: "AI", heading: "h", linkText: "l", mostly: (f: string) => f, labelOf: (f: string) => f, readOn: null, esc };
+    const args = { heading: "h", basis: "b", linkText: "l", mostly: (f: string) => f, mostOften: (f: string) => f, labelOf: (f: string) => f, esc };
     expect(sectorPeersHtml({ ...args, peers: [], sector: "ai" })).toBe("");
     expect(sectorPeersHtml({ ...args, peers, sector: null })).toBe("");
   });
@@ -89,8 +91,10 @@ describe("what the sector block prints", () => {
     expect(shard.similar.sectorTitle).toBe("Similar employers in {{sector}}");
     expect(shard.similar.sectorLink).toBe("See every well-known employer in {{sector}}");
     expect(shard.directory.mostlyField).toBe("Mostly {{field}}");
+    expect(shard.directory.mostOftenField).toBe("Most often {{field}}");
+    expect(shard.similar.sectorBasisOn).toContain("{{date}}");
     const react = readFileSync(resolve(ROOT, "src/components/jobs/SimilarCompanies.tsx"), "utf8");
-    for (const k of ["companyProfile.similar.sectorTitle", "companyProfile.similar.sectorLink", "companyProfile.directory.mostlyField"]) expect(react).toContain(`t("${k}"`);
+    for (const k of ["companyProfile.similar.sectorTitle", "companyProfile.similar.sectorBasisOn", "companyProfile.similar.sectorLink", "companyProfile.directory.mostlyField", "companyProfile.directory.mostOftenField"]) expect(react).toContain(`t("${k}"`);
   });
 
   it("no word the seeker pages may not say", () => {
