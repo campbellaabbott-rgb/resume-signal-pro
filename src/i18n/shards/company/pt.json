@@ -341,8 +341,9 @@
       "floorPooled_many": "Base típica da faixa salarial indicada: {{amount}} · mediana de {{m}} anúncios em {{currency}} em todo o sistema de recrutamento desta empresa",
       "floorPooled_other": "Base típica da faixa salarial indicada: {{amount}} · mediana de {{m}} anúncios em {{currency}} em todo o sistema de recrutamento desta empresa",
       "read": "lido a {{date}}",
-      "stated": "Salário indicado em {{k}} de {{n}} anúncios",
-      "title": "Salário"
+      "title": "Salário",
+      "statedNewest": "Salário informado em {{k}} das {{n}} vagas abertas datadas mais recentes, lido {{ago}}.",
+      "statedNewestBoards": "Salário informado em {{k}} das {{n}} vagas abertas datadas mais recentes nos seus {{boards}} portais, lido {{ago}}."
     },
     "perks": {
       "basis": "Lido do texto dos seus próprios anúncios abertos escritos em inglês; anúncios noutras línguas ainda não são lidos. Um visto significa que pelo menos {{strongPct}}% dos anúncios que conseguimos ler nesse país o indicam; um ponto significa que pelo menos {{minK}} de pelo menos {{minN}} anúncios, e pelo menos {{minPct}}%, o indicam. Só mostramos benefícios cuja leitura conferimos. «Pelo menos» porque o nosso leitor pode falhar uma menção.",

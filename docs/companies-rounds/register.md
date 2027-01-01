@@ -358,3 +358,23 @@ never answers blanked the figure; both fixed with tests that failed first), 6 LO
 Left: L6 (a board instance reused on Back to its own entry with another company could show the
 previous company's state for one frame), L8 partly (no Companies.tsx page test of the kept store).
 No new route: no ROUTE_EVENTS / analytics_landing_path / worker change, no worker redeploy.
+
+## Round 15 (2026-12-31, feat/1231-companies-r15, on r14)
+
+- Company page Watch over a watch that sends no email (digest_opt_in false): switched on to the
+  daily mail with no second row, under any name, and the toast says "Watching ..." (as /companies'
+  Follow does). A same-name clash widens a silent plain watch and switches it on in one write; a
+  mailing one is only widened ("already watching"). /companies' Follow's same-name path does the same
+  ("saved"). A throw while switching on toasts the failure and never falls through to an insert.
+- r14 L6 closed: the curve/growth settled flags and the rail's timed-out wait are named for their
+  company (useSettledFor; useRailSettled keyed) and forgotten when the company changes.
+- Pay on the company page, from get_company_directory_facts over the boards the page counts (after
+  the landers manifest settles): a share figure + meter, "Pay stated on k of its n newest dated open
+  roles, read <ago>" (a group: "... of the n newest dated open roles across its B boards"), and the
+  posted pay range (median stated yearly min / max over its own count, single board only). The
+  intel "typical bottom" line prints only when no range does. Share >= 10 roles read, range >= 5
+  roles, no reading without a read time, never 0%/100% beside a count that says otherwise.
+- r14 L8 closed: page-level tests of /companies' kept-company store.
+
+Review (one independent reviewer): 0 HIGH, 1 MEDIUM (M1 group wording, fixed), 6 LOW (L2-L7 fixed).
+No new route: no ROUTE_EVENTS / analytics_landing_path / worker change, no worker redeploy.

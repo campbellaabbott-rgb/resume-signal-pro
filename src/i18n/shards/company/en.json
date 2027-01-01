@@ -321,8 +321,9 @@
       "floorPooled_one": "Typical bottom of the stated pay range: {{amount}} · median across {{m}} {{currency}} posting on this employer's whole hiring system",
       "floorPooled_other": "Typical bottom of the stated pay range: {{amount}} · median across {{m}} {{currency}} postings on this employer's whole hiring system",
       "read": "read {{date}}",
-      "stated": "Pay stated on {{k}} of {{n}} postings",
-      "title": "Pay"
+      "title": "Pay",
+      "statedNewest": "Pay stated on {{k}} of its {{n}} newest dated open roles, read {{ago}}.",
+      "statedNewestBoards": "Pay stated on {{k}} of the {{n}} newest dated open roles across its {{boards}} boards, read {{ago}}."
     },
     "perks": {
       "basis": "Read from the text of their own open postings written in English; postings in other languages are not read yet. A check means at least {{strongPct}}% of the postings we could read in that country state it; a dot means at least {{minK}} of at least {{minN}} postings, and at least {{minPct}}%, do. We list only perks whose reading we have checked. \"At least\" because our reader can miss a mention.",

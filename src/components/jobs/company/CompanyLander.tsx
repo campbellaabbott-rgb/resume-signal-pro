@@ -22,7 +22,7 @@
 // the header's countries and the About sections' pay line both read that one
 // answer, the header by a prop and the rail and accordion through
 // IntelScopeContext.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { datedHeadcount } from "@/lib/headcount";
 import { useTranslation } from "react-i18next";
@@ -45,13 +45,15 @@ import { landerManifestSettled, useCompanyBoardHref } from "@/lib/seo/lander-man
 import { CompanyEmptyState } from "./CompanyEmptyState";
 import { AboutEmployerAccordion, AboutEmployerRail, type AboutEmployerProps, type CompanyProfileData } from "./AboutEmployer";
 import type { HiringRecordInput } from "./HiringRecordCard";
-import type { PayStated } from "./PaySummary";
+import { payStatedFromFacts, type PayStated } from "./PaySummary";
+import { sumFacts } from "@/components/companies/directory-model";
+import { useDirectoryFacts } from "@/components/companies/use-directory-facts";
 import { IntelScopeContext, intelScope } from "./pooled-scope";
 
 export type { CompanyProfileData } from "./AboutEmployer";
 
 /** The employer readers for one token, gated by the model's sections. */
-export function useCompanyProfile(token: string | null | undefined, model: LanderModel): CompanyProfileData {
+export function useCompanyProfile(token: string | null | undefined, model: LanderModel, scope?: readonly string[] | null): CompanyProfileData {
   const s = model.sections;
   const employer = model.variant !== "collision" && model.variant !== "uncarried";
   const intel = useCompanyIntel(token, employer);
@@ -59,8 +61,31 @@ export function useCompanyProfile(token: string | null | undefined, model: Lande
   const financials = useCompanyFinancials(token, employer && s.sec);
   const lca = useLcaFiledWages(token, null, null, employer && s.publicRecords && !s.hiringRecordFloorOnly);
   const similar = useSimilarCompanies(token, employer && s.similar, 6);
-  return { intel, perks, financials, lca, similar };
+  const payRead = useBoardPayRead(token, scope, employer && s.pay);
+  return { intel, perks, financials, lca, similar, payRead };
 }
+
+/**
+ * PAY ON THE COMPANY PAGE, FROM THE NEWEST ROLES (round 15): the directory's
+ * facts reader for the boards the page counts (its scope, else its own
+ * board), summed as the directory sums a group. Nothing until every board
+ * answered; a failed or missing reader leaves the section to the intel
+ * reader's line, never a guess.
+ */
+function useBoardPayRead(token: string | null | undefined, scope: readonly string[] | null | undefined, enabled: boolean): PayStated | null {
+  const boards = useMemo(() => (!token ? [] : scope && scope.length > 0 ? [...new Set(scope.filter(Boolean))] : [token]), [token, scope]);
+  // A group page's scope comes with the landers manifest: until it settles the
+  // page knows only its route board, and one board's figure must not stand for
+  // the employer's (round 15 review L6).
+  const on = enabled && boards.length > 0 && landerManifestSettled();
+  const facts = useDirectoryFacts(on ? boards : NO_BOARDS, on);
+  return useMemo(() => {
+    if (!on) return null;
+    const read = payStatedFromFacts(sumFacts(boards.map((b) => facts.byToken[b] ?? undefined)));
+    return read && boards.length > 1 ? { ...read, boards: boards.length } : read;
+  }, [on, boards, facts.byToken]);
+}
+const NO_BOARDS: readonly string[] = [];
 
 export interface CompanyLanderHeaderProps {
   model: LanderModel;
@@ -330,13 +355,32 @@ export const RAIL_SETTLE_MAX_MS = 3500;
  * RAIL_SETTLE_MAX_MS has passed, and then shown in one paint.
  */
 export function useRailSettled(settled: boolean, token: string): boolean {
-  const [timedOut, setTimedOut] = useState(false);
+  // The wait that ran out is named for its company (round 15, r14 review L6):
+  // a flag reset in an effect lasts one paint past a change of company, and
+  // that paint showed the last company's rail as settled.
+  const [timedOutFor, setTimedOutFor] = useState<string | null>(null);
   useEffect(() => {
-    setTimedOut(false);
-    const h = setTimeout(() => setTimedOut(true), RAIL_SETTLE_MAX_MS);
+    // A wait that ran out for a company left behind is forgotten: coming back
+    // to it starts a new wait (round 15 review L4).
+    setTimedOutFor(null);
+    const h = setTimeout(() => setTimedOutFor(token), RAIL_SETTLE_MAX_MS);
     return () => clearTimeout(h);
   }, [token]);
-  return settled || timedOut;
+  return settled || timedOutFor === token;
+}
+
+/**
+ * A reader's "answered" flag, named for the company it answered for (round
+ * 15, r14 review L6). A boolean set false in an effect stays true for the
+ * first render of the next company, so a board instance reused for another
+ * company drew the last one's settled state for a frame. This is settled only
+ * while `key` is the key it was settled for: a new company starts unsettled
+ * from its first render, and a late answer for the company left behind
+ * settles nothing.
+ */
+export function useSettledFor(key: string): [boolean, (forKey: string | null) => void] {
+  const [settledFor, setSettledFor] = useState<string | null>(null);
+  return [settledFor === key, setSettledFor];
 }
 
 /**
