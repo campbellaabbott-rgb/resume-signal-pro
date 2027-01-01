@@ -93,7 +93,8 @@
       "label": "Passwort",
       "missing": "Geben Sie ein Passwort ein.",
       "placeholder": "Mindestens 8 Zeichen",
-      "show": "Passwort anzeigen"
+      "show": "Passwort anzeigen",
+      "capsLock": "Die Feststelltaste ist aktiviert."
     },
     "privacy": "Datenschutz",
     "provider": {
@@ -125,7 +126,8 @@
       "toAccount": "Zu Ihrem Konto",
       "tooShort": "Verwenden Sie mindestens 8 Zeichen.",
       "verify": "Weiter",
-      "wrongPassword": "Falsches Passwort?"
+      "wrongPassword": "Falsches Passwort?",
+      "unsure": "Der Anmeldeserver hat nicht geantwortet, daher wissen wir nicht, ob Ihr neues Passwort gespeichert wurde. Prüfen Sie Ihre Verbindung und klicken Sie erneut auf „Neues Passwort festlegen“."
     },
     "return": {
       "failed": "Die Anmeldung wurde nicht abgeschlossen. Bitte versuchen Sie es erneut."

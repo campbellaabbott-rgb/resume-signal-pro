@@ -59,7 +59,10 @@ describe("get_explore_field_grid counts one-click from that list", () => {
 
   it("is the live definition, and it keeps no vendor list of its own", () => {
     const { file, body } = liveDefinitionOf("get_explore_field_grid");
-    expect(file).toBe(M_ONE_CLICK);
+    // WINDOW-90 W2 (2026-12-31) re-issued it only to read the serving window from
+    // public.serving_window_days(); that its body is M_ONE_CLICK's otherwise byte for byte is
+    // proved in window-90-w2/the-serving-readers-read-one-function-and-answer-what-they-answered.
+    expect([M_ONE_CLICK, "20261231213000_get_explore_field_grid_reads_the_serving_window.sql"]).toContain(file);
     expect(body).toMatch(/p\.source = ANY \(public\.one_click_vendors\(\)\)/);
     expect(body).not.toMatch(/ARRAY\['breezy'/);
   });

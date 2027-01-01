@@ -17,7 +17,8 @@
  * and the footer mounted, so the reader's focus and scroll position survive
  * it (useStickyReady).
  */
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import "@/i18n/pricing-strings";
 import { SEO } from "@/components/seo/SEO";
@@ -31,6 +32,7 @@ import { FULL_ANALYSIS_PRICE_USD, PRO_PRICE_USD } from "@/components/pricing/pla
 import { pricingJsonLd } from "@/components/pricing/pricing-jsonld";
 import { pricingMetaKeys } from "@/components/pricing/pricing-meta";
 import { PricingView } from "@/components/pricing/PricingView";
+import { checkoutWasClosed } from "@/components/pricing/CheckoutClosedNote";
 import { resolveSaleGates, type SaleGateInput } from "@/components/pricing/sale-gates";
 import { useLocaleReady } from "@/lib/home/use-locale-ready";
 import { useStickyReady } from "@/lib/home/use-sticky-ready";
@@ -61,6 +63,19 @@ export default function PricingPage({ gateInput, preview, onPreviewPress }: Pric
   const lng = i18n.language;
   const prices = { faPrice: money(FULL_ANALYSIS_PRICE_USD, "USD", { lng }), proPrice: money(PRO_PRICE_USD, "USD", { lng }) };
   const meta = pricingMetaKeys(gates);
+  // Back from a Pro checkout the buyer closed (create-subscription-checkout's
+  // cancel_url): the note says nothing was charged; dismissing it drops the flag.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const closed = checkoutWasClosed(location.search);
+  const dismissClosed = useCallback(() => {
+    const params = new URLSearchParams(location.search);
+    params.delete("pro");
+    const search = params.toString();
+    navigate({ pathname: location.pathname, search: search ? `?${search}` : "", hash: location.hash }, { replace: true });
+    // The dismiss button goes with the note: focus moves to the page's main region, never to <body>.
+    document.getElementById("main-content")?.focus();
+  }, [location.hash, location.pathname, location.search, navigate]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -73,7 +88,7 @@ export default function PricingPage({ gateInput, preview, onPreviewPress }: Pric
       <Header variant="quiet" />
       <main id="main-content" tabIndex={-1} className="min-h-screen pb-8 focus:outline-none">
         {shown ? (
-          <PricingView postings={{ openTotal: counts.openTotal, asOf: counts.asOf }} gates={gates} preview={preview} onPreviewPress={onPreviewPress} />
+          <PricingView postings={{ openTotal: counts.openTotal, asOf: counts.asOf }} gates={gates} preview={preview} onPreviewPress={onPreviewPress} onDismissCheckoutClosed={closed ? dismissClosed : undefined} />
         ) : null}
       </main>
       {shown ? <Footer /> : null}

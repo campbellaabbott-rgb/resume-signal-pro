@@ -60,6 +60,7 @@
       "goneLink": "Recibe alertas gratis por correo de puestos como este"
     },
     "sentTo": "Enviado a {{email}}.",
-    "wrongAddress": "¿Dirección equivocada?"
+    "wrongAddress": "¿Dirección equivocada?",
+    "alreadyOn": "Si esta dirección ya recibe esta alerta, no enviamos un correo nuevo: la alerta sigue llegando como antes."
   }
 }

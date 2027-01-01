@@ -93,7 +93,8 @@
       "label": "Password",
       "missing": "Maglagay ng password.",
       "placeholder": "Hindi bababa sa 8 character",
-      "show": "Ipakita ang password"
+      "show": "Ipakita ang password",
+      "capsLock": "Naka-on ang Caps Lock."
     },
     "privacy": "Privacy",
     "provider": {
@@ -125,7 +126,8 @@
       "toAccount": "Pumunta sa iyong account",
       "tooShort": "Gumamit ng hindi bababa sa 8 character.",
       "verify": "Magpatuloy",
-      "wrongPassword": "Maling password?"
+      "wrongPassword": "Maling password?",
+      "unsure": "Hindi sumagot ang sign-in server, kaya hindi namin masabi kung na-save ang bago mong password. Suriin ang iyong koneksyon at pindutin ulit ang \"Itakda ang bagong password\"."
     },
     "return": {
       "failed": "Hindi natapos ang pag-sign in. Pakisubukan ulit."

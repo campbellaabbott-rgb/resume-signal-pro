@@ -4,10 +4,12 @@
  * each auth-server refusal. Nothing here names a sign-in method, so nothing
  * here needs a switch.
  */
-import type { ReactNode } from "react";
-import { Loader2 } from "lucide-react";
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { ArrowBigUp, Loader2 } from "lucide-react";
 import { postTrackEvent } from "@/lib/track-transport";
 import { AUTH_SUPPORT_EMAIL } from "@/config/auth-providers";
+import { failureOf } from "@/lib/settings-call";
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -30,6 +32,49 @@ export function Working({ text }: { text: string }) {
   );
 }
 
+/**
+ * CAPS LOCK IS SAID BESIDE A PASSWORD BOX (debug D3 UI pass, 2026-12-31). A
+ * password typed with Caps Lock on is refused as wrong, and the box shows
+ * only dots, so the person cannot see why. The box reads the key state on
+ * each key press and the note says it while it is on. The note's element is
+ * always in the page (empty while off) as a polite live region, so a screen
+ * reader hears it appear; it takes no status role, so the card's one status
+ * line stays the only one.
+ */
+export type CapsLock = {
+  on: boolean;
+  id: string;
+  inputProps: {
+    onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void;
+    onKeyUp: (e: KeyboardEvent<HTMLInputElement>) => void;
+    onBlur: () => void;
+  };
+};
+
+export function useCapsLock(): CapsLock {
+  const id = useId();
+  const [on, setOn] = useState(false);
+  const read = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (typeof e.getModifierState === "function") setOn(e.getModifierState("CapsLock"));
+  };
+  return { on, id: `${id}-caps`, inputProps: { onKeyDown: read, onKeyUp: read, onBlur: () => setOn(false) } };
+}
+
+export function CapsLockNote({ caps }: { caps: CapsLock }) {
+  const { t } = useTranslation();
+  return (
+    <p id={caps.id} aria-live="polite" data-testid="caps-lock-note"
+      className={caps.on ? "mb-2 inline-flex items-center gap-1.5 rounded-md bg-warning-tint px-2 py-1 text-xs font-medium text-foreground" : "sr-only"}>
+      {caps.on && (
+        <>
+          <ArrowBigUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {t("auth.password.capsLock", "Caps Lock is on.")}
+        </>
+      )}
+    </p>
+  );
+}
+
 export type Tr = (key: string, fallback: string, opts?: Record<string, unknown>) => string;
 
 /**
@@ -38,6 +83,20 @@ export type Tr = (key: string, fallback: string, opts?: Record<string, unknown>)
  * next render (S12-183), never frozen in English.
  */
 export type Msg = (t: Tr) => string;
+
+/**
+ * A CALL THAT THREW OR NEVER ANSWERED (2026-12-19; shared with the reset flow
+ * in debug round D3, 2026-12-31). A sign-in or reset whose request failed on
+ * the network rejected out of its handler: the button came back and nothing
+ * was said. Each call has CALL_TIMEOUT_MS to answer, and a throw or a timeout
+ * says which, with the rate limit as its own sentence.
+ */
+export const thrownMsg = (e: unknown): Msg => {
+  const f = failureOf(e);
+  if (f === "rateLimited") return (t) => t("auth.rateLimited", "Too many attempts in a short time. Please wait a few minutes and try again.");
+  if (f === "timeout") return (t) => t("auth.timeout", "The sign-in server took too long to answer. Check your connection and try again.");
+  return (t) => t("auth.network", "We couldn't reach the sign-in server. Check your connection and try again.");
+};
 
 /** True for the auth server's "slow down" answers. */
 export function isRateLimited(message: string | null | undefined): boolean {

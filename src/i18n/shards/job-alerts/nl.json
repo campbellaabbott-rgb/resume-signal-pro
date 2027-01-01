@@ -60,6 +60,7 @@
       "goneLink": "Ontvang gratis e-mailalerts voor functies zoals deze"
     },
     "sentTo": "Verstuurd naar {{email}}.",
-    "wrongAddress": "Verkeerd adres?"
+    "wrongAddress": "Verkeerd adres?",
+    "alreadyOn": "Krijgt dit adres deze alert al, dan sturen we geen nieuwe e-mail: de alert blijft komen zoals voorheen."
   }
 }

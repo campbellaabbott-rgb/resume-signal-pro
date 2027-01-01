@@ -68,7 +68,7 @@ describe("the takedown ticker", () => {
 
   it("says 'in the last 24 hours', not 'today', in every locale, and the page uses that sentence", () => {
     const jobs = readFileSync(resolve(__dirname, "../pages/Jobs.tsx"), "utf8");
-    expect(jobs).toMatch(/t\("jobsPage\.takedownsLast24h", "\{\{n\}\} roles filled or closed in the last 24 hours"/);
+    expect(jobs).toMatch(/t\("jobsPage\.takedownsLast24h", "\{\{n\}\} postings taken down by their employers in the last 24 hours, cleared to keep the board fresh"/);
     for (const loc of LOCALES) {
       const doc = JSON.parse(readFileSync(resolve(__dirname, `../i18n/locales/${loc}.json`), "utf8"));
       const v: string | undefined = doc.jobsPage?.takedownsLast24h;

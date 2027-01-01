@@ -99,7 +99,11 @@
     "page": {
       "breadcrumb": "ब्रेडक्रम्ब",
       "jobs": "नौकरियाँ",
-      "moreFieldJobs": "{{field}} में और नौकरियाँ"
+      "moreFieldJobs": "{{field}} में और नौकरियाँ",
+      "goneNextHeading": "आगे कहाँ देखें",
+      "goneSearchRole": "लाइव बोर्ड पर “{{title}}” खोजें",
+      "goneEmployerRoles": "{{employer}} की सभी खुली भूमिकाएँ",
+      "goneEmployerRolesPlain": "इस नियोक्ता की सभी खुली भूमिकाएँ"
     },
     "more": {
       "heading": "{{employer}} में और भूमिकाएँ",

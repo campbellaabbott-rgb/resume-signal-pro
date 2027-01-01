@@ -148,6 +148,15 @@ export interface LanderInput {
    */
   listAnsweredAt?: string | null;
   /**
+   * EXTENSION (companies round 14): whether this board's read stamp is known
+   * yet. The page takes boardReadAt only from a board the hiring record says
+   * we read in full, so until that reader settles boardReadAt is null for a
+   * reason that will change: the list's figure then waits rather than print
+   * "counted just now" and turn into "read 39 min ago" a moment later.
+   * Undefined: settled (callers that hold the stamp already).
+   */
+  boardReadSettled?: boolean;
+  /**
    * EXTENSION (Track 1, A3): the employer's own stated total from the last
    * complete read, as get_company_fill_curve answers it (feed_total,
    * feed_read_at, feed_state, feed_capped; 20261012121000). undefined: the
@@ -503,15 +512,26 @@ export function landerName(input: Pick<LanderInput, "storedName" | "bakedName" |
  * is missing); the board-level figure is "counted" when it was computed.
  */
 export function chooseOpenRoles(input: Pick<LanderInput,
-  "listTotal" | "listFloor" | "feedTotal" | "feedFloor" | "feedAsOf" | "boardReadAt" | "visitorFilters" | "lastUnfiltered" | "loading" | "error" | "listAnsweredAt">,
+  "listTotal" | "listFloor" | "feedTotal" | "feedFloor" | "feedAsOf" | "boardReadAt" | "visitorFilters" | "lastUnfiltered" | "loading" | "error" | "listAnsweredAt" | "boardReadSettled">,
 ): OpenRolesValue | null {
   const feed: OpenRolesValue | null = finite(input.feedTotal) && input.feedTotal >= 0
     ? { value: input.feedTotal, floor: !!input.feedFloor, asOf: input.feedAsOf ?? null, basis: "counted" }
     : null;
+  // ONE BASIS PER STATE (companies round 14). A first load with no filter is
+  // about to have the list's own figure, dated by this board's read: the
+  // fill curve's "counted" figure in the meantime was swapped for it a
+  // moment later, so the line changed both its number and what it dates.
+  // It waits instead (the header holds the line's place). A visitor filter
+  // or a failed or unanswered list is a state of its own, and the
+  // board-level count is that state's figure.
+  if (input.loading && input.visitorFilters.length === 0 && !input.error) return input.lastUnfiltered ?? null;
   if (input.visitorFilters.length > 0 || input.loading || input.error || !finite(input.listTotal)) {
     return input.lastUnfiltered ?? (feed && feed.value > 0 ? feed : null);
   }
   const list = input.listTotal;
+  // The board's read stamp is still being learned: wait for it rather than
+  // date the figure by the list's answer and re-date it when the stamp lands.
+  if (!input.boardReadAt && input.boardReadSettled === false) return input.lastUnfiltered ?? null;
   const dated: Pick<OpenRolesValue, "asOf" | "basis"> = input.boardReadAt
     ? { asOf: input.boardReadAt, basis: "read" }
     : { asOf: input.listAnsweredAt ?? null, basis: "counted" };
@@ -568,6 +588,25 @@ export function pickVariant(input: LanderInput): LanderVariant {
   if (empty) return "zero";
   if (input.agency) return "agency";
   return "standard";
+}
+
+/**
+ * THE HEADER'S HIRING STATE, ONE OF THREE (companies round 14). The chip says
+ * the yes; this says the other two, so a page never reads as if it asked
+ * nothing. Held (null) until both readers settled: an "unread" growth row in
+ * flight is not yet a state, and a line that turned into the chip a moment
+ * later would flip its answer while loading.
+ *   - negative: both halves read, neither said yes (activelyHiringVerdict);
+ *     the page prints the bar it was measured against, never "not hiring";
+ *   - unknown: a half could not be read; `half` names which, growth first,
+ *     so the page prints that half's reason as our gap.
+ * The verdict is the page's (activelyHiringVerdict); nothing is re-derived.
+ */
+export type HeaderHiringState = { kind: "negative" } | { kind: "unknown"; half: "growth" | "closes" };
+export function headerHiringState(o: { settled: boolean; actively: ActivelyHiringInput; growth: GrowthVerdictInput }): HeaderHiringState | null {
+  if (!o.settled || o.actively === "positive") return null;
+  if (o.actively === "negative") return { kind: "negative" };
+  return { kind: "unknown", half: o.growth === "unknown" ? "growth" : "closes" };
 }
 
 export function buildLanderModel(input: LanderInput): LanderModel {

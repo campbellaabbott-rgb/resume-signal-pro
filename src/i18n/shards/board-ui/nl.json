@@ -44,6 +44,25 @@
     "applyUndo": "Ik heb niet gesolliciteerd",
     "applyUndone": "Ongedaan gemaakt. Je tracker is weer zoals ervoor.",
     "applyUndoFailed": "Ongedaan maken is niet gelukt. Controleer de status van deze vacature in je account.",
-    "trySimilarSearch": "Probeer een vergelijkbare zoekopdracht: ‘{{q}}’ — {{n}} vacatures"
+    "trySimilarSearch": "Probeer een vergelijkbare zoekopdracht: ‘{{q}}’ — {{n}} vacatures",
+    "answer": {
+      "companyFieldsBoard": "Op dit bord, openstaande vacatures per vakgebied (gelezen op {{date}}): {{list}}.",
+      "companyFieldsSystem": "In het hele wervingssysteem waar dit bord bij hoort, openstaande vacatures per vakgebied (gelezen op {{date}}): {{list}}.",
+      "companyCountries": "Per land, in dezelfde lezing: {{list}}.",
+      "companyModes": "Van de {{read}} nieuwste gedateerde openstaande vacatures die we op {{date}} lazen, leest het bord er {{remote}} als op afstand, {{hybrid}} als hybride en {{onsite}} als op locatie; {{unstated}} noemen geen werkvorm.",
+      "companyPay": "{{pay}} van die {{read}} noemen een salaris.",
+      "companyEntry": "{{entry}} daarvan zijn startersfuncties volgens de eigen ervaringsindeling van het bord: de jaren die de vacature noemt, anders de titel, anders het niveau dat het wervingssysteem geeft.",
+      "postingClosed": "Niet meer vermeld: de feed van de werkgever toont deze vacature sinds {{date}} niet meer.",
+      "postingOpen": "Open in het eigen wervingssysteem van de werkgever toen deze pagina werd gemaakt, op {{date}}.",
+      "postingRead": "Het bord las deze vacature voor het laatst in de feed van de werkgever op {{date}}.",
+      "postingChecked": "Met het bord gecontroleerd toen deze pagina werd gemaakt, op {{date}}.",
+      "postingMode": "Werkvorm, zoals het bord die in de vacature las: {{mode}}.",
+      "postingSystem": "Vermeld op {{system}}, het eigen wervingssysteem van de werkgever; daar solliciteer je.",
+      "postingMore": "Het bord toont {{n}} openstaande vacatures bij deze werkgever, geteld op {{date}}.",
+      "readingsNote": "De eigen telling van het bord, op de homepage en het vacaturebord, was {{boardOpen}} openstaande vacatures op {{boardAt}}; de {{ownOpen}} van deze pagina zijn gemeten op {{ownAt}}. Het zijn aparte lezingen van het bord, elk op een eigen moment met een eigen query geteld, en de vacaturegetallen en aandelen op deze pagina zijn berekend over de lezing van deze pagina.",
+      "modeRemote": "op afstand",
+      "modeHybrid": "hybride",
+      "modeOnsite": "op locatie"
+    }
   }
 }

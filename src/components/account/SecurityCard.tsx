@@ -74,6 +74,12 @@ type SecurityCardProps = {
   /** get-account-data's mailboxProven; undefined while the account read is not in. */
   proven?: boolean;
   proof?: MailboxProofSummary | null;
+  /**
+   * What the account page still owes the server (the tracker deletes waiting
+   * out their Undo window), sent before "Sign out everywhere" ends this
+   * session too (debug D3; the page's own Sign out already did, L2).
+   */
+  beforeSignOut?: () => Promise<unknown> | unknown;
 };
 
 /** The proof line, or null when the account read has not said. */
@@ -121,7 +127,7 @@ export function securityErrorText(t: (k: string, d: string, v?: Record<string, u
   return explainAuthError((k, d, v) => t(k, d, v), m);
 }
 
-function SecurityCardBody({ proven, proof }: SecurityCardProps) {
+function SecurityCardBody({ proven, proof, beforeSignOut }: SecurityCardProps) {
   const { t, i18n } = useTranslation();
   // One change at a time, even between a press and the re-render that disables the button.
   const inFlight = useRef(false);
@@ -334,7 +340,7 @@ function SecurityCardBody({ proven, proof }: SecurityCardProps) {
       {/* One Sign out in Settings (acct round 8): this device's is the one at
           the top of the view, beside "Signed in as". Only "everywhere" is here. */}
       <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-border/60">
-        <SignOutChoice everywhere className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground">
+        <SignOutChoice everywhere beforeSignOut={beforeSignOut} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground">
           <LogOut className="w-3.5 h-3.5" />
           {t("accountSettings.signOutEverywhere", "Sign out everywhere")}
         </SignOutChoice>
