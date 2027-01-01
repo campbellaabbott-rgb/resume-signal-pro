@@ -36,8 +36,8 @@ import { readShortlistRefusal } from "@/lib/shortlist-refusal";
 import { date as fmtDate, dateTime as fmtDateTime } from "@/lib/format";
 import { parseFailureCopy } from "@/lib/parse-failure-copy";
 import { readTextFile } from "@/lib/resumeText";
-import { SHORTLIST_ATTESTATION_TEXT } from "../../supabase/functions/_shared/shortlist-attestation";
-import { PLANTED_INSTRUCTIONS_FLAG } from "../../supabase/functions/_shared/planted-instructions";
+import { SHORTLIST_ATTESTATION_TEXT } from "../../supabase/functions/shortlist-evaluate/shortlist-attestation";
+import { PLANTED_INSTRUCTIONS_FLAG } from "../../supabase/functions/shortlist-evaluate/planted-instructions";
 
 interface Role {
   id: string;

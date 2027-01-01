@@ -16,6 +16,12 @@
  *     the module builds, board for board and field for field, under the new spelling, so no guard went blind;
  *  3. the room stays made: no packed literal falls back to the escaped form, and no record line is one an editor or a
  *     line-based tool would change (trailing whitespace, or a line that opens like a comment).
+ *
+ * JOB-BOARD .135 (fix/0101-job-board-size) KEEPS THE RAW LINE BREAKS AND WRITES EACH FIELD SEPARATOR AS \v AGAIN.
+ * Lovable refused .130 as too large while .119-.125, with more raw bytes, deployed: its upload measure escapes control
+ * characters, so a raw U+000B (six bytes as JSON writes it) costs more than the escape \v (two bytes, three in JSON).
+ * scripts/job-board-upload-size.mjs has the table; scripts/catalogue-respell.mjs does the respelling. (1) and (2) hold
+ * unchanged, byte for byte; (3) now pins raw line breaks and \v field escapes, and no raw U+000B.
  * When a later build moves a board, judge (1) through that build's inverse (as the as12x files do) before hashing.
  */
 import { describe, expect, it } from "vitest";
@@ -106,14 +112,16 @@ describe("the shared text reader sees what the module builds", () => {
 describe("the room stays made", () => {
   const lits = packedLiterals(CODE_SOURCE);
 
-  it("every packed literal is a template literal with raw separators, none escaped", () => {
+  it("every packed literal is a template literal with raw line breaks and \\v between fields (.135), no raw U+000B", () => {
     expect(lits.length).toBeGreaterThan(400);
-    const escaped = lits.filter((l) => l.quote !== "`" || /\\[nv]|\\u000[bB]|\\x0[bBaA]/.test(l.body));
+    const wrong = lits.filter((l) => l.quote !== "`" || /\\n|\\u000[bB]|\\x0[bBaA]|\u000b/.test(l.body));
     expect(
-      escaped.map((l) => RAW_SOURCE.slice(l.at, l.at + 60)),
-      "a packed literal in the escaped form costs three bytes a board: spell it as a template literal, a raw line " +
-        "break between boards and a raw U+000B between fields (sources.ts, the note above `u`)",
+      wrong.map((l) => RAW_SOURCE.slice(l.at, l.at + 60)),
+      "a packed literal is a template literal, a raw line break between boards and the escape \\v between fields " +
+        "(sources.ts, the note above `u`; a raw U+000B costs Lovable's escaped upload measure six bytes): run " +
+        "node scripts/catalogue-respell.mjs",
     ).toEqual([]);
+    expect(RAW_SOURCE.includes("\u000b"), "a raw U+000B is left in sources.ts (a comment or a literal)").toBe(false);
     const boards = lits.reduce((n, l) => n + l.body.split("\n").length, 0);
     expect(boards).toBe(CATALOG.filter((e) => e.form === "packed").length);
   });

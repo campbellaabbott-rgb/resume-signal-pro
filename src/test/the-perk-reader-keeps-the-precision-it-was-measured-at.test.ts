@@ -30,7 +30,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
   CANDIDATE_KEYS, PERK_KEYS, ROLLUP_KEYS, WITHHELD_KEYS, extract, isEnglishText, ptoDaysOf, readPosting, type PerkKey,
-} from "../../supabase/functions/_shared/perks-extract";
+} from "../../supabase/functions/employer-profiles/perks-extract";
 import { extractSalary } from "../../supabase/functions/_shared/salary-extract";
 import { codeOf, sqlCodeOf } from "./helpers/strip-comments";
 
@@ -224,7 +224,7 @@ describe("the extractor is the employer-profiles function's alone", () => {
     const files = [...walk(resolve(ROOT, "supabase/functions")), ...walk(resolve(ROOT, "src")), ...walk(resolve(ROOT, "worker/src")), ...walk(resolve(ROOT, "scripts"))];
     expect(files.length).toBeGreaterThan(300);
     const importers = files
-      .filter((p) => !isTest(p) && !p.endsWith("_shared/perks-extract.ts"))
+      .filter((p) => !isTest(p) && !p.endsWith("employer-profiles/perks-extract.ts"))
       .filter((p) => /perks-extract/.test(codeOf(readFileSync(p, "utf8"))))
       .map(rel);
     expect(importers.every((p) => p.startsWith("supabase/functions/employer-profiles/")), importers.join("\n")).toBe(true);
