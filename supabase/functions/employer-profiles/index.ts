@@ -33,7 +33,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { stamped } from "../_shared/fn-build.ts";
 import { adminKeyAccepted, adminKeyRefusal, keyMatches } from "../_shared/admin-key.ts";
-import { CANDIDATE_KEYS, EXTRACTOR_VERSION } from "../_shared/perks-extract.ts";
+import { CANDIDATE_KEYS, EXTRACTOR_VERSION } from "./perks-extract.ts";
 import { runSweep } from "./sweep.ts";
 
 // Provable from outside without a key: every response, the preflight
@@ -42,7 +42,9 @@ import { runSweep } from "./sweep.ts";
 // EXTRACTOR_VERSION and a launch or reaudit record names its drawId
 // (migration 20261102164000).
 // 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
-export const FN_BUILD = "employer-profiles.2026-12-27.2";
+// employer-profiles.2027-01-01.1 (job-board .135 upload room): perks-extract.ts moved from _shared into this folder, the only function
+// importing it; code unchanged. Lovable uploads job-board with the whole of _shared.
+export const FN_BUILD = "employer-profiles.2027-01-01.1";
 
 const CRON_HEADER = "x-employer-profiles-cron";
 

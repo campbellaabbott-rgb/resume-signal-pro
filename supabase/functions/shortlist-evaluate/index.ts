@@ -14,8 +14,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { redactForScoring, type RedactionConfig } from "./redaction.ts";
 import { modelSpendGate } from "../_shared/model-spend-gate.ts";
 import { requireWebsiteSession } from "../_shared/website-session.ts";
-import { fenceUntrusted, plantedInstructions, PLANTED_INSTRUCTIONS_FLAG } from "../_shared/planted-instructions.ts";
-import { SHORTLIST_ATTESTATION_TEXT, SHORTLIST_ATTESTATION_VERSION } from "../_shared/shortlist-attestation.ts";
+import { fenceUntrusted, plantedInstructions, PLANTED_INSTRUCTIONS_FLAG } from "./planted-instructions.ts";
+import { SHORTLIST_ATTESTATION_TEXT, SHORTLIST_ATTESTATION_VERSION } from "./shortlist-attestation.ts";
 import { logAiUsage } from "../_shared/ai-fallback.ts";
 
 // Provable from outside without a model call: every response, the CORS
@@ -34,7 +34,9 @@ import { logAiUsage } from "../_shared/ai-fallback.ts";
 // 2026-11-12.1 (bug round of 2026-11-08, part A, shortlist lane, RC-S13-073, S14X-022, S14X-023, S14X-024, S14X-025, S14X-105, S14X-106, S14X-162, S14X-197, S14X-288, S14X-289): the redactor, now beside this function, reads personal fields in seven more languages and one neutral mark replaces them, no caller blocklist is read, a candidate whose attestation note cannot be written is removed, every refusal has a code, and a scorer outage is a 503 with Retry-After.
 // 2026-11-13.1 (bug round of 2026-11-08, part B, shortlist-b lane, S14X-164): the planted-instruction check (_shared/planted-instructions.ts) also flags an attempt to steer the scorer written in German, French, Spanish, Portuguese, Dutch, Hindi, Tagalog, Chinese or Japanese; it still never changes a score or blocks an evaluation.
 // 2026-11-21.1 (bug round of 2026-11-19, lane shortlist, S14X-105 and S14X-106, stamped by the ship branch fix/1129-ship): the redactor beside it (redaction.ts) also masks a name's labelled kana reading (ふりがな, フリガナ, よみ, 読み, カナ) and a bare hiragana reading line, joins a CJK name written with an ideographic space, masks a stated age followed by a word ("I am 66 and ...") and the possessive of a women's or men's sports team, and keeps the sport.
-const FN_BUILD = "shortlist-evaluate.2026-11-21.1";
+// shortlist-evaluate.2027-01-01.1 (job-board .135 upload room): planted-instructions.ts and shortlist-attestation.ts moved from _shared into this folder, the only function
+// importing them; code unchanged. Lovable uploads job-board with the whole of _shared.
+const FN_BUILD = "shortlist-evaluate.2027-01-01.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

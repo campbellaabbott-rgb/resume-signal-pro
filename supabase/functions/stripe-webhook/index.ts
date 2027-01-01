@@ -37,7 +37,7 @@ import { buyerEmailOf } from "../_shared/buyer-email.ts";
 // webhook only has to recognise it, by the same constant analyze-resume gates on.
 import { FULL_ANALYSIS_PRODUCT_TYPE } from "../_shared/full-analysis.ts";
 // What of an event is stored: never the résumé text old sessions carry.
-import { withoutResumeText } from "../_shared/webhook-payload.ts";
+import { withoutResumeText } from "./webhook-payload.ts";
 // Which résumé a product is delivered from: kept on our side, never in Stripe.
 import { resumeRefUnreadable, resumeSessionForCheckout } from "../_shared/checkout-resume-ref.ts";
 // The roles an ATS Defense buyer named at checkout (S11-074).
@@ -92,7 +92,9 @@ import { commissionCentsFor } from "../_shared/affiliate-commission.ts";
 // 2026-12-21.1 (bug sweep, 2026-12-21): the subscription mails link to /account#plan, where Manage subscription is; plain /account now opens on Today.
 // 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
 // accepted beside 2026-07-10; seller named, mail footer with the contact address).
-const FN_BUILD = "stripe-webhook.2026-12-27.1";
+// stripe-webhook.2027-01-01.1 (job-board .135 upload room): webhook-payload.ts moved from _shared into this folder, the only function
+// importing it; code unchanged. Lovable uploads job-board with the whole of _shared.
+const FN_BUILD = "stripe-webhook.2027-01-01.1";
 const BUILD_HEADER = { "x-fn-build": FN_BUILD };
 
 // HOW LONG A MAKER HOLDS AN ORDER (20261011144000, CP-019). The lease

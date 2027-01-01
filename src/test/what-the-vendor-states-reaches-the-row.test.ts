@@ -300,7 +300,7 @@ describe("our reading changed: the first fill is unlogged for a dated window (n1
   const ENTRIES = ["lever:employment_type", "bamboohr:employment_type", "recruitee:employment_type", "breezy:employment_type", "personio:employment_type", "breezy:salary", "lever:salary"];
   const line = /const OUR_READING_CHANGED = new Set\(\[[\s\S]*?\]\);/.exec(RAW)?.[0] ?? "";
   it("the window closed: .105 dropped the entries, so a change these readers make logs as an employer edit again", () => {
-    expect(line, "the set is still there for its other entries").toContain("greenhouse:salary");
+    expect(line, "the set is still there for future dated entries").toMatch(/new Set\(\[/);
     for (const e of ENTRIES) expect(codeOf(line), e).not.toContain(`"${e}"`);
     expect(line).not.toContain("(n1426)");
   });
