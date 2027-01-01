@@ -61,7 +61,7 @@ import { DirectoryTable } from "@/components/companies/DirectoryTable";
 import { CompanyLetterNav } from "@/components/companies/CompanyLetterNav";
 import { CompareTray } from "@/components/companies/CompareTray";
 import { CompareContext, type CompareApi } from "@/components/companies/TileActions";
-import { COMPARE_MAX, COMPARE_NAME_PARAM, COMPARE_PARAM, compareKey, compareSubjectPending, planArrival, readStoredCompare, toggleCompare, writeStoredCompare } from "@/components/companies/compare-model";
+import { COMPARE_MAX, COMPARE_NAME_PARAM, COMPARE_PARAM, compareKey, compareSubjectPending, planArrival, readStoredCompare, readStoredKept, toggleCompare, writeStoredCompare, writeStoredKept } from "@/components/companies/compare-model";
 import { useBoardCounts, useBoardGrowth, useDirectoryFacts, useFieldBoards } from "@/components/companies/use-directory-facts";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 import {
@@ -184,6 +184,7 @@ export default function Companies() {
   const setCompareSaid = (text: string) => setSaid((x) => ({ text, n: x.n + 1 }));
   // A company that arrived from its own page while the comparison was full,
   // kept for when a place frees (round 13, r12 review L4).
+  const keptEffectRan = useRef(false);
   const [compareKept, setCompareKept] = useState<{ row: DirectoryRow; fromFacts: boolean } | null>(null);
   // Round 12: companies brought in from their own page or this tab's last
   // comparison that the list does not carry; their open figure is the facts
@@ -278,7 +279,8 @@ export default function Companies() {
     // A board anywhere in a group belongs to the group's row, even past the cut scope (review M1).
     const groupTokens = new Map<string, string>();
     for (const c of companies) for (const tok of c.tokens ?? []) if (tok && !groupTokens.has(tok)) groupTokens.set(tok, c.token);
-    const plan = planArrival({ stored, asked, askedName, listRows, collided: isCollidedToken, groupOf: (tok) => groupTokens.get(tok) ?? null });
+    const storedKept = readStoredKept(typeof window !== "undefined" ? window.sessionStorage : null);
+    const plan = planArrival({ stored, asked, askedName, listRows, collided: isCollidedToken, groupOf: (tok) => groupTokens.get(tok) ?? null, storedKept });
     if (asked) {
       const next = new URLSearchParams(searchParams);
       next.delete(COMPARE_PARAM);
@@ -290,6 +292,8 @@ export default function Companies() {
       setCompareFromFacts(plan.fromFacts);
     }
     setCompareKept(plan.kept);
+    // A kept company already compared, or no longer listed, waits no more.
+    writeStoredKept(typeof window !== "undefined" ? window.sessionStorage : null, plan.kept?.row ?? null);
     if (plan.said === "kept") setCompareSaid(t("companyProfile.directory.compareKept", "You can compare up to {{max}} companies. {{company}} is kept: add it once you remove one.", { max: fmtCount(COMPARE_MAX, { lng: lang }), company: plan.name }));
     else if (plan.said === "already") setCompareSaid(t("companyProfile.directory.compareAlready", "{{company}} is already in the comparison", { company: plan.name }));
     else if (plan.said === "added") setCompareSaid(t("companyProfile.directory.compareAdded", "{{company}} added to the comparison", { company: plan.name }));
@@ -308,6 +312,15 @@ export default function Companies() {
     // The kept company was added some other way (its tile): nothing waits any more.
     setCompareKept((k) => (k && compare.some((r) => compareKey(r) === compareKey(k.row)) ? null : k));
   }, [compare]);
+  // The kept company is this tab's too (round 14, r13 review L3): a visit to a
+  // company page and back offers it again.
+  useEffect(() => {
+    // The first run holds the first render's null: the seeding effect wrote
+    // the plan's kept company itself, and this would erase it (review L5).
+    if (!keptEffectRan.current) { keptEffectRan.current = true; return; }
+    if (!compareSeeded.current) return;
+    writeStoredKept(typeof window !== "undefined" ? window.sessionStorage : null, compareKept?.row ?? null);
+  }, [compareKept]);
   const addKept = () => {
     const k = compareKept;
     if (!k || compare.length >= COMPARE_MAX) return;

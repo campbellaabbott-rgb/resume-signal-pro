@@ -187,6 +187,34 @@ export function writeStoredCompare(storage: Pick<Storage, "setItem" | "removeIte
   } catch { /* storage refused (private mode, quota): the comparison lives for this page only */ }
 }
 
+/**
+ * THE COMPANY KEPT FOR LATER OUTLIVES A VISIT TOO (round 14, r13 review L3).
+ * An arrival the full comparison refused is offered as "Add <name>" once a
+ * place frees; it lived in page state, so opening a company page from the
+ * tray and coming back dropped it. It is kept beside the comparison, for this
+ * tab only, as its token, name and scope; never a figure.
+ */
+export const COMPARE_KEPT_STORE_KEY = "rb.companies.compareKept.v1";
+export function readStoredKept(storage: Pick<Storage, "getItem"> | null | undefined): StoredCompare | null {
+  try {
+    const raw = storage?.getItem(COMPARE_KEPT_STORE_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw) as Partial<StoredCompare> | null;
+    if (!o || typeof o.token !== "string" || !o.token || typeof o.name !== "string" || !o.name.trim()) return null;
+    const scope = Array.isArray(o.scope) ? o.scope.filter((t): t is string => typeof t === "string" && !!t) : [];
+    return { token: o.token, name: o.name, scope: scope.length ? scope : [o.token] };
+  } catch {
+    return null;
+  }
+}
+export function writeStoredKept(storage: Pick<Storage, "setItem" | "removeItem"> | null | undefined, row: Pick<DirectoryRow, "token" | "name" | "scope"> | null): void {
+  try {
+    if (!storage) return;
+    if (!row) storage.removeItem(COMPARE_KEPT_STORE_KEY);
+    else storage.setItem(COMPARE_KEPT_STORE_KEY, JSON.stringify({ token: row.token, name: row.name, scope: row.scope }));
+  } catch { /* storage refused: the kept company lives for this page only */ }
+}
+
 /** The list's row for a board: by its token, its row's (cut) scope, or its whole group. */
 export function listedRowFor(token: string, listRows: ReadonlyArray<DirectoryRow>, groupOf: (token: string) => string | null = () => null): DirectoryRow | undefined {
   const g = groupOf(token);
@@ -278,11 +306,30 @@ export function planArrival(opts: {
   collided: (token: string) => boolean;
   groupOf?: (token: string) => string | null;
   max?: number;
+  /** This tab's company kept for later (readStoredKept): offered again unless compared already or a new arrival is kept instead. */
+  storedKept?: StoredCompare | null;
 }): ArrivalPlan {
   const { stored, asked, askedName, listRows, collided } = opts;
   const groupOf = opts.groupOf ?? (() => null);
   const max = opts.max ?? COMPARE_MAX;
   const base = seedCompare(stored, listRows, collided, groupOf);
+  const plan = arrivalOf(base, asked, askedName, listRows, collided, groupOf, max);
+  if (plan.kept || !opts.storedKept) return plan;
+  const again = seedCompare([opts.storedKept], listRows, collided, groupOf);
+  const row = again.rows[0];
+  if (!row || plan.rows.some((r) => compareKey(r) === compareKey(row) || r.scope.includes(opts.storedKept!.token))) return plan;
+  return { ...plan, kept: { row, fromFacts: again.fromFacts.has(compareKey(row)) } };
+}
+
+function arrivalOf(
+  base: { rows: DirectoryRow[]; fromFacts: Set<string> },
+  asked: string,
+  askedName: string,
+  listRows: ReadonlyArray<DirectoryRow>,
+  collided: (token: string) => boolean,
+  groupOf: (token: string) => string | null,
+  max: number,
+): ArrivalPlan {
   const none: ArrivalPlan = { rows: base.rows, fromFacts: base.fromFacts, said: null, name: "", kept: null };
   if (!asked) return none;
   const listed = listedRowFor(asked, listRows, groupOf);
