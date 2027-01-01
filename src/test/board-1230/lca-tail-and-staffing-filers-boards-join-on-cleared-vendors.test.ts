@@ -52,7 +52,7 @@ type Fx = {
   notAdded: Array<{ key: string; why: string }>;
   ownerDecides: string[];
 };
-/** .137's catalogue: .138 (free jobs search R13) appends 72 boards after it, undone here (as137.ts). */
+/** .137's catalogue: .138 (free jobs search R13) appends 69 boards after it and .139 (R14) more after those, both undone here (as137.ts). */
 const JOB_SOURCES = as137(LIVE);
 const COPY = as137(COPY_LIVE);
 const CATALOG = as137(CATALOG_LIVE);
