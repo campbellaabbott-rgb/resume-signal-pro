@@ -385,7 +385,7 @@ export default function Affiliates() {
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl">{t('affiliateProgram.auth.newPasswordTitle')}</CardTitle>
+            <h1 className="text-2xl font-semibold leading-tight">{t('affiliateProgram.auth.newPasswordTitle')}</h1>
             <CardDescription>{t('affiliateProgram.auth.newPasswordIntro')}</CardDescription>
           </CardHeader>
           <CardContent>

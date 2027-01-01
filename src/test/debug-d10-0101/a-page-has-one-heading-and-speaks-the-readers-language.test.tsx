@@ -71,6 +71,12 @@ describe("/affiliates, signed out", () => {
     await mount();
     expect(h1s()).toEqual(["Affiliate Login"]);
   });
+  it("the new-password card a #reset= link opens has exactly one h1 too (review L2)", async () => {
+    window.history.replaceState(null, "", `/affiliates#reset=${"a".repeat(64)}`);
+    await act(async () => { render(<MemoryRouter><Affiliates /></MemoryRouter>); });
+    await screen.findByRole("button", { name: "Save the new password" });
+    expect(h1s()).toEqual([i18n.t("affiliateProgram.auth.newPasswordTitle")]);
+  });
   it("speaks German to a German reader, in both modes, with no English left", async () => {
     await german();
     await mount();
