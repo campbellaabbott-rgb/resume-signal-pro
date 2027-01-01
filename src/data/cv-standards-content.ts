@@ -39,6 +39,9 @@ export interface CvTemplateStrings {
   faqLength: string; // {name}
   /** The heading over the visible questions (SEO-032). */
   faqHeading: string;
+  /** The trail's first two steps, shown and marked up in the page's language (SEO-F18). */
+  breadcrumbHome: string;
+  breadcrumbIndex: string;
   ctaTitle: string;
   ctaText: string; // {name}
   ctaButton: string;
@@ -84,6 +87,8 @@ export const EN_TEMPLATE: CvTemplateStrings = {
   faqPhoto: "Should a CV in {name} include a photo?",
   faqLength: "How long should a CV be in {name}?",
   faqHeading: "Common questions",
+  breadcrumbHome: "Home",
+  breadcrumbIndex: "CV Standards",
   ctaTitle: "Check your resume against these standards",
   ctaText:
     "The free scan evaluates your resume against the norms in {name} automatically — photo expectations, personal-data conventions, length, and the keywords your industry expects.",
@@ -115,6 +120,8 @@ const ES_T: CvTemplateStrings = {
   faqPhoto: "¿Debe llevar foto un CV en {name}?",
   faqLength: "¿Cuánto debe medir un CV en {name}?",
   faqHeading: "Preguntas frecuentes",
+  breadcrumbHome: "Inicio",
+  breadcrumbIndex: "Normas de CV",
   ctaTitle: "Comprueba tu currículum contra estas normas",
   ctaText:
     "El escaneo gratuito evalúa tu currículum según las normas de {name} automáticamente — expectativas de foto, datos personales, extensión y las palabras clave de tu sector.",
@@ -126,7 +133,7 @@ const ES_T: CvTemplateStrings = {
 const FR_T: CvTemplateStrings = {
   title: "Normes de CV en {name} : photo, longueur, format",
   metaDescription:
-    "Photo, longueur et données personnelles pour un {docTerm} en {name} — les normes réelles qu'applique notre scanner.",
+    "Photo, longueur et données personnelles pour un {docTerm} en {name} — les normes réelles qu'applique notre scanner. Scan gratuit de votre CV.",
   h1: "Normes de CV en {name}",
   intro:
     "Ce sont les données réelles que notre scanner applique quand un CV vise {name} — pas un article d'opinion. Le document local est le {docTerm} ; voici ce que les employeurs attendent.",
@@ -146,6 +153,8 @@ const FR_T: CvTemplateStrings = {
   faqPhoto: "Faut-il une photo sur un CV en {name} ?",
   faqLength: "Quelle longueur pour un CV en {name} ?",
   faqHeading: "Questions fréquentes",
+  breadcrumbHome: "Accueil",
+  breadcrumbIndex: "Normes de CV",
   ctaTitle: "Vérifiez votre CV contre ces normes",
   ctaText:
     "Le scan gratuit évalue votre CV selon les normes de {name} automatiquement — photo, données personnelles, longueur et les mots-clés de votre secteur.",
@@ -157,7 +166,7 @@ const FR_T: CvTemplateStrings = {
 const DE_T: CvTemplateStrings = {
   title: "Lebenslauf in {name}: Foto, Länge, Format",
   metaDescription:
-    "Foto-Normen, Länge und persönliche Daten für einen {docTerm} in {name} — die realen Standards unseres Scanners.",
+    "Foto-Normen, Länge und persönliche Daten für einen {docTerm} in {name} — die realen Standards unseres Scanners. Jetzt kostenlos scannen.",
   h1: "Lebenslauf-Standards in {name}",
   intro:
     "Das sind die echten Marktdaten, die unser Scanner anwendet, wenn ein Lebenslauf auf {name} zielt — kein Meinungsartikel. Das lokale Dokument ist der {docTerm}; das erwarten Arbeitgeber dort.",
@@ -177,6 +186,8 @@ const DE_T: CvTemplateStrings = {
   faqPhoto: "Braucht ein Lebenslauf in {name} ein Foto?",
   faqLength: "Wie lang sollte ein Lebenslauf in {name} sein?",
   faqHeading: "Häufige Fragen",
+  breadcrumbHome: "Startseite",
+  breadcrumbIndex: "Lebenslauf-Standards",
   ctaTitle: "Prüfen Sie Ihren Lebenslauf gegen diese Standards",
   ctaText:
     "Der kostenlose Scan bewertet Ihren Lebenslauf automatisch nach den Normen von {name} — Foto-Erwartungen, persönliche Daten, Länge und die Keywords Ihrer Branche.",
@@ -188,7 +199,7 @@ const DE_T: CvTemplateStrings = {
 const PT_T: CvTemplateStrings = {
   title: "Currículo em {name}: foto, extensão e formato",
   metaDescription:
-    "Normas de foto, extensão e dados pessoais para um {docTerm} em {name} — os padrões reais do nosso scanner.",
+    "Normas de foto, extensão e dados pessoais para um {docTerm} em {name} — os padrões reais do nosso scanner. Escaneie seu currículo grátis.",
   h1: "Padrões de currículo em {name}",
   intro:
     "Estes são os dados reais que nosso scanner aplica quando um currículo mira {name} — não é um artigo de opinião. O documento local é o {docTerm}; isto é o que os empregadores esperam.",
@@ -208,6 +219,8 @@ const PT_T: CvTemplateStrings = {
   faqPhoto: "Um currículo em {name} deve ter foto?",
   faqLength: "Qual o tamanho ideal de um currículo em {name}?",
   faqHeading: "Perguntas frequentes",
+  breadcrumbHome: "Início",
+  breadcrumbIndex: "Padrões de CV",
   ctaTitle: "Verifique seu currículo contra esses padrões",
   ctaText:
     "O escaneamento gratuito avalia seu currículo pelas normas de {name} automaticamente — expectativas de foto, dados pessoais, extensão e as palavras-chave do seu setor.",
@@ -219,7 +232,7 @@ const PT_T: CvTemplateStrings = {
 const NL_T: CvTemplateStrings = {
   title: "CV-normen in {name}: foto, lengte, format",
   metaDescription:
-    "Fotonormen, lengte en persoonsgegevens voor een {docTerm} in {name} — de echte standaarden van onze scanner.",
+    "Fotonormen, lengte en persoonsgegevens voor een {docTerm} in {name} — de echte standaarden van onze scanner. Scan je cv gratis.",
   h1: "CV-normen in {name}",
   intro:
     "Dit zijn de echte marktgegevens die onze scanner toepast wanneer een cv op {name} mikt — geen opinieartikel. Het lokale document is het {docTerm}; dit verwachten werkgevers daar.",
@@ -239,6 +252,8 @@ const NL_T: CvTemplateStrings = {
   faqPhoto: "Moet een cv in {name} een foto hebben?",
   faqLength: "Hoe lang moet een cv in {name} zijn?",
   faqHeading: "Veelgestelde vragen",
+  breadcrumbHome: "Home",
+  breadcrumbIndex: "Cv-normen",
   ctaTitle: "Toets je cv aan deze normen",
   ctaText:
     "De gratis scan beoordeelt je cv automatisch volgens de normen van {name} — fotoverwachtingen, persoonsgegevens, lengte en de trefwoorden van jouw sector.",
@@ -345,7 +360,8 @@ export const CV_LOCALES: Record<string, CvLocaleConfig> = {
         lengthNote: "1–2 Seiten, tabellarisch",
         photoNote: "Die DACH-Region hat die stärkste Foto-Kultur Europas; fast alle Lebensläufe enthalten eines.",
         personalDataNote: "Geburtsdatum üblich; die Konventionen folgen eng dem deutschen Vorbild.",
-        conventions: ["Tabellarischer Aufbau wie in Deutschland", "Zeugnisse werden erwartet"],
+        // Translated from COUNTRY_STANDARDS.AT, not adapted from Germany's list (S14X-215).
+        conventions: ["Tabellarischer Lebenslauf nach deutschem Muster", "Akademische Titel (Mag., Dipl.-Ing.) zählen mehr als in Deutschland"],
       },
       CH: {
         countryName: "Schweiz",

@@ -10,6 +10,8 @@ import { useCompanyBoardHref } from "@/lib/seo/lander-manifest";
 import { useTranslation } from "react-i18next";
 import { Activity, ShieldCheck, Clock, Briefcase } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
+import ShareLink from "@/components/share/ShareLink";
+import { LISTING_AGE_LATEST, listingAgeAnchor } from "@/lib/studies/listing-age-study";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +19,7 @@ import { readCachedFillCurve } from "@/lib/fill-curve-cache";
 import { VIZ_SERIES_A } from "@/components/DataViz";
 import { HowWeMeasure } from "@/components/HowWeMeasure";
 import { LayoffPartitionSection } from "@/components/ghost/LayoffPartitionSection";
+import { ListingAgeStudy } from "@/components/studies/ListingAgeStudy";
 // One declaration of the observation-window floor, in /jobs, read by every
 // surface that publishes a fourteen-day fill claim. Re-typing 21 here is how
 // this table and the board start disagreeing about which fields may speak.
@@ -64,6 +67,13 @@ interface Stats {
   // measured basis for every age stat on this page. Optional: absent until
   // the stated-date-medians migration is applied.
   posted_coverage_pct?: number | null;
+  /** When refresh_ghost_stats wrote the row: the stamp the tiles are dated by. */
+  computed_at?: string | null;
+  /** The pieces the writer carried forward from the run before (counts,
+   *  median_days_open, closures). Returned from 20261112194000; absent before. */
+  stale_parts?: string[] | null;
+  /** The window the open counts were taken over (30 from 20261112194000). */
+  open_window_days?: number | null;
   // Days the closure record actually spans.
   //
   // THE COLUMN WAS RENAMED AND THIS PAGE WAS NOT. `tracking_days` was returned
@@ -245,7 +255,8 @@ interface FillCurveRow {
   cohort_from?: string | null;
   cohort_to?: string | null;
   /** n_at_risk_30 >= 25 AND half-width <= 0.15 AND R + X + S = 1 within 1e-6
-   *  AND events_30 >= the floor below, over admitted boards. */
+   *  (on the server's unrounded arms) AND events_30 >= the floor below, over
+   *  admitted boards. */
   sufficient_30?: boolean | null;
   /** THE POSITIVE CONTROL, PUBLISHED. Fills plus re-listings observed INSIDE
    *  the day-30 cohort at days at or before the cap — the events that move S.
@@ -309,6 +320,17 @@ export const MAX_HALF_WIDTH_30 = 0.15;
  *  0.0045 to 0.0295. */
 export const MAX_REL_HALF_WIDTH_30 = 0.5;
 export const SUM_CHECK_TOLERANCE_30 = 0.000001;
+/** THE ROUNDING THE PAGE IS HANDED. The server holds R + X + S = 1 within
+ *  SUM_CHECK_TOLERANCE_30 on its UNROUNDED arms, then publishes each of the
+ *  three rounded to PUBLISHED_DECIMALS_30 places, so the three this page adds
+ *  can miss one by up to three half-units of the last place while the
+ *  server's own identity holds. Held to SUM_CHECK_TOLERANCE_30 alone, 144 of
+ *  the 612 server-sufficient rows read hourly 2026-11-16..18 (sum_check_30 = 1
+ *  on every one) missed by 0.0001 either way and printed a false "did not add
+ *  up" refusal that came and went hour to hour. */
+export const PUBLISHED_DECIMALS_30 = 4;
+export const IDENTITY_SLACK_30 = SUM_CHECK_TOLERANCE_30 + 3 * 0.5 * 10 ** -PUBLISHED_DECIMALS_30;
+const identityHolds30 = (r: number, x: number, s: number): boolean => Math.abs(r + x + s - 1) <= IDENTITY_SLACK_30;
 /** The columns the day-30 gate and the day-30 sentence read, and the only
  *  ones either is allowed to read. Named here, beside the row it is cut from,
  *  so the guard that forbids any other part of the page touching a raw day-30
@@ -406,7 +428,7 @@ export const day30Reading = (row: Day30Row): Day30Reading | null => {
   // about. An absolute half-width is blind exactly where the sentence is most
   // damning; see MAX_REL_HALF_WIDTH_30.
   if ((hi - lo) / 2 > MAX_REL_HALF_WIDTH_30 * (1 - s)) return null;
-  if (Math.abs(r + x + s - 1) > SUM_CHECK_TOLERANCE_30) return null;
+  if (!identityHolds30(r, x, s)) return null;
   if (typeof row.cohort_from !== "string" || typeof row.cohort_to !== "string") return null;
   if (row.cohort_from.length === 0 || row.cohort_to.length === 0) return null;
   const gs = numOr(row.gate_share_30);
@@ -500,7 +522,7 @@ export const day30Verdict = (row: Day30Row): Day30Verdict => {
   if (n < MIN_N_AT_RISK_30) return withheld("fewRoles");
   if ((hi - lo) / 2 > MAX_HALF_WIDTH_30) return withheld("width");
   if ((hi - lo) / 2 > MAX_REL_HALF_WIDTH_30 * (1 - s)) return withheld("precision");
-  if (Math.abs(r + x + s - 1) > SUM_CHECK_TOLERANCE_30) return withheld("arithmetic");
+  if (!identityHolds30(r, x, s)) return withheld("arithmetic");
   const reading = day30Reading(row);
   if (reading) return { state: "published", reading };
   // TWO DIFFERENT REFUSALS, NOT ONE. Reaching here means every term this page
@@ -615,7 +637,12 @@ interface AuditResult {
 const rpc = (fn: string, args?: Record<string, unknown>) =>
   (supabase as unknown as { rpc: (f: string, a?: Record<string, unknown>) => Promise<{ data: unknown }> }).rpc(fn, args);
 
-const fmt = (n: number | null | undefined) => (typeof n === "number" ? n.toLocaleString() : "—");
+// EVERY NUMBER AND DATE ON THIS PAGE PRINTS IN en-US (S14X-255), as the bake
+// prints it: a bare toLocale call followed the browser's locale, so the same
+// figure hydrated differently from the baked HTML outside the US.
+const EN = "en-US";
+const fmt = (n: number | null | undefined) => (typeof n === "number" ? n.toLocaleString(EN) : "—");
+const stampOf = (iso: string) => new Date(iso).toLocaleString(EN);
 /** A tile that has not been answered yet. Drawn INSTEAD of "—" while the
  *  stats read is in flight, so an unanswered tile cannot be mistaken for an
  *  empty one. Sized to the number it stands in for. */
@@ -625,7 +652,82 @@ interface FreshnessStats {
   boards: number;
   p50_min: number | null;
   p95_min: number | null;
+  /** When the rollup behind these figures was computed. */
+  computed_at?: string | null;
 }
+
+/** THE GHOST FIGURES' OWN STAMP, AND WHETHER THEY WERE CARRIED (S14X-160).
+ *
+ *  The tiles were dated by the cache row's top-level computed_at, which is
+ *  when the hourly copy ran, not when refresh_ghost_stats computed the
+ *  figures (live, 2026-11-15: root 03:27, ghost_stats 03:05). They are dated
+ *  by the row's own computed_at, and carried when the cache names
+ *  'ghost_stats' in its stale_parts (it copied the part from an earlier run)
+ *  or the row names pieces its writer could not recompute (20261112194000).
+ *  Before that migration the row has no stale_parts, and only the cache's
+ *  word counts. */
+export interface GhostStatsStamp {
+  computedAt: string | null;
+  carried: boolean;
+  /** The row's own carried pieces; empty when only the cache said "carried". */
+  parts: string[];
+}
+export const ghostStatsStamp = (cache: Record<string, unknown> | null, row: Stats | null): GhostStatsStamp => {
+  const at = typeof row?.computed_at === "string" && !Number.isNaN(new Date(row.computed_at).getTime()) ? row.computed_at : null;
+  const parts = Array.isArray(row?.stale_parts) ? row!.stale_parts!.filter((x): x is string => typeof x === "string") : [];
+  const cacheStale = Array.isArray(cache?.stale_parts) ? (cache!.stale_parts as unknown[]) : [];
+  return { computedAt: at, carried: Boolean(row) && (parts.length > 0 || cacheStale.includes("ghost_stats")), parts };
+};
+const STALE_PART_WORDS: Record<string, string> = {
+  counts: "the open-role counts",
+  median_days_open: "the median age",
+  closures: "the closure figures",
+};
+
+/** How many runs the trend draws, the newest last. */
+export const AUDIT_TREND_RUNS = 14;
+
+/** THE RE-CHECK'S AGE (SEO-F07). It is scheduled once a day; past 36 hours the
+ *  page stops saying it runs daily and says how old the newest run is. */
+export const auditAgeHours = (at: string | null | undefined, now: number = Date.now()): number | null => {
+  const t = typeof at === "string" ? new Date(at).getTime() : NaN;
+  return Number.isFinite(t) ? (now - t) / 3_600_000 : null;
+};
+const ageWords = (h: number) => (h >= 48 ? `${Math.floor(h / 24)} days` : `${Math.round(h)} hours`);
+/** Past this many hours since the newest run, the re-check is not called daily. */
+export const AUDIT_DAILY_MAX_HOURS = 36;
+/** A run's date as the page prints it beside a cadence: the UTC day, spelled so no reader can swap day and month. */
+export const auditRunDate = (at: string): string =>
+  new Date(at).toLocaleDateString(EN, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+/** WHAT THE PAGE MAY SAY ABOUT THE RE-CHECK'S CADENCE (CONTENT-7): "daily" only
+ *  while the newest run is under AUDIT_DAILY_MAX_HOURS old; past it, that it is
+ *  scheduled daily and the date of the latest run; with no run read (still
+ *  loading, or a failed read), only that it is scheduled daily. */
+export type AuditCadence = { kind: "daily" } | { kind: "stale"; latest: string } | { kind: "unknown" };
+export const auditCadence = (at: string | null | undefined, now: number = Date.now()): AuditCadence => {
+  const h = auditAgeHours(at, now);
+  if (h === null) return { kind: "unknown" };
+  return h > AUDIT_DAILY_MAX_HOURS ? { kind: "stale", latest: auditRunDate(at as string) } : { kind: "daily" };
+};
+/** The confirmed-live method line, opened by the cadence the run record supports. */
+export const accuracyMethodLead = (c: AuditCadence): string =>
+  c.kind === "daily"
+    ? "Every day we draw ~100 served postings and re-check each at the company's own system."
+    : c.kind === "stale"
+      ? `The re-check is scheduled daily; latest run ${c.latest}. Each run draws ~100 served postings and re-checks each at the company's own system.`
+      : "The re-check is scheduled daily. Each run draws ~100 served postings and re-checks each at the company's own system.";
+/** The trend's caption: how many runs the bars are, and the dates they span (never "days": a run can be missed). */
+export const auditTrendCaption = (shown: ReadonlyArray<{ at: string }>): string => {
+  const n = shown.length;
+  const first = n > 0 ? auditRunDate(shown[0].at) : "";
+  const last = n > 0 ? auditRunDate(shown[n - 1].at) : "";
+  const span = first === last ? first : `${first}–${last}`;
+  return `Latest ${n} ${n === 1 ? "run" : "runs"}, ${span} — hover any bar for the dated measurement.`;
+};
+
+/** WHAT THE 90-DAY CLOSURE COUNT IS (S14X-192): rows in the closure log, not
+ *  distinct roles, in the bake's own noun ("closure events"). */
+export const CLOSURE_COUNT_IS = "closure events over the window (a posting that came down more than once counts each time)";
 
 export default function GhostJobIndex() {
   // SEO-010: an employer link goes to its written company page, or to the
@@ -638,8 +740,11 @@ export default function GhostJobIndex() {
   // from a failed read, on a page whose subject is whether numbers can be
   // trusted. While this is true the tiles draw a skeleton instead.
   const [statsLoading, setStatsLoading] = useState(true);
-  /** When the cached figures were computed. Null when they were read live. */
+  /** When refresh_ghost_stats computed the figures: the row's OWN stamp,
+   *  never the cache row's (S14X-160). Null when the row carries none. */
   const [statsComputedAt, setStatsComputedAt] = useState<string | null>(null);
+  /** The figures were carried forward from an earlier run, and which pieces. */
+  const [statsCarried, setStatsCarried] = useState<{ carried: boolean; parts: string[] }>({ carried: false, parts: [] });
   /** Hours since those figures were computed; null when they are live. */
   const statsStaleHours = statsComputedAt
     ? (Date.now() - new Date(statsComputedAt).getTime()) / 3_600_000
@@ -816,8 +921,6 @@ export default function GhostJobIndex() {
         // A stale statistic that names its date is honest. The same number
         // presented as current is not, and this page's entire subject is
         // whether job numbers can be trusted.
-        const cachedAt = typeof cache?.computed_at === "string" ? cache.computed_at : null;
-        setStatsComputedAt(cache?.ghost_stats ? cachedAt : null);
         let srow = Array.isArray(s.data) ? (s.data[0] as Stats) : null;
         // The stats RPC can time out on a cold cache and succeed warm — one
         // spaced retry turns a half-blank page into a reliably full one.
@@ -827,6 +930,11 @@ export default function GhostJobIndex() {
           srow = Array.isArray(s2.data) ? (s2.data[0] as Stats) : null;
         }
         if (srow) setStats(srow);
+        // Dated by the row's own computed_at, from the cache's copy and from a
+        // live read alike: both serve the same precomputed row (S14X-160).
+        const stamp = ghostStatsStamp(cache, srow);
+        setStatsComputedAt(stamp.computedAt);
+        setStatsCarried({ carried: stamp.carried, parts: stamp.parts });
         const frow = Array.isArray(f.data) ? (f.data[0] as FreshnessStats) : null;
         if (frow && typeof frow.p50_min === "number") setFreshness(frow);
         // The RPC returns the stored value directly; the old table read
@@ -1026,6 +1134,8 @@ export default function GhostJobIndex() {
           <Activity className="w-6 h-6 text-primary" />
           <h1 className="text-3xl md:text-4xl font-bold">Resume Booster Ghost Job Index</h1>
         </div>
+        {/* The site's share control (get found round 30): the page's canonical with the study edition's anchor. */}
+        <ShareLink className="mb-3" hash={listingAgeAnchor(LISTING_AGE_LATEST)} />
         <p className="text-muted-foreground mb-1">
           Ghost jobs — postings that are stale, already filled, or never real — waste job seekers' time everywhere.
           This is our live, honest measure of the opposite: postings read from employers' own hiring systems, fresh, and from companies actually hiring.
@@ -1047,8 +1157,8 @@ export default function GhostJobIndex() {
                 A page arguing that job numbers cannot be trusted cannot be
                 sloppy about its own. */}
             <div className="text-[11px] text-muted-foreground mt-0.5">
-              {statsStaleHours !== null && statsStaleHours >= 3
-                ? `open roles, as of ${new Date(statsComputedAt as string).toLocaleDateString()}`
+              {(statsStaleHours !== null && statsStaleHours >= 3) || (statsCarried.carried && statsComputedAt)
+                ? `open roles, as of ${new Date(statsComputedAt as string).toLocaleString(EN)}`
                 : "open roles right now"}
             </div>
           </div>
@@ -1089,9 +1199,21 @@ export default function GhostJobIndex() {
               {stats?.posted_coverage_pct != null && (
                 <> — {Math.round(stats.posted_coverage_pct)}% of postings state one; the rest are excluded, never estimated</>
               )}
+              . Systems that rewrite or move that date when a posting is edited, reposted or republished are left out of the median too
             </div>
           </div>
         </div>
+
+        {statsCarried.carried && (
+          <p data-ghost-stats-carried className="text-xs text-muted-foreground -mt-5 mb-8">
+            Carried forward: the latest hourly recomputation could not finish{" "}
+            {statsCarried.parts.length > 0
+              ? statsCarried.parts.map((x) => STALE_PART_WORDS[x] ?? x).join(", ")
+              : "these figures"}
+            , so {statsCarried.parts.length > 0 ? "those are" : "they are"} from an earlier run
+            {statsComputedAt ? `, no newer than ${stampOf(statsComputedAt)}` : ""}.
+          </p>
+        )}
 
         {/* Measured freshness. This is no longer the number BEHIND a claim —
             since the "re-verified within a few hours" promise was retracted
@@ -1103,10 +1225,13 @@ export default function GhostJobIndex() {
             those surfaces are pointing at nothing. */}
         {freshness && (
           <p className="text-xs text-muted-foreground -mt-5 mb-8">
-            Measured right now across {freshness.boards.toLocaleString()} company feeds: the median feed was re-checked{" "}
-            <b className="text-foreground">{Math.round(freshness.p50_min ?? 0)} minutes ago</b>
+            {/* WHAT IT COUNTS AND WHEN (S14X-194): the rollup's boards are the
+                ones holding a live posting, measured at its own stamp. */}
+            Measured {freshness.computed_at ? stampOf(freshness.computed_at) : "at page load"} across{" "}
+            {fmt(freshness.boards)} job boards we read that hold a live posting: the median one had been re-checked{" "}
+            <b className="text-foreground">{Math.round(freshness.p50_min ?? 0)} minutes</b> before that
             {typeof freshness.p95_min === "number" && (
-              <> — 95% of all feeds within <b className="text-foreground">{(freshness.p95_min / 60).toFixed(1)} hours</b></>
+              <> — 95% of them within <b className="text-foreground">{(freshness.p95_min / 60).toFixed(1)} hours</b></>
             )}
             .
           </p>
@@ -1117,10 +1242,10 @@ export default function GhostJobIndex() {
         {!audit && auditUnavailable && (
           <div className="rounded-2xl border border-border bg-muted/20 p-5 mb-8">
             <h2 className="text-lg font-semibold flex items-center gap-2 mb-1">
-              <ShieldCheck className="w-4 h-4 text-muted-foreground" /> Today's self-audit could not be loaded
+              <ShieldCheck className="w-4 h-4 text-muted-foreground" /> The latest self-audit could not be loaded
             </h2>
             <p className="text-sm text-muted-foreground">
-              The daily accuracy check runs regardless, but we could not read its result to show you just now.
+              The accuracy check is scheduled daily, but we could not read its latest result to show you just now.
               We would rather say that than print a number we have not verified — so this space stays empty
               until the real one is available.
             </p>
@@ -1133,7 +1258,7 @@ export default function GhostJobIndex() {
               <ShieldCheck className="w-4 h-4 text-success" /> We audit ourselves — here's the number
             </h2>
             <p className="text-sm text-muted-foreground">
-              On {new Date(audit.at).toLocaleDateString()}, we sampled <b className="text-foreground">{audit.sampled}</b>{" "}
+              On {new Date(audit.at).toLocaleDateString(EN)}, we sampled <b className="text-foreground">{audit.sampled}</b>{" "}
               listings from this board — drawn evenly across hiring systems, not at random, so a single
               broken vendor cannot hide inside a large one — and re-checked each against the company's own system:{" "}
               <b className="text-success">{audit.accuracyPct}% were confirmed live at the source</b>
@@ -1157,7 +1282,13 @@ export default function GhostJobIndex() {
               {typeof audit.decided === "number" ? ` (${audit.decided} of ${audit.sampled}` : ""}
               {typeof audit.decided === "number" && typeof audit.decidedPct === "number" ? `, ${audit.decidedPct}%)` : typeof audit.decided === "number" ? ")" : ""}
               {" "}— undecidable probes leave the denominator rather than counting as passes.
-              The handful already taken down are pruned by the next refresh cycle. We run this audit every day.
+              The handful already taken down are pruned by the next refresh cycle.{" "}
+              {(() => {
+                const h = auditAgeHours(audit.at);
+                return h !== null && h > AUDIT_DAILY_MAX_HOURS
+                  ? `This audit is scheduled to run every day, but this is the latest run on record, ${ageWords(h)} old.`
+                  : "We run this audit every day.";
+              })()}
             </p>
             {/* An accuracy figure that quietly skips a hiring system is a figure
                 about a different board. If a stratum was missed, the number
@@ -1214,17 +1345,17 @@ export default function GhostJobIndex() {
             {(audit.history?.length ?? 0) >= 2 && (
               <div className="mt-3">
                 <div className="flex items-end gap-0.5">
-                  {audit.history!.slice(-14).map((h) => (
+                  {audit.history!.slice(-AUDIT_TREND_RUNS).map((h) => (
                     <div
                       key={h.at}
                       className="w-5 rounded-t"
                       style={{ height: `${Math.max(6, Math.round((h.accuracyPct ?? 0) * 0.4))}px`, backgroundColor: VIZ_SERIES_A }}
-                      title={`${new Date(h.at).toLocaleDateString()}: ${h.accuracyPct ?? "—"}% of ${h.sampled} sampled confirmed live`}
+                      title={`${new Date(h.at).toLocaleDateString(EN)}: ${h.accuracyPct ?? "—"}% of ${h.sampled} sampled confirmed live`}
                     />
                   ))}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-1.5">
-                  Daily audit results, most recent {Math.min(audit.history!.length, 14)} days — hover any bar for the dated measurement.
+                <p className="text-[11px] text-muted-foreground mt-1.5" data-audit-trend-caption="">
+                  {auditTrendCaption(audit.history!.slice(-AUDIT_TREND_RUNS))}
                 </p>
               </div>
             )}
@@ -1237,7 +1368,7 @@ export default function GhostJobIndex() {
             { term: "30-day freshness cap", method: "Postings whose company-stated date is older than 30 days are dropped at ingestion AND filtered at read time — the board cannot serve a stale posting even mid-sweep. Undated postings can't be judged old, so they're kept and simply show no age. Past the cap a posting is deleted, not watched, so nothing on this page says how long postings stay up beyond it. What can be measured is how many reach it: for each field, the share of dated roles from a stated posting window that were still advertised when they reached day 30, with its interval, and beside it the share taken down for good (a ceiling: a takedown we have not yet seen re-listed counts there) and the share re-listed (a floor). The three sum to one before each is rounded to the nearest point, so the printed figures can add to one more or less than a hundred. The pool that line is computed over is narrower than the table above it, in two steps, and the line says how much of the field survived both. First, it is counted only on boards we read to the end — on a board we can only read part of, a takedown is invisible and every posting would seem to reach the cap. Second: of those boards, only the ones that logged at least five takedowns, in any field, in the 90 days before the cohort began. The rule reads evidence from before the cohort and never the cohort's own events: a board that can show us nothing would yield a share of one by construction rather than by measurement, and admitting a board because its own roles came down during the cohort selected on the outcome (on 753 sampled full-read boards the boards that rule left out read 0.892 still up at day 30 against 0.435 for those it kept). A board first watched too recently to have that history waits until it has it, and the line says how many company job boards it is pooled over. What it cannot fix is weighting: the share is an average over the roles that remain, so one very large board with only a handful of events of its own still pulls it, and where the row tells us so we print how much of the figure sits on a single company's board. Fields with no line are named above the table, each with the term that withheld it, and never with a zero. A role still advertised at day 30 is a fact about that posting, not proof of anything about the employer: a role can be genuinely open for longer than a month." },
             { term: "Median posting age", method: "Computed only from postings whose company states its own post date (the coverage share is shown next to the number). Undated postings are excluded from age stats, never estimated. We never use our own discovery time as a posting age." },
             { term: t("ghostIndex.fillTerm"), method: t("ghostIndex.fillMethod") },
-            { term: "Confirmed-live accuracy", method: "Every day we draw ~100 served postings and re-check each at the company's own system. Draws are spread evenly across hiring systems rather than taken at random from the corpus, so a small vendor is checked as hard as a large one — which also means the blended figure weights systems equally, not by how many postings each contributes. Per-vendor results are published unedited alongside it, including runs that fail or miss a system. The percentage is a share of the probes that DECIDED, and the count it was computed on is printed beside it: a probe we could not reach, and a probe on a feed larger than one read of ours, both leave the denominator instead of being scored either way. That exclusion is not a rounding detail — around a tenth of our boards page short of the vendor's own advertised total, and on those a posting's absence from our read is evidence about our page cap, not about the employer. Saying 'we could not decide' is the only honest answer there, and it is why this figure is published with its own basis attached." },
+            { term: "Confirmed-live accuracy", method: `${accuracyMethodLead(auditCadence(audit?.at))} Draws are spread evenly across hiring systems rather than taken at random from the corpus, so a small vendor is checked as hard as a large one — which also means the blended figure weights systems equally, not by how many postings each contributes. Per-vendor results are published unedited alongside it, including runs that fail or miss a system. The percentage is a share of the probes that DECIDED, and the count it was computed on is printed beside it: a probe we could not reach, and a probe on a feed larger than one read of ours, both leave the denominator instead of being scored either way. That exclusion is not a rounding detail — around a tenth of our boards page short of the vendor's own advertised total, and on those a posting's absence from our read is evidence about our page cap, not about the employer. Saying 'we could not decide' is the only honest answer there, and it is why this figure is published with its own basis attached.` },
             { term: "Re-verification freshness", method: "Every board carries a verification stamp from the refresh loop; the median and 95th-percentile ages shown are computed from those stamps at page load — a measurement, not a promise." },
           ]}
         />
@@ -1250,8 +1381,8 @@ export default function GhostJobIndex() {
           {hasClosureData ? (
             <p className="text-sm text-muted-foreground">
               {closureOpener} we've
-              watched <b className="text-foreground">{fmt(stats?.closed_90d)}</b> roles
-              come down across the board. Postings that never close are exactly the ghost jobs we drop.{" "}
+              logged <b className="text-foreground">{fmt(stats?.closed_90d)}</b> closure events
+              across the board. Postings that never close are exactly the ghost jobs we drop.{" "}
               {/* WHAT THIS NUMBER COUNTS, SAID ON THE PAGE.
                   It held NEITHER a superseded test nor a suspect test until
                   20260906094000 added both to the cache arm that builds it, so
@@ -1267,7 +1398,7 @@ export default function GhostJobIndex() {
                   open-roles denominator to compare a batch against. So the two
                   can still differ, in one direction, for one stated reason. */}
               <span className="text-muted-foreground/80">
-                That count is roles an employer took down: same-title re-listings and batches we flagged as bad feeds
+                That count is {CLOSURE_COUNT_IS}: same-title re-listings and batches we flagged as bad feeds
                 at the time are excluded. The per-field figures below go one step further and also drop batches we can
                 only recognise in hindsight, from before we started stamping them — so where the two differ, this one
                 is the larger.
@@ -1341,7 +1472,7 @@ export default function GhostJobIndex() {
                 the stats tiles were caught in for four days in August. */}
             {leaderboardComputedAt && (
               <p className="text-[11px] text-muted-foreground mb-2">
-                {`Ranking as of ${new Date(leaderboardComputedAt).toLocaleString()}`}
+                {`Ranking as of ${new Date(leaderboardComputedAt).toLocaleString(EN)}`}
                 {leaderboardCarried
                   ? " — carried forward from that earlier run: the latest hourly recomputation of this ranking did not finish, so these rows date from that earlier run, not from the latest hourly refresh."
                   : " — recomputed hourly; the open-roles count on each row is from the same run."}
@@ -1474,7 +1605,7 @@ export default function GhostJobIndex() {
                 stats tiles were caught in for four days in August. */}
             {fillCurveComputedAt && (
               <p className="text-[11px] text-muted-foreground mb-2">
-                {`Field figures as of ${new Date(fillCurveComputedAt).toLocaleString()}`}
+                {`Field figures as of ${new Date(fillCurveComputedAt).toLocaleString(EN)}`}
                 {fillCurveCarried
                   ? " — carried forward from that earlier run: the latest hourly recomputation of these figures did not finish, so every row here dates from that earlier run, not from the latest hourly refresh."
                   : " — recomputed hourly from our own lifecycle log; every row here is from the same run."}
@@ -1549,7 +1680,7 @@ export default function GhostJobIndex() {
                     </span>
                     <span className="text-[11px] text-muted-foreground shrink-0 w-32 text-right">
                       {t("ghostIndex.fillRowInterval", "{{lo}}–{{hi}}% · {{n}} tracked", {
-                        lo: Math.round(r.fill_rate_14_lo * 100), hi: Math.round(r.fill_rate_14_hi * 100), n: r.n_at_risk_14.toLocaleString(),
+                        lo: Math.round(r.fill_rate_14_lo * 100), hi: Math.round(r.fill_rate_14_hi * 100), n: r.n_at_risk_14.toLocaleString(EN),
                       })}
                     </span>
                   </div>
@@ -1587,13 +1718,13 @@ export default function GhostJobIndex() {
                           (stillUp30Row3) and the pool's size is printed. */}
                       {t("ghostIndex.stillUp30Row3",
                         "{{pct}}% of dated {{field}} roles posted {{cohortFrom}} to {{cohortTo}} were still advertised when they reached our 30-day cap (n={{n}}, ±{{hw}} points); at most {{r}}% had been taken down for good and at least {{x}}% re-listed. Counted only on boards we read to the end that showed us takedowns in the 90 days before this cohort began.",
-                        { pct: d.pct, field: r.category.replace(/_/g, " "), cohortFrom: d.cohortFrom, cohortTo: d.cohortTo, n: d.n.toLocaleString(), hw: d.hw, r: d.r, x: d.x })}
+                        { pct: d.pct, field: r.category.replace(/_/g, " "), cohortFrom: d.cohortFrom, cohortTo: d.cohortTo, n: d.n.toLocaleString(EN), hw: d.hw, r: d.r, x: d.x })}
                       {typeof d.boards === "number" && (
                         <>
                           {" "}
                           {t("ghostIndex.stillUp30Boards",
                             "Pooled over {{n}} employers whose boards we read in full.",
-                            { n: d.boards!.toLocaleString() })}
+                            { n: d.boards!.toLocaleString(EN) })}
                         </>
                       )}
                       {d.gateShare !== null && (
@@ -1724,7 +1855,7 @@ export default function GhostJobIndex() {
                     {dateCov.map((r) => (
                       <tr key={r.source} className="border-b border-border/30 last:border-0">
                         <td className="py-1 pr-4 capitalize text-foreground">{r.source}</td>
-                        <td className="py-1 pr-4 text-right">{r.total.toLocaleString()}</td>
+                        <td className="py-1 pr-4 text-right">{fmt(r.total)}</td>
                         <td className="py-1 text-right">{Math.round(r.datedPct)}%</td>
                       </tr>
                     ))}
@@ -1745,6 +1876,8 @@ export default function GhostJobIndex() {
             </Link>
           </div>
         </div>
+        {/* The dated listing-age study (get found round 23): a stored reading, no takedown figure. */}
+        <ListingAgeStudy />
       </main>
       <Footer />
     </div>

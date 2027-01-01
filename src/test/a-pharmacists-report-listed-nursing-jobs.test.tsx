@@ -255,11 +255,16 @@ describe("a pharmacist's report listed nursing jobs", () => {
   it("the retrieval is not a source-text trick: fit-terms is a real job-fit call in live code", () => {
     // Comment-stripped, because a guard's literal written in a COMMENT has
     // passed while the code was dead six times in this repo.
-    expect(LIVE).toMatch(/action:\s*"fit-terms",\s*resumeText/);
-    const i = LIVE.indexOf('action: "fit-terms"');
-    expect(LIVE.slice(Math.max(0, i - 200), i), "fit-terms must go to the scorer's own isolate").toMatch(/invoke\("job-fit"/);
+    // The card runs lib/resume-matches findResumeMatches (2026-12-19): the
+    // retrieval is read there.
+    const PIPE = strip(readFileSync(resolve(ROOT, "src/lib/resume-matches.ts"), "utf8"));
+    expect(LIVE).toMatch(/findResumeMatches\(resumeText, industry/);
+    expect(PIPE).toMatch(/action:\s*"fit-terms",\s*resumeText/);
+    const i = PIPE.indexOf('action: "fit-terms"');
+    expect(PIPE.slice(Math.max(0, i - 200), i), "fit-terms must go to the scorer's own isolate").toMatch(/invoke\("job-fit"/);
     // And the industry title is downstream of it, never the other way round.
-    expect(LIVE.indexOf("resumeRoleQuery(resumeText)")).toBeLessThan(LIVE.indexOf("rolesForIndustry(industry)"));
+    expect(PIPE.indexOf("readRole(resumeText)")).toBeGreaterThan(-1);
+    expect(PIPE.indexOf("await readRole(resumeText)")).toBeLessThan(PIPE.indexOf("rolesForIndustry(ind)"));
   });
 
   it("every new string is in all nine locales, and the inline English fallback says the same thing", () => {
@@ -287,5 +292,36 @@ describe("a pharmacist's report listed nursing jobs", () => {
       expect(inline, `inline fallback for ${k} not found`).toBeTruthy();
       expect(inline, `inline fallback for ${k} has drifted from en.json`).toBe(EN.freeResults.matches[k]);
     }
+  });
+});
+
+describe("a résumé whose occupation was read but found nothing (S14X-296)", () => {
+  beforeEach(() => { invoke.mockReset(); });
+
+  it("says the occupation was read and found no opening, not that no title could be read", async () => {
+    invoke.mockImplementation(async (fn: string, opts: { body?: Record<string, unknown> } | undefined) => {
+      const b = opts?.body ?? {};
+      if (fn === "job-fit" && b.action === "fit-terms") return { data: { terms: ["pharmacist"] } };
+      // Nothing for the occupation; the field has openings.
+      if (fn === "job-board" && b.action === "list") return b.q ? { data: { jobs: [], total: 0 } } : { data: { jobs: JOBS, total: 4_242 } };
+      if (fn === "job-board" && b.action === "verify") return { data: { live: {} } };
+      if (fn === "job-fit" && b.action === "fit-batch") {
+        const ids = b.ids as string[];
+        return { data: { fits: Object.fromEntries(ids.map((id, i) => [id, 30 - i])) } };
+      }
+      throw new Error(`unexpected invoke ${fn} ${String(b.action)}`);
+    });
+    mount();
+    await waitFor(() => expect(screen.getAllByRole("listitem").length).toBe(5));
+    expect(document.body.textContent).toContain("We found no live openings for pharmacist right now, so these are openings in your field");
+    expect(document.body.textContent, "a résumé we read the occupation from was told we could not read one")
+      .not.toMatch(/couldn't read a job title from this resume/);
+  });
+
+  it("control: a résumé with no occupation keeps the could-not-read sentence", async () => {
+    mockBoard([]);
+    mount();
+    await waitFor(() => expect(screen.getAllByRole("listitem").length).toBe(5));
+    expect(document.body.textContent).toMatch(/couldn't read a job title from this resume/);
   });
 });

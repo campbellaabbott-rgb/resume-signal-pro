@@ -570,6 +570,7 @@ describe("the log says which kind of evidence ended each posting", () => {
       "missingSinceById",
       "r",
       "startIso",
+      "basis",
       `return (${basis![1].trim().replace(/,\s*$/, "")});`,
     ) as (
       lapMode: boolean,
@@ -577,6 +578,7 @@ describe("the log says which kind of evidence ended each posting", () => {
       missingSinceById: Map<string, string | null>,
       r: { id: string },
       startIso: string,
+      basis?: "stated_close",
     ) => string;
 
     const NOW = "2026-09-20T00:00:00.000Z";
@@ -595,6 +597,10 @@ describe("the log says which kind of evidence ended each posting", () => {
     // A row with no stamp at all on the very first proven lap is backlog too:
     // the board has no history in which it could have been seen absent.
     expect(decide(true, NOW, none, { id: "a" }, NOW)).toBe("lap_backfill");
+    // Board .102 (XR-1): a USAJOBS announcement closed on the date the agency
+    // stated is its own population, whatever read the board was in.
+    expect(decide(true, NOW, none, { id: "a" }, NOW, "stated_close")).toBe("stated_close");
+    expect(decide(false, "", none, { id: "a" }, NOW, "stated_close")).toBe("stated_close");
   });
 
   it("the basis column survives a deploy that lands ahead of its migration", () => {
@@ -747,7 +753,8 @@ describe("a lap may not carry evidence it did not gather", () => {
     // reports the WRAP as an ending re-opens the self-certifying denominator.
     // Each of these returns must carry the field explicitly.
     for (const fn of ["fetchWorkday", "fetchOracle", "fetchSmartRecruiters", "fetchRippling"]) {
-      const sig = new RegExp(`async function ${fn}\\(s: JobSource, startOffset = 0\\): Promise<\\{([^}]*)\\}`);
+      // .105: fetchWorkday also takes a slice's appliedFacets and its stated end (n1831).
+      const sig = new RegExp(`async function ${fn}\\(s: JobSource, startOffset = 0(?:, [^)]*)?\\): Promise<\\{([^}]*)\\}`);
       const m = sig.exec(CODE);
       expect(m, `${fn} moved or changed shape — re-anchor`).toBeTruthy();
       expect(m![1], `${fn} must report feedEnded`).toContain("feedEnded");

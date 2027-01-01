@@ -4,10 +4,33 @@
 // absent, with counts, and hands the list to the builder through the same
 // session mechanism the scan report uses. Only renders with enough scored
 // rows to be meaningful (the caller gates on that).
+//
+// The hand-off names the text it was made for (S14X-285): `fingerprint` is
+// builder-import's textFingerprint of the résumé put in the session, so the
+// builder can drop a hand-off made for a different text.
 
 import { useNavigate } from "react-router-dom";
 import { Wrench, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { textFingerprint } from "@/lib/builder-import";
+
+/**
+ * The builder hand-off, shared with Your market's "Work these into my résumé"
+ * (acct round 2, T12): the résumé and the terms go in the session the scan
+ * report uses, named by the text they were made for.
+ */
+export function openBuilderWith(navigate: (to: string) => void, keywords: string[], resumeText: string | null) {
+  try {
+    if (resumeText) sessionStorage.setItem("rb_resume_text", resumeText);
+    sessionStorage.setItem("rb_scan_fixes", JSON.stringify({
+      rewrites: [],
+      keywords,
+      reportId: null,
+      fingerprint: resumeText ? textFingerprint(resumeText) : null,
+    }));
+  } catch { /* builder still opens; user pastes manually */ }
+  navigate("/builder");
+}
 
 export function GapReport({ gaps, withFit, resumeText }: {
   gaps: Array<[string, number]>;
@@ -18,17 +41,7 @@ export function GapReport({ gaps, withFit, resumeText }: {
   const navigate = useNavigate();
   if (gaps.length === 0) return null;
 
-  const openBuilder = () => {
-    try {
-      if (resumeText) sessionStorage.setItem("rb_resume_text", resumeText);
-      sessionStorage.setItem("rb_scan_fixes", JSON.stringify({
-        rewrites: [],
-        keywords: gaps.map(([k]) => k),
-        reportId: null,
-      }));
-    } catch { /* builder still opens; user pastes manually */ }
-    navigate("/builder");
-  };
+  const openBuilder = () => openBuilderWith(navigate, gaps.map(([k]) => k), resumeText);
 
   return (
     <div className="rounded-2xl border border-warning/30 bg-warning/5 p-5 mb-6">

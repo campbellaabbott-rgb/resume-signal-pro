@@ -13,6 +13,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type * as Page from "@/pages/Jobs";
 import type * as C from "@/components/jobs/contracts";
+import type * as TrackerIntelLib from "@/lib/tracker-intel";
 import type { ReactNode } from "react";
 import type { ListingJob, OpenRolesValue as ListingOpenRoles } from "@/lib/listing/types";
 import type { OpenRolesValue as LanderOpenRoles } from "@/lib/company/lander-model";
@@ -23,6 +24,8 @@ const assertType = <T extends true>(_: T) => _;
 
 assertType<Equal<C.HiringRecordVerdict, Page.HiringRecordVerdict>>(true);
 assertType<Equal<C.GrowthVerdict, Page.GrowthVerdict>>(true);
+// The tracker library repeats the combined verdict's union (it cannot import the page either).
+assertType<Equal<TrackerIntelLib.ActivelyHiringVerdict, Page.ActivelyHiringVerdict>>(true);
 assertType<Equal<C.GatedHiringRecord, Page.GatedHiringRecord>>(true);
 // GrowthReading is a subset of the page's GrowthRow: every field but the
 // (narrowed) verdict has the page's own type.

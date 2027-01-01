@@ -168,7 +168,7 @@ describe("agent-runner: an authorised run scans and queues nothing", () => {
   it("switchedOff, no queue write, no mandate read, no run stamp", async () => {
     const res = await call(h["agent-runner"], "agent-runner", { source: "cron" }, { "x-maintenance-key": env.AGENT_MAINTENANCE_KEY! });
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ switchedOff: true, version: "2026-11-08.1", trigger: "cron" });
+    expect(await res.json()).toMatchObject({ switchedOff: true, version: "2026-12-22.2", trigger: "cron" });
     expect(hit("from:agent_queue")).toEqual([]);
     expect(hit("from:agent_mandates")).toEqual([]);
     expect(hit("from:job_board_postings")).toEqual([]);
@@ -178,7 +178,7 @@ describe("agent-runner: an authorised run scans and queues nothing", () => {
   it("a stranger still gets the 403 with the build", async () => {
     const res = await call(h["agent-runner"], "agent-runner", {});
     expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ error: "unauthorized", version: "2026-11-08.1" });
+    expect(await res.json()).toEqual({ error: "unauthorized", version: "2026-12-22.2" });
   });
 });
 

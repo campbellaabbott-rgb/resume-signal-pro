@@ -37,6 +37,8 @@
  */
 
 /** The tracker row's shape, as much of it as this needs. */
+import { interviewDayMs } from "@/lib/interview-time";
+
 export type TrackedApplication = {
   id: string;
   company: string;
@@ -72,6 +74,9 @@ export type InterviewSignal = {
 
 const DAY = 86_400_000;
 
+/** Stages where a saved interview date is history: the date stays on the row for its record, and is never announced as coming up. */
+export const INTERVIEW_OFF: ReadonlySet<string> = new Set(["rejected", "no_response"]);
+
 /**
  * A date, or null. Rejects anything unparseable rather than yielding NaN into
  * arithmetic, where it would silently become 0 days and read as "today".
@@ -89,10 +94,31 @@ const at = (iso: string | null | undefined): number | null => {
  * rounding absorbs a daylight-saving hour. NaN for an unreadable date.
  */
 export function calendarDaysUntil(iso: string, now: number | Date = Date.now()): number {
-  const day = Date.parse(String(iso).slice(0, 10) + "T00:00:00");
+  // A value with a time of day (round 11) is read on its day in the viewer's zone.
+  const day = interviewDayMs(iso);
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
   return Math.round((day - today.getTime()) / DAY);
+}
+
+/**
+ * WHAT THE TRACKER KNOWS ABOUT A POSTING NOW (S14X-198).
+ *
+ * The page asks get_application_lifecycle only about rows with no closure on
+ * file, so on every load after the first a persisted closure comes back with
+ * no outcome at all. Only a came_down closure with a measured date is ever
+ * persisted (Account.tsx writes no other), so a held date with no answer is
+ * that. Otherwise the measured outcome decides, and with neither the state is
+ * "unknown": never "still standing" by default.
+ */
+export type TrackedPostingState = "came_down" | "came_down_relisted" | "still_standing" | "going_down" | "unknown" | (string & {});
+const MEASURED: ReadonlySet<string> = new Set(["came_down", "came_down_relisted", "still_standing", "going_down"]);
+
+export function trackedPostingState(a: Pick<TrackedApplication, "lifecycle_outcome" | "posting_closed_at">): TrackedPostingState {
+  const outcome = String(a.lifecycle_outcome ?? "");
+  if (MEASURED.has(outcome)) return outcome;
+  if (at(a.posting_closed_at) !== null) return "came_down";
+  return outcome || "unknown";
 }
 
 /** Today or later in the viewer's calendar: listed as upcoming, never as past. */
@@ -120,7 +146,7 @@ export function interviewSignals(
     // InterviewsHub lists as upcoming, so no row is in both at once.
     if (isUpcomingInterview(a.interview_at, now)) continue;
 
-    const outcome = String(a.lifecycle_outcome ?? "");
+    const outcome = trackedPostingState(a);
     const closed = at(a.posting_closed_at);
 
     if (outcome === "still_standing") {

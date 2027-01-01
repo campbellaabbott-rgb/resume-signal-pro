@@ -60,15 +60,22 @@ import { CheckoutOverlay, type CheckoutStep } from "@/components/CheckoutOverlay
 import { FreeReportSignupNudge } from "@/components/FreeReportSignupNudge";
 import { checkoutRefusalOfBody } from "@/lib/checkout-refusal";
 import { useToast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
+import { scanRefusalCopy, uploadFailureCopy, type ScanRefusalInput } from "@/lib/scan-refusal";
+import { resumeFileKind } from "@/lib/upload-file-kind";
+import { DownloadReportButton } from "@/components/DownloadReportButton";
 import { useCurrency } from "@/hooks/use-currency";
 import { useScanCredits, creditSessions, CREDITS_UPDATED_EVENT } from "@/hooks/use-scan-credits";
-import { rememberPreStoredResume, forgetPreStoredResume } from "@/hooks/use-product-checkout";
+import { rememberPreStoredResume, forgetPreStoredResume, askToSignInFirst, checkoutPrefillEmail } from "@/hooks/use-product-checkout";
+import { loadAuthStrings } from "@/i18n/auth/load";
 import { supabase } from "@/integrations/supabase/client";
 import { checkoutContext, getVisitorId } from "@/lib/track-transport";
-import { consentWasRequired, purchaseTerms } from "@/lib/purchase-terms";
+import { consentWasRequired, purchaseTerms, purchaseTermsUnused } from "@/lib/purchase-terms";
 import { useBackForwardRestore } from "@/hooks/use-back-forward-restore";
-import { resilientCallers, callEdgeFunctionWithRetry, scanFailureKind } from "@/lib/resilient-edge-function";
+import { resilientCallers, callEdgeFunctionWithRetry, scanFailureKind, shouldRetryScan } from "@/lib/resilient-edge-function";
+import { writingToolToast } from "@/lib/writing-refusal";
 import { parseFailureCopy, parseNoticeCopy } from "@/lib/parse-failure-copy";
+import { readTextFile } from "@/lib/resumeText";
 import { MAX_RESUME_LENGTH } from "@/lib/resume-validation";
 import { outcomeWasStored, type ScanOutcomeRpcAnswer } from "@/lib/scan-outcome-answer";
 import { prepareJobAnalysisScan } from "@/lib/job-analysis-scan";
@@ -94,7 +101,9 @@ import { useAffiliateTracking, getStoredReferralCode } from "@/hooks/use-affilia
 import { useStreamingScan, type StreamProgress, clearAllClientScanCaches } from "@/hooks/use-streaming-scan";
 import { useScanPrefetch } from "@/hooks/use-scan-prefetch";
 import { LANGUAGE_COUNT } from "@/i18n/languages";
-import { asFallbackReport, streamFallbackDeadline } from "@/lib/scan-fallback";
+import { asFallbackReport, parseNoteFor, streamFallbackDeadline } from "@/lib/scan-fallback";
+import { scanMarketFor, scanMarketOptions } from "@/config/scan-markets";
+import { textFingerprint } from "@/lib/builder-import";
 const ScanFeedback = lazy(() =>
   import("@/components/ScanFeedback").then((m) => ({ default: m.ScanFeedback }))
 );
@@ -105,6 +114,137 @@ const ScanFeedback = lazy(() =>
 // count lives here and a test holds it equal to the table itself:
 // src/test/the-homepage-states-the-scanners-own-industry-count.test.ts.
 const DETECTED_INDUSTRY_COUNT = 58;
+
+/**
+ * THE BOARD RANKS THE NEWEST SCAN (sweep MATCH-08). A résumé dropped on the
+ * board is kept in this tab and outranks the homepage's scan stash in the
+ * board's search for a résumé to rank by. A visitor who dropped an older
+ * résumé there, then scanned a newer one here, had the board rank jobs
+ * against the older one. A fresh scan here takes the board's drop out of the
+ * tab, so the board reads this scan's stash next. Tab storage only, in the
+ * visitor's own browser: nothing the platform keeps changes, and the newer
+ * résumé is still in the tab under the scan's own key.
+ */
+const BOARD_DROP_KEY = "rb_board_resume";
+function boardRanksTheNewestScan(): void {
+  try { sessionStorage.removeItem(BOARD_DROP_KEY); } catch { /* storage blocked: nothing to take out */ }
+}
+
+/**
+ * THE MAIL'S OUTCOME LINK ASKS BEFORE IT RECORDS (S10-153). The scan-report
+ * email links here with ?outcome=&rid=, and the page used to record that
+ * answer as it loaded. Mail scanners and link previews open every link in a
+ * message, so a scanner's visit was stored as the person's answer. The link
+ * now only picks the answer; it is stored when the person presses the button
+ * below, as the market-pulse confirmation does. The person's own answer is
+ * still recorded, and can be changed before it is.
+ */
+const EMAILED_OUTCOMES = [
+  { id: "interview", labelKey: "scanOutcome.interview" },
+  { id: "no_response", labelKey: "scanOutcome.noResponse" },
+  { id: "rejected", labelKey: "scanOutcome.rejected" },
+] as const;
+type EmailedOutcome = { reportId: string; outcome: string };
+
+/**
+ * The only report ids the scan-report mail writes into its links: it checks
+ * each one against this same shape before it builds a link
+ * (send-scan-report/index.ts, where it reads the report id). The card prints
+ * the id in its title, so anything else in the address is text a stranger
+ * wrote, and such a link shows no card at all.
+ */
+const EMAILED_REPORT_ID = /^[A-Za-z0-9]{6,32}$/;
+
+/** The answer an outcome link carries, or null when the address carries none the mail could have written. */
+function emailedOutcomeFrom(search: string): EmailedOutcome | null {
+  const params = new URLSearchParams(search);
+  const outcome = params.get("outcome");
+  const reportId = params.get("rid") ?? "";
+  if (!outcome || !EMAILED_REPORT_ID.test(reportId) || !EMAILED_OUTCOMES.some((o) => o.id === outcome)) return null;
+  return { reportId, outcome };
+}
+
+/** The link's two parameters leave the address once the person has answered or declined. */
+function forgetOutcomeLink(): void {
+  const params = new URLSearchParams(window.location.search);
+  params.delete("outcome");
+  params.delete("rid");
+  window.history.replaceState({}, "", window.location.pathname + (params.toString() ? `?${params}` : ""));
+}
+
+function EmailedOutcomeConfirm({ asked, onDone }: { asked: EmailedOutcome; onDone: () => void }) {
+  const { t } = useTranslation();
+  const { toast } = useToast();
+  const [outcome, setOutcome] = useState(asked.outcome);
+  const [busy, setBusy] = useState(false);
+
+  const save = () => {
+    setBusy(true);
+    // The one visitor id, from the chokepoint, as the in-report buttons send it.
+    const visitor = getVisitorId();
+    // The thanks is for a stored answer only (S13-057): a refusal or an error
+    // says nothing was recorded, in the visitor's language, and the card stays.
+    (supabase.rpc as unknown as (fn: string, args: object) => PromiseLike<unknown>)(
+      "record_scan_outcome",
+      { p_report_id: asked.reportId, p_outcome: outcome, p_ip: visitor },
+    ).then(
+      (res) => {
+        toast(outcomeWasStored(res as ScanOutcomeRpcAnswer)
+          ? { title: t("scanOutcome.recorded") }
+          : { title: t("scanOutcome.notSaved"), variant: "destructive" });
+        if (outcomeWasStored(res as ScanOutcomeRpcAnswer)) onDone();
+      },
+      () => toast({ title: t("scanOutcome.notSaved"), variant: "destructive" }),
+    ).then(() => setBusy(false));
+  };
+
+  return (
+    <section className="container max-w-2xl pt-4" data-emailed-outcome>
+      <div className="rounded-2xl border border-primary/30 bg-card p-4">
+        <p className="text-sm font-semibold text-foreground mb-0.5">
+          {t("homeScan.outcome.title", { reportId: asked.reportId })}
+        </p>
+        <p className="text-xs text-muted-foreground mb-3">{t("homeScan.outcome.body")}</p>
+        <div className="flex flex-wrap gap-2 mb-3">
+          {EMAILED_OUTCOMES.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              disabled={busy}
+              aria-pressed={outcome === o.id}
+              onClick={() => setOutcome(o.id)}
+              className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
+                outcome === o.id
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
+              }`}
+            >
+              {t(o.labelKey)}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={save}
+            className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-60 transition-colors"
+          >
+            {t("homeScan.outcome.save")}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onDone}
+            className="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-border text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {t("homeScan.outcome.dismiss")}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 interface FreeKeywordResult {
   detectedLanguage?: { code: string; name: string } | null;
@@ -402,6 +542,22 @@ const MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024; // Matches parse-pdf/parse-docx'
 // `landing` renders this same page (real scanner included) under a head-term
 // SEO route like /resume-checker — unique title/description/FAQ per query
 // intent, one scan implementation. See src/data/tool-landings.ts.
+
+/** The report kept across a sign-in started from it (S14X-019), and for how long. */
+const PENDING_REPORT_KEY = "rb_pending_report";
+const PENDING_REPORT_MAX_MS = 30 * 60 * 1000;
+
+// Brings the free results into view once React has painted them. The page can
+// be gone by the time the timer fires (a closed tab, a finished test), so a
+// missing document means there is nothing to scroll and nothing was viewed.
+function scrollToFreeResults(onShown?: () => void): void {
+  setTimeout(() => {
+    if (typeof document === "undefined") return;
+    document.getElementById("free-results")?.scrollIntoView({ behavior: "smooth" });
+    onShown?.();
+  }, 100);
+}
+
 const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLanding } = {}) => {
   const { t, i18n } = useTranslation();
 
@@ -485,7 +641,21 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
   // ISO-2 country the candidate is applying TO. Empty = auto-detect from the
   // résumé (phone/city) or IP. Set when the user is targeting a specific
   // market, so they get that market's standards instead of their residence's.
-  const [targetCountry, setTargetCountry] = useState<string>("");
+  // A country page's "Scan my CV" link names its market (?market=JP,
+  // S14X-032): preselected when it is one the scanner has standards for.
+  const [targetCountry, setTargetCountry] = useState<string>(() => {
+    try { return scanMarketFor(new URLSearchParams(window.location.search).get("market")) ?? ""; } catch { return ""; }
+  });
+  // The uploaded file's email and phone sit only in its page header, as
+  // parse-docx reports it (RC-S13-036): the report's parse check warns.
+  const [contactOnlyInHeader, setContactOnlyInHeader] = useState(false);
+  // THE RÉSUMÉ ON SCREEN, NUMBERED (NB-15). A pick, a Clear or an edited
+  // draft moves it on; a scan started for an earlier résumé drops its
+  // answer, its toasts and its history row instead of showing that report
+  // under a different résumé.
+  const resumeSeqRef = useRef(0);
+  // What a reader who signed in from the report was about to do (S14X-019).
+  const [pendingIntent, setPendingIntent] = useState<'tailor' | 'interview' | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   // THE PAGE'S RÉSUMÉ IS THE ONE THE UPLOADER SHOWS (register S11-030). Each
   // file read is numbered: an answer for a file the visitor has since
@@ -534,6 +704,10 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
   const { toast } = useToast();
   const { currency } = useCurrency();
   const [searchParams] = useSearchParams();
+  useEffect(() => {
+    const market = scanMarketFor(searchParams.get("market"));
+    if (market) setTargetCountry(market);
+  }, [searchParams]);
 
   // Session-only stash so /jobs can rank postings against the scanned
   // resume. Never persisted server-side — same lifetime as the tab, same
@@ -561,49 +735,45 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
   // toast named B and the scan scored A. The hand-off is written to the
   // session here, before that effect reads it, and the restore only fills an
   // empty description.
+  // A résumé the board handed over: step 1 says so, and #upload lands on step 1 itself.
+  const [handedResume, setHandedResume] = useState(false);
+  const handedResumeRef = useRef(false);
   useEffect(() => {
     try {
       const h = takeJdHandoff();
       if (!h) return;
       setJobDescriptionText(h.jd);
-      saveResumeToSession("", undefined, h.jd);
-      toast({
-        title: t("jobsPage.fitLoadedTitle", "Job description loaded"),
-        description: t("jobsPage.fitLoadedDesc", "{{title}} at {{company}} — upload or paste your resume and the scan will check fit against this posting.", {
-          title: h.title ?? "", company: h.company ?? "",
-        }),
-      });
+      // THE BOARD'S RÉSUMÉ COMES WITH IT (fit panel "Full report", 2026-12-22):
+      // the reader already gave it to the board, so it is not asked for again.
+      // Saved to the session before the restore effect below reads it, so the
+      // restore sets this résumé, not an older scan's.
+      if (h.resumeText) { setResumeText(h.resumeText); setHandedResume(true); handedResumeRef.current = true; }
+      saveResumeToSession(h.resumeText ?? "", undefined, h.jd);
+      toast(h.resumeText
+        ? {
+          title: t("fitCheck.reportLoadedTitle", "Your résumé and this posting are loaded"),
+          description: t("fitCheck.reportLoaded", "{{title}} at {{company}}: run the scan for the full report against this posting.", {
+            title: h.title ?? "", company: h.company ?? "",
+          }),
+        }
+        : {
+          title: t("jobsPage.fitLoadedTitle", "Job description loaded"),
+          description: t("jobsPage.fitLoadedDesc", "{{title}} at {{company}} — upload or paste your resume and the scan will check fit against this posting.", {
+            title: h.title ?? "", company: h.company ?? "",
+          }),
+        });
     } catch { /* malformed handoff — ignore */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Outcome links from the scan-report email land here (?outcome=&rid=).
-  // Record via the same anonymous RPC the in-report buttons use, say whether
-  // it was kept, and clean the URL so refreshes don't re-record. The thanks
-  // is for a stored answer only (S13-057): a refusal or an error says
-  // nothing was recorded, in the visitor's language.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const outcome = params.get("outcome");
-    const rid = params.get("rid");
-    if (!outcome || !rid || !["interview", "no_response", "rejected"].includes(outcome)) return;
-    // The one visitor id, from the chokepoint: this effect runs before the
-    // tracking hooks mount, and minting here used to split a returning
-    // browser that carried only a legacy key.
-    const visitor = getVisitorId();
-    (supabase.rpc as unknown as (fn: string, args: object) => PromiseLike<unknown>)(
-      "record_scan_outcome",
-      { p_report_id: rid, p_outcome: outcome, p_ip: visitor },
-    ).then(
-      (res) => toast(outcomeWasStored(res as ScanOutcomeRpcAnswer)
-        ? { title: t("scanOutcome.recorded") }
-        : { title: t("scanOutcome.notSaved"), variant: "destructive" }),
-      () => toast({ title: t("scanOutcome.notSaved"), variant: "destructive" }),
-    );
-    params.delete("outcome");
-    params.delete("rid");
-    window.history.replaceState({}, "", window.location.pathname + (params.toString() ? `?${params}` : ""));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  // Outcome links from the scan-report email land here (?outcome=&rid=). The
+  // link only picks the answer: loading the page stores nothing, and the card
+  // at the top stores it when the person confirms (EmailedOutcomeConfirm above).
+  const [emailedOutcome, setEmailedOutcome] = useState<EmailedOutcome | null>(() =>
+    typeof window === "undefined" ? null : emailedOutcomeFrom(window.location.search));
+  const closeEmailedOutcome = useCallback(() => {
+    forgetOutcomeLink();
+    setEmailedOutcome(null);
   }, []);
   const { verifyPurchase } = useScanCredits();
   const { trackButtonClick } = useConversionTracking();
@@ -713,7 +883,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
     if (window.location.hash === '#upload') {
       const deadline = Date.now() + 4000;
       const tryScroll = () => {
-        const uploadSection = document.getElementById('upload');
+        const uploadSection = (handedResumeRef.current && document.getElementById('upload-step')) || document.getElementById('upload');
         if (uploadSection) {
           uploadSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
           // Cleared ONLY on success — a miss must stay retryable.
@@ -882,13 +1052,20 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
 
   const handleFileSelect = async (file: File) => {
     // This read's number: a later pick or a Clear makes its answer stale.
-    const seq = ++parseSeqRef.current;
+    // Taken only once the file passes the size and kind checks below, so a
+    // refused file never cancels a read in progress (round 5 review L2).
+    let seq = parseSeqRef.current;
     const current = () => seq === parseSeqRef.current;
     // The file that did not become the page's résumé is dropped from the uploader too.
     const failUpload = () => {
       setSelectedFile(null);
       setUploadResetSignal((n) => n + 1);
     };
+    // A FILE THAT CANNOT BE READ CHANGES NOTHING (round 5, audit L18/L19):
+    // the size and the kind are checked before the page lets go of the
+    // résumé and report it holds. The kind is read from the name, any case,
+    // with the MIME type as the fallback ("CV.DOCX" with no MIME is a .docx).
+    const kind = resumeFileKind(file);
     // Fail fast on size before uploading anything — without this, an oversized
     // file uploads in full over the network only to be rejected by the server's
     // identical 10MB limit, wasting the user's time on a slow connection.
@@ -901,6 +1078,41 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
       failUpload();
       return;
     }
+    // Unrecognized file type (e.g. legacy .doc, .rtf, .odt, .pages): said,
+    // and the résumé on the page stays.
+    if (!kind) {
+      toast({
+        title: t('homepage.toast.unsupportedFileType'),
+        description: t('homepage.toast.unsupportedFileTypeDescription'),
+        variant: "destructive",
+      });
+      failUpload();
+      return;
+    }
+    seq = ++parseSeqRef.current;
+    const resumeSeq = ++resumeSeqRef.current;
+    setContactOnlyInHeader(false);
+    // The résumé the page held before this file. A read that fails puts its
+    // text back (the report goes: a rescan of the same text is free from the
+    // scanner's cache), and the toast says so.
+    const previousText = resumeTextRef.current;
+    const previousMultiColumn = resumeMultiColumnDetected;
+    const failRead = (copy: { title: string; description: string }) => {
+      // Put back only if nothing replaced the résumé meanwhile (a paste, an
+      // edit, Clear): never an older résumé over newer text (review M2).
+      const kept = !!previousText.trim() && resumeSeq === resumeSeqRef.current;
+      toast({
+        title: copy.title,
+        description: kept ? `${copy.description} ${t('freeScanPage.upload.keptPrevious')}` : copy.description,
+        variant: "destructive",
+      });
+      failUpload();
+      if (kept) {
+        setResumeText(previousText);
+        setResumeMultiColumnDetected(previousMultiColumn);
+        saveResumeToSession(previousText);
+      }
+    };
 
     setSelectedFile(file);
     // The previous résumé is not the one on screen any more: nothing may be
@@ -919,9 +1131,20 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
     // Track upload started in funnel
     trackUploadStarted(file.type);
 
-    if (file.type === "text/plain") {
-      const text = await file.text();
+    if (kind === "txt") {
+      // In the encoding it was saved in (S14X-283): Notepad's "Unicode" is
+      // UTF-16, which a UTF-8 read turned into a NUL beside every letter, and
+      // that was scanned. Text that is still not readable is refused.
+      const { text, garbled } = await readTextFile(file);
       if (!current()) return;
+      if (garbled) {
+        failRead({ title: t('ingestParsers.refusal.txtUnreadable'), description: t('ingestParsers.refusal.txtUnreadableDescription') });
+        return;
+      }
+      if (!text.trim()) {
+        failRead(uploadFailureCopy(t, { noText: true })!);
+        return;
+      }
       setResumeText(text);
       setResumeMultiColumnDetected(undefined); // No layout data for plain text
       saveResumeToSession(text); // Persist to session storage
@@ -932,7 +1155,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
       return;
     }
 
-    if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+    if (kind === "pdf") {
       setIsLoading(true);
       try {
         const formData = new FormData();
@@ -943,14 +1166,12 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
 
         if (result.error) {
           // A damaged file or an unreadable font says so in the visitor's
-          // language (S11-033, S11-035); anything else keeps the caller's words.
-          const copy = parseFailureCopy(t, result.errorBody);
-          toast({
-            title: copy?.title ?? result.error.title,
-            description: copy?.description ?? result.error.description,
-            variant: "destructive",
-          });
-          failUpload();
+          // language (S11-033, S11-035); a timeout, a dropped connection, a
+          // busy or broken parser and a file over the cap say what to try
+          // (round 5); anything else keeps the caller's words.
+          failRead(parseFailureCopy(t, result.errorBody)
+            ?? uploadFailureCopy(t, { httpStatus: result.httpStatus, errorCode: result.error.errorCode })
+            ?? { title: result.error.title, description: result.error.description });
           return;
         }
 
@@ -970,29 +1191,21 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
             description: t('homepage.toast.pdfParsedSuccessDescription', { pages: data.pages }),
           });
         } else {
-          throw new Error(data?.error || "Failed to parse PDF");
+          // An answer with no text (audit L20: this threw "Failed to parse
+          // PDF", which reached the toast in English).
+          failRead(parseFailureCopy(t, data as Record<string, unknown>) ?? uploadFailureCopy(t, { noText: true })!);
         }
       } catch (error) {
         if (!current()) return;
         console.error("PDF parsing error:", error);
-        toast({
-          title: t('homepage.toast.pdfParsingFailed'),
-          description: error instanceof Error && error.message
-            ? error.message
-            : t('homepage.toast.pdfParsingFailedDescription'),
-          variant: "destructive",
-        });
-        failUpload();
+        failRead({ title: t('homepage.toast.pdfParsingFailed'), description: t('homepage.toast.pdfParsingFailedDescription') });
       } finally {
         if (current()) setIsLoading(false);
       }
       return;
     }
 
-    if (
-      file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-      file.name.toLowerCase().endsWith(".docx")
-    ) {
+    if (kind === "docx") {
       setIsLoading(true);
       try {
         const formData = new FormData();
@@ -1002,20 +1215,18 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         if (!current()) return;
 
         if (result.error) {
-          const copy = parseFailureCopy(t, result.errorBody);
-          toast({
-            title: copy?.title ?? result.error.title,
-            description: copy?.description ?? result.error.description,
-            variant: "destructive",
-          });
-          failUpload();
+          failRead(parseFailureCopy(t, result.errorBody)
+            ?? uploadFailureCopy(t, { httpStatus: result.httpStatus, errorCode: result.error.errorCode })
+            ?? { title: result.error.title, description: result.error.description });
           return;
         }
 
-        const data = result.data as { success?: boolean; text?: string; error?: string };
+        const data = result.data as { success?: boolean; text?: string; error?: string; contactOnlyInHeader?: unknown };
         if (data?.success && data?.text) {
           setResumeText(data.text);
           setResumeMultiColumnDetected(undefined); // No layout data for DOCX
+          // Said by parse-docx once it reports it; absent, no warning.
+          setContactOnlyInHeader(data.contactOnlyInHeader === true);
           saveResumeToSession(data.text); // Persist to session storage
           preStoreResume(data.text); // Pre-store server-side for faster checkout
           triggerBackgroundScan(data.text, jobDescriptionText, honeypot); // Start background scan
@@ -1025,34 +1236,47 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
             description: t('homepage.toast.docParsedSuccessDescription'),
           });
         } else {
-          throw new Error(data?.error || "Failed to parse DOCX");
+          failRead(parseFailureCopy(t, data as Record<string, unknown>) ?? uploadFailureCopy(t, { noText: true })!);
         }
       } catch (error) {
         if (!current()) return;
         console.error("DOCX parsing error:", error);
-        toast({
-          title: t('homepage.toast.docParsingFailed'),
-          description: error instanceof Error && error.message
-            ? error.message
-            : t('homepage.toast.docParsingFailedDescription'),
-          variant: "destructive",
-        });
-        failUpload();
+        failRead({ title: t('homepage.toast.docParsingFailed'), description: t('homepage.toast.docParsingFailedDescription') });
       } finally {
         if (current()) setIsLoading(false);
       }
       return;
     }
 
-    // Unrecognized file type (e.g. legacy .doc, .rtf, .odt, .pages) — none of the
-    // branches above match, so without this the file sits "selected" with no
-    // error and no text ever extracted, leaving the user stuck with no feedback.
+  };
+
+  // THE NEWEST handleFreeScan, for a toast's "Try again": the toast outlives
+  // the render that made it, and a retry must scan the résumé on the page
+  // now, never the one the failed scan was handed (round 5).
+  const freeScanAgainRef = useRef<(() => void) | null>(null);
+  // A REFUSED SCAN SAYS WHAT STOPPED IT (round 5, the "free-scan 429"): a
+  // busy model is "busy, try again in a minute", never the hourly upload
+  // sentence; the daily limit names its reset and what stays free; each
+  // says the résumé is kept and, where a retry can help, offers one.
+  // Returns whether the upgrade dialog should open (the daily limit only).
+  const toastScanRefusal = (input: ScanRefusalInput, resumeLength: number): boolean => {
+    const copy = scanRefusalCopy(t, input, { signedIn: !!session?.user, resumeLength });
     toast({
-      title: t('homepage.toast.unsupportedFileType'),
-      description: t('homepage.toast.unsupportedFileTypeDescription'),
+      title: copy.title,
+      description: copy.description,
       variant: "destructive",
+      ...(copy.retry
+        ? {
+            action: (
+              <ToastAction altText={t('freeScanPage.refusal.tryAgain')} onClick={() => freeScanAgainRef.current?.()}>
+                {t('freeScanPage.refusal.tryAgain')}
+              </ToastAction>
+            ),
+          }
+        : {}),
     });
-    failUpload();
+    if (copy.upsell) openRateLimitUpsell(copy.resetHours);
+    return copy.upsell;
   };
 
   const handleFreeScan = async (skipCacheArg?: unknown, jdOverride?: string) => {
@@ -1078,7 +1302,13 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
       trackUploadStarted('pasted_text');
       trackUploadCompleted(overrideText.trim().length);
       setResumeText(overrideText.trim());
+      // The draft handler sees this text as no edit (NB-15 counts edits).
+      resumeTextRef.current = overrideText.trim();
     }
+    // The résumé this scan is for: a later pick, Clear or edit makes it stale.
+    const scanSeq = resumeSeqRef.current;
+    const stale = () => scanSeq !== resumeSeqRef.current;
+    setPendingIntent(null);
 
     // WHAT IS SCANNED IS WHAT A PURCHASE IS MADE FROM (register L13-32). This
     // used to run only when the paste box's text differed from state, which
@@ -1147,18 +1377,21 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
       // below is a fallback only until it reaches feature parity.
       if (!result) {
         console.log('[FreeScan] Running enriched non-streaming scan');
+        // What the visitor told the scanner, sent to the primary and to the
+        // backup alike (S14X-118).
+        const userContext = {
+          situation: scanContext.situation || undefined,
+          targetRole: scanContext.targetRole || undefined,
+          confirmedIndustry: scanContext.confirmedIndustry || undefined,
+          confirmedExperience: scanContext.confirmedExperience || undefined,
+        };
         const scanResult = await resilientCallers.freeKeywordScan({
           resumeText: contentToAnalyze,
           jobDescriptionText: jdForScan,
           honeypot,
           skipCache,
           targetCountry: targetCountry || undefined,
-          userContext: {
-            situation: scanContext.situation || undefined,
-            targetRole: scanContext.targetRole || undefined,
-            confirmedIndustry: scanContext.confirmedIndustry || undefined,
-            confirmedExperience: scanContext.confirmedExperience || undefined,
-          },
+          userContext,
           // Purchased credits past the daily limit: the Stripe sessions this
           // browser bought them with are its proof (signed-in accounts prove
           // theirs with the session JWT). A typed email proves nothing and is
@@ -1166,28 +1399,28 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
           creditSessions: creditSessions(),
         });
 
+        if (stale()) return;
         if (scanResult.error) {
           const failure = scanFailureKind(scanResult);
+          const refusal: ScanRefusalInput = {
+            httpStatus: scanResult.httpStatus,
+            body: scanResult.errorBody ?? null,
+            errorCode: scanResult.error.errorCode,
+            title: scanResult.error.title,
+            description: scanResult.error.description,
+          };
           if (failure === 'daily_limit') {
             const body = scanResult.errorBody ?? {};
             trackRateLimitError('free-keyword-scan', Number(body.scansUsed) || 0, Number(body.scansLimit) || scansPerDayFor(!!session?.user));
-            toast({
-              title: t('homepage.toast.dailyScanLimitReached'),
-              description: scanResult.error.description,
-              variant: "destructive",
-            });
-            openRateLimitUpsell(body.hoursUntilReset);
+            toastScanRefusal(refusal, contentToAnalyze.length);
             return;
           }
           if (failure === 'refused') {
             // A region, a too-short résumé, the hourly request budget or a
             // busy gateway: the primary's answer stands. The streaming fork is
             // never asked to do what the primary refused (defect sweep 2.05).
-            toast({
-              title: scanResult.error.title,
-              description: scanResult.error.description,
-              variant: "destructive",
-            });
+            // Said for what it is (round 5): the model's 429 is busy, not a limit.
+            toastScanRefusal(refusal, contentToAnalyze.length);
             return;
           }
 
@@ -1204,6 +1437,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
             skipCache,
             targetCountry: targetCountry || undefined,
             deadlineAt: fallbackDeadline,
+            userContext,
             onProgress: (progress) => {
               console.log('[StreamingScan] Progress:', progress.stage, progress.progress + '%');
             },
@@ -1211,15 +1445,12 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
               console.error('[StreamingScan] Error:', error);
             },
           });
+          if (stale()) return;
           if (streamResult) {
             result = asFallbackReport(streamResult);
           } else {
             trackApiError('free-keyword-scan', 500, scanResult.error.description);
-            toast({
-              title: scanResult.error.title,
-              description: scanResult.error.description,
-              variant: "destructive",
-            });
+            toastScanRefusal(refusal, contentToAnalyze.length);
             return;
           }
         }
@@ -1248,27 +1479,34 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
           };
         } else if (data?.rateLimited) {
           trackRateLimitError('free-keyword-scan', data.scansUsed, data.scansLimit);
-          toast({
-            title: t('homepage.toast.dailyScanLimitReached'),
-            description: data.error || `You've used all ${data.scansLimit ?? scansPerDayFor(!!session?.user)} free scans.`,
-            variant: "destructive",
-          });
-          openRateLimitUpsell(data.hoursUntilReset);
+          toastScanRefusal({ httpStatus: 429, body: data }, contentToAnalyze.length);
           return;
         } else {
-          throw new Error(data?.error || "Failed to analyze resume");
+          // An answer with no report: said as the scanner's problem, in the
+          // reader's language (it used to throw the server's English).
+          toastScanRefusal({ httpStatus: 500, body: data ?? null }, contentToAnalyze.length);
+          return;
         }
       }
 
-      // Handle rate limiting
+      // Answered for a résumé no longer on screen: nothing is shown (NB-15).
+      if (stale()) return;
+
+      // Handle rate limiting. THE HOURLY BUDGET IS NOT THE DAILY LIMIT
+      // (S14X-182): the backup scanner answers the shared request budget
+      // (code rate_limited_budget) and a busy analyser with rateLimited too.
+      // Those say to try again soon, with no upgrade pitch; only a spent day
+      // (daily_scan_limit, or no code from an older scanner) opens the upsell.
+      if (result?.rateLimited && (result as any).code && (result as any).code !== 'daily_scan_limit') {
+        // The fork's hourly budget or a busy analyser (its body has no status).
+        toastScanRefusal({ body: result as Record<string, unknown> }, contentToAnalyze.length);
+        return;
+      }
       if (result?.rateLimited) {
         trackRateLimitError('free-keyword-scan', (result as any).scansUsed, (result as any).scansLimit);
-        toast({
-          title: t('homepage.toast.dailyScanLimitReached'),
-          description: result.error || `You've used all your free scans. Resets in ~24 hours.`,
-          variant: "destructive",
-        });
-        openRateLimitUpsell((result as any).hoursUntilReset);
+        // A spent day, from either scanner: named in the reader's language,
+        // with its reset and what stays free (round 5).
+        toastScanRefusal({ body: { ...(result as Record<string, unknown>), code: 'daily_scan_limit' } }, contentToAnalyze.length);
         return;
       }
 
@@ -1277,18 +1515,21 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         // (the server never caches it, and gives the credit back otherwise).
         if ((result as any).creditUsed && !(result as any).cachedReport) {
           const remaining = (result as any).creditsRemaining;
+          // In the reader's language (S14X-253).
           toast({
-            title: "Scan credit used",
+            title: t('freeScanPage.toast.creditUsedTitle'),
             description: remaining != null
-              ? `You were past today's free limit, so 1 purchased credit covered this scan — ${remaining} remaining.`
-              : "You were past today's free limit, so 1 purchased credit covered this scan.",
+              ? t('freeScanPage.toast.creditUsedRemaining', { remaining })
+              : t('freeScanPage.toast.creditUsed'),
           });
           window.dispatchEvent(new CustomEvent(CREDITS_UPDATED_EVENT));
         }
 
         // Track if this was a cached result
         setIsCachedResult(!!result.cached);
-        
+
+        // This scan, not an older résumé dropped on the board, is what the board ranks by.
+        boardRanksTheNewestScan();
         setFreeKeywordResult({
           // Spread the raw scan result FIRST so every backend-emitted field
           // flows through; the curated keys below then override with their
@@ -1418,37 +1659,37 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         trackScanCompleted(result.atsScoreEstimate || 0, result.industry || 'General');
         
         // Scroll to results and track results viewed
-        setTimeout(() => {
-          document.getElementById("free-results")?.scrollIntoView({ behavior: "smooth" });
-          trackResultsViewed(result.atsScoreEstimate || 0);
-        }, 100);
+        scrollToFreeResults(() => trackResultsViewed(result.atsScoreEstimate || 0));
       } else if (result) {
-        throw new Error(result.error || "Failed to analyze resume");
+        // A report-less answer from the fork (success: false, no limit).
+        toastScanRefusal({ body: result as Record<string, unknown> }, contentToAnalyze.length);
+        return;
       }
     } catch (error: any) {
       console.error("Free scan error:", error);
-      
-      // Check if error message contains rate limit info
-      const errorMsg = error?.message?.toLowerCase() || '';
-      if (errorMsg.includes('rate') || errorMsg.includes('limit') || errorMsg.includes('429')) {
-        openRateLimitUpsell(undefined);
-        toast({
-          title: t('homepage.toast.dailyScanLimitReached'),
-          description: t('homepage.toast.tryAgain'),
-          variant: "destructive",
-        });
-        return;
-      }
-      
+      if (stale()) return;
+      // A failure whose message merely contains "rate" or "limit" is not the
+      // daily limit (S14X-182): the limits arrive as answers above, never as
+      // a thrown message, so nothing here opens the upgrade dialog. The
+      // thrown message is code's English, not the reader's: the outage copy
+      // is said instead (round 5).
       toast({
-        title: t('homepage.toast.analysisFailed'),
-        description: error?.message || t('homepage.toast.tryAgain'),
+        title: t('freeScanPage.refusal.outageTitle'),
+        description: `${t('freeScanPage.refusal.outageBody')} ${t('freeScanPage.refusal.kept')}`,
         variant: "destructive",
+        action: (
+          <ToastAction altText={t('freeScanPage.refusal.tryAgain')} onClick={() => freeScanAgainRef.current?.()}>
+            {t('freeScanPage.refusal.tryAgain')}
+          </ToastAction>
+        ),
       });
     } finally {
       setIsFreeScanLoading(false);
     }
   };
+
+  // Never a second scan while one runs (review L3).
+  freeScanAgainRef.current = () => { if (!isFreeScanLoading) void handleFreeScan(); };
 
   // Handle job-specific analysis (free re-scan with job context)
   const handleJobAnalysis = async (jobTitle: string, jobCompany: string) => {
@@ -1475,6 +1716,8 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
     );
 
     setIsFreeScanLoading(true);
+    // The résumé this scan is for (NB-15): a later pick, Clear or edit drops its answer.
+    const scanSeq = resumeSeqRef.current;
 
     try {
       const scanResult = await resilientCallers.freeKeywordScan({
@@ -1482,6 +1725,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         honeypot,
         creditSessions: creditSessions(),
       });
+      if (scanSeq !== resumeSeqRef.current) return;
 
       if (scanResult.error) {
         if (scanFailureKind(scanResult) === 'daily_limit') {
@@ -1518,13 +1762,14 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
       if (data?.success) {
         if (data.creditUsed && !data.cachedReport) {
           toast({
-            title: "Scan credit used",
+            title: t('freeScanPage.toast.creditUsedTitle'),
             description: data.creditsRemaining != null
-              ? `You were past today's free limit, so 1 purchased credit covered this scan — ${data.creditsRemaining} remaining.`
-              : "You were past today's free limit, so 1 purchased credit covered this scan.",
+              ? t('freeScanPage.toast.creditUsedRemaining', { remaining: data.creditsRemaining })
+              : t('freeScanPage.toast.creditUsed'),
           });
           window.dispatchEvent(new CustomEvent(CREDITS_UPDATED_EVENT));
         }
+        boardRanksTheNewestScan();
         setFreeKeywordResult({
           // Spread raw result first (same rationale as the primary path) so no
           // backend field is silently dropped.
@@ -1594,9 +1839,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
           description: t('homepage.toast.jobAnalysisCompleteDescription', { jobTitle, jobCompany }),
         });
         
-        setTimeout(() => {
-          document.getElementById("free-results")?.scrollIntoView({ behavior: "smooth" });
-        }, 100);
+        scrollToFreeResults();
       } else {
         throw new Error(data?.error || "Failed to analyze");
       }
@@ -1637,6 +1880,14 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
     setShowTailoredResumeModal(true);
     setTailoredResumeContent(null);
 
+    // ONE PRESS IS ONE REQUEST, AND ITS REFUSAL IS SAID IN THE READER'S
+    // LANGUAGE (S14X-058). The caller retried a 401, 402, 429 or 5xx up to
+    // three times (each after the server had counted the day's use) and
+    // toasted its English text ("Failed to generate tailored resume",
+    // "non-2xx"). Now only a request that never got an answer is sent again
+    // (shouldRetryScan), and every failure is worded by the writing tools'
+    // own toast, as on /jobs.
+    const say = (k: string, f: string, v?: Record<string, unknown>) => t(k, f, v);
     try {
       const result = await callEdgeFunctionWithRetry('generate-tailored-resume', {
         resumeText,
@@ -1645,8 +1896,14 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         jobDescription: currentJob?.description || jobDescriptionText || undefined,
         matchingSkills: freeKeywordResult?.matchingSkills,
         missingSkills: freeKeywordResult?.missingSkills,
+        // The tips are written in the page's language, as the server reads it.
+        language: i18n.language,
       }, {
         maxRetries: 2,
+        shouldRetry: shouldRetryScan,
+        // One press is one request: no breaker turns a refusal into "Service
+        // experiencing issues".
+        enableCircuitBreaker: false,
         // Past the platform's 150 s, so the server's own answer is always
         // read: its model chain may write the résumé up to 125 s after the
         // request arrives, and a reply that lands after the browser gave up
@@ -1655,44 +1912,95 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         initialDelay: 2000,
       });
 
-      if (result.error) {
-        setShowTailoredResumeModal(false);
-        toast({
-          title: result.error.title,
-          description: result.error.description,
-          variant: "destructive",
-        });
-        return;
-      }
-
-      const data = result.data as { success?: boolean; error?: string };
-      if (data?.success) {
+      const data = result.data as { success?: boolean; error?: string } | null;
+      if (!result.error && data?.success) {
         setTailoredResumeContent(data);
+        // Notes to copy into the person's own résumé, not a résumé to send (S10-063).
         toast({
-          title: t('homepage.toast.tailoredResumeGenerated'),
-          description: t('homepage.toast.tailoredResumeGeneratedDescription'),
+          title: t('homeScan.tailoringNotes.readyTitle'),
+          description: t('homeScan.tailoringNotes.readyBody'),
         });
       } else {
-        throw new Error(data?.error || "Failed to generate tailored resume");
+        setShowTailoredResumeModal(false);
+        // The answer as the writing tools' toast reads it: its status and body.
+        const answered = typeof result.httpStatus === "number"
+          ? { context: new Response(JSON.stringify(result.errorBody ?? {}), { status: result.httpStatus, headers: { "content-type": "application/json" } }) }
+          : null;
+        toast({ ...(await writingToolToast('tailor', answered, say, i18n.language)), variant: "destructive" });
       }
     } catch (error: unknown) {
       console.error("Tailored resume error:", error);
       setShowTailoredResumeModal(false);
-      const parsedError = await parseEdgeFunctionError(error);
-      toast({
-        title: parsedError.title,
-        description: parsedError.description,
-        variant: "destructive",
-      });
+      toast({ ...(await writingToolToast('tailor', null, say, i18n.language)), variant: "destructive" });
     } finally {
       setIsGeneratingTailored(false);
     }
   };
 
+  // A SIGN-IN FROM THE REPORT COMES BACK TO THE SAME REPORT (S14X-019). The
+  // report's "Sign in to tailor" and "Sign in to practise" links left for
+  // /auth and came back to an empty scanner: the report, the posting and the
+  // reason for signing in were gone, and a rescan spent another scan. Before
+  // either link leaves, the report is kept in this tab's session storage
+  // (the same lifetime as rb_resume_for_fit), tied to the résumé by its
+  // fingerprint; back with a session, within 30 minutes and on the same
+  // résumé, the report is put back and the reader's action opens.
+  const stashReportForSignIn = (intent: 'tailor' | 'interview') => {
+    if (!freeKeywordResult || !resumeText) return;
+    try {
+      sessionStorage.setItem(PENDING_REPORT_KEY, JSON.stringify({
+        v: 1,
+        savedAt: Date.now(),
+        intent,
+        result: freeKeywordResult,
+        scanContext,
+        jobDescriptionText,
+        targetCountry,
+        fingerprint: textFingerprint(resumeText),
+      }));
+    } catch { /* storage full or blocked: the link still signs in */ }
+  };
+
+  useEffect(() => {
+    if (!session?.user) return;
+    let raw: string | null = null;
+    try { raw = sessionStorage.getItem(PENDING_REPORT_KEY); } catch { return; }
+    if (!raw) return;
+    try { sessionStorage.removeItem(PENDING_REPORT_KEY); } catch { /* read once either way */ }
+    let kept: { v?: unknown; savedAt?: unknown; intent?: unknown; result?: unknown; scanContext?: unknown; jobDescriptionText?: unknown; targetCountry?: unknown; fingerprint?: unknown } | null = null;
+    try { kept = JSON.parse(raw); } catch { return; }
+    if (!kept || kept.v !== 1 || typeof kept.savedAt !== "number" || Date.now() - kept.savedAt > PENDING_REPORT_MAX_MS) return;
+    if (!kept.result || typeof kept.result !== "object") return;
+    const text = (resumeTextRef.current || getResumeFromSession().resumeText || "").trim();
+    if (!text || textFingerprint(text) !== kept.fingerprint) return;
+    if (!resumeTextRef.current) setResumeText(text);
+    if (typeof kept.jobDescriptionText === "string") setJobDescriptionText(kept.jobDescriptionText);
+    if (typeof kept.targetCountry === "string") setTargetCountry(kept.targetCountry);
+    if (kept.scanContext && typeof kept.scanContext === "object") {
+      const c = kept.scanContext as Partial<typeof scanContext>;
+      setScanContext((prev) => ({ ...prev, ...c }));
+    }
+    setFreeKeywordResult(kept.result as FreeKeywordResult);
+    setPendingIntent(kept.intent === "interview" ? "interview" : "tailor");
+    scrollToFreeResults();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.user?.id]);
+
+  // The tailor action runs once the report and its résumé are back on screen.
+  useEffect(() => {
+    if (pendingIntent !== 'tailor' || !freeKeywordResult || !resumeText) return;
+    setPendingIntent(null);
+    void handleGenerateTailoredResume();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingIntent, freeKeywordResult, resumeText]);
+
   // Clear resume and start fresh
   const handleClearResume = useCallback(() => {
+    setHandedResume(false);
     // A read still in flight answers for a résumé that was just cleared.
     parseSeqRef.current++;
+    resumeSeqRef.current++;
+    setContactOnlyInHeader(false);
     setIsLoading(false);
     setResumeText("");
     setSelectedFile(null);
@@ -1735,6 +2043,8 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
     // The same draft again is no edit (S11-031): it must not throw away the
     // report built from it, nor the caches.
     if (normalized === resumeTextRef.current.trim()) return;
+    resumeSeqRef.current++;
+    setContactOnlyInHeader(false);
     setResumeText(normalized);
     setFreeKeywordResult(null);
     // The text changed: a purchase may not be made from the stored older copy.
@@ -1785,6 +2095,25 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         title: t('homepage.toast.resumeRequired'),
         description: t('homepage.toast.resumeRequiredDescription'),
         variant: "destructive",
+      });
+      return;
+    }
+
+    // A PRO MEMBER WHOSE SESSION ENDED IS ASKED BEFORE STRIPE CHARGES THEM
+    // (S10-070). Pro includes the Full Analysis, and this press is its only
+    // checkout, but the ask (S12-087) was wired only into the product hook,
+    // whose products Pro does not include: a member signed out here was
+    // charged $5. The same ask now comes first here: when a member signed in
+    // on this browser and no session is held now, the first press says so and
+    // starts nothing; the next press buys as a guest. Once per tab, and the
+    // press gives back the Terms box it read.
+    if (askToSignInFirst(!!session?.user || !!(await checkoutPrefillEmail()))) {
+      purchaseTermsUnused();
+      // The auth strings load lazily; they are in before the notice is worded.
+      await loadAuthStrings();
+      toast({
+        title: t("auth.checkout.signInFirstTitle", "Have Pro? Sign in first"),
+        description: t("auth.checkout.signInFirst", "Your session here ended. If you have a Pro plan, sign in and this tool is included at no charge. To buy it without signing in, press the button again."),
       });
       return;
     }
@@ -2083,6 +2412,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
       <Header />
 
       <main id="main-content" className="pt-16" role="main">
+        {emailedOutcome && <EmailedOutcomeConfirm asked={emailedOutcome} onDone={closeEmailedOutcome} />}
         {/* THE PROVENANCE STRIP SURVIVES EVERY PAGE STATE.
             The fifteen platforms and their live counts are not pitch: they
             are the answer to "where do these jobs come from", which is the first question a
@@ -2098,13 +2428,12 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
             <AtsCoverage variant="strip" />
           </section>
         )}
-        {(landing || freeKeywordResult) && <Hero onFileSelect={handleFileSelect} />}
+        {(landing || freeKeywordResult) && <Hero onFileSelect={handleFileSelect} heading={landing ? { text: landing.heading, lang: landing.lang ?? "en" } : undefined} />}
 
         {/* Landing-variant copy: the query-specific promise, right under the tool */}
         {landing && !freeKeywordResult && (
           <section className="container max-w-2xl -mt-2 mb-8">
             <div className="rounded-2xl border border-border bg-card/60 p-5">
-              <h2 className="text-lg font-bold text-foreground mb-1.5">{landing.heading}</h2>
               <p className="text-sm text-muted-foreground mb-3">{landing.intro}</p>
               <ul className="space-y-1.5">
                 {landing.bullets.map((b) => (
@@ -2148,6 +2477,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
           onJobsChange={setUploadedJobs}
           uploadResetSignal={uploadResetSignal}
           pasteResetSignal={pasteResetSignal}
+          handedResume={handedResume}
           streamingProgress={streamingProgress}
         />
         
@@ -2155,21 +2485,23 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         {(resumeText || selectedFile) && !freeKeywordResult && (
           <section className="container max-w-2xl -mt-2 mb-6">
             <div className="rounded-2xl border border-border bg-card/60 p-4">
-              <p className="text-xs font-semibold text-foreground mb-2">Make your scan specific to you <span className="text-muted-foreground font-normal">(optional, 5 seconds)</span></p>
+              {/* In the reader's language (NB-17, NB-45, S14X-032). */}
+              <p className="text-xs font-semibold text-foreground mb-2">{t('freeScanPage.intent.heading')} <span className="text-muted-foreground font-normal">{t('freeScanPage.intent.optional')}</span></p>
               <div className="flex flex-wrap gap-1.5 mb-2.5">
                 {([
-                  { id: "actively_applying", label: "🎯 Actively applying" },
-                  { id: "exploring", label: "🧭 Exploring options" },
-                  { id: "career_change", label: "🔄 Changing careers" },
-                  { id: "first_job", label: "🌱 First job" },
-                  { id: "freelance", label: "💼 Freelancing" },
+                  { id: "actively_applying", icon: "🎯" },
+                  { id: "exploring", icon: "🧭" },
+                  { id: "career_change", icon: "🔄" },
+                  { id: "first_job", icon: "🌱" },
+                  { id: "freelance", icon: "💼" },
                 ]).map(opt => (
                   <button
                     key={opt.id}
                     onClick={() => persistScanContext({ situation: scanContext.situation === opt.id ? null : opt.id })}
+                    aria-pressed={scanContext.situation === opt.id}
                     className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${scanContext.situation === opt.id ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}
                   >
-                    {opt.label}
+                    {opt.icon} {t(`freeScanPage.intent.situation.${opt.id}`)}
                   </button>
                 ))}
               </div>
@@ -2177,29 +2509,26 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
                 value={scanContext.targetRole}
                 onChange={(e) => setScanContext(prev => ({ ...prev, targetRole: e.target.value }))}
                 onBlur={() => persistScanContext({})}
-                placeholder="Target role (e.g. Senior Data Engineer) — sharpens keywords & benchmarks"
+                aria-label={t('freeScanPage.intent.targetRoleLabel')}
+                placeholder={t('freeScanPage.intent.targetRolePlaceholder')}
                 maxLength={80}
                 className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/40"
               />
               {/* Applying-in country. Overrides résumé/IP detection so someone
                   targeting a market abroad gets that market's résumé standards
-                  (photo norms, personal-data expectations, references, etc.). */}
+                  (photo norms, personal-data expectations, references, etc.).
+                  Every market the scanner has standards for, named in the
+                  reader's language (S14X-032). */}
               <select
                 value={targetCountry}
                 onChange={(e) => setTargetCountry(e.target.value)}
-                aria-label="Country you're applying in"
+                aria-label={t('freeScanPage.intent.countryLabel')}
+                data-testid="scan-market-select"
                 className="w-full mt-2 px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
               >
-                <option value="">🌍 Applying in… (auto-detect country standards)</option>
-                {([
-                  ["US", "United States"], ["GB", "United Kingdom"], ["CA", "Canada"], ["AU", "Australia"],
-                  ["IE", "Ireland"], ["NZ", "New Zealand"], ["DE", "Germany"], ["FR", "France"],
-                  ["NL", "Netherlands"], ["ES", "Spain"], ["IT", "Italy"], ["CH", "Switzerland"],
-                  ["SE", "Sweden"], ["PL", "Poland"], ["AE", "United Arab Emirates"], ["SA", "Saudi Arabia"],
-                  ["IN", "India"], ["SG", "Singapore"], ["JP", "Japan"], ["HK", "Hong Kong"],
-                  ["ZA", "South Africa"], ["BR", "Brazil"], ["MX", "Mexico"], ["PH", "Philippines"],
-                ] as [string, string][]).map(([code, label]) => (
-                  <option key={code} value={code}>{label}</option>
+                <option value="">🌍 {t('freeScanPage.intent.countryAuto')}</option>
+                {scanMarketOptions(i18n.language || 'en').map(({ value, label }) => (
+                  <option key={value} value={value}>{label}</option>
                 ))}
               </select>
             </div>
@@ -2242,7 +2571,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
             <Suspense
               fallback={
                 <div className="container py-8 text-center text-sm text-muted-foreground animate-pulse">
-                  Preparing your report…
+                  {t('freeScanPage.report.preparing')}
                 </div>
               }
             >
@@ -2250,22 +2579,26 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
               <ResumeLanguageSuggestion detectedLanguage={freeKeywordResult.detectedLanguage} />
               {/* Signing up lands on the account page, which imports this browser's scans (S12-025). */}
               {!session && <FreeReportSignupNudge />}
-              {freeKeywordResult.parseQuality && freeKeywordResult.parseQuality.verdict !== 'good' && (
-                <div className={`rounded-xl border p-4 flex items-start gap-2 ${freeKeywordResult.parseQuality.verdict === 'poor' ? 'border-destructive/30 bg-destructive/5' : 'border-warning/30 bg-warning/5'}`}>
-                  <span className="text-sm shrink-0">{freeKeywordResult.parseQuality.verdict === 'poor' ? '🚫' : '⚠️'}</span>
-                  <p className="text-xs text-muted-foreground">
-                    <span className="font-semibold text-foreground">
-                      {freeKeywordResult.parseQuality.verdict === 'poor'
-                        ? 'This resume may not have extracted correctly'
-                        : 'Extraction quality note'}
-                    </span>
-                    {' — '}{freeKeywordResult.parseQuality.issues.join('; ')}.{' '}
-                    {freeKeywordResult.parseQuality.verdict === 'poor'
-                      ? 'The scores below may be unreliable. Try uploading a DOCX instead, or paste the resume text directly.'
-                      : 'If the report looks off, try pasting the text directly.'}
-                  </p>
-                </div>
-              )}
+              {/* The parse note in the reader's language (NB-17), without the
+                  English-headings section check for a résumé the scanner read
+                  as another language (NB-6). */}
+              {(() => {
+                const note = parseNoteFor(freeKeywordResult.parseQuality, freeKeywordResult.detectedLanguage);
+                if (!note) return null;
+                const issues = note.issues.map((i) => ('text' in i ? i.text : 'n' in i ? t(`freeScanPage.parse.issue.${i.key}`, { n: i.n }) : t(`freeScanPage.parse.issue.${i.key}`))).join('; ');
+                return (
+                  <div data-parse-note={note.verdict} className={`rounded-xl border p-4 flex items-start gap-2 ${note.verdict === 'poor' ? 'border-destructive/30 bg-destructive/5' : 'border-warning/30 bg-warning/5'}`}>
+                    <span className="text-sm shrink-0">{note.verdict === 'poor' ? '🚫' : '⚠️'}</span>
+                    <p className="text-xs text-muted-foreground">
+                      <span className="font-semibold text-foreground">
+                        {note.verdict === 'poor' ? t('freeScanPage.parse.poorTitle') : t('freeScanPage.parse.fairTitle')}
+                      </span>
+                      {' '}{t('freeScanPage.parse.found', { issues })}{' '}
+                      {note.verdict === 'poor' ? t('freeScanPage.parse.poorAdvice') : t('freeScanPage.parse.fairAdvice')}
+                    </p>
+                  </div>
+                );
+              })()}
               {freeKeywordResult.partialResults && (
                 <PartialResultsNotice reason={freeKeywordResult.partialReason} hidden={freeKeywordResult.partialHidden} />
               )}
@@ -2278,6 +2611,11 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
                   currentRole={freeKeywordResult.currentRole}
                   keywords={(freeKeywordResult.keywords ?? []).map((k) => k.keyword)}
                 />
+              </CardErrorBoundary>
+              {/* The report as a file the reader keeps (round 5): built on the
+                  device from this report, no server call. */}
+              <CardErrorBoundary section="report-download" fallback={<></>}>
+                <DownloadReportButton report={freeKeywordResult} />
               </CardErrorBoundary>
               <ReportBoundary
                 resultKey={reportBoundaryKey}
@@ -2414,6 +2752,10 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
                 hadJobDescription={!!jobDescriptionText}
                 sourceWasFile={!!selectedFile}
                 keywordSource={freeKeywordResult.keywordSource ?? undefined}
+                detectedLanguage={freeKeywordResult.detectedLanguage as never}
+                contactOnlyInHeader={contactOnlyInHeader}
+                onBeforeSignIn={stashReportForSignIn}
+                openInterviewPrep={pendingIntent === 'interview'}
                 scanSituation={scanContext.situation ?? undefined}
                 onContextConfirm={(ctx) => persistScanContext(ctx)}
               />
@@ -2465,7 +2807,9 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
         {landing && (
           <section className="py-10 border-t border-border">
             <div className="container max-w-2xl">
-              <h2 className="text-2xl font-bold text-center mb-6">Common questions</h2>
+              {/* In the landing's language (audit M14): the Spanish landing
+                  showed this heading in English above Spanish answers. */}
+              <h2 className="text-2xl font-bold text-center mb-6">{t('freeScanPage.landing.faqTitle')}</h2>
               <div className="space-y-4">
                 {landing.faqs.map((f) => (
                   <div key={f.q} className="rounded-2xl border border-border bg-card p-5">
@@ -2498,12 +2842,15 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
       
       {/* StickyBottomCTA only shown before results — once results are visible the
           report's Next steps section is the primary CTA */}
-      {!freeKeywordResult && (
+      {/* Hidden while a scan runs too: the $5 bar covered the progress card on a phone (2026-12-19). */}
+      {!freeKeywordResult && !(isLoading || isFreeScanLoading) && (
         <StickyBottomCTA isLoading={isLoading} />
       )}
 
       <FloatingUploadButton
-        hasContent={showFloatingScan}
+        // Not while a scan runs: "Step 1: Verify Resume" floated over the
+        // progress card for the whole minute (seen live 2026-12-19).
+        hasContent={showFloatingScan && !isLoading && !isFreeScanLoading}
         scanComplete={!!freeKeywordResult}
         trigger={floatingScanTrigger}
       />
@@ -2530,6 +2877,7 @@ const Index = ({ landing }: { landing?: import("@/data/tool-landings").ToolLandi
             }}
             content={tailoredResumeContent}
             isLoading={isGeneratingTailored}
+            originalName={freeKeywordResult?.candidateName}
           />
         </Suspense>
       )}

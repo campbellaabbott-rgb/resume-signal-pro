@@ -18,6 +18,14 @@ on:
     branches: [main]
   pull_request:
 
+# A NEWER PUSH TO A PULL REQUEST CANCELS ITS OLDER RUN (2026-12-20). The run a
+# later commit replaced judged code nobody will merge; letting it finish only
+# queued the next one behind it. Main's pushes are never cancelled: each one
+# is a commit that is now live, and its run is that commit's record.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -26,10 +34,10 @@ jobs:
       # read git history: a test that ran `git show <sha>:<path>` passed on
       # every laptop and failed to load here on every main run from 6b3e6d43
       # to f8d72a9b. Strings from an old commit go in src/test/fixtures/.
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       # --legacy-peer-deps, and the reason is not laziness.
       #
@@ -99,12 +107,44 @@ jobs:
       - name: Edge functions syntax check
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: npx esbuild supabase/functions/free-keyword-scan/index.ts supabase/functions/free-keyword-scan/industry-detection.ts supabase/functions/free-keyword-scan/market-intelligence.ts supabase/functions/send-scan-report/index.ts --outdir=/tmp/esbuild-ci
-      - name: Tests (includes golden detection corpus)
-        if: ${{ !cancelled() && steps.deps.outcome == 'success' && steps.worker-deps.outcome == 'success' }}
-        run: npx vitest run
+      # THE VITEST SUITE RUNS IN THE `vitest` JOB BELOW, split six ways
+      # (2026-12-20). Here it took 47.8 of this job's 51.4 minutes.
+      # OFFLINE (cost audit 2026-11-08, Do first #8). vite.config.ts runs the
+      # prerender bake after every build, and it read LIVE production here
+      # too: about 1,100-1,200 production reads a run, up to 721 of them
+      # job-board calls and 372-492 get_company_intel RPCs, and 174 s on the
+      # required path, for a dist/ no later step of this job reads. Offline
+      # the bake reads nothing from the network and writes its pages from the
+      # committed snapshots, so this step stays a property of the commit: the
+      # app compiles and the bake runs. Judging live data is built-output's
+      # job, below.
+      #
+      # vite's post-condition only LOGS a dist with no prerendered pages (it
+      # never blocks Lovable's publish). Offline the bake is deterministic, so
+      # here a missing dist/pricing/index.html fails the step by name.
       - name: Production build
+        id: build
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
-        run: npm run build
+        env:
+          PRERENDER_OFFLINE: "1"
+        run: |
+          npm run build
+          test -f dist/pricing/index.html || { echo "::error::the offline bake wrote no dist/pricing/index.html (the vite.config.ts post-condition): the bake did not run, and this dist is SPA-only"; exit 1; }
+      # THE GUARDS ON THE OFFLINE BUILD (review 2026-11-15). Merging into main
+      # publishes the frontend by itself, so a guard that waits for main's
+      # push judges a page that is already live. These judge the shape of the
+      # app build and read no live data: the entry and its static chunks
+      # under budget, the route chunks each baked page preloads, the fonts,
+      # the stylesheet ahead of the route chunks, the skip link. So they run
+      # here, on every pull request, against the offline dist above, at zero
+      # production reads. The guards on live data (the sitemap's parity and
+      # the posting pages, which an offline bake has none of) stay in
+      # built-output.
+      - name: The guards on the offline build
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          RB_REQUIRE_DIST: "1"
+        run: npx vitest run src/test/seo-speed-the-entry-carries-only-the-strings-it-renders.test.ts src/test/a-prerendered-page-names-the-chunks-it-needs.test.ts src/test/seo-speed-fonts-never-block-the-first-paint.test.ts src/test/a-baked-page-fetches-its-route-chunks-behind-the-stylesheet.test.ts src/test/the-footnote-must-name-the-maths-it-describes.test.ts
 
       # THE APPLY DRIVER, PAST THE CLICK. Everything above compares selectors
       # and field names against recordings; none of it presses submit, waits for
@@ -127,15 +167,67 @@ jobs:
         working-directory: worker
         run: npm run harness
 
+  # THE VITEST SUITE, SPLIT ACROSS SIX RUNNERS (2026-12-20). One runner took
+  # 47.8 minutes for it, nearly all of a 51-minute run; a public repository's
+  # standard runners cost nothing, so six run side by side. vitest's --shard
+  # splits by test FILE, so each file still runs whole on one runner, with the
+  # same installs the suite always had (the worker's too: five suites import
+  # worker sources). fail-fast is off so one red shard never hides another's
+  # failures. `vitest-all` below is the one check that says the whole suite
+  # passed: it fails unless every shard succeeded.
+  vitest:
+    name: vitest (${{ matrix.shard }}/6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # --legacy-peer-deps and the strict worker install: the reasons are
+      # written above the `test` job's installs.
+      - run: npm ci --legacy-peer-deps
+      - run: npm ci
+        working-directory: worker
+      - name: Tests (includes golden detection corpus), shard ${{ matrix.shard }} of 6
+        run: npx vitest run --shard=${{ matrix.shard }}/6
+
+  vitest-all:
+    needs: vitest
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard passed
+        env:
+          RESULT: ${{ needs.vitest.result }}
+        run: |
+          echo "the six vitest shards: $RESULT"
+          [ "$RESULT" = "success" ] || { echo "::error::a vitest shard did not pass ($RESULT): the suite is not green"; exit 1; }
+
   # THE DENO TESTS BESIDE THE EDGE FUNCTIONS. 62 of them, and until 2026-10-10
   # nothing ran them: check-functions.sh only typechecked them and CI never
   # called it. Their own job, so a Deno failure and a vitest failure are two
   # separate red checks rather than one step hiding the other.
+  #
+  # AND THE TYPECHECK OF EVERY EDGE FUNCTION (S14X-136). `deno test` checks
+  # only the test modules and what they import, so no CI run had ever
+  # typechecked an entry point or a _shared module no test reaches: deno
+  # check lived in the local pre-push hook alone, which a push from another
+  # machine, or one with --no-verify, never runs. The step below runs the
+  # same gate the hook does, without its test run (the next step runs the
+  # tests). Both run whatever the other said, once Deno is installed. About a
+  # hundred entry points are checked one by one, hence the longer timeout.
   deno-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # NODE AND THE ROOT DEPS, because one Deno test is a node test too.
       # layoff-filings/mirror_test.ts runs scripts/layoff-board-names-mirror.mjs
       # --emit (deno-tests.sh grants --allow-run=node), and that script loads
@@ -145,15 +237,21 @@ jobs:
       # and the operator script write the same names never ran in CI. Same
       # node pin and install as the other jobs (the --legacy-peer-deps reason
       # is written above the `test` job's install).
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci --legacy-peer-deps
+        id: deps
       - uses: denoland/setup-deno@v2
+        id: deno
         with:
           deno-version: v2.x
+      - name: Edge-function type check (every index.ts and *_test.ts, deno check)
+        if: ${{ !cancelled() && steps.deno.outcome == 'success' }}
+        run: bash scripts/check-functions.sh --check-only
       - name: Deno tests (supabase/functions/**/*_test.ts)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && steps.deno.outcome == 'success' }}
         run: bash scripts/deno-tests.sh
 
   # THE GUARDS ON BUILT OUTPUT. Five suites read dist/ (the sitemap, the
@@ -167,14 +265,31 @@ jobs:
   # these suites judge moves with production between two runs of one commit.
   # They are a finding about the site, not a property of the commit, and stay
   # out of the `test` job that branch protection should require.
+  #
+  # ON MAIN, AND ON PULL REQUESTS THAT CHANGE THE BAKE (owner decision
+  # 2026-11-08). Each run is a live bake against production; 76 of 127 runs
+  # in thirty days were pull requests. bake-scope (below) answers whether a
+  # pull request changes anything the bake runs or reads. A pull request that
+  # does not meets this job only on main's push, and merging into main
+  # publishes the frontend, so that judgement comes after the page is live:
+  # the guards on built output that need no live data run in the test job's
+  # "The guards on the offline build" on every pull request instead, and only
+  # the live-data guards wait for main here. The
+  # condition is on the JOB, never a workflow-level paths filter: a job its
+  # `if` skips reports "skipped", which GitHub counts as passing for a
+  # required check, so no check is ever left waiting (main had no branch
+  # protection and no rulesets on 2026-11-08; this holds if it gains them).
+  # Anything bake-scope cannot answer (it failed, no output) runs the bake.
   built-output:
+    needs: bake-scope
+    if: ${{ !cancelled() && needs.bake-scope.outputs.live != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci --legacy-peer-deps
       - name: Production build (bakes the prerendered pages)
@@ -188,3 +303,37 @@ jobs:
           [ -n "$FILES" ] || { echo "::error::no suite skips through skipWithoutDist"; exit 1; }
           echo "$FILES"
           npx vitest run $FILES
+
+  # DOES THIS CHANGE TOUCH THE BAKE? built-output's question (see above).
+  # A push to main always answers yes. A pull request is diffed as GitHub
+  # merges it: the checkout is the merge commit, fetched two deep, so HEAD^1
+  # is the base branch's tip and the diff is exactly what the pull request
+  # changes. scripts/bake-scope.mjs computes the bake's inputs from the tree
+  # (its imports, the files it reads, the guards on dist/) and prints
+  # live=true or live=false. Every failure on the way answers live=true, and
+  # the step itself never fails.
+  bake-scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      live: ${{ steps.scope.outputs.live }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Does this change touch the bake's code?
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "not a pull request ($EVENT): the live bake runs"
+            echo "live=true" >> "$GITHUB_OUTPUT"
+          elif CHANGED=$(git diff --name-only HEAD^1 HEAD) && OUT=$(printf '%s\n' "$CHANGED" | node scripts/bake-scope.mjs) && [ "$OUT" = "live=false" ]; then
+            echo "live=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "live=true" >> "$GITHUB_OUTPUT"
+          fi

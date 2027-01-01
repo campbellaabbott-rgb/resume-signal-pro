@@ -3,6 +3,13 @@
 // that opens a one-field form (work email). The boundary is stated in the form
 // itself: verification is identity only — it never changes the hiring data we
 // show. Also handles the ?claim_verify= email-link landing for this company.
+//
+// A DECLINED CLAIM SAYS SO (CRITIC-01). company-claim answers 410 with code
+// claim_declined when the owner declined the claim, to a new request and to
+// its link alike. supabase-js hands a non-2xx answer back as an error with the
+// body on error.context, so the card read only "could not send" or "the link
+// didn't work" and invited the retry that could never succeed. It now reads
+// the body and says the claim was declined.
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -10,6 +17,15 @@ import { BadgeCheck, Building2, Loader2, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { peekStashed, stashedValueFor, takeStashed } from "@/lib/auth-fragment";
+import { errorBodyOf } from "@/lib/confirm-link";
+
+/** Whether a company-claim refusal is the owner's decline (410, code claim_declined). */
+async function isDeclined(error: unknown): Promise<boolean> {
+  if (!error) return false;
+  const body = (await errorBodyOf(error)) as { code?: unknown } | null;
+  return body?.code === "claim_declined";
+}
 
 interface Props {
   companyToken: string;
@@ -39,6 +55,7 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
   // the page's script must not complete a stranger's claim.
   const [pendingVerify, setPendingVerify] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [declined, setDeclined] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,18 +76,26 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
     return () => { cancelled = true; };
   }, [companyToken]);
 
-  // Email-link landing: /jobs/company/:token?claim_verify=<uuid>. The token
-  // is read and taken out of the address bar; nothing is sent until the
-  // visitor presses the confirm button (every other confirmation in this
-  // lane works the same way, because mail scanners open links).
+  // Email-link landing: /jobs/company/:token/?claim_verify=<uuid>. The first
+  // script in index.html moves the token into this tab's stash before the
+  // host's analytics records the address (S14X-103, src/lib/auth-fragment.ts),
+  // so it is read from the address when it is still there (an in-app
+  // navigation, or storage that could not be written), else from the stash
+  // for this page. Nothing is sent until the visitor presses the confirm
+  // button (every other confirmation in this lane works the same way,
+  // because mail scanners open links).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const token = params.get("claim_verify");
+    // The path as the first script records it: without a trailing slash.
+    const path = window.location.pathname.replace(/\/+$/, "") || "/";
+    const { value: token } = stashedValueFor("claim_verify", path, params.get("claim_verify"));
     if (!token) return;
-    params.delete("claim_verify");
-    const qs = params.toString();
-    // Keeps the entry's state: the board stamps its own entries (see Jobs).
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+    if (params.has("claim_verify")) {
+      params.delete("claim_verify");
+      const qs = params.toString();
+      // Keeps the entry's state: the board stamps its own entries (see Jobs).
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+    }
     setPendingVerify(token);
   }, [companyToken]);
 
@@ -87,12 +112,19 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
         toast({ title: t("jobsPage.claim.verifyOk", "Claim verified — {{company}} now shows as a verified employer.", { company: companyName }) });
       } else if (!error && status === "email_confirmed") {
         toast({ title: t("jobsPage.claim.verifyPending", "Email confirmed. Your domain doesn't obviously match this company, so we'll review the claim by hand — usually within a day.") });
+      } else if (await isDeclined(error)) {
+        setDeclined(true);
       } else {
         toast({ title: t("jobsPage.claim.verifyFail", "That verification link didn't work — it may be stale. Request a fresh one below."), variant: "destructive" });
       }
     } catch {
       toast({ title: t("jobsPage.claim.verifyFail", "That verification link didn't work — it may be stale. Request a fresh one below."), variant: "destructive" });
     } finally {
+      // Spent: a reload must not offer the same token again.
+      if (peekStashed("claim_verify") === pendingVerify) {
+        takeStashed("claim_verify");
+        takeStashed("claim_verify_path");
+      }
       setConfirming(false);
       setPendingVerify(null);
     }
@@ -115,6 +147,12 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
     </div>
   ) : null;
 
+  const declinedNote = declined ? (
+    <p role="status" className="text-meta text-muted-foreground max-w-md">
+      {t("companyProfile.claim.declined", "Your claim of {{company}} was reviewed and declined. Its link no longer works, and no new one is sent.", { company: companyName })}
+    </p>
+  ) : null;
+
   const submit = async () => {
     if (sending || !email.trim()) return;
     setSending(true);
@@ -124,6 +162,10 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
         // "verified" notice (S13-102); the live build ignores a field it does not read.
         body: { action: "request", companyToken, companyName, workEmail: email.trim(), language: i18n.language },
       });
+      if (await isDeclined(error)) {
+        setDeclined(true);
+        return;
+      }
       const err = error ? t("jobsPage.claim.sendFail", "Could not send the verification email — please try again.") : (data as { error?: string } | null)?.error;
       if (err) {
         toast({ title: err, variant: "destructive" });
@@ -168,12 +210,12 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
 
   // The menu variant prints nothing until the header's ⋯ menu opens the form
   // (or an emailed confirm link lands here).
-  if (variant === "menu" && !open && !confirmBox) return null;
+  if (variant === "menu" && !open && !confirmBox && !declinedNote) return null;
 
   return (
     <div className="mb-2" data-company-claim={variant}>
       {confirmBox}
-      {!open ? (
+      {declinedNote ?? (!open ? (
         variant === "menu" ? null : (
           <button
             type="button"
@@ -217,7 +259,7 @@ export function CompanyClaim({ companyToken, companyName, variant = "inline", op
             </button>
           </div>
         </div>
-      )}
+      ))}
     </div>
   );
 }

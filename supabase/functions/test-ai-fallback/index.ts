@@ -12,7 +12,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { modelSpendGate } from "../_shared/model-spend-gate.ts";
-import { keyMatches } from "../_shared/admin-key.ts";
+import { adminKeyAccepted, adminKeyRefusal } from "../_shared/admin-key.ts";
 import { isServiceRoleCaller } from "../_shared/service-caller.ts";
 import { callAIForUsableReply, DEFAULT_MODELS, THINKING_TOKENS } from "../_shared/ai-fallback.ts";
 import { SCAN_MODEL_CHAIN } from "../_shared/scan-models.ts";
@@ -36,10 +36,21 @@ import { SCAN_MODEL_CHAIN } from "../_shared/scan-models.ts";
 // owner's admin key (x-admin-key, or adminKey in the body) or the service
 // role; anyone else is answered 401 before anything is counted or spent.
 // Nothing else in this bundle changed.
-const FN_BUILD = "test-ai-fallback.2026-11-10.1";
+// 2026-11-10.2 (cost audit 2026-11-08, lane ai): this lane changes no line of this file. The shared
+// model-call helper it imports (_shared/ai-fallback.ts) now logs one usage
+// line per reply it reads, token counts and the model id only, so the build
+// moves with it.
+// 2026-11-10.2 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
+// 2026-11-10.3 (fix/cost-wave, the integration): both lanes' changes above together.
+// cost/ai and cost/ci-edge each stamped 2026-11-10.2 on code of its own, so the merged code
+// takes the next sequence (DEPLOY-LEDGER §3).
+// 2026-11-13.1 (bug round of 2026-11-08, part B, free-scan-engine-b lane, CW2-AI1): this lane changes no line of this file. The scan chain it tests (_shared/scan-models.ts) now lists only the models the gateway serves, so the build moves with it.
+// 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
+const FN_BUILD = "test-ai-fallback.2026-12-27.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Max-Age": "7200",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-key",
   "Access-Control-Expose-Headers": "x-fn-build",
   "x-fn-build": FN_BUILD,
@@ -121,7 +132,9 @@ serve(async (req) => {
   // page publishes ahead of this function, and a body field reaches both.
   const body = await req.json().catch(() => ({})) as { mode?: unknown; adminKey?: unknown } | null;
   const presented = req.headers.get("x-admin-key") || (typeof body?.adminKey === "string" ? body.adminKey : "");
-  const byOwner = keyMatches(presented, Deno.env.get("ADMIN_API_KEY") ?? "");
+  const locked = await adminKeyRefusal(req.headers, presented);
+  if (locked) return new Response(JSON.stringify({ success: false, error: locked.error }), { status: locked.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  const byOwner = adminKeyAccepted(presented);
   if (!byOwner && !isServiceRoleCaller(req.headers, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "")) {
     return new Response(JSON.stringify({ success: false, error: "Unauthorized: the AI diagnostic needs the admin key." }), {
       status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },

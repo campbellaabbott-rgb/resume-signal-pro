@@ -35,7 +35,14 @@ import * as normalize from "../../supabase/functions/job-board/normalize";
 import { pickRoute } from "../../supabase/functions/job-board/search-routing";
 import { ORACLE_RESULT_CAP } from "../../supabase/functions/job-board/read-window";
 import { EMPLOYER_ALIASES } from "../../supabase/functions/job-board/employer-aliases";
+import { as103 } from "./helpers/board-104-manifest";
 import { JOB_SOURCES as LAYOFF_COPY } from "../../supabase/functions/layoff-filings/board-sources";
+import { as121 } from "./board-1230/as121";
+import { as122 } from "./board-1230/as122";
+import { as123 } from "./board-1230/as123";
+import { as124 } from "./board-1230/as124";
+import { as126 } from "./board-1230/as126";
+import { as127 } from "./board-1230/as127";
 
 const ROOT = resolve(__dirname, "../..");
 const RAW = readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8");
@@ -263,15 +270,58 @@ describe("the catalogue", () => {
       38760: ["careers.bpas.com", "careers.pepco.com"],
       41040: ["talent.lla.com", "careers.atlanticcityelectric.com"],
     };
-    const before = CATALOG.slice(0, jpmc[0]?.index ?? 0);
+    // job-board .102 (catalogue lane) removed 25 boards before JPMorgan on purpose (OD1, BB-05's
+    // twins, PRUNE-1024) and D13 rewrote thirteen in place under the vendor their employer now
+    // posts on. Each removed board goes back at its wave-4 index and each rewrite is read as the
+    // key it replaced, so the wave-4 pin below holds unchanged: nothing else moved.
+    const RETIRED_102: ReadonlyArray<[number, string, string]> = [
+      [757, "greenhouse", "starcloud"], [1397, "greenhouse", "etchedai"], [1817, "greenhouse", "deepmind"], [2300, "greenhouse", "applytonumeral"],
+      [8850, "ashby", "corgi"], [13553, "breezy", "cdpdoctor"], [15037, "greenhouse", "dataikujobs"], [15197, "smartrecruiters", "JobsForHumanity"],
+      [15253, "workable", "huzzle"], [15260, "workable", "toloka-ai"], [18687, "recruitee", "vluchtelingenwerkvrijwilligers"],
+      [18691, "recruitee", "easyapplyrimutee"], [18698, "recruitee", "boggimilano"], [19124, "teamtailor", "eutalents"],
+      [20802, "workday", "lbg~wd3~broadbean_external"], [21524, "workable", "clients-blackbox-inc"], [22700, "greenhouse", "eu~imc"],
+      [28252, "pinpoint", "helsing"], [32754, "oracle", "login-esms-saasfaukgovprod1~ocs~CX_1"],
+      [33982, "paylocity", "0c4c3299-d50f-40e2-aca1-0de562ac280d"], [36121, "paylocity", "b8c553b7-79ad-4da0-a8b2-3ce8e842324a"],
+      [38718, "icims", "careers.spglobal.com"], [40572, "adp", "48d65e3f-dbfc-44b9-996a-65283fbdcee9"],
+      [41370, "adp", "ba397985-19df-4126-90de-3220631304e5"], [42535, "adp", "1da67361-03ef-4aa2-8925-9ef512ba7c42"],
+    ];
+    const D13_WAS: Record<string, [string, string]> = {
+      "ashby:kalshi": ["greenhouse", "kalshi"], "ashby:webflow": ["greenhouse", "webflow"], "greenhouse:browserbaseinc": ["ashby", "browserbase"],
+      "ashby:clickhouse": ["greenhouse", "clickhouse"], "ashby:black-forest-labs": ["greenhouse", "blackforestlabs"], "ashby:hume-ai": ["greenhouse", "humeai"],
+      "workday:postman~wd108~careers": ["greenhouse", "postman"], "ashby:wayve": ["greenhouse", "wayve"], "ashby:lovable": ["greenhouse", "lovable"],
+      "ashby:temporal": ["greenhouse", "temporaltechnologies"], "ashby:worldlabs": ["greenhouse", "worldlabs"], "greenhouse:machindustries": ["ashby", "mach"],
+      "greenhouse:swordhealth": ["lever", "swordhealth"],
+    };
+    // job-board .103 (catalogue lane) removed 342 boards, 336 of them before JPMorgan (dead on a second
+    // read, the paid-survey feed, five held Workable boards: left102 holds each at its .102 index), and
+    // rewrote 34 in place under the vendor their employer now posts on. They go back the same way first,
+    // which rebuilds .102's order exactly, so the .102 step below runs on what it was written for.
+    const F103 = JSON.parse(readFileSync(resolve(__dirname, "fixtures/board-103-catalogue-2026-11-17.json"), "utf8")) as {
+      left102: Array<[number, string]>; repointed: Array<{ from: string; to: string }>;
+    };
+    const WAS_103 = new Map(F103.repointed.map((r) => [r.to, r.from]));
+    const asEntry = (k: string) => ({ source: k.slice(0, k.indexOf(":")), token: k.slice(k.indexOf(":") + 1) });
+    // job-board .104 removed two boards before JPMorgan (lever:kraken123 and workable:afg) and moved thirty-two
+    // in place onto Ashby; helpers/board-104-manifest.ts undoes that first, which rebuilds .103's order exactly.
+    const cat103 = as103(as121(as122(as123(as124(as126(as127(CATALOG)))))).map((e) => ({ key: `${e.source}:${e.token}`, name: e.name })));
+    const at103 = cat103.slice(0, cat103.findIndex((b) => b.key === `oracle:${REGIONLESS}`)).map((b) => asEntry(b.key));
+    const JPMC_102 = 44_519 - RETIRED_102.length;
+    const left = F103.left102.filter(([i]) => i < JPMC_102);
+    expect(at103.length).toBe(JPMC_102 - left.length);
+    const before = at103.map((e) => { const was = WAS_103.get(`${e.source}:${e.token}`); return was ? asEntry(was) : { source: e.source, token: e.token }; });
+    for (const [i, key] of left) before.splice(i, 0, asEntry(key));
+    expect(before.length).toBe(JPMC_102);
+    const wave4: Array<[string, string]> = before.map((e) => D13_WAS[`${e.source}:${e.token}`] ?? [e.source, e.token]);
+    expect(Object.keys(D13_WAS).filter((k) => !before.some((e) => `${e.source}:${e.token}` === k)), "a D13 key is not where wave 4's board was").toEqual([]);
+    for (const [i, source, token] of RETIRED_102) wave4.splice(i, 0, [source, token]);
     const h = createHash("sha256");
-    for (const e of before) {
-      h.update(JSON.stringify([e.index, e.source, REPOINTED[e.index]?.[0] ?? e.token]));
+    wave4.forEach(([source, token], i) => {
+      h.update(JSON.stringify([i, source, REPOINTED[i]?.[0] ?? token]));
       h.update("\n");
-    }
-    expect(before.length).toBe(44_519);
+    });
+    expect(wave4.length).toBe(44_519);
     expect(h.digest("hex").slice(0, 16)).toBe("8f388176f2692e17");
-    for (const [at, [, now]] of Object.entries(REPOINTED)) expect([CATALOG[Number(at)].source, CATALOG[Number(at)].token], at).toEqual(["icims", now]);
+    for (const [at, [, now]] of Object.entries(REPOINTED)) expect([wave4[Number(at)][0], wave4[Number(at)][1]], at).toEqual(["icims", now]);
   });
 
   it("holds no other region-less token: every other tenant found on such a host was a sandbox or unreachable", () => {

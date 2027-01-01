@@ -7,14 +7,17 @@ import { useMemo } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
+import { HreflangLinks } from "@/components/seo/HreflangLinks";
+import { esIndustryCluster } from "@/lib/seo/hreflang";
 import { ES_INDUSTRIES } from "@/data/es-industries";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { INDUSTRY_KEYWORDS } from "../../supabase/functions/free-keyword-scan/industry-detection";
 import { ONET_EXPECTATIONS } from "../../supabase/functions/free-keyword-scan/onet-expectations";
 import { INDUSTRY_TO_CATEGORY } from "@/lib/job-board-categories";
+import { relatedIndustries } from "@/lib/seo/related-industries";
 import { SUB_INDUSTRY_TAXONOMY } from "../../supabase/functions/free-keyword-scan/industry-detection";
-import { rolesForIndustry } from "@/data/roles";
+import { indexableRolesForIndustry } from "@/data/roles";
 import { PageJsonLd } from "@/components/seo/PageJsonLd";
 // Letter case by what a word is, not by its length (SEO-019, S13-089): an
 // acronym is upper-case ("HR", "ICU", "SOPs"), a plain word is not ("wind").
@@ -60,6 +63,8 @@ export default function IndustryKeywords() {
   return (
     <div className="min-h-screen bg-background">
       <SEO title={head.title} description={head.description} path={`/industries/${slug}`} />
+      {/* The return link of the Spanish twin's hreflang, as the bake prints it (round 35). */}
+      <HreflangLinks cluster={esIndustryCluster(slug)} />
       <PageJsonLd
         blocks={[
           structured,
@@ -197,11 +202,13 @@ export default function IndustryKeywords() {
             </section>
           )}
 
-          {rolesForIndustry(slug).length > 0 && (
+          {/* Only the roles that stand as their own page: a short spelling of
+              another's title defers to it and is not linked (F06). */}
+          {indexableRolesForIndustry(slug).length > 0 && (
             <section className="mb-8">
               <h2 className="text-xl font-bold mb-2">Role-specific keyword guides</h2>
               <div className="flex flex-wrap gap-1.5">
-                {rolesForIndustry(slug).map((r) => (
+                {indexableRolesForIndustry(slug).map((r) => (
                   <Link key={r.slug} to={`/roles/${r.slug}`} className="px-3 py-1.5 rounded-full border border-primary/40 text-primary text-sm hover:bg-primary/10 transition-colors">
                     {r.title} resume keywords →
                   </Link>
@@ -211,7 +218,7 @@ export default function IndustryKeywords() {
           )}
 
           <nav className="mt-8 flex flex-wrap gap-2 text-xs" aria-label="Related industries">
-            {Object.keys(INDUSTRY_KEYWORDS).filter((s2) => s2 !== slug).sort().slice(0, 8).map((s2) => (
+            {relatedIndustries(slug ?? "", INDUSTRY_KEYWORDS, INDUSTRY_TO_CATEGORY).map((s2) => (
               <Link key={s2} to={`/industries/${s2}`} className="px-3 py-1.5 rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors capitalize">
                 {label(s2)} keywords →
               </Link>

@@ -15,87 +15,45 @@ import { accentFor } from "@/lib/category-accent";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Briefcase, ExternalLink, Loader2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { invokeJobBoard } from "@/lib/invoke-job-board";
+import { findResumeMatches, type MatchRetrieval, type ResumeMatch } from "@/lib/resume-matches";
+import type { JobSearchParams } from "@/lib/job-search-params";
 import { rolesForIndustry } from "@/data/roles";
 import { roundedFloor } from "@/hooks/use-board-totals";
+import { count as fmtCount } from "@/lib/format";
 import { SCAN_INDUSTRY_TO_CATEGORY } from "@/lib/job-board-categories";
+import { useAuth } from "@/contexts/AuthContext";
+import { JobAlertSignup, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
 
-interface MatchJob {
-  id: string;
-  company: string;
-  title: string;
-  location: string;
-  salary?: string | null;
-  applyUrl: string;
-  fit: number | null;
-}
-
-// TWENTY, THE SERVER'S CAP. job-fit slices `ids` to FIT_BATCH_MAX = 20 and
-// scores nothing past it. This component used to send its thirty candidates in
-// one call: ids 21-30 came back unscored, the sort put them under every scored
-// row, and a third of the candidate set could never reach the top five.
-// Mirrors FIT_BATCH in src/pages/Jobs.tsx.
-const FIT_BATCH = 20;
-
-// job-fit refuses a résumé shorter than this, so a shorter one is a round trip
-// that can only 400. Mirrors the `resumeText.trim().length < 100` bound in
-// supabase/functions/job-fit/index.ts.
-const FIT_MIN_CHARS = 100;
+type MatchJob = ResumeMatch;
+type Retrieval = MatchRetrieval;
 
 /**
- * WHERE THE ROWS ON SCREEN CAME FROM — and therefore what the card may claim.
+ * ONE PIPELINE FOR BOTH SURFACES (2026-12-19). This card used to carry its
+ * own copy of the retrieval: it searched the résumé's whole state and sank
+ * out-of-reach titles by the 0.6 penalty alone, so a Columbus, OH nurse saw
+ * Dayton and Beachwood first and a nine-year engineer saw "Early Career"
+ * roles, while the account's Jobs for you had already learned the city and
+ * the level. The steps (fit-terms; the résumé's city, then its state, then
+ * remote in the same country; the field only when the résumé's own search
+ * finds nothing; job-fit in batches of twenty; out-of-reach titles below
+ * every title in reach; the top few re-verified) now live once, in
+ * lib/resume-matches findResumeMatches, and this card renders its answer.
  *
- * `resume`: the board was searched for the occupation THIS résumé names, and
- * the heading may say the openings match it. `industry`: no occupation could
- * be read out of the résumé, so the rows are the industry bucket's — scored
- * against the résumé, but not found by it, and the copy says exactly that.
+ * WHERE THE ROWS ON SCREEN CAME FROM, and therefore what the card may claim:
+ * `resume`, the board was searched for the occupation THIS résumé names, and
+ * the heading may say the openings match it; `industry`, the rows are the
+ * field's, scored against the résumé but not found by it, and the copy says
+ * exactly that (`readRole`: the résumé named an occupation the board had
+ * nothing for).
  */
-type Retrieval = { by: "resume"; role: string } | { by: "industry" };
+export { cardPlaceFrom, seniorityOff, SENIORITY_DEMOTION, type CardPlace, type PlaceFilter } from "@/lib/card-place";
 
-/**
- * RANKING IS NOT RETRIEVAL. Ask the résumé what it does for a living and
- * search the board for THAT, so the fit scores rank a candidate set worth
- * ranking. Returns the term to search, or "" when the résumé names no
- * occupation we know — the caller has to be able to tell the difference,
- * because "" is the case where the rows are not this résumé's.
- *
- * THE DEFECT THIS REPLACES: the query was `rolesForIndustry(industry)[0]`, the
- * first canonical title of a broad industry bucket. A pharmacist's report was
- * headed "Live openings matching this resume" over five Registered Nurse
- * openings — retrieved for a different occupation, then honestly scored as
- * poor matches. On the free scan report, the highest-traffic conversion
- * surface, that list is the reader's first impression of the product.
- *
- * Same call, same semantics as `retrieveForResume` in src/pages/Jobs.tsx: the
- * occupation is read server-side by resumeRoleTerms, so the recorded refusals
- * ride along for free — a strategy phrase like "go-to-market" is not an
- * occupation, a bare rank ("veteran", "manager") is not an occupation, and a
- * grade ("journeyman electrician") only shrinks the search. What comes back is
- * a job title or nothing.
- */
-async function resumeRoleQuery(resumeText: string): Promise<string> {
-  if (resumeText.trim().length < FIT_MIN_CHARS) return "";
-  try {
-    // job-fit, not job-board: the scorer has had its own isolate since
-    // 2026-09-03, because sharing the ingest function's worker pool answered
-    // 546 to readers who had done everything right.
-    const { data } = await supabase.functions.invoke("job-fit", {
-      body: { action: "fit-terms", resumeText },
-    });
-    const terms = ((data as { terms?: string[] } | null)?.terms ?? [])
-      .filter((x): x is string => typeof x === "string" && x.length > 0);
-    return terms[0] ?? "";
-  } catch {
-    // Retrieval is the upgrade, not the feature. A failure here drops to the
-    // industry fallback below — and the card's copy then stops claiming these
-    // openings match this résumé, because they were not found by it.
-    return "";
-  }
-}
+/** The scan report shows five; Jobs for you shows six. */
+const SHOWN = 5;
 
 export function LiveMatches({ resumeText, industry }: { resumeText: string; industry: string }) {
   const { t } = useTranslation();
+  const { session, loading: authLoading } = useAuth();
   // NO EXTRA REQUEST FOR THE NUMBER. This component already calls the board;
   // its list response carries `total`, so the CTAs below read the count from a
   // round trip that was happening anyway. Adding useBoardTotals here would have
@@ -109,126 +67,37 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
   // same "could not be scored just now" note the board page uses — never as a
   // list of unscored rows under a "fit-ranked" heading.
   const [fitFailedCount, setFitFailedCount] = useState(0);
+  // THE ALLOWANCE, NAMED (S14X-294): job-fit's 429 carries its limit and its
+  // window. It is not "usually temporary", and pressing again inside the
+  // window is refused again, so no Try again is offered for it.
+  const [fitLimit, setFitLimit] = useState<{ limit: number | null; window: "1h" | "24h"; message: string | null } | null>(null);
   const [attempt, setAttempt] = useState(0);
   // null until the retrieval above has answered — the window in which the card
   // shows a spinner and claims nothing about any posting.
   const [retrieval, setRetrieval] = useState<Retrieval | null>(null);
+  // The board search the rows came from (findResumeMatches' `search`): the
+  // email alert below watches its place, so the mail matches the card.
+  const [searched, setSearched] = useState<JobSearchParams | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         // THE RÉSUMÉ IS ASKED FIRST, AND THE INDUSTRY IS THE FALLBACK — never
-        // the other way round. Every other door into fit ranking on this site
-        // retrieves before it ranks; this one scored whatever the industry's
-        // first canonical title happened to return.
-        const role = await resumeRoleQuery(resumeText);
+        // the other way round; the claim is derived from the query actually
+        // sent (findResumeMatches' `retrieval`), so it cannot outlive it.
+        const r = await findResumeMatches(resumeText, industry, { top: SHOWN });
         if (cancelled) return;
-        const topRole = rolesForIndustry(industry)[0]?.title;
-        const category = SCAN_INDUSTRY_TO_CATEGORY[industry];
-        // Résumé query first (this résumé's own occupation); the industry's
-        // first canonical title for a résumé whose occupation cannot be
-        // resolved; the category for an industry we carry no role pages for.
-        const q = role || topRole;
-        // THE CLAIM IS DERIVED FROM THE QUERY THAT WAS ACTUALLY SENT, not from
-        // whether an occupation happened to resolve. Written the obvious way
-        // — `role ? "resume" : "industry"` — the heading goes on saying "matching
-        // this resume" for anyone who later reorders the two candidates above,
-        // which is precisely the sentence that was false. Reading `q` back
-        // means the claim cannot outlive the retrieval it describes.
-        let by: Retrieval["by"] = q && q === role ? "resume" : "industry";
-        const body = q
-          ? { action: "list", q, limit: 30 }
-          : { action: "list", category, limit: 30 };
-        let { data: res } = await invokeJobBoard({ body });
         // Zero is a failed read, not a total: leaving it null keeps the CTAs on
         // their count-free copy rather than publishing "0 verified openings".
-        const t0 = (res as { total?: number } | null)?.total;
-        if (!cancelled && typeof t0 === "number" && t0 > 0) setBoardTotal(t0);
-        let jobs: Array<Record<string, unknown>> = (res as { jobs?: [] })?.jobs ?? [];
-        // WIDENING TO THE CATEGORY IS A DEMOTION, NOT A TOP-UP: it REPLACES the
-        // candidate set with another occupation's jobs. Off a résumé query that
-        // found something, three of the reader's own rows beat five of somebody
-        // else's — showing somebody else's is the whole defect this card had.
-        // Off the industry title (nothing to lose) the original "fewer than the
-        // five we show" threshold stands.
-        const thin = by === "resume" ? jobs.length === 0 : jobs.length < 5;
-        if (thin && q && category) {
-          ({ data: res } = await invokeJobBoard({ body: { action: "list", category, limit: 30 } }));
-          jobs = (res as { jobs?: [] })?.jobs ?? [];
-          by = "industry";
-        }
-        // Set before the rows exist, so no row is ever on screen under a
-        // heading describing a retrieval that did not produce it.
-        if (!cancelled) setRetrieval(by === "resume" && role ? { by, role } : { by: "industry" });
-        if (jobs.length === 0) {
-          if (!cancelled) setMatches([]);
-          return;
-        }
-        // A FAILED SCORING RUN USED TO LOOK EXACTLY LIKE A SUCCESSFUL ONE.
-        //
-        // This destructured only `{ data }` from job-board's fit-batch — the
-        // co-tenant copy whose shared worker pool answered 546
-        // WORKER_RESOURCE_LIMIT. On that (or a 429, or a 500) `fits` became
-        // {}, every fit null, and the first five rows in list order were
-        // presented as "top matches for THIS resume, fit-ranked". Now: job-fit
-        // (the scorer's own isolate since 2026-09-03), twenty ids a call, and a
-        // batch that errors in transport OR answers 2xx without `fits` counts
-        // its ids as unscored instead of unranked.
-        const fits: Record<string, number | null> = {};
-        let fitFailed = 0;
-        for (let i = 0; i < jobs.length; i += FIT_BATCH) {
-          const ids = jobs.slice(i, i + FIT_BATCH).map((j) => String(j.id));
-          const { data, error } = await supabase.functions.invoke("job-fit", {
-            body: { action: "fit-batch", resumeText, ids },
-          });
-          // Same payload Jobs.tsx reads; only `fits` is consumed here — the
-          // report has no per-posting keyword panel to show missing/matched in.
-          const payload = data as { fits?: Record<string, number | null>; missing?: Record<string, string[]>; matched?: Record<string, string[]>; code?: string } | null;
-          if (error || !payload?.fits) {
-            fitFailed += ids.length;
-            continue;
-          }
-          Object.assign(fits, payload.fits);
-        }
-        const ranked = jobs
-          // A row no scorer call answered for has no place in a fit-ranked
-          // list. `null` is different: the scorer looked and the posting has
-          // no stored description — an honest null, kept and sorted last.
-          .filter((j) => String(j.id) in fits)
-          .map((j) => ({
-            id: String(j.id),
-            company: String(j.company),
-            title: String(j.title),
-            location: String(j.location ?? ""),
-            salary: (j.salary as string | null) ?? null,
-            applyUrl: String(j.applyUrl),
-            fit: fits[String(j.id)] ?? null,
-          }))
-          .sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1))
-          .slice(0, 5);
-        // Feature 4 (re-verify surfaced matches): the top few are what the
-        // reader will actually click — confirm they're still live right now
-        // and drop any the company just closed, so a surfaced match is never
-        // a dead link. Unverifiable ones are kept (never a false close).
-        let shown = ranked;
-        if (ranked.length > 0) {
-          try {
-            const { data: vr } = await invokeJobBoard({
-              body: { action: "verify", ids: ranked.map((r) => r.id) },
-            });
-            // Nullable since .64: `null` is "we could not decide" (the board
-            // pages short of its own advertised total), and `!== false` already
-            // keeps it — stated in the type so the next reader knows the third
-            // state exists rather than inferring a two-state map.
-            const live = (vr as { live?: Record<string, boolean | null> })?.live;
-            if (live) shown = ranked.filter((r) => live[r.id] !== false);
-          } catch { /* verify unavailable — show the fit-ranked set as-is */ }
-        }
-        if (!cancelled) {
-          setFitFailedCount(fitFailed);
-          setMatches(shown);
-        }
+        setBoardTotal(r.boardTotal);
+        setRetrieval(r.retrieval);
+        setSearched(r.search);
+        // A row no scorer call answered for is never shown as ranked: it is
+        // counted (fitFailed) and the note below says so, with Try again.
+        setFitFailedCount(r.fitFailed);
+        setFitLimit(r.fitLimit);
+        setMatches(r.matches);
       } catch {
         if (!cancelled) setFailed(true);
       }
@@ -243,9 +112,11 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
   const retry = () => {
     setMatches(null);
     setFitFailedCount(0);
+    setFitLimit(null);
     // The retry re-runs the retrieval too, so the claim is re-earned rather
     // than carried over from the attempt that failed.
     setRetrieval(null);
+    setSearched(null);
     setAttempt((a) => a + 1);
   };
 
@@ -267,7 +138,7 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
               TRACKED total under the SERVABLE noun. The number is a parameter so
               a translated copy cannot bake a stale one in either. */}
           {boardTotal
-            ? t("freeResults.matches.openBoardFallbackLive", "Open the live job board — {{n}}+ openings live now, ranked against your resume", { n: roundedFloor(boardTotal).toLocaleString() })
+            ? t("freeResults.matches.openBoardFallbackLive", "Open the live job board — {{n}}+ openings live now, ranked against your resume", { n: fmtCount(roundedFloor(boardTotal)) })
             : t("freeResults.matches.openBoardFallbackPlain", "Open the live job board — live openings, ranked against your resume")}
           <ArrowRight className="w-4 h-4 shrink-0" />
         </Link>
@@ -301,8 +172,18 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
         {retrieval === null
           ? t("freeResults.matches.subtitle", "Ranked by the same deterministic fit scoring as your report — from live company job boards, re-read through the day against each employer's own feed.")
           : retrieval.by === "resume"
-            ? t("freeResults.matches.subtitleSearched", "Searched live company job boards for {{role}} — the occupation this resume names — then ranked by the same deterministic fit scoring as your report.", { role: retrieval.role })
-            : t("freeResults.matches.subtitleIndustry", "We couldn't read a job title from this resume, so these are current openings in your field — scored against your resume, not found by it. Search the board yourself to narrow them.")}
+            ? (retrieval.place
+              ? (retrieval.place.kind === "remote"
+                ? t("boardUi.matchesSearchedRemote", "Searched live company job boards for remote {{role}} roles in {{place}} — the occupation and place this résumé names — then ranked by the same deterministic fit scoring as your report.", { role: retrieval.role, place: retrieval.place.label })
+                // The résumé's city held too few: the rows are from its whole
+                // state, and the card says so rather than calling them near it.
+                : retrieval.place.widenedFrom
+                  ? t("boardUi.matchesSearchedWidened", "Few {{role}} openings in {{city}} right now, so we searched all of {{place}} — the occupation and place this résumé names — then ranked by the same deterministic fit scoring as your report.", { role: retrieval.role, city: retrieval.place.widenedFrom, place: retrieval.place.label })
+                  : t("boardUi.matchesSearchedNear", "Searched live company job boards for {{role}} near {{place}} — the occupation and place this résumé names — then ranked by the same deterministic fit scoring as your report.", { role: retrieval.role, place: retrieval.place.label }))
+              : t("freeResults.matches.subtitleSearched", "Searched live company job boards for {{role}} — the occupation this resume names — then ranked by the same deterministic fit scoring as your report.", { role: retrieval.role }))
+            : retrieval.readRole
+              ? t("boardUi.matchesNoneForRole", "We found no live openings for {{role}} right now, so these are openings in your field — scored against your résumé, not found by it.", { role: retrieval.readRole })
+              : t("freeResults.matches.subtitleIndustry", "We couldn't read a job title from this resume, so these are current openings in your field — scored against your resume, not found by it. Search the board yourself to narrow them.")}
       </p>
 
       {matches === null ? (
@@ -315,7 +196,7 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
           {matches.length > 0 && (
             <ul className="space-y-2 mb-3">
               {matches.map((m) => (
-                <li key={m.id} style={{ borderLeft: `3px solid ${accentFor((m as { category?: string | null }).category)}` }} className="flex flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-card px-3 py-2">
+                <li key={m.id} style={{ borderLeft: `3px solid ${accentFor(m.category)}` }} className="flex flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-card px-3 py-2">
                   <div className="flex-1 min-w-[200px]">
                     <p className="text-sm font-medium text-foreground leading-snug">{m.title}</p>
                     <p className="text-xs text-muted-foreground">
@@ -347,7 +228,16 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
               button as the board page: the reader learns what was not scored
               and can press again, instead of reading five unranked rows as
               their matches — or concluding the product is broken. */}
-          {fitFailedCount > 0 && (
+          {fitFailedCount > 0 && fitLimit && (
+            <p className="text-[11px] text-warning mb-3" data-fit-limited="">
+              {fitLimit.limit !== null
+                ? (fitLimit.window === "24h"
+                  ? t("boardUi.fitLimitedDay", "Daily fit-scoring allowance of {{limit}} reached; it resets 24 hours after the first scored call. Postings without a score here have not been scored yet.", { limit: fitLimit.limit })
+                  : t("boardUi.fitLimitedHour", "Hourly fit-scoring allowance of {{limit}} reached; it resets an hour after the first scored call. Postings without a score here have not been scored yet.", { limit: fitLimit.limit }))
+                : (fitLimit.message ?? t("boardUi.fitLimitedPlain", "The fit-scoring allowance is used up for now. Postings without a score here have not been scored yet."))}
+            </p>
+          )}
+          {fitFailedCount > 0 && !fitLimit && (
             <p className="text-[11px] text-warning mb-3">
               {t("jobsPage.fitFailedNote", "{{n}} postings could not be scored just now — this is usually temporary.", { n: fitFailedCount })}{" "}
               <button
@@ -371,9 +261,49 @@ export function LiveMatches({ resumeText, industry }: { resumeText: string; indu
           </Link>
           <p className="text-[11px] text-muted-foreground text-center mt-2">
             {boardTotal
-              ? t("freeResults.matches.openBoardNoteLive", "{{n}}+ openings live now · save searches, watch companies, track applications", { n: roundedFloor(boardTotal).toLocaleString() })
+              ? t("freeResults.matches.openBoardNoteLive", "{{n}}+ openings live now · save searches, watch companies, track applications", { n: fmtCount(roundedFloor(boardTotal)) })
               : t("freeResults.matches.openBoardNotePlain", "Live openings · save searches, watch companies, track applications")}
           </p>
+          {/* THE SCAN'S MATCHES, BY EMAIL, NO ACCOUNT (owner, 2026-12-06: "a
+              really good plg motion"). The reader just saw the openings for
+              their résumé; most never come back for the next ones. The alert
+              watches the SAME search the card ran: the occupation the résumé
+              names when it was searched by it, else the field, else the
+              industry's first title, so the mail never claims to match a
+              résumé the search was not built from. The résumé itself is never
+              sent: only that search. Signed-in readers save searches instead,
+              and nothing shows until sign-in has settled. */}
+          {!authLoading && !session && retrieval && (() => {
+            const category = SCAN_INDUSTRY_TO_CATEGORY[industry];
+            const q = retrieval.by === "resume" ? retrieval.role : category ? "" : (rolesForIndustry(industry)[0]?.title ?? "");
+            if (!q && !category) return null;
+            // THE PLACE THE CARD SEARCHED, TOO (account round 4, 2026-12-19):
+            // the alert watched the occupation everywhere, so a Columbus, OH
+            // nurse who saw Columbus openings was mailed Phoenix and Boston.
+            // The city, state or remote-in-country the rows came from rides
+            // with it; the job-alerts digest lists with the same filters.
+            const where: JobAlertParams = {};
+            if (searched?.location) where.location = searched.location;
+            if (searched?.country) where.country = searched.country;
+            if (searched?.workMode === "remote") where.workMode = "remote";
+            const params: JobAlertParams = q ? { q, ...where } : { category, ...where };
+            const label = q
+              ? (where.location
+                ? t("jobAlerts.labelSearchIn", "“{{q}}” jobs in {{place}}", { q: q.slice(0, 60), place: where.location })
+                : where.workMode === "remote"
+                  ? t("jobAlerts.labelRemote", "remote “{{q}}” jobs", { q: q.slice(0, 60) })
+                  : t("jobAlerts.labelSearch", "“{{q}}” jobs", { q: q.slice(0, 60) }))
+              : t("jobAlerts.labelField", "{{field}} jobs", { field: t(`jobsPage.categories.${category}`, category) });
+            return (
+              <JobAlertSignup
+                className="mt-4"
+                params={params}
+                label={label}
+                page={typeof window === "undefined" ? "/" : window.location.pathname}
+                surface="scan"
+              />
+            );
+          })()}
         </>
       )}
     </div>

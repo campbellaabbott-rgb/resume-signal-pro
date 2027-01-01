@@ -2,9 +2,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { stamped } from "../_shared/fn-build.ts";
+import { adminKeyAccepted, adminKeyRefusal } from "../_shared/admin-key.ts";
 
 // The build every response names (x-fn-build); see _shared/fn-build.ts.
-const FN_BUILD = "generate-cohort-report.2026-10-09.2";
+// 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
+const FN_BUILD = "generate-cohort-report.2026-12-27.2";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -53,10 +55,11 @@ serve(stamped(FN_BUILD, async (req) => {
 
   try {
     // Verify admin API key
-    const adminApiKey = Deno.env.get('ADMIN_API_KEY');
-    const authHeader = req.headers.get('x-admin-key') || req.headers.get('authorization')?.replace('Bearer ', '');
+    const authHeader = req.headers.get('x-admin-key') || req.headers.get('authorization')?.replace('Bearer ', '') || '';
     
-    if (!adminApiKey || authHeader !== adminApiKey) {
+    const refused = await adminKeyRefusal(req.headers, authHeader);
+    if (refused) return new Response(JSON.stringify({ success: false, error: refused.error }), { status: refused.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    if (!adminKeyAccepted(authHeader)) {
       console.log('[CohortReport] Unauthorized access attempt');
       return new Response(
         JSON.stringify({ success: false, error: 'Unauthorized' }),

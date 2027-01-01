@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
+import i18next from 'i18next';
 import { parseEdgeFunctionError, ParsedEdgeFunctionError } from '@/lib/edge-function-errors';
 import { isNetworkRetryable } from '@/lib/resilient-edge-function';
 import { scannableJobDescription } from '@/lib/job-description-input';
@@ -206,6 +207,12 @@ interface StreamingScanOptions {
    * src/lib/scan-fallback.ts). Without it each attempt has two minutes.
    */
   deadlineAt?: number;
+  /**
+   * What the visitor told the scanner about themselves (situation, target
+   * role, confirmed industry and level). The primary is sent it; the backup
+   * is now sent it too (S14X-118), so a fork that reads it can apply it.
+   */
+  userContext?: { situation?: string; targetRole?: string; confirmedIndustry?: string; confirmedExperience?: string };
   onProgress?: (progress: StreamProgress) => void;
   onComplete?: (result: StreamingScanResult) => void;
   onError?: (error: ParsedEdgeFunctionError) => void;
@@ -268,7 +275,8 @@ export function useStreamingScan() {
     if (!resumeValidation.isValid) {
       const errorMsg = resumeValidation.errors.join('; ');
       const parsedError: ParsedEdgeFunctionError = {
-        title: 'Resume Validation Failed',
+        // In the reader's language (round 5, audit L25).
+        title: i18next.isInitialized ? i18next.t('freeScanPage.validation.title') : "We couldn't check that résumé",
         description: errorMsg,
         isRetryable: false,
         errorCode: 'VALIDATION_ERROR',
@@ -332,6 +340,9 @@ export function useStreamingScan() {
         controllerForThisAttempt.abort();
       }, STREAM_TIMEOUT_MS);
 
+      // Set once the fork has answered this attempt: from then on it has
+      // counted the scan, so nothing that goes wrong after it is retried.
+      let answered = false;
       try {
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
         const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -358,24 +369,21 @@ export function useStreamingScan() {
             skipCache: options?.skipCache,
             targetCountry: options?.targetCountry,
             language: (() => { try { return localStorage.getItem('i18nextLng') || 'en'; } catch { return 'en'; } })(),
+            userContext: options?.userContext,
+            // The window the scan must answer in (S14X-144): a fork that reads
+            // it can refuse to start, or shorten its clock, past it.
+            deadlineAt: options?.deadlineAt,
           }),
           signal: controllerForThisAttempt.signal,
         });
 
+        answered = true;
         if (!response.ok) {
-          // Check if this is a retryable error
-          const isRetryable = response.status === 408 || 
-                             response.status === 429 || 
-                             response.status >= 500;
-          
-          if (isRetryable && attempt <= maxRetries) {
-            console.log(`[StreamingScan] HTTP ${response.status}, will retry in ${retryDelay}ms`);
-            lastError = new Error(`HTTP error: ${response.status}`);
-            options?.onRetry?.(attempt, retryDelay);
-            await new Promise(resolve => setTimeout(resolve, retryDelay * attempt));
-            continue;
-          }
-          
+          // AN ANSWERED REQUEST IS NEVER SENT AGAIN (S14X-043). The fork
+          // counts a scan before it replies, so retrying a 408/429/5xx it
+          // answered spent another of the visitor's scans on each retry. Only
+          // a request that never got an answer (the network catch below) is
+          // retried, the rule shouldRetryScan keeps for the primary.
           throw new Error(`HTTP error: ${response.status}`);
         }
 
@@ -484,16 +492,16 @@ export function useStreamingScan() {
                   });
                   options?.onError?.(parsedError);
                   
-                  // Return rate limit info if present
-                  if (parsed.rateLimited) {
-                    return { 
-                      success: false, 
-                      rateLimited: true, 
-                      error: errorMsg,
-                      ...parsed 
-                    };
-                  }
-                  return null;
+                  // EVERY REFUSAL'S BODY GOES BACK (round 5 review M3): the page
+                  // says each of the fork's codes (busy, deadline_passed,
+                  // too_short, geo_blocked, the limits) for what it is, which a
+                  // null hid behind the primary's outage answer.
+                  return {
+                    success: false,
+                    ...(parsed.rateLimited ? { rateLimited: true } : {}),
+                    error: errorMsg,
+                    ...parsed,
+                  };
               }
             } catch (e) {
               console.warn('[StreamingScan] Failed to parse event:', e);
@@ -518,7 +526,7 @@ export function useStreamingScan() {
         }
 
         // Check if we should retry
-        const shouldRetry = attempt <= maxRetries && isNetworkRetryable(error) && leftMs() > retryDelay * attempt;
+        const shouldRetry = !answered && attempt <= maxRetries && isNetworkRetryable(error) && leftMs() > retryDelay * attempt;
         
         if (shouldRetry) {
           console.log(`[StreamingScan] Network error, retrying in ${retryDelay * attempt}ms`);

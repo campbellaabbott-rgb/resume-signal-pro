@@ -574,7 +574,9 @@ describe("4. the connector still knows who the person is", () => {
     expect(asked).toEqual([`${AUTH_ISSUER}/user`]);
     // And the connector still refuses the website session itself.
     expect(await verifyOAuthBearer(WEBSITE, { fetch: fetchStub, anonKey: "anon_harness_key" })).toMatchObject({ ok: false, reason: "aud" });
-  });
+    // It boots a database first: under the full pre-push suite that alone ran
+    // past vitest's 5s default (2026-12-19), while the test takes ~1s by itself.
+  }, 30_000);
 });
 
 // ── the static half: who may ask the auth server about a bearer ─────────────
@@ -596,6 +598,7 @@ const CALLERS: Record<string, string> = {
   "create-agent-checkout/index.ts": "section 3 here",
   "create-portal-session/index.ts": "section 3b here",
   "free-keyword-scan/index.ts": "through websiteSessionOf (r1-server-website-session)",
+  "track-event/index.ts": "websiteClaimsRefusal before getUser: a connector token or another audience records the event with no user (analytics-1227 track-event test)",
   "free-keyword-scan-stream/index.ts": "through websiteSessionOf (r1-server-website-session)",
   "generate-apply-package/index.ts": "through websiteSessionOf (r1-server-website-session)",
 };

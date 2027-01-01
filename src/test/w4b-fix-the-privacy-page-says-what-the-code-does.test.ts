@@ -44,10 +44,49 @@ describe("ipinfo is disclosed for what it is asked: a free scan's country", () =
   });
 });
 
+// S14X-181 (privacy-retention): save-lead asked ipinfo.io for the country of
+// a request to email a scan report (its region refusal) while the line named
+// the free scan only, so the line gained that clause. Since the sweep's REG-03
+// (2026-11-21) save-lead is retired and asks ipinfo nothing: the clause now
+// names a lookup no code makes, which says more than the code does and never
+// less. Its wording waits for the Privacy text the owner approves (lane
+// scan-server handed it in), so it is not pinned here. And a sign-in email
+// Lovable cannot send goes out through Resend, which the processors list must
+// say.
+describe("the retired lead address asks ipinfo nothing, and sign-in mail is named for its fallback", () => {
+  it("the path: save-lead makes no country lookup and keeps no address, and process-email-queue falls back to Resend for sign-in mail", () => {
+    const lead = codeOf(read("supabase/functions/save-lead/index.ts"));
+    expect(lead).not.toMatch(/ipinfo/i);
+    expect(lead).not.toMatch(/save_free_scan_lead/);
+    const queue = codeOf(read("supabase/functions/process-email-queue/index.ts"));
+    expect(queue).toMatch(/async function sendAuthThroughResend\(/);
+    expect(queue.split("sendAuthThroughResend(").length).toBeGreaterThan(2);
+    expect(/<li data-signin-mail>([^<]+)<\/li>/.exec(privacy)?.[1] ?? "").toMatch(/goes through Resend/);
+  });
+});
+
+// S14X-097 (the Privacy half): the sentence holds only while a deliberate
+// sign-out still clears what this browser keeps.
+describe("signing out clears this browser's copies, as the page says", () => {
+  it("signOut reaches clearPersonalBrowserData, which reaches clearLocalResumeCopies", () => {
+    const auth = codeOf(read("src/contexts/AuthContext.tsx"));
+    const body = auth.slice(auth.indexOf("const signOut = async"), auth.indexOf("const signOutEverywhere"));
+    // The person may choose to keep their drafts here (S14X-097, the auth half);
+    // without that choice the sign-out clears everything.
+    expect(body).toMatch(/clearPersonalBrowserData\(\{ keepWork \}\)/);
+    expect(body).toMatch(/const keepWork = opts\?\.keepLocalDrafts === true;/);
+    const clear = auth.slice(auth.indexOf("export function clearPersonalBrowserData"), auth.indexOf("export function clearPersonalBrowserData") + 400);
+    expect(clear).toMatch(/clearLocalResumeCopies\(\{ keepWork: opts\?\.keepWork === true \}\)/);
+    expect(read("src/lib/local-resume-copies.ts")).toMatch(/builderDraft/);
+    expect(privacy).toMatch(/Signing out on this device clears them too, apart from anything you choose to keep on this device/);
+  });
+});
+
 describe("the cookie paragraph speaks for our own analytics only", () => {
   it("it no longer says nothing at all is sent before the choice, and still names the host's counter", () => {
     expect(privacy).not.toMatch(/Until you choose, nothing is stored or sent for analytics/);
-    expect(privacy).toMatch(/Until you choose, our own analytics stores and sends nothing/);
+    // Owner 2026-12-27: recorded everywhere; in Europe nothing is stored until Allow.
+    expect(privacy).toMatch(/In the EU\/EEA, the UK and Switzerland it is kept only if you choose Allow; until then, and after No thanks, nothing is stored in this browser for analytics/);
     expect(privacy).toMatch(/hosting provider runs its own page-visit counter/);
   });
 });

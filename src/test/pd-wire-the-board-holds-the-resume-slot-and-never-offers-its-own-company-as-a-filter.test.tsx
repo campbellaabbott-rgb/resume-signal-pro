@@ -135,17 +135,28 @@ describe("the country picker is in the controls row from the first paint", () =>
   });
 });
 
-describe("the desktop résumé strip holds its place from the first paint", () => {
-  it("is in the document at once, invisible and pending, then turns visible in place once the board knows there is no résumé", async () => {
+// ROUND 5 OF THE ENTERPRISE PASS (2026-12-28): the strip is one slim card in
+// the results at every width, so its box is held in the list (not above it):
+// pending and invisible while the answer is unknown, then visible in the same
+// place, so no posting under it moves when it appears.
+describe("the résumé strip holds its place in the results", () => {
+  it("is in the list with the first rows, before the last posting, and turns visible in place once the board knows there is no résumé", async () => {
     mount("/jobs", [job("acme", "Acme", 1), job("acme", "Acme", 2)]);
-    // Right after the first render, before resolveFitResume has answered.
-    const first = slot();
-    expect(first, "the strip's box is not in the document at first paint").not.toBeNull();
-    expect(first!.getAttribute("data-resume-drop")).toBe("pending");
-    expect(first!.className.split(/\s+/), "the pending box must keep its height without being seen").toContain("invisible");
-    expect(first!.getAttribute("aria-hidden")).toBe("true");
+    await waitFor(() => expect(text()).toContain("Platform Engineer 2"), SLOW);
+    const held = slot();
+    expect(held, "the strip's box is not in the results").not.toBeNull();
+    const li = held!.closest("li");
+    expect(li, "the strip is not an item of the results list").not.toBeNull();
+    const rows = Array.from(li!.parentElement!.children);
+    const lastPosting = rows.filter((r) => (r.textContent ?? "").includes("Platform Engineer 2")).pop()!;
+    expect(rows.indexOf(li!), "a short page puts the strip before its last posting").toBeLessThan(rows.indexOf(lastPosting));
+    if (held!.getAttribute("data-resume-drop") === "pending") {
+      expect(held!.className.split(/\s+/), "the pending box must keep its height without being seen").toContain("invisible");
+      expect(held!.getAttribute("aria-hidden")).toBe("true");
+    }
     await waitFor(() => expect(slot()?.getAttribute("data-resume-drop")).toBe("offered"), SLOW);
     const offered = slot()!;
+    expect(offered.closest("li"), "the strip moved out of its slot when it turned visible").toBe(li);
     expect(offered.className.split(/\s+/)).not.toContain("invisible");
     expect(offered.getAttribute("aria-hidden")).toBeNull();
     expect(offered.textContent).toContain("Drop your résumé here");

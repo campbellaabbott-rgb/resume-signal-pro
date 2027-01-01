@@ -37,13 +37,41 @@ import { isPaidKeyTier } from "../_shared/key-tier.ts";
 // key's ACCOUNT through the one rule every other gate uses (import-free).
 import { accountProStanding } from "../_shared/pro-standing.ts";
 import { FIT_FREE_DAILY, FIT_PAID_DAILY, fitGate, fitStandingFrom, type FitGate } from "./fit-allowance.ts";
-import { APPLICATION_ENDPOINT, FIT_ENDPOINT, applicationIdSegment, meteredEndpoint } from "./endpoint.ts";
+import { APPLICATION_ENDPOINT, FIT_ENDPOINT, applicationIdSegment, meteredEndpoint, oneTrailingSlashOff, routeOf } from "./endpoint.ts";
+// Lane fix/1121-connector-errors: byte-identical copies of agent-mcp's modules
+// (a test holds each pair equal), and the document from pull request #84.
+import { COUNTRY_FIX, countryArg } from "./country-names.ts";
+import { fillPage, type DroppedCounts, type FillResult } from "./board-page-fill.ts";
+import { freshnessCache, freshnessWithin, statsFeedFreshness } from "./feed-freshness.ts";
+// Where the board runs when /v1 calls it: beside the database (lane
+// fix/1122-connector-r2, b2). A byte-identical copy of agent-mcp's module.
+import { boardRegionHeader, pinnedRead } from "./board-region.ts";
+import { GET_A_KEY_STEP, KEYLESS_SAMPLE, OPENAPI_PATH, openApiDocument, publicApiServer, type RouterFacts } from "./openapi.ts";
 // THE APPLY-MYSELF TWIN: the /v1 shape around the shared form reader and the
 // shared default-deny who-answers rule (./application.ts), deciding nothing.
-import { ANSWERED_BY_MEANS, APPLICATION_DESCRIPTION, APPLICATION_NOTE, FORM_UNREACHABLE_RETRY_S, applicationData, formBlock, readV1Form } from "./application.ts";
+import { ANSWERED_BY_MEANS, APPLICATION_DESCRIPTION, APPLICATION_NOTE, FORM_UNREACHABLE_RETRY_S, V1_FORM_VENDORS, applicationData, formBlock, formCacheFor, postingRefOf } from "./application.ts";
+import { readApplicationForm } from "../_shared/application-form.ts";
+/**
+ * ASHBY'S FORM IS NOT READ BY /v1 (OD14-ASHBY-2, owner option "stop",
+ * 2026-11-16). The shared reader POSTs to jobs.ashbyhq.com/api/, a path
+ * Ashby's robots file disallows. /v1 reads every other system's form as
+ * before; an Ashby posting answers form.source "not-read-on-this-surface"
+ * beside its apply_url and Ashby is sent nothing. Every sentence that lists
+ * the systems whose forms /v1 reads is said without Ashby, held so by
+ * the-data-api-sends-nothing-to-ashbys-form-endpoint.test.ts.
+ */
+const V1_FORM_READS: readonly string[] = V1_FORM_VENDORS.filter((v) => v !== "ashby");
+const withoutAshby = (s: string): string => s.split("Ashby, ").join("");
+const V1_APPLICATION_DESCRIPTION = withoutAshby(APPLICATION_DESCRIPTION);
 import { fillCurveFromCache } from "./fill-curve-cache.ts";
 import { intParam as intQ, isInvalid, isoParam as isoQ, numParam as numQ, type Parsed, secondsToMidnightUtc } from "./params.ts";
 import { companyPage } from "./company-walk.ts";
+// A refusal states only the limits api_key_check read (S14X-275); the change
+// feed reads up to a settled horizon (S14X-065); the employer counts are dated
+// by the pass that counted them (S14X-274). Pure modules, run by value in Node.
+import { refusalHeaders } from "./refusal-headers.ts";
+import { CLOSED_SETTLE_MS, OPENED_SETTLE_MS, resumeCursorOf, settledThrough } from "./changes-window.ts";
+import { countedAt, countsCarried } from "./facet-stamp.ts";
 // THE CLOSED DOMAINS, IMPORTED RATHER THAN RETYPED. A hand-copied list of
 // vendors or categories is a second list, and every filter defect this board
 // has shipped was two lists disagreeing. These are the same constants the
@@ -59,6 +87,19 @@ import { companyPage } from "./company-walk.ts";
 // +11KB, and no catalogue entry in the output. Re-measure if that import ever
 // stops being type-only.
 import { BOARD_VENDORS, EMPLOYMENT_TYPES, EXPERIENCE_BANDS, JOB_CATEGORIES, WORK_MODES } from "../_shared/board-domains.ts";
+// OD16 (owner, 2026-11-18): U.S. federal rows are handed on with OPM's
+// notice, the agency as employer and its who-may-apply statement, once that
+// statement is stored. Pure modules: ./federal-rows.ts and the credit every
+// body names in meta.attribution (./source-terms.ts).
+import { ATTRIBUTION } from "./source-terms.ts";
+import {
+  FEDERAL_GATE_OR, FEDERAL_NOT_FOUND_NOTE, FEDERAL_SOURCE, FEDERAL_UNLABELLED_NOTE, OPM_NOTICE, earliestRead, federalCredit, federalFacts,
+  isFederal, officialUrlOf, passesFederalGate, vendorOfPostingId, whoMayApplyOf,
+} from "./federal-rows.ts";
+// Every read of job_board_postings goes through this wrapper (db() below): a
+// build deployed before 20261119110000 is applied serves every other vendor
+// and no federal row, instead of a 500 on every row read.
+import { federalColumnTolerant } from "./federal-columns.ts";
 
 // 2026-09-30.1 — BUMPED FOR A NARROWING, the second of that kind. The FREE
 // closure window falls from thirty days to seventy-two hours
@@ -113,7 +154,27 @@ import { BOARD_VENDORS, EMPLOYMENT_TYPES, EXPERIENCE_BANDS, JOB_CATEGORIES, WORK
 // live posting, with the same who-answers-what rule the MCP apply_myself flow
 // uses; POST /v1/fit scores 25 calls a day on a confirmed free key instead of
 // answering 402. Paid-tier refusals now name the planned Builder API card.
-const API_VERSION = "2026-10-11.1";
+//
+// 2026-11-19.1 WIDENS (OD16, owner decision 2026-11-18): U.S. federal rows
+// (USAJOBS) are handed on, each once the agency's who-may-apply statement is
+// stored, and ?source=usajobs and ?company_token=usajobs are answered rather
+// than refused. Every row gains closes_at, who_may_apply and hiring_paths
+// (null off the federal feed); a federal row also carries a `federal` block
+// (the agency, the official announcement link, on_board_since, and the
+// open-until-closing-date wording) and first_seen null, because our first
+// sighting is never its age; a body carrying one names OPM's notice, the
+// official site and the date we retrieved the rows in meta.attribution.
+// /v1/companies credits each agency in federalAgencies. SmartRecruiters is
+// still withheld everywhere, as before.
+//
+// 2026-11-21.1 SAYS WHERE A KEY COMES FROM AND SERVES ITS OWN DESCRIPTION (lane
+// fix/1121-connector-errors): GET /v1/openapi.json answers the OpenAPI 3.1
+// document with no key; a path this API does not have answers 404 before any
+// key is read; HEAD is answered as GET; the key may ride in x-api-key; the
+// 401s carry getAKey and WWW-Authenticate; country takes a name; a capped
+// limit is said; engine=ranked and POST /v1/fit refill a page the withheld
+// systems thinned; /v1/jobs says how fresh the data is.
+const API_VERSION = "2026-11-21.1";
 
 /** Where every paid-tier refusal points: the planned Builder API card (owner decision 2026-10-11). */
 const BUILDER_URL = "https://resumebooster.work/data-api#builder";
@@ -172,16 +233,7 @@ const DEFAULT_LIMIT = 25;
 const MAX_OFFSET = 10_000;
 
 /**
- * THE ONE HIRING SYSTEM THIS API READS AND MAY NOT HAND ON.
- *
- * The board carries a USAJOBS adapter (job-board's fetcher, keyed on the
- * vendor code below). It reads the U.S. federal government's own job API,
- * which is free and open to read — and whose terms of use permit DISPLAYING
- * the results to a person while forbidding republication of the data as a
- * standalone feed. /v1 is exactly that: a feed, sold to someone else's code,
- * which is then free to store it, resell it and mirror it. Displaying a
- * federal role on resumebooster.work is inside those terms; handing the same
- * row to an API customer is not.
+ * THE HIRING SYSTEM THIS API READS AND DOES NOT HAND ON: SMARTRECRUITERS.
  *
  * SO THE EXCLUSION IS STRUCTURAL, NOT A FILTER SOMEONE REMEMBERS TO APPLY.
  * Every path that can emit a posting row applies it: the two /v1/jobs engines,
@@ -191,35 +243,39 @@ const MAX_OFFSET = 10_000;
  * vendor-inclusion one -- drop the rows on the way back out.
  *
  * AND ASKING FOR IT BY NAME IS REFUSED, NOT SILENTLY EMPTIED. `?source=` with
- * this vendor answers HTTP 451 naming the terms of use. An empty 200 would be
- * this API telling a machine there are no federal jobs, which is a false
- * statement about the world rather than a true one about our licence -- the
- * same failure mode the unknown-vendor 400 above exists to prevent.
+ * this vendor answers HTTP 451 with the reason below. An empty 200 would be
+ * this API telling a machine there are no such jobs, which is a false
+ * statement about the world rather than a true one about what we hand on --
+ * the same failure mode the unknown-vendor 400 above exists to prevent.
  *
- * WHY THIS READS ZERO ROWS TODAY, AND WHY THAT IS NOT A BUG. The adapter
- * skips every visit with a console warning unless the owner sets two secrets,
- * USAJOBS_API_KEY and USAJOBS_USER_AGENT, obtained by free registration at
- * developer.usajobs.gov (the user agent is the registered e-mail address).
- * Until then the board holds one catalogue entry and no federal postings at
- * all, so this exclusion removes nothing. It exists so that the day those two
- * secrets are set is not the day /v1 quietly starts republishing federal data.
- * The same registration caps any single query at 10,000 results, so even armed
- * the federal feed is a bounded slice and never a census of federal hiring --
- * a second reason not to sell it as one.
+ * SMARTRECRUITERS, 2026-10-09 (owner decision 4 of 2026-10-08). About 79,000
+ * SmartRecruiters postings are collected in bulk, and SAP's API policy, which
+ * governs SmartRecruiters, bars large-scale extraction. They stay on the public
+ * board and are withheld from every /v1 row (and the MCP connector) until
+ * SmartRecruiters/SAP grants permission. A SmartRecruiters employer has its own
+ * company_token, so /v1/companies drops those through withheldCompanyTokens()
+ * below.
+ *
+ * THE U.S. FEDERAL FEED LEFT THIS LIST ON 2026-11-19 (OD16, the owner's yes of
+ * 2026-11-18). The board has read USAJOBS since its two secrets were set and
+ * holds about 18,500 federal announcements. OPM's API terms
+ * (developer.usajobs.gov/guides/terms-of-service, read 2026-11-16 and
+ * 2026-11-18) let anyone copy, publish and redistribute that public data
+ * without prior approval, so the rows are handed on, under the conditions
+ * ./federal-rows.ts states once for both runtimes: OPM's notice, the agency as
+ * employer, the official link, the date we retrieved them, the agency's
+ * closing date as what "open" means, and no row before the agency's
+ * who-may-apply statement is stored (the federal gate, FEDERAL_GATE_OR, bound
+ * beside this list on every path). One query of that feed returns at most
+ * 10,000 results, so the federal rows are a bounded slice of federal hiring
+ * and never a census of it.
  */
-// SMARTRECRUITERS, 2026-10-09 (owner decision 4 of 2026-10-08). About 79,000
-// SmartRecruiters postings are collected in bulk, and SAP's API policy, which
-// governs SmartRecruiters, bars large-scale extraction. They stay on the public
-// board and are withheld from every /v1 row (and the MCP connector) until
-// SmartRecruiters/SAP grants permission. Unlike the federal feed, a
-// SmartRecruiters employer has its own company_token, so /v1/companies drops
-// those through withheldCompanyTokens() below.
-const NO_REDISTRIBUTION_SOURCES = ["usajobs", "smartrecruiters"] as const;
+const NO_REDISTRIBUTION_SOURCES = ["smartrecruiters"] as const;
 /** The `in` list PostgREST takes, built from the array so the two cannot drift. */
 const NO_REDISTRIBUTION_IN = `(${NO_REDISTRIBUTION_SOURCES.join(",")})`;
 /** Said in the refusal, in /v1's own index, and in /v1/stats. One wording. */
 const NO_REDISTRIBUTION_REASON =
-  "Two hiring systems are shown on resumebooster.work but not handed on by this API: the U.S. federal job feed, whose terms of use forbid redistributing it as a data feed, and SmartRecruiters, withheld until SmartRecruiters (SAP) permits it. No /v1 endpoint returns their rows on any tier.";
+  "One hiring system is shown on resumebooster.work but is not available through this API: SmartRecruiters, withheld until SmartRecruiters (SAP) permits it. No /v1 endpoint returns its rows on any tier.";
 const isNoRedistributionSource = (v: unknown): boolean =>
   (NO_REDISTRIBUTION_SOURCES as readonly string[]).includes(String(v ?? "").trim().toLowerCase());
 /**
@@ -230,6 +286,170 @@ const isNoRedistributionSource = (v: unknown): boolean =>
  */
 const withoutNoRedistribution = <T extends Record<string, unknown>>(rows: T[]): T[] =>
   rows.filter((r) => !isNoRedistributionSource(r.source));
+
+// ── THE FEDERAL GATE AND THE FEDERAL ROW (OD16) ─────────────────────────────
+//
+// A federal row is handed on only once the agency's who-may-apply statement
+// is stored (job-board .104, migration 20261119110000). The direct reads bind
+// FEDERAL_GATE_OR in SQL beside NO_REDISTRIBUTION_IN, on the row query and the
+// count alike, and drop any federal row without the statement in memory too.
+// The paths that proxy job-board get rows that do not carry the statement, so
+// they read it for their federal ids from the table and keep only the
+// labelled ones; a read that fails keeps none of them.
+
+/** What a federal row's statement read returns. */
+type FederalLabel = { id: string; who_may_apply: unknown; hiring_paths: unknown; closes_at: unknown; first_seen: unknown };
+
+/** The stored who-may-apply statements of a page's federal ids; null when the read failed (keep no federal row). */
+async function federalLabels(client: SupabaseClient, ids: readonly unknown[]): Promise<Map<string, FederalLabel> | null> {
+  const fed = [...new Set(ids.map((x) => String(x ?? "")).filter((id) => vendorOfPostingId(id) === FEDERAL_SOURCE))].slice(0, 200);
+  if (!fed.length) return new Map();
+  const { data, error } = await client
+    .from("job_board_postings")
+    .select("id,who_may_apply,hiring_paths,closes_at,first_seen")
+    .in("id", fed)
+    .not("source", "in", NO_REDISTRIBUTION_IN)       // fence: the redistribution boundary
+    .is("missing_since", null)                       // fence: withdrawn by the agency
+    .gte("effective_posted", freshCutoff())          // fence: past the serving window
+    .not("who_may_apply", "is", null);               // fence: the federal gate
+  if (error || !Array.isArray(data)) {
+    console.warn("[PUBLIC-API] federal labels unavailable:", String(error?.message ?? "not an array").slice(0, 120));
+    return null;
+  }
+  const out = new Map<string, FederalLabel>();
+  for (const r of data as FederalLabel[]) if (whoMayApplyOf(r.who_may_apply) !== null) out.set(String(r.id), r);
+  return out;
+}
+
+/**
+ * A proxied page through the federal gate: every row that is not federal, and
+ * each federal row whose statement was read, with that statement attached in
+ * the table's own column names. `withheldFederal` counts the rest.
+ */
+async function gateProxiedFederal<T extends Record<string, unknown>>(
+  client: SupabaseClient, rows: T[],
+): Promise<{ rows: T[]; withheldFederal: number }> {
+  if (!rows.some((r) => isFederal(r.source))) return { rows, withheldFederal: 0 };
+  const labels = await federalLabels(client, rows.map((r) => r.id));
+  const kept: T[] = [];
+  for (const r of rows) {
+    if (!isFederal(r.source)) { kept.push(r); continue; }
+    const l = labels?.get(String(r.id ?? ""));
+    if (!l) continue;
+    kept.push({ ...r, who_may_apply: l.who_may_apply, hiring_paths: l.hiring_paths, closes_at: l.closes_at, first_seen: l.first_seen });
+  }
+  return { rows: kept, withheldFederal: rows.length - kept.length };
+}
+
+/**
+ * A /v1 row with what a federal row carries. Every row has closes_at,
+ * who_may_apply and hiring_paths (null off the federal feed). A federal row's
+ * employer is its agency, our first sighting moves to federal.on_board_since
+ * (first_seen null: never an age), and it names its official announcement and
+ * what "open" means for it. Called only on rows the gate passed.
+ */
+function v1Row(r: Record<string, unknown>): Record<string, unknown> {
+  if (!isFederal(r.source)) return { ...r, closes_at: r.closes_at ?? null, who_may_apply: null, hiring_paths: null };
+  const f = federalFacts({
+    id: r.id, source: r.source, company: r.company, whoMayApply: r.who_may_apply, hiringPaths: r.hiring_paths,
+    closesAt: r.closes_at, firstSeen: r.first_seen, applyUrl: r.apply_url,
+  });
+  if (!f) return { ...r, closes_at: r.closes_at ?? null, who_may_apply: null, hiring_paths: null };
+  return {
+    ...r,
+    first_seen: null,
+    closes_at: f.closesAt,
+    who_may_apply: f.whoMayApply,
+    hiring_paths: f.hiringPaths,
+    federal: {
+      agency: f.agency,
+      official_url: f.officialUrl,
+      on_board_since: f.onBoardSince,
+      open_until: f.openUntil,
+      notice: f.notice,
+    },
+  };
+}
+
+/** Drop any federal row without a stored statement: the in-memory half of the gate the SQL binds. */
+const federalGated = <T extends Record<string, unknown>>(rows: T[]): T[] =>
+  rows.filter((r) => passesFederalGate(r.source, r.who_may_apply));
+
+/**
+ * meta.attribution for a body that carries a federal row: our own credit, and
+ * OPM's as its terms ask (USAJOBS named, the official site, the notice, the
+ * date we retrieved the rows: the earliest board read among them). Nothing
+ * for a body without one.
+ */
+function federalMeta(rows: ReadonlyArray<Record<string, unknown>>): Record<string, unknown> {
+  const fed = rows.filter((r) => isFederal(r.source));
+  if (!fed.length) return {};
+  return { meta: { attribution: { ...ATTRIBUTION, federal: federalCredit(earliestRead(fed.map((r) => r.last_verified_at))) } } };
+}
+
+/**
+ * WHAT A /v1/jobs PAGE PROMISES ABOUT "LIVE" (coverage.note), AND THE ONE FEED
+ * IT CANNOT PROMISE IT OF (OD16 review, 2026-11-19).
+ *
+ * The note said every posting was "still live in the employer's own feed",
+ * and every page carrying a federal row repeated it. The more-good-jobs
+ * report (OD16, fix 3) measured that false for the federal feed: one read of
+ * USAJOBS returns at most 10,000 announcements, and a federal row's last
+ * sighting had a median age of 4.6 days and a maximum of 26.7. What holds for
+ * a federal row is the agency's closing date, so the note says that, on every
+ * page, ranked and listed alike.
+ */
+const COVERAGE_NOTE =
+  "Only postings still live in the employer's own feed within the last 30 days, except U.S. federal announcements (source usajobs): one read of that feed returns at most 10,000 of them, so our last read may not have listed a federal row, and each is open until the agency's closing date (closes_at) unless the agency withdraws it sooner.";
+
+/**
+ * meta.attribution for a body whose rows carry no read stamp (the change
+ * feed): the stamp is read for the federal rows' boards (every federal row
+ * shares one, usajobs), so the credit names the date we retrieved them, as
+ * OPM's terms ask. Nothing for a body without a federal row.
+ */
+async function federalMetaRead(client: SupabaseClient, rows: ReadonlyArray<Record<string, unknown>>): Promise<Record<string, unknown>> {
+  const fed = rows.filter((r) => isFederal(r.source));
+  if (!fed.length) return {};
+  const boards = [...new Map(fed.map((r) => [`${String(r.source ?? "")}:${String(r.company_token ?? "")}`, { source: r.source, company_token: r.company_token } as Record<string, unknown>])).values()];
+  await attachLastVerified(client, boards);
+  return federalMeta(boards);
+}
+
+/**
+ * A FEDERAL CLOSURE, SHAPED AS A FEDERAL ROW IS (OD16 review, 2026-11-19).
+ * A closure carries the announcement's agency, title and dates. The agency is
+ * the employer (company), the official announcement is linked, OPM's notice
+ * rides on the row, and our first sighting moves to federal.on_board_since
+ * with first_seen null, because it is not an age. No who-may-apply statement
+ * is needed: a closed announcement is suggested to nobody.
+ */
+function v1Closure(c: Record<string, unknown>): Record<string, unknown> {
+  if (!isFederal(c.source)) return c;
+  const company = typeof c.company === "string" ? c.company.trim() : "";
+  const seen = typeof c.first_seen === "string" && /^\d{4}-\d{2}-\d{2}/.test(c.first_seen) ? c.first_seen : null;
+  return {
+    ...c,
+    first_seen: null,
+    federal: {
+      agency: company && !isFederal(company) ? company : null,
+      official_url: officialUrlOf(c.posting_id, null),
+      on_board_since: seen,
+      notice: OPM_NOTICE,
+    },
+  };
+}
+
+/**
+ * Said in every /v1/changes body (OD16 review): what the feed shows of U.S.
+ * federal announcements, and the opened backlog it cannot show.
+ */
+const FEDERAL_COVERAGE = {
+  opened:
+    "A U.S. federal announcement (source usajobs) is in opened[] only once the agency's who-may-apply statement is stored, and opened[] is keyed on first_seen, when it first appeared on our board, not when its statement was stored. So an announcement whose statement was stored after a sync's cursor passed its first_seen never appears in opened[]: that is every federal announcement the board held before it began storing the statement (about 18,500, measured 2026-11-18) and any whose statement arrives on a later read. Read those with /v1/jobs?source=usajobs; closed[] can carry closures of announcements opened[] never showed.",
+  closed:
+    "closed[] carries every U.S. federal closure, including announcements never handed on for want of a who-may-apply statement, since a closure suggests no job. Each has company = the hiring agency, first_seen null and a federal block (agency, official_url, on_board_since, OPM's notice), and the body names meta.attribution.federal with the date our board last read the USAJOBS feed.",
+} as const;
 
 /**
  * The company_tokens whose postings come from a withheld source, read once an
@@ -249,6 +469,31 @@ async function withheldCompanyTokens(client: SupabaseClient): Promise<Set<string
   return withheldTokenCache.tokens;
 }
 
+/**
+ * The board's last count of the share of live postings a salary floor can
+ * see (S14X-276): coverage.salaryFloor from the meta row k = 'refresh', read
+ * by JSON path so the row's facets are not shipped, the way job-board reads
+ * it. Null when the row or the figure is missing; a failed read is logged.
+ */
+async function statedPayShareRead(client: SupabaseClient): Promise<{ share: number | null; at: string | null; carried: boolean } | null> {
+  try {
+    const { data, error } = await client.from("job_board_meta").select("coverage:v->coverage").eq("k", "refresh").maybeSingle();
+    if (error) {
+      console.warn("[PUBLIC-API] pay-floor share unavailable:", String(error.message ?? "").slice(0, 120));
+      return null;
+    }
+    const c = (data as { coverage?: unknown } | null)?.coverage as Record<string, unknown> | null | undefined;
+    if (!c || typeof c !== "object") return null;
+    const share = typeof c.salaryFloor === "number" && Number.isFinite(c.salaryFloor) ? c.salaryFloor : null;
+    const at = typeof c.at === "string" && c.at !== "" ? c.at : null;
+    const carried = Array.isArray(c.staleParts) && c.staleParts.includes("salaryFloor");
+    return { share, at, carried };
+  } catch (e) {
+    console.warn("[PUBLIC-API] pay-floor share read threw:", e instanceof Error ? e.message.slice(0, 120) : String(e));
+    return null;
+  }
+}
+
 // The columns /v1 promises. Listed once, explicitly, because `select("*")`
 // would silently publish every column added to the table later — including
 // operational ones nobody agreed to expose. The table's last_seen column is
@@ -266,6 +511,12 @@ const JOB_FIELDS = [
   // staffing agency. Disclosed on every job object because an API consumer
   // republishing these rows inherits the disclosure duty with the data.
   "agency",
+  // OD16: the closing date an agency states (20261111100000), and the
+  // agency's who-may-apply statement and hiring paths (20261119110000, job-board
+  // .104). Null off the federal feed. The federal gate reads who_may_apply;
+  // until that migration is applied, db()'s wrapper (./federal-columns.ts)
+  // sends this select again without the three columns and with no federal row.
+  "closes_at", "who_may_apply", "hiring_paths",
 ].join(",");
 
 // OPT-IN FIELDS ON THE LIST ROUTE, via ?include=. Everything in JOB_FIELDS is
@@ -385,17 +636,28 @@ const LIST_FILTERS = [
 // 2026-11-02.1 (board-stream round, 2026-11-01): a city typed in its own language binds the English name it adds to its country (S13-006; _shared/location-terms.ts and _shared/location-match.ts): the /v1 location or() refuses a US-placed row for "Vienna@Austria" unless it names Austria, and the explain trace shows "Vienna" with outsideUsUnlessNaming.
 // 2026-11-03.1 (audit-rest held items, 2026-11-04): no rule change. engine=ranked sends agent_ready_only to the board as its vendor list, because the board reads no such flag since job-board .101 (S13-118).
 // 2026-11-08.1 (connect W4 and W5, 2026-11-08): GET /v1/jobs/{id}/application reads ten hiring systems' forms (Paylocity, Workable, Teamtailor, Lever and BambooHR added; _shared/form-readers-extra.ts, host-pinned GETs, a Paylocity answer key never read) and a Pinpoint posting on the employer's own domain from its pinpointhq.com page; a Breezy page's CV and cover-letter settings and a Pinpoint page's equality block and consent are listed; a written question that mentions a CV is not a file, and a consent is marked consent and never cvMayHelp (a 563-label corpus, never worse than main); route carries captcha (visible, invisible or none) with iCIMS and UKG measured as account-first and Paylocity as neither; a form not read says why it was not read; postingTerms leave out equal-opportunity, benefits and legal sentences (a 1,833-posting corpus).
-const FN_BUILD = "public-api.2026-11-08.1";
+// 2026-11-09.1 (cost wave, the integration; cost audit 2026-11-08 Do first #6): the /v1/stats basis says the rollup behind feedFreshness and bySource is recomputed every 30 minutes, the schedule migration 20261109121000 gives job-board-stats-rollup, which applies after this build.
+// 2026-11-12.1 (bug round of 2026-11-08, part A, public-api lane, S14X-132, S14X-275, S14X-065, S14X-037, NB-27, NB-30, NB-32, S14X-274, S14X-276, S14X-160, S14X-277, S14X-192, GP-NOLOG-2, USAJOBS-COPY-2; connector lane, S14X-134, S14X-264, through the shared form modules): a non-POST fit call is refused before it is metered, a fit call that scored nothing gives its allowance back, cursors and pages hold their bounds, every figure is dated by the run that counted it, and a form body cut off mid-read is never cached.
+// 2026-11-18.2 (lane SH, OD14-ASHBY shared half, 2026-11-18): the shared form reader answers an Ashby posting "withheld" before its cache or any request whatever vendor list a caller passes, and its Ashby reader is deleted; /v1 answers form.source "not-read-on-this-surface" for Ashby as 2026-11-18.1 did through its own list. A build of its own, because round B's integration branch already carries 2026-11-18.1 without the shared stop, and the verifier tells the two apart only by this stamp.
+// 2026-11-19.1 (OD16, lane api4/od16-federal, owner's yes of 2026-11-18): U.S. federal rows leave the withheld list and are served once the agency's who-may-apply statement is stored (FEDERAL_GATE_OR in SQL, and in memory on the proxied paths), with closes_at, who_may_apply, hiring_paths, a federal block (agency, official link, on_board_since, open until the agency's closing date, OPM's notice) and first_seen null on /v1/jobs; meta.attribution names OPM's credit and our retrieval date; /v1/companies credits each agency in federalAgencies; apiVersion 2026-11-19.1. /v1/changes shapes and credits a federal closure as it does an opened row (federal block, first_seen null, meta.attribution.federal with the read date) and names the opened backlog it cannot show in federalCoverage, which the keyless index repeats in federal.changes; coverage.note on /v1/jobs says a federal row is open until the agency's closing date, not that our last read listed it. Before job-board .104's migration 20261119110000 (who_may_apply) is applied, every postings read is sent again without the federal columns and with no federal row (./federal-columns.ts), so this build may deploy first and serves every other vendor as before.
+// 2026-11-21.1 (lane fix/1121-connector-errors, items 1, 3, 4, 7, 9 and 14, the /v1 half): GET /v1/openapi.json (and /openapi.json) answers the OpenAPI document from ./openapi.ts with no key and unmetered, built once per isolate from the router's own constants; an unknown path answers 404 no_such_endpoint before the key is read (./endpoint.ts routeOf), one trailing slash is stripped, and HEAD is GET without a body; the key is read from Authorization or x-api-key (an rb_live_ key in either wins), CORS allows x-api-key, and the root, the 401s and the document carry getAKey and keylessSample {offered: false}, the 401s with WWW-Authenticate; ?country= takes a name or alpha-3 through ./country-names.ts and says disclosures.countryRead, and POST /v1/fit refuses a country it cannot read; disclosures.limitCapped and page.maxLimit on every list route; engine=ranked and POST /v1/fit refill a page the withheld systems thinned (./board-page-fill.ts, at most two reads), page.returned and openedReturned count only rows served; coverage.feedFreshness on /v1/jobs (./feed-freshness.ts, which /v1/stats' feedFreshness now comes from too); match_scope passes employer through.
+// 2026-11-21.2 (lane fix/1121-connector-errors, the review of 2026-11-22): POST /v1/fit reads a country sent as a list of codes or names, and refuses any other shape that is not a string (it was scored with no country, unsaid); engine=ranked and POST /v1/fit keep refilling a page that withheld rows while it is short, says more and has a refill read left, so engine=ranked names page.pageShortBecause whenever such a page is short; a country typed with punctuation (N/A, n.a.) is a 400, never the code its letters spell (./board-page-fill.ts and ./country-names.ts, the connector's copies).
+// 2026-11-22.1 (lane fix/1122-connector-r2, the /v1 half): the ranked engine's and /v1/fit's board reads ask the board to run beside the database (BOARD_REGION, one retry without it when the gateway answers) and ask it to leave out the withheld source (the board ignores the key until it reads it; rows are still dropped after the read), and a fit candidate read never folds an employer's postings; a country name holding a comma takes one of the five places; a /v1/fit answer carries the CORS headers, its build and disclosures of how it read the country; the OpenAPI document takes a country by name, names its terms and declares fit's disclosures; a revoked key is told the three ways a key is retired.
+// 2026-12-14.1 (lane plg/1214-alerts-widget-easy): carries _shared/location-terms.ts's region rule, so /v1's location= reads "San Francisco Bay Area" or "Greater Seattle Area" as the board does (job-board .108).
+// 2026-12-19.2 (lane longopen-1219): /v1/jobs?include_long_open=true&company_token= adds a separate longOpen block, the employers' roles dated 31-90 days ago that their own Greenhouse, Workable, Ashby, Teamtailor or Personio board still lists (job-board .112's long-open action); data keeps the 30-day window.
+// 2026-12-21.1 (bug sweep, 2026-12-21): no change of its own; carries _shared/location-terms.ts, which counts Bastrop in the Austin area, so /v1's location= reads it as the board does.
+// 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): carries _shared/fit-score.ts (years from month ranges, overlaps merged); nothing of its own changed.
+const FN_BUILD = "public-api.2026-12-22.2";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, if-none-match",
+  "Access-Control-Allow-Headers": "authorization, x-api-key, x-client-info, apikey, content-type, if-none-match",
   // POST because /v1/fit takes one: a browser's preflight for a JSON POST was
   // refused by a list naming only GET, so no page could call the one route
   // a free key now scores on.
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Expose-Headers":
-    "ETag, Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-Quota-Limit, X-Quota-Remaining, X-Api-Version",
+    "ETag, Retry-After, WWW-Authenticate, X-RateLimit-Limit, X-RateLimit-Remaining, X-Quota-Limit, X-Quota-Remaining, X-Api-Version",
   "x-fn-build": FN_BUILD,
 };
 
@@ -419,8 +681,45 @@ const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =
   });
 
 /** Errors are a contract too: a machine reads `code`, a human reads `message`. */
-const fail = (status: number, code: string, message: string, extra: Record<string, string> = {}) =>
-  json({ error: { code, message }, apiVersion: API_VERSION }, status, extra);
+const fail = (status: number, code: string, message: string, extra: Record<string, string> = {}, more: Record<string, unknown> = {}) =>
+  json({ error: { code, message }, apiVersion: API_VERSION, ...more }, status, extra);
+
+// HOW TO GET A KEY, IN ONE STEP (lane fix/1121-connector-errors, item 7c/7d).
+// Said on the root, beside both 401s and in the document, so a caller who met
+// the refusal has the page, the step and both headers in the same answer.
+const DATA_API_URL = "https://resumebooster.work/data-api";
+const GET_A_KEY = {
+  url: DATA_API_URL,
+  step: GET_A_KEY_STEP,
+  free: { perDay: FREE_KEY_ISSUED.perDay, perMinute: FREE_KEY_ISSUED.perMinute },
+  send: ["Authorization: Bearer <key>", "x-api-key: <key>"],
+};
+const KEY_HELP = { getAKey: GET_A_KEY, keylessSample: KEYLESS_SAMPLE, openapi: OPENAPI_PATH };
+const WWW_AUTHENTICATE = { "WWW-Authenticate": 'Bearer realm="resumebooster data API"' };
+
+/**
+ * THE KEY, FROM EITHER SLOT (item 7c): the first of the Authorization bearer
+ * and x-api-key that is a key (rb_live_); else the bearer as sent, so a
+ * publishable key there is still invalid_key; else x-api-key as sent. A caller
+ * following Supabase's recipe (Authorization: Bearer <publishable key>) with
+ * its own key in x-api-key is served. The connector reads the same rule.
+ */
+function keyFrom(authorization: string, xApiKey: string): string {
+  const bearer = authorization.toLowerCase().startsWith("bearer ") ? authorization.slice(7).trim() : "";
+  const header = xApiKey.trim();
+  if (bearer.startsWith("rb_live_")) return bearer;
+  if (header.startsWith("rb_live_")) return header;
+  return bearer || header;
+}
+
+/** HEAD is answered as GET with no body (item 7a): same status and headers, metered like the GET. */
+function headAsGet(handler: (req: Request) => Promise<Response>): (req: Request) => Promise<Response> {
+  return async (req: Request) => {
+    if (req.method !== "HEAD") return handler(req);
+    const res = await handler(new Request(req.url, { method: "GET", headers: req.headers }));
+    return new Response(null, { status: res.status, headers: res.headers });
+  };
+}
 
 // Whole numbers, numbers and ISO dates from the query string: parsed, or
 // refused with the same invalid_value 400 every other parameter gives, never
@@ -444,8 +743,13 @@ async function sha256Hex(s: string): Promise<string> {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// THROUGH THE COLUMN WRAPPER (./federal-columns.ts, OD16 review): a read of
+// job_board_postings that names closes_at, who_may_apply or hiring_paths
+// before the table has them is sent again without them and with no federal
+// row, so the deploy order of this build and job-board .104's migration
+// cannot take /v1 down.
 const db = (): SupabaseClient =>
-  createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+  federalColumnTolerant(createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""));
 
 /** Freshness fence, applied to every listing query. */
 const freshCutoff = () => new Date(Date.now() - FRESH_WINDOW_DAYS * 86_400_000).toISOString();
@@ -475,12 +779,13 @@ function raceCount<T>(p: PromiseLike<T>, ms: number): Promise<T | { count: null;
   ]);
 }
 
-Deno.serve(async (req) => {
+Deno.serve(headAsGet(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   const url = new URL(req.url);
   // Supabase serves functions at /functions/v1/<name>/<rest>. Strip both so the
-  // documented path is what callers actually type.
-  const path = url.pathname.replace(/^\/functions\/v1/, "").replace(/^\/public-api/, "") || "/";
+  // documented path is what callers actually type. And one trailing slash
+  // (item 7a): /v1/companies/ was a 404 while /v1/fit/ was answered.
+  const path = oneTrailingSlashOff(url.pathname.replace(/^\/functions\/v1/, "").replace(/^\/public-api/, "") || "/");
   // Read-only, with one exception: a résumé cannot ride a query string, so
   // /v1/fit takes a POST body. Everything else stays GET. Judged on the SAME
   // stripped path the router uses: the first deploy compared the raw pathname,
@@ -488,13 +793,33 @@ Deno.serve(async (req) => {
   // and GET /v1/fit fell through to the paid gate (measured 2026-09-03 23:07Z).
   const isFitPost = req.method === "POST" && path.replace(/\/+$/, "") === "/v1/fit";
   if (req.method !== "GET" && !isFitPost) return fail(405, "method_not_allowed", "This API is read-only; use GET (POST is accepted only on /v1/fit).");
+  // AND /v1/fit TAKES ONLY A POST, refused before the key is read (S14X-132).
+  // The router used to answer a GET with 405 after api_key_check had metered
+  // it, so the mistake spent one of the key's 25 free fit calls a day.
+  if (meteredEndpoint(path) === FIT_ENDPOINT && req.method !== "POST") {
+    return fail(405, "method_not_allowed", "POST a JSON body to /v1/fit — a résumé cannot ride a query string.", { Allow: "POST, OPTIONS" });
+  }
+  // ROUTE FIRST (item 7a): a path this API does not have is answered 404 for
+  // everyone, before any key is read, and is not metered. A keyed call to
+  // /v1/nope used to spend a call of the key's quota to learn the path was wrong.
+  const route = routeOf(path);
+  if (route === null) return fail(404, "no_such_endpoint", `Unknown path ${path}. See /v1 for the endpoint list, or ${OPENAPI_PATH} for the full description.`);
 
   if (path === "/" || path === "/v1" || path === "/v1/") {
     return json({
       apiVersion: API_VERSION,
       docs: "https://resumebooster.work/data-api",
+      // The machine-readable description, with no key (item 7b). Named here
+      // in its own field and not in `endpoints`: that list is held, route by
+      // route, to llms.txt, llms-full, the /data-api bake and the DataApi page
+      // (every-v1-endpoint-is-listed-where-agents-read.test.ts), which this
+      // lane does not own. The docs lane moves it into the list when those
+      // pages name it.
+      openapi: OPENAPI_PATH,
       endpoints: ["/v1/jobs", "/v1/jobs/{id}", APPLICATION_ENDPOINT, "/v1/changes", "/v1/companies", "/v1/stats", "/v1/usage", "POST /v1/fit"],
-      auth: "Authorization: Bearer <your key>",
+      auth: "Authorization: Bearer <your key>, or x-api-key: <your key>",
+      getAKey: GET_A_KEY,
+      keylessSample: KEYLESS_SAMPLE,
       modes: {
         explain: "/v1/jobs?explain=1 — appends a diagnostics block explaining what the query did.",
         rankedEngine: `/v1/jobs?engine=ranked (paid) — the site's full relevance/rescue engine instead of the default title match. On a free key it answers 402 naming the planned Builder API (${BUILDER_URL}).`,
@@ -503,7 +828,7 @@ Deno.serve(async (req) => {
         // The two descriptions below are what the routes do, written from
         // the code that answers them (fit-allowance.ts; applicationForm).
         fit: FIT_DESCRIPTION,
-        applicationForm: APPLICATION_DESCRIPTION,
+        applicationForm: V1_APPLICATION_DESCRIPTION,
       },
       // WHAT A FREE KEY INCLUDES, beside what it does not. The per-minute and
       // daily limits are the key's own (api_keys), so they are reported on
@@ -538,13 +863,31 @@ Deno.serve(async (req) => {
         reason: NO_REDISTRIBUTION_REASON,
         note: `Rows from these hiring systems are absent from /v1/jobs, /v1/jobs/{id}, ${APPLICATION_ENDPOINT}, /v1/changes and POST /v1/fit. Naming one in ?source=, or asking for the application form of one of their postings, answers HTTP 451 rather than an empty page.`,
       },
+      // OD16: how a U.S. federal row is handed on, said once where a consumer
+      // looks first. Each body carrying one repeats the credit in
+      // meta.attribution with the date we retrieved its rows.
+      federal: (() => {
+        const { retrievedAt: _at, retrievedAtBasis: _basis, ...credit } = federalCredit(null);
+        return {
+          ...credit,
+          gate: "A U.S. federal announcement is served only once the agency's who-may-apply statement (who_may_apply) is stored, so no caller is handed a job the person may not be eligible to apply for. Until then it is absent from /v1/jobs, opened[] of /v1/changes and POST /v1/fit, /v1/jobs/{id} answers 404 for it, and a ranked page counts it in disclosures.federalWithheld; it opens on resumebooster.work and on USAJOBS meanwhile. Once it closes, its closure is in closed[] of /v1/changes whether or not it was ever served (changes, below).",
+          employers: "The hiring agency is the employer, named in company; every federal row shares company_token usajobs, and /v1/companies credits each agency in federalAgencies.",
+          // What /v1/changes shows of the federal feed and the opened backlog
+          // it cannot (OD16 review): the sentences every change-feed body
+          // carries in federalCoverage, said here too.
+          changes: FEDERAL_COVERAGE,
+        };
+      })(),
     });
   }
+  // THE API'S OWN DESCRIPTION, WITH NO KEY (item 7b): unmetered, built once
+  // per isolate from the router's own constants (openApiDoc, below).
+  if (path === OPENAPI_PATH || path === "/openapi.json") return json(openApiDoc());
 
   const auth = req.headers.get("authorization") ?? "";
-  const raw = auth.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : "";
+  const raw = keyFrom(auth, req.headers.get("x-api-key") ?? "");
   if (!raw) {
-    return fail(401, "missing_key", "Send your key as: Authorization: Bearer <key>. Request one at https://resumebooster.work/data-api");
+    return fail(401, "missing_key", `Send your key as Authorization: Bearer <key> or x-api-key: <key>. ${GET_A_KEY_STEP} (${DATA_API_URL})`, WWW_AUTHENTICATE, KEY_HELP);
   }
 
   const client = db();
@@ -565,15 +908,11 @@ Deno.serve(async (req) => {
   if (!d || !d.is_allowed) {
     const reason = d?.deny_reason ?? "unknown_key";
     // Rate headers ride on the refusal too — that is the response a client most
-    // needs them on.
-    const headers: Record<string, string> = d
-      ? {
-          "X-RateLimit-Limit": String(d.rate_limit),
-          "X-RateLimit-Remaining": String(Math.max(0, d.rate_limit - d.rate_used)),
-          "X-Quota-Limit": String(d.quota_limit),
-          "X-Quota-Remaining": String(Math.max(0, d.quota_limit - d.quota_used)),
-        }
-      : {};
+    // needs them on. ONLY THE ONES THE CHECK READ (S14X-275): the daily pair
+    // goes out only on a daily refusal, because api_key_check answers
+    // quota_used 0 without reading the day bucket on every other denial, and
+    // a revoked key was told it had its whole quota left (./refusal-headers.ts).
+    const headers: Record<string, string> = refusalHeaders(d);
     if (reason === "rate_limited") return fail(429, "rate_limited", `Over ${d!.rate_limit} requests/minute.`, { ...headers, "Retry-After": "60" });
     // The quota is a UTC day, so the honest back-off is the time to midnight
     // UTC. "3600" told a compliant client to retry hourly for up to 22 hours,
@@ -582,8 +921,8 @@ Deno.serve(async (req) => {
     // A free key is revoked when a newer one replaced it, when it went unused
     // for 30 days, or when it was issued before keys needed a confirmed
     // mailbox (2026-10-04); in every case the fix is a new key from the page.
-    if (reason === "revoked") return fail(403, "key_revoked", "This key has been revoked. Get a new one at https://resumebooster.work/data-api (we email you a link).", headers);
-    return fail(401, "invalid_key", "That key is not recognised.");
+    if (reason === "revoked") return fail(403, "key_revoked", "This key has been revoked. Get a new one at https://resumebooster.work/data-api (we email you a link). A key is revoked when a fourth key confirmed for the same mailbox retires it as the least recently used of three, when it goes unused for 30 days, or when it was issued before keys needed a confirmed mailbox (2026-10-04).", headers);
+    return fail(401, "invalid_key", `That key is not recognised. ${GET_A_KEY_STEP} (${DATA_API_URL})`, WWW_AUTHENTICATE, KEY_HELP);
   }
 
   const rateHeaders = {
@@ -616,7 +955,7 @@ Deno.serve(async (req) => {
   };
 
   try {
-    if (path === "/v1/jobs") return await conditional(await listJobs(client, url, rateHeaders, d.key_tier));
+    if (path === "/v1/jobs") return await conditional(await withLongOpen(url, await listJobs(client, url, rateHeaders, d.key_tier)));
     // BEFORE the /v1/jobs/ prefix, or the form route is a posting lookup for
     // the id "<id>/application" and answers 404.
     const applicationSegment = applicationIdSegment(path);
@@ -644,6 +983,8 @@ Deno.serve(async (req) => {
     if (path === "/v1/changes") return await conditional(await changes(client, url, rateHeaders, d.key_tier));
     if (path === "/v1/companies") return await conditional(await companies(client, url, rateHeaders));
     if (path === "/v1/stats") return await conditional(await stats(client, rateHeaders));
+    // Any other method was refused above, before the key was metered; the
+    // method test here is kept as a second line and is not reached.
     if (path === "/v1/fit" || path === "/v1/fit/") {
     if (req.method !== "POST") return fail(405, "method_not_allowed", "POST a JSON body to /v1/fit — a résumé cannot ride a query string.", rateHeaders);
     return await fitResume(req, rateHeaders, d.key_tier, d.api_key_id);
@@ -657,7 +998,55 @@ Deno.serve(async (req) => {
     // it is most likely to be looking at.
     return fail(500, "internal_error", "The request could not be completed.", rateHeaders);
   }
-});
+}));
+
+/**
+ * The router's own constants, passed by value to ./openapi.ts (its header
+ * says why they are not imported). The OpenAPI guard builds the document from
+ * these same constants read out of this file, and holds the served document
+ * equal to it, so a constant that moves moves both.
+ */
+function routerFacts(): RouterFacts {
+  return {
+    apiVersion: API_VERSION,
+    docsUrl: DATA_API_URL,
+    // The index's list as it answers it (the document's own path is added by
+    // servedRoutes, beside GET /v1).
+    endpoints: ["/v1/jobs", "/v1/jobs/{id}", APPLICATION_ENDPOINT, "/v1/changes", "/v1/companies", "/v1/stats", "/v1/usage", "POST /v1/fit"],
+    jobsParams: JOBS_PARAMS,
+    changesParams: CHANGES_PARAMS,
+    companiesParams: COMPANIES_PARAMS,
+    listFilterCaps: Object.fromEntries(LIST_FILTERS.map((f) => [f.param, f.cap])),
+    includableFields: INCLUDABLE_FIELDS,
+    jobFields: JOB_FIELDS.split(","),
+    changesOpenedFields: CHANGES_OPENED_COLUMNS.split(","),
+    changesClosedFields: CHANGES_CLOSED_COLUMNS.split(","),
+    defaultLimit: DEFAULT_LIMIT,
+    maxLimit: MAX_LIMIT,
+    maxLimitWithDescription: MAX_LIMIT_WITH_DESCRIPTION,
+    maxOffset: MAX_OFFSET,
+    companiesDefaultLimit: COMPANIES_DEFAULT_LIMIT,
+    freshWindowDays: FRESH_WINDOW_DAYS,
+    closuresMaxDaysFree: CLOSURES_MAX_DAYS_FREE,
+    changesMaxDaysPaid: CHANGES_MAX_DAYS_PAID,
+    freeKeyIssued: FREE_KEY_ISSUED,
+    builderProposed: BUILDER_PROPOSED,
+    builderUrl: BUILDER_URL,
+    withheldSources: NO_REDISTRIBUTION_SOURCES,
+    withheldReason: NO_REDISTRIBUTION_REASON,
+    exposedHeaders: cors["Access-Control-Expose-Headers"].split(",").map((x) => x.trim()),
+    // fitResumeScored's body and bounds, as it reads them.
+    fit: { bodyFields: ["resumeText", "q", "limit", "country", "remote"], resumeTextMinChars: 100, resumeTextMaxChars: 50000, limitMax: 20, limitDefault: 20 },
+  };
+}
+
+let openApiBuilt: unknown = null;
+/** The document, built on its first request in this isolate and kept. */
+function openApiDoc(): unknown {
+  openApiBuilt ??= openApiDocument(routerFacts(), publicApiServer(Deno.env.get("SUPABASE_URL") ?? ""));
+  return openApiBuilt;
+}
+
 
 /** Opaque to the caller by construction: base64url of the sort key it encodes.
  *  Opaque so the ordering can change later without breaking anyone who stored
@@ -675,6 +1064,26 @@ function decodeCursor(raw: string): { ep: string; id: string } | null {
     if (/["\\]/.test(o.ep) || /["\\]/.test(o.id)) return null;
     return { ep: o.ep, id: o.id };
   } catch { return null; }
+}
+
+/**
+ * A TIME CURSOR CARRIES A TIMESTAMP AND A ROW KEY, AND NOTHING ELSE (NB-30).
+ *
+ * /v1/changes splices ep and id into a PostgREST or() unquoted, so a hand-made
+ * cursor whose id held a comma and a parenthesis added a branch of its own to
+ * the logic tree; decodeCursor refused only a quote and a backslash. Every
+ * time cursor is now held to what this API issues: ep is the ISO timestamp a
+ * timestamptz column serialises to, and the id is an event number (`digits`)
+ * or a posting id with none of the characters PostgREST reads as structure.
+ */
+const CURSOR_INSTANT = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}(:?\d{2})?)$/;
+function decodeTimeCursor(raw: string, id: "digits" | "posting"): { ep: string; id: string } | null {
+  const c = decodeCursor(raw);
+  if (!c || !CURSOR_INSTANT.test(c.ep)) return null;
+  // Postgres may spell the offset "+00"; Date.parse wants "+00:00".
+  if (!Number.isFinite(Date.parse(c.ep.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00")))) return null;
+  if (id === "digits" ? !/^\d{1,19}$/.test(c.id) : !/^[^,()"\\\s]{1,300}$/.test(c.id)) return null;
+  return c;
 }
 
 
@@ -732,6 +1141,9 @@ const JOBS_PARAMS = [
   // /v1's default title/company websearch. Opt-in, because it is the heavier
   // path; the default stays cheap and flat-latency for high-volume callers.
   "engine",
+  // include_long_open=true (job-board .112): a separate longOpen block of the
+  // named employers' roles dated 31-90 days ago; data keeps the 30-day window.
+  "include_long_open",
   // include=description adds the posting body to every row on this route and
   // drops the page-size cap to MAX_LIMIT_WITH_DESCRIPTION for that request.
   // A comma list, so a later opt-in field costs no new parameter.
@@ -741,15 +1153,21 @@ const JOBS_PARAMS = [
 // changes()); "false" or absent leaves them out.
 const CHANGES_PARAMS = ["since", "limit", "opened_cursor", "closed_cursor", "include_suspect"] as const;
 const COMPANIES_PARAMS = ["limit", "q", "cursor"] as const;
+/** The columns /v1/changes reads for opened[] and closed[]; the OpenAPI document is built from the same two. */
+const CHANGES_OPENED_COLUMNS = "id,source,company_token,company,title,location,country,category,posted_at,first_seen,apply_url,closes_at,who_may_apply,hiring_paths";
+const CHANGES_CLOSED_COLUMNS = "event_id,posting_id,source,company_token,company,title,category,first_seen,posted_at,closed_at,superseded,absence_basis,suspect,batch_live_before";
+/** The page /v1/companies gives when none is asked for. */
+const COMPANIES_DEFAULT_LIMIT = 100;
 
 /**
  * Call the job-board function's ranked `list` — the SAME engine the site and
  * the MCP use. The anon key is the right credential: this is the public serving
  * path, and /v1 must hold no more search power than the site does.
  */
-async function board(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+async function board(body: Record<string, unknown>, signal?: AbortSignal): Promise<Record<string, unknown>> {
   const anon = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-  const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`, {
+  const sent = JSON.stringify(body);
+  const send = async (region: Record<string, string>) => fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/job-board`, {
     method: "POST",
     // caller=api on BOTH proxied routes — /v1/jobs?engine=ranked and POST
     // /v1/fit both come through here — so a customer's query is countable as
@@ -757,13 +1175,65 @@ async function board(body: Record<string, unknown>): Promise<Record<string, unkn
     headers: {
       "Content-Type": "application/json", Authorization: `Bearer ${anon}`, apikey: anon, ...searchCallerHeader("api"),
       ...(await boardReaderHeader(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "")),
+      // Beside the database (b2), the connector's rule: one more read without it when the gateway answered.
+      ...region,
     },
-    body: JSON.stringify(body),
+    body: sent,
+    // A refill read (./board-page-fill.ts) is abandoned at its deadline.
+    ...(signal ? { signal } : {}),
   });
+  const res = await pinnedRead(boardRegionHeader(Deno.env.get("BOARD_REGION")), send, () => !!signal?.aborted);
   const out = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(String((out as { error?: string }).error ?? `board ${res.status}`));
   return out as Record<string, unknown>;
 }
+
+/**
+ * THE GATE A PROXIED PAGE IS FILLED THROUGH (lane fix/1121-connector-errors,
+ * item 1): the withheld hiring systems, then the federal gate, counted by
+ * reason and never handed on. engine=ranked and POST /v1/fit refill through it.
+ */
+async function proxiedPageGate(rows: Array<Record<string, unknown>>): Promise<{ kept: Array<Record<string, unknown>>; dropped: DroppedCounts }> {
+  const bySource: Record<string, number> = {};
+  for (const j of rows) {
+    if (!isNoRedistributionSource(j.source)) continue;
+    const v = String(j.source ?? "").trim().toLowerCase();
+    bySource[v] = (bySource[v] ?? 0) + 1;
+  }
+  // The rows of one board read, as the board answered them. Every proxied row
+  // list in this file is read in this one shape, inside withoutNoRedistribution
+  // (a-feed-we-may-only-display-must-not-leave-by-the-api.test.ts holds each
+  // such site to it), and this gate is now the only one: engine=ranked and
+  // POST /v1/fit serve no row that did not pass it.
+  const r: Record<string, unknown> = { jobs: rows };
+  const { rows: kept, withheldFederal } = await gateProxiedFederal(db(), withoutNoRedistribution(
+    (Array.isArray(r.jobs) ? r.jobs : []) as Array<Record<string, unknown>>,
+  ));
+  return { kept, dropped: { bySource, federalUnlabelled: withheldFederal } };
+}
+
+/** True when the board says it left the withheld source out of its answer (it echoes excludedSources once it reads the key; a2). */
+const boardLeftOut = (r: Record<string, unknown>): boolean =>
+  Array.isArray(r.excludedSources) && NO_REDISTRIBUTION_SOURCES.every((s) => (r.excludedSources as unknown[]).includes(s));
+
+/** A proxied page filled to its limit when the board has the rows within two more reads (no count read: /v1's total.note already says withheld rows are counted). */
+const fillProxiedPage = (body: Record<string, unknown>, first: Record<string, unknown>, startedAt: number, limit: number, offset: number): Promise<FillResult> =>
+  fillPage({ read: board, gate: proxiedPageGate, body, first, startedAt, limit, offset, deepestOffset: MAX_OFFSET });
+
+/** A limit above the route's cap, said (item 4): {requested, applied, reason}, or null when the ask was within it. */
+const limitCappedOf = (asked: number | null, applied: number, cap: number): Record<string, unknown> | null =>
+  asked !== null && asked > cap ? { requested: asked, applied, reason: "max_limit" } : null;
+
+/**
+ * HOW FRESH THE DATA IS, ON EVERY SEARCH (item 9): the stats rollup's
+ * freshness row (the one /v1/stats reads), one primary-key read per isolate
+ * per five minutes, and waited for at most 250 ms past the page.
+ */
+const feedFreshness = freshnessCache(async () => {
+  const { data, error } = await db().from("job_board_stats_rollup").select("v, computed_at").eq("k", "freshness").maybeSingle();
+  if (error) throw new Error(String(error.message ?? "freshness unreadable"));
+  return (data ?? null) as { v: unknown; computed_at?: unknown } | null;
+});
 
 /**
  * engine=ranked: the site's full relevance/rescue engine, translated into the
@@ -772,7 +1242,7 @@ async function board(body: Record<string, unknown>): Promise<Record<string, unkn
  * rather than silently dropped. Every honesty disclosure the board emits is
  * passed through, so the ranked API is exactly as candid as the site.
  */
-async function listJobsRanked(url: URL, headers: Record<string, string>, lists: Record<string, string[]>) {
+async function listJobsRanked(url: URL, headers: Record<string, string>, lists: Record<string, string[]>, countryRead: Record<string, unknown> | null = null) {
   const p = url.searchParams;
   if ((p.get("cursor") ?? "").trim()) {
     return fail(400, "unsupported_param", "engine=ranked pages by offset, not cursor. Use ?offset= and follow page.nextOffset.", headers);
@@ -843,6 +1313,10 @@ async function listJobsRanked(url: URL, headers: Record<string, string>, lists: 
   // companies, source -> vendor, experience_band -> experience).
   const body: Record<string, unknown> = {
     action: "list", limit, offset, includeFacets: false,
+    // The withheld source, asked to be left out (lane fix/1122-connector-r2,
+    // a2): the board ignores the key until it reads it, and the rows are
+    // still dropped after the read either way.
+    excludeSources: [...NO_REDISTRIBUTION_SOURCES],
     // EVERY POSTING, NOT ONE CARD PER TITLE (S8-029). The board folds an
     // employer's same-title postings into one card for people and advances
     // nextOffset past the siblings; /v1 rows carry no postingCount or
@@ -894,6 +1368,8 @@ async function listJobsRanked(url: URL, headers: Record<string, string>, lists: 
     return fail(400, "invalid_value", `exclude_agencies must be "true" or "false", got "${exclRaw}".`, headers);
   }
 
+  const freshP = feedFreshness.get();
+  const startedAt = Date.now();
   let r: Record<string, unknown>;
   try {
     r = noRowCanMatch ? { jobs: [], total: 0, hasMore: false } : await board(body);
@@ -908,10 +1384,18 @@ async function listJobsRanked(url: URL, headers: Record<string, string>, lists: 
   // `returned` is what a caller actually received, and the disclosure below
   // says which sources were withheld, so the two cannot be silently subtracted
   // from each other.
-  const jobs = withoutNoRedistribution(
-    (Array.isArray(r.jobs) ? r.jobs : []) as Array<Record<string, unknown>>,
-  );
-  const toV1 = (j: Record<string, unknown>) => ({
+  // AND THE FEDERAL GATE (OD16): the board's rows do not carry the
+  // who-may-apply statement, so it is read for the page's federal ids and an
+  // unlabelled federal row is dropped like a withheld one, counted in
+  // disclosures.federalWithheld.
+  // A PAGE THE GATE THINNED IS REFILLED (item 1): at most two more reads at
+  // the board's nextOffset, each for exactly the rows still missing, so a
+  // limit of 10 answers 10 servable rows whenever the board has them.
+  const fill = await fillProxiedPage(body, r, startedAt, limit, offset);
+  const jobs = fill.rows;
+  const withheldFederal = fill.dropped.federalUnlabelled;
+  const last = fill.last;
+  const toV1 = (j: Record<string, unknown>) => v1Row({
     id: j.id, source: j.source, company_token: j.token, company: j.company,
     title: j.title, location: j.location, country: j.country, remote: j.remote,
     work_mode: j.workMode ?? null, department: j.department ?? null, category: j.category ?? null,
@@ -919,7 +1403,9 @@ async function listJobsRanked(url: URL, headers: Record<string, string>, lists: 
     // The ranked engine does not carry first_seen; null rather than a guess.
     // When the board last read the employer's feed is the board's
     // recheckedAt, never its lastSeen, which is the insert time (S12-121).
-    first_seen: null,
+    // A federal row's first_seen is the one the gate read beside the page,
+    // and v1Row moves it to federal.on_board_since (never an age).
+    first_seen: isFederal(j.source) ? (j.first_seen ?? null) : null,
     last_verified_at: typeof j.recheckedAt === "string" ? j.recheckedAt : null,
     last_seen: typeof j.recheckedAt === "string" ? j.recheckedAt : null,
     apply_url: j.applyUrl, salary: j.salary ?? null,
@@ -930,10 +1416,14 @@ async function listJobsRanked(url: URL, headers: Record<string, string>, lists: 
     // board's own honesty rule); null here means "not stated by this path",
     // never "not an agency".
     agency: typeof j.agency === "boolean" ? j.agency : null,
-    // "title" or "description": which tier matched the row (S8-077). null when
-    // the board's path did not say; description-only rows were otherwise
-    // indistinguishable from title ones.
-    match_scope: j.matchScope === "title" || j.matchScope === "description" ? j.matchScope : null,
+    // "title", "employer" or "description": which tier matched the row
+    // (S8-077; employer, the board's third label, passes through, item 14).
+    // null when the board's path did not say, which is never a claim that the
+    // title did not match.
+    match_scope: j.matchScope === "title" || j.matchScope === "employer" || j.matchScope === "description" ? j.matchScope : null,
+    // OD16: read beside the page by the federal gate (the board carries no
+    // statement); null off the federal feed, and v1Row shapes a federal row.
+    closes_at: j.closes_at ?? null, who_may_apply: j.who_may_apply ?? null, hiring_paths: j.hiring_paths ?? null,
   });
   const total = typeof r.total === "number" ? r.total : null;
   // total.value is the TITLE-match count; the description tier's matches are
@@ -952,16 +1442,35 @@ async function listJobsRanked(url: URL, headers: Record<string, string>, lists: 
   // The ranked search failed and the board answered with its fallback: said
   // as a flag, never the board's internal error text.
   if (r.rankedFellBack) disc.rankedFellBack = true;
+  // Federal rows the gate held back on this page (no who-may-apply statement
+  // stored yet), named beside the withheld systems.
+  if (withheldFederal > 0) {
+    disc.federalWithheld = { count: withheldFederal, reason: FEDERAL_UNLABELLED_NOTE };
+  }
+  const capped = limitCappedOf(limitAsked, limit, MAX_LIMIT);
+  if (capped) disc.limitCapped = capped;
+  if (countryRead) disc.countryRead = countryRead;
+  const rows = jobs.map(toV1);
+  const fresh = await freshnessWithin(freshP);
   return json({
     apiVersion: API_VERSION,
     engine: "ranked",
-    data: jobs.map(toV1),
+    ...federalMeta(rows),
+    data: rows,
     page: {
       limit,
+      maxLimit: MAX_LIMIT,
       offset,
-      returned: jobs.length,
+      returned: rows.length,
       nextCursor: null,
-      nextOffset: r.hasMore === true && typeof r.nextOffset === "number" && (r.nextOffset as number) <= MAX_OFFSET ? r.nextOffset : null,
+      // A page cut to its limit points past its last kept row (a9).
+      nextOffset: fill.cutNextOffset !== undefined
+        ? (fill.cutNextOffset <= MAX_OFFSET ? fill.cutNextOffset : null)
+        : last.hasMore === true && typeof last.nextOffset === "number" && (last.nextOffset as number) <= MAX_OFFSET ? last.nextOffset : null,
+      // How many more board reads filled this page, and why it is short when
+      // it is (refill_limit, deepest_offset, time_budget, board_moved, ...).
+      refillReads: fill.refillReads,
+      ...(fill.pageShortBecause ? { pageShortBecause: fill.pageShortBecause } : {}),
     },
     total: {
       value: r.countUnavailable === true ? null : total,
@@ -969,11 +1478,17 @@ async function listJobsRanked(url: URL, headers: Record<string, string>, lists: 
       ...(r.relatedCapped === true ? { relatedCapped: true } : {}),
       ...(typeof r.totalAtLeast === "number" ? { atLeast: r.totalAtLeast } : {}),
       basis: r.countUnavailable === true ? "unavailable" : (r.countCapped === true ? "capped" : "ranked"),
-      note: "value counts postings whose title matched; related counts the further postings matched in the description only (null when the board did not count them). Each row says which in match_scope. Postings from the withheld hiring systems are counted here and not returned.",
+      ...(typeof r.titleTotal === "number" ? { titleTotal: r.titleTotal } : {}),
+      ...(typeof r.employerTotal === "number" ? { employerTotal: r.employerTotal } : {}),
+      note: "value counts postings whose title, employer name or department matched; related counts the further postings matched in the description only (null when the board did not count them). When the board splits value, titleTotal and employerTotal say how many matched in the title and how many in the employer's name or department. A row's match_scope says where it matched, and is null when the board does not say. " +
+        (boardLeftOut(r)
+          ? "Federal announcements whose who-may-apply statement is not stored yet are counted here and not returned."
+          : "Postings from the withheld hiring systems, and federal announcements whose who-may-apply statement is not stored yet, are counted here and not returned."),
     },
     coverage: {
       freshnessWindowDays: FRESH_WINDOW_DAYS,
-      note: "Only postings still live in the employer's own feed within the last 30 days.",
+      note: COVERAGE_NOTE,
+      ...(fresh ? { feedFreshness: fresh } : {}),
     },
     // The board's own honesty, verbatim — filters it could not honour, words it
     // read as filters, spelling suggestions, the route it took — plus OUR
@@ -981,6 +1496,43 @@ async function listJobsRanked(url: URL, headers: Record<string, string>, lists: 
     // every restriction but ours is the one place a reader would not look.
     disclosures: { ...disc, excludedSources: { sources: [...NO_REDISTRIBUTION_SOURCES], reason: NO_REDISTRIBUTION_REASON } },
   }, 200, headers);
+}
+
+/**
+ * OLDER ROLES STILL OPEN, ONLY WHEN ASKED (job-board .112, lane longopen-1219).
+ * include_long_open=true adds `longOpen` beside a 200 page: the named
+ * employers' roles dated 31-90 days ago by the employer, still listed by its
+ * own board when last read (job-board's long-open action, their own table).
+ * Never mixed into data, which keeps the 30-day window; without a
+ * company_token the block is empty and says why.
+ */
+async function withLongOpen(url: URL, res: Response): Promise<Response> {
+  if (res.status !== 200 || (url.searchParams.get("include_long_open") ?? "").toLowerCase() !== "true") return res;
+  const tokens = [...new Set((url.searchParams.get("company_token") ?? "").split(",").map((x) => x.trim()).filter(Boolean))].slice(0, 5);
+  const page = await res.json() as Record<string, unknown>;
+  let longOpen: Record<string, unknown> = {
+    window: "dated 31-90 days ago by the employer", rows: [],
+    note: "include_long_open reads named employers' older roles: send company_token (1 to 5).",
+  };
+  if (tokens.length) {
+    try {
+      const out = await board({ action: "long-open", tokens, limit: 200 });
+      const desc = (url.searchParams.get("include") ?? "").toLowerCase().split(",").map((x) => x.trim()).includes("description");
+      longOpen = {
+        window: "dated 31-90 days ago by the employer", basis: out.basis, checkedAt: out.checkedAt ?? {},
+        rows: withoutNoRedistribution((Array.isArray(out.rows) ? out.rows : []) as Array<Record<string, unknown>>).map((r) => ({
+          id: r.id, source: r.source, company_token: r.token, company: r.company, title: r.title, location: r.location,
+          country: r.country, work_mode: r.workMode, employment_type: r.employmentType, department: r.department,
+          posted_at: r.postedAt, age_days: r.ageDays, apply_url: r.applyUrl, salary: r.salary, agency: r.agency,
+          ...(desc ? { description: r.description } : {}), last_verified_at: r.checkedAt, older_role: true,
+        })),
+      };
+    } catch (e) {
+      longOpen = { window: "dated 31-90 days ago by the employer", rows: [], unavailable: true, note: String((e as Error)?.message ?? e).slice(0, 120) };
+    }
+  }
+  const headers = new Headers([...res.headers].filter(([k]) => k.toLowerCase() !== "content-length"));
+  return new Response(JSON.stringify({ ...page, longOpen }), { status: 200, headers });
 }
 
 async function listJobs(client: SupabaseClient, url: URL, headers: Record<string, string>, tier: string | null = null) {
@@ -1025,6 +1577,8 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
   // carry, and an empty page IS the true answer to that. Same split the board
   // makes between `vendor` and `companies`.
   const lists: Record<string, string[]> = {};
+  // Each country entry that was not already its code, and the code it bound.
+  let countryRead: Record<string, unknown> | null = null;
   for (const f of LIST_FILTERS) {
     const raw = p.get(f.param);
     // An empty value is "not set", exactly as it was when this bound `if (v)`.
@@ -1040,9 +1594,17 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
         .map((x) => (f.param === "country" && x === "UK" ? "GB" : x)),
     )];
     if (asked.length > f.cap) {
-      return fail(400, "invalid_value",
-        `${f.param} accepts at most ${f.cap} comma-separated values, got ${asked.length}. This is the same cap the board applies.`,
-        headers);
+      // A country list longer than the cap in comma pieces is judged by the
+      // countries it names when its entries read as countries (a7): a name can
+      // hold a comma ("Korea, Republic of"), six spellings of one country are
+      // one, and countryArg below caps the countries read (the same five as
+      // f.cap). Otherwise the cap on pieces stands.
+      const c = f.param === "country" ? countryArg(raw ?? "") : null;
+      if (!c || (c.errors.length > 0 && c.codes.length <= f.cap)) {
+        return fail(400, "invalid_value",
+          `${f.param} accepts at most ${f.cap} comma-separated values, got ${asked.length}. This is the same cap the board applies.`,
+          headers);
+      }
     }
     if (f.domain) {
       const unknown = asked.filter((x) => !(f.domain as readonly string[]).includes(x));
@@ -1056,19 +1618,15 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
     // this API may not republish is a KNOWN member of the domain above, so it
     // passes the unknown-value check and would otherwise bind a filter that
     // can only ever match rows the query below has already excluded -- an
-    // empty 200 saying "no such federal jobs" instead of "we may not sell you
-    // these". 451 is the status whose whole meaning is a legal restriction,
-    // and the code and message both name the reason.
-    // AND THROUGH THE OTHER DOOR, WHICH IS NOT DOMAIN-CHECKED. Every row of a
-    // restricted feed carries ONE company_token, and that token is the
-    // source's own name -- the agency travels in `company` -- so
-    // ?company_token= reaches exactly the population ?source= just refused, by
-    // a parameter deliberately left open because ~23,400 tokens cannot be a
-    // closed set. The SQL below already excludes the rows, so what came back
-    // was an empty 200: the same false statement about the world that the 451
-    // above exists to avoid making, wearing a different parameter name. Only
-    // the handful of token values that ARE restricted source names are
-    // refused; every other unknown token still answers an honest empty page.
+    // empty 200 saying "no such jobs" instead of "we may not sell you these".
+    // 451 is the status whose whole meaning is a legal restriction, and the
+    // code and message both name the reason.
+    // AND THROUGH THE OTHER DOOR, WHICH IS NOT DOMAIN-CHECKED: ?company_token=
+    // is deliberately left open because ~23,400 tokens cannot be a closed set,
+    // so a withheld vendor's code given as a token, and a withheld employer's
+    // own token, are refused here too; every other unknown token still answers
+    // an honest empty page. (The federal feed's one token, usajobs, is the
+    // vendor code itself; since OD16 it is answered, not refused.)
     if (f.param === "source" || f.param === "company_token") {
       // A SmartRecruiters employer has its own token, so the withheld set is
       // read too: an empty 200 for it would say the employer is not hiring.
@@ -1080,16 +1638,25 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
           headers);
       }
     }
-    // ISO-3166-1 alpha-2, the same shape test normalizeFilters applies. "USA"
-    // is not a country code this board stores, and binding it would answer an
-    // empty page to a request that was merely misspelt.
+    // ISO-3166-1 alpha-2 is what the board stores, the same list
+    // normalizeFilters validates against, and only a code in it is ever
+    // bound: binding a literal the board does not store (the raw "USA") would
+    // answer an empty page to a request that was merely spelt another way.
+    // NOR IS EU (NB-27): a shape test let any two letters through, so
+    // country=EU bound a filter no posting can match and answered an empty 200
+    // about a market. A COUNTRY BY NAME, FROM ONE FIXED TABLE (lane
+    // fix/1121-connector-errors, item 3; ./country-names.ts, the connector's
+    // own copy): Ireland, IRL and Eire bind IE, USA binds US, and each is said
+    // back in disclosures.countryRead. A name with two readings (Georgia), a
+    // region (EU) or no reading (ZZ) keeps the 400, naming the entry and the
+    // readings. The code set is job-board's ISO_ALPHA2, held equal by a test,
+    // so the two surfaces take one list.
     if (f.param === "country") {
-      const malformed = asked.filter((x) => !/^[A-Z]{2}$/.test(x));
-      if (malformed.length) {
-        return fail(400, "invalid_value",
-          `country takes ISO-3166-1 alpha-2 codes, e.g. country=US,GB. Not a code: ${malformed.map((x) => `"${x}"`).join(", ")}.`,
-          headers);
-      }
+      const c = countryArg(raw ?? "");
+      if (c.errors.length) return fail(400, "invalid_value", `${c.errors.join(" ")} ${COUNTRY_FIX}`, headers);
+      lists.country = c.codes;
+      if (Object.keys(c.read).length || c.notes.length) countryRead = { read: c.read, ...(c.notes.length ? { notes: c.notes } : {}) };
+      continue;
     }
     lists[f.param] = asked;
   }
@@ -1104,7 +1671,7 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
     if (!paid) {
       return fail(402, "upgrade_required", `engine=ranked is a paid feature — the site's full relevance/rescue engine. The default engine stays available on your key. Ranked search is part of the planned Builder API, which is not on sale yet: ${BUILDER_URL}`, headers);
     }
-    return await listJobsRanked(url, headers, lists);
+    return await listJobsRanked(url, headers, lists, countryRead);
   }
   // THE CAP MOVES WITH THE PAYLOAD, and the move is SAID. Clamping silently is
   // what makes a caller who asked for 100 rows conclude the board only had 25.
@@ -1118,7 +1685,7 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
   const limitCappedByInclude = wantDescription && askedLimit > MAX_LIMIT_WITH_DESCRIPTION;
   const offset = Math.max(offsetAsked ?? 0, 0);
   const cursorRaw = (p.get("cursor") ?? "").trim();
-  const cursor = cursorRaw ? decodeCursor(cursorRaw) : null;
+  const cursor = cursorRaw ? decodeTimeCursor(cursorRaw, "posting") : null;
   if (cursorRaw && !cursor) {
     return fail(400, "bad_cursor", "That cursor is not one we issued. Start from the first page and follow page.nextCursor.", headers);
   }
@@ -1271,7 +1838,10 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
       // fence: never redistribute a feed we are only licensed to display.
       // Bound on BOTH the row query and the count, because a total that counts
       // rows the caller can never reach is the same lie as serving them.
-      .not("source", "in", NO_REDISTRIBUTION_IN);
+      .not("source", "in", NO_REDISTRIBUTION_IN)
+      // fence: the federal gate (OD16), on the row query and the count alike:
+      // a federal row only once its who-may-apply statement is stored.
+      .or(FEDERAL_GATE_OR);
     // ONE VALUE IS .eq(), SEVERAL ARE .in() — the board's own choice, and it is
     // about the index, not about tidiness: a widened `.in()` on a large bucket
     // loses the date index the ordering rides on, so a single-value request
@@ -1362,18 +1932,30 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
   // ROW query only — never to the count (see baseQuery above).
   let rowQuery = baseQuery();
   if (cursor) {
-    rowQuery = rowQuery.or(`effective_posted.lt."${cursor.ep}",and(effective_posted.eq."${cursor.ep}",id.gt."${cursor.id}")`);
+    // THE LEADING BOUND, BESIDE THE TIE-BREAK (S14X-037). The OR alone is
+    // the right set of rows, but the planner cannot turn an OR into an index
+    // range, so a page 27 days deep filtered down from the top of the index.
+    // `effective_posted <= ep` is implied by the OR, changes no row, and gives
+    // the walk an Index Cond. The count query never sees it.
+    rowQuery = rowQuery
+      .lte("effective_posted", cursor.ep)
+      .or(`effective_posted.lt."${cursor.ep}",and(effective_posted.eq."${cursor.ep}",id.gt."${cursor.id}")`);
   }
 
   // The count is computed ONCE from the filtered-but-not-keyset query, so
   // total.value is stable for a given query across every cursor page. head:true
   // means the count query returns no rows — just the count.
-  const [rowRes, countRes] = await Promise.all([
+  const salaryFloorAsked = Number.isFinite(salaryMin) && salaryMin > 0;
+  // Started beside the page, waited for at most 250 ms past it (item 9).
+  const freshP = feedFreshness.get();
+  const [rowRes, countRes, payShare] = await Promise.all([
     rowQuery
       .order("effective_posted", { ascending: false, nullsFirst: false })
       .order("id", { ascending: true })
       .range(cursor ? 0 : offset, (cursor ? 0 : offset) + limit - 1),
     raceCount(baseQuery({ count: "estimated", head: true }), COUNT_DEADLINE_MS),
+    // Read beside the page, and only under a floor: the share is stated only there.
+    salaryFloorAsked ? statedPayShareRead(client) : Promise.resolve(null),
   ]);
   const { data: rawData, error } = rowRes;
 
@@ -1424,12 +2006,15 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
 
   // Strip the ordering column back off. Done once, here, rather than in the
   // select, because the cursor above needs it and the contract does not.
-  const publicRows = ((data ?? []) as Array<Record<string, unknown>>).map((r) => {
+  const strippedRows = federalGated((data ?? []) as Array<Record<string, unknown>>).map((r) => {
     const { effective_posted: _sortKey, ...rest } = r;
     return rest;
   });
   // When the board last read each employer's feed (S12-121).
-  await attachLastVerified(client, publicRows);
+  await attachLastVerified(client, strippedRows);
+  // A federal row as OD16 hands it on (v1Row); every other row gains the
+  // three federal columns as null.
+  const publicRows = strippedRows.map(v1Row);
   // An empty page for employers the board has never read is not their hiring
   // (S12-040): named, as the board's own list names them.
   const unknownCompanies = publicRows.length === 0 && offset === 0 && !cursor && lists.company_token.length
@@ -1445,7 +2030,9 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
           note: `Descriptions average ~5.7KB per posting, so pages carrying them are capped at ${MAX_LIMIT_WITH_DESCRIPTION} rows. Page with cursor= to walk the same set.`,
         },
       }
-      : {}),
+      // Above MAX_LIMIT itself, said the same way (item 4).
+      : askedLimit > MAX_LIMIT ? { limitCapped: { requested: askedLimit, applied: limit, reason: "max_limit" } } : {}),
+    ...(countryRead ? { countryRead } : {}),
     ...(unknownCompanies && unknownCompanies.length
       ? {
         unknownCompanies,
@@ -1454,8 +2041,10 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
       : {}),
   };
 
+  const fresh = await freshnessWithin(freshP);
   return json({
     apiVersion: API_VERSION,
+    ...federalMeta(publicRows),
     data: publicRows,
     page: (() => {
       const rows = (data ?? []) as Array<Record<string, unknown>>;
@@ -1473,7 +2062,11 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
         // from "that is all you may have".
         maxLimit,
         ...(cursor ? {} : { offset }),
-        returned: rows.length,
+        // THE ROWS SERVED (item 1): the in-memory federal belt can drop a row
+        // the SQL gate let through, and returned counted the rows read. The
+        // cursor and the full-page test still read the raw rows, where the
+        // walk stands.
+        returned: publicRows.length,
         nextCursor: full && typeof ep === "string" && typeof last?.id === "string" ? encodeCursor(ep, last.id as string) : null,
         // Kept for callers already paging by offset, and null once they are past
         // the cap so the field cannot walk them off the cliff.
@@ -1490,27 +2083,36 @@ async function listJobs(client: SupabaseClient, url: URL, headers: Record<string
     total: { value: count, basis: countBasis },
     coverage: {
       freshnessWindowDays: FRESH_WINDOW_DAYS,
-      note: "Only postings still live in the employer's own feed within the last 30 days. Withdrawn postings are excluded, never re-dated.",
+      note: `${COVERAGE_NOTE} Withdrawn postings are excluded, never re-dated.`,
+      // How long ago the employer feeds behind live postings were re-read,
+      // measured (item 9); left out when the rollup row is unread or unsound.
+      ...(fresh ? { feedFreshness: fresh } : {}),
       // THIS BLOCK IS EMITTED UNDER A SALARY FLOOR, SO IT MUST QUOTE THE
-      // FLOOR'S OWN COLUMN. It quoted the annualised-figure share (0.201, dated
-      // 2026-08-25) beside a filter that binds the CONVERTED figure — the exact
-      // mis-citation 20260909100000 exists to forbid, because the two columns
-      // answer different questions and the wider one overstates a floor's reach.
-      // Re-measured on the field grid's board block, one scan stamped
-      // 2026-09-27T02:07:00Z: 173,826 of 733,190 servable rows carry a figure a
-      // floor can compare (23.7%), against 207,108 (28.3%) whose employer wrote
-      // any figure at all. The share below is the first of those, and the note
-      // names which of the two it is rather than saying "state pay", which reads
-      // as the second.
-      ...(Number.isFinite(salaryMin) && salaryMin > 0
+      // FLOOR'S OWN COLUMN: the share of servable postings carrying
+      // salary_rank_usd, the converted figure the floor binds, never the wider
+      // share whose employer wrote any figure at all (20260909100000).
+      //
+      // AND IT IS THE BOARD'S LAST COUNT, NOT A CONSTANT (S14X-276). This was
+      // a share measured once in September and typed in with that date in its
+      // basis; the board recounts it on every pass (coverage.salaryFloor in
+      // the meta row, get_filter_coverage over open postings) and on
+      // 2026-11-15 read about five points higher. Read beside the page, dated
+      // by the pass that counted it, marked when that pass had to carry the
+      // previous figure, and null with an "unavailable" basis when the row
+      // cannot be read: a remembered number is the failure this replaces.
+      ...(salaryFloorAsked
         ? {
-          statedPayShare: 0.237,
-          statedPayShareBasis: "salary_rank_usd IS NOT NULL, 173,826 of 733,190 servable postings, counted 2026-09-27T02:07:00Z",
+          statedPayShare: payShare?.share ?? null,
+          statedPayShareAt: payShare?.share != null ? payShare.at : null,
+          statedPayShareCarried: payShare?.share != null ? payShare.carried : false,
+          statedPayShareBasis: payShare?.share != null
+            ? "Share of the board's live postings, inside the 30-day window and including the hiring systems this API does not hand on, whose salary_rank_usd IS NOT NULL: the converted annual figure a salary floor compares. Counted by the board's refresh pass named in statedPayShareAt; when statedPayShareCarried is true that pass could not recount it and kept the previous pass's figure, which is older than statedPayShareAt."
+            : "unavailable: the board's last count of postings carrying salary_rank_usd (the converted figure a salary floor compares) could not be read for this response.",
           // No percentage typed into the sentence (S8-079): the dated share
           // above carries its own basis, and a hand-typed figure here had
           // drifted from the live coverage by a third.
           statedPayNote:
-            "A salary floor compares an annualised figure converted to approximate US dollars, which only some postings carry (statedPayShare, dated in its basis); it cannot see the rest unless include_unstated_pay=true. More postings state some pay figure, including hourly rates we do not annualise, and has_stated_pay=true selects those.",
+            "A salary floor compares an annualised figure converted to approximate US dollars, which only some postings carry (statedPayShare, dated by statedPayShareAt); it cannot see the rest unless include_unstated_pay=true. More postings state some pay figure, including hourly rates we do not annualise, and has_stated_pay=true selects those.",
         }
         : {}),
     },
@@ -1599,20 +2201,28 @@ async function oneJob(client: SupabaseClient, id: string, headers: Record<string
     // "a fence" is present.
     .gte("effective_posted", freshCutoff())           // fence: past the serving window
     // fence: a licence boundary, not a coverage gap. A caller who already
-    // holds a federal id (from the website, say) gets the same 404 a withdrawn
-    // posting gets, and the note below names redistribution as one of the
-    // reasons an id can be absent so the 404 is not read as "we lost it".
+    // holds a SmartRecruiters id (from the website, say) gets the same 404 a
+    // withdrawn posting gets, and the note below names redistribution as one
+    // of the reasons an id can be absent so the 404 is not read as "we lost it".
     .not("source", "in", NO_REDISTRIBUTION_IN)
+    // fence: the federal gate (OD16). A federal id whose who-may-apply
+    // statement is not stored yet answers the same 404, and the note says why.
+    .or(FEDERAL_GATE_OR)
     .maybeSingle();
   if (error) {
     console.error("[PUBLIC-API] /v1/jobs/{id} failed:", error.message?.slice(0, 160));
     return fail(500, "query_failed", "The query could not be completed.", headers);
   }
+  const row = data ? federalGated([data as unknown as Record<string, unknown>])[0] ?? null : null;
   // A withdrawn posting is 404 and NOT a stale 200. The difference is the whole
   // product: a caller must be able to tell "gone" from "we stopped looking".
-  if (!data) return fail(404, "not_found", `No live posting with that id. It may have been withdrawn by the employer, aged past the 30-day window, or come from a hiring system this API may not redistribute (${NO_REDISTRIBUTION_SOURCES.join(", ")}; see /v1 restrictions).`, headers);
-  await attachLastVerified(client, [data as unknown as Record<string, unknown>]);
-  return json({ apiVersion: API_VERSION, data }, 200, headers);
+  if (!row) {
+    const federal = vendorOfPostingId(id) === FEDERAL_SOURCE ? ` ${FEDERAL_NOT_FOUND_NOTE}` : "";
+    return fail(404, "not_found", `No live posting with that id. It may have been withdrawn by the employer, aged past the 30-day window, or come from a hiring system this API may not redistribute (${NO_REDISTRIBUTION_SOURCES.join(", ")}; see /v1 restrictions).${federal}`, headers);
+  }
+  await attachLastVerified(client, [row]);
+  const shaped = v1Row(row);
+  return json({ apiVersion: API_VERSION, ...federalMeta([shaped]), data: shaped }, 200, headers);
 }
 
 /**
@@ -1650,17 +2260,26 @@ async function applicationForm(client: SupabaseClient, url: URL, id: string, hea
     .is("missing_since", null)                        // fence: withdrawn by the employer
     .gte("effective_posted", freshCutoff())           // fence: past the serving window
     .not("source", "in", NO_REDISTRIBUTION_IN)        // fence: the redistribution boundary
+    .or(FEDERAL_GATE_OR)                              // fence: the federal gate (OD16)
     .maybeSingle();
   if (error) {
     console.error("[PUBLIC-API] /v1/jobs/{id}/application failed:", error.message?.slice(0, 160));
     return fail(500, "query_failed", "The query could not be completed.", headers);
   }
-  if (!posting) {
-    return fail(404, "not_found", "No live posting with that id. It may have been withdrawn by the employer or aged past the 30-day window, so there is no form to read.", headers);
+  const gated = posting ? federalGated([posting as unknown as Record<string, unknown>])[0] ?? null : null;
+  if (!gated) {
+    const federal = isFederal(vendor) ? ` ${FEDERAL_NOT_FOUND_NOTE}` : "";
+    return fail(404, "not_found", `No live posting with that id. It may have been withdrawn by the employer or aged past the 30-day window, so there is no form to read.${federal}`, headers);
   }
-  const row = posting as unknown as Record<string, unknown>;
-  const [, read] = await Promise.all([attachLastVerified(client, [row]), readV1Form(row, client)]);
-  const form = formBlock(read);
+  const row = gated;
+  const [, read] = await Promise.all([
+    attachLastVerified(client, [row]),
+    // Every reader but Ashby's (OD14-ASHBY-2): an Ashby posting reads as
+    // "withheld" before the cache or the network is touched.
+    readApplicationForm(postingRefOf(row), { fetch, cache: formCacheFor(client), vendors: V1_FORM_READS }),
+  ]);
+  const block = formBlock(read);
+  const form = block && block.note ? { ...block, note: withoutAshby(block.note) } : block;
   // NOT READ IS NOT "ASKS NOTHING". The hiring system did not answer (a
   // timeout, a 429 or a 5xx, none of them cached), so there is no form to
   // serve and no honest empty one: the client retries.
@@ -1669,9 +2288,13 @@ async function applicationForm(client: SupabaseClient, url: URL, id: string, hea
       `The employer's hiring system (${String(row.source ?? "")}) did not answer just now, so the form could not be read. Retry shortly, or apply at the posting's apply_url.`,
       { ...headers, "Retry-After": String(FORM_UNREACHABLE_RETRY_S) });
   }
+  // The posting half spreads the row, so a federal one is shaped as /v1/jobs
+  // shapes it (v1Row) and the body carries its credit.
+  const posted = v1Row(row);
   return json({
     apiVersion: API_VERSION,
-    data: applicationData(row, form),
+    ...federalMeta([posted]),
+    data: applicationData(posted, form),
     answeredByMeans: ANSWERED_BY_MEANS,
     note: APPLICATION_NOTE,
   }, 200, headers);
@@ -1767,9 +2390,12 @@ async function changes(
   const limitAsked = intParam(p, "limit", headers);
   if (limitAsked instanceof Response) return limitAsked;
   const limit = Math.min(Math.max(limitAsked || DEFAULT_LIMIT, 1), MAX_LIMIT);
+  const limitCapped = limitCappedOf(limitAsked, limit, MAX_LIMIT);
 
-  const openedAfter = decodeCursor(p.get("opened_cursor") ?? "");
-  const closedAfter = decodeCursor(p.get("closed_cursor") ?? "");
+  // Held to the shapes this API issues (NB-30): the keysets below splice
+  // both halves into a PostgREST or() unquoted.
+  const openedAfter = decodeTimeCursor(p.get("opened_cursor") ?? "", "posting");
+  const closedAfter = decodeTimeCursor(p.get("closed_cursor") ?? "", "digits");
   if (p.get("opened_cursor") && !openedAfter) {
     return fail(400, "bad_cursor", "opened_cursor is not a cursor this API issued.", headers);
   }
@@ -1787,8 +2413,18 @@ async function changes(
     }
   }
 
+  // THE SETTLED HORIZONS (S14X-065, ./changes-window.ts). The board stamps
+  // closed_at once per board visit and commits that visit's rows in chunks,
+  // seconds to minutes later, and a later visit can commit first; a reader
+  // whose cursor passed a stamp before its rows committed never saw them.
+  // Each list reads only up to a stamp old enough to have committed, and the
+  // response publishes both horizons.
+  const nowMs = Date.now();
+  const closedSettled = settledThrough(nowMs, CLOSED_SETTLE_MS);
+  const openedSettled = settledThrough(nowMs, OPENED_SETTLE_MS);
+
   let openedQ = client.from("job_board_postings")
-    .select("id,source,company_token,company,title,location,country,category,posted_at,first_seen,apply_url")
+    .select(CHANGES_OPENED_COLUMNS)
     .is("missing_since", null)                       // fence: withdrawn by the employer
     // THE THIRD READ PATH TO MISS THIS, caught by the guard rather than by a
     // person. `first_seen` is when WE first saw the posting; effective_posted
@@ -1802,9 +2438,20 @@ async function changes(
     // so a feed that excluded these from /v1/jobs and announced them here
     // would be republishing the same data one endpoint over.
     .not("source", "in", NO_REDISTRIBUTION_IN)
-    .gte("first_seen", sinceIso);
+    // fence: the federal gate (OD16). A federal announcement opens here once
+    // its who-may-apply statement is stored, as on /v1/jobs. Closures below
+    // are not gated: a closed announcement is suggested to nobody.
+    .or(FEDERAL_GATE_OR)
+    .gte("first_seen", sinceIso)
+    // SETTLED ONLY (S14X-065): see closedQ below. first_seen is the insert
+    // statement's own now(), so a row stamped this long ago has committed.
+    .lte("first_seen", openedSettled);
   if (openedAfter) {
-    openedQ = openedQ.or(`first_seen.gt.${openedAfter.ep},and(first_seen.eq.${openedAfter.ep},id.gt.${openedAfter.id})`);
+    // The leading bound beside the tie-break (S14X-037): implied by the OR,
+    // and the half of it the planner can seek on.
+    openedQ = openedQ
+      .gte("first_seen", openedAfter.ep)
+      .or(`first_seen.gt.${openedAfter.ep},and(first_seen.eq.${openedAfter.ep},id.gt.${openedAfter.id})`);
   }
 
   // absence_basis IS SELECTED, and that is the point of this line.
@@ -1841,19 +2488,22 @@ async function changes(
   // sources this feed may not redistribute, so the feed counts LOWER by those
   // and never higher.
   let closedQ = client.from("job_board_closures")
-    .select("event_id,posting_id,source,company_token,company,title,category,first_seen,posted_at,closed_at,superseded,absence_basis,suspect,batch_live_before")
+    .select(CHANGES_CLOSED_COLUMNS)
     // Same fence, same reason: a closure row carries the posting's title,
     // employer and dates. The closure LOG is ours, but the posting it
     // describes is still the vendor's data.
     .not("source", "in", NO_REDISTRIBUTION_IN)
-    .gte("closed_at", closureSinceIso);
+    .gte("closed_at", closureSinceIso)
+    .lte("closed_at", closedSettled);
   // suspect is NOT NULL DEFAULT false, so eq(false) misses no row. It also
   // keeps every row written before the collector stamped its batches
   // (20260906090000: suspect false, batch_live_before NULL). Those were never
   // assessed, and are served marked suspectBatch:null, not false.
   if (!includeSuspect) closedQ = closedQ.eq("suspect", false);
   if (closedAfter) {
-    closedQ = closedQ.or(`closed_at.gt.${closedAfter.ep},and(closed_at.eq.${closedAfter.ep},event_id.gt.${closedAfter.id})`);
+    closedQ = closedQ
+      .gte("closed_at", closedAfter.ep)
+      .or(`closed_at.gt.${closedAfter.ep},and(closed_at.eq.${closedAfter.ep},event_id.gt.${closedAfter.id})`);
   }
 
   const [openedRes, closedRes] = await Promise.all([
@@ -1874,48 +2524,77 @@ async function changes(
   const closedMore = closedRows.length === limit;
   const lastOpened = openedRows[openedRows.length - 1] as { first_seen?: string; id?: string } | undefined;
   const lastClosed = closedRows[closedRows.length - 1] as { closed_at?: string; event_id?: number } | undefined;
+  // WHERE TO RESUME, ON EVERY PAGE (S14X-065): the last row's key whether or
+  // not the list is drained, or the cursor this call was given when the page
+  // was empty. nextCursor keeps its meaning (null once hasMore is false).
+  const openedResume = resumeCursorOf(openedRows as Array<{ first_seen?: string; id?: unknown }>,
+    (r) => (r.first_seen && r.id != null ? { ep: r.first_seen, id: String(r.id) } : null), openedAfter);
+  const closedResume = resumeCursorOf(closedRows as Array<{ closed_at?: string; event_id?: unknown }>,
+    (r) => (r.closed_at && r.event_id != null ? { ep: r.closed_at, id: String(r.event_id) } : null), closedAfter);
 
+  // The page and its cursors stay on the rows read; what is served is gated
+  // and shaped. An opened federal row keeps first_seen, because here it is
+  // the event's own stamp (and the cursor's key), never an age, and carries
+  // it again as federal.on_board_since.
+  const openedServed = federalGated(openedRows as Array<Record<string, unknown>>).map((r) => {
+    const shaped = v1Row(r);
+    return isFederal(r.source) ? { ...shaped, first_seen: r.first_seen ?? null } : shaped;
+  });
+  // A FEDERAL CLOSURE IS SHAPED AND CREDITED TOO (OD16 review). Closures are
+  // not gated (a closed announcement is suggested to nobody), so closed[] can
+  // carry federal rows on a page whose opened[] has none: each is shaped by
+  // v1Closure, and the credit, with the date we read the feed, is built from
+  // both lists, so no body carries a federal row without it.
+  const closedServed = closedRows.map(({ suspect, batch_live_before, ...c }: Record<string, unknown>) => v1Closure({
+    ...c,
+    // Named, not left as a bare boolean: `superseded` means the posting was
+    // re-listed under a new id rather than genuinely closing, and a consumer
+    // counting "roles filled" must not count those.
+    outcome: (c as { superseded?: boolean }).superseded ? "relisted" : "closed",
+    // TRUE only on an include_suspect=true walk: the row was written in a
+    // batch the collector doubted (see the select above). FALSE: the
+    // collector sized the batch and did not doubt it. NULL: written before
+    // it sized batches at all (batch_live_before IS NULL), so suspect=false
+    // there is a column default, not a verdict, and no filter removed it.
+    // A repair can mark such a row suspect, hence suspect is read first.
+    suspectBatch: suspect === true ? true : batch_live_before == null ? null : false,
+    // TRUE means closed_at is the date WE COULD FINALLY SEE the posting was
+    // gone, not the date it went. It is set on boards over the page cap whose
+    // first complete pass backfilled a window of takedowns at once, so the
+    // error is one-directional (always late) and bounded by the freshness
+    // window rather than unbounded. A consumer computing time-to-close or a
+    // daily-takedown series must exclude these; a consumer asking "is this
+    // role still open?" can use them exactly as they are.
+    closedAtIsObservation: (c as { absence_basis?: string }).absence_basis === "lap_backfill",
+  }));
+  const credit = await federalMetaRead(client, [...openedServed, ...closedServed]);
   return json({
     apiVersion: API_VERSION,
+    ...credit,
     since: sinceIso,
-    opened: openedRows,
-    closed: closedRows.map(({ suspect, batch_live_before, ...c }: Record<string, unknown>) => ({
-      ...c,
-      // Named, not left as a bare boolean: `superseded` means the posting was
-      // re-listed under a new id rather than genuinely closing, and a consumer
-      // counting "roles filled" must not count those.
-      outcome: (c as { superseded?: boolean }).superseded ? "relisted" : "closed",
-      // TRUE only on an include_suspect=true walk: the row was written in a
-      // batch the collector doubted (see the select above). FALSE: the
-      // collector sized the batch and did not doubt it. NULL: written before
-      // it sized batches at all (batch_live_before IS NULL), so suspect=false
-      // there is a column default, not a verdict, and no filter removed it.
-      // A repair can mark such a row suspect, hence suspect is read first.
-      suspectBatch: suspect === true ? true : batch_live_before == null ? null : false,
-      // TRUE means closed_at is the date WE COULD FINALLY SEE the posting was
-      // gone, not the date it went. It is set on boards over the page cap whose
-      // first complete pass backfilled a window of takedowns at once, so the
-      // error is one-directional (always late) and bounded by the freshness
-      // window rather than unbounded. A consumer computing time-to-close or a
-      // daily-takedown series must exclude these; a consumer asking "is this
-      // role still open?" can use them exactly as they are.
-      closedAtIsObservation: (c as { absence_basis?: string }).absence_basis === "lap_backfill",
-    })),
+    opened: openedServed,
+    closed: closedServed,
     page: {
       limit,
-      openedReturned: openedRows.length,
+      maxLimit: MAX_LIMIT,
+      // The rows served (item 1), as on /v1/jobs: the cursors read the rows read.
+      openedReturned: openedServed.length,
       closedReturned: closedRows.length,
       opened: {
         hasMore: openedMore,
         nextCursor: openedMore && lastOpened?.first_seen && lastOpened?.id
           ? encodeCursor(lastOpened.first_seen, String(lastOpened.id))
           : null,
+        resumeCursor: openedResume ? encodeCursor(openedResume.ep, openedResume.id) : null,
+        settledThrough: openedSettled,
       },
       closed: {
         hasMore: closedMore,
         nextCursor: closedMore && lastClosed?.closed_at && lastClosed?.event_id != null
           ? encodeCursor(lastClosed.closed_at, String(lastClosed.event_id))
           : null,
+        resumeCursor: closedResume ? encodeCursor(closedResume.ep, closedResume.id) : null,
+        settledThrough: closedSettled,
       },
     },
     // BOTH BOUNDS, ALWAYS, because they are no longer the same number.
@@ -1935,10 +2614,17 @@ async function changes(
     suspectBatchesIncluded: includeSuspect,
     // A CHANGE FEED IS WALKED FOR COMPLETENESS, so the one population it does
     // not cover has to be stated inside it -- a consumer reconciling this feed
-    // against the site would otherwise find federal roles opening and closing
-    // on the page and never here, and read that as dropped events.
+    // against the site would otherwise find SmartRecruiters roles opening and
+    // closing on the page and never here, and read that as dropped events.
     excludedSources: { sources: [...NO_REDISTRIBUTION_SOURCES], reason: NO_REDISTRIBUTION_REASON },
-    note: "opened = first seen in the employer's feed since `since`. closed = gone from it. outcome distinguishes a genuine close from a re-list under a new id. closedAtIsObservation=true means closed_at is when we could first SEE the posting was gone, not when it went (a board over the page cap backfilling its first complete pass) -- the error is always late and bounded by the freshness window; exclude those rows from any time-to-close or per-day takedown series. By default closed[] leaves out batches our collector flagged as a possible failed read of its own (one pass that removed so much of a board that the takedown may be ours, not the employer's); include_suspect=true returns them too, each marked suspectBatch:true, and suspectBatchesIncluded says which you got. suspectBatch:false means the collector assessed the batch and did not doubt it; suspectBatch:null means the closure was written before the collector began assessing its batches, so it was never assessed and neither walk filters it -- a paid walk reaching that far back can still contain a failed read of ours served as outcome closed. A default walk, with outcome relisted and closedAtIsObservation rows dropped, is counted on the same rules as our published daily takedown figure, except that the figure also counts the hiring systems in excludedSources: this feed can count lower than it by those, never higher. Both lists are ordered OLDEST FIRST and page independently: follow page.opened.nextCursor as ?opened_cursor= and page.closed.nextCursor as ?closed_cursor= until hasMore is false.",
+    // AND THE ONE FEED IT COVERS IN PART (OD16 review): a federal
+    // announcement opens here only once labelled, keyed on when we first saw
+    // it, so the backlog labelled later never opens here; said in every body,
+    // because a sync that never sees one cannot learn it from a row.
+    federalCoverage: FEDERAL_COVERAGE,
+    // A limit above the cap, said (item 4).
+    ...(limitCapped ? { disclosures: { limitCapped } } : {}),
+    note: "opened = first seen in the employer's feed since `since`. closed = gone from it. outcome distinguishes a genuine close from a re-list under a new id. closedAtIsObservation=true means closed_at is when we could first SEE the posting was gone, not when it went (a board over the page cap backfilling its first complete pass) -- the error is always late and bounded by the freshness window; exclude those rows from any time-to-close or per-day takedown series. By default closed[] leaves out batches our collector flagged as a possible failed read of its own (one pass that removed so much of a board that the takedown may be ours, not the employer's); include_suspect=true returns them too, each marked suspectBatch:true, and suspectBatchesIncluded says which you got. suspectBatch:false means the collector assessed the batch and did not doubt it; suspectBatch:null means the closure was written before the collector began assessing its batches, so it was never assessed and neither walk filters it -- a paid walk reaching that far back can still contain a failed read of ours served as outcome closed. A default walk, with outcome relisted and closedAtIsObservation rows dropped, is counted on the same rules as our published daily takedown figure, except that the figure also counts the hiring systems in excludedSources: this feed can count lower than it by those, never higher. Both lists are ordered OLDEST FIRST and page independently: follow page.opened.nextCursor as ?opened_cursor= and page.closed.nextCursor as ?closed_cursor= until hasMore is false. Each list reads only up to its settledThrough (closed[] a quarter of an hour behind now, opened[] two minutes), because a closure is stamped before it is written and a later stamp can be written first. To keep a sync going, store page.opened.resumeCursor and page.closed.resumeCursor, which every page carries, and pass them back with the same since: resume by cursor, never by moving since to the last stamp you saw, which skips rows written late under an earlier stamp. U.S. federal announcements (source usajobs) are covered in part: federalCoverage says which, and why some never appear in opened[].",
   }, 200, headers);
 }
 
@@ -1976,6 +2662,86 @@ async function usage(client: SupabaseClient, keyId: string | null, headers: Reco
 }
 
 /**
+ * THE FEDERAL AGENCIES, EACH CREDITED AS AN EMPLOYER (OD16).
+ *
+ * Every federal posting carries the one board token "usajobs" and its agency
+ * in `company`, so the board's per-token facet cannot credit an agency. This
+ * counts the agencies over exactly the rows /v1/jobs serves from the federal
+ * feed (not withdrawn, inside the 30-day window, who-may-apply stored), a
+ * keyset walk of the `company` column in pages of 1,000, kept an hour per
+ * isolate. A walk cut off at FEDERAL_AGENCY_PAGES says complete: false; a
+ * read that fails gives null, and the caller says so.
+ */
+type FederalAgencies = { counts: Array<{ company: string; open_postings: number }>; countedAt: string; complete: boolean };
+const FEDERAL_AGENCY_PAGES = 30;
+// EVERY FEDERAL ID IS "usajobs:usajobs:<control number>", so the federal rows
+// are one contiguous range of the primary key, and the walk reads that range
+// by the key instead of ordering the whole table by id from its first row
+// (an unbounded first page would scan every vendor that sorts before
+// usajobs). Both bounds are spelled with letters, so they hold under a C
+// collation and a linguistic one alike: the floor is a prefix of every
+// federal id, and the ceiling differs from them at a letter.
+const FEDERAL_ID_FLOOR = `${FEDERAL_SOURCE}:${FEDERAL_SOURCE}:`;
+const FEDERAL_ID_CEILING = `${FEDERAL_SOURCE}:usajobt`;
+let federalAgencyCache: { at: number; value: FederalAgencies } | null = null;
+async function federalAgencies(client: SupabaseClient): Promise<FederalAgencies | null> {
+  if (federalAgencyCache && Date.now() - federalAgencyCache.at < 3_600_000) return federalAgencyCache.value;
+  const counts = new Map<string, number>();
+  let last = FEDERAL_ID_FLOOR;
+  let complete = false;
+  for (let page = 0; page < FEDERAL_AGENCY_PAGES; page++) {
+    const { data, error } = await client
+      .from("job_board_postings")
+      .select("id,company")
+      .eq("source", FEDERAL_SOURCE)
+      .gt("id", last)                                // the keyset, inside the federal id range
+      .lt("id", FEDERAL_ID_CEILING)
+      .not("source", "in", NO_REDISTRIBUTION_IN)     // fence: the redistribution boundary
+      .is("missing_since", null)                     // fence: withdrawn by the agency
+      .gte("effective_posted", freshCutoff())        // fence: past the serving window
+      .not("who_may_apply", "is", null)              // fence: the federal gate
+      .order("id", { ascending: true })
+      .limit(1000);
+    if (error || !Array.isArray(data)) {
+      console.warn("[PUBLIC-API] federal agencies unavailable:", String(error?.message ?? "not an array").slice(0, 120));
+      return null;
+    }
+    for (const r of data as Array<{ id?: unknown; company?: unknown }>) {
+      const name = typeof r.company === "string" ? r.company.trim() : "";
+      if (name && !isFederal(name)) counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+    if (data.length < 1000) { complete = true; break; }
+    last = String((data[data.length - 1] as { id?: unknown }).id ?? "");
+    if (!last) break;
+  }
+  const value: FederalAgencies = {
+    counts: [...counts].map(([company, open_postings]) => ({ company, open_postings }))
+      .sort((a, b) => b.open_postings - a.open_postings || (a.company < b.company ? -1 : a.company > b.company ? 1 : 0)),
+    countedAt: new Date().toISOString(),
+    complete,
+  };
+  federalAgencyCache = { at: Date.now(), value };
+  return value;
+}
+
+/** The federalAgencies block of /v1/companies, narrowed by the walk's q. */
+function federalAgencyBlock(a: FederalAgencies, term: string): Record<string, unknown> {
+  // q names an agency, or the feed itself ("usajobs", "federal"), which lists them all.
+  const wholeFeed = term.length >= 3 && (FEDERAL_SOURCE.startsWith(term) || "federal".startsWith(term));
+  const matched = term && !wholeFeed ? a.counts.filter((c) => c.company.toLowerCase().includes(term)) : a.counts;
+  return {
+    company_token: FEDERAL_SOURCE,
+    source: FEDERAL_SOURCE,
+    agencies: matched,
+    matched: matched.length,
+    asOf: a.countedAt,
+    complete: a.complete,
+    basis: "open_postings = U.S. federal announcements not withdrawn, dated within the last 30 days and with the agency's who-may-apply statement stored (the federal rows /v1/jobs serves), counted by agency by this API at asOf and kept for up to an hour. complete is false when the count stopped early.",
+    note: "Every U.S. federal announcement shares one company_token, usajobs, and names its hiring agency, the employer, in company. Read them with /v1/jobs?company_token=usajobs (add q= for a title). Each is open until the agency's closing date (closes_at).",
+  };
+}
+
+/**
  * /v1/companies — SEARCHABLE AND PAGEABLE, because company_token is the join key.
  *
  * company_token is what every other endpoint filters by, and it was only
@@ -1993,7 +2759,8 @@ async function companies(client: SupabaseClient, url: URL, headers: Record<strin
   if (bad) return bad;
   const limitAsked = intParam(url.searchParams, "limit", headers);
   if (limitAsked instanceof Response) return limitAsked;
-  const limit = Math.min(Math.max(limitAsked || 100, 1), MAX_LIMIT);
+  const limit = Math.min(Math.max(limitAsked || COMPANIES_DEFAULT_LIMIT, 1), MAX_LIMIT);
+  const limitCapped = limitCappedOf(limitAsked, limit, MAX_LIMIT);
   const term = (url.searchParams.get("q") ?? "").trim().toLowerCase().slice(0, 100);
   const cursorRaw = (url.searchParams.get("cursor") ?? "").trim();
   const cursor = cursorRaw ? decodeCursor(cursorRaw) : null;
@@ -2013,18 +2780,21 @@ async function companies(client: SupabaseClient, url: URL, headers: Record<strin
   };
   // THE DIRECTORY HAS TO AGREE WITH THE ROWS, or it is the irreconcilable
   // pair this endpoint already shipped once (open_postings 33,986 beside a
-  // /v1/jobs page serving a fraction of it). The facet carries no `source`
-  // column, only a token — but the federal feed is the board's one
-  // SINGLE-SOURCE vendor: job-board's adapter gives every federal posting the
-  // fixed company_token equal to the vendor code itself, with the hiring
-  // agency travelling in each row's `company`. So the vendor codes ARE the
-  // tokens to drop here, and dropping them is what keeps a customer from
-  // joining this endpoint to a /v1/jobs query that can only return zero.
-  // SmartRecruiters employers carry their own tokens, so those are dropped by
-  // the withheld set (20261009122000) rather than by the vendor code.
+  // /v1/jobs page serving a fraction of it). SmartRecruiters employers carry
+  // their own tokens, so those are dropped by the withheld set
+  // (20261009122000), and a vendor code given as a token by the vendor code.
+  //
+  // THE FEDERAL FEED IS NOT AN EMPLOYER (OD16). job-board gives every federal
+  // posting one fixed company_token, the vendor code itself, with the hiring
+  // agency in each row's `company`. A directory row for that token would
+  // credit "USAJOBS" as the employer of 18,000 announcements, and its count
+  // would include the announcements the federal gate does not serve yet. So
+  // the token's row leaves the directory, and each agency is credited by name
+  // in federalAgencies, counted from the rows /v1/jobs serves.
   const withheld = await withheldCompanyTokens(client);
   const facet = (Array.isArray(v.companiesFacet) ? v.companiesFacet : [])
-    .filter((c) => !isNoRedistributionSource(c.token) && !(withheld?.has(String(c.token ?? "")) ?? false));
+    .filter((c) => !isNoRedistributionSource(c.token) && !isFederal(c.token) && !(withheld?.has(String(c.token ?? "")) ?? false));
+  const agencies = cursor ? null : await federalAgencies(client);
   // `open_postings` NOW MEANS OPEN. This is a FIX, not a breaking change: the
   // field kept its name, its type and its position, and the name was always
   // the promise. What it carried was companiesFacet.count — count(*) GROUP BY
@@ -2063,6 +2833,7 @@ async function companies(client: SupabaseClient, url: URL, headers: Record<strin
       .map((c) => ({ company_token: c.token ?? null, company: c.name ?? null, open_postings: openOf(c.token) })),
     page: {
       limit,
+      maxLimit: MAX_LIMIT,
       returned: window.length,
       matched: pg.matched,
       hasMore: more,
@@ -2080,15 +2851,27 @@ async function companies(client: SupabaseClient, url: URL, headers: Record<strin
     // employers of a withheld system that have their own tokens; false means
     // the list of them could not be read, so some may still appear.
     excludedSources: { sources: [...NO_REDISTRIBUTION_SOURCES], reason: NO_REDISTRIBUTION_REASON, employersOmitted: withheld !== null },
+    // A limit above the cap, said (item 4).
+    ...(limitCapped ? { disclosures: { limitCapped } } : {}),
+    // OD16: the U.S. federal agencies, each credited as the employer of its
+    // announcements, on a walk's first page (null on a later one, and null
+    // with federalAgenciesUnavailable when they could not be counted).
+    federalAgencies: agencies ? federalAgencyBlock(agencies, term) : null,
+    ...(cursor || agencies ? {} : { federalAgenciesUnavailable: true }),
     // The figure's age is published rather than implied. This facet refreshes
     // at the end of a rotation pass, so it is minutes-to-hours old by design.
-    asOf: data?.updated_at ?? null,
+    // DATED BY THE PASS THAT COUNTED IT (S14X-274, ./facet-stamp.ts), never by
+    // the row's updated_at, which the headline recount moves between passes
+    // without recounting an employer. A pass whose facet query failed carries
+    // the previous counts, and then asOf is when those were counted.
+    asOf: countedAt(data?.v as Record<string, unknown> | null | undefined),
+    countsCarried: countsCarried(data?.v as Record<string, unknown> | null | undefined),
     // A PUBLISHED NUMBER NAMES ITS DATE BASIS **AND** ITS POPULATION. The old
     // basis named only the refresh cadence, which is why a field called
     // open_postings could carry a count of every posting ever seen for that
     // token without anything on the response contradicting it.
     basis: openMap
-      ? "open_postings = postings not withdrawn and dated within the last 30 days (the same rule /v1/jobs serves), counted from the cached facet at asOf and refreshed at the end of each rotation pass"
+      ? "open_postings = postings not withdrawn and dated within the last 30 days (the same rule /v1/jobs serves), counted by the board's refresh pass at asOf and refreshed at the end of each rotation pass; when countsCarried is true that pass could not recount them and kept the counts taken at asOf"
       : "open_postings unavailable: this cached facet pass did not compute the servable per-employer count, and the unfiltered count it does hold is not what this field means",
   }, 200, headers);
 }
@@ -2113,6 +2896,33 @@ async function companies(client: SupabaseClient, url: URL, headers: Record<strin
  * Retry-After shape their key's own limits use.
  */
 async function fitResume(req: Request, headers: Record<string, string>, tier: string | null, apiKeyId: string | null) {
+  // THE ALLOWANCE COUNTS SCORINGS, NOT CALLS (S14X-132). api_key_check has
+  // already metered this call, and the free allowance is read back from that
+  // count, so every outcome below that scores nothing gives its call back
+  // through api_key_fit_unscored, which the allowance reader subtracts. The
+  // give-back cannot fail the call: before its migration is applied the RPC
+  // is missing, the error is logged, and the count stays what it was.
+  let scored = false;
+  try {
+    return await fitResumeScored(req, headers, tier, apiKeyId, () => { scored = true; });
+  } finally {
+    if (!scored && apiKeyId && !isPaidKeyTier(tier)) await giveFitCallBack(apiKeyId);
+  }
+}
+
+/** One give-back for a fit call that scored nothing. Logged and swallowed. */
+async function giveFitCallBack(apiKeyId: string): Promise<void> {
+  try {
+    const { error } = await db().rpc("api_key_fit_unscored", { p_key_id: apiKeyId, p_endpoint: FIT_ENDPOINT });
+    if (error) console.warn("[PUBLIC-API] fit give-back failed:", String(error.message ?? "").slice(0, 120));
+  } catch (e) {
+    console.warn("[PUBLIC-API] fit give-back threw:", e instanceof Error ? e.message.slice(0, 120) : String(e));
+  }
+}
+
+async function fitResumeScored(
+  req: Request, headers: Record<string, string>, tier: string | null, apiKeyId: string | null, markScored: () => void,
+) {
   // Judged before the body is read: a refused key learns why without first
   // sending a résumé this call would not score.
   const gate = await fitAllowance(db(), tier, apiKeyId);
@@ -2122,23 +2932,53 @@ async function fitResume(req: Request, headers: Record<string, string>, tier: st
   const resumeText = typeof body.resumeText === "string" ? body.resumeText.slice(0, 50000) : "";
   if (resumeText.trim().length < 100) return fail(400, "invalid_value", "resumeText must be at least 100 characters.", headers);
   const terms = resumeRoleTerms(resumeText, 4);
-  const q = typeof body.q === "string" && body.q.trim() ? body.q.trim().slice(0, 200) : (terms[0] ?? "");
+  const typedQ = typeof body.q === "string" && body.q.trim() ? body.q.trim().slice(0, 200) : "";
+  const q = typedQ || (terms[0] ?? "");
   if (!q) {
-    return new Response(JSON.stringify({ apiVersion: API_VERSION, terms, query: null, data: [],
-      note: "No occupation the scanner recognises appears in this résumé — pass q with a job title." }),
-      { status: 200, headers: { "Content-Type": "application/json", ...headers } });
+    // Through json(), so a browser page can read it: CORS and the build (N1).
+    return json({ apiVersion: API_VERSION, terms, query: null, data: [],
+      note: "No occupation the scanner recognises appears in this résumé — pass q with a job title." }, 200, headers);
   }
   const limit = Math.max(1, Math.min(20, Number(body.limit ?? 20) || 20));
-  const r = await board({ action: "list", limit, includeFacets: false, q,
-    ...(typeof body.country === "string" ? { country: body.country } : {}),
-    ...(body.remote === true ? { remote: true } : {}) });
+  // A COUNTRY IT CANNOT READ IS REFUSED (item 3), never a search scored
+  // without it; a name binds its code from the same table as /v1/jobs. A
+  // list of names or codes is read as one (["IE", "Germany"]), as the
+  // connector reads it; any other shape (a number, an object, a list holding
+  // one) is refused naming what it takes. Review 2026-11-22: country ["IE"]
+  // was scored with no country at all, and no word said so.
+  const sentCountry = body.country;
+  if (
+    sentCountry !== undefined && sentCountry !== null && typeof sentCountry !== "string" &&
+    !(Array.isArray(sentCountry) && sentCountry.every((x) => typeof x === "string"))
+  ) {
+    return fail(400, "invalid_value", `country takes a code or a name as a string ("IE", "Ireland" or "IE,GB"), or a list of them; got ${JSON.stringify(sentCountry).slice(0, 60)}. ${COUNTRY_FIX}`, headers);
+  }
+  const fitCountry = sentCountry === undefined || sentCountry === null ? null : countryArg(sentCountry);
+  if (fitCountry && fitCountry.errors.length) return fail(400, "invalid_value", `${fitCountry.errors.join(" ")} ${COUNTRY_FIX}`, headers);
+  const startedAt = Date.now();
+  const fitBody: Record<string, unknown> = { action: "list", limit, includeFacets: false, q,
+    // A QUERY READ OUT OF A RÉSUMÉ IS NOT LOGGED (GP-NOLOG-2). The board
+    // writes typed searches to its search log; a term taken from someone's CV
+    // is not a search they typed, and Privacy says the CV is never stored.
+    // job-board honours noLog only from a reader that proves it (x-rb-reader,
+    // which board() sends). A query the caller typed keeps today's body.
+    ...(typedQ ? {} : { noLog: true }),
+    // The withheld source, asked to be left out (a2), and every posting
+    // scored as /v1/jobs serves it, never one card per title (N5).
+    excludeSources: [...NO_REDISTRIBUTION_SOURCES],
+    groupSimilar: false,
+    ...(fitCountry && fitCountry.codes.length ? { country: fitCountry.codes.join(",") } : {}),
+    ...(body.remote === true ? { remote: true } : {}) };
+  const r = await board(fitBody);
   // DROPPED BEFORE SCORING, not after. This endpoint returns a job card per
   // row (title, employer, apply URL) exactly as /v1/jobs does, so it is a
   // redistribution path like any other; filtering here also means we never
   // spend the scorer's budget on a row the caller will not receive.
-  const jobs = withoutNoRedistribution(
-    (Array.isArray(r.jobs) ? r.jobs : []) as Array<Record<string, unknown>>,
-  );
+  // The federal gate too (OD16): an unlabelled federal row is neither scored
+  // nor returned.
+  // AND REFILLED (item 1): a page the gate thinned is read on, so the scorer
+  // is handed `limit` servable postings whenever the board has them.
+  const { rows: jobs } = await fillProxiedPage(fitBody, r, startedAt, limit, 0);
   const ids = jobs.map((j) => String(j.id)).slice(0, 20);
   let fits: Record<string, number | null> = {}, matched: Record<string, string[]> = {}, missing: Record<string, string[]> = {};
   if (ids.length) {
@@ -2162,15 +3002,40 @@ async function fitResume(req: Request, headers: Record<string, string>, tier: st
     }
     if (!res.ok || !f?.fits) return fail(502, "scorer_unavailable", "The fit scorer did not respond. Retry shortly.", headers);
     fits = f.fits; matched = f.matched ?? {}; missing = f.missing ?? {};
+    // The scorer answered for these rows: this call is spent.
+    markScored();
   }
-  return new Response(JSON.stringify({
+  // A federal row carries what /v1/jobs gives it (v1Row), and the body names
+  // OPM's credit with the date the board last read the feed.
+  const fedOf = (j: Record<string, unknown>) => {
+    if (!isFederal(j.source)) return {};
+    const v = v1Row({ id: j.id, source: j.source, company: j.company, apply_url: j.applyUrl, first_seen: j.first_seen ?? null,
+      closes_at: j.closes_at ?? null, who_may_apply: j.who_may_apply ?? null, hiring_paths: j.hiring_paths ?? null });
+    return { closes_at: v.closes_at, who_may_apply: v.who_may_apply, hiring_paths: v.hiring_paths, federal: v.federal };
+  };
+  const credit = federalMeta(jobs.map((j) => ({ source: j.source, last_verified_at: typeof j.recheckedAt === "string" ? j.recheckedAt : null })));
+  // HOW THE CALL WAS READ (L2), in /v1/jobs' shapes: the country as read, and
+  // the board's own words about filters and terms it did not apply.
+  const fitDisclosures: Record<string, unknown> = {
+    ...(fitCountry && (Object.keys(fitCountry.read).length || fitCountry.notes.length)
+      ? { countryRead: { read: fitCountry.read, ...(fitCountry.notes.length ? { notes: fitCountry.notes } : {}) } }
+      : {}),
+    ...(r.ignoredFilters !== undefined && r.ignoredFilters !== null ? { ignoredFilters: r.ignoredFilters } : {}),
+    ...(r.droppedTerms !== undefined && r.droppedTerms !== null ? { droppedTerms: r.droppedTerms } : {}),
+    excludedSources: { sources: [...NO_REDISTRIBUTION_SOURCES], reason: NO_REDISTRIBUTION_REASON },
+  };
+  // Through json(), so a browser page that passed the preflight can read the
+  // answer it was counted for: CORS, the exposed headers and the build (N1).
+  return json({
     apiVersion: API_VERSION, terms, query: q,
+    ...credit,
     data: jobs.map((j) => ({ id: j.id, title: j.title, company: j.company, company_token: j.token, location: j.location,
-      apply_url: j.applyUrl, fit: fits[String(j.id)] ?? null, matched: matched[String(j.id)] ?? [], missing: missing[String(j.id)] ?? [] })),
+      apply_url: j.applyUrl, fit: fits[String(j.id)] ?? null, matched: matched[String(j.id)] ?? [], missing: missing[String(j.id)] ?? [], ...fedOf(j) })),
     // Which allowance scored this call, and what is left of it today. null
     // limits mean the scorer's own per-key ceiling rather than the free one.
     allowance: fitAllowanceBody(gate),
-  }), { status: 200, headers: { "Content-Type": "application/json", ...headers } });
+    disclosures: fitDisclosures,
+  }, 200, headers);
 }
 
 /** The fit gate for this key. The rule is ./fit-allowance.ts; this reads the three facts it needs. */
@@ -2266,7 +3131,9 @@ async function stats(client: SupabaseClient, headers: Record<string, string>) {
   const [metaRes, cacheRes, rollupRes] = await Promise.all([
     client.from("job_board_meta").select("k, v, updated_at").in("k", ["refresh", "vendor_breaker"]),
     client.rpc("get_stats_cache"),
-    // One row per key, world-readable, written by the 15-minute rollup cron.
+    // One row per key, world-readable, written by the job-board-stats-rollup
+    // cron. Its schedule is not typed here or in the basis (NB-32): each block
+    // carries the computed_at of the row it was read from.
     client.from("job_board_stats_rollup").select("k, v, computed_at").in("k", ["freshness", "date_coverage", "desc_coverage"]),
   ]);
   const metaRows = (metaRes.data ?? []) as Array<{ k: string; v: unknown; updated_at?: string }>;
@@ -2287,6 +3154,8 @@ async function stats(client: SupabaseClient, headers: Record<string, string>) {
     companiesFacet?: unknown[];
     companiesOpenCount?: number;
     refreshedAt?: string;
+    facetsCarried?: boolean;
+    facetsCarriedAt?: string;
   };
   // `v.total` IS NOT THE LIVE COUNT, and publishing it as one overstated the
   // API by ~150,000 postings (707,247 against 556,306 servable). Its own
@@ -2300,16 +3169,24 @@ async function stats(client: SupabaseClient, headers: Record<string, string>) {
   // trackedPostings is the corpus including postings since withdrawn.
   const cache = (cacheRes.data ?? null) as { ghost_stats?: Record<string, unknown>; fill_curve?: unknown; computed_at?: unknown } | null;
   const ghost = cache?.ghost_stats ?? null;
-  // WHEN THE CACHE WAS BUILT LIVES AT THE ROOT, NOT INSIDE ghost_stats.
-  // refresh_stats_cache writes `ghost_stats` as row_to_json(get_ghost_job_index_stats())
-  // — that function's RETURNS TABLE columns and nothing else — and stamps
-  // `computed_at` one level up, beside it. Reading `ghost.computed_at` is
-  // therefore undefined on every request, and `asOf` serialised as null every
-  // time: a cache that was 4.3 days stale on 2026-08-07 published with no date
-  // on it at all, which is the exact failure the surrounding basis strings
-  // exist to prevent. The website reads the root key correctly; this endpoint
-  // did not.
+  // THE CLOSURE INDEX IS DATED BY ITS OWN RUN (S14X-160). refresh_stats_cache
+  // copies ghost_stats in as row_to_json(get_ghost_job_index_stats()), and
+  // that function's columns include computed_at: when refresh_ghost_stats
+  // computed the index, on its own hourly cron (20261109122000), before the
+  // cache's run copies it. This endpoint used to date lifecycle with the
+  // cache root instead (on 2026-11-15, 03:27 for an index computed at 03:05),
+  // and a copy the cache kept from an earlier run when the arm failed (named
+  // in stale_parts) was dated as fresh. lifecycle.asOf is the part's own
+  // stamp; the root dates it only while the part has no stamp and is not
+  // named stale, and carriedForward says when the copy was kept.
   const cacheAsOf = typeof cache?.computed_at === "string" ? cache.computed_at : null;
+  const staleParts = Array.isArray((cache as { stale_parts?: unknown } | null)?.stale_parts)
+    ? ((cache as { stale_parts: unknown[] }).stale_parts)
+    : [];
+  const ghostKept = staleParts.includes("ghost_stats")
+    || (Array.isArray(ghost?.stale_parts) && (ghost!.stale_parts as unknown[]).length > 0);
+  const ghostOwnAt = typeof ghost?.computed_at === "string" && ghost.computed_at !== "" ? ghost.computed_at : null;
+  const ghostAsOf = ghostOwnAt ?? (staleParts.includes("ghost_stats") ? null : cacheAsOf);
   // FROM THE CACHE, NOT FROM A LIVE CALL. get_category_fill_curve is a windowed
   // scan over closures, exits and live postings across every category, and on
   // 2026-09-27 it began exhausting its own 60 s statement_timeout on the REST
@@ -2351,7 +3228,6 @@ async function stats(client: SupabaseClient, headers: Record<string, string>) {
   const descRaw = cov<{ source: string; total: number; described: number }>("desc_coverage");
   const dateRaw = cov<{ source: string; total: number; dated: number }>("date_coverage");
   const freshRow = rollup("freshness");
-  const freshV = (freshRow?.v ?? null) as { boards?: unknown; p50_min?: unknown; p95_min?: unknown; max_min?: unknown } | null;
   const quarantined = (((meta("vendor_breaker")?.v ?? {}) as { quarantined?: unknown }).quarantined ?? []) as unknown[];
 
   return json({
@@ -2369,13 +3245,17 @@ async function stats(client: SupabaseClient, headers: Record<string, string>) {
       // count of boards with at least one open posting, taken in the same pass
       // as livePostings, and null when that pass did not compute it.
       companies: typeof v.companiesOpenCount === "number" ? v.companiesOpenCount : null,
+      // Dated by the pass that counted it (S14X-274), the same stamp
+      // /v1/companies carries, and marked when that pass carried it.
+      companiesAsOf: typeof v.companiesOpenCount === "number" ? countedAt(v as Record<string, unknown>) : null,
+      companiesCarried: countsCarried(v as Record<string, unknown>),
       // AND IT NAMES ITS POPULATION, because the noun is not exact and the
       // inexactness is knowable: one employer can run several boards (PwC
       // ships five Workday sub-sites; 76 such employers in the top 1,500), and
       // the display-name fold that merges them happens after this count. So
       // this is a floor on employers and an exact count of boards.
       companiesBasis:
-        "Distinct company job boards with at least one open posting, under the same two rules as livePostings (not withdrawn, dated within the last 30 days), counted in the pass named by asOf. A count of BOARDS, not of employers: an employer running several boards is counted once per board, so this is a floor on the number of employers.",
+        "Distinct company job boards with at least one open posting, under the same two rules as livePostings (not withdrawn, dated within the last 30 days), counted in the pass named by companiesAsOf (companiesCarried is true when that pass kept an earlier count). A count of BOARDS, not of employers: an employer running several boards is counted once per board, so this is a floor on the number of employers.",
       freshnessWindowDays: FRESH_WINDOW_DAYS,
       // A COUNT A CALLER CANNOT WALK MUST SAY SO. Every figure on this
       // endpoint is the BOARD's — the same numbers the website publishes —
@@ -2389,7 +3269,7 @@ async function stats(client: SupabaseClient, headers: Record<string, string>) {
         sources: [...NO_REDISTRIBUTION_SOURCES],
         reason: NO_REDISTRIBUTION_REASON,
         appliesTo: ["/v1/jobs", "/v1/jobs/{id}", "/v1/changes", "POST /v1/fit"],
-        note: "These sources are counted in every figure on this endpoint, because these are the board's own statistics, and are absent from every row the endpoints above return. Naming one in ?source= answers HTTP 451.",
+        note: "These sources are counted in every figure on this endpoint, because these are the board's own statistics, and are absent from every row the endpoints above return. Naming one in ?source= answers HTTP 451. U.S. federal announcements (usajobs) are counted here too and served by those endpoints once the agency's who-may-apply statement is stored, so a row walk can also fall short by the federal announcements not yet labelled.",
       },
       // THE CLOSURE LOG, PUBLISHED. Every figure here is the one the site shows,
       // read from the same cache, so an API customer and a reader of the page
@@ -2409,8 +3289,10 @@ async function stats(client: SupabaseClient, headers: Record<string, string>) {
             // count — so it remains the loosest of our closure figures by
             // exactly that much, and says so rather than leaving a caller to
             // discover it by subtraction.
+            // EVENTS, NOT ROLES (S14X-192): a posting that came down, came
+            // back and came down again is two events here.
             closuresLogged90dBasis:
-              "Roles an employer took down, over the window: same-title re-listings are excluded, and so are batches the collector flagged as a suspect feed when it wrote them. It is still looser than the per-employer and per-field fill figures, which additionally drop batches identifiable as collection failures only in hindsight (the history written before batch stamping shipped). Where the two disagree, this number is the larger. It is a count, not a rate, and not a time-to-fill.",
+              "Closure events over the window (a posting that came down more than once counts each time): same-title re-listings are excluded, and so are batches the collector flagged as a suspect feed when it wrote them. It is still looser than the per-employer and per-field fill figures, which additionally drop batches identifiable as collection failures only in hindsight (the history written before batch stamping shipped). Where the two disagree, this number is the larger. It is a count, not a rate, and not a time-to-fill.",
             medianDaysOpen: num(ghost.median_days_open),
             // A PUBLISHED FIELD IS NOT SILENTLY DROPPED — IT IS QUALIFIED.
             //
@@ -2449,7 +3331,7 @@ async function stats(client: SupabaseClient, headers: Record<string, string>) {
                   horizonDays: 14,
                   windowDays: num((fillCurve.rows[0] ?? {}).window_days),
                   basis:
-                    "Aalen-Johansen cumulative incidence of a genuine fill by day 14, measured from the employer's own stated post date and from no other date. Postings still open, and postings that passed the 30-day freshness cap, are right-censored rather than excluded; same-title re-listings are a competing event, not a fill. fillRate14Lo/Hi is a 95% interval from Greenwood's formula on the event-free survival, carried across by the observed fill share — an APPROXIMATION, exact only where that share is constant over the window. relistRate14 and any churn figure are FLOORS: the collector logs at most one re-list per role title per company per 24h. sufficient is the render gate (at least 25 roles at risk at day 14, at least 5 observed fills, CI half-width at most 0.15); datedCoverage is reported separately and says what share of that field's roles carry a company-stated date, so a caller can decide what the figure speaks for. medianDaysToFill is min{t <= 30 : R(t) >= 0.5}, read off the FILL cumulative incidence and not off the event-free survival: it is the day half of a field's roles have been genuinely filled, and re-listings do not move it. It is null whenever medianCensored is true, meaning the fill incidence never reached one half inside the 30 days we can observe and no median exists inside our record — a bound, never a number. medianCensored is a finding, not an absence, on every row of this endpoint: the category estimator returns a row only where at least p_min_n observations back it. asOf is when THESE rows were computed by the hourly refresh, which can be earlier than the cache around them: when carriedForward is true the last refresh could not recompute the curve inside its budget and kept the previous rows, and asOf is that earlier run's stamp.",
+                    "Aalen-Johansen cumulative incidence of a genuine fill by day 14, measured from the employer's own stated post date and from no other date. WHICH ROLES ARE ADMITTED (since 20261012122000): the 14-day pool holds only roles on job boards read in full that have a watch floor (the date from which takedowns there are observed), posted after that floor, each entering at the later of when we first saw it and the floor, so a role already up when watching began is counted from the floor (delayed entry); nAtRisk14 counts the roles in that pool and admittedBoards14 the boards it pools. admittedBoards30 counts the boards admitted to the field's day-30 figure (shown on the site's field table, not served here): a board read in full with a watch floor that logged at least five takedowns, in any field, in the 90 days before the cohort window. A field's figure therefore speaks for the boards it admits, not for every posting in the field. Postings still open, and postings that passed the 30-day freshness cap, are right-censored rather than excluded; same-title re-listings are a competing event, not a fill. fillRate14Lo/Hi is a 95% interval from Greenwood's formula on the event-free survival, carried across by the observed fill share — an APPROXIMATION, exact only where that share is constant over the window. relistRate14 and any churn figure are FLOORS: the collector logs at most one re-list per role title per company per 24h. sufficient is the render gate (at least 25 roles at risk at day 14, at least 5 observed fills, CI half-width at most 0.15); datedCoverage is reported separately and says what share of that field's roles carry a company-stated date, so a caller can decide what the figure speaks for. medianDaysToFill is min{t <= 30 : R(t) >= 0.5}, read off the FILL cumulative incidence and not off the event-free survival: it is the day half of a field's roles have been genuinely filled, and re-listings do not move it. It is null whenever medianCensored is true, meaning the fill incidence never reached one half inside the 30 days we can observe and no median exists inside our record — a bound, never a number. medianCensored is a finding, not an absence, on every row of this endpoint: the category estimator returns a row only where at least p_min_n observations back it. asOf is when THESE rows were computed by the hourly refresh, which can be earlier than the cache around them: when carriedForward is true the last refresh could not recompute the curve inside its budget and kept the previous rows, and asOf is that earlier run's stamp.",
                   // THE PART'S OWN STAMP, NOT THE CACHE ROOT'S. A curve carried
                   // forward from an earlier run is older than the ghost_stats
                   // beside it, and dating it with the root would publish it as
@@ -2512,13 +3394,18 @@ async function stats(client: SupabaseClient, headers: Record<string, string>) {
                     medianCensored: r.median_censored === true,
                     datedCoverage: num(r.dated_coverage),
                     sufficient: r.sufficient === true,
+                    // How many boards each figure pools (S14X-277): null on
+                    // a row written before the admission rule, never zero.
+                    admittedBoards14: num(r.admitted_boards_14),
+                    admittedBoards30: num(r.admitted_boards_30),
                   })),
                 }
               : null,
             observedDays: num(ghost.observed_days),
             statedPostDateCoveragePct: num(ghost.posted_coverage_pct),
             companiesTracked: num(ghost.total_companies),
-            asOf: cacheAsOf,
+            asOf: ghostAsOf,
+            carriedForward: ghostKept,
           }
         : null,
       // HOW FRESH — and it is OUR re-check cadence, not a posting's age.
@@ -2527,16 +3414,10 @@ async function stats(client: SupabaseClient, headers: Record<string, string>) {
       // posting's own age is posted_at, which the coverage block below reports
       // per source; conflating the two is how "2.8 days" once got published as
       // the median age of an open posting.
-      feedFreshness: freshV && typeof freshV.p95_min === "number"
-        ? {
-            boards: num(freshV.boards),
-            p50Minutes: num(freshV.p50_min),
-            p95Minutes: num(freshV.p95_min),
-            maxMinutes: num(freshV.max_min),
-            asOf: freshRow?.computed_at ?? null,
-            basis: "minutes since each employer feed behind a live posting was last re-verified against the employer's own system. This measures our re-check cadence, NOT how long ago a role was posted.",
-          }
-        : null,
+      // Built by ./feed-freshness.ts (item 9), which answers byte for byte
+      // what this block answered, so the search answers and this one share
+      // one reading of the row.
+      feedFreshness: statsFeedFreshness(freshRow),
       // FROM WHICH SYSTEMS, and how complete each one is. Null, never an empty
       // array, when the rollup row is missing: [] would read as "no sources".
       bySource: {
@@ -2581,6 +3462,6 @@ async function stats(client: SupabaseClient, headers: Record<string, string>) {
       },
     },
     asOf: v.coverage?.openAt ?? v.refreshedAt ?? data?.updated_at ?? null,
-    basis: "livePostings is an exact count of postings /v1/jobs can return (live, inside the 30-day window), recounted every ~15 minutes. trackedPostings includes postings the employer has since withdrawn. feedFreshness and bySource come from a rollup recomputed every 15 minutes and each carries its own asOf — the per-source totals stand on a wider population than livePostings, named in bySource.population.",
+    basis: "livePostings is an exact count of postings /v1/jobs can return (live, inside the 30-day window), recounted every ~15 minutes. trackedPostings includes postings the employer has since withdrawn. feedFreshness and bySource come from a rollup and each carries its own asOf — the per-source totals stand on a wider population than livePostings, named in bySource.population.",
   }, 200, headers);
 }

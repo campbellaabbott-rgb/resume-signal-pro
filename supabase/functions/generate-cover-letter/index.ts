@@ -9,6 +9,7 @@ import { clipField, clipText, deliversProduct, isServiceCaller, modelSpendGate }
 import { postingLanguageInstruction } from "../_shared/posting-language.ts";
 import { fencePosting, postingText, POSTING_DATA_RULE } from "../_shared/posting-text.ts";
 import { refundWriting, writingChain, writingGate, type WritingPass } from "../_shared/writing-allowance.ts";
+import { keepPastBuyerCopy } from "../_shared/past-buyer-copy.ts";
 
 // Provable from outside without a model call: every response, the CORS
 // preflight included, carries this in x-fn-build.
@@ -60,10 +61,20 @@ import { refundWriting, writingChain, writingGate, type WritingPass } from "../_
 // the use given back.
 // Nothing of main's past f8d72a9b, the build the 2026-10-31 deploy put live,
 // rides along.
-const FN_BUILD = "generate-cover-letter.2026-11-03.1";
+// 2026-11-09.1 (cost audit 2026-11-08, lane ai): this lane changes no line of this file. The shared
+// model-call helper it imports (_shared/ai-fallback.ts) now logs one usage
+// line per reply it reads, token counts and the model id only, so the build
+// moves with it.
+// 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
+// 2026-11-09.2 (fix/cost-wave, the integration): both lanes' changes above together.
+// cost/ai and cost/ci-edge each stamped 2026-11-09.1 on code of its own, so the merged code
+// takes the next sequence (DEPLOY-LEDGER §3).
+// 2026-11-12.1 (bug round of 2026-11-08, part A, past-buyers lane, RC-S12-007): the recovery form's copy is kept, recorded and mailed once.
+const FN_BUILD = "generate-cover-letter.2026-11-12.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Max-Age": "7200",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Expose-Headers": "x-fn-build, retry-after",
   "x-fn-build": FN_BUILD,
@@ -256,6 +267,15 @@ serve(async (req) => {
       deadlineAt,
     });
     if (delivered.status >= 400) await refundWriting(supabase, pass);
+    // A LETTER A COVER LETTER BUYER'S BROWSER ASKED FOR IS KEPT (RC-S12-007):
+    // the recovery form is the only maker of a sale with no résumé bound, and
+    // its copy was never saved, recorded or mailed. Only the purchase branch:
+    // a board or signed-in letter is nobody's order, and an Apply Assistant's
+    // letter is half of its package (the claim names the product).
+    if (purchase && delivered.status === 200) {
+      const made = await delivered.clone().json().catch(() => null) as { data?: unknown } | null;
+      if (made?.data) await keepPastBuyerCopy(supabase, { sessionId: session, productType: "cover_letter", productName: "Cover Letter", content: made.data });
+    }
     return delivered;
 
   } catch (error) {
@@ -446,8 +466,13 @@ Write something that sounds like this specific person wrote it - confident, spec
     if (response.status === 429) {
       return jsonResponse({ error: "AI service is temporarily busy. Please try again in a few moments.", code: "model_busy", retryable: true }, 429);
     }
+    // The gateway out of credits is our outage, not the buyer's payment
+    // (S14X-109): a retryable 503, never a 402 the page reads as "buy this".
     if (response.status === 402) {
-      return jsonResponse({ error: "AI service credits depleted. Please try again later.", retryable: false }, 402);
+      return new Response(
+        JSON.stringify({ error: "The writing service is temporarily unavailable. Your purchase is safe, please try again later.", code: "ai_unavailable", retryable: true }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "300" } },
+      );
     }
 
     throw new Error(`AI API error: ${response.status}`);

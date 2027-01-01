@@ -2,29 +2,45 @@ import { Suspense, lazy, type ReactNode } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { OwnerOnly } from "./pages/admin/OwnerOnly";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { FloatingHelpButton } from "./components/FloatingHelpButton";
 import { ScrollToTop } from "./components/ScrollToTop";
-import { LanguageDebugBanner } from "./components/LanguageDebugBanner";
-import { ErrorBoundary } from "./components/ErrorBoundary";
+import { ErrorBoundary, RouteErrorBoundary } from "./components/ErrorBoundary";
 import { VisitSource } from "./components/VisitSource";
 import { SkipLinkFallback } from "./components/SkipLinkFallback";
 
 const TargetRolesDialog = lazy(() => import("./components/TargetRolesDialog").then((m) => ({ default: m.TargetRolesDialog })));
+// Lazy, so the entry every page loads does not carry the baked-head reader,
+// the prerendered-head helpers and the bake's employer-statements module it
+// imports (SEO-040's budget, the bug round's review). The baked head is still
+// read before any route renders: this renders only once its chunk, and the
+// reader, have run, and every page that reads the baked head imports it too.
+// The recorder is its own chunk, loaded right after the entry: it records the page it starts on, so the landing view is kept.
+const AnalyticsRoot = lazy(() => import("./lib/analytics/AnalyticsRoot").then((m) => ({ default: m.AnalyticsRoot })));
+const RouteDefaultHead = lazy(() => import("./components/RouteDefaultHead").then((m) => ({ default: m.RouteDefaultHead })));
 
 // Every route is lazy-loaded, so a visitor to one page does not download the
 // code for /pricing, /terms, internal dashboards and the rest (they were all
 // once one ~3.3MB chunk). The scanner page (Index: Hero, ResumeUploader,
 // AnalysisPreview, CheckoutOverlay, ~60-70KB gz) serves /resume-checker and
 // the other tool landings; first paint on every baked address is the
-// prerendered HTML, so the tradeoff is a spinner-flash on client-side
-// navigation, not a blank landing.
+// prerendered HTML. On a client-side click to a page whose chunk has not
+// arrived yet, the router below keeps the current page (header included) on
+// screen until it has (SH-01): before, the route Suspense's empty fallback
+// replaced the whole screen for the length of the download.
 const Index = lazy(() => import("./pages/Index"));
 // "/" is the job search with live postings (the board-first homepage); the
 // free scanner lives at /resume-checker (docs/homepage-pricing/README.md).
 const HomePage = lazy(() => import("./pages/home/HomePage"));
 import { TOOL_LANDINGS } from "@/data/tool-landings";
 import { ScannerAddressRedirect } from "@/components/ScannerAddressRedirect";
+// The language banner is a development aid: it renders nothing in a build, yet
+// its static import made the entry hold its icons (load-time round,
+// 2026-12-24). Development loads it on demand; a build never names it.
+const LanguageDebugBanner = import.meta.env.DEV
+  ? lazy(() => import("./components/LanguageDebugBanner").then((m) => ({ default: m.LanguageDebugBanner })))
+  : null;
 const Auth = lazy(() => import("./pages/Auth"));
 const Account = lazy(() => import("./pages/Account"));
 const Agent = lazy(() => import("./pages/Agent"));
@@ -34,6 +50,11 @@ const ProductSuccess = lazy(() => import("./pages/ProductSuccess"));
 const PaymentFailed = lazy(() => import("./pages/PaymentFailed"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Jobs = lazy(() => import("./pages/Jobs"));
+const FieldCityJobs = lazy(() => import("./pages/FieldCityJobs"));
+const DemandHubJobs = lazy(() => import("./pages/DemandHubJobs"));
+const CityJobs = lazy(() => import("./pages/CityJobs"));
+const TownJobs = lazy(() => import("./pages/TownJobs"));
+const CityHubJobs = lazy(() => import("./pages/CityHubJobs"));
 const JobPosting = lazy(() => import("./pages/JobPosting"));
 const GhostJobIndex = lazy(() => import("./pages/GhostJobIndex"));
 const EntryLevelIndex = lazy(() => import("./pages/EntryLevelIndex"));
@@ -43,6 +64,8 @@ const DataApi = lazy(() => import("./pages/DataApi"));
 const AgentConnect = lazy(() => import("./pages/AgentConnect"));
 const AgentPass = lazy(() => import("./pages/AgentPass"));
 const McpNotHere = lazy(() => import("./pages/McpNotHere"));
+const DocsHub = lazy(() => import("./pages/docs/DocsHub"));
+const McpDocs = lazy(() => import("./pages/docs/McpDocs"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 const PayTransparencyIndex = lazy(() => import("./pages/PayTransparencyIndex"));
 const Privacy = lazy(() => import("./pages/Privacy"));
@@ -54,6 +77,7 @@ const DevCheckoutTest = lazy(() => import("./pages/DevCheckoutTest"));
 const Affiliates = lazy(() => import("./pages/Affiliates"));
 const AffiliateRedirect = lazy(() => import("./pages/AffiliateRedirect"));
 const AnalyticsDashboard = lazy(() => import("./pages/AnalyticsDashboard"));
+const UserAnalytics = lazy(() => import("./pages/admin/UserAnalytics"));
 const ErrorDashboard = lazy(() => import("./pages/ErrorDashboard"));
 const AdminClaims = lazy(() => import("./pages/AdminClaims"));
 const HealthCheck = lazy(() => import("./pages/HealthCheck"));
@@ -75,9 +99,15 @@ const GuideArticle = lazy(() => import("./pages/GuideArticle"));
 const ScoreStudy = lazy(() => import("./pages/ScoreStudy"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Companies = lazy(() => import("./pages/Companies"));
+const CompaniesLetter = lazy(() => import("./pages/CompaniesLetter"));
 const MarketPulseConfirm = lazy(() => import("./pages/MarketPulseConfirm"));
 const FixPlanConfirm = lazy(() => import("./pages/FixPlanConfirm"));
 const EmailUnsubscribe = lazy(() => import("./pages/EmailUnsubscribe"));
+const JobAlertConfirm = lazy(() => import("./pages/JobAlertConfirm"));
+const JobAlertsPage = lazy(() => import("./pages/JobAlertsPage"));
+// The job board widget: the builder, and the board a site owner's page frames (src/lib/job-widget.ts).
+const JobWidgetPage = lazy(() => import("./pages/JobWidgetPage"));
+const EmbedJobs = lazy(() => import("./pages/EmbedJobs"));
 
 const queryClient = new QueryClient();
 
@@ -104,11 +134,21 @@ const App = () => (
     <Sonner />
     {/* The roles question every ATS Defense buy button asks (S11-074). */}
     <Suspense fallback={null}><TargetRolesDialog /></Suspense>
-    <BrowserRouter>
+    {/* Every navigation is a React transition, so a page that suspends while
+        its chunk loads leaves the page being left on screen instead of the
+        empty fallback (SH-01). */}
+    <BrowserRouter future={{ v7_startTransition: true }}>
       {/* First, so it reads the landing address before any page edits it. */}
       <VisitSource />
+      {/* First-party analytics: every page, touch and search (src/lib/analytics). */}
+      <Suspense fallback={null}><AnalyticsRoot /></Suspense>
       <SkipLinkFallback />
       <ScrollToTop />
+      {/* A title for the routes whose pages write none (NB-43). */}
+      <Suspense fallback={null}><RouteDefaultHead /></Suspense>
+      {/* A crash inside a page stays inside the page and clears when the path
+          changes (NB-40); the root boundary above is the last resort. */}
+      <RouteErrorBoundary>
       <Suspense fallback={null}>
         <Routes>
           {/* The scanner's old addresses ("/#upload", the report emails'
@@ -126,7 +166,21 @@ const App = () => (
           <Route path="/payment-failed" element={<PaymentFailed />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/jobs" element={<Jobs />} />
+          {/* Demand hubs (get-found round 6, src/data/demand-hubs.ts): one board filter each, proven applied. */}
+          <Route path="/jobs/remote" element={<DemandHubJobs slug="remote" />} />
+          <Route path="/jobs/entry-level" element={<DemandHubJobs slug="entry-level" />} />
+          <Route path="/jobs/part-time" element={<DemandHubJobs slug="part-time" />} />
+          <Route path="/jobs/second-chance" element={<DemandHubJobs slug="second-chance" />} />
+          <Route path="/jobs/no-degree" element={<DemandHubJobs slug="no-degree" />} />
+          {/* A demand hub on a city page's place (get-found round 20, src/data/city-hub-pages.ts): /jobs/<hub>/<city-st>. */}
+          <Route path="/jobs/remote/:city" element={<CityHubJobs hub="remote" />} />
+          <Route path="/jobs/entry-level/:city" element={<CityHubJobs hub="entry-level" />} />
+          <Route path="/jobs/part-time/:city" element={<CityHubJobs hub="part-time" />} />
+          <Route path="/jobs/second-chance/:city" element={<CityHubJobs hub="second-chance" />} />
           <Route path="/jobs/field/:category" element={<Jobs />} />
+          <Route path="/jobs/field/:category/:city" element={<FieldCityJobs />} />
+          <Route path="/jobs/in/:city" element={<CityJobs />} />
+          <Route path="/jobs/in/:city/:town" element={<TownJobs />} />
           <Route path="/jobs/company/:companyToken" element={<Jobs />} />
           {/* A POSTING FINALLY HAS AN ADDRESS. Until this route existed the
               board could only put a posting in a dialog over the list, so the
@@ -159,6 +213,8 @@ const App = () => (
               lands on the sentence that says so and the real address, not on
               the homepage. noindex, prerendered, in no sitemap. */}
           <Route path="/mcp" element={<McpNotHere />} />
+          <Route path="/docs" element={<DocsHub />} />
+          <Route path="/docs/mcp" element={<McpDocs />} />
           <Route path="/pay-transparency" element={<PayTransparencyIndex />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/pricing" element={<Pricing />} />
@@ -169,17 +225,24 @@ const App = () => (
             <Route path="*" element={<ApiAddress />} />
           </Route>
           <Route path="/companies" element={<Companies />} />
+          {/* /companies/a … /z and /0-9: every indexed company page under one letter (get-found round 14). */}
+          <Route path="/companies/:letter" element={<CompaniesLetter />} />
           <Route path="/affiliates" element={<Affiliates />} />
           <Route path="/market-pulse/confirm" element={<MarketPulseConfirm />} />
           <Route path="/fix-plan/confirm" element={<FixPlanConfirm />} />
           <Route path="/email/unsubscribe" element={<EmailUnsubscribe />} />
+          <Route path="/job-alerts" element={<JobAlertsPage />} />
+          <Route path="/job-board-widget" element={<JobWidgetPage />} />
+          <Route path="/embed/jobs" element={<EmbedJobs />} />
+          <Route path="/alerts/confirm" element={<JobAlertConfirm />} />
           <Route path="/r/:code" element={<AffiliateRedirect />} />
           <Route path="/dev/checkout-test" element={<DevCheckoutTest />} />
-          <Route path="/analytics" element={<ForceDark><AnalyticsDashboard /></ForceDark>} />
-          <Route path="/errors" element={<ForceDark><ErrorDashboard /></ForceDark>} />
-          <Route path="/admin/claims" element={<ForceDark><AdminClaims /></ForceDark>} />
-          <Route path="/health-check" element={<ForceDark><HealthCheck /></ForceDark>} />
-          <Route path="/scan-metrics" element={<ForceDark><ScanMetrics /></ForceDark>} />
+          <Route path="/analytics" element={<ForceDark><OwnerOnly><AnalyticsDashboard /></OwnerOnly></ForceDark>} />
+          <Route path="/errors" element={<ForceDark><OwnerOnly><ErrorDashboard /></OwnerOnly></ForceDark>} />
+          <Route path="/admin/claims" element={<ForceDark><OwnerOnly><AdminClaims /></OwnerOnly></ForceDark>} />
+          <Route path="/admin/analytics" element={<ForceDark><OwnerOnly><UserAnalytics /></OwnerOnly></ForceDark>} />
+          <Route path="/health-check" element={<ForceDark><OwnerOnly><HealthCheck /></OwnerOnly></ForceDark>} />
+          <Route path="/scan-metrics" element={<ForceDark><OwnerOnly><ScanMetrics /></OwnerOnly></ForceDark>} />
           <Route path="/trust" element={<Trust />} />
           <Route path="/builder" element={<ResumeBuilder />} />
           <Route path="/changelog" element={<Changelog />} />
@@ -212,8 +275,9 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
+      </RouteErrorBoundary>
       <FloatingHelpButton />
-      <LanguageDebugBanner />
+      {LanguageDebugBanner && <Suspense fallback={null}><LanguageDebugBanner /></Suspense>}
     </BrowserRouter>
   </AuthProvider>
   </QueryClientProvider>

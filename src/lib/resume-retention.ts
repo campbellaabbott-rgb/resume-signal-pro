@@ -28,5 +28,14 @@ export const AI_CACHE_MAX_HOURS = 24;
 /** resume_analyses: a paid analysis behind its private share link. */
 export const SHARED_ANALYSIS_DAYS = 90;
 
+/**
+ * A résumé the reader chose to keep for the job board on this device ("Keep it
+ * for next time", signed out): read back for this many days, then removed
+ * (src/components/jobs/fit/fit-check.ts keptResume). The free report's clock,
+ * so the site's one promise about a free résumé ("deleted within 7 days")
+ * holds here too; the /trust row says it with {{reportDays}}.
+ */
+export const BOARD_KEPT_DAYS = REPORT_CACHE_DAYS;
+
 /** Where erasure requests go: the address the privacy policy names. */
 export const PRIVACY_EMAIL = "resumeboostersupp@gmail.com";

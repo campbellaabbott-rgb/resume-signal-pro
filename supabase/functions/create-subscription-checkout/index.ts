@@ -10,7 +10,7 @@
 // autoRenewConsent is a 400 before Stripe is asked anything, and the consent
 // is recorded (wording version, Terms version, time) in
 // pro_auto_renew_consents and on the session and the subscription
-// (_shared/auto-renew-consent.ts).
+// (create-subscription-checkout/auto-renew-consent.ts).
 //
 // SIGNED-IN CALLERS ONLY, for their own address (2026-10-04 completeness
 // review). It used to take any address from the body and answer
@@ -45,10 +45,10 @@ import { signedInUser } from "../_shared/signed-in-email.ts";
 import { clientAddressOr } from "../_shared/client-address.ts";
 import { checkoutContextOf, recordCheckoutStart } from "../_shared/checkout-start.ts";
 import { checkoutLanguageOf, checkoutOrigin, euConsentAnswer, euConsentRefusal, policyMetadata, renewalTerms, sessionPolicy } from "../_shared/checkout-policy.ts";
-import { reusableCustomer } from "../_shared/customer-ownership.ts";
+import { reusableCustomer } from "./customer-ownership.ts";
 import { recordCheckoutBuyer, refusedCallerBody, websiteTokenRefusal } from "../_shared/checkout-buyer.ts";
 import { PRO_FIRST_MONTH_MARKER, withReferralCommission } from "../_shared/affiliate-commission.ts";
-import { autoRenewConsentOf, autoRenewMetadata, autoRenewRefusal, recordAutoRenewConsent } from "../_shared/auto-renew-consent.ts";
+import { autoRenewConsentOf, autoRenewMetadata, autoRenewRefusal, recordAutoRenewConsent } from "./auto-renew-consent.ts";
 import { proStripeDescription } from "../_shared/pro-perks.ts";
 
 // Provable from outside without a purchase: every response, the CORS
@@ -85,13 +85,20 @@ import { proStripeDescription } from "../_shared/pro-perks.ts";
 // changed in Stripe's portal, or whose sign-in email changed here, is pointed
 // to the plan they have instead of sold a second one. Who a new plan is
 // billed to is unchanged, and a customer that cannot be read refuses nothing.
-const FN_BUILD = "create-subscription-checkout.2026-11-10.1";
+// 2026-11-10.2 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
+// 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, S14X-076, S14X-079, RC-S13-063): a Pro checkout page lasts thirty minutes and closes the account's older open one, the Stripe description names the Full Analysis cap, and the buyer's network key is recorded.
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+// create-subscription-checkout.2027-01-01.1 (job-board .135 upload room): auto-renew-consent.ts and customer-ownership.ts moved from _shared into this folder, the only function
+// importing them; code unchanged. Lovable uploads job-board with the whole of _shared.
+const FN_BUILD = "create-subscription-checkout.2027-01-01.1";
 
 /** What Stripe's page and receipts say Pro is: the Pro card's own items (_shared/pro-perks.ts), as sentences. */
 export const PRO_STRIPE_DESCRIPTION = proStripeDescription();
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Max-Age": "7200",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Expose-Headers": "x-fn-build",
   "x-fn-build": FN_BUILD,
@@ -99,6 +106,25 @@ const corsHeaders = {
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+/** A Pro checkout page stays open thirty minutes (Stripe's shortest), not a day (S14X-076). */
+const PRO_CHECKOUT_OPEN_SECONDS = 30 * 60;
+
+/**
+ * THE ACCOUNT'S EARLIER PRO CHECKOUTS ARE CLOSED BEFORE A NEW ONE (S14X-076).
+ * A second tab or a reload left a day-long session open, and paying both sold
+ * two plans. Every session this account started in the last day is expired;
+ * Stripe refuses one that is no longer open, which is ignored. Best-effort.
+ */
+// deno-lint-ignore no-explicit-any
+async function expireOpenProCheckouts(stripe: Stripe, db: { from: (t: string) => any }, userId: string): Promise<void> {
+  try {
+    const { data } = await db.from("checkout_buyers").select("stripe_session_id")
+      .eq("user_id", userId).eq("checkout_function", "create-subscription-checkout")
+      .gt("created_at", new Date(Date.now() - 86_400_000).toISOString()).limit(5);
+    await Promise.allSettled((Array.isArray(data) ? data : []).map((r: { stripe_session_id: string }) => stripe.checkout.sessions.expire(r.stripe_session_id)));
+  } catch (_) { /* a stale tab is never a reason to refuse a sale */ }
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -174,6 +200,8 @@ serve(async (req) => {
     // The service-start request (EU/UK switch) rides on the plan too: a
     // withdrawal reads it there to know whether the days provided may be kept.
     // The renewal consent rides on the plan too, for its whole life.
+    await expireOpenProCheckouts(stripe, supabase, buyer.id);
+    const expiresAt = Math.floor(Date.now() / 1000) + PRO_CHECKOUT_OPEN_SECONDS;
     const subscriptionBuyer = {
       user_id: buyer.id,
       ...(policy.service_start_consent ? { service_start_consent: policy.service_start_consent } : {}),
@@ -197,6 +225,7 @@ serve(async (req) => {
         },
       ],
       allow_promotion_codes: true,
+      expires_at: expiresAt,
       // THE BUYER, three ways (the session, its metadata, the subscription).
       client_reference_id: buyer.id,
       subscription_data: { metadata: subscriptionBuyer },
@@ -241,11 +270,12 @@ serve(async (req) => {
       currency: session.currency,
       mode: session.mode,
       context: checkoutContextOf(body),
-      metadata: { planCents: PRO_PRICE_CENTS, termsVersion: policy.terms_version || null, referral: !!policy.referral_code, serviceStartConsent: policy.service_start_consent ?? null, autoRenewConsentAt: consentedAt },
+      metadata: { planCents: PRO_PRICE_CENTS, termsVersion: policy.terms_version || null, referral: !!policy.referral_code, serviceStartConsent: policy.service_start_consent ?? null, autoRenewConsentAt: consentedAt, expiresAt: new Date(expiresAt * 1000).toISOString() },
     });
     // The account behind the session, before the browser has the url (CP-022).
     await recordCheckoutBuyer(supabase, {
       stripeSessionId: session.id, caller: { kind: "signed_in", id: buyer.id, email }, checkoutFunction: "create-subscription-checkout", productType: "pro_subscription",
+      address: clientAddressOr(req.headers, "") || null,
     });
 
     console.log(`[CREATE-SUBSCRIPTION-CHECKOUT] Session ${session.id} created`);

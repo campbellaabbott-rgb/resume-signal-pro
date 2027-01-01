@@ -1,20 +1,4 @@
-/**
- * THE PASS-END TAIL RUNS AS ITS OWN HOPS, ONE RECEIPT PER STEP (S11-001, .93).
- *
- * .92 answered the pass-end hop first and ran the tail in waitUntil. That tail
- * finished on the first pass after the deploy and never recorded a finish on
- * the second (started 2026-10-11 22:06:50Z): background work shares its
- * isolate's wall clock and dies with it, saying nothing, and the one receipt
- * could not say where. Each step is now its own maintenance request
- * ({action:"pass-end", step}) that does its work INSIDE that request, on its
- * own clock, writes its receipt and kicks the next. A step whose request died
- * leaves its receipt open; the hop-end maintenance check re-kicks it.
- *
- * pass_end (status.passEnd, scan-heartbeat job_board_pass_end) keeps
- * {startedAt, doneAt} and adds `steps`, `next` and `nextKickedAt`.
- *
- * Pure, so vitest walks it.
- */
+// Rationale: docs/job-board-index-notes.md#n2034
 
 /** In order. "sweep" may run again (PASS_END_SWEEP_HOPS) when its clock stopped it first. */
 export const PASS_END_STEPS = ["serve", "kicks", "hygiene", "sweep", "capacity", "names"] as const;
@@ -22,12 +6,7 @@ export type PassEndStep = typeof PASS_END_STEPS[number];
 
 /** Freshness-sweep hops a pass may take, each on its own clock and cap. */
 export const PASS_END_SWEEP_HOPS = 3;
-/**
- * Name-sync hops a pass may take (S12-084): a names step its clock stopped
- * with boards waiting runs again, each hop on its own NAME_SYNC_UNTIL_MS,
- * resuming after the last board it finished. Four hops of 90 s keep the tail
- * inside the heartbeat's 30 minutes.
- */
+// Rationale: docs/job-board-index-notes.md#n2035
 export const PASS_END_NAME_HOPS = 4;
 /** A step neither started nor finished this long after its kick is re-kicked. */
 export const PASS_END_STALL_MS = 10 * 60_000;
@@ -37,6 +16,8 @@ export const PASS_END_RETRIES = 2;
 export type StepReceipt = {
   startedAt?: string; doneAt?: string; ms?: number; ok?: boolean; detail?: string;
   tries?: number; hops?: number; dropped?: number;
+  /** W4-3: closed on its own clock; the next tail resumes from its cursor. A late hop of this step neither writes nor kicks. */
+  resumable?: boolean;
 };
 export type PassEndRow = {
   startedAt?: string; doneAt?: string; next?: string | null; nextKickedAt?: string;
@@ -60,11 +41,7 @@ export function passEndDone(v: PassEndRow | null | undefined): boolean {
   return Number.isFinite(d) && d >= ms(v?.startedAt);
 }
 
-/**
- * The step to re-kick, or null. Only the step the row names as next, only once
- * nothing has happened to it for PASS_END_STALL_MS (no start since its kick,
- * or a start with no finish), and only PASS_END_RETRIES times.
- */
+// Rationale: docs/job-board-index-notes.md#n2036
 export function stalledPassEndStep(v: PassEndRow | null | undefined, now: number): PassEndStep | null {
   if (!v || passEndDone(v) || !isPassEndStep(v.next)) return null;
   const r = v.steps?.[v.next] ?? {};
@@ -81,4 +58,12 @@ export function stalledPassEndStep(v: PassEndRow | null | undefined, now: number
 /** The row with one step's receipt merged in (and any top-level fields). */
 export function withStepReceipt(v: PassEndRow, step: PassEndStep, patch: StepReceipt, top: Record<string, unknown> = {}): PassEndRow {
   return { ...v, ...top, steps: { ...(v.steps ?? {}), [step]: { ...(v.steps?.[step] ?? {}), ...patch } } };
+}
+
+/** W4-3: true once PASS_END_NAME_HOPS x the hop clock has passed since names was kicked (capacity's finish, else its own start) with the tail still on it. */
+export function namesOutOfTime(v: PassEndRow | null | undefined, now: number, hopMs: number): boolean {
+  if (!v || passEndDone(v) || v.next !== "names") return false;
+  const cap = ms(v.steps?.capacity?.doneAt);
+  const since = Number.isFinite(cap) ? cap : ms(v.steps?.names?.startedAt);
+  return Number.isFinite(since) && now - since >= PASS_END_NAME_HOPS * hopMs;
 }

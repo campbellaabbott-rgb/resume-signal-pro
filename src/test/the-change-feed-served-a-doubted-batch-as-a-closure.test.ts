@@ -54,6 +54,8 @@ class Query implements PromiseLike<{ data: Row[]; error: null }> {
   is(col: string, v: unknown) { this.preds.push((r) => (r[col] ?? null) === v); return this; }
   eq(col: string, v: unknown) { this.preds.push((r) => r[col] === v); return this; }
   gte(col: string, v: string) { this.preds.push((r) => String(r[col]) >= v); return this; }
+  // The settled horizon each list now reads up to (S14X-065).
+  lte(col: string, v: string) { this.preds.push((r) => String(r[col]) <= v); return this; }
   not(col: string, op: string, list: string) {
     if (op !== "in") throw new Error(`fake: not.${op}`);
     const vals = list.replace(/^\(|\)$/g, "").split(",");
@@ -61,6 +63,14 @@ class Query implements PromiseLike<{ data: Row[]; error: null }> {
     return this;
   }
   or(expr: string) {
+    // The federal gate opened[] binds since OD16 (public-api 2026-11-19.1):
+    // a row not from that vendor, or one whose statement column is stored.
+    const gate = /^(\w+)\.neq\.([\w-]+),(\w+)\.not\.is\.null$/.exec(expr);
+    if (gate) {
+      const [, col, vendor, stored] = gate;
+      this.preds.push((r) => (r[col] != null && String(r[col]) !== vendor) || (r[stored] ?? null) !== null);
+      return this;
+    }
     const m = /^(\w+)\.gt\.(.+?),and\(\1\.eq\.\2,(\w+)\.gt\.(.+)\)$/.exec(expr);
     if (!m) throw new Error(`fake: or(${expr})`);
     const [, a, av, b, bv] = m;

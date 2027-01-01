@@ -6,6 +6,8 @@ import { fixLabel } from "@/lib/fix-labels";
 import { PROJECTION_CEILING } from "../../supabase/functions/free-keyword-scan/score-projection";
 import { SHARE_SITE } from "./ShareableScoreCard";
 import { scoreTone, TONE_HEX } from "@/lib/score-bands";
+import { scanIndustryLabel } from "@/config/scan-industries";
+import { nativeHeadingSections } from "@/lib/ats-parse-simulator";
 
 /* ============================================================
  * New free-report insight cards:
@@ -119,7 +121,12 @@ export function computeVendorChecks(input: {
   // Feature detection on the raw text
   const hasTabRuns = /\t{2,}|(?: {6,}\S+){2,}/m.test(text);
   const hasSpecialBullets = /[✦✧➤➣◆◇►▶✓☑]/.test(text);
-  const nonStandardHeaders = !/(experience|employment|work history)/i.test(text) || !/(education|academic)/i.test(text);
+  // A heading in the résumé's own language is a standard header (SCAN-03):
+  // the parse simulator's tables, so "Berufserfahrung" and "Ausbildung" are
+  // not called creative.
+  const native = nativeHeadingSections(text);
+  const nonStandardHeaders = !(/(experience|employment|work history)/i.test(text) || native.has("experience"))
+    || !(/(education|academic)/i.test(text) || native.has("education"));
   const longLines = text.split("\n").filter(l => l.length > 220).length > 3;
 
   const NOTE = "reportInsights.vendor.note.";
@@ -300,30 +307,37 @@ export function DiagnosticHeader({
   meta: { reportId: string; engineVersion: string; generatedAt: string; industry: string; industryConfidence: string; benchmarkSource: string };
   candidateName?: string;
 }) {
+  // In the reader's language (RC-OI-29, S14X-057): the industry by its label,
+  // never its id with spaces, and the confidence word translated.
+  const { t, i18n } = useTranslation();
+  const confidence = ["high", "medium", "low"].includes(meta.industryConfidence)
+    ? t("freeResults.confidencePercent", { confidence: t(`freeScanPage.confidence.${meta.industryConfidence}`) })
+    : "";
+  const industry = scanIndustryLabel(meta.industry, t);
   const fields: Array<[string, string]> = [
-    ["Report", `#${meta.reportId}`],
-    ["Date", new Date(meta.generatedAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })],
-    ["Subject", candidateName || "Candidate"],
-    ["Industry", `${meta.industry.replace(/_/g, " ")} (${meta.industryConfidence} confidence)`],
-    ["Benchmarks", meta.benchmarkSource === "measured" ? "measured from real scans" : "industry estimates"],
-    ["Engine", meta.engineVersion],
+    [t("freeScanPage.diagnostic.report"), `#${meta.reportId}`],
+    [t("freeScanPage.diagnostic.date"), new Date(meta.generatedAt).toLocaleDateString(i18n.language, { year: "numeric", month: "short", day: "numeric" })],
+    [t("freeScanPage.diagnostic.subject"), candidateName || t("freeScanPage.diagnostic.candidate")],
+    [t("freeScanPage.diagnostic.industry"), confidence ? `${industry} (${confidence})` : industry],
+    [t("freeScanPage.diagnostic.benchmarks"), meta.benchmarkSource === "measured" ? t("freeScanPage.diagnostic.benchmarksMeasured") : t("freeScanPage.diagnostic.benchmarksEstimated")],
+    [t("freeScanPage.diagnostic.engine"), meta.engineVersion],
   ];
   return (
     <div className="rounded-2xl border border-border bg-card/80 px-5 py-4 mb-4">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-semibold">Resume Diagnostic Report</p>
+        <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-semibold">{t("freeScanPage.diagnostic.title")}</p>
         <span className="text-[10px] px-2 py-0.5 rounded-full border border-border text-muted-foreground font-mono">#{meta.reportId}</span>
       </div>
       <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1.5">
         {fields.map(([k, v]) => (
           <div key={k} className="flex items-baseline gap-1.5 min-w-0">
             <dt className="text-[10px] uppercase tracking-wide text-muted-foreground shrink-0">{k}</dt>
-            <dd className="text-xs text-foreground truncate capitalize">{v}</dd>
+            <dd className="text-xs text-foreground truncate">{v}</dd>
           </div>
         ))}
       </dl>
       <p className="text-[10px] text-muted-foreground mt-3 pt-2 border-t border-border/60">
-        Rescanning this exact document reproduces this report ID — results are deterministic where marked, and every quoted line is verified against the document.
+        {t("freeScanPage.diagnostic.footer")}
       </p>
     </div>
   );
@@ -397,10 +411,11 @@ const flagEmoji = (iso: string) =>
 
 // Local norms for the scanner's geo-resolved country — photo rules,
 // personal-data expectations, and market boilerplate checks (RODO, Italian
-// privacy consent, Gulf visa status, references). Data from a 52-country
-// standards review verified July 2026; medium-confidence markets are labeled
-// as directional. Photo advice is always advisory: text extraction can't see
-// images, and the card says so.
+// privacy consent, Gulf visa status, references). Medium-confidence markets
+// are labeled as directional. The card cites no source a reader cannot open
+// (ORPH-06): the study the data was transcribed from is not published. Photo
+// advice is always advisory: text extraction can't see images, and the card
+// says so.
 export function CountryStandardsCard({ data }: { data: CountryStandardsData }) {
   const sevStyle = {
     critical: "border-destructive/40 bg-destructive/5",
@@ -421,7 +436,7 @@ export function CountryStandardsCard({ data }: { data: CountryStandardsData }) {
         )}
       </div>
       <p className="text-xs text-muted-foreground mb-3">
-        {data.docTerm} · {data.paper} · {data.lengthNote}. From our 52-country standards review (July 2026).
+        {data.docTerm} · {data.paper} · {data.lengthNote}.
       </p>
 
       {data.structuredFormNote && (

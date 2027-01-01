@@ -47,6 +47,12 @@ const row = (fn: string, want: string, have: string | null | undefined): Row => 
 const AHEAD = (...live: (string | null | undefined)[]) => [
   row("job-board", "job-board.2026-09-09.98", live.length ? live[0] : "job-board.2026-09-09.96"),
   row("agent-mcp", "agent-mcp.2026-10-11.38", "agent-mcp.2026-10-11.38"),
+  // The bug round's paste (the Privacy page's third datedAtDeploy rule): not yet live.
+  row("delete-account", "delete-account.2026-11-12.1", "delete-account.2026-11-09.1"),
+  // The copy audit's Terms and Privacy (round 2, 2026-12-27): dated by job-alerts .27.1, not yet live.
+  row("job-alerts", "job-alerts.2026-12-27.1", "job-alerts.2026-12-25.1"),
+  // The analytics build's Privacy page (fourth rule, 2026-12-27): not yet live either.
+  row("track-event", "track-event.2026-12-27.1", null),
 ];
 
 describe("the rows this test stands on", () => {
@@ -95,7 +101,7 @@ describe("datedAtDeploy: a date the live build made history stays history", () =
     }
   });
 
-  it("the real policy: the two dates job-board .93 made history stay history with .96 live, and only audit-rest's .101 re-date is due", () => {
+  it("the real policy: the two dates job-board .93 made history stay history with .96 live, and only audit-rest's .101 re-date and the bug round's are due", () => {
     const real = L.datedAtDeploy(policy, AHEAD(), readRepo, "2026-11-02");
     expect(real.errors).toEqual([]);
     type Check = { constant: string; due: boolean; need: string };
@@ -104,7 +110,7 @@ describe("datedAtDeploy: a date the live build made history stays history", () =
     expect(at93.every((c: Check) => !c.due)).toBe(true);
     const msg: string[] = L.lovableMessage({ head: "abc12345", draftOf: "fix/post-deploy", phases: L.migrationPhases([], {}, []), toDeploy: [], dated: at93 });
     expect(msg.join("\n")).not.toMatch(/On the merge day, before merging, set/);
-    expect(real.checks.filter((c: Check) => c.due).map((c: Check) => `${c.constant}@${c.need}`)).toEqual(["PRIVACY_LAST_UPDATED@job-board.2026-09-09.101"]);
+    expect(real.checks.filter((c: Check) => c.due).map((c: Check) => `${c.constant}@${c.need}`)).toEqual(["TERMS_VERSION@job-alerts.2026-12-27.1", "PRIVACY_LAST_UPDATED@job-alerts.2026-12-27.1", "PRIVACY_LAST_UPDATED@job-board.2026-09-09.101", "PRIVACY_LAST_UPDATED@delete-account.2026-11-12.1", "PRIVACY_LAST_UPDATED@track-event.2026-12-27.1"]);
   });
 });
 

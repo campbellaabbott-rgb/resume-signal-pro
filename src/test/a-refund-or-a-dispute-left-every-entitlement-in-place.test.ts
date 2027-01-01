@@ -119,6 +119,9 @@ beforeAll(async () => {
   db = await agentDb({ seed: STAND_INS });
   await db.exec(MIG("20261008130000_a_plan_is_read_by_the_account_that_bought_it_by_one_rule.sql"));
   await db.exec(MIG("20261008131000_a_refunded_payment_takes_back_what_it_bought.sql"));
+  // payment_revoke as it now stands: a refund takes back only what that
+  // payment bought (S9-026, S9-027; a-refund-takes-back-only-what-that-payment-bought).
+  await db.exec(MIG("20261207120000_a_refund_takes_back_only_what_that_payment_bought.sql"));
   // The close a refund makes is a close like any other: the settlement runs too,
   // after the file that takes the signed-in role's writes off agent_passes.
   await db.exec(MIG("20261008131500_a_signed_in_account_reads_its_pass_and_never_writes_it.sql"));
@@ -189,7 +192,10 @@ describe("a refund in full takes back a scan pack's unspent credits, once", () =
       INSERT INTO public.user_scan_credits (email, credits_remaining, total_credits_purchased) VALUES ('pack@example.com', 6, 10);
       INSERT INTO public.used_stripe_sessions (session_id, product_type) VALUES ('cs_pack_1', 'scan_pack');
       INSERT INTO public.product_deliveries (stripe_session_id, product_type, status, metadata)
-        VALUES ('cs_pack_1', 'scan_pack', 'delivered', '{"credits": 10}');`);
+        VALUES ('cs_pack_1', 'scan_pack', 'delivered', '{"credits": 10}');
+      -- The pack's own row: 10 bought, 4 spent, so 6 are provably its own (S9-027).
+      INSERT INTO public.scan_credit_session_grants (session_hash, email, product_type, credits_bought, credits_used)
+        VALUES (encode(sha256(convert_to('cs_pack_1', 'UTF8')), 'hex'), 'pack@example.com', 'scan_pack', 10, 4);`);
     world.sessions.cs_pack_1 = { id: "cs_pack_1", payment_intent: "pi_pack_1", metadata: { product_type: "scan_pack", credits: "10" }, customer_details: { email: "pack@example.com" } };
     const refund = { id: "ch_pack_1", payment_intent: "pi_pack_1", amount: 200, amount_refunded: 200, refunded: true, currency: "usd", created: 1_760_000_000 };
 
@@ -301,7 +307,7 @@ describe("a refunded Agent Pass closes, and nothing more goes out on it", () => 
 });
 
 describe("a disputed subscription payment cancels the plan and takes back what it minted", () => {
-  it("revokes the grants minted since the payment, claws back a scan grant's credits, cancels at once", async () => {
+  it("revokes the grants minted since the payment, keeps credits nothing proves unspent, cancels at once", async () => {
     const paidAt = 1_760_100_000;
     await db.exec(`
       INSERT INTO public.user_scan_credits (email, credits_remaining, total_credits_purchased) VALUES ('sub@example.com', 10, 10);
@@ -326,7 +332,9 @@ describe("a disputed subscription payment cancels the plan and takes back what i
       { product_type: "cover_letter", revoked: true },
     ]);
     expect((await one<{ product_type: string }>(`SELECT product_type FROM public.used_stripe_sessions WHERE session_id = 'pro_${spent}'`)).product_type).toBe("refunded");
-    expect((await one<{ credits_remaining: number }>(`SELECT credits_remaining FROM public.user_scan_credits WHERE email = 'sub@example.com'`)).credits_remaining).toBe(0);
+    // A spent pro_ grant has no purchase row to prove its credits unspent, so
+    // none leave the pool (S9-027, step 4): the owner's notice says to look.
+    expect((await one<{ credits_remaining: number }>(`SELECT credits_remaining FROM public.user_scan_credits WHERE email = 'sub@example.com'`)).credits_remaining).toBe(10);
     expect(await one(`SELECT reason, subscription_id, grants_revoked FROM public.payment_revocations WHERE payment_intent_id = 'pi_sub'`))
       .toEqual({ reason: "disputed", subscription_id: "sub_1", grants_revoked: 2 });
   });
@@ -368,8 +376,8 @@ describe("the deliverers that read Stripe themselves refuse a refunded session",
   it("no client role can read the receipts or run the revocation", async () => {
     const acl = await one<{ t: boolean; f: boolean }>(`
       SELECT has_table_privilege('anon', 'public.payment_revocations', 'SELECT') OR has_table_privilege('authenticated', 'public.payment_revocations', 'SELECT') AS t,
-             has_function_privilege('anon', 'public.payment_revoke(text,text,text,text,text,text,uuid,integer,text,timestamptz)', 'EXECUTE')
-          OR has_function_privilege('authenticated', 'public.payment_revoke(text,text,text,text,text,text,uuid,integer,text,timestamptz)', 'EXECUTE') AS f`);
+             has_function_privilege('anon', 'public.payment_revoke(text,text,text,text,text,text,uuid,integer,text,timestamptz,timestamptz,timestamptz)', 'EXECUTE')
+          OR has_function_privilege('authenticated', 'public.payment_revoke(text,text,text,text,text,text,uuid,integer,text,timestamptz,timestamptz,timestamptz)', 'EXECUTE') AS f`);
     expect(acl).toEqual({ t: false, f: false });
   });
 });

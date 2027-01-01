@@ -1,6 +1,5 @@
-import { Bot, BookOpen, Briefcase, Building2, ChevronDown, Compass, CreditCard, Megaphone, Menu, Shield, User as UserIcon } from "lucide-react";
+import { BellRing, Bot, BookOpen, Briefcase, Building2, ChevronDown, Compass, CreditCard, LayoutList, Megaphone, Menu, Shield, User as UserIcon } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -17,6 +16,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ScanCreditsCounter } from "@/components/ScanCreditsCounter";
 import { postTrackEvent, getVisitorId } from "@/lib/track-transport";
 import { cn } from "@/lib/utils";
+import { useSiteShellT } from "@/lib/locale-from-path";
 
 /**
  * THE SITE HEADER, BY BREAKPOINT (design spec 3.1).
@@ -136,14 +136,16 @@ function useSignInFits(row: RefObject<HTMLElement>, enabled: boolean, remeasureK
 }
 
 export function Header({ variant = "default" }: { variant?: "default" | "quiet" } = {}) {
-  const { t, i18n } = useTranslation();
+  // CONTENT-N4 (SEO audit 2026-11-18): on a translated page the header speaks
+  // the page's language (src/lib/locale-from-path.ts), elsewhere the reader's.
+  const { t, lng, pageLocale } = useSiteShellT();
   const navigate = useNavigate();
   const { session } = useAuth();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const quiet = variant === "quiet";
   const row = useRef<HTMLDivElement>(null);
-  const signInInRow = useSignInFits(row, quiet, `${i18n.language}|${session ? "account" : "signin"}`);
+  const signInInRow = useSignInFits(row, quiet, `${lng}|${session ? "account" : "signin"}`);
 
   // The menu closes on any navigation, and on Escape wherever focus is.
   useEffect(() => { setMenuOpen(false); }, [location.pathname, location.search, location.hash]);
@@ -183,6 +185,8 @@ export function Header({ variant = "default" }: { variant?: "default" | "quiet" 
     { to: "/pricing", label: t("header.pricing", "Pricing"), icon: CreditCard },
   ];
   const more = [
+    { to: "/job-alerts", label: t("header.jobAlerts", "Job alerts"), icon: BellRing },
+    { to: "/job-board-widget", label: t("header.jobWidget", "Job board for your site"), icon: LayoutList },
     { to: "/explore", label: t("header.explore", "Explore"), icon: Compass },
     { to: "/guides", label: t("header.guides", "Guides"), icon: BookOpen },
     { to: "/trust", label: t("header.trust", "Trust"), icon: Shield },
@@ -192,7 +196,7 @@ export function Header({ variant = "default" }: { variant?: "default" | "quiet" 
   const isCurrent = (to: string) => location.pathname === to || (to !== "/" && location.pathname.startsWith(`${to}/`));
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-border bg-background/90 backdrop-blur-sm" role="banner">
+    <header className="fixed inset-x-0 top-0 z-40 glass edge-glow border-b border-border" role="banner" lang={pageLocale ?? undefined}>
       <div ref={row} data-header-row className="container flex h-14 items-center gap-2 lg:h-16 lg:gap-4">
         <Link
           to="/"
@@ -208,7 +212,7 @@ export function Header({ variant = "default" }: { variant?: "default" | "quiet" 
           <Logo className="h-7 w-7" />
           {/* The wordmark gives way under 375px so the actions never clip. */}
           <span className="text-base font-bold tracking-tight max-[374px]:sr-only lg:text-lg">
-            Resume <span className="text-primary">Booster</span>
+            Resume <span className="text-gradient">Booster</span>
           </span>
         </Link>
 
@@ -220,8 +224,10 @@ export function Header({ variant = "default" }: { variant?: "default" | "quiet" 
               onClick={onClick}
               aria-current={isCurrent(to) ? "page" : undefined}
               className={cn(
-                "inline-flex h-9 items-center whitespace-nowrap rounded-md px-2.5 text-sm font-medium transition-colors duration-fast hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                isCurrent(to) ? "text-foreground" : "text-muted-foreground",
+                "relative inline-flex h-9 items-center whitespace-nowrap rounded-md px-2.5 text-sm font-medium transition-colors duration-fast hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                // The current page: full-strength text and a 2px primary bar
+                // under the label (shape as well as colour).
+                isCurrent(to) ? "text-foreground after:absolute after:inset-x-2.5 after:-bottom-[11px] after:h-0.5 after:rounded-full after:bg-primary lg:after:-bottom-[15px]" : "text-muted-foreground",
               )}
             >
               {label}
@@ -283,17 +289,25 @@ export function Header({ variant = "default" }: { variant?: "default" | "quiet" 
                   aria-label ("Empezar - desplazarse a la sección de carga") did
                   not contain the visible "Comenzar" in Spanish or Portuguese
                   (WCAG 2.5.3 Label in Name). */}
-              <Button
-                onClick={scrollToUpload}
-                size="sm"
-                className="hidden shrink-0 lg:inline-flex"
-                data-header-cta="desktop"
-              >
-                {t("header.getStarted")}
-              </Button>
-              <Button onClick={scrollToUpload} size="sm" className="shrink-0 lg:hidden">
-                {t("header.start")}
-              </Button>
+              {/* A SIGNED-IN MEMBER HAS STARTED (round 11): Get started and
+                  its phone twin Start sat beside Account for someone already
+                  signed in, two calls to action for one person. They are for
+                  signed-out visitors only. */}
+              {!session && (
+                <>
+                  <Button
+                    onClick={scrollToUpload}
+                    size="sm"
+                    className="hidden shrink-0 lg:inline-flex"
+                    data-header-cta="desktop"
+                  >
+                    {t("header.getStarted")}
+                  </Button>
+                  <Button onClick={scrollToUpload} size="sm" className="shrink-0 lg:hidden" data-header-cta="phone">
+                    {t("header.start")}
+                  </Button>
+                </>
+              )}
             </>
           )}
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>

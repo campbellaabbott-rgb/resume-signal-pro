@@ -21,6 +21,10 @@ import { resolve } from "node:path";
 
 const RAW = readFileSync(
   resolve(__dirname, "../../supabase/functions/job-board/index.ts"), "utf8");
+// The prose moved to docs/job-board-index-notes.md with the comment trim of
+// 2026-12-13 (job-board's upload sits under Lovable's 4.44 MB trigger); the
+// source keeps a "Rationale:" pointer to it.
+const NOTES = readFileSync(resolve(__dirname, "../../docs/job-board-index-notes.md"), "utf8");
 const BOARD = RAW.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
 
 describe("a suggestion is derived, never fetched", () => {
@@ -103,7 +107,7 @@ describe("slice timing measures the whole slice", () => {
   });
 
   it("documents the accepted force-race rather than pretending it away", () => {
-    expect(RAW).toMatch(/KNOWN, ACCEPTED RACE/);
+    expect(NOTES).toMatch(/KNOWN, ACCEPTED RACE/);
   });
 
   it("status exposes it", () => {

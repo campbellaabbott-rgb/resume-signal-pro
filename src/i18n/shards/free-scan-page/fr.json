@@ -1,0 +1,456 @@
+{
+  "freeScanPage": {
+    "a11y": {
+      "resumeText": "Texte de votre CV",
+      "emailAddress": "Votre adresse e-mail",
+      "closeIndustryList": "Fermer la liste des secteurs",
+      "removeJob": "Retirer l’offre sélectionnée",
+      "removeSpreadsheet": "Retirer ce tableur",
+      "clearPosting": "Effacer l’offre d’emploi",
+      "removeProfilePdf": "Retirer ce PDF de profil"
+    },
+    "jobUrl": {
+      "truncated": "Cette offre était plus longue que ce que nous pouvons lire : seule sa première partie figure dans le champ."
+    },
+    "checkout": {
+      "postingOverCap": "L'Analyse Complète lit les {{max}} premiers caractères de cette offre d'emploi. Le reste est laissé de côté.",
+      "linkedInOverCap": "L'Analyse Complète lit les {{max}} premiers caractères de votre texte LinkedIn. Le reste est laissé de côté."
+    },
+    "hero": {
+      "dropzone": "Ou déposez votre CV ici : PDF, DOCX ou TXT",
+      "dropzoneActive": "Déposez-le ici : l'analyse est à quelques secondes"
+    },
+    "parseCheck": {
+      "fromYourFile": "Ces vérifications portent sur le texte que nous avons extrait de votre fichier. Un ATS utilise son propre lecteur, qui peut voir certaines parties différemment.",
+      "section": {
+        "summary": "Résumé",
+        "experience": "Expérience",
+        "education": "Formation",
+        "skills": "Compétences"
+      },
+      "label": {
+        "sections": "Titres de section",
+        "contact": "Coordonnées",
+        "dates": "Dates",
+        "encoding": "Encodage des caractères",
+        "iconGlyphs": "Caractères de police d'icônes",
+        "lines": "Structure des lignes",
+        "layout": "Mise en page en colonnes"
+      },
+      "detail": {
+        "sectionsAll": "Les {{n}} titres de section standard ont tous été trouvés ({{found}}).",
+        "sectionsNone": "Aucun titre de section standard n'a été trouvé. La plupart des ATS découpent un CV selon des titres comme Expérience ou Formation ; sans eux, votre contenu risque de se retrouver dans un seul bloc.",
+        "sectionsSome": "Trouvés : {{found}}. Aucun titre reconnaissable pour : {{missing}}.",
+        "contactHeaderOnly": "Votre e-mail et votre téléphone figurent uniquement dans l'en-tête de page, que certains ATS ignorent. Ajoutez-les aussi dans le corps de la première page.",
+        "contactBoth": "Votre e-mail et votre numéro de téléphone ont tous deux été trouvés dans le texte.",
+        "contactBothLinkedIn": "Votre e-mail, votre numéro de téléphone et votre adresse LinkedIn ont tous été trouvés dans le texte.",
+        "contactNone": "Aucun e-mail ni numéro de téléphone n'a été trouvé dans le texte. Si votre fichier en contient, ils se trouvent peut-être dans une image, une zone de texte ou un en-tête que l'extraction de texte ignore.",
+        "contactEmailOnly": "Votre e-mail a été trouvé, mais aucun numéro de téléphone dans un format standard.",
+        "contactPhoneOnly": "Votre numéro de téléphone a été trouvé, mais aucune adresse e-mail dans un format standard.",
+        "datesMany": "{{n}} dates différentes ont été trouvées : un ATS peut donc probablement reconstituer votre parcours et votre durée dans chaque poste.",
+        "datesNone": "Aucune date sous une forme reconnaissable (comme janv. 2020 ou 2020-2023) n'a été trouvée. Un ATS utilise les dates pour calculer votre expérience et repérer d'éventuelles interruptions.",
+        "datesOne": "Une seule date a été trouvée. Si vous indiquez plusieurs postes, la plupart n'ont peut-être pas de dates de début et de fin lisibles par un ATS.",
+        "encodingOk": "Aucun caractère endommagé n'a été trouvé dans le texte extrait.",
+        "encodingBroken": "Caractères impossibles à décoder : {{n}}. Une police de votre PDF n'est probablement pas associée à l'Unicode standard, et un ATS qui la lirait de la même façon verrait le même texte illisible.",
+        "iconsNone": "Aucun caractère de police d'icônes n'a été trouvé dans le texte extrait.",
+        "iconsFound": "Caractères de police d'icônes trouvés : {{n}}. Les modèles dessinent souvent les symboles de téléphone, d'e-mail et de LinkedIn avec une police d'icônes ; un ATS y voit un caractère parasite, pas l'icône.",
+        "linesNormal": "Le texte présente des retours à la ligne normaux (environ {{chars}} caractères par ligne).",
+        "linesLong": "Le texte présente des lignes inhabituellement longues (environ {{chars}} caractères par ligne). Un tableau ou une zone de texte a peut-être fusionné plusieurs lignes ; vérifiez que vos puces ne se mélangent pas.",
+        "linesFlat": "Le texte ne présente presque aucun retour à la ligne (environ {{chars}} caractères par ligne), signe d'une mise en page en tableau ou de zones de texte écrasées en un seul bloc. Un ATS risque de perdre vos sections et vos puces.",
+        "layoutSingle": "Aucune mise en page en plusieurs colonnes n'a été trouvée : le texte se lit dans un seul ordre.",
+        "layoutColumns": "Une mise en page en plusieurs colonnes a été trouvée dans votre PDF. Les extracteurs de texte lisent dans l'ordre du fichier, pas dans l'ordre visuel : les colonnes sont donc souvent mélangées ou lues dans le désordre."
+      }
+    },
+    "industry": {
+      "cybersecurity": "Cybersécurité",
+      "logistics": "Logistique",
+      "real_estate": "Immobilier",
+      "insurance": "Assurance",
+      "nonprofit": "Associatif",
+      "biotech": "Biotechnologies",
+      "aviation": "Aéronautique",
+      "energy": "Énergie",
+      "skilled_trades": "Métiers manuels qualifiés",
+      "customer_success": "Succès client",
+      "pharmacy": "Pharmacie",
+      "dental": "Dentaire",
+      "veterinary": "Vétérinaire",
+      "fitness": "Fitness",
+      "media": "Médias",
+      "telecom": "Télécommunications",
+      "agriculture": "Agriculture",
+      "sports_management": "Management du sport",
+      "entertainment": "Divertissement",
+      "academia": "Enseignement supérieur et recherche",
+      "construction_management": "Conduite de travaux",
+      "architecture": "Architecture",
+      "social_work": "Travail social",
+      "childcare": "Petite enfance",
+      "beauty": "Beauté",
+      "culinary": "Cuisine",
+      "law_enforcement": "Forces de l'ordre",
+      "environmental": "Environnement",
+      "gaming": "Jeu vidéo",
+      "ecommerce": "E-commerce",
+      "translation": "Traduction",
+      "event_planning": "Événementiel",
+      "administrative": "Administratif",
+      "library": "Bibliothèques",
+      "clergy": "Clergé",
+      "mining": "Industrie minière",
+      "maritime": "Maritime",
+      "landscaping": "Paysagisme",
+      "janitorial": "Entretien et nettoyage",
+      "general": "Général / Autre"
+    },
+    "confidence": {
+      "high": "élevée",
+      "medium": "moyenne",
+      "low": "faible"
+    },
+    "diagnostic": {
+      "title": "Rapport de diagnostic du CV",
+      "report": "Rapport",
+      "date": "Date",
+      "subject": "Objet",
+      "candidate": "Candidat",
+      "industry": "Secteur",
+      "benchmarks": "Références",
+      "benchmarksMeasured": "mesurées sur de vraies analyses",
+      "benchmarksEstimated": "estimations du secteur",
+      "engine": "Moteur",
+      "footer": "Réanalyser exactement ce document renvoie cet identifiant de rapport. Les résultats sont déterministes là où c'est indiqué, et chaque puce réécrite est vérifiée par rapport au document."
+    },
+    "band": {
+      "ats": {
+        "excellent": "Excellent : les portails d'emploi devraient le lire sans problème.",
+        "good": "Bon : la plupart des portails d'emploi le liront sans problème.",
+        "fair": "Moyen : certains portails risquent de mal lire certaines parties.",
+        "weak": "Faible : les portails risquent de mal lire ou d'omettre des parties clés."
+      },
+      "recruiter": {
+        "excellent": "Excellent : un recruteur voit un impact clair et prouvé.",
+        "good": "Bon : un recruteur voit un impact solide ; quelques lignes pourraient en montrer davantage.",
+        "fair": "Moyen : davantage de chiffres et de résultats aideraient un recruteur.",
+        "weak": "Faible : un recruteur voit plus de tâches que de résultats."
+      }
+    },
+    "enhanced": {
+      "locatedIn": "Trouvé dans : {{places}}"
+    },
+    "share": {
+      "yourResults": "Vos résultats"
+    },
+    "metric": {
+      "formatA": "Un ATS peut bien le lire",
+      "formatB": "Petites retouches de mise en forme nécessaires",
+      "formatC": "Peut provoquer des erreurs de lecture",
+      "formatD": "Un ATS risque de mélanger vos informations",
+      "readEasy": "Facile à parcourir",
+      "readSome": "Certaines sections sont difficiles à parcourir",
+      "readHard": "Difficile à parcourir",
+      "quantStrong": "Des chiffres solides partout",
+      "quantOlder": "Les postes plus anciens manquent de chiffres",
+      "quantAdd": "Ajoutez plus de chiffres, de pourcentages et de montants",
+      "verbsA": "Verbes d'action forts et variés",
+      "verbsB": "Bonne variété de verbes",
+      "verbsC": "Utilisez des verbes plus forts",
+      "verbsD": "Des verbes faibles atténuent votre impact",
+      "lengthRight": "La bonne longueur pour votre niveau",
+      "lengthShort": "Ajoutez davantage de réalisations",
+      "lengthLong": "Un CV trop long risque de ne pas être lu",
+      "wordsIdeal": "Zone idéale : {{min}}-{{max}} mots",
+      "wordsFew": "Un peu mince : ajoutez du contenu",
+      "wordsMany": "Trop dense : allégez-le",
+      "sectionsAll": "Toutes les sections clés sont présentes",
+      "sectionsAdd": "Ajoutez : {{section}}",
+      "contactAll": "Les recruteurs peuvent vous joindre facilement",
+      "contactAdd": "Ajoutez {{item}}",
+      "impactStrong": "Montre des résultats, pas des tâches",
+      "impactEarlier": "Les postes antérieurs listent des missions",
+      "impactFocus": "Mettez les résultats avant les missions",
+      "densityDense": "Un ATS trouvera vos compétences",
+      "densityModerate": "Ajoutez plus de termes du secteur",
+      "densitySparse": "Il manque des termes de recherche clés",
+      "levelDense": "Élevée",
+      "levelModerate": "Moyenne",
+      "levelSparse": "Faible",
+      "learnAbout": "En savoir plus : {{title}}",
+      "section": {
+        "contact": "coordonnées",
+        "summary": "résumé",
+        "experience": "expérience",
+        "education": "formation",
+        "skills": "compétences"
+      },
+      "contact": {
+        "email": "une adresse e-mail",
+        "phone": "un numéro de téléphone",
+        "linkedIn": "un profil LinkedIn"
+      }
+    },
+    "keywordImpact": {
+      "critical": "Indispensable",
+      "high": "Fort impact",
+      "medium": "Utile",
+      "countCritical": "Indispensables : {{n}}",
+      "countHigh": "Fort impact : {{n}}",
+      "showAll": "Voir tous les mots-clés pour {{industry}} (+{{n}})"
+    },
+    "keywordCategory": {
+      "certification": "Certification",
+      "tool": "Outil",
+      "skill": "Compétence",
+      "methodology": "Méthode",
+      "metric": "Indicateur",
+      "regulation": "Réglementation"
+    },
+    "xray": {
+      "legendIntro": "Votre CV tel que nous le lisons, annoté :",
+      "legendWeak": "soulignement rouge : une puce faible (survolez pour savoir pourquoi)",
+      "legendAmber": "orange : aucun chiffre",
+      "legendGreen": "vert : un verbe d'action fort",
+      "showLess": "Afficher moins",
+      "showAll": "Afficher toutes les lignes ({{n}})",
+      "flagged_one": "{{count}} ligne signalée",
+      "flagged_many": "{{count}} lignes signalées",
+      "flagged_other": "{{count}} lignes signalées"
+    },
+    "email": {
+      "invalid": "Veuillez saisir une adresse e-mail valide.",
+      "failed": "Envoi impossible pour le moment. Le téléchargement du PDF ci-dessus fonctionne hors ligne."
+    },
+    "pulse": {
+      "notAsked": "Nous n'avons pas pu envoyer le lien de confirmation du pouls mensuel du marché cette fois-ci. Cochez de nouveau la case lors de votre prochain rapport."
+    },
+    "pdf": {
+      "title": "RAPPORT DE DIAGNOSTIC DU CV",
+      "meta": "Rapport n° {{id}}  ·  {{date}}  ·  Moteur {{engine}}",
+      "subject": "Objet : {{name}}  ·  Secteur : {{industry}}  ·  Références : {{benchmarks}}",
+      "score": "Score ATS : {{score}}/100",
+      "band": "(fourchette du modèle {{low}}-{{high}})",
+      "projected": "environ {{score}} après corrections (une indication approximative)",
+      "breakdown": "Détail : mots-clés {{keywords}}  ·  format {{format}}  ·  quantification {{quantification}}",
+      "findings": "Constats : {{critical}} critiques  ·  {{warnings}} avertissements  ·  {{passed}} réussis",
+      "fixPlan": "Votre plan de corrections en {{minutes}} minutes :",
+      "stepCost": "(environ {{minutes}} min, +{{points}} pts)",
+      "sourceOnet": "Mots-clés attendus issus d'O*NET {{code}} (ministère du Travail des États-Unis : {{occupation}}).",
+      "sourcePosting": "Mots-clés comparés à l'offre d'emploi que vous avez fournie.",
+      "footer": "Dans l'Analyse Complète, chaque puce réécrite et la ligne qu'elle cite sont vérifiées par rapport à votre CV. Tous les détails : resumebooster.work"
+    },
+    "report": {
+      "scoreBand": "Le score {{score}} se situe dans une fourchette de modélisation de {{low}}–{{high}}. Cette fourchette va de notre calcul fondé sur des règles à l'estimation de l'IA : un chiffre exact unique prétendrait à plus de précision qu'il n'y en a.",
+      "preparing": "Préparation de votre rapport…",
+      "skillsFreshness": "L’actualité de vos compétences",
+      "careerTrajectory": "Votre parcours professionnel",
+      "levelKeywords": "Mots-clés attendus à votre niveau",
+      "employmentTimeline": "Chronologie de votre parcours",
+      "gapFound": "Une interruption entre deux postes",
+      "breakdown": "De quoi se compose le score",
+      "breakdownKeywords": "Mots-clés",
+      "breakdownFormat": "Mise en forme",
+      "breakdownQuantification": "Chiffres dans vos puces",
+      "estImpact": "Effet estimé : {{impact}}"
+    },
+    "market": {
+      "title": "Informations sur le marché : {{country}}",
+      "hotSkills": "Compétences recherchées (compilées à la main)",
+      "risingKeywords": "Mots-clés en hausse (compilés à la main)",
+      "cvNorms": "Normes du CV : {{country}}"
+    },
+    "ats": {
+      "target": "ATS cible :",
+      "detected": "Nous avons détecté que cette entreprise utilise {{name}}. Les conseils de mise en forme ci-dessus sont adaptés à ce système."
+    },
+    "execScope": {
+      "title": "Vérification du périmètre de direction",
+      "signals": "{{n}}/{{total}} signaux de périmètre",
+      "intro": "À ce niveau, les recruteurs cherchent avant tout des preuves de votre périmètre de responsabilité.",
+      "teamSize": "Taille de l'équipe",
+      "budget": "Responsabilité budgétaire ou de compte de résultat",
+      "impact": "Impact business chiffré",
+      "board": "Exposition au conseil d'administration ou à la gouvernance",
+      "strategy": "Langage à portée stratégique",
+      "addNext": "À ajouter ensuite :"
+    },
+    "sectionAudit": {
+      "title": "Contrôle de la longueur des sections",
+      "good": "Bien",
+      "tooLong": "Trop longue",
+      "missing": "Manquante",
+      "tooShort": "Trop courte",
+      "words": "{{n}} mots",
+      "target": "(cible {{min}}–{{max}})"
+    },
+    "parsePreview": {
+      "title": "Aperçu de lecture ATS",
+      "subtitle": "Ce qu'un ATS lit",
+      "note": "La mise en forme (gras, colonnes, icônes) est supprimée. Si votre nom, votre intitulé de poste ou vos sections clés n'apparaissent pas clairement ici, un ATS risque de les manquer."
+    },
+    "questions": {
+      "triggeredBy": "Déclenchée par :",
+      "prepare": "À préparer :"
+    },
+    "toast": {
+      "creditUsedTitle": "Crédit d'analyse utilisé",
+      "creditUsed": "Vous aviez dépassé la limite gratuite du jour : 1 crédit acheté a couvert cette analyse.",
+      "creditUsedRemaining": "Vous aviez dépassé la limite gratuite du jour : 1 crédit acheté a couvert cette analyse. Crédits restants : {{remaining}}.",
+      "budgetTitle": "Trop de demandes pour le moment",
+      "budgetBody": "Trop d'analyses sont venues de votre connexion cette heure-ci. Réessayez dans environ {{minutes}} min. Ce n'est pas votre limite quotidienne.",
+      "busyTitle": "Les analyseurs sont occupés",
+      "busyBody": "Nos analyseurs sont occupés pour le moment. Réessayez dans une minute."
+    },
+    "intent": {
+      "heading": "Personnalisez votre analyse",
+      "optional": "(facultatif, 5 secondes)",
+      "situation": {
+        "actively_applying": "Je postule activement",
+        "exploring": "J'explore des pistes",
+        "career_change": "Reconversion",
+        "first_job": "Premier emploi",
+        "freelance": "Freelance"
+      },
+      "targetRoleLabel": "Poste visé",
+      "targetRolePlaceholder": "Poste visé (ex. Senior Data Engineer) : affine les mots-clés et les références",
+      "countryLabel": "Pays où vous postulez",
+      "countryAuto": "Candidature en… (détection automatique des normes du pays)"
+    },
+    "parse": {
+      "poorTitle": "Ce CV n'a peut-être pas été lu correctement.",
+      "fairTitle": "Une remarque sur la façon dont votre fichier a été lu.",
+      "found": "Nous avons trouvé : {{issues}}.",
+      "poorAdvice": "Les scores ci-dessous ne sont peut-être pas fiables. Essayez d'importer un DOCX ou collez directement le texte.",
+      "fairAdvice": "Si le rapport semble incohérent, essayez de coller directement le texte.",
+      "issue": {
+        "fewWords": "seulement {{n}} mots extraits",
+        "lowLetters": "une proportion inhabituellement faible de lettres par rapport aux symboles",
+        "garbled": "des caractères illisibles",
+        "noSections": "aucune section de CV standard"
+      }
+    },
+    "fallback": {
+      "automated_review_only": "Vérification automatique de la mise en forme uniquement : la relecture par IA n’était pas disponible pour cette analyse.",
+      "duty_not_result": "Une puce décrit une tâche, pas un résultat",
+      "add_numbers": "Ajoutez des chiffres aux puces qui n’en ont pas : c’est le moyen le plus rapide de relever le score",
+      "rewrite_passive_openers": "Réécrivez les puces qui commencent par une tournure passive",
+      "number_top_three": "Ajoutez un chiffre concret à chacune de vos trois puces principales",
+      "numberTopThreeWhy": "Un résultat mesuré est l’un des signaux que les recruteurs recherchent le plus",
+      "numberTopThreeImpact": "+5 à 8 points",
+      "startsWith": "commence par « {{opener}} »"
+    },
+    "insights": {
+      "lengthExact_one": "Longueur de CV recommandée pour ce marché : {{count}} page",
+      "lengthExact_many": "Longueur de CV recommandée pour ce marché : {{count}} pages",
+      "lengthExact_other": "Longueur de CV recommandée pour ce marché : {{count}} pages",
+      "lengthRange": "Longueur de CV recommandée pour ce marché : de {{min}} à {{max}} pages"
+    },
+    "partial": {
+      "noPostingComparison": "Il n’a pas été comparé à l’offre d’emploi que vous avez ajoutée : relancez l’analyse pour le confronter à l’offre."
+    },
+    "since": {
+      "title": "Depuis votre dernière analyse : {{before}} → {{after}}",
+      "flags": "Signaux d’alerte {{before}} → {{after}}.",
+      "up": "Plus haut que la dernière fois. Les constats ci-dessous expliquent chaque point.",
+      "down": "Plus bas que la dernière fois, souvent à cause d’une autre cible ou d’un contenu raccourci. Les constats ci-dessous expliquent chaque point.",
+      "same": "Le score n’a pas changé. Les constats ci-dessous montrent ce qui le ferait bouger."
+    },
+    "detection": {
+      "title": "Secteur détecté automatiquement : est-ce le bon ?",
+      "body": "Nous avons lu ce CV comme {{industry}} à partir de peu d’indices. Si ce n’est pas le cas, choisissez votre domaine dans le sélecteur de secteur ci-dessus : les listes de mots-clés, les conseils et l’entraînement à l’entretien de ce rapport le suivent aussitôt. Le score, les constats et la recommandation de format sont ceux de cette analyse, écrits pour {{industry}} ; relancez une analyse et ils seront écrits pour le domaine choisi."
+    },
+    "refusal": {
+      "kept": "Votre CV est toujours sur la page.",
+      "stillFree": "En attendant, le tableau des offres et les alertes emploi restent gratuits.",
+      "dailyUsed": "Vous avez utilisé les {{limit}} analyses gratuites du jour.",
+      "dailyReset": "Elles reviennent dans environ {{hours}} h.",
+      "dailyResetUnknown": "Elles reviennent dans les 24 heures.",
+      "dailySignIn": "Un compte gratuit donne {{limit}} analyses par jour.",
+      "dailyUnproven": "Pro ou les crédits d'analyse liés à l'adresse de ce compte sont utilisés une fois l'adresse confirmée : connectez-vous avec Google avec cette adresse.",
+      "tooShortTitle": "C'est trop court pour un CV complet",
+      "tooShortBody": "Une analyse demande au moins {{min}} caractères, et ce texte en a {{count}}. Collez votre CV complet ou importez le fichier.",
+      "tooLongBody": "Collez uniquement votre CV, sans lettre de motivation ni offre d'emploi, puis relancez l'analyse.",
+      "regionTitle": "L'analyse gratuite n'est pas disponible dans votre région",
+      "regionBody": "Les analyses ne peuvent pas être lancées depuis votre position pour le moment.",
+      "timeoutTitle": "L'analyse a pris trop de temps",
+      "timeoutBody": "Réessayez : un deuxième essai fonctionne en général.",
+      "networkTitle": "La connexion a été coupée",
+      "networkBody": "Nous n'avons pas pu joindre l'analyseur. Vérifiez votre connexion et réessayez.",
+      "outageTitle": "L'analyseur a rencontré un problème",
+      "outageBody": "Un problème est survenu de notre côté, pas avec votre CV. Réessayez dans une minute.",
+      "tryAgain": "Réessayer",
+      "pasteShort": "Une analyse demande au moins {{min}} caractères ; ce texte en a {{count}}. Collez votre CV complet."
+    },
+    "upload": {
+      "noTextTitle": "Nous n'avons trouvé aucun texte dans ce fichier",
+      "noTextBody": "S'il s'agit d'un scan ou d'une photo, collez plutôt le texte de votre CV, ou réenregistrez-le en .docx ou PDF depuis votre éditeur.",
+      "timeoutTitle": "La lecture du fichier a pris trop de temps",
+      "timeoutBody": "Réessayez avec le fichier, ou collez plutôt le texte de votre CV.",
+      "networkTitle": "L'envoi n'a pas abouti",
+      "networkBody": "Vérifiez votre connexion et réessayez avec le fichier, ou collez plutôt le texte de votre CV.",
+      "busyTitle": "Le lecteur de fichiers est occupé",
+      "busyBody": "Réessayez dans une minute. Coller le texte de votre CV fonctionne dès maintenant.",
+      "failedTitle": "Nous n'avons pas pu lire ce fichier",
+      "failedBody": "Un problème est survenu de notre côté. Réessayez, ou collez plutôt le texte de votre CV.",
+      "keptPrevious": "Votre CV précédent est toujours sur la page.",
+      "linkedinNotPdfTitle": "Ce n'est pas un PDF",
+      "linkedinNotPdfBody": "Enregistrez votre profil LinkedIn en PDF (Plus, puis Enregistrer au format PDF) et importez ce fichier, ou collez le texte du profil.",
+      "linkedinFailedTitle": "Nous n'avons pas pu lire ce PDF LinkedIn",
+      "linkedinFailedBody": "Rien n'a été modifié. Réessayez avec le fichier, ou collez plutôt le texte de votre profil.",
+      "sheetWrongTypeTitle": "Ce n'est pas un tableur",
+      "sheetWrongTypeBody": "Importez un fichier .xlsx, .xls ou .csv, ou collez une offre d'emploi dans le champ.",
+      "sheetFailedTitle": "Nous n'avons pas pu lire d'offres d'emploi dans ce fichier",
+      "sheetFailedBody": "Rien n'a été ajouté à la description du poste. Vérifiez que le fichier contient une colonne de descriptions de poste, ou collez une offre dans le champ.",
+      "sheetNoJobsTitle": "Aucune offre d'emploi trouvée",
+      "sheetNoJobsBody": "Nous n'avons trouvé aucune ligne avec une description de poste. Collez plutôt une offre dans le champ.",
+      "sheetLimitTitle": "Trop d'imports de tableur cette heure-ci",
+      "sheetLimitBody": "Les imports depuis votre connexion ont atteint la limite horaire. Réessayez dans environ une heure, ou collez dès maintenant une offre d'emploi dans le champ."
+    },
+    "limitDialog": {
+      "stillFreeTitle": "Toujours gratuit pendant que vous attendez",
+      "jobs": "Parcourir le tableau des offres",
+      "alerts": "Recevoir des alertes emploi par e-mail"
+    },
+    "validation": {
+      "title": "Nous n'avons pas pu vérifier ce CV"
+    },
+    "download": {
+      "button": "Télécharger en Markdown",
+      "copy": "Copier en texte",
+      "hint": "Gardez-le, ou ouvrez-le dans Claude ou ChatGPT pour travailler les corrections.",
+      "saved": "Enregistré sous {{name}}.",
+      "failed": "Ce navigateur n'a pas enregistré le fichier. Essayez plutôt « Copier en texte ».",
+      "copied": "Copié. Collez-le où vous voulez.",
+      "copyFailed": "Ce navigateur a bloqué la copie. Utilisez plutôt « Télécharger en Markdown ».",
+      "md": {
+        "title": "Rapport d'analyse de CV",
+        "partial": "Une partie de ce rapport manque, car l'analyse s'est terminée tôt. Relancez l'analyse pour le rapport complet.",
+        "scoreHeading": "Score",
+        "score": "Score ATS : {{score}}/100",
+        "band": "(fourchette probable {{low}}–{{high}})",
+        "projected": "Après les corrections ci-dessous : environ {{score}}",
+        "format": "Note de mise en forme : {{grade}}",
+        "strength": "Point fort principal",
+        "fixFirst": "À corriger en premier",
+        "plan": "Plan de corrections",
+        "planMinutes": "Plan de corrections (environ {{minutes}} min)",
+        "minutes": "~{{minutes}} min",
+        "points": "+{{points}} pts",
+        "after": "puis environ {{score}}",
+        "quickWins": "Gains rapides",
+        "keywords": "Mots-clés à ajouter",
+        "weakPhrases": "Formulations faibles",
+        "rewrites": "Puces réécrites",
+        "before": "Avant",
+        "afterLabel": "Après",
+        "missing": "Sections manquantes",
+        "more": "…et {{count}} de plus",
+        "empty": "L'analyse n'a rien trouvé à lister.",
+        "footer": "Issu de l'analyse de CV gratuite sur {{site}}. Ouvrez ce fichier dans Claude ou ChatGPT et demandez de l'aide pour les corrections.",
+        "reportId": "Rapport {{id}}"
+      }
+    },
+    "landing": {
+      "faqTitle": "Questions fréquentes"
+    }
+  }
+}

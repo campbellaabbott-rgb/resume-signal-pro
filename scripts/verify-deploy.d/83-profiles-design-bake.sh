@@ -122,7 +122,10 @@ import("node:fs").then(async (fs) => {
   // The SEO round (2026-10-18) added two forms: an employer page that sums its
   // boards ("PwC jobs: 3,011 open roles across 3 hiring-system boards") and a
   // name two hiring systems carry ("Open roles on boards named “lush”").
-  const TITLE_OK = / jobs(?:: [\d,]+ (?:open roles(?: from their own hiring system| across \d+ (?:hiring-system )?boards)?|roles(?: listed by a staffing agency)?)|: (?:open roles from their own hiring system|roles listed by a staffing agency))?$|^Federal openings listed on USAJOBS(?:: [\d,]+ roles)?$|^Open roles on boards named “[^”]+”$/;
+  // Get-found round 11 added the field the employer hires most in, from the
+  // bake\x27s own intel read ("Domino\x27s jobs: 23,789 open roles in Hospitality &
+  // Retail and more").
+  const TITLE_OK = / jobs(?:: [\d,]+ (?:open roles(?: from their own hiring system| across \d+ (?:hiring-system )?boards| in [^:]+)?|roles(?: listed by a staffing agency)?)|: (?:open roles from their own hiring system|roles listed by a staffing agency))?$|^Federal openings listed on USAJOBS(?:: [\d,]+ roles)?$|^Open roles on boards named “[^”]+”$/;
   const titles = threeCompanies.map((p) => [p, titleOf((docs.get(p) || {}).body || "")]);
   const badTitles = titles.filter(([, t]) => !TITLE_OK.test(t) || /verified/i.test(t));
   if (!titles.length) out("INFO", "C1 no company page to read a title from");
@@ -227,7 +230,9 @@ import("node:fs").then(async (fs) => {
     if (!main) out("FAIL", "C7 the served / names no /assets/index-*.js entry: the React strings were not read");
     else {
       const mainJs = (await get(main, 60000)).body;
-      const chunks = [...new Set([...mainJs.matchAll(/"\.\/((?:en(?:-GB)?|Index)-[A-Za-z0-9_-]+\.js)"/g)].map((m) => m[1]))].slice(0, 12);
+      // Since the home page became its own chunk (HomePage-*.js), the hero
+      // strings ship there, so it is read with the English and Index chunks.
+      const chunks = [...new Set([...mainJs.matchAll(/"\.\/((?:en(?:-GB)?|Index|HomePage)-[A-Za-z0-9_-]+\.js)"/g)].map((m) => m[1]))].slice(0, 13);
       // The changelog bundle is an en-* chunk too: its dated entries may quote a removed sentence, which React renders nowhere but /changelog.
       const rendered = typeof R.withoutChangelogEntries === "function" ? R.withoutChangelogEntries : (js) => js;
       let bundle = rendered(mainJs);

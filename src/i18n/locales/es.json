@@ -36,9 +36,12 @@
     "companies": "Empresas",
     "forAiChats": "Para chats de IA",
     "more": "Más",
-    "language": "Idioma"
+    "language": "Idioma",
+    "jobAlerts": "Alertas de empleo",
+    "jobWidget": "Bolsa de empleo para tu web"
   },
   "hero": {
+    "checkerHeadline": "Un revisor de CV gratuito que muestra su trabajo",
     "badge": "Tablón de empleo en vivo — cada oferta leída del propio sistema de contratación del empleador",
     "freeScan": "Escaneo Gratis",
     "heading": "Deja de adivinar.",
@@ -52,13 +55,13 @@
     "problemBadge": "La mayoría de los currículums pasan primero por un software",
     "mainHeading": "¿Tu currículum es",
     "mainHeadingHighlight": "invisible para los reclutadores?",
-    "atsTooltip": "Los ATS (sistemas de seguimiento de candidatos) convierten tu currículum en una base de datos que los reclutadores buscan. Rara vez rechazan automáticamente — pero un mal análisis o palabras clave ausentes hacen que las búsquedas nunca te muestren. Más del 98% de las empresas Fortune 500 los usan.",
+    "atsTooltip": "Los ATS (sistemas de seguimiento de candidatos) convierten tu currículum en una base de datos que los reclutadores buscan. Rara vez rechazan automáticamente — pero un mal análisis o palabras clave ausentes hacen que las búsquedas nunca te muestren.",
     "ctaButton": "Escanear mi currículum gratis",
     "freeBadge": "GRATIS",
     "noSignup": "Sin registro requerido",
     "worksWithAny": "Funciona con cualquier CV",
     "actionableFixes": "Correcciones prácticas incluidas",
-    "private": "100% privado",
+    "private": "Nunca se vende · se borra en {{days}} días",
     "headline": {
       "get": "El tablón de empleo con",
       "recruiterGrade": "ofertas en vivo directas de los sistemas de contratación de cada empresa",
@@ -67,7 +70,7 @@
     "description": "Sube tu CV y obtén reescrituras optimizadas para ATS, alertas de red flags y mejoras de palabras clave — como lo revisan los reclutadores.",
     "benefits": {
       "seniorRoles": "Hecho para perfiles senior, managers y roles competitivos",
-      "atsCompatible": "Funciona en todos los ATS (Workday, Greenhouse, Lever y 50+ más)",
+      "atsCompatible": "Formato revisado para {{vendors}}",
       "oneTime": "Pago único (nunca se renueva automáticamente)",
       "private": "Escaneo gratis: tu currículum se borra en un máximo de 7 días y nunca se vende"
     },
@@ -82,8 +85,8 @@
       "countries": "Países"
     },
     "chips": {
-      "scan": "Escaneo de 30 segundos",
-      "private": "100% privado",
+      "scan": "Resultados en {{seconds}} segundos o menos",
+      "private": "Nunca se vende · se borra en {{days}} días",
       "fixes": "Correcciones instantáneas"
     },
     "testimonial": "\"Este es un producto maravilloso. Acabo de probar las funciones gratuitas y puedo decir con confianza que será un gran éxito.\"",
@@ -118,22 +121,12 @@
       "recentActivityCount": "{{count}} personas",
       "recentActivityText": "escanearon su currículum en la última hora"
     },
-    "benefitLed": {
-      "painBadge": "La razón #1 por la que se rechaza a candidatos calificados",
-      "painHeadingPrefix": "La mayoría de los currículums son",
-      "painHeadingHighlight": "invisibles en las búsquedas de reclutadores",
-      "painSubheading": "Antes de que un humano los vea siquiera. ¿Es el tuyo uno de ellos?",
-      "solutionLabel": "La solución",
-      "solutionHeadingHighlight": "soluciones instantáneas a prueba de ATS",
-      "solutionHeadingSuffix": "en {{seconds}} segundos como máximo",
-      "solutionSubheading": "Nuestro escáner de IA encuentra exactamente qué está bloqueando tu currículum y te muestra cómo solucionarlo."
-    },
     "ultraCompactDescription": "Reescrituras optimizadas para ATS • Alertas de señales de riesgo • Mejoras de palabras clave",
-    "worksOnAllAts": "Funciona con todos los ATS",
+    "worksOnAllAts": "Formato revisado para {{n}} ATS",
     "atsExplainerToggle": "Las grandes empresas filtran los currículums con software ATS antes de que los lea una persona",
     "atsExplainerBoldLead": "ATS (Sistemas de Seguimiento de Candidatos)",
-    "atsExplainerRest": "convierten tu currículum en una base de datos que los reclutadores buscan. Rara vez rechazan automáticamente — el riesgo real es que un mal análisis o palabras clave ausentes te vuelvan inencontrable. Más del 98% de las Fortune 500 los usan.",
-    "atsExplainerSystems": "Analizamos contra Workday, Greenhouse, Lever, Taleo, iCIMS y más de 50 sistemas adicionales.",
+    "atsExplainerRest": "convierten tu currículum en una base de datos que los reclutadores buscan. Rara vez rechazan automáticamente — el riesgo real es que un mal análisis o palabras clave ausentes te vuelvan inencontrable.",
+    "atsExplainerSystems": "Revisamos el formato para {{vendors}}.",
     "seeMethodology": "Ver nuestra metodología",
     "packagesTeaserPrefix": "¿Necesitas más que un escaneo?",
     "packagesTeaserHighlight": "Explora los paquetes de currículum",
@@ -164,6 +157,7 @@
     "navAriaLabel": "Navegación del pie de página",
     "jobs": "Bolsa de empleo",
     "explore": "Explorar por campo",
+    "jobsByField": "Empleos por área",
     "resourcesAriaLabel": "Recursos",
     "links": {
       "companies": "Empresas que contratan",
@@ -182,6 +176,7 @@
       "methodology": "Metodología",
       "dataApi": "Datos de contratación y API",
       "agents": "Conecta tu agente",
+      "docs": "Documentación para desarrolladores",
       "payTransparency": "Índice de transparencia salarial",
       "ghostJobIndex": "Índice de empleos fantasma",
       "hiringTrends": "Tendencias semanales de contratación",
@@ -189,12 +184,19 @@
       "atsBenchmarks": "Referencias de puntuación ATS",
       "cvStandards": "Normas de currículum por país",
       "affiliates": "Afiliados",
-      "about": "Acerca de"
-    }
+      "about": "Acerca de",
+      "remoteJobs": "Empleos remotos",
+      "entryLevelJobs": "Empleos de nivel inicial",
+      "partTimeJobs": "Empleos a tiempo parcial",
+      "secondChanceJobs": "Empleadores de segunda oportunidad",
+      "esResumeChecker": "Revisar currículum gratis (en español)"
+    },
+    "jobsByType": "Empleos por tipo",
+    "jobsByCity": "Empleos por ciudad"
   },
   "howItWorks": {
     "badge": "Análisis con IA",
-    "title": "Escaneo Profundo de 24 Puntos",
+    "title": "Escaneo Profundo de {{checks}} Puntos",
     "subtitle": "Nuestra IA simula cómo los sistemas ATS modernos escanean tu CV, analizando cada palabra contra estándares reales de reclutadores.",
     "whatWeAnalyze": "Qué Analizamos",
     "dataNotStored": "Tu currículum se borra en un máximo de 7 días",
@@ -233,7 +235,6 @@
       "powerWords": "Palabras de Poder",
       "weakPhrases": "Frases Débiles",
       "timelineAnalysis": "Análisis de Línea de Tiempo",
-      "industryBenchmark": "Benchmark de Industria",
       "quickWins": "Victorias Rápidas",
       "sampleRewrite": "Ejemplo de Reescritura",
       "careerTrajectory": "Trayectoria Profesional"
@@ -241,7 +242,7 @@
     "footer": {
       "realAi": "Análisis IA real",
       "results": "Resultados en {{seconds}} segundos como máximo",
-      "private": "100% privado"
+      "private": "Nunca se vende · se borra en {{days}} días"
     }
   },
   "tieredPricing": {
@@ -412,7 +413,9 @@
     "gsheetsImportFailed": "No se pudo importar desde Google Sheets. Inténtalo de nuevo.",
     "gsheetsImportFailedShared": "No se pudo importar desde Google Sheets. Asegúrate de que la hoja esté compartida con 'Cualquiera con el enlace'.",
     "otherJobsAvailable_many": "{{count}} otros puestos disponibles",
-    "scanFooterPro": "Resultados en {{seconds}} segundos como máximo • Pro: sin límite diario de escaneos"
+    "scanFooterPro": "Resultados en {{seconds}} segundos como máximo • Pro: sin límite diario de escaneos",
+    "handedResume": "Usando el currículum que diste al tablero de empleos.",
+    "handedResumeOther": "Usar otro archivo"
   },
   "faq": {
     "title": "Preguntas Frecuentes",
@@ -446,16 +449,12 @@
         "question": "¿Almacenan los datos de mi currículum?",
         "answer": "Solo por poco tiempo y con fecha de caducidad. Cuando subes o pegas un currículum, su texto se guarda 24 horas para que un pago pueda usarlo, y luego se borra. Tu informe gratuito, que cita líneas de tu currículum, se guarda 7 días para que un nuevo escaneo del mismo archivo con la misma oferta reciba el mismo informe, y luego se borra. Un análisis de pago permanece tras su enlace privado 90 días, salvo que lo borres antes. Solo guardamos un currículum más tiempo cuando tú lo pides: una versión que guardas en tu cuenta, el currículum que eliges para las coincidencias de empleo o un CV que diste a nuestro agente de candidaturas antes de que se desactivara. Nunca lo vendemos. Nuestra página de confianza enumera cada copia y su plazo."
       },
-      "vsChatGPT": {
-        "question": "¿Por qué es mejor que ChatGPT o plantillas de currículum?",
-        "answer": "Resume Booster está diseñado específicamente para optimización ATS con un sistema de puntuación ponderado de 5 categorías, 14 plantillas específicas por industria y feedback calibrado por reclutadores. A diferencia de ChatGPT, obtienes una salida estructurada de 10 secciones sin necesidad de crear prompts. A diferencia de las plantillas, proporcionamos reescrituras personalizadas, análisis de LinkedIn y alineación con descripciones de trabajo. Tu currículum nunca se usa para entrenamiento, y el escaneo gratis lo borra en un máximo de 7 días."
-      },
       "bringYourAgent": {
         "question": "¿Puede usarlo mi propio agente de IA?",
         "answer": "Sí, gratis. Conecta Resume Booster a Claude, ChatGPT o Claude Code, y tu IA podrá buscar en la bolsa de empleo, leer las ofertas completas y ayudarte a postularte en el sitio del empleador; leer la bolsa no requiere clave ni cuenta. Tu IA redacta y tú decides: nunca enviamos una solicitud por ti. Cada oferta y cada búsqueda de la bolsa tiene un control que copia una instrucción para tu IA, y la configuración de cada aplicación está en /agents."
       },
       "howLongBound": {
-        "answer": "Normalmente uno o dos minutos después del pago, y como mucho unos minutos. Se abre en la página a la que te devuelve Stripe, y el enlace privado que te enviamos por correo lo conserva durante 90 días.",
+        "answer": "Se abre tras el pago en la página a la que te devuelve Stripe, y el enlace privado que te enviamos por correo lo conserva durante {{paidDays}} días.",
         "question": "¿Cuánto tarda el análisis?"
       },
       "subscriptionLine": {
@@ -465,7 +464,7 @@
         "answer": "Existen las dos opciones y tú eliges. El Análisis completo de ${{price}} es un pago único que nunca se renueva. Aparte, hay un plan mensual opcional, Pro a ${{proPrice}}/mes: {{proSummary}}. Se renueva cada mes hasta que lo canceles. El análisis del currículum, la bolsa de empleo y conectar tu propia IA siguen siendo gratis en cualquier caso. Nada más te sube de plan automáticamente."
       },
       "vsChatGPTTrue": {
-        "answer": "{{name}} puntúa tu currículum como lo leen los sistemas de seguimiento de candidatos, con una puntuación ponderada en 5 categorías, 14 plantillas por sector y comentarios calibrados con reclutadores. A diferencia de ChatGPT, obtienes el mismo informe estructurado cada vez, sin escribir ningún prompt. A diferencia de las plantillas, obtienes reescrituras de tus propios puntos y alineación con la descripción del puesto. No entrenamos modelos de IA con tu currículum, y el análisis gratuito lo elimina en un plazo de 7 días.",
+        "answer": "{{name}} puntúa tu currículum como lo leen los sistemas de seguimiento de candidatos, con una puntuación en cuatro partes (palabras clave, formato, impacto y contenido), revisiones para {{industries}} sectores y comentarios escritos desde el punto de vista de un reclutador. A diferencia de ChatGPT, obtienes el mismo informe estructurado cada vez, sin escribir ningún prompt. A diferencia de las plantillas, obtienes reescrituras de tus propios puntos y alineación con la descripción del puesto. No entrenamos modelos de IA con tu currículum, y el análisis gratuito lo elimina en un plazo de {{days}} días.",
         "question": "¿Por qué es mejor que ChatGPT o las plantillas de currículum?"
       },
       "whatDoIGetNamed": {
@@ -489,8 +488,8 @@
     "free": "Gratis",
     "ctaText": "Pruébalo Ahora",
     "features": {
-      "atsScoring": "Puntuación ATS de 5 Categorías",
-      "industryTemplates": "14 Plantillas por Industria",
+      "atsScoring": "Puntuación en cuatro partes con desglose",
+      "industryTemplates": "Revisiones para {{n}} sectores",
       "consistentOutput": "Salida Estructurada Consistente",
       "linkedinAnalysis": "Análisis de Perfil LinkedIn",
       "jobAlignment": "Alineación con Descripción de Trabajo",
@@ -747,7 +746,8 @@
       "jurisdictionsCa": "16.2 California",
       "jurisdictionsNv": "16.3 Nevada",
       "contactUs": "17. Contáctanos",
-      "mcp": "Uso de Resume Booster desde tu propia IA"
+      "mcp": "Uso de Resume Booster desde tu propia IA",
+      "jobAlerts": "Alertas de empleo por correo"
     },
     "changeConsent": "Cambiar mi elección sobre analítica"
   },
@@ -799,7 +799,7 @@
   },
   "scanProgress": {
     "title": "Análisis IA en Progreso",
-    "subtitle": "Usando Gemini Pro para máxima precisión",
+    "subtitle": "Leyendo tu currículum, paso a paso",
     "complete": "{{percent}}% completado",
     "live": "En vivo",
     "securityNote": "Tu currículum se borra en un máximo de 7 días y nunca se vende",
@@ -814,7 +814,7 @@
       },
       "ats": {
         "label": "Simulación ATS",
-        "description": "Probando contra 50+ sistemas ATS"
+        "description": "Comprobando cómo leen tu archivo los analizadores"
       },
       "keywords": {
         "label": "Analizando Palabras Clave",
@@ -822,7 +822,7 @@
       },
       "scoring": {
         "label": "Puntuando y Comparando",
-        "description": "Comparando con los mejores candidatos"
+        "description": "Comparando tu puntuación con escaneos reales"
       },
       "ai": {
         "label": "Análisis Profundo IA",
@@ -834,11 +834,9 @@
       }
     },
     "tips": {
-      "numbers": "💡 Consejo: Los CVs con números obtienen 40% más respuestas",
+      "numbers": "💡 Consejo: los reclutadores buscan cifras. Añádelas donde sean ciertas",
       "atsReject": "📊 Las grandes empresas filtran los currículums con software ATS antes de que los lea una persona",
-      "keywords": "🎯 Las palabras clave dirigidas aumentan las coincidencias 3 veces",
-      "actionVerbs": "⚡ Verbos como 'impulsé' y 'lancé' superan a 'gestioné' y 'ayudé'",
-      "placement": "🔑 Los ATS dan más peso a las palabras clave en el primer tercio del CV"
+      "actionVerbs": "⚡ Verbos como 'impulsé' y 'lancé' superan a 'gestioné' y 'ayudé'"
     }
   },
   "lockedInsight": {
@@ -1138,7 +1136,9 @@
       "fontUnreadable": "No se pueden leer las letras de este PDF",
       "fontUnreadableDescription": "Su fuente no corresponde a caracteres reales. Sube un .docx o pega el texto de tu currículum.",
       "unreadCharacters": "Algunos caracteres no se pudieron leer",
-      "unreadCharactersDescription": "Omitimos {{count}} caracteres que este PDF no identifica. Para el análisis más preciso, sube un .docx o pega el texto de tu currículum.",
+      "unreadCharactersDescription_one": "Omitimos {{count}} carácter que este PDF no identifica. Para el análisis más preciso, sube un .docx o pega el texto de tu currículum.",
+      "unreadCharactersDescription_many": "Omitimos {{count}} caracteres que este PDF no identifica. Para el análisis más preciso, sube un .docx o pega el texto de tu currículum.",
+      "unreadCharactersDescription_other": "Omitimos {{count}} caracteres que este PDF no identifica. Para el análisis más preciso, sube un .docx o pega el texto de tu currículum.",
       "checkoutRefusedTitle": "No se pudo iniciar el pago",
       "resumeTooLong": "Currículum demasiado largo para analizar",
       "resumeTooLongDescription": "Este currículum tiene {{length}} caracteres; el análisis gratuito lee hasta {{max}}. Acórtalo (primero los puestos antiguos y las listas largas) y vuelve a analizarlo."
@@ -1224,11 +1224,6 @@
         "title": "Potencial de mejora",
         "description": "Aumento de puntuación estimado posible con la optimización.",
         "whyMatters": "Muestra cuánto margen tienes para superar a otros candidatos."
-      },
-      "industryBenchmark": {
-        "title": "Referencia de la industria",
-        "description": "Compara tu puntuación con otros en tu campo.",
-        "whyMatters": "Conoce tu posición frente a tu competencia directa."
       },
       "timeline": {
         "title": "Cronología de carrera",
@@ -1435,7 +1430,9 @@
       "subtitle": "Secciones editables, vista previa en vivo, exportar a PDF o Word"
     },
     "actionBanner": {
-      "issuesFound": "{{count}} problemas encontrados — corrígelos ahora",
+      "issuesFound_one": "{{count}} problema encontrado — corrígelo ahora",
+      "issuesFound_many": "{{count}} problemas encontrados — corrígelos ahora",
+      "issuesFound_other": "{{count}} problemas encontrados — corrígelos ahora",
       "keyImprovements": "Mejoras clave disponibles",
       "withRole": "Correcciones específicas de {{industry}} para tu currículum de {{role}}",
       "withoutRole": "Correcciones específicas de la industria con puntos reescritos",
@@ -1563,7 +1560,9 @@
       "careerBrand": "• Evaluación de marca personal: posicionamiento actual vs. ideal",
       "careerDescWithRole": "Orientación para negociación salarial, rutas de siguiente rol y puntos de conversación para entrevistas para tu background de {{role}}",
       "careerDescDefault": "Orientación para negociación salarial, rutas de siguiente rol y puntos de conversación para entrevistas para {{industry}}",
-      "kwDescWithStats": "{{count}} palabras clave faltantes encontradas específicas de {{industry}} que los sistemas ATS buscan",
+      "kwDescWithStats_one": "{{count}} palabra clave faltante encontrada específica de {{industry}} que los sistemas ATS buscan",
+      "kwDescWithStats_many": "{{count}} palabras clave faltantes encontradas específicas de {{industry}} que los sistemas ATS buscan",
+      "kwDescWithStats_other": "{{count}} palabras clave faltantes encontradas específicas de {{industry}} que los sistemas ATS buscan",
       "kwDescGood": "Fuerte cobertura de palabras clave para {{industry}} — obtén consejos de fraseología y colocación para que cuenten aún más",
       "kwDescDefault": "Palabras clave faltantes específicas de {{industry}} que los sistemas ATS buscan",
       "kwHard_many": "• {{count}} habilidades técnicas críticas faltantes en tu currículum",
@@ -1641,7 +1640,8 @@
       "openBoardFallbackLive": "Abre la bolsa de empleo en vivo — {{n}}+ vacantes activas ahora, ordenadas según tu currículum",
       "openBoardFallbackPlain": "Abre la bolsa de empleo en vivo — vacantes activas, ordenadas según tu currículum",
       "openBoardNoteLive": "{{n}}+ vacantes activas ahora · guarda búsquedas, sigue empresas, controla tus postulaciones",
-      "openBoardNotePlain": "Vacantes activas · guarda búsquedas, sigue empresas, controla tus postulaciones"
+      "openBoardNotePlain": "Vacantes activas · guarda búsquedas, sigue empresas, controla tus postulaciones",
+      "openBoard": "Abre tu tablero ordenado: cada vacante puntuada según este currículum"
     },
     "nextSteps": {
       "eyebrow": "Próximos pasos",
@@ -2341,7 +2341,7 @@
     "analysisCompleteWithLinkedIn": "Análisis completo + LinkedIn",
     "fullProfileBreakdown": "Tu análisis de perfil completo",
     "resumeBreakdown": "Tu análisis de currículum",
-    "heroSubtitle": "Esto es lo que encontramos y cómo solucionarlo. Aplica estos cambios para aumentar tus posibilidades de entrevista.",
+    "heroSubtitle": "Esto es lo que encontramos y cómo solucionarlo.",
     "experienceLevel": "Nivel {{level}}",
     "linkedInIncluded": "LinkedIn incluido",
     "jdMatchPercent": "{{score}}% de coincidencia con la oferta",
@@ -2491,8 +2491,8 @@
     "actionPlanTip": "Consejo: completa estas tareas en orden. Cada una se basa en la anterior para maximizar el impacto de tu currículum.",
     "analysisProcessing": "Procesando análisis",
     "analysisProcessingDescription": "No pudimos extraer recomendaciones detalladas de tu currículum. Esto puede ocurrir si el formato del currículum es inusual o si hubo un problema durante el procesamiento.",
-    "bottomCta": "¡Aplica estos cambios a tu currículum y observa cómo mejora tu tasa de entrevistas!",
-    "bottomCtaWithLinkedIn": "¡Aplica estos cambios a tu currículum y perfil de LinkedIn y observa cómo mejora tu tasa de entrevistas!",
+    "bottomCta": "Aplica estos cambios a tu currículum y vuelve a escanearlo para comprobarlos.",
+    "bottomCtaWithLinkedIn": "Aplica estos cambios a tu currículum y perfil de LinkedIn y vuelve a escanear para comprobarlos.",
     "analysisSaved": "Este análisis se conserva {{analysisDays}} días y después se borra. Descárgalo en PDF para guardar tu propia copia.",
     "pageCount_many": "{{count}} páginas",
     "enum": {
@@ -2776,7 +2776,12 @@
         "browserLocal": {
           "what": "Un currículum que creas en el sitio (en el creador o en Freelance Boost), un historial de tus escaneos recientes (nombre, puesto y puntuaciones) y tus informes recientes",
           "where": "El almacenamiento local de este navegador, en tu dispositivo",
-          "howLong": "Hasta que se borre: el botón para borrar los datos del navegador en una página de resultados de pago lo borra todo, igual que borrar los datos de este sitio en tu navegador"
+          "howLong": "Hasta que se borre: cerrar sesión en este dispositivo lo borra (si un currículum que creaste o tus datos de Freelance Boost solo están aquí, te preguntamos antes y puedes conservarlos), igual que el botón «Borrar datos del navegador» en una página de resultados de pago y borrar los datos de este sitio en tu navegador"
+        },
+        "boardKept": {
+          "what": "Un currículum que añades en «Comprobar encaje» del tablero de empleos sin iniciar sesión (se guarda sin pulsar nada, para que lo añadas una sola vez)",
+          "where": "El almacenamiento local de este navegador, en tu dispositivo",
+          "howLong": "{{reportDays}} días, o hasta que pulses «Olvidarlo»"
         },
         "ai": {
           "what": "El texto de tu currículum, mientras se redacta un informe",
@@ -2784,9 +2789,9 @@
           "howLong": "Se envía solo para generar tu informe, según las condiciones de ese proveedor"
         },
         "email": {
-          "what": "Un informe que te envías por correo, el análisis de pago que te enviamos y los correos del plan de mejoras que aceptes",
-          "where": "Tu bandeja de entrada, a través de nuestro proveedor de correo; los correos programados del plan esperan en nuestra cola de envío",
-          "howLong": "Los correos programados salen a lo largo de 14 días; darte de baja cancela el resto"
+          "what": "Un informe que te envías por correo y el análisis de pago que te enviamos",
+          "where": "Tu bandeja de entrada, a través de nuestro proveedor de correo",
+          "howLong": "En tu bandeja de entrada mientras los conserves"
         },
         "paid": {
           "what": "Un análisis de pago, que cita tu currículum",
@@ -2806,7 +2811,7 @@
         "agent": {
           "what": "El CV que das al agente de candidaturas: el archivo y su texto",
           "where": "Almacenamiento privado que solo tú y el agente pueden leer",
-          "howLong": "El agente de candidaturas está desactivado y no lo envía a nadie. Un CV que le diste antes se conserva hasta que elimines tu cuenta o pidas que lo borremos: eliminar tu cuenta borra el texto; escribe a {{email}} para que borremos el archivo."
+          "howLong": "El agente de candidaturas está desactivado y no lo envía a nadie. Un CV que le diste antes se conserva hasta que elimines tu cuenta, lo que borra el texto y el archivo; para que los borremos sin eliminar tu cuenta, escribe a {{email}}."
         },
         "payment": {
           "what": "Tu pago",
@@ -2816,7 +2821,7 @@
         "shortlist": {
           "what": "Currículums de candidatos que una empresa evalúa con Shortlist",
           "where": "La cuenta de esa empresa, como texto anonimizado",
-          "howLong": "Hasta que la empresa los elimine"
+          "howLong": "Hasta que el empleador elimine al candidato, el puesto o su cuenta; lo que siga guardado cuatro años después de subirse se elimina"
         }
       },
       "footnote": "El borrado se ejecuta cada 15 minutos en el almacén temporal y cada hora en la caché de informes, la caché de IA y los análisis de pago. Si quieres que se borre algo antes, escribe a {{email}}."
@@ -2824,8 +2829,8 @@
     "transparentScoringTitle": "Puntuación de IA transparente",
     "transparentScoringSubtitle": "Creemos en la transparencia total. Ve exactamente cómo nuestra IA analiza los currículums, qué factores consideramos y cómo se calculan las puntuaciones.",
     "viewMethodology": "Ver nuestra metodología",
-    "realResultsTitle": "Resultados reales, mejoras reales",
-    "realResultsSubtitle": "Mira cómo nuestra IA transforma viñetas vagas en logros poderosos y cuantificados.",
+    "realResultsTitle": "Cómo se ve una reescritura",
+    "realResultsSubtitle": "Tres ejemplos inventados del tipo de reescritura que sugiere el análisis. Sus cifras son inventadas: pon solo cifras que sean ciertas para ti.",
     "trustedByTitle": "Con la confianza de candidatos en grandes empresas",
     "trustedBySubtitle": "Profesionales de empresas líderes usan Resume Booster para conseguir el trabajo de sus sueños.",
     "ctaTitle": "¿Listo para mejorar tu currículum?",
@@ -3091,7 +3096,7 @@
     },
     "atsIssues": {
       "tablesDetected": "Tablas detectadas",
-      "tablesImpact": "Puede interrumpir el análisis en el 60 % de los sistemas ATS",
+      "tablesImpact": "Las tablas suelen romper la lectura",
       "graphicsUsed": "Gráficos/iconos utilizados",
       "graphicsImpact": "Serán ignorados o causarán errores",
       "nonStandardHeaders": "Encabezados de sección no estándar",
@@ -3216,11 +3221,11 @@
     "crafting": "Generando comentarios personalizados..."
   },
   "aiGenerationProgress": {
-    "title": "GPT-5 está trabajando",
+    "title": "La IA está trabajando",
     "generating": "Generando {{productName}}",
     "steps": {
       "analyzingTitle": "Analizando currículum",
-      "analyzingDesc": "GPT-5 está leyendo tu experiencia y habilidades",
+      "analyzingDesc": "Leyendo tu experiencia y habilidades",
       "optimizingTitle": "Optimizando para ATS",
       "optimizingDesc": "Agregando palabras clave y mejorando el formato",
       "generatingTitle": "Generando contenido",
@@ -3229,7 +3234,7 @@
       "finalizingDesc": "Controles de calidad y formato"
     },
     "complete": "{{progress}}% completado",
-    "quality": "Usando GPT-5 para máxima calidad",
+    "quality": "Escrito con IA",
     "secure": "Tus datos se procesan de forma segura"
   },
   "atsDefenseResults": {
@@ -3380,7 +3385,9 @@
     "gapsByCategory": "Brechas por categoría",
     "gapCount_one": "({{count}} brecha)",
     "gapCount_other": "({{count}} brechas)",
-    "topActions": "Las {{count}} principales acciones para mejorar tu coincidencia",
+    "topActions_one": "{{count}} acción principal para mejorar tu coincidencia",
+    "topActions_many": "Las {{count}} principales acciones para mejorar tu coincidencia",
+    "topActions_other": "Las {{count}} principales acciones para mejorar tu coincidencia",
     "addSkill": "Agregar \"{{skill}}\"",
     "copySuggestion": "Copiar sugerencia",
     "technical": "Habilidades técnicas",
@@ -3534,7 +3541,7 @@
     "copied": "Copiado",
     "error": "Error de generación",
     "waiting": "Esperando contenido...",
-    "gpt5Writing": "GPT-5 está escribiendo..."
+    "gpt5Writing": "La IA está escribiendo..."
   },
   "notFound": {
     "code": "404",
@@ -3564,9 +3571,11 @@
     "dropHere": "Suelta tu currículum aquí",
     "supported": "Compatible con PDF, DOCX o TXT",
     "browseFiles": "Explorar archivos",
+    "removeFile": "Eliminar archivo",
     "extracting": "Extrayendo texto...",
     "readyToAnalyze": "¡Listo para analizar!",
     "pastePlaceholder": "Pega aquí el contenido de tu currículum...\n\nIncluye tu experiencia laboral, habilidades y educación.",
+    "chars": "caracteres",
     "extractingBtn": "Extrayendo...",
     "generateAnalysis": "Generar análisis",
     "readyInSeconds": "Tu análisis estará listo en segundos",
@@ -3846,22 +3855,29 @@
       "product": "Producto",
       "marketing": "Marketing y comunicación",
       "sales": "Ventas y alianzas",
-      "customer": "Éxito y soporte al cliente",
+      "customer": "Atención al cliente y soporte",
       "finance": "Finanzas y contabilidad",
       "legal": "Legal y cumplimiento",
-      "people_hr": "Personas y selección",
+      "people_hr": "RR. HH. y selección",
       "operations": "Operaciones y logística",
       "healthcare": "Salud y clínica",
       "science": "Ciencia e investigación",
       "education": "Educación",
       "hospitality_retail": "Hostelería y retail",
-      "security": "Seguridad y confianza",
+      "security": "Seguridad y ciberseguridad",
       "admin": "Administración",
       "other": "Otros"
     },
     "signInToSaveTitle": "Inicia sesión para seguir empleos",
     "signInToSave": "Los empleos y búsquedas guardados viven en tu cuenta gratuita.",
     "jobSaved": "Guardado en tu registro de candidaturas",
+    "jobSavedDevice": "Guardado en este dispositivo",
+    "jobSavedDeviceDesc": "Inicia sesión cuando quieras para conservarlo en tu registro de candidaturas.",
+    "alertCannotCarry": "Esta alerta no puede incluir: {{filters}}. Puede enviarte empleos que esta página deja fuera.",
+    "zeroAlertUncarried": "Puede que esta búsqueda esté vacía por {{filters}}, que una alerta por correo no puede incluir, así que la alerta puede enviar empleos que esta página deja fuera.",
+    "deviceSavesAsk": "Empleos guardados en este dispositivo sin iniciar sesión: {{n}}. ¿Añadirlos a tu registro de candidaturas?",
+    "deviceSavesAdd": "Añadir",
+    "deviceSavesNotNow": "Ahora no",
     "saveAskTitle": "¿Guardar esta oferta en tu registro de candidaturas?",
     "saveAskBody": "Tu registro gratuito guarda a qué te postulaste, dónde y cuándo. No se guarda nada hasta que tú lo decidas.",
     "saveAskSave": "Guardar en mi registro",
@@ -3880,7 +3896,7 @@
     "freshWeek": "Esta semana",
     "fitRankingCta": "Ordenar por mi encaje",
     "fitRankingOn": "Ordenado por tu encaje",
-    "fitRankingNote": "Cobertura determinista de palabras clave frente a tu currículum escaneado — las ofertas sin descripción almacenada no muestran puntuación.",
+    "fitRankingNote": "Ordenado por la puntuación de afinidad por palabras clave con tu currículum escaneado — las ofertas sin descripción almacenada no muestran puntuación.",
     "fitBadge": "encaje {{pct}}%",
     "fitNeedsResumeTitle": "Escanea tu currículum primero",
     "fitNeedsResume": "Haz el escaneo gratuito (o guarda una versión en tu cuenta) y el tablón podrá ordenar cada oferta según tu encaje.",
@@ -3890,7 +3906,6 @@
     "matchStrong": "Buena coincidencia",
     "matchPossible": "Coincidencia posible",
     "matchStretch": "Poco probable",
-    "matchCoverage": "El {{pct}}% de las palabras clave reconocidas de esta oferta ya están en tu currículum",
     "allCountries": "Todos los países",
     "countryTip": "País extraído del texto de ubicación de cada oferta — las que no podemos ubicar se excluyen con este filtro activo, nunca se adivina.",
     "freshHint": "Solo cuenta fechas de publicación indicadas por la empresa",
@@ -3990,7 +4005,7 @@
     "fitTermsSearched": "«{{role}}» viene de tu currículum — bórralo para ver todo.",
     "fitTermsAvailable": "De tu currículum:",
     "dropFailed": "No se pudo leer ese archivo. El escaneo completo maneja formatos más difíciles.",
-    "dropRateLimited": "Demasiados análisis desde esta red por ahora: vuelve a intentarlo en una hora o inicia sesión.",
+    "dropRateLimited": "Demasiados análisis desde esta red por ahora: vuelve a intentarlo en una hora.",
     "dropTooShort": "No pudimos leer suficiente texto de ese archivo — prueba el escáner completo.",
     "dropTooLarge": "Ese archivo supera los 10 MB — exporta una copia más ligera e inténtalo de nuevo.",
     "nlHintTip": "Entiende sueldo, remoto, fechas, campos y 'empresas que realmente contratan' — convierte tu frase en filtros reales.",
@@ -4004,7 +4019,7 @@
     "verdictGo": "Vale la pena aplicar ya",
     "verdictCaution": "Aplica con expectativas",
     "verdictNeutral": "Lo que dicen los datos",
-    "takedownsLast24h": "{{n}} puestos cubiertos o cerrados en las últimas 24 horas",
+    "takedownsLast24h": "{{n}} ofertas retiradas por sus empresas en las últimas 24 horas, quitadas del tablón para mantenerlo actualizado",
     "recheckLine": "feed mediano re-verificado hace {{m}} min",
     "chipWeek": "Esta semana",
     "chipRemote": "Remoto",
@@ -4189,13 +4204,15 @@
     "discWorkMode2": "{{shown}} de estas empresas indican dónde se trabaja. Otras {{hidden}} vacantes cumplen todo lo demás pero no llevan modalidad indicada: la empresa no dijo nada, o dijo dos cosas distintas y no elegimos por ella. Por eso este filtro las oculta.",
     "discShowAll": "Mostrarlas también",
     "discCategory": "Aparte, {{hidden}} vacantes de todo el tablero tienen un título que no indica a qué área pertenecen, así que ningún filtro de área puede alcanzarlas.",
-    "fuzzyExtraLine": "Pocas coincidencias exactas para «{{q}}»: se incluyen {{count}} títulos aproximados abajo, etiquetados.",
+    "fuzzyExtraLine_one": "Pocas coincidencias exactas para «{{q}}»: se incluye {{count}} título aproximado abajo, etiquetado.",
+    "fuzzyExtraLine_many": "Pocas coincidencias exactas para «{{q}}»: se incluyen {{count}} títulos aproximados abajo, etiquetados.",
+    "fuzzyExtraLine_other": "Pocas coincidencias exactas para «{{q}}»: se incluyen {{count}} títulos aproximados abajo, etiquetados.",
     "closeMatchChip": "coincidencia aproximada",
     "zeroAlertHint": "Cada día llegan nuevas ofertas. Recibe un correo cuando aparezcan puestos que coincidan con esta búsqueda:",
     "zeroAlertCta": "Avisarme cuando exista",
-    "deadLinkKnown": "«{{title}}»{{at}} ya no está activa: se cubrió o se retiró.",
+    "deadLinkKnown": "«{{title}}»{{at}} ya no está publicada: el empleador la retiró o se cerró.",
     "deadLinkAt": "en",
-    "deadLinkUnknown": "La oferta de ese enlace ya no está activa: se cubrió o se retiró.",
+    "deadLinkUnknown": "La oferta de ese enlace ya no está publicada: el empleador la retiró o se cerró.",
     "unlistedLink": "La oferta de ese enlace ya no figura en este portal. Eso no dice nada del empleador: puede seguir abierta en su propio sitio.",
     "unlistedLinkDesc": "Leer la última descripción que guardamos",
     "deepLinkFailed": "No pudimos cargar la oferta de ese enlace ahora mismo.",
@@ -4312,8 +4329,12 @@
     "skillUnlockPlain": "falta en {{n}} de estas publicaciones.",
     "skillUnlockCta": "¿La tienes? Agrégala a tu currículum con honestidad →",
     "updating": "actualizando…",
-    "hiddenCount": "{{count}} ocultas",
-    "hiddenByViews": "{{count}} ocultas por {{views}}",
+    "hiddenCount_one": "{{count}} oculta",
+    "hiddenCount_many": "{{count}} ocultas",
+    "hiddenCount_other": "{{count}} ocultas",
+    "hiddenByViews_one": "{{count}} oculta por {{views}}",
+    "hiddenByViews_many": "{{count}} ocultas por {{views}}",
+    "hiddenByViews_other": "{{count}} ocultas por {{views}}",
     "restoreHidden": "restaurar",
     "benchmarkTip": "Mediana de los pisos anualizados que las propias empresas publican (tarifas por hora y mensuales anualizadas), calculada solo sobre la moneda declarada dominante en este sector — nunca convertida, nunca mezclada. En vivo desde este tablero — no es una encuesta ni una estimación.",
     "benchmarkLine": "Salario anunciado en este sector: piso mediano {{symbol}}{{median}} ({{currency}}) — de {{n}} publicaciones aquí que declaran salario",
@@ -4464,7 +4485,9 @@
     "a11yLoading": "Cargando ofertas…",
     "a11yError": "No se pudieron cargar las ofertas. Inténtalo de nuevo.",
     "a11yNoResults": "Ninguna oferta coincide con estos filtros.",
-    "a11yResults": "{{count}} ofertas mostradas.",
+    "a11yResults_one": "{{count}} oferta mostrada.",
+    "a11yResults_many": "{{count}} ofertas mostradas.",
+    "a11yResults_other": "{{count}} ofertas mostradas.",
     "experienceFieldLabel": "Nivel de experiencia",
     "salaryFieldLabel": "Salario mínimo indicado",
     "companyFieldLabel": "Empleador",
@@ -4564,13 +4587,13 @@
     "fieldCurveCompare": "El {{gone}}% de las vacantes de {{field}} salen del tablón en {{d}} días — el {{fillPct}}% retiradas definitivamente, el resto republicadas. Medido sobre {{n}} vacantes en los últimos {{window}} días.",
     "fillCoverageQualifier": "Sobre el {{pct}}% de estas vacantes que llevan una fecha de publicación de la propia empresa.",
     "fieldMedianCensored": "No vimos que la mitad de ellas se retirara dentro de {{d}} días, así que no hay una cifra típica que dar.",
-    "fieldMedian": "La mitad de estos puestos se cubren para el día {{d}}.",
+    "fieldMedian": "La mitad de estos puestos se retiraron definitivamente para el día {{d}}.",
     "employerOutlivedCurve": "Eso es más de lo que esta empresa suele dejar una vacante publicada: el {{gone}}% de sus vacantes sale del tablón en {{d}} días — el {{fillPct}}% retiradas definitivamente ({{lo}}–{{hi}}%), el resto republicadas.",
     "employerOutlivedCurveBasis": "Medido sobre {{n}} de sus vacantes a lo largo de {{tracking}} días de seguimiento.",
     "fillCurveLine": "El {{gone}}% de las vacantes de este campo salen del tablón en {{d}} días — el {{fillPct}}% retiradas definitivamente ({{lo}}–{{hi}}%), el resto republicadas. Medido sobre {{n}} vacantes en los últimos {{window}} días.",
     "hhFillRate": "El {{pct}}% de sus vacantes se retira en {{d}} días ({{lo}}–{{hi}}% arriba o abajo), medido sobre {{n}} vacantes.",
     "hhMedianCensored": "No vimos que la mitad de ellas se retirara dentro de {{d}} días, así que no hay una cifra típica que dar.",
-    "hhMedian": "La mitad de estos puestos se cubren para el día {{d}}.",
+    "hhMedian": "La mitad de estos puestos se retiraron definitivamente para el día {{d}}.",
     "hhPaceThin": "Aún no han terminado suficientes vacantes de esta empresa para decir a qué ritmo se mueve — {{d}} días de seguimiento hasta ahora.",
     "hhPaceThinUntracked": "Aún no han terminado suficientes vacantes de esta empresa para decir a qué ritmo se mueve.",
     "hhGate": {
@@ -4665,6 +4688,10 @@
     "companySeoTitleCountShort": "Empleos en {{company}}: {{n}} vacantes",
     "companySeoTitleShort": "Empleos en {{company}}",
     "companySeoDescriptionCount": "{{n}} vacantes en {{company}}, leídas de su propio sistema de contratación. Comprueba gratis el encaje de tu currículum antes de postularte.",
+    "companySeoTitleCountField": "Empleos en {{company}}: {{n}} vacantes en {{field}}",
+    "companySeoTitleCountFieldMore": "Empleos en {{company}}: {{n}} vacantes en {{field}} y más",
+    "companySeoDescriptionFacts": "{{n}} vacantes en {{company}}, contadas el {{day}}. Áreas principales: {{fields}}. Leídas de su propio sistema de contratación.",
+    "companySeoDescriptionFactsCountries": "{{n}} vacantes en {{company}}, contadas el {{day}}. Áreas principales: {{fields}}. Países principales: {{countries}}. Leídas de su propio sistema de contratación.",
     "agencySeoTitleCount": "Empleos en {{company}}: {{n}} puestos publicados por una agencia de empleo",
     "agencySeoTitleCountShort": "Empleos en {{company}}: {{n}} puestos",
     "agencySeoTitle": "Empleos en {{company}}: puestos publicados por una agencia de empleo",
@@ -4676,6 +4703,13 @@
     "landerSeoDescriptionLeadCount": "{{exact}} vacantes de {{category}} en vivo, {{countsDay}}",
     "landerSeoDescriptionBoards": ", de {{boards}} bolsas de empleo de empresas",
     "landerSeoDescriptionTail": ", cada una leída del sistema de contratación que la publicó.",
+    "landerSeoTitleCountRoles": "{{n}} empleos de {{category}}: {{roles}} y más",
+    "landerSeoTitleRoles": "Empleos de {{category}}: {{roles}} y más",
+    "landerSeoTitleShort": "Empleos de {{category}} en vivo",
+    "landerSeoDescriptionRoles": ", incluidos puestos de {{roles}}",
+    "seoTitleCountBoards": "{{n}} empleos en vivo de {{boards}} bolsas de empleo de empresas",
+    "seoPhraseAsOf": "{{phrase}} ({{asOf}})",
+    "seoDescriptionShort": "Explora {{phrase}}, cada una leída del sistema de contratación que la publicó.",
     "seoTitleCount": "Bolsa de empleo en vivo — {{n}} vacantes directas de las páginas de empleo de las empresas",
     "seoPhrase": "vacantes en vivo de las propias bolsas de empleo de las empresas",
     "seoPhraseCount": "{{n}} vacantes en vivo",
@@ -4686,7 +4720,173 @@
     "relatedUnavailable": "Las vacantes que mencionan tu búsqueda solo en la descripción no se pudieron buscar en este momento, así que no se cuentan ni aparecen aquí. Vuelve a intentarlo en un momento.",
     "watchNameBoards": "Nuevas vacantes en portales llamados «{{token}}»",
     "watchSavedBoards": "Siguiendo los portales llamados «{{token}}»",
-    "watchExistsBoards": "Ya sigues los portales llamados «{{token}}»."
+    "watchExistsBoards": "Ya sigues los portales llamados «{{token}}».",
+    "cityLanderSeoTitleCount": "{{n}} empleos de {{category}} en {{place}}",
+    "cityLanderSeoTitleRoles": "Empleos de {{category}} en {{place}}: {{roles}} y más",
+    "cityLanderSeoTitle": "Empleos de {{category}} en {{place}}",
+    "cityLanderSeoDescriptionCount": "{{exact}} vacantes de {{category}} en vivo en {{place}}, {{countsDay}}, cada una leída del sistema de contratación que la publicó.",
+    "cityLanderSeoDescription": "Vacantes de {{category}} en vivo en {{place}}, cada una leída del sistema de contratación que la publicó. Revisa gratis tu currículum antes de postularte.",
+    "cityLanderH1": "Empleos de {{category}} en {{place}}",
+    "cityLanderCountLine": "{{exact}} vacantes de {{category}} en vivo en {{place}}, contadas el {{day}}. Cada una se lee del sistema de contratación que la publicó, y te postulas en el sitio del propio empleador.",
+    "cityLanderThin": "Vacantes de {{category}} que coincidían con {{place}} cuando se contó esta página ({{day}}): {{exact}}. La página del área y el tablón en vivo tienen todas las vacantes.",
+    "cityLanderUncounted": "Las vacantes de aquí no se han contado recientemente. Busca en el tablón en vivo empleos de {{category}} en {{place}}.",
+    "cityLanderTowns": "Coincidencia con el lugar indicado en cada vacante: {{city}} y las localidades cercanas que el tablón cuenta con ella ({{towns}}).",
+    "cityLanderNewest": "Las {{shown}} más recientes",
+    "cityLanderMatched": "Vacantes que coincidieron",
+    "cityLanderPosted": "publicada el {{day}}",
+    "cityLanderSeeAll": "Ver las {{exact}} en el tablón en vivo, con todos los filtros",
+    "cityLanderSearch": "Buscar en el tablón en vivo empleos de {{category}} en {{place}}",
+    "cityLanderFieldLink": "Todos los empleos de {{category}}, en cualquier lugar",
+    "cityLanderOtherFields": "Otras áreas en {{place}}",
+    "cityLanderOtherCities": "Empleos de {{category}} en otras ciudades",
+    "cityLanderByCity": "Empleos de {{category}} cerca de ti, por ciudad",
+    "cityLanderCrumbBoard": "Tablón de empleo",
+    "cityLanderCrumbField": "Empleos de {{category}}",
+    "cityLanderCounted": "contadas el {{day}}",
+    "cityLanderLoading": "Leyendo las vacantes…",
+    "hubs": {
+      "floor": "El tablero dejó de contar en {{cap}}, así que {{exact}} es un mínimo, no un recuento.",
+      "coverage": "{{share}} de las ofertas del tablero indican esto (medido el {{day}}); las demás quedan fuera, nunca se adivinan.",
+      "newest": "Las {{shown}} más recientes, alternando entre empleadores",
+      "thin": "Ofertas que coincidían cuando se contó esta página ({{day}}): {{exact}}. El tablero en vivo tiene todas las ofertas.",
+      "uncounted": "Las ofertas de aquí no se han contado recientemente. El tablero en vivo tiene todas las ofertas.",
+      "unfiltered": "El tablero aún no aplica este filtro, así que esta página no muestra nada: una lista sin el filtro no sería lo que esta página dice ser.",
+      "search": "Buscar en el tablero en vivo",
+      "employers": "Los miembros que tenemos: {{names}}.",
+      "other": "Otras formas de buscar",
+      "entryIndex": "Quién contrata a personas al inicio de su carrera: el Entry-Level Index",
+      "widget": "Pon esta lista en tu propio sitio con el widget de la bolsa de empleo",
+      "remote": {
+        "seoTitle": "Empleos remotos en EE. UU., de las bolsas de los empleadores",
+        "seoTitleCount": "{{n}} empleos remotos en EE. UU.",
+        "seoDescription": "Empleos remotos en empresas de EE. UU., cada uno una oferta que dice ser remota, leída del sistema de contratación que la publicó.",
+        "seoDescriptionCount": "{{exact}} ofertas remotas activas en empresas de EE. UU., {{countsDay}}, cada una una oferta que dice ser remota.",
+        "h1": "Empleos remotos en EE. UU.",
+        "countLine": "{{exact}} ofertas activas en EE. UU. dicen ser remotas, contadas el {{day}}. Cada una se lee del sistema de contratación que la publicó, y te postulas en el sitio del propio empleador.",
+        "means": "Remoto aquí significa que la propia oferta lo dice, en su modalidad o en su lugar indicado. Una oferta que dice híbrida o presencial no está aquí, ni tampoco una que no lo dice: no se adivina nada."
+      },
+      "entryLevel": {
+        "seoTitle": "Empleos de nivel inicial en EE. UU., de los empleadores",
+        "seoTitleCount": "{{n}} empleos de nivel inicial en EE. UU.",
+        "seoDescription": "Empleos de nivel inicial en EE. UU.: ofertas que piden dos años de experiencia o menos, o con título de nivel inicial, junior, graduado o prácticas.",
+        "seoDescriptionCount": "{{exact}} ofertas de nivel inicial activas en EE. UU., {{countsDay}}: dos años de experiencia o menos, o junior o prácticas.",
+        "h1": "Empleos de nivel inicial en EE. UU.",
+        "countLine": "{{exact}} ofertas de nivel inicial activas en EE. UU., contadas el {{day}}. Cada una se lee del sistema de contratación que la publicó, y te postulas en el sitio del propio empleador.",
+        "means": "Nivel inicial aquí significa que la oferta pide dos años de experiencia o menos o, si no indica años, su título o el sistema de contratación del empleador la llama nivel inicial, junior, graduado, trainee, prácticas o aprendiz. Una oferta que no lo dice no está aquí."
+      },
+      "partTime": {
+        "seoTitle": "Empleos a tiempo parcial en EE. UU., de los empleadores",
+        "seoTitleCount": "{{n}} empleos a tiempo parcial en EE. UU.",
+        "seoDescription": "Empleos a tiempo parcial en EE. UU., cada uno una oferta que el sistema de contratación del empleador marca como tiempo parcial.",
+        "seoDescriptionCount": "{{exact}} ofertas a tiempo parcial activas en EE. UU., {{countsDay}}, cada una marcada así por el propio sistema del empleador.",
+        "h1": "Empleos a tiempo parcial en EE. UU.",
+        "countLine": "{{exact}} ofertas a tiempo parcial activas en EE. UU., contadas el {{day}}. Cada una se lee del sistema de contratación que la publicó, y te postulas en el sitio del propio empleador.",
+        "means": "Tiempo parcial aquí significa que el propio sistema de contratación del empleador marca el puesto como tiempo parcial u ocasional. Un puesto marcado como tiempo completo, contrato o temporal no está aquí, ni uno sin tipo: no se adivina nada."
+      },
+      "secondChance": {
+        "seoTitle": "Empleos en miembros de la Second Chance Business Coalition",
+        "seoTitleCount": "{{n}} empleos en miembros de la SCBC",
+        "seoDescription": "Empleos abiertos en EE. UU. en miembros de la Second Chance Business Coalition. Un compromiso de la empresa, no una promesa sobre un puesto.",
+        "seoDescriptionCount": "{{exact}} ofertas activas en EE. UU. en miembros de la Second Chance Business Coalition, {{countsDay}}. Un compromiso de la empresa.",
+        "h1": "Empleos en miembros de la Second Chance Business Coalition",
+        "countLine": "{{exact}} ofertas activas en EE. UU. en los miembros de la coalición que tenemos, contadas el {{day}}. Cada una se lee del sistema de contratación que la publicó, y te postulas en el sitio del propio empleador.",
+        "means": "Cada empleador aquí es miembro de la Second Chance Business Coalition, cuyos miembros se comprometen a ampliar las oportunidades de empleo para personas con antecedentes penales (lista de miembros revisada el {{checked}}). Se trata de la empresa, no de un puesto concreto: puede haber una verificación de antecedentes, y la ley federal de EE. UU. prohíbe a bancos y aseguradoras emplear a personas con ciertas condenas sin el consentimiento de un regulador."
+      },
+      "noDegree": {
+        "seoTitle": "Empleos donde el empleador dice que no se necesita título",
+        "seoTitleCount": "{{n}} empleos sin título requerido",
+        "seoDescription": "Empleos en EE. UU. cuyo empleador dice en la oferta que no se necesita título, como un diploma de secundaria o experiencia equivalente.",
+        "seoDescriptionCount": "{{exact}} ofertas activas en EE. UU. cuyo empleador dice que no se necesita título, {{countsDay}}, según la propia oferta.",
+        "h1": "Empleos donde el empleador dice que no se necesita título",
+        "countLine": "{{exact}} ofertas activas en EE. UU. cuyo empleador dice que no se necesita título, contadas el {{day}}. Cada una se lee del sistema de contratación que la publicó, y te postulas en el sitio del propio empleador.",
+        "means": "Sin título aquí significa que el empleador lo dice con sus palabras: \"no degree required\", \"high school diploma or equivalent\" o experiencia en lugar de un título. Una oferta que no lo dice no está aquí."
+      }
+    },
+    "cityPage": {
+      "seoTitle": "Empleos en {{place}}",
+      "seoTitleCount": "{{n}} empleos en {{place}}",
+      "seoTitleFields": "{{n}} empleos en {{place}}: {{fields}} y más",
+      "seoDescription": "Vacantes en vivo en {{place}} de los sistemas de contratación de los propios empleadores: las más recientes, las áreas principales y quién contrata más.",
+      "seoDescriptionCount": "{{exact}} vacantes en vivo en {{place}}, {{countsDay}}: las más recientes, las áreas principales y quién contrata más.",
+      "h1": "Empleos en {{place}}",
+      "crumb": "{{place}}",
+      "counted": "contadas el {{day}}",
+      "countLine": "{{exact}} vacantes en vivo en {{place}}, contadas el {{day}}. Cada una se lee del sistema de contratación que la publicó, y te postulas en el sitio del propio empleador.",
+      "floor": "El tablón dejó de contar en {{exact}}, así que es un mínimo, no un recuento.",
+      "towns": "Coincidencia con el lugar indicado en cada vacante: {{city}} y las localidades cercanas que el tablón cuenta con ella ({{towns}}).",
+      "places": "Dónde están las {{sampled}} vacantes más recientes",
+      "placeItem": "{{town}}: {{n}}",
+      "fields": "Áreas principales en {{place}}",
+      "fieldsNote": "Vacantes en cada área, contadas el {{day}} con el propio filtro de área del tablón para {{place}}. Una vacante que el tablón no clasifica en ningún área está en el total, no aquí.",
+      "fieldItem": "{{category}}: {{exact}}",
+      "fieldPage": "Empleos de {{category}} en {{place}}",
+      "fieldSearch": "Empleos de {{category}} en {{place}} en el tablón en vivo",
+      "employers": "Empleadores con más de las {{sampled}} vacantes más recientes",
+      "employerItem": "{{name}}: {{n}} de ellas",
+      "newest": "Las {{shown}} más recientes, alternando entre empleadores",
+      "matched": "Vacantes que coincidieron",
+      "posted": "publicada el {{day}}",
+      "seeAll": "Ver las {{exact}} en el tablón en vivo, con todos los filtros",
+      "search": "Buscar empleos en {{place}} en el tablón en vivo",
+      "thin": "Vacantes que coincidían con {{place}} cuando se contó esta página ({{day}}): {{exact}}. El tablón en vivo tiene todas las vacantes.",
+      "uncounted": "Las vacantes de aquí no se han contado recientemente. Busca empleos en {{place}} en el tablón en vivo.",
+      "unfiltered": "El tablón no confirmó que buscó en {{place}} en el último recuento de esta página, así que no muestra nada: una lista de otro lugar no sería lo que esta página dice ser.",
+      "otherCities": "Empleos en otras ciudades",
+      "byCity": "Empleos por ciudad",
+      "allInCity": "Todos los empleos en {{place}}",
+      "loading": "Leyendo las vacantes…"
+    },
+    "townPage": {
+      "seoTitle": "Empleos en {{place}}",
+      "seoTitleCount": "{{n}} empleos en {{place}}",
+      "seoTitleFields": "{{n}} empleos en {{place}}: {{fields}} y más",
+      "seoDescription": "Vacantes en vivo en {{place}}, cerca de {{metro}}, de los sistemas de contratación de los propios empleadores: las más recientes, las áreas principales y quién contrata más.",
+      "seoDescriptionCount": "{{exact}} vacantes en vivo en {{place}}, cerca de {{metro}}, {{countsDay}}: las más recientes, las áreas principales y quién contrata más.",
+      "nearbyTowns": "Localidades cerca de {{city}}",
+      "otherTowns": "Otras localidades cerca de {{city}}",
+      "zipNote": "{{n}} de ellas indican solo un código postal (ZIP): cada una se ubica en {{place}} según la tabla de códigos ZIP y localidades de 2020 de la Oficina del Censo de EE. UU."
+    },
+    "cityHubPage": {
+      "remote": {
+        "seoTitle": "Empleos remotos en {{place}}",
+        "seoTitleCount": "{{n}} empleos remotos en {{place}}",
+        "seoDescription": "Empleos remotos en empleadores de {{place}}, cada uno una oferta que dice ser remota, leída del sistema de selección que la publicó.",
+        "seoDescriptionCount": "{{exact}} ofertas remotas activas en empleadores de {{place}}, {{countsDay}}, cada una una oferta que dice ser remota.",
+        "h1": "Empleos remotos en {{place}}",
+        "countLine": "{{exact}} ofertas activas en {{place}} dicen ser remotas, contadas el {{day}}. Cada una se lee del sistema de selección que la publicó, y usted postula en el sitio del empleador.",
+        "byCity": "Empleos remotos por ciudad"
+      },
+      "entryLevel": {
+        "seoTitle": "Empleos para principiantes en {{place}}",
+        "seoTitleCount": "{{n}} empleos para principiantes en {{place}}",
+        "seoDescription": "Empleos para principiantes en {{place}}: ofertas que piden dos años de experiencia o menos, o tituladas junior, recién graduado o prácticas.",
+        "seoDescriptionCount": "{{exact}} ofertas para principiantes activas en {{place}}, {{countsDay}}: dos años de experiencia o menos, o tituladas junior o prácticas.",
+        "h1": "Empleos para principiantes en {{place}}",
+        "countLine": "{{exact}} ofertas para principiantes activas en {{place}}, contadas el {{day}}. Cada una se lee del sistema de selección que la publicó, y usted postula en el sitio del empleador.",
+        "byCity": "Empleos para principiantes por ciudad"
+      },
+      "partTime": {
+        "seoTitle": "Empleos a tiempo parcial en {{place}}",
+        "seoTitleCount": "{{n}} empleos a tiempo parcial en {{place}}",
+        "seoDescription": "Empleos a tiempo parcial en {{place}}, cada uno una oferta que el sistema de selección del empleador indica como tiempo parcial.",
+        "seoDescriptionCount": "{{exact}} ofertas a tiempo parcial activas en {{place}}, {{countsDay}}, cada una indicada como tiempo parcial por el sistema del empleador.",
+        "h1": "Empleos a tiempo parcial en {{place}}",
+        "countLine": "{{exact}} ofertas a tiempo parcial activas en {{place}}, contadas el {{day}}. Cada una se lee del sistema de selección que la publicó, y usted postula en el sitio del empleador.",
+        "byCity": "Empleos a tiempo parcial por ciudad"
+      },
+      "secondChance": {
+        "seoTitle": "Empleos en miembros de la Second Chance Coalition en {{place}}",
+        "seoTitleCount": "{{n}} empleos en miembros de la Second Chance Coalition en {{place}}",
+        "seoDescription": "Ofertas en {{place}} de miembros de la Second Chance Business Coalition. Un compromiso de la empresa, no una promesa sobre un empleo concreto.",
+        "seoDescriptionCount": "{{exact}} ofertas activas en {{place}} de miembros de la Second Chance Business Coalition, {{countsDay}}. Un compromiso de la empresa, no una promesa sobre un empleo.",
+        "h1": "Empleos en miembros de la Second Chance Business Coalition en {{place}}",
+        "countLine": "{{exact}} ofertas activas en {{place}} de los miembros de la coalición que seguimos, contadas el {{day}}. Cada una se lee del sistema de selección que la publicó, y usted postula en el sitio del empleador.",
+        "byCity": "Empleos en miembros de la Second Chance Business Coalition por ciudad"
+      },
+      "waysIn": "Más formas de buscar empleo en {{city}}",
+      "allHub": "Todas en EE. UU.: {{hub}}",
+      "thin": "Ofertas que coincidían con {{place}} y el filtro de esta página al contarlas ({{day}}): {{exact}}. El tablero en vivo tiene todas las ofertas."
+    }
   },
   "accountPage": {
     "statusSaveFailed": "No se pudo guardar ese estado; inténtalo de nuevo.",
@@ -4698,7 +4898,9 @@
     "laneAll": "Todas",
     "advanceTip": "Avanzar a {{stage}}",
     "statusLabel": "Estado de la postulación",
-    "tracked": "{{count}} registradas",
+    "tracked_one": "{{count}} registrada",
+    "tracked_many": "{{count}} registradas",
+    "tracked_other": "{{count}} registradas",
     "tracker": "Seguimiento de postulaciones",
     "scoreHistory": "Historial de puntajes",
     "targetScore": "Puntaje objetivo",
@@ -4710,7 +4912,6 @@
     "deleteAccount": "Eliminar cuenta",
     "welcome": "¡Bienvenido! Consigamos tu primer puntaje 🎯",
     "trackerEmpty": "Registra dónde postulaste — estado, fechas y el puntaje con el que aplicaste, todo en un lugar.",
-    "trackerEmptyCta": "Explora vacantes activas — guardar una inicia tu seguimiento",
     "status": {
       "saved": "Guardada",
       "applied": "Enviada",
@@ -4728,7 +4929,6 @@
     "doApplyNow": "Postular ahora",
     "momentumTip": "Postulaciones por semana, últimas 8 semanas — {{total}} en total",
     "quietChip": "{{n}} días sin novedades",
-    "followedUpOn": "seguimiento el {{date}}",
     "interviewOn": "Fecha de entrevista:",
     "navLabel": "Secciones de la cuenta",
     "navOverview": "Resumen",
@@ -4777,10 +4977,6 @@
     "ssFitAny": "Cualquiera nuevo",
     "ssFitPossible": "Compatibilidad posible+",
     "ssFitStrong": "Solo alta compatibilidad",
-    "ssBellOffAria": "Desactivar el correo semanal de {{name}}",
-    "ssBellOffAriaDaily": "Desactivar el correo diario de {{name}}",
-    "ssBellOnAria": "Enviarme un correo semanal sobre {{name}}",
-    "ssBellOnAriaDaily": "Enviarme un correo diario sobre {{name}}",
     "ssBellOnTitle": "Correo semanal activado — clic para desactivar",
     "ssBellOnTitleDaily": "Correo diario activado — clic para desactivar",
     "ssBellOffTitle": "Enviarme un correo semanal cuando haya empleos nuevos",
@@ -4810,7 +5006,7 @@
     "acPrepAll_other": "Preparar {{count}} postulaciones adaptadas",
     "acGoPro_one": "Hazte Pro para preparar {{count}} empleo guardado",
     "acGoPro_other": "Hazte Pro para preparar {{count}} empleos guardados",
-    "acFitTitle": "El {{pct}}% de las palabras clave de la oferta están en tu currículum",
+    "acFitTitle": "Puntuación de afinidad por palabras clave: {{pct}} de 100. Mide cuánto se solapan las palabras clave reconocidas de esta oferta y tu currículum. No es la proporción de palabras clave de la oferta que ya tienes.",
     "acApply": "Postular",
     "acToggleKit": "Mostrar u ocultar el kit",
     "acKitUnreadable": "No se pudo leer este kit — regenéralo desde la fila del tracker abajo.",
@@ -4863,7 +5059,7 @@
     "deleteFailed": "No se pudo eliminar la cuenta. Ponte en contacto con soporte.",
     "lifecycleGoingDown": "En nuestra última revisión esta oferta ya no estaba en el portal del empleador. Le pondremos fecha cuando se confirme que la retiraron.",
     "getMoreCredits": "Conseguir más créditos →",
-    "purchasesEmpty": "Aún no hay compras. Aquí aparecen los informes y herramientas comprados con este correo y los Agent Pass comprados con esta cuenta.",
+    "purchasesEmpty": "Aún no hay compras. Lo que compres con este correo aparece aquí.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "aún no iniciado",
@@ -4872,7 +5068,7 @@
     },
     "withdraw": {
       "title": "Desistir en un plazo de {{days}} días",
-      "body": "¿Compraste Pro o Morning Queue en los últimos {{days}} días desde la UE o el Reino Unido? Puedes desistir: el plan se cancela de inmediato y se reembolsa lo que pagaste, menos los días ya prestados.",
+      "body": "¿Compraste Pro en los últimos {{days}} días desde la UE, el EEE o el Reino Unido? Puedes desistir: el plan se cancela de inmediato y se te reembolsa lo que pagaste íntegro o, si pediste que Pro empezara de inmediato, menos los días ya prestados.",
       "button": "Desistir de mi plan",
       "confirm": "¿Desistir de tu plan? Se cancela ahora y el reembolso de los días aún no prestados vuelve a tu tarjeta.",
       "done": "Desistimiento hecho. El plan está cancelado y se están reembolsando {{amount}} a tu tarjeta. Te llegará una confirmación por correo.",
@@ -4898,7 +5094,6 @@
     "copyTitle": "Guardaste el documento con esta versión: copia su texto",
     "creditsProven": "Los créditos comprados con esta cuenta o con su dirección de correo cuentan aquí y nunca caducan.",
     "creditsUnproven": "Los créditos comprados en un navegador con tu sesión iniciada siguen a tu cuenta y nunca caducan. Los créditos comprados con tu dirección de correo cuentan aquí cuando la dirección esté verificada.",
-    "deleteApplication": "Eliminar candidatura",
     "fitCheck": "Comprobar encaje",
     "fitCheckFailed": "No se pudo comprobar el encaje. Inténtalo de nuevo en un momento.",
     "fitChecking": "Comprobando…",
@@ -4942,7 +5137,6 @@
     "navPrivacy": "Tus datos",
     "navSecurity": "Seguridad",
     "noScans": "Aún no hay análisis guardados. Haz un análisis gratuito con la sesión iniciada y aparecerá aquí automáticamente.",
-    "openPosting": "Abrir la oferta de empleo",
     "ordersMoreOnProof": "Las compras hechas con tu dirección de correo se añaden cuando la dirección esté verificada.",
     "proveLive": "Cierra sesión y vuelve a entrar con esa dirección usando una opción de la página de inicio de sesión que te envíe un correo o que tu proveedor verifique: cualquiera de las dos demuestra que la dirección es tuya.",
     "proveNotYet": "Hasta que esta página pueda comprobar que la dirección es tuya, abre cada compra desde el enlace de su correo o escribe a {{support}} desde esa dirección.",
@@ -5000,7 +5194,10 @@
     "acPrepAll_many": "Preparar {{count}} postulaciones adaptadas",
     "acGoPro_many": "Hazte Pro para preparar {{count}} empleos guardados",
     "acAiUnavailable": "El servicio de IA no puede atender solicitudes ahora mismo. Lo preparado hasta ahora está guardado; intenta el resto más tarde.",
-    "acSavedNoLetter": "Currículums adaptados guardados: {{count}}. Esta vez no se pudieron escribir sus cartas de presentación; vuelve a preparar para añadirlas."
+    "acSavedNoLetter": "Currículums adaptados guardados: {{count}}. Esta vez no se pudieron escribir sus cartas de presentación; vuelve a preparar para añadirlas.",
+    "notifAgentEmail": "Correo de la lista matinal del agente de candidaturas",
+    "notifAgentPaused": "(mandato en pausa — sin envíos)",
+    "ssNewHeadlineMany": "Empleos nuevos para tus búsquedas guardadas desde tu última visita"
   },
   "applyAgent": {
     "badge": "Tu agente de IA para postular",
@@ -5028,7 +5225,7 @@
     "repostWarn": "{{events}} retiradas aquí tenían otra publicación con el mismo título activa, en {{roles}} títulos durante {{d}} días",
     "intentFields2": "Recorrer todo el tablón",
     "intentCheck": "Comprobar un empleador",
-    "seoTitle5": "Explora todos los campos del tablón — una cifra en vivo exacta y los puestos que hay en cada uno",
+    "seoTitle5": "Explora todos los campos del tablón — cifras en vivo y puestos",
     "seoDescription5": "Cada área del tablón con un recuento en vivo, los puestos de cada una y filtros de remoto, salario, experiencia y país que dicen cuánto del área pueden ver.",
     "headline2": "Empieza por tu campo. Aterriza en una lista que de verdad puedas leer.",
     "staleParts": "{{parts}} no se pudieron recalcular en la última actualización y se muestran a partir de una ejecución anterior.",
@@ -5182,7 +5379,55 @@
     "searchLimitHit": "Puedes tener hasta 10 búsquedas activas. Pausa una para añadir otra.",
     "searchLastRun": "Última ejecución: {{scanned}} revisadas, {{picked}} en cola.",
     "passFunds": "Tu Agent Pass financia este agente: quedan {{left}} solicitudes. Activa el agente abajo y tu IA conectada podrá pedir solicitudes.",
-    "trackerFull": "Guardado, pero tu seguimiento está lleno (2000 entradas). Elimina entradas antiguas para añadir más."
+    "trackerFull": "Guardado, pero tu seguimiento está lleno (2000 entradas). Elimina entradas antiguas para añadir más.",
+    "countryAny": "Países — cualquiera (el agente se postula dondequiera que coincidan tus puestos y lugares)",
+    "countryPicked": "Países en los que el agente puede postularse",
+    "countryNote": "Lee el país de cada vacante, no su redacción: si eliges Alemania, encuentra puestos que solo dicen «Berlín». Déjalos todos sin marcar para buscar en todas partes.",
+    "needResumeHere": "Añade primero tu CV: súbelo o pégalo justo debajo y el agente podrá empezar.",
+    "keptTracked": "Guardada: añadida a tu seguimiento de abajo.",
+    "cvTooShort": "Parece demasiado corto para compararlo: sube el CV completo o pega el texto.",
+    "cvSaveError": "No se pudo guardar — inténtalo de nuevo.",
+    "cvSaved": "CV guardado: el agente puntuará cada vacante con él.",
+    "cvParseFailed": "No se pudo leer ese archivo: pega el texto en su lugar y funcionará.",
+    "sumSalary": "{{n}}+",
+    "sumRemote": "solo remoto",
+    "sumAge": "publicadas en {{n}} d",
+    "sumUncat": "+ sin categoría",
+    "sumDaily": "{{n}}/mañana",
+    "fromCvTitle": "De tu CV",
+    "fromCvUseAll": "Usar estos",
+    "fromCvRoles": "Puestos:",
+    "fromCvEvidence": "Leído de: {{line}}",
+    "fromCvAlso": "También suele encajar:",
+    "fromCvAdjacentTip": "Un puesto afín a tu carrera: es nuestra sugerencia, no algo que diga tu CV",
+    "fromCvPlaces": "Lugares:",
+    "fromCvNote": "Solo son sugerencias: nada se ejecuta hasta que lo actives. Quitamos a propósito la palabra de nivel («Senior»): las vacantes titulan el mismo puesto de muchas maneras y el término más corto las encuentra todas.",
+    "startFromCv": "Iniciar el agente con estos",
+    "fewerOptions": "Menos opciones",
+    "moreOptions": "Más opciones",
+    "advancedActive": "También aplicado:",
+    "fieldMaxAge": "Publicada en los últimos",
+    "ageAny": "Cualquier antigüedad",
+    "age1": "24 horas",
+    "age3": "3 días",
+    "age7": "7 días",
+    "age14": "14 días",
+    "age30": "30 días",
+    "ageNote": "Se basa en la fecha que cada empresa indica en su propio feed. Las vacantes sin fecha se dejan fuera: nunca adivinamos una antigüedad.",
+    "fieldUncategorised": "Buscar también vacantes sin categoría: alrededor de una cuarta parte del tablero, donde el área del puesto no se pudo leer en su título.",
+    "uncategorisedNoTerms": "Sin puestos arriba, esto amplía mucho la búsqueda. Añade puestos y casi no te cuesta nada.",
+    "needResumeTitle": "Añade tu CV para empezar",
+    "needResumeWhy": "El agente puntúa cada vacante con él y lee de él tus puestos y ubicaciones: es lo único que no podemos averiguar por ti.",
+    "cvReading": "Leyendo…",
+    "cvUpload": "Subir CV",
+    "cvPasteHide": "Ocultar el cuadro de texto",
+    "cvPaste": "o pega el texto",
+    "cvPastePlaceholder": "Pega aquí el texto de tu CV…",
+    "cvPasteSave": "Guardar CV",
+    "cvPasteCount": "{{n}} caracteres — se necesitan 100",
+    "statusAwaiting": "Activo — a la espera de la suscripción",
+    "summaryAge": "publicadas en {{d}} d",
+    "summaryUncat": "+ sin categoría"
   },
   "applyProfile": {
     "authorized": "¿Tienes autorización para trabajar donde te postulas?",
@@ -5324,7 +5569,7 @@
     "confirming": "Confirmando tu suscripción con Stripe. Tarda unos segundos.",
     "notConfirmedYet": "Aún no hemos podido confirmar tu suscripción. Recarga esta página en un minuto o contacta con soporte si tu plan no aparece.",
     "activeMember": "Eres miembro Pro: las herramientas de redacción están desbloqueadas.",
-    "badge": "Herramientas de redacción",
+    "badge": "Pro",
     "checkoutRefusedTitle": "No se pudo iniciar el pago",
     "endsOn": "Termina el {{date}}: cancelado, no se renovará",
     "goPro": "Hazte Pro — ${{price}}/mes",
@@ -5374,7 +5619,12 @@
     "heading": "Hecho para los sistemas que las empresas usan de verdad",
     "sub": "Leemos las ofertas directamente de {{count}} sistemas de seguimiento de candidatos, no de un buscador.",
     "readTitle": "Leídas directamente del propio sistema del empleador",
-    "readBlurb": "Cada oferta de la bolsa procede de uno de estos sistemas, y te postulas en el sitio del empleador. Nunca enviamos una solicitud por ti."
+    "readBlurb": "Cada oferta de la bolsa procede de uno de estos sistemas, y te postulas en el sitio del empleador. Nunca enviamos una solicitud por ti.",
+    "asOf": "Recuentos en vivo de los puestos abiertos ahora, medidos el {{time}}.",
+    "stripHeading": "Cada empleo de aquí viene directamente de estos sistemas",
+    "stripSub": "Leídos directamente de los {{count}}, nunca extraídos de un buscador.",
+    "eyebrow": "De dónde vienen nuestras ofertas",
+    "subCounted": "{{total}} puestos abiertos, leídos directamente de los {{count}} sistemas de seguimiento de candidatos de abajo, no de un buscador."
   },
   "pendingQ": {
     "title": "Preguntas ante las que el agente se detuvo",
@@ -5522,7 +5772,7 @@
     "layoffReasonFills": "vimos retirarse definitivamente menos de {{minFills}} de esas vacantes, y la proporción que esta frase imprimiría es una proporción de retiradas",
     "layoffReasonRelists": "vimos volver a publicarse más de esas vacantes que retirarse definitivamente, así que la proporción de retiradas se apoyaría en la mitad más pequeña de lo que vimos",
     "layoffReasonPrecision": "el intervalo es más de un {{maxRel}}% tan ancho como la proporción de vacantes que dice retiradas, así que no fija esa proporción",
-    "seoTitle": "Índice de empleos fantasma de Resume Booster: ¿son reales?",
+    "seoTitle": "Empleos fantasma Resume Booster: cuánto duran las ofertas",
     "seoDescription": "Medida en vivo de Resume Booster de la frescura de las ofertas: abiertas, antigüedad según la fecha del empleador y retiradas sin republicar.",
     "fillTerm": "Con qué frecuencia se retiran ofertas sin republicarlas",
     "fillCurveTitle": "Con qué frecuencia se retiran ofertas sin republicarlas, por campo",
@@ -5596,6 +5846,28 @@
     "heroSubNoCount": "Conecta Resume Booster a Claude o ChatGPT, gratis por nuestra parte. Busca ofertas activas de los propios sistemas de contratación de las empresas, léelas completas y postúlate en el sitio del empleador con la ayuda de tu IA. En ChatGPT, tu plan debe permitir conectores personalizados.",
     "manualSteps": "O añádelo a mano",
     "stepsChecked": "Estos pasos se comprobaron con la página del propio proveedor el {{date}}:",
+    "pickerHeading": "¿Qué agente usas?",
+    "pickerLead": "Elige uno. Verás solo los pasos para esa app.",
+    "verifyLabel": "Cómo sabes que funcionó:",
+    "troubleTitle": "Si no funciona",
+    "troubleLead": "Cada fila cita lo que dicen realmente el servidor o tu app.",
+    "troubleHidden": "Las filas del otro estado de inicio de sesión están ocultas.",
+    "signInOn": "activado: esas apps muestran una tarjeta Connect cuando una herramienta necesita tu cuenta.",
+    "signInOff": "aún no disponible, y no hace falta para buscar, leer ofertas completas ni postularte por tu cuenta: desde esas apps {{tools}} responden sin iniciar sesión, y una herramienta que necesita tu cuenta lo dice con palabras en vez de mostrar una tarjeta.",
+    "signInUnknown": "no se pudo comprobar ahora mismo; inténtalo de nuevo en un minuto.",
+    "signInUnknownChecked": "no se pudo comprobar ahora mismo (la última comprobación del servidor fue {{checkedAt}}); inténtalo de nuevo en un minuto.",
+    "testUnreached": "No se pudo llegar al servidor desde este navegador: {{what}}. Puede que tu agente sí llegue: prueba el paso 1 de tu app o consulta la lista de problemas de abajo.",
+    "testNoResponse": "sin respuesta",
+    "testHead": "El servidor respondió: {{name}}, versión {{version}} — {{tools}} herramientas, {{prompts}} prompts.",
+    "testUnnamed": "sin nombre",
+    "testUnknownVersion": "desconocida",
+    "testSearchOk": "La búsqueda funciona sin clave: se pidieron los {{asked}} resultados que permite una búsqueda sin clave para «{{query}}» y llegaron {{got}}; quedan hoy {{left}} de {{cap}} llamadas gratis desde tu dirección de red{{world}}.",
+    "testSearchOkLeftUnknown": "La búsqueda funciona sin clave: se pidieron los {{asked}} resultados que permite una búsqueda sin clave para «{{query}}» y llegaron {{got}}; no se sabe cuántas llamadas gratis quedan hoy desde tu dirección de red.",
+    "testWorld": "({{n}} entre todos los que llaman sin clave: ese número se agota antes)",
+    "testRefused": "La búsqueda fue rechazada: {{error}}{{fix}}",
+    "testDidNotRun": "La búsqueda no se ejecutó: {{error}}.",
+    "testNoAnswer": "La búsqueda no respondió.",
+    "testSignIn": "Inicio de sesión para {{hosts}}: {{clause}}",
     "chatgptPlanRule": "<rule>La página de precios de OpenAI</rule>, consultada el {{date}}, dice «{{quote}}»: añadir este servidor crea un plugin, y ChatGPT Free no puede hacerlo. <claude>¿Usas ChatGPT Free? Usa el plan gratuito de Claude</claude>, que puede añadir un conector personalizado.",
     "phoneNote": "¿En el móvil? Añádelo una vez en el navegador del móvil, en {{site}}, no en la app; después aparece en la app de {{app}}.",
     "claudeConnectorCarriesOver": "¿Ya añadiste {{name}} en Claude? Si inicias sesión en Claude Code con la misma cuenta de claude.ai, ya está aquí: escribe /mcp y búscalo. Los pasos de abajo son para cualquier otro inicio de sesión.",
@@ -5679,16 +5951,6 @@
     "home": "Volver a Resume Booster"
   },
   "fixPlanConfirm": {
-    "title": "Inicia los correos de tu plan de arreglos",
-    "body": "Cuatro correos breves en dos semanas: los arreglos clave el día 2, el resto el día 4, un recordatorio de reescaneo el día 6 y una pregunta el día 14. Cada correo incluye un enlace para darse de baja.",
-    "button": "Sí, iniciar los correos",
-    "done": "Listo. El primer correo llega en dos días.",
-    "already": "Ya se inició una secuencia del plan para esta dirección este mes, así que no se programó nada más.",
-    "optedOut": "Esta dirección se dio de baja de nuestros correos antes, así que no se programó nada.",
-    "invalid": "Este enlace caducó o no es válido. Envíate un informe nuevo desde tu próximo escaneo para obtener otro.",
-    "missing": "Esta página necesita el botón de tu correo del informe.",
-    "error": "No se pudo iniciar ahora. Vuelve a pulsar el botón en un momento.",
-    "errorFinal": "No se pudo iniciar la secuencia completa, y volver a pulsar el botón no la reiniciará este mes.",
     "home": "Volver a Resume Booster"
   },
   "emailUnsubscribe": {
@@ -5702,7 +5964,9 @@
     "missing": "Esta página necesita el enlace para darse de baja de uno de nuestros correos.",
     "error": "No se pudo completar ahora. Vuelve a pulsar el botón en un momento.",
     "home": "Volver a Resume Booster",
-    "agentDigest": "Dejar de recibir los correos de la lista de la mañana. Tu agente sigue funcionando y sus selecciones siguen en tu cuenta."
+    "agentDigest": "Dejar de recibir los correos de la lista de la mañana. El agente de candidaturas se retiró y no se postula en ningún sitio; esto detiene cualquier correo suyo que aún esté programado para esta dirección.",
+    "metaTitle": "Darse de baja | Resume Booster",
+    "metaDescription": "Deja de recibir correos de Resume Booster."
   },
   "purchaseTerms": {
     "finalSale": "Todas las ventas son definitivas.",
@@ -5718,7 +5982,7 @@
     "startNewPurchase": "¿Compras para otro puesto? Empieza una compra nueva.",
     "boughtHereTitle": "3. Tu sección de experiencia: ya comprada en este dispositivo",
     "openYourLink": "Para verla o generarla, abre el enlace de tu correo de compra. No se te cobrará de nuevo.",
-    "noLongerSoldBody": "Freelance Boost y Transition Pro ya no se venden y no forman parte de Pro. Si compraste alguno, abre el enlace de tu correo de compra: sigue funcionando durante 90 días. Ahora una cuenta gratuita redacta cada día un currículum adaptado, una carta de presentación y una preparación de entrevista para un empleo.",
+    "noLongerSoldBody": "Freelance Boost y Transition Pro ya no se venden y no forman parte de Pro. Si compraste alguno, abre el enlace de tu correo de compra: sigue funcionando. Ahora una cuenta gratuita redacta cada día un currículum adaptado, una carta de presentación y una preparación de entrevista para un empleo.",
     "noLongerSoldMeta": "Freelance Boost y Transition Pro ya no se venden. Si compraste alguno, el enlace de tu correo de compra sigue funcionando.",
     "noLongerSoldTitle": "Freelance Boost ya no se vende",
     "regenerate": "Regenerar",
@@ -5729,7 +5993,10 @@
     "soldBy": "Vendido por {{name}}, {{address}}.",
     "termsParty": "Estos Términos son un acuerdo entre tú y {{name}}, {{address}}.",
     "terms": "Estos Términos son un acuerdo entre tú y {{name}}, {{address}}.",
-    "controller": "El responsable del tratamiento de tus datos personales es {{name}}, {{address}}."
+    "controller": "El responsable del tratamiento de tus datos personales es {{name}}, {{address}}.",
+    "soldByName": "Vendido por {{name}}.",
+    "termsContact": "Estos Términos son un acuerdo entre tú y {{name}}, a quien puedes escribir a {{email}}.",
+    "controllerContact": "El responsable del tratamiento de tus datos personales es {{name}}, a quien puedes escribir a {{email}}."
   },
   "affiliates": {
     "commission": {
@@ -5808,8 +6075,7 @@
       "Reestructuración del formato para que los ATS lo lean bien",
       "Se adapta a hasta 3 puestos que indicas antes del pago",
       "Consejos para alinear tu perfil de LinkedIn",
-      "Banco de palabras clave de tu sector",
-      "Garantía de reoptimización de 30 días"
+      "Banco de palabras clave de tu sector"
     ]
   },
   "dataApiPage": {
@@ -5893,7 +6159,6 @@
     "pwWrong": "Esa no es tu contraseña actual.",
     "sessions": "Sesión iniciada como {{email}}",
     "signOutEverywhere": "Cerrar sesión en todas partes",
-    "signOutHere": "Cerrar sesión en este dispositivo",
     "title": "Inicio de sesión y seguridad",
     "unproven": "Tu dirección aún no está verificada, así que las compras hechas con ella sin iniciar sesión no aparecen en esta página.",
     "update": "Actualizar"
@@ -5908,7 +6173,7 @@
     "draftButton": "Redactar las preguntas de esta candidatura",
     "draftAgain": "Redactar de nuevo",
     "failed": "No pudimos redactar respuestas en este momento.",
-    "inferredIntro": "Preguntas probables para este puesto (este ATS no publica su formulario), basadas en tu currículum. Revísalas antes de pegarlas.",
+    "inferredIntro": "Preguntas probables para este puesto (no leímos el formulario de esta empresa), basadas en tu currículum. Revísalas antes de pegarlas.",
     "limit": "Has usado este cupo por ahora. Inténtalo de nuevo más tarde.",
     "limitHours": "Has llegado al límite de redacción por ahora. Inténtalo de nuevo en unas {{hours}} horas.",
     "limitMinutes": "Has llegado al límite de redacción por ahora. Inténtalo de nuevo en unos {{minutes}} minutos.",
@@ -5928,7 +6193,7 @@
     "autoRenewTitle": "Marca la casilla de renovación",
     "fairUseTitle": "Has alcanzado el límite de uso razonable de Pro",
     "planUnpaidTitle": "Tu plan aún no está pagado",
-    "retiredBody": "Este producto ya no se vende y no se cobró nada. Si lo compraste antes, tu enlace sigue funcionando durante 90 días.",
+    "retiredBody": "Este producto ya no se vende y no se cobró nada. Si lo compraste antes, tu enlace sigue funcionando.",
     "retiredTitle": "Ya no se vende"
   },
   "consent": {
@@ -5970,12 +6235,20 @@
   "saveResume": {
     "boardFit": "Guarda este currículum y la bolsa de empleo puntuará con él cada oferta que mires",
     "boardFitWithCount": "Guarda este currículum y la bolsa de empleo puntuará con él cada oferta que mires: más de {{n}} ofertas activas para explorar",
-    "versionExplainer": "Se guarda en tu cuenta hasta que lo elimines: es la única vez que conservamos el contenido de un currículum, y solo porque lo pediste. Permite las puntuaciones de encaje de las ofertas que miras en la bolsa de empleo, las puntuaciones automáticas de las candidaturas registradas y la vista de qué versión consigue entrevistas.",
+    "versionExplainer": "Se guarda en tu cuenta hasta que lo elimines, porque lo pediste. Permite las puntuaciones de encaje de las ofertas que miras en la bolsa de empleo, las puntuaciones automáticas de las candidaturas registradas y la vista de qué versión consigue entrevistas. Cualquier otra copia de un currículum que guardamos, y por cuánto tiempo, aparece en nuestra página de confianza.",
     "signedOutTitle": "Haz que este análisis siga trabajando para ti",
     "signedOutSearches": "Guarda búsquedas (\"sanidad en remoto\") y mira cuántas ofertas nuevas coinciden desde tu última visita",
     "signedOutTracker": "Guarda ofertas y tu seguimiento de candidaturas se rellena solo, con puntuaciones de encaje",
     "signedOutKeeps": "Después de iniciar sesión, la página de tu cuenta te ofrece guardar este currículum",
-    "signedOutCta": "Crear una cuenta gratis"
+    "signedOutCta": "Crear una cuenta gratis",
+    "defaultLabelScored": "{{date}} — puntuación {{score}}",
+    "untitled": "Versión sin nombre",
+    "savedTitle": "Versión guardada",
+    "savedBody": "La encontrarás en <account>tu cuenta</account>: etiqueta con ella tus candidaturas para ver qué versión consigue entrevistas. Puedes borrarla cuando quieras.",
+    "saveTitle": "Guardar esta versión del currículum",
+    "saving": "Guardando…",
+    "saveButton": "Guardar versión",
+    "saveFailed": "No se pudo guardar esta versión. Inténtalo de nuevo."
   },
   "writingRefusal": {
     "daily": "Has usado el cupo de redacción de hoy. Podrás crear más después de {{when}}; lo que has creado hasta ahora está guardado.",
@@ -6061,7 +6334,7 @@
     "sentence": "Cada oferta se lee del sistema de contratación que la publicó — el del propio empleador, el de una agencia de empleo (señalada como tal) o el portal de empleo del gobierno federal —, nunca se copia de otra bolsa de empleo."
   },
   "entryLevelIndex": {
-    "leadersHeading": "Dónde tiene más posibilidades un principiante ahora mismo — ordenado por proporción",
+    "leadersHeading": "Portales con la mayor proporción de puestos de nivel inicial ahora mismo",
     "totalCaption": "vacantes de nivel inicial activas ahora mismo"
   },
   "aboutPage": {
@@ -6235,5 +6508,246 @@
       "minor_other": "{{count}} menores",
       "minor_many": "{{count}} menores"
     }
+  },
+  "edgeErrors": {
+    "rateLimited": {
+      "title": "Límite de solicitudes alcanzado",
+      "description": "Has hecho demasiadas solicitudes. Espera unos minutos y vuelve a intentarlo."
+    },
+    "aiUnavailable": {
+      "title": "Servicio de IA saturado",
+      "description": "Nuestro servicio de IA no está disponible temporalmente. Vuelve a intentarlo en un momento."
+    },
+    "serviceUnavailable": {
+      "title": "Servicio no disponible",
+      "description": "El servicio no está disponible temporalmente. Vuelve a intentarlo en breve."
+    },
+    "paymentRequired": {
+      "title": "Pago necesario",
+      "description": "Completa el pago para acceder a esta función."
+    },
+    "sessionUsed": {
+      "title": "Sesión caducada",
+      "description": "Esta sesión de compra ya se ha usado. Contacta con soporte si necesitas ayuda."
+    },
+    "invalidInput": {
+      "title": "Datos no válidos",
+      "description": "Revisa los datos que has introducido y vuelve a intentarlo."
+    },
+    "aiTimeout": {
+      "title": "La IA tardó demasiado",
+      "description": "La IA ha tardado más de lo esperado. Suele funcionar al reintentarlo: pulsa el botón de abajo para volver a intentarlo."
+    },
+    "aiBusy": {
+      "title": "IA saturada",
+      "description": "Nuestro servicio de IA tiene mucha demanda. Espera un momento y vuelve a intentarlo."
+    },
+    "aiOutage": {
+      "title": "Servicio de IA saturado",
+      "description": "Nuestro servicio de IA no puede atender solicitudes ahora mismo. El problema es nuestro, no de tu pago. Vuelve a intentarlo en unos minutos."
+    },
+    "busyShort": {
+      "title": "Ocupado ahora mismo",
+      "description": "El problema es nuestro, no un límite que hayas alcanzado. Vuelve a intentarlo en unos minutos."
+    },
+    "busyLong": {
+      "title": "Demasiadas solicitudes por ahora",
+      "description": "Esta herramienta ha recibido demasiadas solicitudes por ahora. Vuelve a intentarlo más tarde."
+    },
+    "status400": {
+      "title": "Solicitud no válida",
+      "description": "Ha habido un problema con tu solicitud. Revisa los datos y vuelve a intentarlo."
+    },
+    "status401": {
+      "title": "Autenticación necesaria",
+      "description": "Verifica tu compra o inicia sesión para continuar."
+    },
+    "status403": {
+      "title": "Acceso denegado",
+      "description": "No tienes permiso para acceder a este recurso."
+    },
+    "status404": {
+      "title": "No encontrado",
+      "description": "No se ha encontrado el recurso solicitado."
+    },
+    "status409": {
+      "title": "Ya procesado",
+      "description": "Esta solicitud ya se ha procesado."
+    },
+    "status422": {
+      "title": "No se pudo procesar",
+      "description": "No hemos podido procesar lo que se envió. Si era un archivo, prueba con un .docx o pega el texto de tu currículum."
+    },
+    "status429": {
+      "title": "Demasiadas solicitudes",
+      "description": "Has alcanzado el límite por hora. Vuelve a intentarlo más tarde o pega el texto de tu currículum."
+    },
+    "status500": {
+      "title": "Error del servidor",
+      "description": "Algo ha fallado por nuestra parte. Vuelve a intentarlo."
+    },
+    "status502": {
+      "title": "Servicio no disponible",
+      "description": "Nuestro servicio no está disponible temporalmente. Vuelve a intentarlo en un momento."
+    },
+    "status503": {
+      "title": "Servicio saturado",
+      "description": "Nuestro servicio de IA está ocupado en este momento. Vuelve a intentarlo dentro de unos instantes."
+    },
+    "status504": {
+      "title": "La IA tardó en responder",
+      "description": "La IA ha tardado más de lo esperado en responder. Suele funcionar al reintentarlo: vuelve a intentarlo."
+    },
+    "unknown": {
+      "title": "Algo ha salido mal",
+      "description": "Se ha producido un error inesperado. Vuelve a intentarlo."
+    },
+    "network": {
+      "title": "Error de conexión",
+      "description": "No se puede conectar con el servidor. Comprueba tu conexión a internet y vuelve a intentarlo."
+    },
+    "relay": {
+      "title": "Error del servicio",
+      "description": "Ha habido un problema al conectar con nuestro servicio. Vuelve a intentarlo."
+    },
+    "non2xx": {
+      "title": "La solicitud falló",
+      "description": "No se ha podido completar la solicitud. Vuelve a intentarlo."
+    },
+    "plain": {
+      "title": "Error"
+    }
+  },
+  "agentControls": {
+    "saveError": "No se pudo guardar — inténtalo de nuevo.",
+    "blocklist": {
+      "title": "No postularse nunca a estas empresas",
+      "help": "Añade primero tu empresa actual. El agente omitirá todas las vacantes de estas empresas y reconoce el nombre sin importar las mayúsculas.",
+      "placeholder": "Nombre de la empresa",
+      "remove": "Quitar {{name}}"
+    },
+    "add": "Añadir",
+    "pause": {
+      "title": "Pausar, con una fecha de vuelta",
+      "active": "En pausa hasta el {{when}}. Se reanuda solo: no tienes que acordarte de nada.",
+      "help": "¿Te vas de vacaciones o ya tienes entrevistas en algún sitio? Ponlo en pausa y se volverá a activar solo.",
+      "resumeNow": "Reanudar ahora",
+      "1w": "1 semana",
+      "2w": "2 semanas",
+      "1m": "1 mes"
+    },
+    "cooldown": {
+      "title": "Días entre candidaturas a la misma empresa",
+      "help": "Evita que varias candidaturas lleguen a la mesa del mismo reclutador en una semana. 0 lo desactiva."
+    }
+  },
+  "agentNight": {
+    "title": "Desde ayer",
+    "sent": "candidaturas presentadas",
+    "waiting": "esperan tu respuesta",
+    "unconfirmed": "enviadas sin confirmar",
+    "skipped": "omitidas",
+    "ourFault": "Fallo nuestro:"
+  },
+  "agent": {
+    "reach": {
+      "title": "Dónde puede postularse el agente por ti",
+      "body": "Envía automáticamente a {{drivable}} de las {{total}} vacantes del tablero ({{pct}} %). El resto protege su formulario contra bots, así que el agente lo prepara todo y tú pulsas enviar.",
+      "vendors": "Envía automáticamente en: {{vendors}}. Contado en el tablero en vivo, no es una estimación.",
+      "vendorsCount": "Envía automáticamente en {{n}} sistemas de candidatura. Contado en el tablero en vivo, no es una estimación."
+    }
+  },
+  "agentSetup": {
+    "profile": {
+      "title": "Sube tu CV",
+      "why": "Esa es toda la configuración. Leemos tu nombre y tus datos de contacto directamente de él, y solo preguntamos por lo demás cuando un formulario lo necesita de verdad."
+    },
+    "exclusions": {
+      "title": "Opcional: indica empresas que omitir",
+      "why": "Sobre todo tu empresa actual. Vale la pena dedicarle un momento ahora: es lo único que no se puede deshacer después."
+    },
+    "mandate": {
+      "title": "Dile qué buscas",
+      "why": "Puestos, ubicación y cuántas al día. Empieza con una al día hasta que hayas visto su trabajo."
+    },
+    "title": "Dos cosas antes de que pueda empezar",
+    "progress": "{{done}} de {{total}}",
+    "continue": "Continuar",
+    "howItWorks": "Qué pasa después →"
+  },
+  "receipt": {
+    "title": "Lo que enviamos por ti",
+    "noRecord": "Esta candidatura se envió antes de que guardáramos registros por campo, así que no podemos mostrar el texto exacto.",
+    "changedAtSend": "actualizado al enviar (preparado: «{{was}}»)",
+    "evidence": "La confirmación de la empresa",
+    "noEvidence": "El formulario lo aceptó, pero no devolvió ningún texto de confirmación que pudiéramos guardar.",
+    "via": "Enviado a través de {{via}}."
+  },
+  "morningQueue": {
+    "qPlaceholder": "Product Manager, Gerente de programa",
+    "locPlaceholder": "Madrid, Barcelona, Remoto"
+  },
+  "fitCheck": {
+    "title": "Tu encaje con este empleo",
+    "subtitle": "{{title}} en {{company}}",
+    "finding": "Buscando tu currículum…",
+    "reading": "Leyendo tu currículum…",
+    "scoring": "Comparando tu currículum con esta oferta…",
+    "have": "Ya tienes",
+    "missing": "Añádelas para competir, si las tienes",
+    "noneMatched": "Ninguna palabra clave de esta oferta está aún en tu currículum.",
+    "unscoredResume": "El evaluador no reconoció ninguna habilidad ni herramienta en tu currículum (solo lee palabras clave en inglés), así que no había nada que comparar. Prueba otro archivo o el informe completo.",
+    "unscoredTerms": "Tenemos la descripción de esta oferta, pero el evaluador no reconoció ninguna habilidad ni herramienta en ella (solo lee palabras clave en inglés). No es una puntuación baja: es ninguna.",
+    "unscoredNoDescription": "No pudimos obtener la descripción de esta oferta. Abre la oferta, copia su descripción y pégala abajo.",
+    "stillAsking": "Seguimos obteniendo la descripción de este empleo…",
+    "limitedHour": "Has usado las comprobaciones gratis de esta hora. Vuelven dentro de la hora; el informe completo funciona ya.",
+    "limitedDay": "Has usado las comprobaciones gratis de hoy. Vuelven en un día; el informe completo funciona ya.",
+    "limitedHourAt": "Has usado las comprobaciones gratis de esta hora. Vuelven a las {{time}}; el informe completo funciona ya.",
+    "limitedDayAt": "Has usado las comprobaciones gratis de hoy. Vuelven el {{time}}; el informe completo funciona ya.",
+    "failed": "No pudimos puntuar esto ahora. Es cosa nuestra, no de tu currículum.",
+    "failedOffline": "No tienes conexión. Lo puntuaremos cuando vuelvas a estar en línea.",
+    "failedSlow": "Ha tardado demasiado, quizá por una conexión lenta. Inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "tailor": "Adaptar mi currículum a esta oferta",
+    "tailorNote": "Nunca inventa experiencia.",
+    "tailorNoteSignedOut": "Gratis con una cuenta. Nunca inventa experiencia.",
+    "fullReport": "Informe completo",
+    "fullReportFailed": "No pudimos cargar la descripción de esta oferta para el informe completo. Ábrela en la web del empleador y pégala en el escáner.",
+    "otherResume": "Usar otro currículum",
+    "needTitle": "Añade tu currículum una vez",
+    "needBody": "Puntuaremos este empleo ahora, y después cada empleo del tablón.",
+    "chooseFile": "Elegir el archivo de tu currículum",
+    "dropHint": "o suelta aquí un PDF, un Word (.docx) o un archivo de texto",
+    "linkedin": "¿Tienes perfil de LinkedIn? En LinkedIn abre tu perfil → Más → Guardar como PDF y suelta ese PDF aquí.",
+    "pasteToggle": "O pega el texto de tu currículum",
+    "pasteLabel": "Texto de tu currículum",
+    "pastePlaceholder": "Pega aquí tu currículum",
+    "pasteUse": "Puntuar este empleo",
+    "privacy": "Solo se usa para puntuar empleos y se queda en esta pestaña, salvo que elijas guardarlo.",
+    "privacyKept": "Solo se usa para puntuar empleos. Se guarda en este navegador {{days}} días para que lo añadas una sola vez; olvídalo cuando quieras.",
+    "tooShortTitle": "Texto insuficiente",
+    "tooShort": "Necesitamos más de tu currículum para comparar. Pégalo entero o elige el archivo.",
+    "signInTitle": "Inicia sesión para adaptar tu currículum",
+    "signInBody": "Es gratis. Volverás directamente a esta oferta y empezará la adaptación.",
+    "addedBoard": "Tu currículum ya está: cada empleo del tablón muestra tu encaje, y Comprobar encaje es un clic.",
+    "addedPage": "Comprobar encaje ya es un clic en cada empleo.",
+    "reportLoadedTitle": "Tu currículum y esta oferta están cargados",
+    "reportLoaded": "{{title}} en {{company}}: ejecuta el análisis para el informe completo de esta oferta.",
+    "keep": "Guardarlo para la próxima vez",
+    "keepDeviceNote": "Se queda en este navegador {{days}} días. Puedes olvidarlo cuando quieras.",
+    "keepAccountNote": "Lo guarda como el currículum de coincidencias de tu cuenta.",
+    "forgetResume": "Olvidar mi currículum",
+    "keptAccount": "Guardado en tu cuenta. Todos tus dispositivos puntúan con él.",
+    "keepFailed": "No se guardó. Tu currículum sigue en esta pestaña; inténtalo de nuevo.",
+    "keepFailedTitle": "Tu currículum no se guardó en tu cuenta",
+    "addedBoardLater": "Cierra esto: cada empleo ya muestra tu encaje.",
+    "openPosting": "Abrir la oferta",
+    "newTab": "(se abre en una pestaña nueva)",
+    "pasteDescLabel": "Pega su descripción",
+    "pasteDescPlaceholder": "Pega aquí la descripción del puesto",
+    "pasteDescShort": "Es demasiado corto para una descripción de puesto. Pégala entera.",
+    "pasteDescScore": "Puntuar",
+    "captionNoDescription": "No tenemos la descripción de esta oferta: pégala desde la página del empleador y se puntúa al momento.",
+    "paneLimit": "La puntuación gratuita de la lista está agotada por ahora. «Comprobar encaje» aún puntúa esta oferta."
   }
 }

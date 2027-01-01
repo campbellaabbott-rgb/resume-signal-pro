@@ -8,9 +8,10 @@
  * injected fetch and cache:
  *
  *   - the answer options the employer wrote come through (Greenhouse
- *     `fields[].values`, Ashby `selectableValues` and booleans, Recruitee
- *     options, Breezy options, Pinpoint yes/no labels), and Greenhouse's
- *     compliance blocks are named in alsoOnForm;
+ *     `fields[].values`, Recruitee options, Breezy options, Pinpoint yes/no
+ *     labels), and Greenhouse's compliance blocks are named in alsoOnForm;
+ *     an Ashby form is never read (the owner stopped it, 2026-11-18: the
+ *     shared stop is held by the-shared-form-reader-sends-nothing-to-ashby);
  *   - it fails closed: a payload that does not parse is "absent", a vendor
  *     that is down is "unreachable" and is NOT cached, a host the posting does
  *     not name is never fetched;
@@ -112,18 +113,6 @@ describe("each reader returns the form as the employer wrote it", () => {
     expect(r.form.alsoOnForm).toEqual(["Voluntary self-identification (EEO) questions", "Data-protection consent (GDPR)"]);
   });
 
-  it("Ashby: the public GraphQL with the tenant and posting, a boolean as Yes/No, selectable values as options", async () => {
-    const payload = { data: { jobPosting: { applicationForm: { sections: [{ fieldEntries: [
-      { isRequired: true, field: { title: "Do you require visa sponsorship?", type: "Boolean" } },
-      { isRequired: false, field: { title: "Preferred office", type: "ValueSelect", selectableValues: [{ label: "London" }, { label: "Remote" }] } },
-    ] }] } } } };
-    const { f, calls } = fetchFrom(() => json(payload));
-    const r = await readApplicationForm(ref("ashby:acme:uuid-9"), { fetch: f, now: () => NOW });
-    expect(JSON.parse(calls[0].body!).variables).toEqual({ organizationHostedJobsPageName: "acme", jobPostingId: "uuid-9" });
-    if (r.kind !== "read") throw new Error(r.kind);
-    expect(r.form.questions.map((q) => q.options)).toEqual([["Yes", "No"], ["London", "Remote"]]);
-  });
-
   it("Recruitee: open questions with their options and the document slots; a tenant that is not a plain subdomain is never fetched", async () => {
     const offer = { offer: { open_questions: [
       { body: "Notice period?", kind: "single_choice", required: true, open_question_options: [{ body: "None" }, { body: "1 month" }] },
@@ -173,15 +162,15 @@ describe("it fails closed, and the cache keeps faults out", () => {
     expect(puts).toEqual([{ id: "greenhouse:acme:1", vendor: "greenhouse", ok: false, form: {} }]);
   });
 
-  it("a payload that does not parse, or parses to nothing, is absent — never an empty form", async () => {
-    for (const body of ["not json", JSON.stringify({ questions: [] })]) {
-      const r = await readApplicationForm(ref("greenhouse:acme:2"), { fetch: fetchFrom(() => new Response(body, { status: 200 })).f, now: () => NOW });
-      expect(r.kind, body).toBe("absent");
-    }
+  it("a payload that parses to nothing is absent — never an empty form; one that does not parse is unreachable (S14X-134)", async () => {
+    const empty = await readApplicationForm(ref("greenhouse:acme:2"), { fetch: fetchFrom(() => new Response(JSON.stringify({ questions: [] }), { status: 200 })).f, now: () => NOW });
+    expect(empty.kind).toBe("absent");
+    const cut = await readApplicationForm(ref("greenhouse:acme:2"), { fetch: fetchFrom(() => new Response("not json", { status: 200 })).f, now: () => NOW });
+    expect(cut.kind).toBe("unreachable");
   });
 
   it("a fresh cached read answers with no fetch; a stale one is read again", async () => {
-    const form = { questions: [{ label: "Why us?", required: false, type: "textarea" }], documents: [], alsoOnForm: [] };
+    const form = { questions: [{ label: "Why us?", required: false, type: "textarea" }], documents: [], alsoOnForm: [], sectioned: true };
     const fresh = memoryCache({ "greenhouse:acme:3": { vendor: "greenhouse", ok: true, form, read_at: new Date(NOW - 3600_000).toISOString() } });
     const net = fetchFrom(() => json({ questions: [{ label: "New", required: true, fields: [{ type: "textarea" }] }] }));
     const hit = await readApplicationForm(ref("greenhouse:acme:3"), { fetch: net.f, cache: fresh.cache, now: () => NOW });

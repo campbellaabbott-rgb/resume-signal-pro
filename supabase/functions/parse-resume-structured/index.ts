@@ -2,7 +2,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getServiceClient } from "../_shared/supabase-client.ts";
 import { modelSpendGate } from "../_shared/model-spend-gate.ts";
-import { callAIWithModelFallback, describeError, describeReply } from "../_shared/ai-fallback.ts";
+import { callAIWithModelFallback, describeError, describeReply, logAiUsage } from "../_shared/ai-fallback.ts";
+import { importSlice } from "./import-slice.ts";
 
 // Provable from outside without a model call: every response, the CORS
 // preflight included, carries this in x-fn-build.
@@ -17,10 +18,19 @@ import { callAIWithModelFallback, describeError, describeReply } from "../_share
 // text around it, which could be the person's name or email. Nothing else in
 // this function changed, and nothing of main's past f8d72a9b, the build the
 // 2026-10-31 deploy put live, rides along.
-const FN_BUILD = "parse-resume-structured.2026-11-03.1";
+// 2026-11-09.1 (cost audit 2026-11-08, lane ai): this lane changes no line of this file. The shared
+// model-call helper it imports (_shared/ai-fallback.ts) gained the free-tool
+// chain and a numbers-only usage line, so the build moves with it.
+// 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
+// 2026-11-09.2 (fix/cost-wave, the integration): both lanes' changes above together.
+// cost/ai and cost/ci-edge each stamped 2026-11-09.1 on code of its own, so the merged code
+// takes the next sequence (DEPLOY-LEDGER §3).
+// 2026-11-12.1 (bug round of 2026-11-08, part A, builder lane, S14X-071): the import is cut at a line break and says how much of the résumé it read.
+const FN_BUILD = "parse-resume-structured.2026-11-12.1";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
+  'Access-Control-Max-Age': '7200',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'x-fn-build': FN_BUILD,
 };
@@ -103,7 +113,10 @@ serve(async (req) => {
 
     const systemPrompt = `You extract a resume's existing content into structured sections for an editable resume builder. This is EXTRACTION, not rewriting — preserve the candidate's actual wording, dates, and details as closely as possible. Do not invent, embellish, or omit content. If a field genuinely isn't present in the resume, return an empty string for it rather than guessing.`;
 
-    const userPrompt = `Extract the following resume into structured sections:\n\n${resumeText.slice(0, 20000)}`;
+    // At most IMPORT_MAX_CHARS, cut at a line break, and the answer says what
+    // was left out (S14X-071, import-slice.ts).
+    const slice = importSlice(resumeText);
+    const userPrompt = `Extract the following resume into structured sections:\n\n${slice.text}`;
 
     console.log("[PARSE-RESUME-STRUCTURED] Parsing resume, length:", resumeText.length);
 
@@ -200,6 +213,7 @@ serve(async (req) => {
     }
 
     const data = await response.json();
+    logAiUsage("parse-resume-structured", modelUsed, data);
     const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
     if (!toolCall || toolCall.function.name !== "submit_structured_resume") {
       // Its shape, never its words: the reply carries the person's résumé (S13-064).
@@ -227,7 +241,12 @@ serve(async (req) => {
     console.log("[PARSE-RESUME-STRUCTURED] Successfully parsed resume, model:", modelUsed);
 
     return new Response(
-      JSON.stringify({ success: true, modelUsed, ...structured }),
+      // The import's own counts go last, so nothing the model writes can
+      // claim the résumé was read whole when it was not.
+      JSON.stringify({
+        success: true, modelUsed, ...structured,
+        resumeTruncated: slice.truncated, importedChars: slice.importedChars, totalChars: slice.totalChars,
+      }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 

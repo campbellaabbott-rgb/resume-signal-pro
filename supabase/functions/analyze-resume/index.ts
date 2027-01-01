@@ -1,11 +1,12 @@
 // deploy-stamp: 2026-10-09T13:00Z
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { callAIWithModelFallback, chainFrom } from "../_shared/ai-fallback.ts";
+import { callAIWithModelFallback, chainFrom, logAiUsage } from "../_shared/ai-fallback.ts";
 import {
   ANALYSIS_BUDGET_MS,
   ANALYSIS_TOOL_NAME,
   PRO_ATTEMPT_MS,
   analysisParts,
+  atsScoreOf,
   mergeParts,
   readToolReply,
   usablePart,
@@ -22,6 +23,7 @@ import {
   priorRedemptionOf,
 } from "../_shared/full-analysis.ts";
 import { proGrantRefusal } from "../_shared/pro.ts";
+import { redemptionCapMessage, redemptionCapReached } from "./redemption-cap.ts";
 import { REFUNDED_PURCHASE_MESSAGE, sessionWasRefunded } from "../_shared/payment-revocation.ts";
 // A test-mode session is read with the test key, and only one (S13-043).
 import { sessionKeyFor } from "./stripe-mode.ts";
@@ -123,7 +125,18 @@ import { networkBucket } from "../_shared/network-bucket.ts";
 // buyer's network no longer lock the buyer out; an unknown id is counted per
 // network as above; and an unbound Pro row whose customer left its address
 // is no longer kept live by that customer (_shared/pro.ts).
-const FN_BUILD = "analyze-resume.2026-11-10.2";
+// 2026-11-10.3 (cost audit 2026-11-08, lane ai): this lane changes no line of this file. The shared
+// model-call helper it imports (_shared/ai-fallback.ts) gained the free-tool
+// chain and a numbers-only usage line, so the build moves with it.
+// 2026-11-10.3 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
+// 2026-11-10.4 (fix/cost-wave, the integration): both lanes' changes above together.
+// cost/ai and cost/ci-edge each stamped 2026-11-10.3 on code of its own, so the merged code
+// takes the next sequence (DEPLOY-LEDGER §3).
+// 2026-11-12.1 (bug round of 2026-11-08, part A, full-analysis lane, S14X-220, RC-S13-048, S14X-110, S14X-041, S14X-042; payments lane, S14X-078, through the shared plan module): the order closes only once its mail is sent or refused, every refusal has a code and every outage is a retryable 503, a missing section is named, a named claim stores no address, the résumé's language is read by the free scanner's detector, and a grant minted in a paid month stays redeemable.
+// 2026-11-21.1 (bug round of 2026-11-19, lane payments-delivery, S9-030, S11-069): a Pro grant that was taken back no longer hands back its stored analysis, and a core reply with no real ATS score is not delivered as 0/100: the next model is asked, and when none gives one the answer is a retryable 503 with nothing redeemed.
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "analyze-resume.2026-12-27.1";
 
 // Declare EdgeRuntime for background tasks
 declare const EdgeRuntime: { waitUntil: (promise: Promise<unknown>) => void };
@@ -217,6 +230,7 @@ const trackPerformance = (startTime: number, operation: string, success: boolean
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
+  'Access-Control-Max-Age': '7200',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'x-fn-build': FN_BUILD,
 };
@@ -235,6 +249,53 @@ const ERROR_MESSAGES = {
   // Also under 200 characters. The success page polls on its code.
   IN_PROGRESS: 'Your analysis is already being made. This page shows it as soon as it is ready.',
 };
+
+/**
+ * THE REFUSALS THAT END A PURCHASE, BY CODE (RC-S13-048). Each answered a
+ * bare English sentence, and the success page read every one of them as "the
+ * résumé is missing": a refunded buyer was asked to paste their résumé, then
+ * shown the English sentence and "contact support". The page reads the code
+ * and says why in the buyer's language, with nothing to retry
+ * (src/lib/paid-analysis-run.ts).
+ */
+const REFUSED = {
+  refunded: 'purchase_refunded',
+  notThisProduct: 'payment_required',
+  notFound: 'purchase_not_found',
+  used: 'session_used',
+  grant: 'grant_refused',
+  // S14X-079: the account opened its day's ten, or its month's sixty.
+  cap: 'grant_cap',
+} as const;
+
+/**
+ * A FAILURE A LATER TRY CAN CURE IS A RETRYABLE 503 (S14X-110). The model
+ * gateway's 429 was answered 429 "Too many requests" and its 402 a bare 503,
+ * and the page told a buyer whose purchase was untouched to contact support.
+ * Every 503 here now says retryable: true; nothing is redeemed by any of them.
+ */
+const unavailable = (code: string, retryAfterSeconds?: number) =>
+  new Response(JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE, code, retryable: true }), {
+    status: 503,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json', ...(retryAfterSeconds ? { 'Retry-After': String(retryAfterSeconds) } : {}) },
+  });
+
+/**
+ * A Stripe failure a later try can cure (its network, its API, its rate
+ * limit, the standing of our key) is not the buyer's purchase being missing:
+ * it was answered 401 "Payment verification required", which the page now
+ * reads as a purchase it cannot find. Anything else (no such session, a
+ * test-mode id with no test key) is still that 401.
+ */
+const STRIPE_OUTAGES = new Set(['StripeConnectionError', 'StripeAPIError', 'StripeRateLimitError', 'StripeAuthenticationError', 'StripePermissionError']);
+const stripeOutage = (failure: unknown): boolean => {
+  const type = (failure as { type?: unknown } | null)?.type;
+  return typeof type === 'string' && STRIPE_OUTAGES.has(type);
+};
+
+/** How long deliver() waits for the analysis mail, and when a refused one is tried again (S14X-220). */
+const ANALYSIS_MAIL_WAIT_MS = 8_000;
+const ANALYSIS_MAIL_RETRY_MINUTES = 15;
 
 // Helper to get client IP from request (prioritize Cloudflare's trusted header)
 const getClientIp = (req: Request): string => {
@@ -269,9 +330,30 @@ async function analysisAlreadyDelivered(supabase: any, shareId: string | null): 
     }
   }
   return new Response(
-    JSON.stringify({ error: ERROR_MESSAGES.SESSION_USED }),
+    JSON.stringify({ error: ERROR_MESSAGES.SESSION_USED, code: REFUSED.used }),
     { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
   );
+}
+
+/**
+ * Was this Pro grant taken back (a refunded or disputed month of the plan
+ * behind it)? Asked before a grant's stored analysis is handed back (S9-030).
+ * A read that fails answers false, as sessionWasRefunded does for a session:
+ * a refund is a rare correction, and a database hiccup must not refuse every
+ * member opening what they already received.
+ */
+async function proGrantRevoked(supabase: any, grantId: string): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.from('pro_grants').select('revoked_at').eq('id', grantId).maybeSingle();
+    if (error) {
+      console.error("[ANALYZE-RESUME] The grant's revocation could not be read; answering from the stored copy:", error);
+      return false;
+    }
+    return !!data?.revoked_at;
+  } catch (e) {
+    console.error("[ANALYZE-RESUME] The grant's revocation could not be read; answering from the stored copy:", e);
+    return false;
+  }
 }
 
 // Retry helper for API calls with exponential backoff
@@ -423,12 +505,17 @@ async function askPart(apiKey: string, part: AnalysisPart, systemPrompt: string,
     if (!response.ok) {
       const errorText = await response.text();
       console.error(`[ANALYZE-RESUME] (${part.label}) AI gateway error:`, response.status, errorText);
-      if (response.status === 429) throw new PartAnswer(answer(429, ERROR_MESSAGES.RATE_LIMITED));
-      if (response.status === 402) throw new PartAnswer(answer(503, ERROR_MESSAGES.SERVICE_UNAVAILABLE));
+      // The gateway busy (429) or out of credit (402) is a retryable 503
+      // (S14X-110), never the caller's own 429: the buyer did nothing wrong
+      // and the purchase is untouched.
+      if (response.status === 429) throw new PartAnswer(unavailable('model_busy', 30));
+      if (response.status === 402) throw new PartAnswer(unavailable('ai_unavailable'));
       throw new PartAnswer(answer(500, ERROR_MESSAGES.INTERNAL));
     }
 
-    const reply = readToolReply(await response.json().catch(() => null));
+    const raw = await response.json().catch(() => null);
+    logAiUsage(`analyze-resume.${part.label}`, modelUsed, raw);
+    const reply = readToolReply(raw);
     if (reply && usablePart(part, reply)) {
       console.log(`[ANALYZE-RESUME] (${part.label}) answered by ${modelUsed} in ${Date.now() - startedAt}ms`);
       return reply;
@@ -437,7 +524,10 @@ async function askPart(apiKey: string, part: AnalysisPart, systemPrompt: string,
     i = models.indexOf(modelUsed) + 1;
     if (i <= 0) break;
   }
-  throw new PartAnswer(answer(500, ERROR_MESSAGES.INTERNAL));
+  // EVERY MODEL ANSWERED, NONE USABLY (S11-069): a retryable 503, nothing
+  // redeemed, so the page asks again. It was a bare 500 the page read as an
+  // error to report, for a purchase a second try delivers.
+  throw new PartAnswer(unavailable('analysis_unusable'));
 }
 
 const failureNote = (failure: unknown): string =>
@@ -537,7 +627,7 @@ serve(async (req) => {
     if (!sessionId) {
       console.log("[ANALYZE-RESUME] Missing sessionId - payment verification required");
       return new Response(
-        JSON.stringify({ error: ERROR_MESSAGES.PAYMENT_REQUIRED }),
+        JSON.stringify({ error: ERROR_MESSAGES.PAYMENT_REQUIRED, code: REFUSED.notFound }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -550,7 +640,7 @@ serve(async (req) => {
     if (!ref) {
       console.log("[ANALYZE-RESUME] The session id is not a purchase reference; refused before any Stripe read");
       return new Response(
-        JSON.stringify({ error: ERROR_MESSAGES.PAYMENT_REQUIRED }),
+        JSON.stringify({ error: ERROR_MESSAGES.PAYMENT_REQUIRED, code: REFUSED.notFound }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -561,7 +651,7 @@ serve(async (req) => {
     if (!supabase) {
       console.error("[ANALYZE-RESUME] Supabase client not available");
       return new Response(
-        JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE }),
+        JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE, retryable: true }),
         { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -591,18 +681,30 @@ serve(async (req) => {
     if (deliveredLookup.error || claimLookup.error) {
       console.error("[ANALYZE-RESUME] Redemption lookup failed:", deliveredLookup.error ?? claimLookup.error);
       return new Response(
-        JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE }),
+        JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE, retryable: true }),
         { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
     if (refunded) {
       return new Response(
-        JSON.stringify({ error: REFUNDED_PURCHASE_MESSAGE }),
+        JSON.stringify({ error: REFUNDED_PURCHASE_MESSAGE, code: REFUSED.refunded }),
         { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
     const prior = priorRedemptionOf(deliveredLookup.data, claimLookup.data);
     if (prior.state === 'delivered') {
+      // A PRO GRANT TAKEN BACK HANDS BACK NOTHING (S9-030). sessionWasRefunded
+      // reads only Checkout session and payment ids, so a pro_ grant read as
+      // clear and its stored analysis was handed back after a refund of the
+      // month behind it revoked the grant. The grant's own revoked_at is
+      // asked here, before the stored copy is.
+      if (ref.kind === "pro" && await proGrantRevoked(supabase, ref.grantId)) {
+        console.log(`[ANALYZE-RESUME] Grant ${ref.grantId} was revoked; its stored analysis is not handed back`);
+        return new Response(
+          JSON.stringify({ error: REFUNDED_PURCHASE_MESSAGE, code: REFUSED.refunded }),
+          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
       console.log(`[ANALYZE-RESUME] Session ${sessionId} already has its analysis; returning it`);
       return await analysisAlreadyDelivered(supabase, prior.shareId);
     }
@@ -626,7 +728,7 @@ serve(async (req) => {
     if (!stripeKey) {
       console.error("[ANALYZE-RESUME] STRIPE_SECRET_KEY is not set");
       return new Response(
-        JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE }),
+        JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE, retryable: true }),
         { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -651,14 +753,14 @@ serve(async (req) => {
       if (grantError) {
         console.error("[ANALYZE-RESUME] Grant lookup failed:", grantError);
         return new Response(
-          JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE }),
+          JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE, retryable: true }),
           { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
       if (!grant || grant.product_type !== FULL_ANALYSIS_PRODUCT_TYPE) {
         console.warn(`[ANALYZE-RESUME] Grant ${grantId} is not a full-analysis grant`);
         return new Response(
-          JSON.stringify({ error: ERROR_MESSAGES.PAYMENT_REQUIRED }),
+          JSON.stringify({ error: ERROR_MESSAGES.PAYMENT_REQUIRED, code: REFUSED.notThisProduct }),
           { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -696,7 +798,7 @@ serve(async (req) => {
       if (readCountError) {
         console.error("[ANALYZE-RESUME] The Stripe read could not be counted; not reading blind:", readCountError);
         return new Response(
-          JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE }),
+          JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE, retryable: true }),
           { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -720,9 +822,13 @@ serve(async (req) => {
         customerEmail = session.customer_details?.email || session.customer_email || null;
         console.log(`[ANALYZE-RESUME] Customer email: ${customerEmail ? 'found' : 'not found'}`);
       } catch (stripeError) {
+        if (stripeOutage(stripeError)) {
+          console.error("[ANALYZE-RESUME] Stripe could not be read just now; the purchase is untouched:", stripeError);
+          return unavailable('stripe_unavailable', 30);
+        }
         console.error("[ANALYZE-RESUME] Invalid Stripe session:", stripeError);
         return new Response(
-          JSON.stringify({ error: ERROR_MESSAGES.PAYMENT_REQUIRED }),
+          JSON.stringify({ error: ERROR_MESSAGES.PAYMENT_REQUIRED, code: REFUSED.notFound }),
           { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -743,7 +849,7 @@ serve(async (req) => {
     if (refusal) {
       console.warn(`[ANALYZE-RESUME] Session ${sessionId} refused: ${refusal}`);
       return new Response(
-        JSON.stringify({ error: ERROR_MESSAGES.PAYMENT_REQUIRED }),
+        JSON.stringify({ error: ERROR_MESSAGES.PAYMENT_REQUIRED, code: REFUSED.notThisProduct }),
         { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -753,7 +859,7 @@ serve(async (req) => {
     if (prior.state === 'refused') {
       console.log(`[ANALYZE-RESUME] Session ${sessionId} not redeemable: ${prior.reason}`);
       return new Response(
-        JSON.stringify({ error: ERROR_MESSAGES.SESSION_USED }),
+        JSON.stringify({ error: ERROR_MESSAGES.SESSION_USED, code: REFUSED.used }),
         { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -832,7 +938,7 @@ serve(async (req) => {
     if (proGrant) {
       if (proGrant.consumed_at) {
         return new Response(
-          JSON.stringify({ error: ERROR_MESSAGES.SESSION_USED }),
+          JSON.stringify({ error: ERROR_MESSAGES.SESSION_USED, code: REFUSED.used }),
           { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -840,8 +946,19 @@ serve(async (req) => {
       if (grantRefusal) {
         console.warn(`[ANALYZE-RESUME] Grant ${proGrant.id} refused: ${grantRefusal.error}`);
         return new Response(
-          JSON.stringify({ error: grantRefusal.error }),
+          JSON.stringify({ error: grantRefusal.error, ...(grantRefusal.status === 503 ? { retryable: true } : { code: REFUSED.grant }) }),
           { status: grantRefusal.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      // THE CAP COUNTS OPENINGS, NOT ONLY MINTS (S14X-079): grants minted on
+      // earlier days and left unopened cost nothing at mint, so the day's ten
+      // and the month's sixty are counted again here, by when each was opened.
+      const cap = await redemptionCapReached(supabase, proGrant);
+      if (cap) {
+        console.warn(`[ANALYZE-RESUME] Grant ${proGrant.id} held by the ${cap} cap`);
+        return new Response(
+          JSON.stringify({ error: redemptionCapMessage(cap), code: REFUSED.cap, window: cap, fairUse: true }),
+          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
     }
@@ -854,7 +971,7 @@ serve(async (req) => {
     if (!LOVABLE_API_KEY) {
       console.error("[ANALYZE-RESUME] LOVABLE_API_KEY is not configured");
       return new Response(
-        JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE }),
+        JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE, retryable: true }),
         { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -1111,7 +1228,7 @@ Use their actual resume content in examples. Prioritize highest-impact fixes fir
       if (dbError || !shareId) {
         console.error("[ANALYZE-RESUME] The analysis could not be stored; not redeeming the session:", dbError ?? "no share id returned");
         return new Response(
-          JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE }),
+          JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE, retryable: true }),
           { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -1142,7 +1259,7 @@ Use their actual resume content in examples. Prioritize highest-impact fixes fir
         }
         console.error("[ANALYZE-RESUME] Redemption write failed; nothing delivered, the session stays redeemable:", redeemError);
         return new Response(
-          JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE }),
+          JSON.stringify({ error: ERROR_MESSAGES.SERVICE_UNAVAILABLE, retryable: true }),
           { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -1150,7 +1267,10 @@ Use their actual resume content in examples. Prioritize highest-impact fixes fir
       try {
         const { error: claimError } = await supabase
           .from('used_stripe_sessions')
-          .insert({ session_id: sessionId, ip_address: clientIp, product_type: FULL_ANALYSIS_PRODUCT_TYPE });
+          // NO ADDRESS ON A CLAIM THAT NAMES ITS PRODUCT (S14X-042): the
+          // address is read only to tell an old UNNAMED claim's writer
+          // (priorRedemptionOf), so keeping the buyer's here served nothing.
+          .insert({ session_id: sessionId, ip_address: null, product_type: FULL_ANALYSIS_PRODUCT_TYPE });
         if (claimError?.code === '23505') {
           // Already claimed -- by the webhook or verify, on payment. If that
           // claim names no product (a webhook from before claims did), it is
@@ -1177,53 +1297,30 @@ Use their actual resume content in examples. Prioritize highest-impact fixes fir
             .is('consumed_at', null);
           if (spendError) console.error("[ANALYZE-RESUME] Could not stamp the grant spent:", spendError);
         }
-
-        // Close the webhook's delivery row if it opened one; open a delivered
-        // one if it has not run (or never will). Either way the purchase reads
-        // as delivered rather than as nothing at all.
-        const deliveredAt = new Date().toISOString();
-        const { data: closed, error: closeError } = await supabase
-          .from('product_deliveries')
-          .update({ status: 'delivered', generation_success: true, content_generation_completed_at: deliveredAt })
-          .eq('stripe_session_id', sessionId)
-          .eq('product_type', FULL_ANALYSIS_PRODUCT_TYPE)
-          .select('id');
-        if (closeError) {
-          console.error("[ANALYZE-RESUME] Could not close the delivery record:", closeError);
-        } else if (!closed || closed.length === 0) {
-          const { error: openError } = await supabase.from('product_deliveries').insert({
-            stripe_session_id: sessionId,
-            product_type: FULL_ANALYSIS_PRODUCT_TYPE,
-            product_name: FULL_ANALYSIS_PRODUCT_NAME,
-            customer_email: customerEmail,
-            status: 'delivered',
-            amount_cents: paidTotal,
-            payment_completed_at: deliveredAt,
-            generation_success: true,
-            content_generation_completed_at: deliveredAt,
-            // A test-mode rehearsal (S13-043) is tagged as the webhook tags it,
-            // and the buyer's language is kept as the webhook keeps it (FA-1).
-            metadata: {
-              share_id: shareId,
-              ...((session as { livemode?: boolean }).livemode === false ? { livemode: false } : {}),
-              ...(mailLanguage ? { language: mailLanguage } : {}),
-            },
-          });
-          if (openError) console.error("[ANALYZE-RESUME] Could not record the delivery:", openError);
-        }
       } catch (bookkeepingError) {
         // The analysis is redeemed and in hand; a bookkeeping failure must not
         // turn a delivered purchase into an error page.
         console.error("[ANALYZE-RESUME] Post-redemption bookkeeping failed:", bookkeepingError);
       }
 
-      // Send analysis results via email (non-blocking)
-      if (customerEmail && shareId) {
+      // THE MAIL BEFORE THE ORDER IS CLOSED (S14X-220). The mail was handed
+      // to the background, the page was told emailSent: true before any mail
+      // was tried, and the order was already 'delivered': a mail the provider
+      // refused was logged and forgotten, and a delivered order moves only to
+      // refunded (20261011140000), so no sweep could resend it. Now the mail
+      // is waited for (ANALYSIS_MAIL_WAIT_MS at most) and the order is
+      // written once, from what happened: delivered with its mail recorded,
+      // or email_failed with a try due, which retry-failed-deliveries resends
+      // from the stored copy. A send that outlives the wait is counted as
+      // refused, so in that one case the buyer may get the mail twice.
+      let mailSent = false;
+      const mailOwed = !!(customerEmail && shareId);
+      if (mailOwed) {
         console.log(`[ANALYZE-RESUME] Sending analysis email to: ${customerEmail}`);
-        EdgeRuntime.waitUntil(
+        try {
           // The service-role key: send-analysis-email is internal and refuses
           // the publishable key, which every visitor holds.
-          fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-analysis-email`, {
+          const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-analysis-email`, {
             method: "POST",
             headers: {
               "Authorization": `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
@@ -1235,23 +1332,79 @@ Use their actual resume content in examples. Prioritize highest-impact fixes fir
               shareId,
               ...(mailLanguage ? { language: mailLanguage } : {}),
             }),
-          }).then(async (res) => {
-            if (res.ok) {
-              console.log("[ANALYZE-RESUME] Email sent successfully");
-            } else {
-              console.error("[ANALYZE-RESUME] Email send failed:", await res.text());
-            }
-          }).catch((err) => {
-            console.error("[ANALYZE-RESUME] Email send error:", err);
-          })
-        );
+            signal: AbortSignal.timeout(ANALYSIS_MAIL_WAIT_MS),
+          });
+          mailSent = res.ok;
+          if (res.ok) console.log("[ANALYZE-RESUME] Email sent successfully");
+          else console.error("[ANALYZE-RESUME] Email send failed:", res.status, (await res.text().catch(() => '')).slice(0, 300));
+        } catch (err) {
+          console.error("[ANALYZE-RESUME] Email send error:", err instanceof Error ? err.message : String(err));
+        }
       } else {
         console.log("[ANALYZE-RESUME] No customer email (or no stored copy), skipping email send");
       }
 
-      trackPerformance(requestStartTime, 'analyze-resume', true, { hasLinkedIn: !!linkedInText, hasJobDesc: !!jobDescriptionText, emailSent: !!(customerEmail && shareId) }, clientIp);
+      try {
+        // Close the webhook's delivery row if it opened one; open one if it
+        // has not run (or never will). Either way the purchase reads as
+        // delivered, or, when its mail was refused, as a mail to resend.
+        const deliveredAt = new Date().toISOString();
+        const outcome = mailOwed && !mailSent
+          ? {
+            status: 'email_failed', generation_success: true, content_generation_completed_at: deliveredAt,
+            email_success: false, email_error: 'send-analysis-email did not accept the analysis mail',
+            next_retry_at: new Date(Date.now() + ANALYSIS_MAIL_RETRY_MINUTES * 60_000).toISOString(),
+          }
+          : {
+            status: 'delivered', generation_success: true, content_generation_completed_at: deliveredAt,
+            ...(mailSent ? { email_success: true, email_sent_at: deliveredAt } : {}),
+          };
+        const { data: closed, error: closeError } = await supabase
+          .from('product_deliveries')
+          .update(outcome)
+          .eq('stripe_session_id', sessionId)
+          .eq('product_type', FULL_ANALYSIS_PRODUCT_TYPE)
+          .select('id, retry_count, max_retries');
+        if (closeError) {
+          console.error("[ANALYZE-RESUME] Could not close the delivery record:", closeError);
+        } else if (!closed || closed.length === 0) {
+          const { error: openError } = await supabase.from('product_deliveries').insert({
+            stripe_session_id: sessionId,
+            product_type: FULL_ANALYSIS_PRODUCT_TYPE,
+            product_name: FULL_ANALYSIS_PRODUCT_NAME,
+            customer_email: customerEmail,
+            ...outcome,
+            amount_cents: paidTotal,
+            payment_completed_at: deliveredAt,
+            // A test-mode rehearsal (S13-043) is tagged as the webhook tags it,
+            // and the buyer's language is kept as the webhook keeps it (FA-1).
+            metadata: {
+              share_id: shareId,
+              ...((session as { livemode?: boolean }).livemode === false ? { livemode: false } : {}),
+              ...(mailLanguage ? { language: mailLanguage } : {}),
+            },
+          });
+          if (openError) console.error("[ANALYZE-RESUME] Could not record the delivery:", openError);
+        } else if (outcome.status === 'email_failed') {
+          // A row whose tries the purchase-link mail already spent would never
+          // be selected again: it gets tries for this mail.
+          for (const row of closed as Array<{ id: string; retry_count?: unknown; max_retries?: unknown }>) {
+            const used = Number(row.retry_count ?? 0);
+            if (used >= Number(row.max_retries ?? 0)) {
+              const { error: triesError } = await supabase.from('product_deliveries').update({ max_retries: used + 3 }).eq('id', row.id);
+              if (triesError) console.error("[ANALYZE-RESUME] Could not give the refused mail its tries:", triesError);
+            }
+          }
+        }
+      } catch (recordError) {
+        // The analysis is redeemed and in hand; a bookkeeping failure must not
+        // turn a delivered purchase into an error page.
+        console.error("[ANALYZE-RESUME] The delivery record could not be written:", recordError);
+      }
+
+      trackPerformance(requestStartTime, 'analyze-resume', true, { hasLinkedIn: !!linkedInText, hasJobDesc: !!jobDescriptionText, emailSent: mailSent }, clientIp);
       return new Response(
-        JSON.stringify({ ...analysis, shareId, emailSent: !!(customerEmail && shareId) }),
+        JSON.stringify({ ...analysis, shareId, emailSent: mailSent }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     };
@@ -1332,10 +1485,13 @@ Use their actual resume content in examples. Prioritize highest-impact fixes fir
     }
     console.log("[ANALYZE-RESUME] AI response received");
 
-    // Ensure all fields have defaults
+    // Ensure all fields have defaults. The ATS score has none (S11-069): the
+    // core part is delivered only with a real one (usablePart), and a reply
+    // without it was given 0 and sold as 0/100. A score written as a string
+    // goes out as the number it holds.
     analysis.industry = analysis.industry || "General";
     analysis.experienceLevel = analysis.experienceLevel || "mid";
-    analysis.atsScore = analysis.atsScore || { score: 0, breakdown: { keywordMatch: 0, formatting: 0, structure: 0, relevance: 0 }, improvements: [] };
+    analysis.atsScore = { ...analysis.atsScore, score: atsScoreOf(analysis) };
     analysis.readabilityMetrics = analysis.readabilityMetrics || { grade: "C", bulletPointClarity: "", jargonLevel: "moderate", suggestions: [] };
     analysis.formatRecommendations = analysis.formatRecommendations || { currentIssues: [], recommendations: [], sectionOrder: [] };
     analysis.atsParsingIssues = analysis.atsParsingIssues || { detectedIssues: [], severity: "low", criticalFixes: [] };
@@ -1351,6 +1507,22 @@ Use their actual resume content in examples. Prioritize highest-impact fixes fir
     // this flag: a report whose LinkedIn section call failed and went out
     // without it does not claim it.
     if (hasLinkedIn && !(analysis.linkedInAnalysis && typeof analysis.linkedInAnalysis === 'object')) analysis.hasLinkedIn = false;
+    // AND THE POSTING, AND EACH SECTION IS NAMED (S14X-041). A posting
+    // section whose call failed went out silently: hasJobDescription stayed
+    // true, the page hid the posting card with no word and the mail said
+    // nothing. Now the flag says what the report holds, and missingSections
+    // names each section it went out without, for the page's notice and the
+    // mail's line (send-analysis-email/grade.ts).
+    const missingSections: string[] = [];
+    if (hasJobDescription && !(analysis.jobDescriptionAlignment && typeof analysis.jobDescriptionAlignment === 'object')) {
+      analysis.hasJobDescription = false;
+      missingSections.push('jobDescription');
+    }
+    if (hasLinkedIn && analysis.hasLinkedIn === false) missingSections.push('linkedIn');
+    if (missingSections.length) {
+      analysis.missingSections = missingSections;
+      console.warn(`[ANALYZE-RESUME] Delivered without ${missingSections.join(" and ")}; the report and the mail say so`);
+    }
     // What was read up to the cap rather than whole (H4): the report says so.
     if (inputsClipped.jobDescription || inputsClipped.linkedIn) analysis.inputsClipped = inputsClipped;
 

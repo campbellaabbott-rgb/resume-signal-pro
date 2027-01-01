@@ -8,12 +8,14 @@
  * numeric entities, then folds a doubled leading phrase), so a row that
  * reaches the pane without the board's normalizeRow still prints "R&D
  * Engineer – Batteries", never the escaped ampersand and dash it arrived with.
+ * On the posting page a title typed in capitals is printed in title case.
  */
 import type { MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { listingTitle } from "@/lib/listing/text";
+import { titleFromCapitals } from "@/lib/seo/display-case";
 import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
 import { countryToName, displayLocation } from "@/lib/listing/location";
 import { listingEmployer } from "@/lib/listing/employer";
@@ -35,7 +37,12 @@ export interface PostingHeaderProps {
 
 export function PostingHeader({ job, level = 2, sticky = true, hideEmployer, menu, onClose, back, onEmployerClick }: PostingHeaderProps) {
   const { t, i18n } = useTranslation();
-  const title = listingTitle(job.title) || t("jobPostingPage.genericHeading", "Job posting");
+  // On the posting page (level 1) a title its employer typed in capitals is
+  // printed in title case, as the page's <title> and its job markup print it
+  // (postingTitleText in posting-page.ts; SEO check 2026-11-15, F12): Google
+  // asks for no all caps, and for markup that says what the page shows.
+  const cleaned = listingTitle(job.title);
+  const title = (level === 1 ? titleFromCapitals(cleaned) : cleaned) || t("jobPostingPage.genericHeading", "Job posting");
   const employer = listingEmployer(job);
   const loc = displayLocation(job.location);
   const country = countryToName(loc.text, job.country, i18n.language || "en");
@@ -47,7 +54,7 @@ export function PostingHeader({ job, level = 2, sticky = true, hideEmployer, men
   const href = profile ? profile.href : null;
   const Heading = level === 1 ? "h1" : "h2";
   return (
-    <header className={`${sticky ? "sticky top-0 z-20" : ""} border-b border-border bg-background px-4 py-3 sm:px-5`} data-posting-header="">
+    <header className={`${sticky ? "bg-card sticky top-0 z-20" : "bg-background"} border-b border-border px-4 py-3 sm:px-5`} data-posting-header="">
       {back && (
         <button
           type="button"
@@ -60,7 +67,7 @@ export function PostingHeader({ job, level = 2, sticky = true, hideEmployer, men
       )}
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <Heading className={`${level === 1 ? "text-3xl" : "text-xl"} break-words font-semibold leading-snug tracking-tight text-foreground`}>{title}</Heading>
+          <Heading className={`${level === 1 ? "text-3xl tracking-[-0.025em]" : "text-xl tracking-[-0.015em]"} break-words font-semibold leading-snug text-foreground`}>{title}</Heading>
           {(!hideEmployer || place) && (
             <p className="mt-1 break-words text-sm text-muted-foreground">
               {!hideEmployer && employer && (href ? (

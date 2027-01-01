@@ -1,8 +1,8 @@
-// Rationale: docs/job-board-index-notes.md#n1347-import-clientaddress-from-_shared-client
+// Rationale: docs/job-board-index-notes.md#n1347
 import { clientAddress } from "../_shared/client-address.ts";
 import { addressKey, exemptKind } from "./anon-budget.ts";
 
-// Rationale: docs/job-board-index-notes.md#n1348-a-request-older-than-this-is
+// Rationale: docs/job-board-index-notes.md#n1348
 
 /** A request older than this is dropped unserved: the reader has moved on. */
 export const DEMAND_TTL_MS = 20 * 60_000;
@@ -35,7 +35,7 @@ const queuedNow = (queue: DemandQueue | null | undefined, now: number): DemandEn
 const liveServed = (served: DemandServed | null | undefined, now: number): DemandEntry[] =>
   entries(served?.served).filter((e) => now - e.at < DEMAND_COOLDOWN_MS);
 
-// Rationale: docs/job-board-index-notes.md#n1349-export-function-admitdemand
+// Rationale: docs/job-board-index-notes.md#n1349
 export function admitDemand(
   queue: DemandQueue | null | undefined,
   served: DemandServed | null | undefined,
@@ -57,7 +57,7 @@ export function recordServed(served: DemandServed | null | undefined, take: read
   return { served: [...live, ...[...new Set(take)].filter((t) => !have.has(t)).map((t) => ({ t, at: now }))] };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1350-export-function-takedemand
+// Rationale: docs/job-board-index-notes.md#n1350
 export function takeDemand(
   queue: DemandQueue | null | undefined,
   served: DemandServed | null | undefined,
@@ -71,7 +71,7 @@ export function takeDemand(
   return { take, served: take.length ? recordServed(served, take, now) : null };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1351-export-function-demandlanestatus
+// Rationale: docs/job-board-index-notes.md#n1351
 export function demandLaneStatus(
   queue: DemandQueue | null | undefined,
   served: DemandServed | null | undefined,
@@ -89,10 +89,7 @@ export function demandLaneStatus(
   };
 }
 
-/**
- * The database these helpers are handed: the service client, structurally (the
- * Supabase client's builder types do not cross from esm.sh into vitest).
- */
+// Rationale: docs/job-board-index-notes.md#n2066
 // deno-lint-ignore no-explicit-any
 export type MetaDb = { from: (table: string) => any };
 
@@ -104,7 +101,7 @@ export async function readDemand(client: MetaDb): Promise<{ queue: DemandQueue |
   return { queue: v(DEMAND_QUEUE_KEY) as DemandQueue | null, served: v(DEMAND_SERVED_KEY) as DemandServed | null };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1352-export-async-function-stampdemandserved
+// Rationale: docs/job-board-index-notes.md#n1352
 export async function stampDemandServed(client: MetaDb, take: readonly string[], now: number): Promise<void> {
   let last: DemandServed | null = null;
   let read = false;
@@ -136,10 +133,10 @@ export async function stampDemandServed(client: MetaDb, take: readonly string[],
 // ── the filter-integrity incident record ────────────────────────────────────
 
 export const INCIDENT_KEY_PREFIX = "filter_integrity_incident.";
-// Rationale: docs/job-board-index-notes.md#n1353-export-const-incident_rewrite_ms-_000
+// Rationale: docs/job-board-index-notes.md#n1353
 export const INCIDENT_REWRITE_MS = 10 * 60_000;
 
-// Rationale: docs/job-board-index-notes.md#n1354-export-function-incidentrows
+// Rationale: docs/job-board-index-notes.md#n1354
 export function incidentRows(
   violations: ReadonlyArray<{ field: string; got: string }>,
   rows: number,
@@ -159,11 +156,7 @@ export function incidentRows(
   }));
 }
 
-/**
- * status.filterContract from the per-field rows. The fields of the last
- * incident are those stamped with its instant (one page writes one stamp to
- * every field it violated), which is what the single row used to report.
- */
+// Rationale: docs/job-board-index-notes.md#n2067
 export function summariseIncidents(
   rows: ReadonlyArray<{ k?: unknown; v?: unknown; updated_at?: unknown }> | null | undefined,
   now: number,
@@ -201,7 +194,7 @@ export function summariseIncidents(
   };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1355-export-async-function-writeincidents-cli
+// Rationale: docs/job-board-index-notes.md#n1355
 export async function writeIncidents(client: MetaDb, rows: ReturnType<typeof incidentRows>): Promise<void> {
   const cutoff = new Date(Date.now() - INCIDENT_REWRITE_MS).toISOString();
   await Promise.all(rows.map(async (row) => {
@@ -219,7 +212,7 @@ export type RateRpc = (
   args: Record<string, unknown>,
 ) => PromiseLike<{ data: unknown; error: unknown }>;
 
-// Rationale: docs/job-board-index-notes.md#n1356-export-const-allowance_window_minutes
+// Rationale: docs/job-board-index-notes.md#n1356
 export const ALLOWANCE_WINDOW_MINUTES = 60;
 /** check_rate_limit raises above this, and an error is answered as allowed, so a larger cap would switch itself off. */
 export const LIMITER_MAX_REQUESTS = 1000;
@@ -232,7 +225,7 @@ export const CLICK_PER_ADDRESS_HOUR = 300;
 /** fit-batch (older bundles; the site calls job-fit): twenty ids a call. */
 export const FIT_PER_ADDRESS_HOUR = 60;
 
-// Rationale: docs/job-board-index-notes.md#n1357-export-async-function-addressallowance
+// Rationale: docs/job-board-index-notes.md#n1357
 export async function addressAllowance(
   rpc: RateRpc,
   h: Headers,

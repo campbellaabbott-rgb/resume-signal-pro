@@ -167,13 +167,16 @@ describe("2. Pro's perks come from one typed source", () => {
     expect(keys).toEqual(PRO_PERK_ITEMS.map((p) => p.key));
   });
 
-  it("every item's key is a main-locale key whose English matches the item's text", () => {
+  it("every item's key is a main-locale key, or the payments shard's, whose English matches the item's text", () => {
     // Switch-over step 6: the list is wave 4's (proPlan.perks.*, in the main
-    // locales); the pricing shard keeps no perk strings of its own.
+    // locales); the pricing shard keeps no perk strings of its own. The Full
+    // Analysis cap (S14X-079) is the payments lane's string, in its shard.
     const main = readMainLocale("en.json") as { proPlan: { perks: Record<string, string> } };
+    const payments = (JSON.parse(readFileSync(resolve(__dirname, "../i18n/shards/payments/en.json"), "utf8")) as { payments: { perks: Record<string, string> } }).payments.perks;
     for (const p of PRO_PERK_ITEMS) {
-      expect(p.key, p.key).toMatch(/^proPlan\.perks\./);
-      expect(main.proPlan.perks[p.key.replace(/^proPlan\.perks\./, "")], p.key).toBe(p.text);
+      expect(p.key, p.key).toMatch(/^(proPlan|payments)\.perks\./);
+      const english = p.key.startsWith("payments.") ? payments[p.key.replace(/^payments\.perks\./, "")] : main.proPlan.perks[p.key.replace(/^proPlan\.perks\./, "")];
+      expect(english, p.key).toBe(p.text);
     }
     expect((S.pro as Record<string, unknown>).perks, "the pricing shard keeps no perk strings").toBeUndefined();
   });
@@ -198,14 +201,17 @@ describe("3. both buy buttons with no seller named (sales stay on, owner 2026-10
     expect(buyButtons(container).map((b) => b.getAttribute("data-buy"))).toEqual(["full-analysis", "pro"]);
     expect(container.querySelector("[data-gate]")).toBeNull();
     expect(textOf(container)).not.toMatch(/open soon/i);
-    expect(textOf(container)).not.toMatch(/Sold by/);
+    // The seller is named with no address (owner 2026-12-27): the footer says
+    // "Sold by Resume Booster." and the buy block, which waits for the full
+    // identity, prints no line of its own.
+    expect(textOf(container).match(/Sold by [^.]*\./g)).toEqual(["Sold by Resume Booster."]);
   });
 
   it("half an identity prints no seller line, and the buttons stay", () => {
     for (const seller of [{ legalName: "TEST SELLER", postalAddress: "" }, { legalName: "  ", postalAddress: "TEST ADDRESS" }]) {
       const { container } = mount({ seller });
       expect(buyButtons(container).map((b) => b.getAttribute("data-buy"))).toEqual(["full-analysis", "pro"]);
-      expect(textOf(container)).not.toMatch(/Sold by/);
+      expect(textOf(container)).not.toMatch(/Sold by (TEST|,)|TEST ADDRESS/);
       cleanup();
     }
   });
@@ -441,7 +447,7 @@ describe("11. the FAQ is in the DOM while closed", () => {
       expect(d.open).toBe(false);
       expect(d.querySelector("p")?.textContent?.length ?? 0).toBeGreaterThan(40);
     }
-    expect(textOf(container)).toContain("reply to your receipt and we make it again at no charge");
+    expect(textOf(container)).toContain("write to resumeboostersupp@gmail.com and we will look into it");
     expect(textOf(container)).toContain("Cancel online from your account, the same way you signed up");
   });
 

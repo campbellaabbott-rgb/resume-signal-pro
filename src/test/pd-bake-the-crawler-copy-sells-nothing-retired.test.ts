@@ -22,6 +22,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
+// The bake runs on the committed ledger's clock, not the wall clock (helpers/bake-clock.ts).
+import { bakeClockEnv } from "./helpers/bake-clock";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
@@ -64,7 +66,7 @@ beforeAll(() => {
   copyFileSync(join(ROOT, "index.html"), join(DIST, "index.html"));
   LOG = execFileSync("node", [join(ROOT, "scripts/prerender-seo.mjs")], {
     cwd: ROOT,
-    env: { ...process.env, PRERENDER_OUT: OUT, PRERENDER_OFFLINE: "1", VITE_SUPABASE_URL: "", VITE_SUPABASE_PUBLISHABLE_KEY: "" },
+    env: { ...process.env, ...bakeClockEnv(), PRERENDER_OUT: OUT, PRERENDER_OFFLINE: "1", VITE_SUPABASE_URL: "", VITE_SUPABASE_PUBLISHABLE_KEY: "" },
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
     maxBuffer: 64 * 1024 * 1024,

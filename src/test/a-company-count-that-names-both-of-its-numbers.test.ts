@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { mergeCompanyFacet } from "../../supabase/functions/job-board/clusters";
 import { companyLanderPage, selectLanders } from "../../scripts/prerender-pages.mjs";
+import { fieldBoardHead } from "../lib/seo/board-heads";
 
 /**
  * TWO COMPANY NUMBERS, ONE OF WHICH MUST NEVER REACH A READER.
@@ -58,6 +59,18 @@ const newestFacetMigration = () => {
       .includes("CREATE OR REPLACE FUNCTION public.refresh_job_board_facets()"))
     .sort();
   expect(hits.length, "no migration defines refresh_job_board_facets").toBeGreaterThan(0);
+  return readFileSync(resolve(MIGRATIONS, hits[hits.length - 1]), "utf8");
+};
+/** The NEWEST migration that redefines the facet READER, whose cold-cache
+ *  answer is the subject of the NULL test below. It sat in the builder's file
+ *  until 20261109175000 re-issued the builder alone. */
+const newestReaderMigration = () => {
+  const hits = readdirSync(MIGRATIONS)
+    .filter((f) => f.endsWith(".sql"))
+    .filter((f) => readFileSync(resolve(MIGRATIONS, f), "utf8")
+      .includes("CREATE OR REPLACE FUNCTION public.get_job_board_facets()"))
+    .sort();
+  expect(hits.length, "no migration defines get_job_board_facets").toBeGreaterThan(0);
   return readFileSync(resolve(MIGRATIONS, hits[hits.length - 1]), "utf8");
 };
 
@@ -119,7 +132,7 @@ describe("the prune's input stays unfiltered", () => {
     // 0 would read as "no board is hiring" and {} as "every employer has zero
     // open roles". Both are claims; an instrument that has measured nothing
     // must say nothing. Consumers key on absence to fall silent.
-    const sql = sqlCode(MIG);
+    const sql = sqlCode(newestReaderMigration());
     const cold = sql.slice(sql.indexOf("'cached', false"), sql.indexOf("'cached', false") + 400);
     const coldBlock = sql.slice(sql.lastIndexOf("RETURN jsonb_build_object", sql.indexOf("'cached', false")), sql.indexOf("'cached', false"));
     expect(cold.length).toBeGreaterThan(0);
@@ -242,10 +255,13 @@ describe("no reader-facing surface publishes companiesFacet.count", () => {
 
   it("the A-Z index row omits its number rather than printing the old one", () => {
     const c = code(PRERENDER);
-    const from = c.indexOf("const byLetter = new Map();");
+    // Round 14: one row builder for /companies and its letter pages.
+    const from = c.indexOf("const letterRowOf = (c) => {");
+    expect(from).toBeGreaterThan(-1);
     const block = c.slice(from, c.indexOf('path: "/companies"', from));
     expect(block).toMatch(/const o = openRolesOf\(c\);/);
-    expect(block).toMatch(/typeof o === "number" \? ` <span/);
+    expect(block).toMatch(/open: typeof o === "number" \?/);
+    expect(block).toMatch(/typeof r\.open === "number" \? ` <span/);
     expect(block).not.toMatch(/fmt\(c\.count\)/);
   });
 });
@@ -319,16 +335,6 @@ describe("the denominator obeys the same rule as the numerator", () => {
     expect(c).toMatch(/feeds: number \| null/);
   });
 
-  it("the board hero drops the clause instead of falling back", () => {
-    // The scanner's old homepage hero (HomeHero.tsx) left with the homepage
-    // switch-over; the new homepage prints the open-postings count only.
-    for (const p of ["src/components/JobBoardHero.tsx"]) {
-      const c = code(read(p));
-      expect(c, `${p} must not read companiesCount`).not.toMatch(/companiesCount/);
-      expect(c, `${p} must gate on a measured value`).toMatch(/totals\.feeds !== null|feeds !== null/);
-    }
-  });
-
   it("the changed noun got NEW i18n keys in all nine locales", () => {
     // A locale VALUE overrides an inline English default, so reusing
     // boardHero.companies would leave eight locales rendering "companies"
@@ -347,8 +353,8 @@ describe("the denominator obeys the same rule as the numerator", () => {
 
   it("the /jobs count line pairs its openings with the servable board count", () => {
     const c = code(JOBS);
-    expect(c).toMatch(/companyFeeds: data\.companiesOpenCount\.toLocaleString\(\)/);
-    expect(c).toMatch(/companyFeeds: data\.companiesOpenCount\.toLocaleString\(\)/);
+    expect(c).toMatch(/companyFeeds: fmtCount\(data\.companiesOpenCount\)/);
+    expect(c).toMatch(/companyFeeds: fmtCount\(data\.companiesOpenCount\)/);
     expect(c, "companiesCount must never feed a companyFeeds slot")
       .not.toMatch(/companyFeeds: \(data\??\.companiesCount/);
   });
@@ -409,7 +415,6 @@ describe("every consumer of the employer facet, found rather than listed", () =>
     expect(paths.length, "no facet consumers found — the sweep is broken").toBeGreaterThanOrEqual(4);
     expect(paths, "the page the hand-written list missed").toContain("src/pages/Companies.tsx");
     expect(paths).toContain("src/pages/Jobs.tsx");
-    expect(paths).toContain("src/components/JobBoardHero.tsx");
   });
 
   it("no facet consumer reads `count` off an employer row", () => {
@@ -556,14 +561,23 @@ describe("the fallback ladder cannot be emptied by a silent facet", () => {
   });
 
   it("the field lander's denominator names boards and drops out when unmeasured", () => {
-    const at = c.indexOf("description: `${n ? `${fmt(n)} live ${label} openings");
+    // Get found round 4 (2026-12-30) moved the field head into the builder React
+    // also prints (src/lib/seo/board-heads.ts fieldBoardHead); the bake hands it
+    // its measured numbers. Judged at both ends: what the bake passes, and what
+    // the builder writes with and without a board count.
+    const at = c.indexOf("const head = D.fieldBoardHead({");
     expect(at, "the field lander's description").toBeGreaterThan(-1);
-    const desc = c.slice(at, at + 320);
-    expect(desc, "a count of boards may not be printed as companies").not.toMatch(/companies' official job boards/);
-    expect(desc).toMatch(/company job boards/);
+    const call = c.slice(at, at + 900);
+    expect(call, "the board count is the measured one, or nothing").toMatch(/boards: boardCompanies \? fmt\(boardCompanies\) : null/);
     // Every number names its date basis (the bake's own "counted <day>").
-    expect(desc).toMatch(/\$\{COUNTS_DAY\}/);
-    expect(desc, "an unsourced constant may not stand in for a measurement").not.toMatch(/3,000\+/);
+    expect(call).toMatch(/countsDay: n \? COUNTS_DAY : null/);
+    expect(call, "an unsourced constant may not stand in for a measurement").not.toMatch(/3,000\+/);
+    const t = (_k: string, d: string, v?: Record<string, unknown>) => d.replace(/\{\{(\w+)\}\}/g, (_m, k) => String(v?.[k] ?? ""));
+    const withBoards = fieldBoardHead({ label: "Healthcare", t, exact: "1,234", n: "1,200+", countsDay: "counted 2026-12-29", boards: "28,623" }).description;
+    const without = fieldBoardHead({ label: "Healthcare", t, exact: "1,234", n: "1,200+", countsDay: "counted 2026-12-29", boards: null }).description;
+    expect(withBoards + without, "a count of boards may not be printed as companies").not.toMatch(/companies' official job boards/);
+    expect(read("src/lib/seo/board-heads.ts")).toMatch(/company job boards/);
+    expect(without, "unmeasured, the denominator drops out").not.toMatch(/job boards/);
   });
 });
 

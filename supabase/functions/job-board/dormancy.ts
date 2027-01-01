@@ -1,29 +1,31 @@
-// Rationale: docs/job-board-index-notes.md#n1305-export-interface-boardfailurestate
+// Rationale: docs/job-board-index-notes.md#n1305
 
 export interface BoardFailureState {
   /** token -> consecutive failure count (pre-dormancy) */
   streaks: Record<string, number>;
   /** token -> epoch ms when the board was put dormant (drives recheck timing) */
   dormant: Record<string, number>;
-  // Rationale: docs/job-board-index-notes.md#n1306-failedat-record-string-number
+  // Rationale: docs/job-board-index-notes.md#n1306
   failedAt?: Record<string, number>;
-  // Rationale: docs/job-board-index-notes.md#n1307-firstfailedat-record-string-number
+  // Rationale: docs/job-board-index-notes.md#n1307
   firstFailedAt?: Record<string, number>;
   /** board key -> consecutive visits whose rows our database would not read or store (foldDbFailures, S11-023). */
   dbStreaks?: Record<string, number>;
+  /** board key -> epoch ms first deferred by a vendor's 429 (foldDeferrals, BB-09). */
+  deferredAt?: Record<string, number>;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1308-const-own-rec-record-string-number
+// Rationale: docs/job-board-index-notes.md#n1308
 const own = (rec: Record<string, number>, t: string): number | undefined => (Object.prototype.hasOwnProperty.call(rec, t) ? rec[t] : undefined);
 
-// Rationale: docs/job-board-index-notes.md#n1309-export-function-retrybackoffms-streak-nu
+// Rationale: docs/job-board-index-notes.md#n1309
 export function retryBackoffMs(streak: number): number {
   const base = 15 * 60_000;
   const capped = Math.min(Math.max(streak, 1), 5);
   return Math.min(base * 2 ** (capped - 1), 4 * 60 * 60_000);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1310-export-function-selectretries-params
+// Rationale: docs/job-board-index-notes.md#n1310
 export function selectRetries(params: {
   streaks: Record<string, number>;
   failedAt: Record<string, number>;
@@ -40,12 +42,12 @@ export function selectRetries(params: {
     const overdueBy = params.now - at - retryBackoffMs(streak);
     if (overdueBy >= 0) due.push({ token, overdueBy });
   }
-  // Rationale: docs/job-board-index-notes.md#n1311-due-sort-a-b-b-overdueby
+  // Rationale: docs/job-board-index-notes.md#n1311
   due.sort((a, b) => b.overdueBy - a.overdueBy);
   return due.slice(0, Math.max(params.cap, 0)).map((d) => d.token);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1312-export-function-classifydormancy
+// Rationale: docs/job-board-index-notes.md#n1312
 export function classifyDormancy(
   tokens: readonly string[],
   dormant: Record<string, number>,
@@ -63,10 +65,10 @@ export function classifyDormancy(
   return { skip, recheck };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1313-export-function-updateboardfailures-para
+// Rationale: docs/job-board-index-notes.md#n1313
 export function updateBoardFailures(params: {
   okTokens: readonly string[];
-  // Rationale: docs/job-board-index-notes.md#n1314-answeredtokens-readonly-string
+  // Rationale: docs/job-board-index-notes.md#n1314
   answeredTokens?: readonly string[];
   failedTokens: readonly string[];
   recheckTokens: ReadonlySet<string>;
@@ -75,7 +77,7 @@ export function updateBoardFailures(params: {
   failedAt?: Record<string, number>;
   firstFailedAt?: Record<string, number>;
   deadThreshold: number;
-  // Rationale: docs/job-board-index-notes.md#n1315-minfailureagems-number
+  // Rationale: docs/job-board-index-notes.md#n1315
   minFailureAgeMs: number;
   dormantCap: number;
   now: number;
@@ -113,7 +115,7 @@ export function updateBoardFailures(params: {
     const streak = (own(streaks, t) ?? 0) + 1;
     streaks[t] = streak;
     failedAt[t] = params.now;
-    // Rationale: docs/job-board-index-notes.md#n1316-const-firstat-own-firstfailedat-t-params
+    // Rationale: docs/job-board-index-notes.md#n1316
     const firstAt = own(firstFailedAt, t) ?? params.now;
     firstFailedAt[t] = firstAt;
     const failingFor = params.now - firstAt;
@@ -130,13 +132,13 @@ export function updateBoardFailures(params: {
   if (entries.length > params.dormantCap) {
     dormant = Object.fromEntries(entries.sort((a, b) => b[1] - a[1]).slice(0, params.dormantCap));
   }
-  // Rationale: docs/job-board-index-notes.md#n1317-let-bounded-failedat
+  // Rationale: docs/job-board-index-notes.md#n1317
   let bounded = failedAt;
   const fEntries = Object.entries(failedAt);
   if (fEntries.length > params.dormantCap) {
     bounded = Object.fromEntries(fEntries.sort((a, b) => b[1] - a[1]).slice(0, params.dormantCap));
   }
-  // Rationale: docs/job-board-index-notes.md#n1318-const-keep-new-set-object-keys
+  // Rationale: docs/job-board-index-notes.md#n1318
   const keep = new Set(Object.keys(bounded));
   const boundedFirst = Object.fromEntries(
     Object.entries(firstFailedAt).filter(([k]) => keep.has(k)),
@@ -144,7 +146,7 @@ export function updateBoardFailures(params: {
   return { streaks, dormant, failedAt: bounded, firstFailedAt: boundedFirst, toPrune };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1319-export-function-rearmincompleteprunes
+// Rationale: docs/job-board-index-notes.md#n1319
 export function rearmIncompletePrunes(
   state: { streaks: Record<string, number>; dormant: Record<string, number>; failedAt: Record<string, number>; firstFailedAt: Record<string, number> },
   keys: readonly string[],
@@ -166,7 +168,7 @@ export function rearmIncompletePrunes(
   return { streaks, dormant, failedAt, firstFailedAt };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1320-export-function-boardkey-source-string-t
+// Rationale: docs/job-board-index-notes.md#n1320
 export function boardKey(source: string, token: string, shared: ReadonlySet<string>): string {
   return shared.has(token) ? `${source}:${token}` : token;
 }
@@ -183,7 +185,7 @@ export function keySource(key: string): string | null {
   return at < 0 ? null : key.slice(0, at);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1321-export-function-dropbaresharedkeys-state
+// Rationale: docs/job-board-index-notes.md#n1321
 export function dropBareSharedKeys(state: BoardFailureState, shared: ReadonlySet<string>): { state: BoardFailureState; dropped: number } {
   let dropped = 0;
   const clean = (rec: Record<string, number> | undefined): Record<string, number> => {
@@ -205,7 +207,7 @@ export function dropBareSharedKeys(state: BoardFailureState, shared: ReadonlySet
   };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1322-export-const-db_fail_alarm_visits
+// Rationale: docs/job-board-index-notes.md#n1322
 export const DB_FAIL_ALARM_VISITS = 3;
 
 export function foldDbFailures(
@@ -222,6 +224,24 @@ export function foldDbFailures(
   for (const k of new Set(dbFailed)) out[k] = (own(out, k) ?? 0) + 1;
   const entries = Object.entries(out);
   return entries.length > cap ? Object.fromEntries(entries.sort((a, b) => b[1] - a[1]).slice(0, cap)) : out;
+}
+
+/** BB-09: a board the vendor refused for load is deferred, not failed, until it has been deferred this long. */
+export const DEFERRAL_FAILING_MS = 7 * 86_400_000;
+/** First-deferred times by board key: a refused board keeps its first time, a board that read leaves; past DEFERRAL_FAILING_MS it is `failing`. */
+export function foldDeferrals(
+  prev: Record<string, number> | null | undefined,
+  deferred: readonly string[],
+  read: readonly string[],
+  now: number,
+  cap: number,
+): { deferredAt: Record<string, number>; failing: string[] } {
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(prev ?? {})) if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+  for (const k of read) delete out[k];
+  for (const k of deferred) out[k] = own(out, k) ?? now;
+  const kept = Object.entries(out).sort((a, b) => a[1] - b[1]).slice(0, cap);
+  return { deferredAt: Object.fromEntries(kept), failing: kept.filter(([k, at]) => deferred.includes(k) && now - at >= DEFERRAL_FAILING_MS).map(([k]) => k) };
 }
 
 /** The boards whose stores have failed DB_FAIL_ALARM_VISITS visits running, longest run first. */

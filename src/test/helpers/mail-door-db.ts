@@ -11,6 +11,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { SUPABASE_DEFAULTS } from "./supabase-defaults";
 
 export const MAIL_DOOR_FILE = "supabase/migrations/20261004100000_a_mail_we_send_needs_a_proof_and_a_key_needs_a_mailbox.sql";
 export const MAIL_DOOR_SQL = readFileSync(resolve(__dirname, "../../..", MAIL_DOOR_FILE), "utf8");
@@ -33,7 +34,7 @@ export const CRON_STAND_IN = `
 `;
 
 const BEFORE = `
-  CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+  ${SUPABASE_DEFAULTS}
   CREATE TABLE public.api_keys (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(), key_hash text NOT NULL UNIQUE, key_prefix text NOT NULL,
     name text NOT NULL, owner_email text NOT NULL, tier text NOT NULL DEFAULT 'trial',

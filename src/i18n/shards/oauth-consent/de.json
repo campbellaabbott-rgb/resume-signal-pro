@@ -1,0 +1,8 @@
+{
+  "oauthConsentPage": {
+    "readNoReason": "die Anfrage ist möglicherweise abgelaufen. Beginnen Sie erneut über die Schaltfläche „Verbinden“ im Chat.",
+    "decideRefused": "Der Anmeldeserver hat Ihre Antwort nicht angenommen, daher wurde nichts verbunden. Die Anfrage ist möglicherweise abgelaufen: Beginnen Sie erneut über die Schaltfläche „Verbinden“ im Chat.",
+    "decideNoWayBack": "Ihre Antwort wurde gesendet, aber der Anmeldeserver hat keinen Weg zurück zu Ihrem Chat angegeben. Gehen Sie zurück zum Chat und starten Sie die Verbindung erneut.",
+    "decideUnreached": "Ihre Antwort hat den Anmeldeserver nicht erreicht, daher wurde nichts verbunden. Prüfen Sie Ihre Verbindung und drücken Sie erneut auf Zulassen oder Ablehnen."
+  }
+}

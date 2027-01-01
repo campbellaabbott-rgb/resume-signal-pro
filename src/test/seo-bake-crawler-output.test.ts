@@ -86,7 +86,17 @@ describe("the bake ran and checked itself", () => {
 describe("SEO-011a: one Organization on every page, and everything that means us points at it", () => {
   it("every written page carries the #org node and the WebSite's @id and publisher", () => {
     let read = 0;
-    for (const rel of filesUnder(DIST).filter((f) => f.endsWith("index.html")).slice(0, 400)) {
+    // A TOMBSTONE IS NOT A PAGE OF OURS TO MARK UP. The bake writes a
+    // sub-kilobyte "No longer a page on this site" page, with no app and no
+    // JSON-LD by design (prerender-pages.mjs, companyCarryState), for an
+    // address whose stub outlived COMPANY_STUB_KEEP_DAYS. The offline bake
+    // reads the committed ledger, so its company stubs turned into tombstones
+    // on 2026-12-17 (60 days after the ledger was built) and this check began
+    // failing on them. Every other written page still carries the #org node.
+    const pages = filesUnder(DIST).filter((f) => f.endsWith("index.html"))
+      .filter((f) => !readFileSync(join(DIST, f), "utf8").includes("<title>No longer a page on this site</title>"));
+    expect(pages.length).toBeGreaterThan(50);
+    for (const rel of pages.slice(0, 400)) {
       const blocks = jsonLdBlocks(readFileSync(join(DIST, rel), "utf8")) as Array<Record<string, unknown>>;
       const org = blocks.find((b) => b["@type"] === "Organization" && b["@id"] === `${SITE}/#org`);
       expect(org, rel).toBeTruthy();
@@ -244,9 +254,10 @@ describe("SD-09: every guide's Article states when it was first published, and i
       const art = (jsonLdBlocks(html) as Array<Record<string, unknown>>).find((b) => b["@type"] === "Article")!;
       expect(art, g.slug).toBeTruthy();
       expect(art.datePublished, g.slug).toBe(g.published);
-      // B09 (DATE-09): the day the sitemap prints for this page, never earlier than the guide's own stated date.
-      expect(art.dateModified, g.slug).toBe(lastmodOf(`/guides/${g.slug}`));
-      expect(String(art.dateModified) >= g.updated, g.slug).toBe(true);
+      // STRUCTURED-B10: the day the guide prints beside "Updated"; the sitemap may date the page later, never earlier.
+      expect(art.dateModified, g.slug).toBe(g.updated);
+      expect(html, g.slug).toContain(`Updated ${g.updated}`);
+      expect(lastmodOf(`/guides/${g.slug}`) >= g.updated, g.slug).toBe(true);
       expect(art.image, g.slug).toBe(`${SITE}/og-image.png`);
       expect(meta(html, /<meta property="og:image" content="([^"]*)"/), g.slug).toBe(`${SITE}/og-image.png`);
     }
@@ -412,6 +423,14 @@ describe("the round's review: what the bake writes now", () => {
     expect(sitemapPaths()).not.toContain("/dev/checkout-test");
     expect(readFileSync(join(DIST, "llms.txt"), "utf8")).toMatch(/the live board asks the employer's system again when you open a posting whose feed it last read more than 6 hours ago, where that system allows it/);
   });
+  it("bakes the owner's private pages noindex, nofollow, each with its own head and none in the sitemap (2026-12-27)", () => {
+    for (const p of ["/analytics", "/errors", "/health-check", "/scan-metrics", "/admin/claims"]) {
+      const h = page(p);
+      expect(robotsOf(h), p).toBe("noindex, nofollow");
+      expect(h, p).not.toMatch(/<link rel="canonical" href="https:\/\/resumebooster\.work\/"/);
+      expect(sitemapPaths(), p).not.toContain(p);
+    }
+  });
   it("logs the D7 ceiling line", () => {
     expect(LOG).toMatch(/D7 at the ceiling: \d+ board\(s\) indexable today kept near the cut/);
   });
@@ -503,12 +522,12 @@ describe("B09 / GEO-1107-04 / GEO-1107-05: what the data pages say and when they
   });
   it("/ghost-job-index carries the brand in its title and H1", () => {
     const h = page("/ghost-job-index");
-    expect(titleOf(h)).toBe("Resume Booster Ghost Job Index: how many postings are real?");
+    expect(titleOf(h)).toBe("Resume Booster Ghost Job Index: how long postings stay up");
     expect(h).toMatch(/<h1[^>]*>Resume Booster Ghost Job Index<\/h1>/);
     // Offline the figures are unread, so there is no answer sentence to print.
     expect(h).not.toContain("data-answer");
   });
-  it("every sitemap page's lastmod is the day its own Article or Dataset says it changed", () => {
+  it("every sitemap page's lastmod is the day its own Article or Dataset says it changed; a guide's is never earlier", () => {
     const off: string[] = [];
     let dated = 0;
     for (const p of sitemapPaths()) {
@@ -517,7 +536,9 @@ describe("B09 / GEO-1107-04 / GEO-1107-05: what the data pages say and when they
       for (const b of jsonLdBlocks(h) as Array<Record<string, unknown>>) {
         if ((b["@type"] === "Article" || b["@type"] === "Dataset") && typeof b.dateModified === "string") {
           dated++;
-          if (b.dateModified.slice(0, 10) !== lastmodOf(p)) off.push(`${p}: ${b.dateModified} vs ${lastmodOf(p)}`);
+          const day = b.dateModified.slice(0, 10);
+          const ok = p.startsWith("/guides/") ? lastmodOf(p) >= day : day === lastmodOf(p);
+          if (!ok) off.push(`${p}: ${b.dateModified} vs ${lastmodOf(p)}`);
         }
       }
     }
@@ -552,5 +573,125 @@ describe("GEO-1107-06: both llms files state the prices and limits", () => {
       expect(t, f).toContain("from ChatGPT, 200 calls a day for each person ChatGPT's call names");
     }
     expect(readFileSync(join(DIST, "llms-full.txt"), "utf8")).toContain("from ChatGPT each person has their own 200");
+  });
+});
+
+// ---- SEO audit 2026-11-18, phase 2 links (CONTENT-N1, N2, N8; STRUCTURED-B12) in the served bytes ----
+describe("the links a crawler is served between keyword pages, field landers and data pages", () => {
+  const hrefs = (h: string) => [...h.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  const body = (h: string) => h.slice(h.indexOf("<body"));
+
+  it("an industry page mapped to a board field links its lander, in English and in Spanish", () => {
+    expect(hrefs(body(page("/industries/technology")))).toContain("/jobs/field/engineering");
+    expect(hrefs(body(page("/industries/healthcare")))).toContain("/jobs/field/healthcare");
+    expect(hrefs(body(page("/es/industrias/healthcare")))).toContain("/jobs/field/healthcare");
+  });
+
+  it("a field lander links the resume-keyword pages of its industries", () => {
+    const h = hrefs(body(page("/jobs/field/data_ai")));
+    for (const ind of ["machine_learning", "data_science", "data_engineering"]) expect(h).toContain(`/industries/${ind}`);
+  });
+
+  it("a role page links its field's lander", () => {
+    expect(hrefs(body(page("/roles/registered-nurse")))).toContain("/jobs/field/healthcare");
+  });
+
+  it("every industry page receives at least 4 sibling links from the others", () => {
+    const sibs = sitemapPaths().filter((p) => /^\/industries\/[^/]+$/.test(p));
+    const incoming = new Map(sibs.map((p) => [p, 0]));
+    for (const p of sibs) {
+      const nav = /<nav class="mt-8 flex flex-wrap gap-2 text-xs">([\s\S]*?)<\/nav>/.exec(page(p))?.[1] ?? "";
+      for (const h of hrefs(nav)) if (incoming.has(h) && h !== p) incoming.set(h, (incoming.get(h) ?? 0) + 1);
+    }
+    expect([...incoming].filter(([, n]) => n < 4 || n > 16)).toEqual([]);
+  });
+
+  it("a translated page's shell: its header, footer and skip link in its own language (CONTENT-N4)", () => {
+    const shard = (l: string) => JSON.parse(readFileSync(join(ROOT, "src/i18n/shards/site-shell", `${l}.json`), "utf8")).siteShell.skipToMain as string;
+    const loc = (l: string) => JSON.parse(readFileSync(join(ROOT, "src/i18n/locales", `${l}.json`), "utf8"));
+    const fr = page("/fr/normes-cv/france");
+    expect(fr).toContain(`>${loc("fr").footer.links.companies}</a>`);
+    expect(fr).not.toContain(">Companies hiring</a>");
+    expect(fr).toMatch(new RegExp(`<a href="#main-content"[^>]* lang="fr">${shard("fr")}</a>`));
+    const es = page("/es/industrias/healthcare");
+    expect(es).toContain(`>${loc("es").footer.links.companies}</a>`);
+    expect(es).toMatch(new RegExp(`<a href="#main-content"[^>]* lang="es">${shard("es")}</a>`));
+    // An English page keeps the English shell and the template's skip link.
+    const en = page("/industries/healthcare");
+    expect(en).toContain(">Companies hiring</a>");
+    expect(en).toMatch(/<a href="#main-content"[^>]*>\s*Skip to main content\s*<\/a>/);
+  });
+
+  it("/companies and the four data pages show and mark up a Home trail to themselves", () => {
+    for (const p of ["/companies", "/ghost-job-index", "/entry-level-index", "/hiring-trends", "/pay-transparency"]) {
+      let h = "";
+      try { h = page(p); } catch { continue; }
+      const crumbs = (jsonLdBlocks(h) as Array<Record<string, unknown>>).find((b) => b["@type"] === "BreadcrumbList") as { itemListElement: Array<{ item: string }> } | undefined;
+      expect(crumbs, p).toBeTruthy();
+      expect(crumbs!.itemListElement.map((x) => x.item)).toEqual([`${SITE}/`, `${SITE}${p}`]);
+      expect(body(h), p).toMatch(/<nav class="text-xs text-muted-foreground mb-4"><a href="\/"[^>]*>Home<\/a>/);
+    }
+  });
+});
+
+/**
+ * THE SEO AUDIT OF 2026-12-27, READ ACROSS EVERY PAGE THE BAKE WRITES.
+ * Each case below failed on main's bake before the fix it guards, and reads
+ * the whole written set, not the one page the audit happened to fetch, so
+ * the next page of the same shape cannot slip past it.
+ */
+describe("SEO audit 2026-12-27: what every written page tells a crawler", () => {
+  const written = () =>
+    filesUnder(DIST)
+      .filter((f) => f.endsWith("index.html"))
+      .map((f) => ({ path: f === "index.html" ? "/" : `/${f.replace(/\/index\.html$/, "")}`, html: readFileSync(join(DIST, f), "utf8") }))
+      .filter(({ html }) => html.includes('name="x-prerendered"'));
+  const body = (h: string) => h.slice(h.indexOf("<body"));
+  const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+
+  // TITLE-1: /explore's 84-character title was cut after "An Exact Live" in a
+  // result. 68 is the budget the posting titles already keep
+  // (a-posting-page-states-only-what-the-employer-stated) and the line
+  // scripts/seo-audit.mjs warns past.
+  it("no indexable page's title runs past 68 characters", () => {
+    const pages = written().filter(({ html }) => !/<meta name="robots" content="[^"]*noindex/.test(html));
+    expect(pages.length).toBeGreaterThan(100);
+    const long = pages
+      .map(({ path, html }) => ({ path, title: decode(meta(html, /<title>([^<]*)<\/title>/) ?? "") }))
+      .filter(({ title }) => title.length > 68);
+    expect(long).toEqual([]);
+    expect(decode(meta(page("/explore"), /<title>([^<]*)<\/title>/) ?? "")).toBe("Explore Every Field on the Board — Live Counts and Roles");
+  });
+
+  // LOC-1: og:locale came from the language alone, so /pt/padroes-cv/portugal
+  // said pt_BR and the Belgian, Swiss and Austrian pages named France or
+  // Germany. A page in a cluster for one country names that country.
+  it("a translated country page's og:locale is its language and its own country", () => {
+    const want: Record<string, string> = {
+      "/pt/padroes-cv/portugal": "pt_PT", "/pt/padroes-cv/brasil": "pt_BR",
+      "/fr/normes-cv/belgique": "fr_BE", "/fr/normes-cv/suisse": "fr_CH", "/fr/normes-cv/france": "fr_FR",
+      "/de/lebenslauf-standards/oesterreich": "de_AT", "/de/lebenslauf-standards/schweiz": "de_CH",
+      "/nl/cv-normen/belgie": "nl_BE", "/es/normas-cv/mexico": "es_MX", "/es/normas-cv/espana": "es_ES",
+    };
+    for (const [p, loc] of Object.entries(want)) expect(meta(page(p), /<meta property="og:locale" content="([^"]*)"/), p).toBe(loc);
+    // Every page: og:locale's language is the <html lang> language.
+    const off = written()
+      .map(({ path, html }) => ({ path, lang: (meta(html, /<html lang="([^"]*)"/) ?? "").split("-")[0], og: meta(html, /<meta property="og:locale" content="([^"]*)"/) ?? "" }))
+      .filter(({ lang, og }) => og.split("_")[0] !== lang);
+    expect(off).toEqual([]);
+  });
+
+  // CRUMB-1: /vs/*, /industries and /guides carried no trail and no
+  // BreadcrumbList while the pages under and beside them did.
+  it("the comparison pages, /industries and /guides show and mark up a Home trail to themselves", () => {
+    const vs = sitemapPaths().filter((p) => p.startsWith("/vs/"));
+    expect(vs.length).toBeGreaterThan(0);
+    for (const p of [...vs, "/industries", "/guides"]) {
+      const h = page(p);
+      const crumbs = (jsonLdBlocks(h) as Array<Record<string, unknown>>).filter((b) => b["@type"] === "BreadcrumbList") as Array<{ itemListElement: Array<{ item: string }> }>;
+      expect(crumbs.length, p).toBe(1);
+      expect(crumbs[0].itemListElement.map((x) => x.item), p).toEqual([`${SITE}/`, `${SITE}${p}`]);
+      expect(body(h), p).toMatch(/<nav class="text-xs text-muted-foreground mb-4"><a href="\/"[^>]*>Home<\/a>/);
+    }
   });
 });

@@ -25,9 +25,11 @@ const block = () => Object.defineProperty(window, "localStorage", {
 afterEach(() => { Object.defineProperty(window, "localStorage", original); });
 
 describe("storage blocked by the browser", () => {
-  it("the generated client's storage broker throws, which is what blanked the page", () => {
+  it("the generated client's storage broker no longer throws: Lovable's regenerated broker (62f02ad78) answers undefined, and auth keeps the session in memory", () => {
+    // Before 62f02ad78 the broker read localStorage bare and threw SecurityError here, which is what blanked the page.
     block();
-    expect(() => brokeredPreviewStorage()).toThrow(/insecure/);
+    expect(() => brokeredPreviewStorage()).not.toThrow();
+    expect(brokeredPreviewStorage()).toBeUndefined();
   });
 
   it("after the guard, the broker answers with a storage that works for the page", () => {

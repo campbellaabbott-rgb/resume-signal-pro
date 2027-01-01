@@ -26,6 +26,10 @@ import { JOB_CATEGORIES } from "../../supabase/functions/job-board/categories";
 /** More slugs than the cap, to prove the bound is real. */
 const JOB_CATEGORY_SAMPLE = (JOB_CATEGORIES as readonly string[]).join(",");
 
+// The prose moved to docs/job-board-index-notes.md with the comment trim of
+// 2026-12-13 (job-board's upload sits under Lovable's 4.44 MB trigger); the
+// source keeps a "Rationale:" pointer to it.
+const NOTES = readFileSync(resolve(__dirname, "../../docs/job-board-index-notes.md"), "utf8");
 const board = readFileSync(
   resolve(__dirname, "../../supabase/functions/job-board/index.ts"), "utf8");
 const jobs = readFileSync(resolve(__dirname, "../pages/Jobs.tsx"), "utf8");
@@ -294,6 +298,6 @@ describe("the opt-in path is bounded, because the bucket is expensive to read", 
   it("says out loud that this bounds the cost rather than fixing it", () => {
     // ~5s against a normal ~0.3s page. An index would fix it; a comment that
     // claimed this was fast would just be wrong.
-    expect(board).toMatch(/BOUNDS the cost, it does not fix it/);
+    expect(NOTES).toMatch(/BOUNDS the cost, it does not fix it/);
   });
 });

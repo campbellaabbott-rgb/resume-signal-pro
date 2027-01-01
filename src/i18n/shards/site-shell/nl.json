@@ -1,0 +1,52 @@
+{
+  "siteShell": {
+    "skipToMain": "Ga direct naar de hoofdinhoud",
+    "crashHome": "Naar de homepage",
+    "newVersion": {
+      "loading": "De nieuwe versie wordt geladen…",
+      "reload": "Nu opnieuw laden"
+    },
+    "notFound": {
+      "title": "Pagina niet gevonden",
+      "jobs": "Bekijk openstaande vacatures",
+      "pricing": "Bekijk de prijzen"
+    },
+    "titles": {
+      "account": "Je account",
+      "auth": "Inloggen",
+      "shortlist": "Shortlist voor werkgevers",
+      "success": "Je volledige analyse",
+      "productSuccess": "Je aankoop",
+      "paymentFailed": "Betaling niet voltooid",
+      "affiliates": "Partnerprogramma",
+      "affiliateRedirect": "Doorsturen…",
+      "agent": "Solliciteer met je eigen AI",
+      "analytics": "Statistieken",
+      "errors": "Foutenlogboek",
+      "healthCheck": "Systeemcontrole",
+      "scanMetrics": "Scanstatistieken"
+    },
+    "share": {
+      "group": "Deze pagina delen",
+      "copy": "Link kopiëren",
+      "copied": "Gekopieerd",
+      "copiedSaid": "Link gekopieerd",
+      "native": "Delen…",
+      "failed": "De link kon niet worden gekopieerd. Hij is geselecteerd in het vak hieronder: kopieer hem daaruit.",
+      "manualLabel": "Link naar deze pagina",
+      "failedShort": "De link kon niet worden gekopieerd",
+      "email": "Mailen",
+      "emailHint": "(opent je e-mailapp)",
+      "emailBody": "Ik vond dit op Resume Booster en dacht aan jou:",
+      "emailBodyPosting": "Ik vond deze vacature op Resume Booster en dacht aan jou:"
+    },
+    "alert": {
+      "labelRemoteUs": "remote vacatures in de VS",
+      "labelRemote": "remote vacatures",
+      "labelFieldIn": "vacatures in {{field}} in {{place}}",
+      "labelIn": "vacatures in {{place}}",
+      "nameRole": "Ontvang gratis e-mailalerts voor een functie die je kiest",
+      "poolCut": "Deze alert volgt de eerste 12 van de {{n}} vacaturesites van deze werkgever."
+    }
+  }
+}

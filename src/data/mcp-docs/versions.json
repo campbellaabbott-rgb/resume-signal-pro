@@ -1,0 +1,175 @@
+{
+  "source": "git log --first-parent HEAD of supabase/functions/agent-mcp/index.ts's FN_BUILD line (src/data/mcp-docs/versions-from-git.mjs)",
+  "builds": [
+    {
+      "build": "agent-mcp.2026-12-31.2",
+      "date": "2026-12-31",
+      "commit": "912b4c158"
+    },
+    {
+      "build": "agent-mcp.2026-12-31.1",
+      "date": "2026-12-31",
+      "commit": "ccb2e1359"
+    },
+    {
+      "build": "agent-mcp.2026-12-30.1",
+      "date": "2026-12-30",
+      "commit": "7ae13c90d"
+    },
+    {
+      "build": "agent-mcp.2026-12-29.1",
+      "date": "2026-12-30",
+      "commit": "e475c132e"
+    },
+    {
+      "build": "agent-mcp.2026-12-22.2",
+      "date": "2026-12-22",
+      "commit": "ed4915524"
+    },
+    {
+      "build": "agent-mcp.2026-12-22.1",
+      "date": "2026-12-22",
+      "commit": "86f08b0d0"
+    },
+    {
+      "build": "agent-mcp.2026-12-21.1",
+      "date": "2026-12-21",
+      "commit": "d656ce1ca"
+    },
+    {
+      "build": "agent-mcp.2026-12-20.1",
+      "date": "2026-12-20",
+      "commit": "ff2d78e38"
+    },
+    {
+      "build": "agent-mcp.2026-12-19.2",
+      "date": "2026-12-20",
+      "commit": "9deb5423b"
+    },
+    {
+      "build": "agent-mcp.2026-12-19.1",
+      "date": "2026-12-19",
+      "commit": "f08221e3d"
+    },
+    {
+      "build": "agent-mcp.2026-12-14.1",
+      "date": "2026-12-14",
+      "commit": "f03ca4413"
+    },
+    {
+      "build": "agent-mcp.2026-12-12.1",
+      "date": "2026-12-13",
+      "commit": "d171227f9"
+    },
+    {
+      "build": "agent-mcp.2026-11-22.1",
+      "date": "2026-11-29",
+      "commit": "c3bfb4b41"
+    },
+    {
+      "build": "agent-mcp.2026-11-21.2",
+      "date": "2026-11-22",
+      "commit": "55ea9bc59"
+    },
+    {
+      "build": "agent-mcp.2026-11-18.2",
+      "date": "2026-11-18",
+      "commit": "f3d7859a1"
+    },
+    {
+      "build": "agent-mcp.2026-11-12.2",
+      "date": "2026-11-17",
+      "commit": "18744c65d"
+    },
+    {
+      "build": "agent-mcp.2026-11-09.2",
+      "date": "2026-11-15",
+      "commit": "1e81bb81c"
+    },
+    {
+      "build": "agent-mcp.2026-11-08.1",
+      "date": "2026-11-14",
+      "commit": "ba05173ec"
+    },
+    {
+      "build": "agent-mcp.2026-11-03.1",
+      "date": "2026-11-04",
+      "commit": "9bea296d6"
+    },
+    {
+      "build": "agent-mcp.2026-11-02.1",
+      "date": "2026-11-02",
+      "commit": "9984735df"
+    },
+    {
+      "build": "agent-mcp.2026-10-11.38",
+      "date": "2026-10-26",
+      "commit": "4b98d8ee7"
+    },
+    {
+      "build": "agent-mcp.2026-10-11.36",
+      "date": "2026-10-25",
+      "commit": "6e5be3658"
+    },
+    {
+      "build": "agent-mcp.2026-10-11.34",
+      "date": "2026-10-25",
+      "commit": "3f0a14f92"
+    },
+    {
+      "build": "agent-mcp.2026-10-11.33",
+      "date": "2026-10-25",
+      "commit": "1bcb8d6b6"
+    },
+    {
+      "build": "agent-mcp.2026-10-11.32",
+      "date": "2026-10-24",
+      "commit": "81f01cd70"
+    },
+    {
+      "build": "agent-mcp.2026-10-11.31",
+      "date": "2026-10-24",
+      "commit": "26af5b576"
+    },
+    {
+      "build": "agent-mcp.2026-10-11.30",
+      "date": "2026-10-18",
+      "commit": "67cecf0ee"
+    },
+    {
+      "build": "agent-mcp.2026-10-11.29",
+      "date": "2026-10-18",
+      "commit": "53b430506"
+    },
+    {
+      "build": "agent-mcp.2026-10-11.27",
+      "date": "2026-10-17",
+      "commit": "6df890ce1"
+    },
+    {
+      "build": "agent-mcp.2026-10-11.3",
+      "date": "2026-10-12",
+      "commit": "12dfdfd68"
+    },
+    {
+      "build": "agent-mcp.2026-10-11.2",
+      "date": "2026-10-12",
+      "commit": "af11d8716"
+    },
+    {
+      "build": "agent-mcp.2026-10-11.1",
+      "date": "2026-10-12",
+      "commit": "097feaa6e"
+    },
+    {
+      "build": "agent-mcp.2026-10-09.71",
+      "date": "2026-10-11",
+      "commit": "35559389f"
+    },
+    {
+      "build": "agent-mcp.2026-10-05.2",
+      "date": "2026-10-05",
+      "commit": "8d9303d2d"
+    }
+  ]
+}

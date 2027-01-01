@@ -5,7 +5,8 @@ import { getServiceClient } from "../_shared/supabase-client.ts";
 import { checkoutContextOf, recordCheckoutStart } from "../_shared/checkout-start.ts";
 import { rememberCheckoutResume, tempResumeIdOf } from "../_shared/checkout-resume-ref.ts";
 import { clientAddressOr } from "../_shared/client-address.ts";
-import { accountProStanding } from "../_shared/pro.ts";
+import { accountProStanding, PRO_ENTITLEMENT_RPC } from "../_shared/pro.ts";
+import { grantRedeemUntil, mintingPeriodEnd } from "./grant-window.ts";
 import { FULL_ANALYSIS_PRODUCT_NAME, FULL_ANALYSIS_PRODUCT_TYPE } from "../_shared/full-analysis.ts";
 import { checkoutOrigin, euConsentAnswer, euConsentRefusal, euSalesPolicy, policyMetadata, sessionPolicy } from "../_shared/checkout-policy.ts";
 import {
@@ -13,8 +14,9 @@ import {
   refusedCallerBody,
 } from "../_shared/checkout-buyer.ts";
 import { planPaid, UNPAID_PLAN_NOTE } from "../_shared/consumable-paid.ts";
+import { PRO_GRANTS_PER_DAY } from "../_shared/pro-perks.ts";
 // The owner's test-mode rehearsal only (S13-043).
-import { REHEARSAL_UNCONFIGURED, rehearsalKeyOf } from "./owner-rehearsal.ts";
+import { REHEARSAL_UNCONFIGURED, rehearsalKeyOf, rehearsalRefusal } from "./owner-rehearsal.ts";
 
 // Provable from outside without a purchase: every response, the CORS
 // preflight included, carries this in x-fn-build.
@@ -65,7 +67,15 @@ import { REHEARSAL_UNCONFIGURED, rehearsalKeyOf } from "./owner-rehearsal.ts";
 // 2026-11-10.2 (fix/hotfix-2026-11-10, the integration): both lanes' changes
 // above together. hotfix/pro and hotfix/paid each stamped 2026-11-10.1 on
 // code of its own, so the merged code takes the next sequence (DEPLOY-LEDGER §3).
-const FN_BUILD = "create-checkout.2026-11-10.2";
+// 2026-11-10.3 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
+// 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, S14X-078, S14X-079, RC-S13-063): a grant carries the window of the month that paid for it, a member's second press is handed the newest unopened grant, and the buyer's network key is recorded.
+// 2026-11-21.1 (bug round of 2026-11-19, lane money, MONEY-1118-01): a member's open grant is handed back only while nothing has begun on it. A grant with a run working on it (a live analysis_run_leases row for pro_<id>) or an analysis already delivered (a purchased_content row for pro_<id> whose consumed_at stamp is not written) is never moved to another résumé: the press takes the newest idle grant of the day, or mints one, and the day's cap still bounds the mint. Before, a second press with another résumé during the run moved the running grant, and the second résumé was served the first one's analysis. The same build carries the payments-webhook lane's S10-075 through _shared/checkout-resume-ref.ts (the module it bundles tells a résumé reference that could not be read from one that was never kept; this function only writes the reference), and now bundles _shared/pro-perks.ts for the day's cap.
+// 2026-11-21.2 (the ship branch fix/1129-ship, DEPLOY-LEDGER §3): 2026-11-21.1 is lane money's build, stamped on code without the payments-webhook lane's _shared/checkout-resume-ref.ts; the merged bundle carries both, so it takes the next sequence. No line of this function changed.
+// 2026-12-20.1 (debug round, 2026-12-20): a checkout opened from a ?coupon= link sends Stripe the discount alone; discounts and allow_promotion_codes are one-or-the-other in Stripe's API.
+// 2026-12-27.1 (fix/1227-admin-lockout): the owner's rehearsal answers the admin lockout first: 5 wrong tries from one address refuse it for 15 minutes (429). A visitor's checkout never reaches it.
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "create-checkout.2026-12-27.2";
 
 /** How long the checkout waits for the résumé reference before answering without it. */
 const RESUME_REF_WAIT_MS = 2_000;
@@ -129,6 +139,87 @@ async function sendAlert(alertType: string, subject: string, details: Record<str
   }
 }
 
+// deno-lint-ignore no-explicit-any
+type Db = { from: (t: string) => any; rpc: (fn: string, args: Record<string, unknown>) => any };
+
+/** The session id a grant's analysis runs, leases and is redeemed under (analyze-resume reads pro_<id>). */
+const grantSessionOf = (grantId: string) => `pro_${grantId}`;
+
+/**
+ * THE GRANTS WHOSE ANALYSIS HAS BEGUN (MONEY-1118-01), as their pro_<id>
+ * session ids: a live run lease (analysis_run_leases, expires_at still ahead:
+ * a run is working on it now) or a redemption row (purchased_content: the
+ * analysis is delivered, and its consumed_at stamp, written after it, is not
+ * there yet or never landed). Either way the grant's analysis is of the
+ * résumé it was pressed with, so moving it to another résumé would serve that
+ * résumé someone else's analysis. Both tables are read here, in place:
+ * analyze-resume's lease helpers stay in their own function. A lease past its
+ * time is a run the platform killed, so it does not count. null when either
+ * read fails: whether a grant is idle is then unknown, and the caller mints.
+ */
+async function grantSessionsBegun(db: Db, grantIds: string[]): Promise<Set<string> | null> {
+  const sessions = grantIds.map(grantSessionOf);
+  const [leases, redeemed] = await Promise.all([
+    db.from("analysis_run_leases").select("session_id").in("session_id", sessions).gt("expires_at", new Date().toISOString()),
+    db.from("purchased_content").select("stripe_session_id").in("stripe_session_id", sessions),
+  ]);
+  if (leases?.error || redeemed?.error || !Array.isArray(leases?.data) || !Array.isArray(redeemed?.data)) return null;
+  const begun = new Set<string>();
+  for (const row of leases.data) if (typeof row?.session_id === "string") begun.add(row.session_id);
+  for (const row of redeemed.data) if (typeof row?.stripe_session_id === "string") begun.add(row.stripe_session_id);
+  return begun;
+}
+
+/**
+ * ONE OPEN GRANT A DAY (S14X-079): the member's newest unopened, unrevoked
+ * Full Analysis grant of the last day, moved to the résumé of this press,
+ * instead of a new row each press (a reload or a second tab used one of the
+ * day's ten). ONLY AN IDLE ONE (MONEY-1118-01): a grant whose analysis is
+ * running or delivered (grantSessionsBegun) is skipped, and the next idle one
+ * of the day is taken. null when none is idle, or when the grants or their
+ * runs cannot be read: then one is minted, and pro_grants_cap still bounds it.
+ */
+async function openAnalysisGrant(db: Db, userId: string, resumeSessionId: string | null): Promise<string | null> {
+  try {
+    const { data, error } = await db.from("pro_grants").select("id")
+      .eq("user_id", userId).eq("product_type", FULL_ANALYSIS_PRODUCT_TYPE)
+      .is("consumed_at", null).is("revoked_at", null)
+      .gt("created_at", new Date(Date.now() - 86_400_000).toISOString())
+      .order("created_at", { ascending: false }).limit(PRO_GRANTS_PER_DAY);
+    const ids = !error && Array.isArray(data)
+      ? data.map((g: { id?: unknown }) => g?.id).filter((id: unknown): id is string => typeof id === "string")
+      : [];
+    if (!ids.length) return null;
+    const begun = await grantSessionsBegun(db, ids);
+    if (!begun) return null;
+    for (const id of ids) {
+      if (begun.has(grantSessionOf(id))) continue;
+      const { data: moved, error: moveError } = await db.from("pro_grants").update({ resume_session_id: resumeSessionId })
+        .eq("id", id).is("consumed_at", null).select("id");
+      if (moveError) return null;
+      // Spent between the read and the move: the next idle one, if any.
+      if (Array.isArray(moved) && moved.length) return id;
+    }
+    return null;
+  } catch (_) {
+    return null;
+  }
+}
+
+/** redeem_until for a grant minted now (S14X-078): the paid period's end plus a week; null when unknown. */
+async function grantWindowEnd(db: Db, userId: string): Promise<string | null> {
+  try {
+    const { data, error } = await db.rpc(PRO_ENTITLEMENT_RPC, { p_user_id: userId });
+    return error ? null : grantRedeemUntil(mintingPeriodEnd(data));
+  } catch (_) {
+    return null;
+  }
+}
+
+/** A database without pro_grants.redeem_until (before 20261112110000). */
+const noWindowColumn = (e: { code?: string; message?: string } | null) =>
+  !!e && (e.code === "PGRST204" || e.code === "42703") && /redeem_until/.test(String(e.message ?? ""));
+
 // Performance tracking helper with alerting
 const trackPerformance = (startTime: number, operation: string, success: boolean, details?: Record<string, unknown>, clientIp?: string) => {
   const duration = Date.now() - startTime;
@@ -151,6 +242,7 @@ const trackPerformance = (startTime: number, operation: string, success: boolean
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Max-Age": "7200",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "x-fn-build": FN_BUILD,
 };
@@ -453,6 +545,13 @@ serve(async (req) => {
     // watches analyze-resume deliver it (it reads a cs_test_ session with the
     // test key). Asked only with the owner's key; a visitor's testMode is
     // ignored, so no visitor is ever sent a session that takes no money.
+    const refused = await rehearsalRefusal(req.headers, requestBody, (k) => Deno.env.get(k));
+    if (refused) {
+      return new Response(
+        JSON.stringify({ error: refused.error }),
+        { status: refused.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
     const rehearsalKey = rehearsalKeyOf(req.headers, requestBody, (k) => Deno.env.get(k));
     const ownerTestMode = rehearsalKey !== null;
     if (rehearsalKey === "") {
@@ -520,20 +619,23 @@ serve(async (req) => {
       if (standing.consumables) {
         const tempSessionId = typeof requestBody?.tempSessionId === "string" && UUID_RE.test(requestBody.tempSessionId)
           ? requestBody.tempSessionId : null;
-        const { data: grant, error: grantError } = await supabase
-          .from("pro_grants")
-          .insert({
-            email: member.email,
-            user_id: member.id,
-            product_id: "fullAnalysis",
-            product_type: FULL_ANALYSIS_PRODUCT_TYPE,
-            product_name: FULL_ANALYSIS_PRODUCT_NAME,
-            resume_session_id: tempSessionId,
-          })
-          .select("id")
-          .single();
+        const reused = await openAnalysisGrant(supabase, member.id, tempSessionId);
+        const row = {
+          email: member.email,
+          user_id: member.id,
+          product_id: "fullAnalysis",
+          product_type: FULL_ANALYSIS_PRODUCT_TYPE,
+          product_name: FULL_ANALYSIS_PRODUCT_NAME,
+          resume_session_id: tempSessionId,
+        };
+        const redeemUntil = reused ? null : await grantWindowEnd(supabase, member.id);
+        const mint = (r: Record<string, unknown>) => supabase.from("pro_grants").insert(r).select("id").single();
+        let { data: grant, error: grantError } = reused
+          ? { data: { id: reused }, error: null }
+          : await mint(redeemUntil ? { ...row, redeem_until: redeemUntil } : row);
+        if (redeemUntil && noWindowColumn(grantError)) ({ data: grant, error: grantError } = await mint(row));
         if (!grantError && grant?.id) {
-          logStep("Pro grant issued for the full analysis", { grant: grant.id });
+          logStep(reused ? "The member's open grant handed back" : "Pro grant issued for the full analysis", { grant: grant.id });
           trackPerformance(requestStartTime, 'create-checkout', true, { proIncluded: true }, clientIp);
           return new Response(JSON.stringify({
             url: `${origin}/success?session_id=pro_${grant.id}`,
@@ -656,7 +758,8 @@ serve(async (req) => {
 
     if (promotionCodeId) {
       sessionParams.discounts = [{ promotion_code: promotionCodeId }];
-      sessionParams.allow_promotion_codes = false;
+      // Stripe takes one of the two fields, so the code box is left out, not sent as false.
+      delete sessionParams.allow_promotion_codes;
     }
 
     // Create checkout session with retry logic
@@ -697,7 +800,7 @@ serve(async (req) => {
       metadata: { promo: !!promotionCodeId, requestedCurrency: requestedCurrency ?? null, termsVersion: policy.terms_version || null, referral: !!policy.referral_code, withdrawalWaiver: policy.withdrawal_waiver ?? null, ...(hasPosting !== null ? { hasPosting } : {}), ...(ownerTestMode ? { testMode: true } : {}) },
     });
     // The account behind the session, before the browser has the url.
-    await recordCheckoutBuyer(supabase, { stripeSessionId: session.id, caller, checkoutFunction: "create-checkout", productType: "full_analysis" });
+    await recordCheckoutBuyer(supabase, { stripeSessionId: session.id, caller, checkoutFunction: "create-checkout", productType: "full_analysis", address: clientAddressOr(req.headers, "") || null });
 
     trackPerformance(requestStartTime, 'create-checkout', true, { currency, amount }, clientIp);
     logStep("Checkout session created", { sessionId: session.id, currency, amount });

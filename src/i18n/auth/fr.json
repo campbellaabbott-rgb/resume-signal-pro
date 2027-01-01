@@ -26,6 +26,7 @@
       "wrongAddress": "Mauvaise adresse ?"
     },
     "confirm": {
+      "adoptFailed": "Nous avons vérifié votre lien, mais nous n'avons pas pu terminer la connexion. Vérifiez votre connexion et réessayez.",
       "body": "Appuyez sur Continuer pour terminer la connexion. Le lien ne fonctionne qu'une fois.",
       "emailChangeBody": "Appuyez sur Continuer pour confirmer votre nouvelle adresse e-mail.",
       "emailChanged": "Votre changement d'adresse e-mail est confirmé. Si votre autre adresse a aussi reçu un lien, utilisez-le également.",
@@ -34,14 +35,24 @@
       "retry": "Réessayer",
       "title": "Terminer la connexion",
       "unreachable": "Nous n'avons pas pu joindre le serveur de connexion. Vérifiez votre connexion et réessayez ; le lien est toujours valable.",
-      "working": "Connexion en cours…"
+      "working": "Connexion en cours…",
+      "signupBody": "Appuyez sur Continuer pour confirmer votre adresse et ouvrir votre compte. Le lien ne fonctionne qu'une fois.",
+      "signupExpired": "Ce lien de confirmation a expiré ou a déjà été utilisé. Si vous avez déjà confirmé votre adresse, connectez-vous simplement. Sinon, connectez-vous avec votre e-mail et votre mot de passe et nous vous proposerons un nouveau lien.",
+      "signupTitle": "Confirmez votre e-mail"
     },
     "confirmationOnItsWay": "Si cette adresse peut se connecter, un e-mail de confirmation est en route. Il arrive généralement en moins d'une minute.",
     "continue": "Continuer",
     "create": {
       "button": "Créer un nouveau compte",
+      "existing": {
+        "body": "Saisissez son mot de passe et connectez-vous, ou réinitialisez le mot de passe si vous ne vous en souvenez plus.",
+        "reset": "Réinitialiser mon mot de passe",
+        "signIn": "Me reconnecter",
+        "title": "{{email}} a déjà un compte."
+      },
       "offer": "Nouveau ici ? Vous pouvez créer un compte pour {{email}} avec ce mot de passe.",
-      "refused": "Impossible de créer un compte avec cette adresse e-mail et ce mot de passe.",
+      "retrySignIn": "Réessayer plutôt de me connecter",
+      "rule": "Un nouveau mot de passe doit compter au moins 8 caractères et ne pas être courant.",
       "tooShort": "Un nouveau compte demande un mot de passe d'au moins 8 caractères."
     },
     "email": {
@@ -49,9 +60,10 @@
       "label": "E-mail",
       "placeholder": "vous@exemple.com",
       "remembered": "Continuer en tant que {{email}}",
+      "rememberedMismatch": "Nous n'avons pas pu vous connecter en tant que {{email}}. Saisissez votre adresse pour réessayer.",
       "useDifferent": "Utiliser une autre adresse"
     },
-    "footnote": "Un compte conserve vos scores, crédits et achats, et un CV seulement si vous en enregistrez un.",
+    "footnote": "Un compte conserve votre suivi de candidatures et vos recherches enregistrées, et un CV seulement si vous en enregistrez un.",
     "forgot": "Mot de passe oublié ?",
     "genericError": "Une erreur s'est produite. Veuillez réessayer.",
     "google": {
@@ -59,6 +71,7 @@
       "onlyGoogle": "Ce compte se connecte avec Google, il n'a donc pas de mot de passe à modifier ici. Continuez avec Google pour vous connecter."
     },
     "guard": {
+      "keysRevoked": "Nous avons aussi désactivé les clés d'API et de connecteur créées sur ce compte avant que vous ne prouviez l'adresse ({{keys}}). Créez-en une nouvelle dans votre compte si vous en avez besoin.",
       "passwordCleared": "Nous avons supprimé un mot de passe défini pour cette adresse avant que vous ne prouviez qu'elle vous appartient. Si vous le souhaitez, définissez-en un nouveau dans les paramètres de votre compte.",
       "passwordClearedTitle": "Votre ancien mot de passe a été supprimé",
       "signedOut": "Nous avons supprimé un mot de passe défini pour cette adresse avant que vous ne prouviez qu'elle vous appartient, ce qui a déconnecté tous les appareils, celui-ci compris.",
@@ -94,7 +107,7 @@
       "done": "Votre nouveau mot de passe est enregistré.",
       "doneOthers": "Votre nouveau mot de passe est enregistré, et tous vos autres appareils ont été déconnectés.",
       "emailSupport": "Écrire au support",
-      "expired": "Ce lien de réinitialisation a expiré ou a déjà été utilisé, aucun mot de passe n'a donc été défini. Demandez-en un nouveau.",
+      "expired": "Ce lien de réinitialisation a expiré ou a déjà été utilisé. Si vous avez déjà choisi un nouveau mot de passe avec le code de cet e-mail, connectez-vous avec celui-ci ; sinon, demandez un nouveau lien.",
       "intro": "Saisissez votre e-mail. S'il correspond à un compte, nous vous enverrons un lien (ou un code à 6 chiffres) pour choisir un nouveau mot de passe.",
       "newLink": "Envoyer un nouveau lien de réinitialisation",
       "newPassword": "Nouveau mot de passe",
@@ -118,12 +131,40 @@
       "failed": "La connexion n'a pas abouti. Veuillez réessayer."
     },
     "samePassword": "Choisissez un mot de passe que vous n'avez pas encore utilisé ici.",
+    "security": {
+      "askCode": "Pas encore de mot de passe, ou oublié ? Recevoir plutôt un code par e-mail",
+      "codeFailed": "Nous n'avons pas pu demander de code pour le moment. Réessayez dans une minute.",
+      "codeField": "Code de l'e-mail de réinitialisation du mot de passe",
+      "codeOnItsWay": "Si votre adresse peut recevoir des e-mails, un e-mail de réinitialisation du mot de passe avec un code à 6 chiffres est en route vers {{email}}. Saisissez le code ici.",
+      "codeRefused": "Ce code n'a pas fonctionné, votre mot de passe n'a donc pas été modifié. Vérifiez-le ou demandez-en un nouveau.",
+      "guardBlocked": "Nous n'avons pas pu confirmer votre adresse pour le moment, votre mot de passe n'a donc pas été modifié. Réessayez dans quelques minutes.",
+      "guardRefused": "Nous n'avons pas pu confirmer votre adresse avec ce code, votre mot de passe n'a donc pas été modifié. Demandez un nouveau code.",
+      "signedOut": "Pour votre sécurité, tous les appareils ont été déconnectés, celui-ci compris. Réinitialisez votre mot de passe depuis la page de connexion pour terminer."
+    },
     "sendFailed": "Nous n'avons pas pu l'envoyer pour le moment. Réessayez dans une minute, ou écrivez à {{support}}.",
     "sessionExpired": "Votre session a expiré. Reconnectez-vous pour reprendre là où vous en étiez.",
-    "subtitle": "Suivez l'évolution des scores de votre CV, gardez l'historique de vos analyses et retrouvez vos crédits et achats au même endroit. Gratuit pour toujours.",
+    "signOut": {
+      "builder": "Votre CV du créateur de CV n'est enregistré que dans ce navigateur, et la déconnexion le supprime.",
+      "cancel": "Annuler",
+      "delete": "Le supprimer et me déconnecter",
+      "everywhereDone": "Vous êtes déconnecté sur tous vos appareils.",
+      "freelance": "Vos informations Freelance Boost ne sont enregistrées que dans ce navigateur, et la déconnexion les supprime.",
+      "keep": "Le garder sur cet appareil et me déconnecter",
+      "offlineEverywhere": "Vous êtes déconnecté sur cet appareil, mais nous n'avons pas pu joindre le serveur : vos autres appareils sont peut-être encore connectés.",
+      "offlineHere": "Vous êtes déconnecté sur cet appareil, mais nous n'avons pas pu joindre le serveur pour y mettre fin à la session aussi.",
+      "offlineTitle": "Déconnecté sur cet appareil",
+      "openBuilder": "Ouvrir le créateur de CV pour le télécharger",
+      "retry": "Réessayer",
+      "signInAgain": "Nous n'avons pas pu déconnecter vos autres appareils d'ici. Reconnectez-vous et choisissez « Se déconnecter partout ».",
+      "title": "Avant de vous déconnecter"
+    },
+    "subtitle": "Voyez les offres ouvertes qui correspondent à votre CV, suivez chaque candidature et recevez les nouvelles offres par e-mail. Gratuit pour toujours.",
     "title": "Connectez-vous ou créez votre compte gratuit",
     "usePassword": "Utiliser plutôt un mot de passe",
     "weakPassword": "Ce mot de passe est trop faible ou trop courant. Utilisez au moins 8 caractères difficiles à deviner.",
-    "whatWeKeep": "Ce que nous conservons"
+    "whatWeKeep": "Ce que nous conservons",
+    "confirmAnyDevice": "Son lien fonctionne sur n'importe quel appareil et ouvre votre compte, où votre première étape est d'ajouter votre CV.",
+    "network": "Impossible de joindre le serveur de connexion. Vérifiez votre connexion et réessayez.",
+    "timeout": "Le serveur de connexion a mis trop de temps à répondre. Vérifiez votre connexion et réessayez."
   }
 }

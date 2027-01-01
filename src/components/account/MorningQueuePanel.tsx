@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { count as fmtCount, dateTime as fmtDateTime } from "@/lib/format";
 import { Sunrise, Play, Pause, X, Check, ArrowRight, Sparkles, Plus, ChevronDown, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -166,7 +167,7 @@ function CountryPicker({ value, onChange, options }: {
               }`}
             >
               {countryLabel(o.country)}
-              {o.n > 0 ? <span className="opacity-60"> {o.n.toLocaleString()}</span> : null}
+              {o.n > 0 ? <span className="opacity-60"> {fmtCount(o.n)}</span> : null}
             </button>
           );
         })}
@@ -268,7 +269,10 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
     void (async () => {
       const [{ data: prof }, { data: scan }] = await Promise.all([
         sb.from("user_profiles").select("matching_resume_text").eq("user_id", userId).maybeSingle(),
-        sb.from("user_scans").select("resume_text").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+        // The newest scan that holds its text (S10-066): a homepage rescan
+        // stores none, and the newest row alone left the queue with no CV.
+        sb.from("user_scans").select("resume_text").not("resume_text", "is", null)
+          .order("created_at", { ascending: false }).limit(1).maybeSingle(),
       ]);
       if (!live) return;
       setOwnResume(prof?.matching_resume_text ?? scan?.resume_text ?? null);
@@ -426,6 +430,10 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
   const [passLeft, setPassLeft] = useState<number | null>(null);
   useEffect(() => {
     if (!userId) { setAgentActive(false); return; }
+    // While the agent is switched off nothing here reads the answer, and the
+    // live agent-access refused every signed-in account with a 401 (seen
+    // 2026-12-19 on a new account): no call, no console error.
+    if (!APPLY_AGENT_ON) { setAgentActive(false); return; }
     void (async () => {
       const { data } = await sb.functions.invoke("agent-access", { body: email ? { email } : {} });
       setAgentActive(!!data?.active);
@@ -677,7 +685,7 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
   const advancedSummary = ((): string[] => {
     const out: string[] = [];
     if (form.category) out.push(t(`jobsPage.categories.${form.category}`, form.category));
-    if (form.salary_min) out.push(t("agentQueue.sumSalary", "{{n}}+", { n: Number(form.salary_min).toLocaleString() }));
+    if (form.salary_min) out.push(t("agentQueue.sumSalary", "{{n}}+", { n: fmtCount(Number(form.salary_min)) }));
     if (form.remote_only) out.push(t("agentQueue.sumRemote", "remote only"));
     if (form.max_age_days) out.push(t("agentQueue.sumAge", "posted within {{n}}d", { n: form.max_age_days }));
     if (form.include_uncategorised) out.push(t("agentQueue.sumUncat", "+ uncategorised"));
@@ -844,7 +852,8 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
           {editingId != null && (
             <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={60}
               placeholder={t("agentQueue.searchLabelPlaceholder", "Name this search — e.g. Product Manager, NYC")}
-              className="sm:col-span-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold" />
+              aria-label={t("agentQueue.searchLabelPlaceholder", "Name this search — e.g. Product Manager, NYC")}
+              className="sm:col-span-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold coarse:text-base" />
           )}
 
           {/* READ OFF THE CV THEY ALREADY UPLOADED.
@@ -946,13 +955,15 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
               )}
             </div>
           )}
-          <input value={form.q} onChange={(e) => setForm((f) => ({ ...f, q: e.target.value }))}
+          <input data-track-value value={form.q} onChange={(e) => setForm((f) => ({ ...f, q: e.target.value }))}
             placeholder={t("morningQueue.qPlaceholder", "Product Manager, Programme Manager")}
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+            aria-label={t("morningQueue.qPlaceholder", "Product Manager, Programme Manager")}
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm coarse:text-base" />
           <TermChips raw={form.q} label="Roles being searched" />
-          <input value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+          <input data-track-value value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
             placeholder={t("morningQueue.locPlaceholder", "London, Manchester, Remote")}
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+            aria-label={t("morningQueue.locPlaceholder", "London, Manchester, Remote")}
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm coarse:text-base" />
           <TermChips raw={form.location} label="Locations being searched" />
           {/* COUNTRY, beneath the place box because it answers the same
               question at a different altitude: the box above says WHERE in a
@@ -998,14 +1009,15 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
           {showAdvanced && (
           <>
           <select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm">
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm coarse:text-base">
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>{c === "" ? t("agentQueue.anyField", "Any field") : t(`jobsPage.categories.${c}`, c)}</option>
             ))}
           </select>
           <input value={form.salary_min} onChange={(e) => setForm((f) => ({ ...f, salary_min: e.target.value.replace(/\D/g, "") }))}
             placeholder={t("agentQueue.fieldSalary", "Salary floor, annual (only stated-pay postings match)")}
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+            aria-label={t("agentQueue.fieldSalary", "Salary floor, annual (only stated-pay postings match)")}
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm coarse:text-base" />
           {/* POSTING AGE, ON THE DATE THE EMPLOYER STATED.
               The runner's 36-hour window is about when WE first saw a posting,
               which is not how old it is — a feed can surface a role posted five
@@ -1016,7 +1028,7 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
             {t("agentQueue.fieldMaxAge", "Posted within")}
             <select value={form.max_age_days}
               onChange={(e) => setForm((f) => ({ ...f, max_age_days: e.target.value }))}
-              className="rounded-lg border border-border bg-background px-2 py-1 text-sm">
+              className="rounded-lg border border-border bg-background px-2 py-1 text-sm coarse:text-base">
               <option value="">{t("agentQueue.ageAny", "Any age")}</option>
               <option value="1">{t("agentQueue.age1", "24 hours")}</option>
               <option value="3">{t("agentQueue.age3", "3 days")}</option>
@@ -1064,7 +1076,7 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
             {t("agentQueue.fieldDaily", "Picks per morning")}
             <input type="number" min={1} max={10} value={form.daily_count}
               onChange={(e) => setForm((f) => ({ ...f, daily_count: parseInt(e.target.value, 10) || 5 }))}
-              className="w-16 rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+              className="w-16 rounded-lg border border-border bg-background px-2 py-1 text-sm coarse:text-base" />
           </label>
           </>
           )}
@@ -1135,7 +1147,8 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
                     onChange={(e) => setPasteDraft(e.target.value)}
                     rows={6}
                     placeholder={t("agentQueue.cvPastePlaceholder", "Paste your CV text here…")}
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    aria-label={t("agentQueue.cvPastePlaceholder", "Paste your CV text here…")}
+                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm coarse:text-base"
                   />
                   <div className="mt-1.5 flex items-center gap-2">
                     <button type="button"
@@ -1204,7 +1217,7 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
                       re-opens to check, which is the summary failing at its job. */}
                   {[s.q, s.category && t(`jobsPage.categories.${s.category}`, s.category), s.location,
                     s.remote_only ? t("agentQueue.fieldRemote", "Remote only") : "",
-                    s.salary_min ? `$${s.salary_min.toLocaleString()}+` : "",
+                    s.salary_min ? `$${fmtCount(s.salary_min)}+` : "",
                     s.max_age_days ? t("agentQueue.summaryAge", "posted within {{d}}d", { d: s.max_age_days }) : "",
                     s.include_uncategorised ? t("agentQueue.summaryUncat", "+ uncategorised") : ""].filter(Boolean).join(" · ")
                     || t("agentQueue.anyRole", "Any role")}
@@ -1246,7 +1259,7 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
               : t("agentQueue.statusPaused", "Paused")}
           </span>
           <span className="truncate">
-            {[mandate.q, mandate.category && t(`jobsPage.categories.${mandate.category}`, mandate.category), mandate.location, mandate.remote_only ? t("agentQueue.fieldRemote", "Remote only") : "", mandate.salary_min ? `$${mandate.salary_min.toLocaleString()}+` : "",
+            {[mandate.q, mandate.category && t(`jobsPage.categories.${mandate.category}`, mandate.category), mandate.location, mandate.remote_only ? t("agentQueue.fieldRemote", "Remote only") : "", mandate.salary_min ? `$${fmtCount(mandate.salary_min)}+` : "",
               mandate.max_age_days ? t("agentQueue.summaryAge", "posted within {{d}}d", { d: mandate.max_age_days }) : "",
               mandate.include_uncategorised ? t("agentQueue.summaryUncat", "+ uncategorised") : ""].filter(Boolean).join(" · ")}
           </span>
@@ -1261,7 +1274,7 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
       {mandate?.last_run_summary && mandate.last_run_at && (
         <p className="text-[11px] text-muted-foreground mb-3">
           {t("agentQueue.runSummary", "Last run {{when}}: scanned {{scanned}} new postings, picked {{picked}}, skipped {{churn}} from churn-heavy companies and {{lowfit}} weak matches.", {
-            when: new Date(mandate.last_run_at).toLocaleString(),
+            when: fmtDateTime(mandate.last_run_at),
             scanned: mandate.last_run_summary.scanned,
             picked: mandate.last_run_summary.picked,
             churn: mandate.last_run_summary.skipped_churn,
@@ -1270,8 +1283,11 @@ export function MorningQueuePanel({ userId, email, defaultResume }: {
         </p>
       )}
 
-      {/* Morning email control — same place the mandate lives. */}
-      {mandate && (
+      {/* Morning email control — same place the mandate lives. While the
+          agent is switched off no run makes a pick, so there is no morning
+          list to mail and no switch for one (S14X-199). The mail it would send
+          carries its own one-click unsubscribe. */}
+      {APPLY_AGENT_ON && mandate && (
         <label className="flex items-start gap-2 mb-3 text-[11px] text-muted-foreground cursor-pointer">
           <input
             type="checkbox"

@@ -1,0 +1,1244 @@
+{
+ "about": "Board .104 manifest (spec 4.2, M-104), revised with the 2026-11-19 01:47-01:51Z reads (more-good-jobs-2026-11-18/permission-free-reads-2026-11-19: GET only, robots first on every host, 3-4 s apart, no 429 or challenge). Drafted by ops lane M-104 on 2026-11-18 from grow/103-integration; built by grow/104-board on .103's tip 7bd623258. appended: in catalogue order after .103's last entry, so no board's place moves: the boards that need no Ashby gate, then the Ashby-gated ones, then the two that wait on their freeze re-read (SurveyMonkey's add-or-repoint and Genspark's G3), so any split is a cut from the end. repointed: the record moves in place and its old key joins RETIRED_TWIN_KEYS; index103 is its place in .103's 44,163, index its place here (two removals sit before most of them). inWindow: postings dated inside the 30-day window at the read (the bands' 0-30). Basis tags: M measured, P planned estimate. The freeze re-read (robots first, one reader per host, at most 1 request a second, stop at the first 429, 403 or challenge, never Workable from this Mac) confirms each name from the feed's own company field (N1) and the two conditions.",
+ "base": {
+  "ref": "grow/103-integration",
+  "commit": "7bd623258274b1f90bf1a89c2f8a5ea90e3cdbfe",
+  "catalogSize": 44163,
+  "appendedAfter": "lever:mythic-ai.com"
+ },
+ "catalogue": {
+  "before": 44163,
+  "after": 44190,
+  "min": 44185,
+  "max": 44191,
+  "formula": "44,163 + 29 appended (C3 5, C4 7, C6 1, NEW 2, C2 11, C5 3) - 1 (C8 workable:afg) - 1 (A2 lever:kraken123); A3 may prune 0-4 at the freeze, SurveyMonkey's repoint would make it one smaller"
+ },
+ "repointed": [
+  {
+   "item": "C1",
+   "from": "greenhouse:amplitude",
+   "to": "ashby:amplitude",
+   "name": "Amplitude",
+   "index103": 857,
+   "total": 46,
+   "inWindow": 29,
+   "at": "2026-11-17T21:07:55Z",
+   "evidence": "Amplitude is the leading AI analytics platform, helping",
+   "index": 857
+  },
+  {
+   "item": "C1",
+   "from": "lever:ledger",
+   "to": "ashby:ledger",
+   "name": "Ledger",
+   "index103": 841,
+   "total": 17,
+   "inWindow": 10,
+   "at": "2026-11-17T21:07:58Z",
+   "evidence": "About Ledger We’re a team of experts pushing the limits of",
+   "index": 841
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:outschool",
+   "to": "ashby:outschool",
+   "name": "Outschool",
+   "index103": 945,
+   "total": 4,
+   "inWindow": 1,
+   "at": "2026-11-17T21:08:00Z",
+   "evidence": "The Company: Outschool’s mission is to inspire kids to love learning. In",
+   "index": 945
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:7shifts",
+   "to": "ashby:7shifts",
+   "name": "7shifts",
+   "index103": 1481,
+   "total": 11,
+   "inWindow": 7,
+   "at": "2026-11-17T21:08:15Z",
+   "evidence": "7shifts is an HR platform designed to help restaurant",
+   "index": 1481
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:alt",
+   "to": "ashby:alt",
+   "name": "Alt",
+   "index103": 1607,
+   "total": 21,
+   "inWindow": 5,
+   "at": "2026-11-17T21:08:16Z",
+   "evidence": "Alt is unlocking the value of alternative assets,",
+   "index": 1607
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:hivewatch",
+   "to": "ashby:hivewatch",
+   "name": "HiveWatch",
+   "index103": 1625,
+   "total": 17,
+   "inWindow": 3,
+   "at": "2026-11-17T21:08:22Z",
+   "evidence": "HiveWatch is a tech-forward, inclusive organization",
+   "index": 1625
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:inspiren",
+   "to": "ashby:inspiren",
+   "name": "Inspiren",
+   "index103": 1560,
+   "total": 6,
+   "inWindow": 1,
+   "at": "2026-11-17T21:08:24Z",
+   "evidence": "Who We Are Inspiren offers a complete and connected technology",
+   "index": 1560
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:companycam",
+   "to": "ashby:companycam",
+   "name": "CompanyCam",
+   "index103": 1826,
+   "total": 11,
+   "inWindow": 7,
+   "at": "2026-11-17T21:08:29Z",
+   "evidence": "functionality, CompanyCam facilitates unparalleled communication and",
+   "index": 1826
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:1uphealth",
+   "to": "ashby:1uphealth",
+   "name": "1upHealth",
+   "index103": 2135,
+   "total": 3,
+   "inWindow": 3,
+   "at": "2026-11-17T21:08:30Z",
+   "evidence": "About 1upHealth At 1upHealth, we’re on a mission to unlock health",
+   "index": 2135
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:cardflight",
+   "to": "ashby:cardflight",
+   "name": "SwipeSimple",
+   "index103": 2074,
+   "total": 6,
+   "inWindow": 5,
+   "at": "2026-11-17T21:08:34Z",
+   "evidence": "role could be a good fit. SwipeSimple is hiring a Senior Account Executive for our",
+   "index": 2074
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:inovalon",
+   "to": "ashby:inovalon",
+   "name": "Inovalon",
+   "index103": 4089,
+   "total": 38,
+   "inWindow": 21,
+   "at": "2026-11-17T21:08:49Z",
+   "evidence": "Who We Are Inovalon was founded in 1998 on the belief that",
+   "index": 4089
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:toogoodtogo",
+   "to": "ashby:toogoodtogo",
+   "name": "Too Good To Go",
+   "index103": 3957,
+   "total": 59,
+   "inWindow": 43,
+   "at": "2026-11-17T21:09:36Z",
+   "evidence": "At Too Good To Go, we have an ambitious mission: to inspire and",
+   "index": 3957
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:neighborsbank",
+   "to": "ashby:neighborsbank",
+   "name": "Neighbors Bank",
+   "index103": 4673,
+   "total": 2,
+   "inWindow": 2,
+   "at": "2026-11-17T21:09:43Z",
+   "evidence": "At Neighbors Bank, marketing drives how we grow, connect with",
+   "index": 4673
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:shelf",
+   "to": "ashby:shelf",
+   "name": "Shelf",
+   "index103": 4869,
+   "total": 7,
+   "inWindow": 1,
+   "at": "2026-11-17T21:09:51Z",
+   "evidence": "ABOUT SHELF Shelf is the operating system for agentic AI: a",
+   "index": 4869
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:philo",
+   "to": "ashby:philo",
+   "name": "Philo",
+   "index103": 5117,
+   "total": 4,
+   "inWindow": 2,
+   "at": "2026-11-17T21:09:54Z",
+   "evidence": "At Philo, we’re a group of technology and product people",
+   "index": 5117
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:regscale",
+   "to": "ashby:regscale",
+   "name": "RegScale",
+   "index103": 4975,
+   "total": 12,
+   "inWindow": 7,
+   "at": "2026-11-17T21:09:55Z",
+   "evidence": "RegScale is a continuous controls monitoring (CCM)",
+   "index": 4975
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:whop",
+   "to": "ashby:whop",
+   "name": "Whop",
+   "index103": 4994,
+   "total": 39,
+   "inWindow": 10,
+   "at": "2026-11-17T21:09:58Z",
+   "evidence": "50,000+ people make money on Whop every month, and this year our users will earn",
+   "index": 4994
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:rockbot",
+   "to": "ashby:rockbot",
+   "name": "Rockbot",
+   "index103": 5358,
+   "total": 3,
+   "inWindow": 1,
+   "at": "2026-11-17T21:10:03Z",
+   "evidence": "At Rockbot, we’re transforming how businesses connect with",
+   "index": 5358
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:ferocia",
+   "to": "ashby:ferocia",
+   "name": "Ferocia",
+   "index103": 5570,
+   "total": 3,
+   "inWindow": 2,
+   "at": "2026-11-17T21:10:08Z",
+   "evidence": "ABOUT FEROCIA Ferocia is a team of more than 300 people",
+   "index": 5570
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:sisense",
+   "to": "ashby:sisense",
+   "name": "Sisense",
+   "index103": 5650,
+   "total": 4,
+   "inWindow": 2,
+   "at": "2026-11-17T21:10:13Z",
+   "evidence": "About Sisense Sisense is a leading AI-powered Analytics",
+   "index": 5650
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:amenitiz",
+   "to": "ashby:amenitiz",
+   "name": "Amenitiz",
+   "index103": 11209,
+   "total": 25,
+   "inWindow": 18,
+   "at": "2026-11-17T21:11:25Z",
+   "evidence": "for the Portuguese Market at Amenitiz, your primary objective is to ensure the",
+   "index": 11207
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:radixark",
+   "to": "ashby:radixark",
+   "name": "RadixArk",
+   "index103": 11162,
+   "total": 19,
+   "inWindow": 2,
+   "at": "2026-11-17T21:11:33Z",
+   "evidence": "ABOUT THE ROLE RadixArk is looking for a Member of Technical Staff — TPU",
+   "index": 11160
+  },
+  {
+   "item": "C1",
+   "from": "personio:egym",
+   "to": "ashby:egym",
+   "name": "EGYM",
+   "index103": 13814,
+   "total": 53,
+   "inWindow": 25,
+   "at": "2026-11-17T21:12:07Z",
+   "evidence": "that work across the entire EGYM ecosystem Your fitness level - Frontend Mastery:",
+   "index": 13812
+  },
+  {
+   "item": "C1",
+   "from": "personio:vaeridion",
+   "to": "ashby:vaeridion",
+   "name": "Vaeridion",
+   "index103": 13870,
+   "total": 61,
+   "inWindow": 33,
+   "at": "2026-11-17T21:12:17Z",
+   "evidence": "and efficient build-up of Vaeridion’s aircraft prototypes. You will drive",
+   "index": 13868
+  },
+  {
+   "item": "C1",
+   "from": "rippling:plenful",
+   "to": "ashby:plenful",
+   "name": "Plenful",
+   "index103": 16915,
+   "total": 13,
+   "inWindow": 4,
+   "at": "2026-11-17T21:13:17Z",
+   "evidence": "ABOUT PLENFUL Plenful is on a mission to transform healthcare",
+   "index": 16913
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:capitalize",
+   "to": "ashby:capitalize",
+   "name": "Capitalize",
+   "index103": 17443,
+   "total": 5,
+   "inWindow": 1,
+   "at": "2026-11-17T21:13:26Z",
+   "evidence": "ABOUT US Capitalize is building critical infrastructure for the $20",
+   "index": 17441
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:evermore",
+   "to": "ashby:evermore",
+   "name": "evermore",
+   "index103": 17430,
+   "total": 2,
+   "inWindow": 1,
+   "at": "2026-11-17T21:13:27Z",
+   "evidence": "About evermore evermore is a technology company that administers",
+   "index": 17428
+  },
+  {
+   "item": "C1",
+   "from": "greenhouse:simply",
+   "to": "ashby:simply",
+   "name": "Simply",
+   "index103": 17415,
+   "total": 6,
+   "inWindow": 3,
+   "at": "2026-11-17T21:13:32Z",
+   "evidence": "Simply's mission is to make the pursuit of creative",
+   "index": 17413
+  },
+  {
+   "item": "C1",
+   "from": "personio:futrue",
+   "to": "ashby:futrue",
+   "name": "FUTRUE",
+   "index103": 19038,
+   "total": 30,
+   "inWindow": 2,
+   "at": "2026-11-17T21:13:54Z",
+   "evidence": "ÜBER UNS FUTRUE ist mehr als eine international ausgerichtete",
+   "index": 19036
+  },
+  {
+   "item": "C1",
+   "from": "rippling:ujv",
+   "to": "ashby:ujv",
+   "name": "UJV",
+   "index103": 31101,
+   "total": 5,
+   "inWindow": 1,
+   "at": "2026-11-17T21:16:29Z",
+   "evidence": "Who is UJV? Planning and managing a 5-star vacation from",
+   "index": 31099
+  },
+  {
+   "item": "A1",
+   "from": "lever:whoop",
+   "to": "ashby:whoop",
+   "name": "Whoop",
+   "index103": 401,
+   "total": 108,
+   "inWindow": 32,
+   "at": "2026-11-18T17:16:35Z",
+   "evidence": "Ashby list read: 108 open, 32 in window",
+   "index": 401
+  },
+  {
+   "item": "A1",
+   "from": "lever:qonto",
+   "to": "ashby:qonto",
+   "name": "Qonto",
+   "index103": 835,
+   "total": 50,
+   "inWindow": 31,
+   "at": "2026-11-18T17:16:38Z",
+   "evidence": "Ashby list read: 50 open, 31 in window",
+   "index": 835
+  }
+ ],
+ "conditionalRepoint": [
+  {
+   "item": "C4",
+   "from": "workday:momentive~wd1~MC",
+   "to": "ashby:surveymonkey",
+   "index103": 25980,
+   "rule": "repoint in place if most of our served Momentive titles are on SurveyMonkey's Ashby board; else ashby:surveymonkey is appended and Momentive stays"
+  }
+ ],
+ "appended": [
+  {
+   "order": 1,
+   "item": "C3",
+   "key": "workable:nogigiddy",
+   "name": "NoGigiddy",
+   "index": 44161,
+   "agency": true,
+   "ashbyGated": false,
+   "inWindow": 0,
+   "basis": "M 2026-11-18T17:39:31Z: rows production served on .102 before .103 held the board (never read from this Mac); a restoration, not growth"
+  },
+  {
+   "order": 2,
+   "item": "C3",
+   "key": "workable:weekday-1",
+   "name": "Weekday AI",
+   "index": 44162,
+   "agency": true,
+   "ashbyGated": false,
+   "inWindow": 129,
+   "basis": "M 2026-11-18T17:39:31Z: rows production served on .102 before .103 held the board (never read from this Mac); a restoration, not growth",
+   "aliases": [
+    "weekdayai"
+   ]
+  },
+  {
+   "order": 3,
+   "item": "C3",
+   "key": "workable:hire-resolve-the-top-recruitment-agency",
+   "name": "Hire Resolve.com",
+   "index": 44163,
+   "agency": true,
+   "ashbyGated": false,
+   "inWindow": 0,
+   "basis": "M 2026-11-18T17:39:31Z: rows production served on .102 before .103 held the board (never read from this Mac); a restoration, not growth"
+  },
+  {
+   "order": 4,
+   "item": "C3",
+   "key": "workable:mercier-consultancy",
+   "name": "Mercier Consultancy",
+   "index": 44164,
+   "agency": true,
+   "ashbyGated": false,
+   "inWindow": 0,
+   "basis": "M 2026-11-18T17:39:31Z: rows production served on .102 before .103 held the board (never read from this Mac); a restoration, not growth"
+  },
+  {
+   "order": 5,
+   "item": "C3",
+   "key": "workable:mercier-consultancy-group",
+   "name": "Mercier Consultancy Group",
+   "index": 44165,
+   "agency": true,
+   "ashbyGated": false,
+   "inWindow": 23,
+   "basis": "M 2026-11-18T17:39:31Z: rows production served on .102 before .103 held the board (never read from this Mac); a restoration, not growth",
+   "aliases": [
+    "mercierconsultancygroup"
+   ]
+  },
+  {
+   "order": 6,
+   "item": "C4",
+   "key": "greenhouse:veramed",
+   "name": "Veramed",
+   "index": 44166,
+   "ashbyGated": false,
+   "inWindow": null,
+   "basis": "M 2026-11-17 (C4 group: 7 boards, 56 in window)",
+   "nameFrom": "design spelling; the freeze re-read takes the feed's company field (N1)"
+  },
+  {
+   "order": 7,
+   "item": "C4",
+   "key": "greenhouse:highradius",
+   "name": "HighRadius",
+   "index": 44167,
+   "ashbyGated": false,
+   "inWindow": null,
+   "basis": "M 2026-11-17 (C4 group: 7 boards, 56 in window)",
+   "nameFrom": "design spelling; the freeze re-read takes the feed's company field (N1)"
+  },
+  {
+   "order": 8,
+   "item": "C4",
+   "key": "greenhouse:employeenavigator",
+   "name": "Employee Navigator",
+   "index": 44168,
+   "ashbyGated": false,
+   "inWindow": null,
+   "basis": "M 2026-11-17 (C4 group: 7 boards, 56 in window)",
+   "nameFrom": "design spelling; the freeze re-read takes the feed's company field (N1)"
+  },
+  {
+   "order": 9,
+   "item": "C4",
+   "key": "teamtailor:opplane",
+   "name": "Opplane",
+   "index": 44169,
+   "host": "careers.opplane.com",
+   "ashbyGated": false,
+   "inWindow": null,
+   "basis": "M 2026-11-17 (C4 group: 7 boards, 56 in window)",
+   "nameFrom": "design spelling; the freeze re-read takes the feed's company field (N1)"
+  },
+  {
+   "order": 10,
+   "item": "C4",
+   "key": "teamtailor:sharegain",
+   "name": "Sharegain",
+   "index": 44170,
+   "host": "careers.sharegain.com",
+   "ashbyGated": false,
+   "inWindow": null,
+   "basis": "M 2026-11-17 (C4 group: 7 boards, 56 in window)",
+   "nameFrom": "design spelling; the freeze re-read takes the feed's company field (N1)"
+  },
+  {
+   "order": 11,
+   "item": "C6",
+   "key": "teamtailor:lyzr",
+   "name": "Lyzr",
+   "index": 44171,
+   "host": "careers.lyzr.ai",
+   "ashbyGated": false,
+   "basis": "M 2026-11-19",
+   "nameFrom": "design spelling; N1 at freeze",
+   "reads": {
+    "total": 32,
+    "inWindow": 5,
+    "at": "2026-11-19T01:49:42Z",
+    "read": {
+     "url": "https://careers.lyzr.ai/jobs.rss",
+     "at": "2026-11-19T01:49:42Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://careers.lyzr.ai/robots.txt",
+      "at": "2026-11-19T01:49:39Z",
+      "status": 200
+     }
+    ]
+   },
+   "inWindow": 5
+  },
+  {
+   "order": 12,
+   "item": "NEW",
+   "key": "teamtailor:radfieldhomecare",
+   "name": "Radfield Home Care",
+   "index": 44172,
+   "ashbyGated": false,
+   "basis": "M 2026-11-19",
+   "nameFrom": "design spelling; N1 at freeze",
+   "reads": {
+    "total": 94,
+    "inWindow": 31,
+    "at": "2026-11-19T01:49:35Z",
+    "read": {
+     "url": "https://radfieldhomecare.teamtailor.com/jobs.rss",
+     "at": "2026-11-19T01:49:35Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://radfieldhomecare.teamtailor.com/robots.txt",
+      "at": "2026-11-19T01:49:28Z",
+      "status": 301
+     },
+     {
+      "url": "https://careers.radfieldhomecare.co.uk/robots.txt",
+      "at": "2026-11-19T01:49:32Z",
+      "status": 200
+     }
+    ]
+   },
+   "inWindow": 31
+  },
+  {
+   "order": 13,
+   "item": "NEW",
+   "key": "teamtailor:varomtanke-1636017729",
+   "name": "Vår Omtanke",
+   "index": 44173,
+   "ashbyGated": false,
+   "basis": "M 2026-11-19",
+   "nameFrom": "design spelling; N1 at freeze",
+   "reads": {
+    "total": 48,
+    "inWindow": 10,
+    "at": "2026-11-19T01:50:38Z",
+    "read": {
+     "url": "https://varomtanke-1636017729.teamtailor.com/jobs.rss",
+     "at": "2026-11-19T01:50:38Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://varomtanke-1636017729.teamtailor.com/robots.txt",
+      "at": "2026-11-19T01:50:35Z",
+      "status": 200
+     }
+    ]
+   },
+   "inWindow": 10
+  },
+  {
+   "order": 14,
+   "item": "C2",
+   "key": "ashby:mistral.ai",
+   "name": "Mistral AI",
+   "index": 44174,
+   "ashbyGated": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "row A's held name (board-103-row-a fixture); N1 at freeze",
+   "reads": {
+    "total": 252,
+    "inWindow": 89,
+    "at": "2026-11-19T01:47:20Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/mistral.ai",
+     "at": "2026-11-19T01:47:20Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 89
+  },
+  {
+   "order": 15,
+   "item": "C2",
+   "key": "ashby:spellbook.com",
+   "name": "Spellbook",
+   "index": 44175,
+   "ashbyGated": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "row A's held name (board-103-row-a fixture); N1 at freeze",
+   "reads": {
+    "total": 23,
+    "inWindow": 3,
+    "at": "2026-11-19T01:47:33Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/spellbook.com",
+     "at": "2026-11-19T01:47:33Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 3
+  },
+  {
+   "order": 16,
+   "item": "C2",
+   "key": "ashby:matx",
+   "name": "MatX",
+   "index": 44176,
+   "ashbyGated": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "row A's held name (board-103-row-a fixture); N1 at freeze",
+   "reads": {
+    "total": 41,
+    "inWindow": 8,
+    "at": "2026-11-19T01:47:26Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/matx",
+     "at": "2026-11-19T01:47:26Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 8
+  },
+  {
+   "order": 17,
+   "item": "C2",
+   "key": "ashby:PlayerZero",
+   "name": "PlayerZero",
+   "index": 44177,
+   "ashbyGated": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "row A's held name (board-103-row-a fixture); N1 at freeze",
+   "reads": {
+    "total": 11,
+    "inWindow": 11,
+    "at": "2026-11-19T01:47:42Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/PlayerZero",
+     "at": "2026-11-19T01:47:42Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 11
+  },
+  {
+   "order": 18,
+   "item": "C2",
+   "key": "ashby:wonderful",
+   "name": "Wonderful",
+   "index": 44178,
+   "ashbyGated": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "row A's held name (board-103-row-a fixture); N1 at freeze",
+   "reads": {
+    "total": 121,
+    "inWindow": 17,
+    "at": "2026-11-19T01:47:23Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/wonderful",
+     "at": "2026-11-19T01:47:23Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 17
+  },
+  {
+   "order": 19,
+   "item": "C2",
+   "key": "ashby:ResolveAI",
+   "name": "Resolve AI",
+   "index": 44179,
+   "ashbyGated": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "row A's held name (board-103-row-a fixture); N1 at freeze",
+   "reads": {
+    "total": 23,
+    "inWindow": 6,
+    "at": "2026-11-19T01:47:36Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/ResolveAI",
+     "at": "2026-11-19T01:47:36Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 6
+  },
+  {
+   "order": 20,
+   "item": "C2",
+   "key": "ashby:surge-ai",
+   "name": "Surge AI",
+   "index": 44180,
+   "ashbyGated": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "row A's held name (board-103-row-a fixture); N1 at freeze",
+   "reads": {
+    "total": 36,
+    "inWindow": 9,
+    "at": "2026-11-19T01:47:29Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/surge-ai",
+     "at": "2026-11-19T01:47:29Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 9
+  },
+  {
+   "order": 21,
+   "item": "C2",
+   "key": "ashby:recursive-superintelligence",
+   "name": "Recursive Superintelligence",
+   "index": 44181,
+   "ashbyGated": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "row A's held name (board-103-row-a fixture); N1 at freeze",
+   "reads": {
+    "total": 9,
+    "inWindow": 9,
+    "at": "2026-11-19T01:47:48Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/recursive-superintelligence",
+     "at": "2026-11-19T01:47:48Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 9
+  },
+  {
+   "order": 22,
+   "item": "C2",
+   "key": "ashby:fortell",
+   "name": "Fortell",
+   "index": 44182,
+   "ashbyGated": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "row A's held name (board-103-row-a fixture); N1 at freeze",
+   "reads": {
+    "total": 16,
+    "inWindow": 4,
+    "at": "2026-11-19T01:47:39Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/fortell",
+     "at": "2026-11-19T01:47:39Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 4
+  },
+  {
+   "order": 23,
+   "item": "C2",
+   "key": "ashby:oxa",
+   "name": "Oxa",
+   "index": 44183,
+   "ashbyGated": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "row A's held name (board-103-row-a fixture); N1 at freeze",
+   "reads": {
+    "total": 7,
+    "inWindow": 7,
+    "at": "2026-11-19T01:47:52Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/oxa",
+     "at": "2026-11-19T01:47:52Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 7
+  },
+  {
+   "order": 24,
+   "item": "C4",
+   "key": "ashby:plentific",
+   "name": "Plentific",
+   "index": 44184,
+   "ashbyGated": true,
+   "inWindow": null,
+   "basis": "M 2026-11-17 (C4 group: 7 boards, 56 in window)",
+   "nameFrom": "design spelling; N1 at freeze"
+  },
+  {
+   "order": 25,
+   "item": "C5",
+   "key": "ashby:Hippocratic AI",
+   "name": "Hippocratic AI",
+   "index": 44185,
+   "ashbyGated": true,
+   "spacedToken": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "design spelling; N1 at freeze",
+   "reads": {
+    "total": 53,
+    "inWindow": 17,
+    "at": "2026-11-19T01:47:55Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/Hippocratic%20AI",
+     "at": "2026-11-19T01:47:55Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 17
+  },
+  {
+   "order": 26,
+   "item": "C5",
+   "key": "ashby:Flock Safety",
+   "name": "Flock Safety",
+   "index": 44186,
+   "ashbyGated": true,
+   "spacedToken": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "design spelling; N1 at freeze",
+   "reads": {
+    "total": 15,
+    "inWindow": 9,
+    "at": "2026-11-19T01:47:58Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/Flock%20Safety",
+     "at": "2026-11-19T01:47:58Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 9
+  },
+  {
+   "order": 27,
+   "item": "C5",
+   "key": "ashby:Applied Compute",
+   "name": "Applied Compute",
+   "index": 44187,
+   "ashbyGated": true,
+   "spacedToken": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "design spelling; N1 at freeze",
+   "reads": {
+    "total": 17,
+    "inWindow": 7,
+    "at": "2026-11-19T01:48:05Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/Applied%20Compute",
+     "at": "2026-11-19T01:48:05Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 7
+  },
+  {
+   "order": 28,
+   "item": "C4",
+   "key": "ashby:surveymonkey",
+   "name": "SurveyMonkey",
+   "index": 44188,
+   "ashbyGated": true,
+   "inWindow": 26,
+   "basis": "M 2026-11-17",
+   "nameFrom": "design spelling; N1 at freeze",
+   "condition": "appended; at the freeze re-read it repoints workday:momentive~wd1~MC in place instead if most of Momentive's 42 served titles are on SurveyMonkey's Ashby board (then the catalogue is one smaller)"
+  },
+  {
+   "order": 29,
+   "item": "C2",
+   "key": "ashby:genspark",
+   "name": "Genspark",
+   "index": 44189,
+   "ashbyGated": true,
+   "basis": "M 2026-11-19",
+   "nameFrom": "row A's held name; N1 at freeze",
+   "condition": "G3: 2 in window on 2026-11-19, under the 3 a new board needs; it stays only if the freeze re-read finds 3 or more, else it is cut from the end and waits 30 days",
+   "reads": {
+    "total": 6,
+    "inWindow": 2,
+    "at": "2026-11-19T01:47:45Z",
+    "read": {
+     "url": "https://api.ashbyhq.com/posting-api/job-board/genspark",
+     "at": "2026-11-19T01:47:45Z",
+     "status": 200
+    },
+    "robots": [
+     {
+      "url": "https://api.ashbyhq.com/robots.txt",
+      "at": "2026-11-19T01:47:16Z",
+      "status": 401
+     }
+    ]
+   },
+   "inWindow": 2
+  }
+ ],
+ "aliases": [
+  {
+   "item": "C3",
+   "alias": "weekdayai",
+   "line": "weekdayai: { name: \"Weekday AI\", tokens: [\"weekday-1\"] },"
+  },
+  {
+   "item": "C3",
+   "alias": "mercierconsultancygroup",
+   "line": "mercierconsultancygroup: { name: \"Mercier Consultancy Group\", tokens: [\"mercier-consultancy-group\"] },"
+  }
+ ],
+ "renamed": [
+  {
+   "item": "C7",
+   "key": "ashby:applied",
+   "was": "Applied",
+   "name": "Applied Intuition",
+   "index": 166,
+   "nameFrom": "M-104 design hint; the freeze re-read takes the feed's company field (N1)"
+  },
+  {
+   "item": "C7",
+   "key": "ashby:nabla",
+   "was": "Nabla Bio",
+   "name": "Nabla",
+   "index": 298,
+   "nameFrom": "M-104 design hint; the freeze re-read takes the feed's company field (N1)"
+  },
+  {
+   "item": "C7",
+   "key": "ashby:runway",
+   "was": "Runway",
+   "name": "cfo.ai",
+   "index": 710,
+   "nameFrom": "M-104 design hint; the freeze re-read takes the feed's company field (N1)"
+  },
+  {
+   "item": "C7",
+   "key": "greenhouse:obsidiansecuritycareers",
+   "was": "LinkedIn",
+   "name": "Obsidian Security",
+   "index": 4729,
+   "nameFrom": "M-104 design hint; the freeze re-read takes the feed's company field (N1)"
+  }
+ ],
+ "retired": [
+  {
+   "item": "C8",
+   "key": "workable:afg",
+   "rule": "OD1(a)",
+   "tokenSharedWith": "bamboohr:afg",
+   "index103": 6853
+  }
+ ],
+ "pruned": [
+  {
+   "item": "A2",
+   "key": "lever:kraken123",
+   "carriedAs": "ashby:kraken.com",
+   "index103": 5942
+  }
+ ],
+ "pruneIfDead": [
+  {
+   "item": "A3",
+   "key": "greenhouse:weights_and_biases",
+   "firstRead": "404 at 2026-11-18T17:09:36Z; greenhouse:wandb 404 and ashby:wandb 404 at 17:16:30Z",
+   "rule": "pruned only on a second empty or dead read at the freeze; carried until then"
+  },
+  {
+   "item": "A3",
+   "key": "lever:shieldai",
+   "firstRead": "200 empty at 2026-11-18T17:12:31Z; greenhouse:shieldai 404 and ashby:shieldai 404 at 17:16:33Z",
+   "rule": "pruned only on a second empty or dead read at the freeze; carried until then"
+  },
+  {
+   "item": "A3",
+   "key": "lever:highspot",
+   "firstRead": "200 empty at 2026-11-18T17:13:04Z; greenhouse:highspot 404 and ashby:highspot 404 at 17:16:36-37Z",
+   "rule": "pruned only on a second empty or dead read at the freeze; carried until then"
+  },
+  {
+   "item": "A3",
+   "key": "ashby:confluent",
+   "firstRead": "200 empty at 2026-11-18T17:12:05Z; greenhouse:confluent 404 at 17:16:31Z",
+   "rule": "pruned only on a second empty or dead read at the freeze; carried until then"
+  }
+ ],
+ "retiredTwinKeysAdded": [
+  "greenhouse:amplitude",
+  "lever:ledger",
+  "greenhouse:outschool",
+  "greenhouse:7shifts",
+  "greenhouse:alt",
+  "greenhouse:hivewatch",
+  "greenhouse:inspiren",
+  "greenhouse:companycam",
+  "greenhouse:1uphealth",
+  "greenhouse:cardflight",
+  "greenhouse:inovalon",
+  "greenhouse:toogoodtogo",
+  "greenhouse:neighborsbank",
+  "greenhouse:shelf",
+  "greenhouse:philo",
+  "greenhouse:regscale",
+  "greenhouse:whop",
+  "greenhouse:rockbot",
+  "greenhouse:ferocia",
+  "greenhouse:sisense",
+  "greenhouse:amenitiz",
+  "greenhouse:radixark",
+  "personio:egym",
+  "personio:vaeridion",
+  "rippling:plenful",
+  "greenhouse:capitalize",
+  "greenhouse:evermore",
+  "greenhouse:simply",
+  "personio:futrue",
+  "rippling:ujv",
+  "lever:whoop",
+  "lever:qonto",
+  "workable:afg"
+ ],
+ "workableOversizeHeld": [],
+ "notAdded": [
+  {
+   "key": "teamtailor:lindy",
+   "name": "Lindy",
+   "why": "careers.lindy.ai/robots.txt (lindy.na.teamtailor.com redirects there) disallows every path; lindy.teamtailor.com answered 404 (2026-11-19T01:49:50Z)"
+  },
+  {
+   "key": "ashby:8090",
+   "name": "8090",
+   "why": "404 at 2026-11-19T01:48:01Z"
+  },
+  {
+   "key": "ashby:artificialanalysis",
+   "name": "Artificial Analysis",
+   "why": "G3: 2 in window on 2026-11-17; added only if the freeze re-read finds 3 or more"
+  },
+  {
+   "key": "greenhouse:peopletech",
+   "name": null,
+   "why": "agency, 0 in window"
+  },
+  {
+   "key": "ashby:parallel",
+   "name": null,
+   "why": "Parallel Web Systems: token 'parallel' collides with a carried board until company scope is keyed by source plus token"
+  },
+  {
+   "key": "greenhouse:warp",
+   "name": null,
+   "why": "Warp: token 'warp' collides with a carried board until company scope is keyed by source plus token"
+  },
+  {
+   "key": null,
+   "name": "unify",
+   "why": "review row (11-17 pilot)"
+  },
+  {
+   "key": null,
+   "name": "summer",
+   "why": "review row (11-17 pilot)"
+  },
+  {
+   "key": null,
+   "name": "iti",
+   "why": "review row, rejected"
+  },
+  {
+   "key": null,
+   "name": "techary",
+   "why": "0 in window; re-read at .106's freeze"
+  },
+  {
+   "key": null,
+   "name": "oplog",
+   "why": "0 in window; re-read at .106's freeze"
+  }
+ ],
+ "labelIfEvidenced": [
+  {
+   "item": "C9",
+   "key": "workable:tehora",
+   "name": "TEHORA"
+  },
+  {
+   "item": "C9",
+   "key": "workable:eramtalent-1",
+   "name": "Eram Talent"
+  }
+ ],
+ "freezeReads": [
+  {
+   "key": "workable:lundinbostrom",
+   "rule": "3 or more in window; Lundin & Boström is labelled an agency"
+  },
+  {
+   "key": "workable:nordicnetmedia",
+   "rule": "3 or more in window"
+  }
+ ]
+}

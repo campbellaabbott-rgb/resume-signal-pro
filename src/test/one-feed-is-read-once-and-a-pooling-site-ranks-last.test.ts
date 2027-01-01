@@ -25,6 +25,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { JOB_SOURCES, ORACLE_CANONICAL_SITES, ORACLE_POOL_SITES } from "../../supabase/functions/job-board/sources";
 import { JOB_SOURCES as COPY } from "../../supabase/functions/layoff-filings/board-sources";
+import { as122 } from "./board-1230/as122";
+import { as123 } from "./board-1230/as123";
+import { as124 } from "./board-1230/as124";
+import { as126 } from "./board-1230/as126";
+import { as127 } from "./board-1230/as127";
 import { icimsOrgRefusal, icimsOrgScope, oracleReqKey, planOracleSubsiteVisit, rankOracleSites } from "../../supabase/functions/job-board/normalize";
 import { codeOf } from "./helpers/strip-comments";
 import * as L from "../../scripts/deploy-ledger.mjs";
@@ -33,14 +38,18 @@ vi.setConfig({ hookTimeout: 120_000, testTimeout: 60_000 });
 
 const ROOT = resolve(__dirname, "../..");
 type Src = (typeof JOB_SOURCES)[number] & { brand?: string; org?: string };
-const at = (t: string) => JOB_SOURCES.findIndex((s) => s.token === t);
+/** The places are .122's: .123 prunes eleven boards ahead of some of them (board-1230/as122.ts undoes that round). */
+const AT122 = as122(as123(as124(as126(as127(JOB_SOURCES)))));
+const at = (t: string) => AT122.findIndex((s) => s.token === t);
 const entry = (t: string) => JOB_SOURCES.find((s) => s.token === t) as Src | undefined;
 
 describe("iCIMS: each feed is read once, one brand or one hirer a board", () => {
   it("the Exelon pair reads one brand each, in place, with its name and place kept", () => {
     expect(entry("careers.delmarva.com")).toMatchObject({ source: "icims", name: "Exelon", brand: "Exelon" });
     expect(entry("careers.comed.com")).toMatchObject({ source: "icims", name: "ComEd", brand: "ComEd" });
-    expect([at("careers.delmarva.com"), at("careers.comed.com")]).toEqual([28141, 38775]);
+    // .102 retired 17 and 22 boards ahead of these places; .103 took out 302 and 342 more (.102's 28124 and 38753);
+    // .104 took out two more ahead of both (lever:kraken123 and workable:afg).
+    expect([at("careers.delmarva.com"), at("careers.comed.com")]).toEqual([27820, 38409]);
   });
 
   it("the Chick-fil-A and YNV pairs keep one hiring organization each, as the feed spells it", () => {
@@ -55,17 +64,19 @@ describe("iCIMS: each feed is read once, one brand or one hirer a board", () => 
 
   it("the four duplicate hosts are gone and their places hold the Exelon brand boards, each reading its brand as the feed spells it", () => {
     for (const t of ["careers.bpas.com", "careers.keysight.com", "careers.goldennugget.com", "talent.lla.com"]) expect(at(t), t).toBe(-1);
+    // .104 indices: .102's 38648, 38677, 38738 and 41017, each less the 342 boards .103 took out ahead of it, less
+    // the two .104 takes out ahead of all four (lever:kraken123 at .103's 5942, workable:afg at its 6853).
     const placed: Array<[number, string, string, string]> = [
-      [38669, "careers.bge.com", "Baltimore Gas and Electric Company", "Baltimore Gas and Electric Company"],
-      [38698, "careers.peco.com", "PECO", "PECO"],
+      [38304, "careers.bge.com", "Baltimore Gas and Electric Company", "Baltimore Gas and Electric Company"],
+      [38333, "careers.peco.com", "PECO", "PECO"],
       // "Pepco" is also PEPCO Germany GmbH's board (personio pepco, the discount retailer), and the bake keys a page on
       // the lowercased name, so the utility prints the legal name its own careers site files it under (tags3, read
       // 2026-10-26 on careers.pepco.com) while the feed is still asked for brand PEPCO.
-      [38760, "careers.pepco.com", "Potomac Electric Power Co", "PEPCO"],
-      [41040, "careers.atlanticcityelectric.com", "Atlantic City Electric", "Atlantic City Electric"],
+      [38394, "careers.pepco.com", "Potomac Electric Power Co", "PEPCO"],
+      [40673, "careers.atlanticcityelectric.com", "Atlantic City Electric", "Atlantic City Electric"],
     ];
-    for (const [i, t, n, b] of placed) expect(JOB_SOURCES[i], t).toMatchObject({ source: "icims", token: t, name: n, brand: b });
-    expect(JOB_SOURCES.length).toBe(44_523);
+    for (const [i, t, n, b] of placed) expect(AT122[i], t).toMatchObject({ source: "icims", token: t, name: n, brand: b });
+    expect(AT122.length).toBe(44_628); // .102: 25 out, Convergint appended; .103: 342 out, row A's 6 appended; .104: 2 out, 29 appended; .111 1 and .113 137 and .115 264 and .119 31 and .121 4 and .122 1 appended last
   });
 
   it("no Exelon brand board shares its printed name with another employer's board", () => {
@@ -352,8 +363,9 @@ describe("the deploy: trust/round3 is its own reservation, and the order holds",
     expect(L.workstreamOf(policy, "origin/trust/round3")).toBe("trust-round-3");
     expect(L.workstreamOf(policy, "trust/pages")).toBe("oracle-regionless");
     expect(policy.reservations["trust-round-3"]).toMatchObject({ jobBoard: "2026-09-09.96", migrations: expect.stringMatching(/^20261026\*/), fnBuildDate: "2026-10-26" });
-    // .98 went to pd-job-board on 2026-11-01, so phase 3 moved past it.
-    expect(policy.reservations["company-profiles-phase3"].jobBoard).toBe("2026-09-09.99");
+    // .98 went to pd-job-board on 2026-11-01, so phase 3 moved past it to .99; board-102's integration
+    // (2026-11-15) cleared that too, since .100-.102 deployed first: phase 3 reserves no version until its branch is cut.
+    expect(policy.reservations["company-profiles-phase3"].jobBoard).toBe("none reserved: the next free version when its branch is cut");
   });
   it("the scope migration waits for .96 to serve, and the names migration goes before it", () => {
     // A slice rule since the land/all recheck: the file waits for .96's first slice, which comes after its OPTIONS answer.

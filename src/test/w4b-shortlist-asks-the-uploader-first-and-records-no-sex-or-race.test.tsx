@@ -16,8 +16,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { MOUNT_TEST_BUDGET } from "./helpers/mount-budget";
-import { SHORTLIST_ATTESTATION_TEXT } from "../../supabase/functions/_shared/shortlist-attestation";
-import { PLANTED_INSTRUCTIONS_FLAG } from "../../supabase/functions/_shared/planted-instructions";
+import { SHORTLIST_ATTESTATION_TEXT } from "../../supabase/functions/shortlist-evaluate/shortlist-attestation";
+import { PLANTED_INSTRUCTIONS_FLAG } from "../../supabase/functions/shortlist-evaluate/planted-instructions";
 
 vi.setConfig(MOUNT_TEST_BUDGET);
 
@@ -34,9 +34,11 @@ function q(table: string) {
   tablesRead.push(table);
   const data = table === "shortlist_roles" ? [ROLE] : table === "shortlist_candidates" ? [CANDIDATE] : [];
   const self: Record<string, unknown> = {};
-  for (const k of ["select", "eq", "in", "order", "limit", "insert", "upsert"]) self[k] = () => self;
+  // range(): the page reads a role in pages of 1,000 (S14X-075); maybeSingle(): one candidate's scored text (S14X-162).
+  for (const k of ["select", "eq", "in", "order", "limit", "insert", "upsert", "range"]) self[k] = () => self;
   self.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data, error: null }).then(ok);
   self.single = async () => ({ data: data[0] ?? null, error: null });
+  self.maybeSingle = async () => ({ data: data[0] ?? null, error: null });
   return self;
 }
 vi.mock("@/integrations/supabase/client", () => ({

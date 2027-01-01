@@ -42,7 +42,7 @@ import { join, resolve } from "node:path";
 import { anonCan, authenticatedCan, migrationReplay, arrayLiteralAt, replayMigrations, type FnState } from "./helpers/function-acl";
 import { access, tableReplay } from "./helpers/table-acl";
 import {
-  ADMIN_READERS_CREATED_CLOSED, CLIENT_CALLABLE, CLOSED_BY_CENSUS, CLOSED_TABLES, CREATED_CLOSED, OPEN_TABLES, OWNED_ELSEWHERE, UNCAPPED_TOKEN_ARRAYS,
+  ADMIN_READERS_CREATED_CLOSED, CLIENT_CALLABLE, CLOSED_AFTER_CENSUS, CLOSED_BY_CENSUS, CLOSED_TABLES, CREATED_CLOSED, OPEN_TABLES, OWNED_ELSEWHERE, REPLACED_AFTER_CENSUS, UNCAPPED_TOKEN_ARRAYS,
 } from "./helpers/client-callable-allowlist";
 import { codeOf } from "./helpers/strip-comments";
 
@@ -51,6 +51,7 @@ const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
 const MIG_DIR = resolve(ROOT, "supabase/migrations");
 const CENSUS_FILE = readdirSync(MIG_DIR).find((f) => f.startsWith("20261004110000_"))!;
 const LIFECYCLE_FILE = readdirSync(MIG_DIR).find((f) => f.startsWith("20261009131000_"))!;
+const M16_FILE = readdirSync(MIG_DIR).find((f) => f.startsWith("20261206110000_"))!;
 const CENSUS_SQL = CENSUS_FILE ? read(`supabase/migrations/${CENSUS_FILE}`) : "";
 
 const nameOf = (sig: string) => sig.slice("public.".length, sig.indexOf("("));
@@ -402,7 +403,7 @@ describe("the dashboards reach the closed readers only through admin-ops", () =>
 
   it("admin-ops checks the key before anything and calls with the service role", () => {
     const code = codeOf(read("supabase/functions/admin-ops/index.ts"));
-    const gate = code.indexOf("keyMatches(req.headers.get(\"x-admin-key\")");
+    const gate = code.indexOf("adminKeyAccepted(req.headers.get(\"x-admin-key\")");
     expect(gate, "the x-admin-key check is missing").toBeGreaterThan(-1);
     expect(code.indexOf(".rpc(")).toBeGreaterThan(gate);
     expect(code).toMatch(/SUPABASE_SERVICE_ROLE_KEY/);
@@ -467,8 +468,16 @@ describe("the migration carries exactly these lists and checks every one", () =>
 
   it("20261004110000 lists every row but the ones a re-issue added, and each of those names a re-issue that lists it", () => {
     const first = censusLists(code);
-    expect(first.anon).toEqual(CLIENT_CALLABLE.filter((a) => a.roles === "anon" && !a.since).map((a) => a.sig).sort());
-    expect(first.auth).toEqual(CLIENT_CALLABLE.filter((a) => a.roles === "authenticated" && !a.since).map((a) => a.sig).sort());
+    const kept = (sigs: string[]) => sigs.filter((s) => !REPLACED_AFTER_CENSUS[s]);
+    // A row a later re-issue closed was the census's own row all the same.
+    const closedLater = (roles: string) => CLOSED_AFTER_CENSUS.filter((c) => c.was.roles === roles && !c.was.since).map((c) => c.was.sig);
+    expect(kept(first.anon)).toEqual([...CLIENT_CALLABLE.filter((a) => a.roles === "anon" && !a.since).map((a) => a.sig), ...closedLater("anon")].sort());
+    expect(kept(first.auth)).toEqual([...CLIENT_CALLABLE.filter((a) => a.roles === "authenticated" && !a.since).map((a) => a.sig), ...closedLater("authenticated")].sort());
+    for (const [was, now] of Object.entries(REPLACED_AFTER_CENSUS)) {
+      expect([...first.anon, ...first.auth], `20261004110000 does not list ${was}`).toContain(was);
+      expect(CLIENT_CALLABLE.find((a) => a.sig === now)?.since, `${now} is not stamped since the re-issue that replaced ${was}`).toBeTruthy();
+      expect(CLIENT_CALLABLE.some((a) => a.sig === was), `${was} was replaced, yet the allowlist still names it`).toBe(false);
+    }
     for (const a of CLIENT_CALLABLE.filter((x) => x.since)) {
       const f = readdirSync(MIG_DIR).find((n) => n.startsWith(`${a.since}_`));
       expect(f, `${a.sig}: no migration ${a.since}_*.sql`).toBeTruthy();
@@ -476,6 +485,26 @@ describe("the migration carries exactly these lists and checks every one", () =>
       const lists = censusLists(read(`supabase/migrations/${f}`).replace(/--[^\n]*/g, ""));
       expect([...lists.anon, ...lists.auth], `${f} does not list ${a.sig}`).toContain(a.sig);
     }
+  });
+
+  it("a row a census re-issue closed is closed to both client roles from that re-issue on, and no list names it open", () => {
+    const bad: string[] = [];
+    for (const c of CLOSED_AFTER_CENSUS) {
+      const sig = c.was.sig;
+      if (ALLOW.has(sig) || ELSEWHERE.has(sig) || CLOSED.has(sig)) bad.push(`${sig}: closed after the census, yet another list still names it`);
+      const f = fns.get(sig);
+      if (!f) { bad.push(`${sig}: not in the replay`); continue; }
+      if (anonCan(f)) bad.push(`${sig}: anon can still execute it`);
+      if (authenticatedCan(f)) bad.push(`${sig}: authenticated can still execute it`);
+      if (!f.acl.service_role) bad.push(`${sig}: service_role lost it`);
+      const file = readdirSync(MIG_DIR).find((n) => n.startsWith(`${c.closedIn}_`));
+      if (!file) { bad.push(`${sig}: no migration ${c.closedIn}_*.sql closes it`); continue; }
+      if (file > CENSUS_NOW_FILE) bad.push(`${sig}: ${file} sorts after the newest census`);
+      const lists = censusLists(read(`supabase/migrations/${file}`).replace(/--[^\n]*/g, ""));
+      if ([...lists.anon, ...lists.auth].includes(sig)) bad.push(`${sig}: ${file} closes it and still lists it open`);
+      if (!(history.get(sig) ?? []).some((h) => h.startsWith(file) && /REVOKE[^\n]*anon[^\n]*authenticated/.test(h))) bad.push(`${sig}: ${file} does not revoke it from anon and authenticated`);
+    }
+    expect(bad, bad.join("\n")).toEqual([]);
   });
 
   it("the overload sweep names every closed function whose every overload closes, and only those", () => {
@@ -635,9 +664,38 @@ describe("every anonymous writer on the list is bounded, and the budget is keyed
    * function answers but never how much a stranger may write.
    *   record_scan_feedback: answers true/false instead of void, so the page
    *   can tell a stored vote from one the budget skipped (S13-057).
+   *   log_industry_correction, both overloads: refuses a label the scanner
+   *   does not know, or an unchanged one, before the budget (S14X-046).
    */
   const REDEFINED_AFTER_CENSUS: Record<string, string> = {
     "public.record_scan_feedback(text,boolean,text,integer,boolean,integer,text)": "20261101150000_a_feedback_vote_the_budget_skipped_is_never_thanked.sql",
+    // Bug round 2026-11-08, lane affiliate: the click stores a keyed address
+    // hash (S14X-021) and the sign-in readers compare token hashes (S14X-093).
+    "public.track_affiliate_click(text,text,text,text)": "20261112121000_an_affiliate_click_keeps_a_keyed_address_hash_for_ninety_days.sql",
+    "public.login_affiliate(text,text)": "20261112120000_an_affiliate_signs_in_with_a_hashed_session_and_a_proven_address.sql",
+    "public.register_affiliate(text,text)": "20261112120000_an_affiliate_signs_in_with_a_hashed_session_and_a_proven_address.sql",
+    // Bug round 2026-11-08, lane free-scan-engine: the correction log takes only
+    // labels the scanner knows.
+    "public.log_industry_correction(text,text,text,text)": "20261112170000_a_scan_that_delivered_nothing_gives_its_day_back_and_a_stranger_names_no_new_industry.sql",
+    "public.log_industry_correction(text,text,text,text,integer,text[],text,text,text)": "20261112170000_a_scan_that_delivered_nothing_gives_its_day_back_and_a_stranger_names_no_new_industry.sql",
+  };
+
+  /**
+   * A re-definition that changes the budget itself, each with the budget it
+   * spends now, letter for letter, and why. Without an entry here the census's
+   * own budget is the only one a re-definition may spend.
+   *   login_affiliate (S14X-092): the census charged every attempt to the
+   *   email, so a stranger's 20 wrong guesses locked the affiliate out for an
+   *   hour. The address budget stays; only failures are charged to the email
+   *   (10 an hour per address and email, 200 an hour per email).
+   *   register_affiliate (S14X-092): 3 an address and 50 in all a day let one
+   *   network close sign-up for everyone. Now 10 a day per /24 or /48 network
+   *   under 1000 in all, safe because an unproven address earns nothing
+   *   payable and cannot request a payout (S14X-115).
+   */
+  const REBUDGETED_AFTER_CENSUS: Record<string, string[]> = {
+    "public.login_affiliate(text,text)": ["client_write_allowed('affiliate-login',20,1000,60)", "client_write_allowed(v_fail_scope,10,200,60)"],
+    "public.register_affiliate(text,text)": ["client_write_allowed('affiliate-register-net:'||coalesce(v_net,'no-address')", "client_write_allowed('affiliate-register',10,1000,1440)"],
   };
   const censusBody = (sig: string): string => {
     const name = sig.slice("public.".length, sig.indexOf("("));
@@ -655,7 +713,7 @@ describe("every anonymous writer on the list is bounded, and the budget is keyed
       if (UNBUDGETED[a.sig] || a.since) continue; // a writer opened after the census: the next test
       if (!/\bclient_write_allowed\s*\(/.test(f.body)) bad.push(`${a.sig} (${f.file}) writes with no budget`);
       if (f.file === REDEFINED_AFTER_CENSUS[a.sig]) {
-        const was = budgetCalls(censusBody(a.sig));
+        const was = REBUDGETED_AFTER_CENSUS[a.sig] ?? budgetCalls(censusBody(a.sig));
         if (was.length === 0 || JSON.stringify(budgetCalls(f.body)) !== JSON.stringify(was)) {
           bad.push(`${a.sig}: ${f.file} spends ${JSON.stringify(budgetCalls(f.body))}, not the census's ${JSON.stringify(was)}`);
         }
@@ -735,9 +793,10 @@ describe("the tracker's lifecycle answers only for the caller's own tracker", ()
   });
 
   it("intersects the ids with user_applications for auth.uid() before reading either ledger", () => {
-    // Redefined by wave 3 (S8-018: metered by the day; L13-14, L11-08), the
+    // Redefined by wave 3 (S8-018: metered by the day; L13-14, L11-08), and
+    // by API4 W1's M16 (an account row ages from the employer's date), the
     // census shape kept.
-    expect([CENSUS_FILE, LIFECYCLE_FILE]).toContain(f.file);
+    expect([CENSUS_FILE, LIFECYCLE_FILE, M16_FILE]).toContain(f.file);
     expect(f.body).toMatch(/FROM public\.user_applications a\s+WHERE a\.user_id = auth\.uid\(\)\s+AND a\.job_id = ANY \(p_job_ids\[1:500\]\)/);
     // Both ledgers are read only through the intersected ids.
     // The closure ledger since S11-024: joined to the intersected ids, by each

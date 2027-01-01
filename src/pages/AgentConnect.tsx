@@ -22,9 +22,9 @@
 // this page, the prerender and the install repo render one list. Nothing
 // above the fold names a key, a header, a transport or an HTTP status.
 //
-// ADD TO CLAUDE is a button behind MCP_ADD_TO_CLAUDE_LIVE (off until the
-// owner's check of the documented install link). While it is off the Claude
-// panel carries the manual steps; once on, the one-click steps lead and the
+// ADD TO CLAUDE is a button behind MCP_ADD_TO_CLAUDE_LIVE (on since the
+// owner's check of the documented install link, HO-1). While it is off the
+// Claude panel carries the manual steps; on, the one-click steps lead and the
 // manual ones sit collapsed beneath them. The flag is read here and handed to
 // the builders as `addToClaude`, so a surface that hands nothing in (the
 // prerender) keeps the manual steps that work either way.
@@ -78,7 +78,7 @@ import {
   MCP_SIGN_IN_META_KEY, MCP_ADD_TO_CLAUDE_LIVE, MCP_CONNECTOR_NAME, troubleRowsFor, troubleFix, stepSegments, hostTakesKey, curlInitialize, SIGN_IN_UNKNOWN, andList,
   type McpHost, type McpHostId, type McpStep, type McpMoreHost, type SignInFact, type TroubleRow, type TroubleAudience,
 } from "@/config/mcp-tools";
-import { MCP_URL, runServerTest, describeTest, readSignInFromServer } from "@/lib/mcp-test";
+import { MCP_URL, runServerTest, describeTest, readSignInFromServer, type Say, type ListJoin } from "@/lib/mcp-test";
 import { rememberedHostChoice, rememberHostName } from "@/lib/agent-handoff";
 import { postTrackEvent, getVisitorId } from "@/lib/track-transport";
 import { FREE_KEY_RATE_PER_MIN } from "@/config/free-key-limits";
@@ -320,9 +320,9 @@ export function HostPanel({ host, url, fact, keyValue, onKey, addToClaude = MCP_
         </p>
       )}
       <p className="text-sm text-muted-foreground mt-4" data-sign-in={fact.state}><StepText text={host.signIn(fact.state)} /></p>
-      <p className="text-sm mt-3"><span className="font-medium text-foreground">How you know it worked:</span> <StepText text={host.verify} className="text-muted-foreground" /></p>
+      <p className="text-sm mt-3"><span className="font-medium text-foreground">{t("agentConnect.verifyLabel", "How you know it worked:")}</span> <StepText text={host.verify} className="text-muted-foreground" /></p>
       <p className="text-xs text-muted-foreground mt-2"><StepText text={MCP_NEEDS_ACCOUNT_LINE} /></p>
-      <p className="text-xs text-muted-foreground mt-2">{MCP_ADDRESS_GLOSS}</p>
+      <p className="text-xs text-muted-foreground mt-2" data-allowance>{host.allowance ?? MCP_ADDRESS_GLOSS}</p>
       {host.keyed && (
         <div className="mt-5 pt-4 border-t border-border">
           <h4 className="font-medium text-sm mb-1">{host.keyed.title}</h4>
@@ -402,6 +402,7 @@ export function initialHostId(): McpHostId | null {
 }
 
 export function Switchboard({ fact, probe, picked, onPick }: { fact: SignInFact; probe: () => void; picked: McpHostId | null; onPick: (id: McpHostId) => void }) {
+  const { t } = useTranslation();
   const [keyValue, setKeyValue] = useState("");
   useEffect(() => { if (picked) probe(); }, [picked, probe]);
   const pick = (h: McpHost) => {
@@ -413,9 +414,9 @@ export function Switchboard({ fact, probe, picked, onPick }: { fact: SignInFact;
   const host = picked ? MCP_PAGE_HOSTS.find((h) => h.id === picked) ?? null : null;
   return (
     <div>
-      <h2 className="text-3xl font-bold mb-2 text-center">Which agent do you use?</h2>
-      <p className="text-muted-foreground text-center mb-6">Pick one. You will see only the steps for that app.</p>
-      <div role="group" aria-label="Which agent do you use?" className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-3">
+      <h2 className="text-3xl font-bold mb-2 text-center">{t("agentConnect.pickerHeading", "Which agent do you use?")}</h2>
+      <p className="text-muted-foreground text-center mb-6">{t("agentConnect.pickerLead", "Pick one. You will see only the steps for that app.")}</p>
+      <div role="group" aria-label={t("agentConnect.pickerHeading", "Which agent do you use?")} className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-3">
         {MCP_PAGE_HOSTS.map((h) => (
           <button
             key={h.id} type="button" onClick={() => pick(h)} aria-pressed={h.id === picked} data-host={h.id}
@@ -458,6 +459,7 @@ export function CopyThePrompt({ fact }: { fact: SignInFact }) {
  * the answer in words. Disabled for a minute after a run.
  */
 export function TestServer({ fact, onFact, hostId }: { fact: SignInFact; onFact: (f: SignInFact) => void; hostId: string | null }) {
+  const { t, i18n } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(false);
@@ -465,7 +467,12 @@ export function TestServer({ fact, onFact, hostId }: { fact: SignInFact; onFact:
     setBusy(true);
     try {
       const report = await runServerTest(MCP_URL);
-      setText(describeTest(report));
+      // In the reader's language (SH-03): the page's t, and names joined the
+      // way that language joins them; English keeps the mirror's own joiner.
+      const lng = i18n.language || "en";
+      const say: Say = (key, english, values) => String(t(key, english, values ?? {}));
+      const list: ListJoin = (xs) => (lng.startsWith("en") ? andList(xs) : langList(xs, lng));
+      setText(describeTest(report, say, list));
       if (report.reached) onFact(report.signIn);
       trackAgents("agents_test_server", { host: hostId, state: report.reached ? report.signIn.state : "unreached" });
     } finally {
@@ -584,14 +591,14 @@ export default function AgentConnect() {
       <main className="min-h-screen pt-20">
         {/* Hero — the count derived, and nothing above the fold that names a
             key, a header, a transport or a status code. */}
-        <section className="py-16 md:py-24 bg-gradient-to-b from-primary/5 via-background to-background">
+        <section className="py-16 md:py-24">
           <div className="container">
             <div className="max-w-3xl mx-auto text-center">
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
                 <Bot className="w-4 h-4 text-primary" />
                 <span className="text-sm font-medium text-primary">{t("agentConnect.badge", "Connect your own AI")}</span>
               </div>
-              <h1 className="text-4xl md:text-5xl font-bold mb-6">
+              <h1 className="type-display text-gradient-fade mb-6">
                 {t("agentConnect.heroTitle", "Search jobs and apply yourself, with your own AI")}
               </h1>
               <p className="text-xl text-muted-foreground" data-agents-hero-sub>
@@ -658,9 +665,10 @@ export default function AgentConnect() {
           <div className="container">
             <div className="max-w-3xl mx-auto">
               <details className="p-6 rounded-2xl bg-card border border-border" data-trouble-count={troubleRows.length}>
-                <summary className="font-semibold cursor-pointer">If it does not work</summary>
+                <summary className="font-semibold cursor-pointer">{t("agentConnect.troubleTitle", "If it does not work")}</summary>
                 <p className="text-sm text-muted-foreground mt-3 mb-3">
-                  Each row quotes what the server or your app actually says. {MCP_TROUBLESHOOTING.length - troubleRows.length > 0 ? "Rows for the other sign-in state are hidden." : ""}
+                  {t("agentConnect.troubleLead", "Each row quotes what the server or your app actually says.")}{" "}
+                  {MCP_TROUBLESHOOTING.length - troubleRows.length > 0 ? t("agentConnect.troubleHidden", "Rows for the other sign-in state are hidden.") : ""}
                 </p>
                 <TroubleTable rows={troubleRows} audience={troubleAudience} />
               </details>
@@ -689,7 +697,8 @@ export default function AgentConnect() {
                       share {MCP_ANON_CAPS.shares.chatgpt.toLocaleString("en-US")} ({MCP_ANON_CAPS.chatgptPerPerson} for each
                       person when ChatGPT's call names them, {MCP_ANON_CAPS.chatgptNoSubject.toLocaleString("en-US")} shared by calls
                       that name nobody); every other caller has {MCP_ANON_CAPS.otherPerConnection} per internet connection (an IPv4
-                      address or an IPv6 /64); {MCP_ANON_CAPS.overallPerDay.toLocaleString("en-US")} a day in all, and at
+                      address or an IPv6 /64), within {MCP_ANON_CAPS.shares.other.toLocaleString("en-US")} a day and{" "}
+                      {MCP_ANON_CAPS.perMinute.other} a minute shared by all of them; {MCP_ANON_CAPS.overallPerDay.toLocaleString("en-US")} a day in all, and at
                       most {MCP_ANON_CAPS.perMinute.overall} a minute across every keyless caller. Reading an application form
                       draws on a separate pool of {MCP_ANON_CAPS.forms.overall.toLocaleString("en-US")} a day. A keyless search
                       returns {MCP_ANON_CAPS.searchRows} rows a page, to offset {MCP_ANON_CAPS.maxOffset}; board_stats is never
@@ -869,6 +878,7 @@ export default function AgentConnect() {
                       that says the same things in the same order.
                     </p>
                     <div className="flex flex-wrap gap-3 text-sm">
+                      <Link to="/docs/mcp" className="px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/40 transition-colors">MCP server docs</Link>
                       <Link to="/data-api" className="px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/40 transition-colors">Hiring Data &amp; API</Link>
                       <Link to="/jobs" className="px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/40 transition-colors">The live board</Link>
                       <a href={MCP_INSTALL_REPO_URL} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/40 transition-colors">Install repository <ExternalLink className="w-3.5 h-3.5" /></a>

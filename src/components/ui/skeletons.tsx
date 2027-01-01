@@ -3,15 +3,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * Placeholders that hold the space the real thing will take, so nothing
- * jumps when it arrives (CLS < 0.05 on the company page). The only looping
- * animation on the site is this pulse, and reduced-motion stops it.
+ * jumps when it arrives (CLS < 0.05 on the company page). The looping
+ * animation is the bars' shimmer, and reduced-motion stops it.
  * Hidden from assistive technology: the region that loads announces itself.
  */
 
 /** One job card's footprint. */
 export function CardSkeleton({ className }: { className?: string }) {
   return (
-    <div aria-hidden="true" data-skeleton="card" className={cn("rounded-lg border border-border bg-card p-4", className)}>
+    <div aria-hidden="true" data-skeleton="card" className={cn("rounded-lg border border-border bg-card p-4 shadow-surface", className)}>
       <Skeleton className="h-5 w-3/4" />
       <Skeleton className="mt-2 h-4 w-1/2" />
       <div className="mt-3 flex gap-2">

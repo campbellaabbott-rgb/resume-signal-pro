@@ -8,6 +8,751 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.135
+
+Job-board size fix, 2027-01-01 (fix/0101-job-board-size), on .130. .130 never deployed: Lovable refused its upload as too
+large (roadmap.md at ef0e22f50: "job-board 3.02 MB incl. sources.ts 1.77 MB, plus _shared 1.30 MB"), so live stays at
+.126 and this build carries .130's changes. .131-.134 are held by branches in flight (.131 parked JOIN, .132 free jobs
+R11, .133 R12, .134 window-90 W2); each takes its own number above .135 when it lands after this. No migration; sources.ts
+and the catalogue unchanged (catalogSize 45,195, catalogHash as .128).
+- OUR_READING_CHANGED is empty: n1602's dated greenhouse pay entry came out on its date (2026-12-31), so a greenhouse
+  board's stated pay changing logs as an employer edit again, like every other field.
+- WHY .130 WAS REFUSED, measured (scripts/job-board-upload-size.mjs, over job-board/** plus all of _shared/**):
+
+  | build | commit    | raw bytes | escaped bytes (JSON.stringify per file) | result   |
+  |-------|-----------|-----------|-----------------------------------------|----------|
+  | .119  | c9696192a | 4,442,339 | 4,663,541                               | deployed |
+  | .125  | b61e3e72e | 4,405,006 | 4,626,949                               | deployed |
+  | .126  | 3ebc5b3f8 | 4,273,946 | 4,849,143                               | deployed |
+  | .130  | 28dfff716 | 4,313,117 | 4,893,054                               | REFUSED  |
+  | .135  | this      | 4,246,409 | 4,464,342                               | -        |
+
+  Raw bytes are not what Lovable counts: .119-.125 deployed with more of them than .130, and Lovable's own figures for
+  .130 (3.02 + 1.30 MB) sum to less than the 4.5 MB it refused at. What .126 changed is 88,544 field separators written
+  as raw U+000B: one raw byte each, but six once escaped, where the `\v` escape .125 wrote is three. The escaped tally
+  is the one measure that tells every accepted upload from the refused one, so it is now the guard
+  (src/test/the-upload-fits-under-the-trigger-before-it-merges.test.ts: escaped guard 4,849,143 = .126, trigger
+  4,699,143; raw guard 4,442,339 = .119, trigger 4,342,339; both are "the largest upload that deployed", not Lovable's
+  published number, which there is none of). The old raw trigger (4,440,000) passed .130.
+- Room, no board touched: sources.ts writes every field separator as `\v` again, record line breaks stay raw
+  (scripts/catalogue-respell.mjs; 89,260 separators, sources.ts 1,769,076 -> 1,858,346 raw bytes, escaped -268 KB).
+  JSON.stringify(JOB_SOURCES) is .128's byte for byte (45,195 boards, sha256 7519a1e69c38323c...), catalogSize and
+  catalogHash hold, sourcesHash moves; layoff-filings ships the copy as 2027-01-01.1.
+- Room, no code touched: eleven _shared files that one function imports and job-board does not move into that
+  function's folder (Lovable packages a function's folder plus all of _shared, so each one was in job-board's upload):
+  market-intelligence.ts -> send-market-pulse, perks-extract.ts -> employer-profiles, cover-note.ts ->
+  generate-application-answers, planted-instructions.ts and shortlist-attestation.ts -> shortlist-evaluate,
+  auto-renew-consent.ts and customer-ownership.ts -> create-subscription-checkout, webhook-payload.ts -> stripe-webhook,
+  correction-menu-industries.ts -> industry-corrections-digest, apply-kit.ts -> generate-apply-package, seller-footer.ts
+  -> send-agent-digest (155,957 bytes). Each of those nine functions is stamped <fn>.2027-01-01.1; their code is
+  unchanged (the frontend's imports of four of the files follow them). Not moved, for now: hiring-record-gate.ts
+  (agent-mcp, held by free jobs R11), scan-drip-link.ts (send-scan-report, held by fix/scan-mail-confirm),
+  apply-release.ts / wake-sender.ts / apply-retry.ts / account-billing.ts / location-match.ts (tests pin those
+  functions' builds), the auth email templates (Lovable's scaffold), and job-board's dormant shadow.ts and
+  embed-classify.ts (a guard pins their imports).
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-jobboardsize0101.sh (JS-0..JS-3).
+
+## 2026-09-09.130
+
+Free jobs search, round 9 (R9-A), 2026-12-31 (feat/1231-free-jobs-search-r9), on .128. No migration, no catalogue change
+(sources.ts unchanged). .129 is reserved by the full-debug D1 patch (fix/1231-debug-d1-search, d1-01); whichever of the
+two lands second takes the next free number.
+- Recruitee's keyless /api/offers answers 401 from 2027-02-10 (docs.recruitee.com, read 2026-12-31). The `recruitee`
+  fetcher gains its career-site path (recruitee-page.ts; n2070, n2071): from 2027-02-03, or on the visit a board's API
+  first answers 401 or 410, it reads `https://{token}.recruitee.com/` and takes the PublicApp data-props' offers. The
+  posting id is the offer's externalId, which equals the API id (726/726 on 11 boards read 2026-12-31), so no id moves.
+  Until then the API read is as it was; any other refusal fails the board exactly as before.
+- Parity, offline over the round 8 raw page and 10 boards recorded 2026-12-31 (~/.config/resumebooster/free-jobs-search-1230/round9):
+  722 of 726 rows equal in every field normalizeRecruitee writes but the date, descriptions 726/726; the 4 are arsipa's
+  free-text place "Homeoffice", which the API carries and the page does not, so until 2027-03-01 a page reading of a
+  stored row's place is patched without a change-log entry. Department and country are read in the site's language
+  (the API names them in the company's language, not the offer's).
+- Size: the page is read as a stream to the attribute's close and the rest is cancelled; past MAX_RESPONSE_BYTES it is an
+  oversize deferral with no streamed form. Live: ballastnedam (140 offers) 2.25 MB, arsipa (123) 2.04 MB, livezoku 1.95 MB
+  (15 MB on the API); sportschuledefcon and sportakademiebaumann (oversize on the API today) stop at 4.0 MB.
+- Dates: the page states none. A stored row keeps its posted_at; an unstored offer with a tombstone takes its date; a new
+  offer is dated off its own /o/{slug} JobPosting datePosted (round 8 23/23, round 9 3/3 = the API's published_at day),
+  at most 10 a board a visit (3 at a time, each read to the end of its JSON-LD, 70-90 KB); the rest are left out of
+  that visit (not stored, so nothing closes, never dated today). On every Recruitee visit an aged offer that was never
+  stored gets a job_board_aged_out row with its date, so the switch spends no offer-page reads on the ~23 aged offers a
+  board carries; a stored row never gets one (its exit stays the ingest's to log). An offer page that gave no date waits
+  6 h and goes after untried offers; a page listing no offer while rows are stored fails the visit (rows stay).
+- A career page over the bound neither takes the slice's one streamed read nor waits for one (no streamed page form).
+- Shadow check (before the switch): one board's career page per 15 min per isolate is read beside its API and the id
+  sets compared into job_board_meta `recruitee_page_parity`; status.recruiteePage = { from, parity }.
+- Not moved: the application-questions read and _shared/application-form.ts still read /api/offers/{id}; after the API
+  ends they answer "unsupported". The dated tripwire (a-keyless-recruitee-read-needs-a-decision...) now exempts the
+  wired list read and still counts those two, red from 2027-01-15 without a decision.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1231r9.sh (FJ9-0..FJ9-3, FJ9-x); set
+  VDFJ9_DEPLOYED_AT to the paste time. FJ9-2 FAILs on any board whose page and API ids differ: hold the switch and look.
+- Upload tally (job-board/** + _shared/**): 4,286,788 -> 4,313,117 bytes (+26,329), 126,883 under the 4,440,000 trigger.
+
+## 2026-09-09.128
+
+Free jobs search, round 7, 2026-12-31 (feat/1230-free-jobs-search-r7), on .127. No migration. Plan row 6 (BUILD):
+"Ashby tokens with spaces + company-page key = source+token".
+- New JobSource field `board`: the board's own name on its hiring system, set only when another entry already carries
+  that name as a token. Such a board is catalogued under the source-scoped company key `${board}-${source}` (its posting
+  ids, company page /jobs/company/<key>, dedupe and orphan prune), and every Greenhouse, Lever, Ashby, BambooHR and
+  JazzHR reader asks the vendor for vendorBoard(s) (normalize.ts; n2069): listUrl, both normalizers' apply links, the
+  live check, the detail read, the description hop, the posted backfill, application questions, jazzhrHost and
+  id-resolve's link index. No carried board has `board`, so every carried read, token and company URL is as it was
+  (.128 with its 16 appends undone is .127 byte for byte; src/test/board-1230/as127.ts). The collision list
+  (src/lib/board-collisions.ts) stays the same 137 tokens: a scoped board never makes the carried employer's page a
+  collision page.
+- 16 boards appended after Techstra Solutions (.127's last), 313 open / 79 in the 30-day window at the re-read: the 12
+  held only for a token collision (REGENT Craft, Modus Digital, System1 Group, Pivotal Life Sciences, RPM Freight Systems,
+  Apollo.io, Forvis Mazars Germany, Momentic, Weave Communications, Greenpeace USA, Motion Applied, Verto Education) as
+  object rows with `board`, and the 4 Ashby boards named with a space (Protex AI, Trexo Robotics, Kobalt Labs, Ricursive
+  Intelligence) as a new packed literal (the list request has sent the space URL-encoded since .104). 45,179 -> 45,195
+  boards (src/test/fixtures/board-1230-free-jobs-search-r7.json).
+- Each was re-read once live on 2026-12-31 (one reader per vendor host, >= 1.5 s apart, 22 reads 200, 1 404, no 429 or
+  challenge). Left out for the owner: ashby:nectar (it is the carried Nectar Social's board under a new name; the old name
+  answered 404), to be carried as `board: "nectar"` on the existing ashby:nectar-social row.
+- layoff-filings ships the byte-identical copy as 2026-12-30.7. board-collisions and the Workday multi-site list
+  regenerate unchanged, so agent-mcp does not move. Known gap (review M1/L1, not in this build: the fix moves
+  _shared/application-form.ts and agent-mcp/job-link.ts, so agent-mcp's FN_BUILD in agent-mcp/index.ts, which another
+  claim holds): the shared application-form reader asks Greenhouse/BambooHR for the scoped key, so for the 2 Greenhouse
+  and 4 BambooHR scoped boards public-api /v1 and agent-mcp apply_myself say no form could be read; agent-mcp's
+  job-link turns a pasted Ashby/Greenhouse link of a scoped board into the unscoped id (not found). Seekers still
+  apply through each posting's own link; no carried board is affected. scripts/discovery/ats-move-detector.mjs reads
+  `board ?? token`; scripts/verify-all.mjs (held by another claim) still dedupes on the token.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r7.sh (FJ7-0..FJ7-6, FJ7-x); set
+  VDFJ7_DEPLOYED_AT to the paste time. FJ7-4 checks status's catalogDigest is .128's (7519a1e69c38323c); FJ7-6 checks no
+  scoped board's rows appear on the bare token's page.
+- Upload tally (job-board/** + _shared/**): 4,284,556 -> 4,286,788 bytes (+2,232), 153,212 under the 4,440,000 trigger.
+
+## 2026-09-09.127
+
+Free jobs search, round 6, 2026-12-31 (feat/1230-free-jobs-search-r6), on .126. No migration. Owner 2026-12-30: add every
+board readable without permission ("I want jobs added assume you have space").
+- 356 boards appended after Metric Search (.126's last), so no board's place moves: H-1B LCA (FY2024-FY2025) and PERM
+  filers' own boards found by round 5 (US Department of Labor disclosure files, public domain), on cleared vendors only:
+  Greenhouse 88 (944 open / 349 in the 30-day window), Ashby 43 (391 / 170), Lever 34 (217 / 57), JazzHR 107 (1,208
+  open, undated) and BambooHR 84 (441, undated). 3,201 open, 576 in the window at the re-read; 45 dated boards had none
+  in the window and serve nothing until they post. 44,823 -> 45,179 boards (src/test/fixtures/board-1230-free-jobs-search-r6.json).
+- Packed in .126's raw-separator form; E-gineering and Techstra Solutions (staffing firms) last as object rows with the
+  agency label (catalogue agencies 168 -> 170). Sahaj Software and The Behavioural Insights Team ride Greenhouse's EU host
+  (eu~ tokens), as Virgin Active and Nesta do.
+- Each board was re-read once live on 2026-12-31 (one reader per vendor host, >= 1.1 s apart, every list read 200, no 429 or
+  challenge; two first tries at a mistyped Greenhouse EU API host did not resolve, the retries on boards.eu.greenhouse.io
+  read 200); the same-day-share and no-real-roles checks passed again and none went dark. Left out for the owner:
+  Warner Music Group's Lever board (lever:wmg; the employer of the carried Workday WMG sites), Iron Bow Technologies
+  (greenhouse:ironbowtechnologies; every apply link is on a HubSpot sandbox site) and round 5's 25 bulk re-publish boards. Nothing repointed, renamed or removed; RETIRED_TWIN_KEYS unchanged.
+- layoff-filings ships the byte-identical copy as 2026-12-30.6. board-collisions and the Workday multi-site list
+  regenerate unchanged, so agent-mcp does not move.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r6.sh (FJ6-0..FJ6-5, FJ6-x); set
+  VDFJ6_DEPLOYED_AT to the paste time. FJ6-4 checks status's catalogDigest is .127's (924be033da6eb7d3); FJ6-3 refuses sandbox/staging apply hosts.
+- Upload tally (job-board/** + _shared/**): 4,273,946 -> 4,284,556 bytes (+10,610, ~30 B a board), 155,444 under the
+  4,440,000 trigger.
+
+## 2026-09-09.126
+
+Free jobs search, round 4, 2026-12-31 (feat/1230-free-jobs-search-r4), on .125. No migration. Room, not boards: the owner
+asked for every permission-free board ("I want jobs added assume you have space") and the upload stood 34,994 B under the
+4,440,000 trigger after .125.
+- sources.ts REPACKED A FOURTH TIME, FORM ONLY: the 451 packed literals (44,272 boards) are template literals, one board
+  a line, a raw line break ending a record and a raw U+000B ending a field, where .125 wrote the escapes `\n` and `\v`.
+  3 bytes a board: sources.ts 1,888,596 -> 1,756,838 B (-131,758). The `u` decoder is unchanged and runs once at module load, as
+  before (about 21 ms under Deno for both spellings). Characters an editor or a line tool could change are escaped: tabs,
+  NBSP, C1 controls, a space ending a line, a line opening with `*` or `/`. `u` now throws at module load on a record that
+  is not name, vendor index, token, so a bundle whose raw separators were altered cannot boot (it would otherwise read
+  every token as an orphan and prune). eslint.config.js skips templates for no-irregular-whitespace in the two files.
+- The catalogue is .125's byte for byte: JSON.stringify(JOB_SOURCES) hashes to .125's dump (sha256 4560086d...), the
+  shared text reader (src/test/helpers/catalog.ts) reads every board and field as the module builds them, and
+  build-version-guard's catalogSize 44,823 and catalogHash 4be904129e963e68 (.125 as amended by f34d2b73b, Essensys) are unchanged
+  (src/test/board-1230/the-catalogue-packs-its-separators-raw.test.ts).
+- status gains catalogDigest (the first 16 hex of that sha256, once an isolate, on status reads only), so a deploy can
+  show it decoded the raw separators to the same boards.
+- layoff-filings ships the byte-identical copy as 2026-12-30.5. agent-mcp unchanged (board-collisions regenerates the same).
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r4.sh (FJ4-0..FJ4-3). FJ4-2 FAIL = the platform
+  changed the raw characters: redeploy .125 and stop.
+- Upload tally (job-board/** + _shared/**): 4,273,946 bytes (-131,060 against .125's 4,405,006), 166,054 under the 4,440,000 trigger. layoff-filings local graph 2,336,897 -> 2,205,354 B.
+
+## 2026-09-09.125
+
+Free jobs search, round 3, 2026-12-31 (feat/1230-free-jobs-search-r3), on .124. No migration. Owner 2026-12-30: add every
+board readable without permission, "I want jobs added assume you have space". Round 2
+(~/.config/resumebooster/free-jobs-search-1230/round2/round2.md) worked 6,183 more names of the UK register of licensed
+sponsors (OGL v3) to 48 uncarried boards on cleared vendors; round 3 re-read each once live on 2026-12-31
+(src/test/fixtures/board-1230-free-jobs-search-r3.json; vendor public APIs and the vendors' public board pages, Virgin
+Active and Nesta on both Greenhouse hosts; no 429 or challenge) and ships all 48.
+Catalogue only: sources.ts and this constant. 44,775 -> 44,823 boards.
+- 48 boards appended after EAB: 9 Greenhouse, 12 Ashby, 4 Lever, 10 JazzHR, 13 BambooHR. 783 open at the read; 214 in the
+  30-day window on the dated feeds (592 open there); 191 open on the undated JazzHR and BambooHR lists, which serve on
+  their first-seen date. 3 dated boards (Hyperscience, Fnatic, LionTree) had no role in the window: they serve nothing
+  until they post again. Largest: Virgin Active (155 open / 67 in window), JFrog, Kaluza, Global Relay, Sitecore, Tekion.
+- Virgin Active and Nesta live on Greenhouse's EU host (job-boards.eu.greenhouse.io): they are carried as
+  greenhouse:eu~virginactivelimited and greenhouse:eu~nesta, like the catalogue's other EU boards (the US API answered
+  with the same posting ids, but the eu~ form is the one the reader and the posting-page fallback expect).
+- Metric Search is a recruitment agency: it is the one object-literal row, with agency: true, and comes last (the
+  catalogue's agencies: 167 -> 168). 2 of its 9 postings are stale 'Summer 2024' roles; its BambooHR list is undated, so
+  they serve on their first-seen date until the agency takes them down.
+- Round 2's two new checks ran on every dated board: no add is a bulk re-publish (no day holds more than half of a board
+  of 3+ postings; each board's largest same-day share is in the fixture) and none is general/speculative applications
+  only. Round 2's two bulk re-publishes, Noventiq and Consilio, are NOT added and wait for the owner (EAB was added in
+  .124 on the owner's word; that is not extended without asking).
+- Names hand-checked: legal suffixes dropped (STARLIMS, Tait & Associates, Panterra Global, Guaranty Trust Bank (UK),
+  Torrent Pharma UK), casing (EquiLend, JERA Nex, essensys), namesakes (Columbus Global, not the carried Columbus State/Hospice;
+  Tait & Associates is the US firm, not the register's Tait Europe; Retail Insight is not greenhouse:retailinsights;
+  JERA Nex is not recruitee:jeranexbp, the JERA Nex bp joint venture).
+- Nothing repointed, renamed or removed; RETIRED_TWIN_KEYS unchanged. board-collisions.ts regenerates unchanged (no new
+  shared token), so agent-mcp needs nothing. employer-aliases unchanged. Older catalogue tests see .124 through
+  src/test/board-1230/as124.ts (cuts the 48 appends; the new test checks .124's catalogue fingerprint).
+- layoff-filings ships the catalogue copy as 2026-12-30.4.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzz-freejobs1230r3.sh (FJ3-0..FJ3-3); set VDFJ3_DEPLOYED_AT to
+  the paste time so FJ3-2 judges after 48 h.
+- Upload tally: 4,405,006 bytes (+1,565 over .124's 4,403,441), 34,994 under the 4,440,000 trigger.
+
+## 2026-09-09.124
+
+Startup + corporate jobs, round 3, 2026-12-30 (feat/1230-startup-corporate-r3), on .123. No migration. Owner 2026-12-30:
+"We need to add more startup and corporate jobs", only jobs that don't need permission, and "I want jobs added assume
+you have space". Round 2b (~/.config/resumebooster/startup-corporate-1230/round2b/round2b.md) resolved three open
+registers (the YC directory, the DOL LCA disclosure FY26 Q4, the UK register of licensed sponsors) to 165 uncarried
+boards; round 3 ships the ones on cleared vendors after one live re-read each on 2026-12-30
+(src/test/fixtures/board-1230-startup-corporate-r3.json; vendor public APIs only, no 429 or challenge). Catalogue only:
+sources.ts, one RETIRED_TWIN_KEYS key and this constant. 44,634 -> 44,775 boards.
+- 141 boards appended after Instinct Science: 33 Greenhouse, 93 Ashby, 9 Lever, 4 JazzHR, 2 BambooHR. 1,758 open at the
+  read; 523 in the 30-day window on the dated feeds (1,679 open there); 79 open on the undated JazzHR and BambooHR lists,
+  which serve on their first-seen date as every carried board on those vendors does. 55 dated boards had no role in the
+  window at the read: they serve nothing until they post again (the board drops roles past FRESH_WINDOW_DAYS). Largest:
+  BTG Pactual (its main board; the catalogue had only its LA and Chile boards, no title overlaps), SolarWinds, DDN,
+  Relling, Tria Federal, OpenArt AI, Viridian Therapeutics, QuinStreet, E Tech Group, Atlas Air, FNS, Microsoft AI.
+  Names hand-checked: legal suffixes dropped (Viridian Therapeutics, OCMI, CelLink, JITX, ...), DDN (its own name), Luciq
+  (the register row was cut mid-name), Tau Motors, ActiveOps, Cibo Vita, Courtyard.io, Vega Claims (vegaclaims.com;
+  ashby:vega is a different Vega) and Luminate (greenhouse:luminate is Luminate the music-data company, luminatedata.com,
+  not the Luminate Medical the register named). Forge Critical (ashby:forge) is Forge Critical's board; the register's
+  Lever AI Inc. dba Forge only embeds it, so no register filing belongs to it.
+- One board follows its employer in place: Squire Technologies (lever:getsquire, a 404 board page with no postings ->
+  ashby:getsquire, which getsquire.com links). The token stays, so lever:getsquire joins RETIRED_TWIN_KEYS.
+- Not added, each with its reason in the fixture's notAdded (no board was left out for bytes): the 14 UKG and 4 Breezy
+  boards (AT RISK in the 2026-11-16 legal ledger; owner rule 2026-12-30); 4 Ashby tokens with a space (round-6 reader
+  fix); Forvis Mazars and Momentic (their tokens are other employers' on another vendor; company pages are keyed by
+  token, round 6).
+- EAB (greenhouse:eab, the last append; 35 open, 35 in the window) is added WITH A NOTE (owner 2026-12-30): on
+  2026-12-30, 29 of its 35 postings carried one first_published day (2026-12-08), which looks like a bulk re-publish, so
+  their dates may be the re-publish day, not the original posting day. The catalogue has no per-board re-dated flag
+  (AGE_UNDATED_VENDORS is vendor-wide and only sizes age bands), so the note lives in sources.ts's comment, the fixture's
+  datesNote and round3.md; the board serves those roles on first_published and they leave the window together ~2027-01-07.
+  The Weave repoint is NOT made: greenhouse:weave still lists two roles first published 2026-12-26, likely a different
+  Weave, so ashby:weave would share its token (round 6).
+- board-collisions.ts regenerates unchanged (no new shared token), so agent-mcp needs nothing. employer-aliases unchanged.
+- layoff-filings ships the catalogue copy as 2026-12-30.3.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzz-startup1230r3.sh (SC3-0..SC3-4); set VDSC3_DEPLOYED_AT to the
+  paste time so SC3-2/SC3-4 judge after 48 h.
+- Upload tally: 4,403,441 bytes (+4,127 over .123's 4,399,314), 36,559 under the 4,440,000 trigger.
+
+## 2026-09-09.123
+
+Startup + corporate jobs, round 2, 2026-12-30 (feat/1230-startup-corporate-r2), on .122. No migration. Owner 2026-12-30:
+"We need to add more startup and corporate jobs". Round 1 (~/.config/resumebooster/startup-corporate-1230/round1.md)
+resolved 1,303 listed employers to the board their own careers page links; every change here was re-read once on
+2026-12-30 (src/test/fixtures/board-1230-startup-corporate.json). Catalogue only: sources.ts, and in index.ts the twin
+keys, the renamed tokens, NAME_SYNC_VERSION 9 and this constant. 44,628 -> 44,634 boards.
+- 17 boards appended after Parkland Health: NinjaOne, Amwins, Emplifi (main board; the catalogue had only Emplifi FR),
+  Meru Health (Greenhouse); Letter AI, Within (within.ai; greenhouse:agencywithin is a different firm), Vitable Health,
+  Freshpaint, Nous Research, Ineffable Intelligence, Verge Labs, Wabi (Ashby); Kavak (its Lever engineering board; its
+  main board is Workday, not read), VergeSense (Lever); Align Technology (Pinpoint, jobs.aligntech.com); Healthpeak
+  Properties, Instinct Science (JazzHR). 567 open: 320 on the dated feeds, 124 of them in the 30-day window, and 247 on
+  the undated Pinpoint and JazzHR lists, which serve on their first-seen date as every carried board on those vendors does.
+- Not added: Rentokil Initial and Wynn Resorts on SmartRecruiters (317 open, 167 in the window). SmartRecruiters is AT RISK
+  in the 2026-11-16 legal ledger (counsel), the owner excluded it on 2026-12-19, and the owner's rule of 2026-12-30 is jobs
+  that don't need permission.
+- Personio's own board is NOT added: 50 of its 69 postings carry createdAt 2026-12-03 (a bulk re-date), and the
+  Personio reader stores createdAt as the posting date, so older roles would be served as new and age out together.
+- Five boards follow their employer in place (the employer's own careers page links the new board): Doctolib
+  (Greenhouse 404 -> Ashby), CaptivateIQ (Lever empty -> Ashby), Gigs (Greenhouse 404 -> Ashby), Noom US -> Noom
+  (Greenhouse noomgrowth empty -> Ashby noom-inc) and Snyk (Workday snyk~wd103~External -> Ashby snyk; snyk.io's job list
+  links only jobs.ashbyhq.com/Snyk, Workday not read). 188 open, 78 in the window. greenhouse:doctolib,
+  lever:captivateiq and greenhouse:gigs keep their token, so they join RETIRED_TWIN_KEYS (the bootstrap lane seeds them
+  first); Noom's and Snyk's tokens change, so the orphan prune takes the old tokens' rows. New ids, so no tombstone or
+  re-date interaction (Ashby re-dates only under its own ids).
+- Eleven dead boards leave: Cursor, Seismic (Ashby 404), Abnormal, Apollo.io, Aiven, Automattic Careers (Greenhouse
+  404), MetLife, Bolt (Lever 404), and the iCIMS hosts of Aon (redirects to aon.com), Constellation Energy (a
+  site-update page) and PPL (an error page). No other entry carries their tokens, so the pass-end orphan prune closes
+  their rows (logged as untracked). The catalogue still grows, so the high-water never blocks that prune. CURSOR
+  SHIFT: each board after the first pruned one (index 882) moves up at most 11 places, so the lap in flight skips or
+  repeats at most 11 boards once.
+- Three namesakes are renamed (RENAMED_TOKENS, NAME_SYNC_VERSION 8 -> 9, so the name lane renames stored rows):
+  oracle fa-ewlx-saasfaprod1~ocs~CX_2 "Vodafone" -> "Vodafone Australia" (all its roles are Australian stores),
+  ashby pylon "Pylon" -> "Pylon Lending" (its board's website is pylonlending.com), workday idex~wd3 "Idex" ->
+  "Idex (France)" (the French energy group, not IDEX Corporation). workday american~wd1~AU "American" is not AIG but
+  its employer was not confirmed (Workday not read; american.edu answered 403), so it keeps its name.
+- Apollo.io's dead Greenhouse board is pruned, not repointed: it now posts on Ashby "apollo" (28 open, 10 in the window),
+  but pinpoint:apollo, a different employer, already carries that token and company pages are keyed by token alone.
+  It waits for the source+token company scope.
+- employer-aliases.ts: the aoncorporation alias (to the pruned jobs.aon.com) is removed, so "Aon Corporation" no longer
+  routes to a board with no rows; the idex alias is named "Idex (France)".
+- layoff-filings ships both copies (catalogue and aliases) as 2026-12-30.2. No vendor is new, so nl-search, public-api, agent-mcp and
+  job-fit need nothing.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzz-startup1230.sh (SC2-0..SC2-5); set VDSC2_DEPLOYED_AT to the
+  paste time so SC2-4/SC2-5 judge after 48 h.
+- Upload tally: 4,399,314 bytes (+337), 40,686 under the 4,440,000 trigger.
+
+## 2026-09-09.122
+
+Free jobs, round 4, 2026-12-30 (feat/1230-free-jobs-r4), on .121. No migration.
+- Room step, no code change: 1,544 `// Rationale: docs/job-board-index-notes.md#nNNN-long-slug` pointers in job-board
+  and _shared now name only the section id (`#nNNN`); the notes doc is unchanged and each id starts exactly one heading.
+  Pointers whose slug a test, script or doc quotes (132) and the two whose id two headings share (n1222) keep their
+  whole slug. Proof: every changed file is identical to .121 once the TypeScript parser's comments are stripped and
+  whitespace collapsed (the trim script's own check), and the upload-tally guard resolves a short pointer by its id.
+  scripts/trim-job-board-comments.mjs now writes the short form.
+- First spend: Parkland Health (Dallas County's public hospital) joins on a new reader, vendors/appvault.ts (kind
+  `appvault`, in BOARD_VENDORS). It reads the employer's own host, jobs.parklandcareers.com/api/mcp/jobs
+  (tool=search_jobs, 100 a page, 3 calls a lap for 212 jobs). Its robots.txt allows /api/mcp/ and its llms.txt
+  documents the API; the Workday tenant its Apply links lead to is never read. No descriptions are stored (the list
+  only has 300-character snippets). Catalogue 44,627 -> 44,628, appended after .121's last board.
+- Dates: the site turns Workday's "30+ Days Ago" into exactly the read day minus 30 (108 of 212 rows read 2026-11-30
+  on 2026-12-30; get_job 985502 was created 2026-10-30). The reader reads any day 30 or more before the read as 31 days
+  old, as normalizeWorkday does, so those rows stay out of the 30-day window and are never re-dated into it. 104 jobs
+  are in the window at the recorded read.
+- layoff-filings ships the catalogue copy as 2026-12-30.1. nl-search's own vendor copy learns "appvault"
+  (nl-search.2026-12-30.1). public-api, agent-mcp and job-fit import BOARD_VENDORS from _shared/board-domains.ts.
+  Until they are redeployed, they reject `vendor: "appvault"` as unknown, as they reject any vendor they do not know.
+- Frontend: src/config/ats-vendors.ts names AppVault as a non-ATS source, marked `serving: false`, so no public copy
+  names it before the deployed board has rows for it. Take the marker off, and re-measure the list in
+  a-vendor-list-typed-by-hand-is-a-list-that-drifts.test.ts, once verify FJ4-2 passes.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzz-freejobs1230.sh (FJ4-0..FJ4-3).
+- Review fixes: completeness is judged on distinct requisitions (a repeated page or a repeat across pages reads
+  windowed, so nothing skipped is closed); no stated total is stored as no feed_total; the vendor canary counts
+  appvault's raw rows, so rows read and none kept is drift, not an empty board; FJ4-3 fails a row on the clamp day.
+- Upload tally after the spend: 4,398,977 bytes, 41,023 under the trigger.
+
+## 2026-09-09.121
+
+Free jobs, round 2, 2026-12-30 (feat/1229-free-jobs-r2), on .120 (merged, not yet deployed: deploying .121 deploys .120's
+work-mode fix too, and its migration 20261227140000 still waits for a serving build of .120 or later). No migration.
+Only sources.ts and this constant changed in job-board; layoff-filings carries the same catalogue copy as 2026-12-29.1.
+- 4 boards appended after .119's last (44,623 to 44,627; src/test/fixtures/board-1229-free-jobs.json): Optimal Care -
+  Evergreen (Greenhouse, home health in IN/MI/OH, 49 jobs in the window), Mountain State Oral & Facial Surgery
+  (Workable, 16), Town & Country Animal Hospital (Greenhouse, 3) and Cogent Analytics (Lever, 62), which recruits for its
+  clients and carries the agency label. Each was read once on 2026-12-30, at least 3.3 s apart, no 429 or challenge.
+- Three of the census's seven were not added: Link Rehab and Wellness, Serene Home Nursing Agency and Scismic have no
+  posting dated in the last 30 days, so the fence would serve none of them.
+- Upload tally: 4,439,675 bytes, 325 under the 4,440,000 trigger (the appends cost 388 bytes).
+
+## 2026-09-09.120
+
+A title that says NON-REMOTE beats a location that says Remote (fix/1227-remote-negated-title), on .119.
+Migration 20261227140000 repairs the stored rows; apply it after this build is serving.
+- detectWorkMode: one field (the title) that negates remote and names no remote of its own now outranks a bare
+  "Remote" in another (the site label "NJ - Remote"). The verify line "negated-remote titles under workMode=remote"
+  read 3 of 10 (Amynta, Workday) on 2026-12-27.
+- Corpus: a live read of 546 distinct postings (negated, remote, hybrid and on-site searches) changed exactly 5, all
+  right: Amynta's three "(NON-REMOTE)" roles and two Ramstein Air Base roles marked "*NO REMOTE*". The 587-case
+  hand corpus and the 215 work-mode tests are unchanged.
+
+## 2026-09-09.119
+
+Jobs from seekers' searches, 2026-12-27 (board/1227-jobs-from-searches), on .118. No migration. Only sources.ts and
+this constant changed in job-board; layoff-filings carries the same catalogue copy as 2026-12-27.1.
+- 31 boards appended after .115's last (44,592 to 44,623; src/test/fixtures/board-1227-jobs-from-searches.json):
+  Personio 13, Workable 11, Greenhouse 6, Ashby 1; 2 are healthcare staffing firms and carry the agency
+  label. Nothing is repointed, renamed or removed. Each was found by a web search for a term seekers searched
+  (2026-12-20 to 12-26) and read once, robots first; each holds at least 3 postings, one dated in the last 30 days.
+- Four Greenhouse boards use the EU host (`eu~` tokens), as 155 carried boards already do.
+- Most German search-indexed boards were already carried (114 of 191 Personio tenants found). "softwareentwickler" is
+  thin because those boards' developer postings are older than the 30-day window (zollsoft: 69 in its feed, 10 served),
+  not because the boards are missing. That is the fence's call, not this lane's.
+
+## 2026-09-09.118
+
+Check fit round 2, 2026-12-22 (fix/1222-checkfit-r2), on .117. No migration, no catalog change. The same
+`_shared/fit-score.ts` ships in job-fit, application-fit, agent-mcp, agent-runner, public-api and
+send-search-digest (each stamped `.2026-12-22.2`).
+- fit-batch's "Add to compete" and matched chips go through `skillsToName`: never the ad's own headings,
+  hiring steps, pay, benefits, policy words or its location/title line. The score is unchanged.
+- A résumé's years read month-precise date ranges and merge overlapping roles.
+
+<a id="fit-score-chips"></a>
+### fit-score chips: the corpus, the list, the order
+
+A phone screenshot of Concentrix's "Nurse I" said "Add to compete: job description, requirements, retail,
+title". The dictionary carries those words for real reasons ("job description" and "benefits" are HR terms,
+"requirements" a product term, "title" a real-estate one), so the ad's template came back as skills.
+- Corpus: 75 live postings from 25 searches over 15 hiring systems, read read-only from the board's detail
+  action on 2026-12-22 (`src/test/fit-1222b/fixtures/board-postings-2026-12-22.json`, with what main named).
+  Every term main named (534 distinct) was reviewed; 47 name the ad, not a skill: its headings (job
+  description, requirements, benefits, education, high school, completion, title), the hiring process
+  (application, candidates, hiring, interviews, background check), the terms of employment (compensation,
+  total rewards, insurance, coverage, commission, holiday, sabbatical, seasonal, tenure, grade, locations),
+  equal-opportunity and policy words (veteran, eeo, ada, diversity, inclusion, equity, policy, federal, state,
+  law, agency, department of, fine motor, culture, employees) and fragments of sentences (develop, safe,
+  matter, nice, rest, don).
+- A list, not a heading detector: dropping short title-case lines and "Label:" prefixes as headings lost 24
+  real skills on the corpus (tableau, aws, forklift, security guard...). The list plus a "Location:/Job
+  title:/Address:" line cut gave template chips 430 -> 0 (in the four shown: 37 of 75 postings -> 0) and kept
+  1,303 of 1,304 skill chips (the one lost is "anchorage", a city on a Location: line).
+- Only the chips change. computeFit's lists and the score are main's: they feed the tiers (calibrated on those
+  counts; board-fit.ts records what stripping the scored text cost) and the AI-drafting terms. A medical
+  biller's "compensation adjustments" is still a scored term; it is no longer a chip, which the corpus says
+  is right far more often than not.
+- Order: multi-word terms first, then the most-stated (capped at 8), so "patient care" leads "program".
+
+<a id="fit-score-years"></a>
+### fit-score years: month-precise ranges, merged
+
+`resumeYears` read only year-to-present runs, so a LinkedIn export of closed roles ("June 2017 - December
+2020", "06/2017 – 12/2020", "2017–2020") counted nothing and overlapping roles counted twice. Each range is
+read to the month (a month name or number, or a bare year), "present/current/now/today" ends at this month,
+a range ending before it starts or more than a year ahead is ignored, ranges are merged where they overlap or
+sit within a year of each other, and the merged months are counted. A degree's dates are still excluded.
+
+<a id="fit-score-reach-floor"></a>
+### fit-score: the reach floor (moved from fit-score.ts for upload room, 2026-12-22)
+
+THE FLOOR WAS CHOSEN BY SWEEPING IT, not by taste. The demotion trades one
+measure against another and the trade is real: pushing an unreachable job
+down its own occupation's list lets an unrelated job move up. Across the
+offline corpus (in-reach-beats-out-of-reach %, R-precision %):
+
+  no demotion              76.3   94.4
+  floor 0.30 base 0.50    100.0   86.1
+  floor 0.40 base 0.60    100.0   88.9   <- the knee, and what ships
+  floor 0.50 base 0.70     92.1   88.9
+  floor 0.70 base 0.85     84.2   91.7
+
+0.40/0.60 buys the whole seniority correction for the smallest R-precision
+cost available; below it the cost grows and buys nothing more. The residual
+R-precision loss is a nurse's own Chief Nursing Officer posting falling below
+an unrelated clinical row, which reads worse on that metric than it does to
+the reader: both rows are jobs she will not get, and only one of them was
+ranked as though she could.
+
+<a id="fit-score-head-counts"></a>
+### fit-score: why the head-noun counts are trusted (moved from fit-score.ts, 2026-12-22)
+
+The words the stoplist above was written to refuse — veteran, server, doctor,
+trading, treasury, litigation, clerical, postdoc — score ZERO, every one of
+them, while every word that reads as a job function scores in the dozens.
+That agreement is why the count is trusted as a discriminator here.
+
+<a id="fit-score-moved"></a>
+### fit-score: other notes moved from fit-score.ts for upload room (2026-12-22)
+
+- Word edges: a term starts and ends on a word edge, so its first word is a whole word of any text stating it. A
+  text's words, listed once, rule out most terms before a pattern is built: a cold isolate ran out of CPU on twenty.
+- Head counts: derived, not authored: this is the frozen dictionary counting itself, so it carries no new
+  judgements about which words are jobs. It answers the one question the next rule needs: is this word an
+  occupational head noun, or a standalone occupation, or neither?
+- Role terms (resumeRoleTerms): a bare word needs length to be an occupation; "rep" and "aide" are not queries. A
+  multi-word title carries its own specificity. A graded title whose plain form is also claimed retrieves a fraction
+  of the same jobs, so the grade is dropped and the occupation kept.
+
+## 2026-09-09.117
+
+MCP debug round, 2026-12-22 (fix/1222-mcp), on .116. No migration, no catalog change.
+- A metro searched with its state ("Austin, TX", "Chicago, IL", "Denver, CO") no longer serves a row that the
+  bare city matched but that names another state in the same place: "Austin, MN", "Austintown, OH",
+  "Denver, NC", "Denver City, TX", "Nevada - Austin Blvd". A row naming no state is still served (measured: requiring
+  the state would have dropped 51 of 600 Denver, 70 of 595 Chicago and 96 of 586 Austin rows, almost all real).
+  Served rows are filtered; `total` may still count a dropped row. Rationale: job-board-index-notes.md#n1222-a-metro-row-in-another-state.
+
+## 2026-09-09.116
+
+Bug sweep, 2026-12-21, on .115. SALARY_PARSE_VERSION 11 -> 12, so the salary backfill re-reads every
+stored row once. No migration.
+- "$105 - $115 per day" was read as $218,400 a year, and .114 would have labelled it hourly. A day rate is
+  stored as one; pay per class, lesson, order, game or appointment gets no yearly figure.
+- "Boston, MA" also searches "MA - Boston", "Boston-MA" and the like (about 720 postings more), "houston tx"
+  reads as Houston, TX, "St." and "Saint" are one city, and a city is found with or without its accents.
+  "Portland ME" is not searched unpunctuated: 8 of 21 live matches were "Portland Metro", in Oregon.
+
+## 2026-09-09.115
+
+More real jobs, 2026-12-20 (more-jobs-1221), on .114.
+- Room first: rationale comments in sources.ts and nine sibling modules moved to
+  docs/job-board-index-notes.md. No code changed; the exported catalogue (44,328 boards, and the four
+  lists beside it) is byte-identical before and after.
+- 264 boards appended after Whittier Health Network (44,328 to 44,592; src/test/fixtures/board-1221-more-jobs.json):
+  JazzHR 179, Workable 29, Pinpoint 18, Teamtailor 17, Lever 9, Greenhouse 9, Recruitee 2, Ashby 1; 7 are staffing
+  firms and carry the agency label. Nothing is repointed, renamed or removed. The high-water rises with the catalogue.
+- The Teamtailor boards are the first on Teamtailor's North America hosts (X.na.teamtailor.com). They carry `host`; the
+  feed gives a town and "United States" and no state, so a state filter may miss them. City searches match.
+- Pinpoint and JazzHR feeds give no date. A posting is stamped from its own page by the description sweep, and rows older
+  than 30 days leave then, so those boards show more rows for the first laps than they keep.
+
+## 2026-09-09.114
+
+Pay that names no period, 2026-12-20 (debug-1220-jobs-resume), on .113. SALARY_PARSE_VERSION 10 -> 11,
+so the salary backfill re-reads every stored row once.
+- "$59.00 - $82.00" under "Pay Per Visit/Unit Rate" was stored as $122,720 a year. A figure paid per
+  visit, point, session or unit has no period and no yearly figure (`perUnit`), and the mined pay text
+  keeps the unit ("$59.00 - $82.00 per visit/unit"). Rows stored before are read against their description.
+- "$62.24 - $79.52" was annualised as an hourly rate and stored with no period, so the hourly filter
+  missed it and the card named no basis. In US dollars it is now stored as "hour" (`periodInferred` on
+  the parse, never in the row). Other currencies are unchanged: the size rule was measured on US rows only.
+Measured on src/test/fixtures/no-period-pay-corpus-2026-12-19.json (651 live US rows): hourly rows with
+their period 0 -> 641 of 641; per-unit rows given a yearly figure 9 -> 0 of 9; no hourly row's yearly
+figure moved. On pay-text-miner-corpus-2026-11-17.json (562 postings): no text or yearly figure moved,
+47 hourly roles gained their period. The number to watch: rows with salary_period = 'hour'.
+- Workday tenants that leave locationsText out of the list feed (Corewell Health: 20 of 20 rows read
+  2026-12-20) stored a blank place until the description sweep reached the row. "/job/Royal-Oak-MI/..."
+  now fills it as "Royal Oak, MI", only when the feed is blank and only for Town-ST; stored places are
+  never overwritten, and a blank stored row is filled on the board's next read. Measured on 625 served
+  rows: 9 of 260 Workday rows blank, 4 fillable; on 251 rows with a stated place the rule read 31, all
+  equal to the stated one.
+
+## 2026-09-09.113
+
+More employers, 2026-12-19 (more-employers-1219), on .112. Owner: "Ok add everything else except
+those then" -- every lawful source but Workday, Oracle, BambooHR (counsel) and SmartRecruiters, UKG,
+Breezy, ADP (AT RISK). Pinpoint's and JazzHR's terms bind only their customers (read 2026-12-19), so
+both are CLEAR; Rippling's terms render only in a browser and stay CONDITIONAL. sources.ts:
+- Seven boards whose employer left without a sound follow the employer's own careers link in place:
+  greenhouse:drivewealth -> ashby:drivewealth, greenhouse:upgrade -> ashby:upgrade,
+  lever:daniels-sharpsmart -> greenhouse:danielshealth, lever:patsnap -> recruitee:patsnap,
+  lever:remofirst -> workable:remofirst, lever:frontify -> ashby:frontify,
+  lever:padsplit -> greenhouse:padsplitinc. The five whose token the new vendor keeps join
+  RETIRED_TWIN_KEYS. Found by scripts/discovery/ats-move-detector.mjs (read-only, robots first).
+- 137 boards appended after SpotHero, so no board's place moves: 135 JazzHR tenants from JazzHR's own
+  job sitemap (app.jazz.co/feeds/google/xml/0-4), each read once on its list page for its printed
+  name and places, eleven staffing firms labelled agency; Brilliant Earth and Faherty Brand
+  (Greenhouse). 44,191 -> 44,328 boards (src/test/fixtures/board-1219-more-employers.json).
+- 30 comment runs of sources.ts moved to docs/job-board-index-notes.md (scripts/trim-job-board-comments.mjs)
+  to keep the upload under the trigger: 4,431,272 bytes.
+_shared/location-terms.ts: Bastrop, TX joins the Austin metro as "Bastrop, TX", "Bastrop, Texas" and
+"TX - Bastrop" (never the bare name, so Bastrop, LA is not matched); "Bastrop" alone or with TX is
+Bastrop, TX; with LA it stays Louisiana. index.ts changes only the twin keys and BUILD_VERSION;
+layoff-filings ships the copy as 2026-12-19.2.
+
+## 2026-09-09.112
+
+Older roles still open, 2026-12-19 (longopen-1219; owner 2026-12-19: "Ok add everything
+else except those [Workday/Oracle]", the older-roles lever of OD-LONG-OPEN). A role the
+employer dated 31-90 days ago that its own Greenhouse, Workable, Ashby, Teamtailor or
+Personio board still lists is written to its own table, job_board_long_open
+(migration 20261219210000, APPLY BEFORE this build: until it is, every sync logs "older
+roles not synced" and the long-open action answers 500, which the employer page, /v1 and
+the MCP read as no older roles). Never job_board_postings, so no count, closure, fill
+curve, S(30), ghost index, sitemap or search sees them (n1925). A talent pool, pipeline,
+evergreen or open application listing is refused (isPoolPosting, a 413-title corpus). A
+whole read deletes the board's rows it did not list; a row past 90 days goes at the
+board's next read. New action `long-open` {tokens: 1-5, limit}, budgeted like list.
+Readers: the employer page's "Older roles still open (posted 31-90 days ago)" list,
+/v1/jobs?include_long_open=true&company_token= (public-api.2026-12-19.2), MCP search_jobs
+includeLongOpen with companies (agent-mcp.2026-12-19.2). Deploy job-board first, then
+agent-mcp and public-api. Expected size after one lap: up to ~114,700 rows (the last
+lap's 31-90 counts: Greenhouse 52,501, Workable 24,769, Ashby 19,424, Teamtailor
+12,176, Personio 5,795, less ~0.4% pool ads and less what the stream-read oversize
+boards hold), ~0.3-0.5 GB. OFF SWITCH: LONG_OPEN_SWITCH = false in long-open.ts (a .113)
+or the function env LONG_OPEN=off, then `TRUNCATE public.job_board_long_open;`.
+filters.ts loses one comment run to the notes (n1923). sources.ts unchanged.
+
+## 2026-09-09.111
+
+Demand adds, 2026-12-19 (demand-1219). The owner's 30-day search record names Chicago IL,
+Colorado and Austin TX, and nurse, warehouse and customer service. Each big employer of
+those roles there was traced to its own careers site (src/test/fixtures/board-1219-demand-adds.json).
+The hospital systems run Workday, Oracle, iCIMS, Taleo or Phenom, so none is added (OD17
+counsel; listed under notAdded with counts). sources.ts changes three boards, all onto a
+vendor that needs nobody's permission: Arrive Logistics follows its employer from Lever
+(the Lever board answers []) to Greenhouse in place, and lever:arrivelogistics joins
+RETIRED_TWIN_KEYS; Ibotta follows its employer from Workday (0 rows served) to Ashby in
+place, its old rows left to the orphan prune; SpotHero is appended last. 44,190 -> 44,191
+boards; layoff-filings ships the copy as 2026-12-19.1. index.ts changes only the twin key
+and BUILD_VERSION.
+
+## 2026-09-09.110
+
+The vendor-outage breaker, 2026-12-19 (breaker-1219). Since 2026-12-17 every iCIMS read
+timed out and every Rippling read answered 403 with `cf-mitigated: challenge`; each
+thrown read went to its board's failure streak (the zero-feed breaker counts only reads
+that succeeded), and boards were pruned after six failures over 40 h: iCIMS 51,961 ->
+20,134 rows, the corpus 921k -> 865k. `vendor-outage.ts` counts every read of a vendor,
+thrown ones included, in a window that decays by 0.8 a slice. A vendor is OUT when its
+decayed reads are at least 12, one failure family (timeout; blocked = challenge, 403,
+429; unavailable = 5xx, network) is at least 80% of them, and at least 5 distinct boards
+failed that way inside 6 h. The slice that trips counts none of its outage, and the
+vendor's streaks begun in the last 72 h are forgiven. While OUT one board of the vendor
+a slice is read (no retry, no longer timeout, no other host; a challenged 429/503 is no
+longer waited out and asked again), the rest are held unread, and none of its failures
+count toward a streak, dormancy or prune; postings stay as stored. The first sample that
+reads ends it and the window restarts at zero. A challenge is seen by the cf-mitigated
+header, or a 403/429/503 HTML body that is one; a 403/503 read is then named
+`challenge (HTTP 403)`. State lives under `outage` in the existing `vendor_breaker` meta
+row; status answers `vendorOutage` {out: [{vendor, since, forMin, kind, family, probes,
+lastProbeAt, lastProbe, forgiven}], hideAfterMs, hidden, rule}. Hiding an OUT vendor's
+postings is the owner's call: `OUT_VENDOR_HIDE_AFTER_MS` is null (never) and nothing
+serves from it yet. NOT covered: the nightly 48 h verification sweep (pg_cron,
+20261008100000) still stamps missing_since on an unverified board's rows, which hides
+them; a read after the vendor is back clears it. Changing that needs a migration. Upload
+tally: the base was already 4,454,720 bytes (over the 4,450,000 guard); this adds ~16 KB
+(4,471,082, under the 4,500,000 line) and a trim round is owed before the next deploy.
+No migration.
+
+## 2026-09-09.109
+
+The connector's every-call lane, 2026-12-19 (owner's 30-day stats: get_job refused
+184 of 189 calls as invalid arguments). Measured live: get_job refused the applyUrl a
+search card carries (recruiting.paylocity.com/recruiting/jobs/Details/4691542 for
+paylocity:99e4c963-…:4691542), the bare requisition number and the id without its
+vendor. A new read-only action, `resolve` ({refs: [...]}, up to 10), answers
+{resolved: {<ref>: {id, candidates?}}}. `id-resolve.ts` plans each ref from the
+catalogue in memory: the boards a link names (its host entry, a token it spells, a
+tenant~dc~site whose parts it spells) under the keys it carries, as whole primary
+keys; its apply_url under at most twenty company_token values
+(job_board_postings_company_token_idx); and, only for a link on a hiring system's
+own host that names no board (Paylocity, iCIMS), every board of that system under
+its first key (at most 7,000 ids, 200 a read). No LIKE, no unindexed read. Several
+rows for one ref pick the one whose apply_url is the link, else answer none with the
+candidates. Budgeted like `exists` (anon-budget.ts). agent-mcp 2026-12-19.1 calls
+it; an older board answers it as no action and every ref reads notFound. No
+migration.
+
+## 2026-09-09.108
+
+The connector sweep, 2026-12-14 (owner: "make sure every search on mcp works").
+Measured live: "nurse" in "Bay Area" found 135, in "San Francisco Bay Area" (how
+people and LinkedIn write it) found zero, because a location with no alias is
+matched as the literal string. `_shared/location-terms.ts` now lists "san
+francisco bay area" and "sf bay area" as the Bay Area's three cities, and a
+place in a region's wrapper words ("Greater Seattle Area", "Atlanta Metro",
+"Greater London") is searched as the place inside them (`regionCore`, through an
+alias when the core is one). The core is a substring of what was typed, so every
+posting the typed string matched still matches. public-api and agent-mcp carry
+the same file and move with it. No migration; deploy after .107.
+
+## 2026-09-09.107
+
+Load-time round, 2026-12-08. Every list call read `job_board_meta` k='refresh_head'
+before searching: 135-343 ms of a 710-1,145 ms answer, measured on live calls
+(`phaseMs.meta_read`). The row moves once per refresh pass, so `meta-cache.ts`
+holds it in the isolate for 15 seconds and hands each request its own copy; this
+isolate's own write of the row drops the hold. A held answer reports
+`phaseMs.meta_read` near 0. No migration; deploy after .106.
+
+## 2026-09-09.106
+
+BOARD-105-QUALITY (branch grow/105-quality, cut from grow/105-fixes; result-quality audit 2026-12-08, "everyone's searches working with no errors"). Not deployed: deploy after .105. No migration, no other function.
+
+WHAT .106 DOES
+- One requisition is one posting on a page (n1836): connector pages (groupSimilar:false, the MCP's) now pass collapseClusters with a requisition key (Workday tenant + req id less a 1-2 digit copy suffix after 3+ digits, or the ADP item id, + title + place). Grouped pages are unchanged. Corpus: 46 rows fold, 0 with another title or place; 144 same-title groups that are distinct requisitions stay.
+- A place that names its country is filed under it (n1837-n1839, COUNTRY_MAP_VERSION 14): "SF Office", "HQ: X", "X (Hybrid)" read their city; a UKG alpha-3 head ("KAZ - Almaty") reads its country; Metro Manila, Almaty, Saipan, Yarraville, SF added. USAJOBS keeps its own country first, so Saipan stays US. 3,870 served places: 67 filled, 0 earlier readings changed.
+- 42 catalogue names that were logo captions, file names or slugs take the name the board's own postings use (n1840, NAME_SYNC_VERSION 8 renames stored rows): e.g. merged -> Texas Windstorm Insurance Association, Umusic -> Universal Music Group, Gohealthuc -> GoHealth Urgent Care, Mlscnet -> Micronesian Legal Services Corporation.
+
+Verify: scripts/verify-deploy.d/99zzzzzzzzzzz-board-105-quality.sh (B106-1 to B106-3). Corpus and measurements: ~/.config/resumebooster/result-quality-2026-12-08/.
+
+## 2026-09-09.105
+
+BOARD-105 (branch grow/105-fixes, cut from fix/1122-search-place, which stacks on grow/104-board, with grow/105-w5-partition merged in; jobs audit 2026-12-08, "fix everything"). Not deployed: the owner deploys job-board and applies one migration.
+
+Ships:
+- job-board 2026-09-09.105. No other function: the new modules (workday-walk.ts, workday-s22.ts, reposted.ts, and workday-partition.ts from the W5 branch) are imported by job-board alone.
+- One migration, 20261208120000 (job_board_postings.first_posted_at, nullable, catalog-only). Either order with the function: .105 writes the column in its own update and ignores the error until the column exists.
+- A frontend publish (the merge into main makes it): the Posted row says "First posted ..., re-posted ..." where a row carries the first date, in nine locales (ingest-parsers shard).
+- Room step first (e1baea433): two-line comment runs in index.ts and the comment runs of six small job-board files moved to docs/job-board-index-notes.md, so job-board + _shared measure under the 4,440,000-byte trigger after .105.
+
+WHAT .105 DOES
+- Capped Workday boards (n1831): the 14 PARTITION_BOARDS are walked by facet slices, each visit one page or one bounded slice walk that stops at the slice's own stated end; the lap proves only through proveLap. Records in deep_cursor.__wdpart; status.deepCursor.laps.partitioned counts them. A board mid-walk at the deploy finishes that walk first.
+- USAJOBS (n1834): every search page asks DatePosted=30&SortField=opendate&SortDirection=desc. A passed close date was already closed by XR-1.
+- Workday 403 S22 (n1832): checkLive reads the errorCode; with WORKDAY_S22_CLOSES a second S22 read closes the posting. THE FLAG SHIPS OFF (false): no 300-row corpus exists, so behaviour is .104's.
+- Re-posts (n1833): the description sweep stores the posting page's first date for Paylocity/UKG when over a day before posted_at. posted_at, effective_posted and the 30-day fence are unchanged. Rows already described get the date only when re-admitted and described again.
+- Workday closed share (n1835): the proving visit keeps c/h on the lap record; status.deepCursor.laps.workdayClosedShare pools each Workday board's latest lap.
+
+AFTER THE DEPLOY
+- scripts/verify-deploy.d/99zzzzzzzzzz-board-105.sh (B105-1 to B105-4), read-only.
+- Read status.cursor.cold twice, an hour apart (rotation cadence): a partitioned visit costs no more than a plain one.
+- PR #103 (seo/1206-bake-keep) carries POSTING_MIN_DAYS_LEFT = 7 in scripts/prerender-seo.mjs; untouched here.
+
+## 2026-09-09.103
+
+BOARD-103 (branch grow/103-integration on bug round B's tip 0b9d5dfab, which carries bug round A and GitHub main c2b1bd743; since the review it also carries B's later tip ed83910c6 and GitHub main 9c9234e9a; reservation `board-103`, deployOrder 4.6, after the bug round). The CLEAR-jobs program's first build (~/.config/resumebooster/jobs-clear-2026-11-17/spec.md section 3 and spec-final.md section 3). Four lanes cut from 0b9d5dfab, merged with git merge --no-ff in the order grow/103-db (d1368a7a2), grow/103-catalogue, grow/103-core-lap (b4433a3d0), grow/103-core-search-pay (81999b326). One conflict, in docs/job-board-index-notes.md: core-lap's n1585-n1591 and core-search-pay's n1600-n1602, both kept in that order (no number collided). index.ts merged without a conflict.
+
+CATALOGUE LANE MERGED (second pass, 2026-11-18). grow/103-catalogue had no commit when the first pass ran, so that merge was a no-op. The lane then committed 48bfc0624 (the prune, repoints, retirement, held boards and the Distro label) and d787a4f36 (row A), and grow/103-integration merged d787a4f36 with git merge --no-ff. One conflict, index.ts's RETIRED_TWIN_KEYS line: the lane's 42 keys (.102's eight and its 34 repoints' old keys) kept, with core-lap's READER_VERSION line under it. What the merge carries:
+- Prune 336 boards dead at two reads ten days apart that served 0 rows at PR0 (Greenhouse 129, Ashby 85, Personio 71, Teamtailor 28, Workable 23). The lane found 34 boards whose employer now posts elsewhere under the same slug (30 on Ashby, 4 on Greenhouse). On review (below) only the 4 to Greenhouse are repointed in place (everstand and couriernewsroom, the spec's two, plus stay22 and DroneShield), their old keys in RETIRED_TWIN_KEYS, which the bootstrap seeds first; the 30 onto Ashby wait for OD14(b). Retire lever:usasurveyjob (OD1(a); 559 rows at PR0). The five held Workable boards leave the catalogue as well as staying in the HELD set (166 rows at PR0), with their two aliases. Distro is labelled an agency. Evidence: src/test/fixtures/board-103-catalogue-2026-11-17.json.
+- Row A: six AI-startup boards appended after Convergint, so no board's place moves: Castelion Corporation, Aidoc and Dropzone AI (Greenhouse), SiPearl (Teamtailor), Upscale AI and Mythic (Lever, paced by the shared host gate at 1,000 ms). 396 postings, 110 in the last 30 days, at the read of 2026-11-18 01:51Z. Each name is the one its postings print. The eleven Ashby boards of row A are held for OD14(b) and were not read. Evidence: src/test/fixtures/board-103-row-a-2026-11-17.json.
+- JOB_SOURCES 44,499 to 44,157 (prune) to 44,163 (row A); build-version-guard catalogSize 44,163, catalogHash eeaddde4f9367ba5, sourcesHash 93b1641e9d9cfa3f (after the review below; the merge pinned 24ed69445a4a2e1f and 81400ae4c189f168). The clamp 20261117110000's four literals read 44163. .102's applied clamp 20261111120000 stays pinned to its literal 44,499 (the-board-102-pieces-ship-together and the od1 charter test).
+- layoff-filings 2026-11-17.2 ships the byte-identical copies (sources.ts and employer-aliases.ts; copyHash d76fea3b98f2c72b). The lane stamped 2026-11-17.1 over its own copy; the review changed the copy, so the integration stamps .2 and --against grow/103-catalogue reads two builds, not one build on two codes.
+
+REVIEW (2026-11-18, on 7be87465e). Six findings: 74478e048 answers five, the two merges after it the sixth (each fix proven by its test failing with the fix reverted).
+- The thirty repoints onto Ashby (532 postings, 252 in the window; toogoodtogo, philo and amenitiz, the spec's three, among them) go back in place to their .102 records, vendor and name (CardFlight again, not SwipeSimple), and their old keys leave RETIRED_TWIN_KEYS (42 keys to 12). Spec-final 3.1 (RP, L-M4) rides a board newly read on Ashby only on the owner's OD14(b) yes, which is unanswered, and the lane held row A's eleven Ashby boards for the same reason. Each served 0 rows at PR0 under its old record, so nothing serving changes; the count stays 44,163 and the clamp's literals hold. The fixture keeps them as heldForOD14b, with the lane's evidence, for .104. One rule now judges every board new to Ashby, add or repoint, in both catalogue tests (src/test/helpers/ashby-gate.ts): none may ride until an OD14-ASHBY (or OD14(b)) key is in an ownerDecided AND no function requests jobs.ashbyhq.com/api/ or lists ashby in FORM_READER_VENDORS; and every Ashby board must be accounted for against .102's 3,045, so a board moved onto Ashby without a fixture entry fails too.
+- Names in the case the board prints: DroneShield (greenhouse company_name), and in the held list EGYM, FUTRUE and UJV (read from the lane's recorded responses, no new request). The name test is case-sensitive, keeping the legal-suffix allowance.
+- layoff-filings 2026-11-17.2 (above). a-copy-of-the-catalogue-drifts-the-day-the-catalogue-moves.test.ts now also pins every file in the layoff-filings folder with its BUILD_VERSION (folderHash 76f4d971e3108411 at 2026-11-17.2), as --against counts code: pinned at the lane's tip (1b501908af11fb8e, 2026-11-17.1) it fails the merge's folder with the bump message, the same defect --against grow/103-catalogue refused with exit 3.
+- src/test/the-upload-fits-under-the-trigger-before-it-merges.test.ts runs git ls-tree -r -l HEAD over job-board and _shared, and the working copy of the same files, and fails over the 4,440,000 trigger, so the suite and the pre-push hook now refuse what the ROOM line only reported.
+- Round A's refused migration: the branch did not contain origin/main 0fe1add2f, where Lovable recorded round A's run stopping at 20261112170000 (a REVOKE from authenticated on public.is_scan_industry). Round A's fix (318b01802, 784504952: the helper renamed scan_industry_known) reached main as 9c9234e9a (PR #69). Merged here in two steps, each git merge --no-ff without a conflict: bug round B's tip ed83910c6 (PR #67's head; .103 was cut from B at 0b9d5dfab), then origin/main 9c9234e9a. Straight from 74478e048, origin/main conflicted in 20261112150000 and the marker guard, two round A and B files B's tip had already settled; this branch edits neither, nor 20261112170000. After the merges: origin/main is an ancestor; --against origin/main, each lane, bugs/integration, bugs/integration-b, cost2/db, rm/integration and names/apply-corpus read 0 violations; --overlap (with B, cost2/db and names/apply-corpus) finds no undeclared overlap; the --draft lists 20261112170000 with scan_industry_known and names is_scan_industry nowhere. No function, job-board or _shared file moved, so the tally stays 4,421,316.
+
+Ships (as integrated here):
+- job-board 2026-09-09.103, and layoff-filings 2026-11-17.2 for its byte-identical catalogue copies. No other function: the two _shared modules that moved (host-gate.ts, new; salary-extract.ts) are imported by job-board alone.
+- One migration, 20261117110000 (ORDER below). The nightly disk stamp is cost2's 20261115110000 and the W11a flow reader went back to W11 (spec-final T-9, T-10).
+- A frontend publish, which the merge into main makes by itself. No page changes.
+
+WHAT .103 DOES
+- Lap (core-lap): on a version change the bootstrap lane is seeded with only what is new: repointed tokens first, then never-verified empties, then the empties of a vendor whose READER_VERSION entry moved; an empty queue at an unchanged version stays empty (W4-1, bootstrap-seed.ts). A pass end chains into hop 0 through admitSlice's CAS, never the force upsert, and stamps passEnd.hop0At (W4-2). A hop the platform killed (546) or that hit a RateLimitError is kicked again after a short wait, at most twice, only while refresh_progress has not moved and the isolate has time (SUP-a; chain_kick records rekicked). A shutdown writes its reason to job_board_meta inst:0-4 and the log, with a per-hop heartbeat and cpuProxyMs (INST; status.inst). The names step closes resumable on its own clock (W4-3). slice_trace writes at most once per 2 s per isolate, phase marks always (W4-4).
+- Footing: a host's stated Crawl-delay holds across every lane (_shared/host-gate.ts: api.lever.co and api.eu.lever.co 1,000 ms; careers.84lumber.com, careers.petsmart.com and careers.aarp.org 5,000 ms; an iCIMS tenant no robots ledger has read 5,000 ms, its pages one at a time). A deferred slot is a 429 with x-rb-gate, never a board failure. status.pacing shows reads and the smallest gap per paced host. The five held Workable boards (nogigiddy, weekday-1, hire-resolve-the-top-recruitment-agency, mercier-consultancy, mercier-consultancy-group) are read by no lane whatever their size, and the pass-end prune step removes their rows while the orphan prune is unblocked (H8; the pass-end-pruned breadcrumb gains heldLogged).
+- Riders: an anonymous audit call reads the cache and never starts a run; the pass end starts the audit with the chain key once it is 20 h old (NB-35; status.audit). SmartRecruiters posting reads are at most 4 at once and 5 a second per isolate (W4-17). A keyless Recruitee read needs a recorded decision by 2027-01-15 (a dated test). status.dbBand reads cost2's storage_size_ring and stays null until that ring carries wal_bytes.
+- Search (core-search-pay): back end, front end, full stack, dev ops, dev sec ops and a.i. are one word in every spelling (joinCompoundRoleWords on qText and qTextC before routing; back end and front end only beside a role or software word, quoted text as typed), and developer and engineer are interchangeable inside the software family only. It rides the existing title_tsv search_jobs path: no new OR arm, the ilike arms keep the raw terms, ranked: true holds, and the search log keeps body.q as typed. Corpus: 86 queries, 39,796 query/title cases, recall 0.478 to 0.921, precision 0.916 to 0.925, no query lost a relevant title, and queries outside the software families read byte-identically. Live before (labelled probes, 2026-11-17): back end developer 32, front end developer 70, full stack developer 730, devops engineer 1,117; projected after (upper bounds) 1,360, 478, 2,647 and 1,213.
+- Pay: a Greenhouse list asks with pay_transparency=true (full and light lists) and greenhouseSalary takes the first range that reads as pay, in the posting's own zone order; five boards measured 285 to 1,109 salaried rows (Coinbase 23 to 236, Airbnb 13 to 157, Databricks 0 to 467, Robinhood 157, Figma 92), none lost. The pay-text miner reads a range in its own sentence, a labelled range is pay, and a refused range no longer ends the search (562 excerpts: 773 to 1,115 right, no wrong figure). greenhouse:salary sits in OUR_READING_CHANGED until 2026-12-31 (n1602).
+- A job-board request with x-rb-budget: probe and no declared caller is logged as caller maintenance, so our verify runs stop counting as visitors' searches.
+
+ORDER (docs/deploy-ledger.json migrationOrder; the generated message's steps).
+- Before the paste: bug rounds A and B verified (section 49 shows no gap), and get_cron_health lists no oneshot-drop-* job. .103 merges only after .102's two judged laps give M1 its baseline (about 11-19 morning).
+- Step 1: job-board 2026-09-09.103 and layoff-filings 2026-11-17.2.
+- Step 2, once the job-board status action's sliceStats.build reads 2026-09-09.103 (`slice:job-board@2026-09-09.103`): 20261117110000. It refuses earlier, changing nothing; re-apply the same file unedited after the first .103 slice.
+- Step 3: the frontend publish is the merge's.
+- Then verify with NO_INDEXNOW=1 until section 49 shows no gap, then the changelog (after two judged laps; measured things only, never a totalPostings delta).
+
+UPLOAD. job-board plus all of _shared is 4,421,316 raw bytes at the integration tip after the review (git ls-tree -r -l; 4,421,971 with the catalogue merged, and the review's revert of the thirty Ashby repoints and their twin keys gave back 655), against the 4,440,000 trigger and the 4,450,000 guard: 18,684 under the trigger, 28,684 under the guard. the-upload-fits-under-the-trigger-before-it-merges.test.ts fails the suite over the trigger. The base 0b9d5dfab measures 4,391,980; core-lap added 27,025 (about five times the spec's estimate: the host gate, the bootstrap seed, INST and the status fields; its own room step moved its long doc comments to n1585-n1591), core-search-pay 8,511, the db lane 0, the stamp 0 and the review fixes 4,252 (4,431,768 at 59d765e68, before the catalogue). The catalogue lane gave back 9,797 (its own tip measures 4,382,183: the prune -10,114, row A +317), and the merge summed exactly. index.ts keeps the guard-counted comment lines a-deploy-that-strips-the-reasoning.test.ts requires (more than 2,000).
+
+VERIFY. scripts/verify-deploy.d/99zzzzzzzz-board-103.sh (harness src/test/the-board-103-section-can-fail-what-it-claims-and-never-writes.test.ts): every line INFO until job-board answers .103; then the build, the lap, the pass-end chain, the host pacing, the held boards, the clamp (PR1), the prune, repoints, retirement and Distro label from the catalogue lane's fixture (judged; a checkout without the fixture FAILs them as unjudgeable), row A's six boards from theirs (RA1: a five-row sample of each, FAIL under a name its postings do not print, or serving nothing 48 h in), the 13 most-searched terms against their live before counts, Greenhouse stated pay on the five measured boards, and the probe label (one logged nonce search and the owner's SQL). From its own status reads, kept across runs in its state file, it FAILs a double chain (SA1), a bootstrap queue that grows (B1, B2) and freshness over p50 300 or p95 600 min on the judged laps (F1, with FR1). DEFERRED: spec-final 3.6's SMP, B3, L1, FR, SU1, D1, VR1, R1 and AS1 need the T3 one-minute poller's series and print INFO unverified, so .104 is gated on the owner's reading of them, never on this section's exit code alone. Re-read: 49-deploy-ledger.sh, 90-job-board-light-and-deep.sh (its 393 line stays an expected FAIL until CPU-G), 99zzzzzzz-board-102-core.sh (its D12 held line is INFO on .103; H1 here takes over), 99zzzz-audit-rest-held-board.sh.
+
+ROLLBACK
+- job-board: redeploy .102. Its larger catalogue (44,499) raises the mark by itself, so 20261117110000 needs no undo. layoff-filings: redeploy 2026-11-12.1.
+- 20261117110000: none (LEAST never raises).
+
+OWNER STEPS. Paste the generated message after the bug round verifies; send any error back unedited. Keep the lap sampler and the one-minute poll running 48 h after the paste.
+
+DEFERRED: the CXG bare-read fix (M3 found the bare list complete); VF the revisit floor (not in spec.md; it needs a pass number and a judged lap job-board stores neither); 19(b) the Ashby questions stop (bug round A builds it); CPU-G and SUP-b (section 5.2); row A's eleven Ashby boards and the catalogue lane's thirty repoints onto Ashby, held for OD14(b) (.104, once the yes is recorded and the stop built).
+
+## 2026-09-09.102
+
+BOARD-102 (branch board/102-integration on fix/cost-wave b2903605, 2026-11-15; reservation `board-102`, deployOrder 4.4, after the cost wave). fix/cost-wave then moved to 418823aa (the 15 November closeout and fix/pay-rewrite-build-gate, no supabase/ change) and main took it as 1e81bb81 (PR #57, the same tree); 418823aa is merged into this branch, and its one conflict, both rounds' additions to the seo-connect record in docs/deploy-ledger.json, keeps both. origin/main 83770b84, Lovable's two commits on 1e81bb81 (drizzle stubs 0226 and 0227, roadmap.md, supabase/functions/deno.lock; no function code and no migration of ours), is merged in after it with no conflict. The board program of 2026-11-08 under the owner's decisions OD1-OD13, built from spec-102 (revised 2026-11-14) in three lanes cut from fix/cost-wave and merged here in the order the spec sets, each with git merge --no-ff and no conflict: board/102-normalize (ac9b5938), board/102-catalogue (d9e297fb), board/102-core (8e985b77, which already carried normalize's interface commit 0fac857a). board/w2-census (census tooling, no function) merges on its own, and board/102-names (the Workday names chunks) waits for the owner's names-spot-check.md and ships alone under 20261111150000-20261111159000; neither is in this branch.
+
+Ships:
+- job-board 2026-09-09.102.
+- layoff-filings 2026-11-11.1, for its byte-identical copies of sources.ts and employer-aliases.ts. No _shared file changed, so no other function is rebuilt.
+- Four migrations, 20261111100000-20261111130000 (ORDER below).
+- A frontend publish, which the merge into main makes by itself: src/lib/board-collisions.ts loses the helsing row (139 to 138 shared tokens), and src/lib/company-display.ts names convergint a real tenant name (its own careers sidebar, read 2026-11-15, says "Convergint's story is defined by people, purpose, and progress"), so the appended Workday board's postings can get posting pages; it also names black-forest-labs one (its Ashby board, read 2026-11-15, says "Black Forest Labs builds visual intelligence"), and a single-segment token on that list is read as a real name, so D13's repoint from greenhouse:blackforestlabs does not stop the board's new posting pages.
+
+WHAT .102 DOES
+- The 35 boards dark today because their feeds are too big are read. Recruitee and Pinpoint stream a posting at a time (slim-stream.ts: SlimSpec.maxElementBytes, STREAM_HEAP_BUDGET_BYTES 12,000,000; a Pinpoint board is read from postings.json and its rows carry no date). At most one streamed read a slice, in either phase (a hot-tier board such as ashby:bjakcareer, 34 MB, is visited only in the hot phase), behind a wall and heap preflight (CAP-8). A board refused only for want of the slice's stream, its clock or its heap is registered waiting (wait: true, `at` its first refusal), and the next cold slice starts with the board that has waited longest, wherever the cursor is: neighbouring oversize Recruitee boards (11913-11917, 24134-24135) are each read within a slice or two instead of one per cluster forever. A Workable board too big with details is read without them, one a slice, behind the same wall and heap gate (refused, it waits), and stays registered as bare: true, so the stale lane neither excludes nor classifies it as oversize, its aged rows are not held, and the desc sweep reads it bare without first downloading the whole feed. Its descriptions are filled one posting at a time from the v2 per-job URL: at most 60 a hop, 1,100 ms apart, stopping a fetch timeout plus 20 s before the hop's wall, measured from the sweep's start (D7). nogigiddy, weekday-1 and hire-resolve-the-top-recruitment-agency stay dark until the owner decides on lane 5's mill screen.
+- USAJOBS closes on the date the agency states: the row stores closes_at, ingest skips an announcement already past it, and the pass-end sweep closes a stored one through the feed-removal path with exit_basis stated_close (XR-1). It makes no vendor request. A zoneless date (2026-11-20T23:59:59.9970) is the end of that day at UTC-5, never read as UTC and closed four or five hours early. A read that reaches a stored row patches its closes_at through apply_posting_corrections as a correction, unlogged (our reading of the feed moved, the employer edited nothing), so an extended announcement moves its date and a row stored before .102 gains one when a read reaches it. 20261111100000 teaches the RPC that key and department: its last definition (20260906210500) listed fourteen columns and ignored every other key while counting the row as matched, so both patches returned success and changed nothing (on PGlite, 2 rows matched and 0 changed). The sweep closes only rows whose closes_at is before the board's last verified read (job_board_verifications.verified_at), so a stored date alone never closes a row, and each batch is measured against the board's live row count, not against itself. RESIDUAL: a USAJOBS visit reads pages of 100 until it holds MAX_POSTINGS_PER_VISIT (250) or more, so three pages and 300 postings, and the API serves no deeper than 10,000 of the ~18,500 open announcements (18,503 on 2026-11-14). A row outside the windows a read reaches is corrected by none: one stored before .102 has no date and is never closed by one, and one whose date a read stored, then extended by the agency after the row drifted out of the windows, keeps its old date and is closed falsely on it, tagged exit_basis stated_close, until a later read reaches the announcement again and inserts it as new. Closures by stated date are therefore not exact, and nothing published may say they are (CHANGELOG below).
+- The readers (normalize lane): ThePlace1's Nigeria rows read NG (SmartRecruiters' stated code stands when we read none); 17 country names before the comma-state rule, with Lebanon and Jordan never read where a US state or ZIP follows; a Vienna VA street with a ZIP whose USPS prefix belongs to that state reads US, and nine named Italian, German and Brazilian negatives do not; Hong Kong, Macau and Taiwan before China; an iCIMS, Lever, Breezy or Workable code that is not US or CA stands against a bare two-letter code only when that code is one of its own country's ISO 3166-2 subdivisions ("Chennai, TN" with IN is Tamil Nadu), never against a state or province written out, so GB at "London, ON" stays Canada and FR at "Paris, TX" the US (S14X-120; no raw-feed row of the 7,908 captured on 2026-11-01 has the shape, so twelve named cases and twenty named negatives judge it); trade terms (remote sensing, remote pilot, hybrid cloud and the hand-labelled rest) are no work mode, and a stored row re-read with the same title and place is patched without a field-change log line (our reading changed, the employer edited nothing); Teamtailor and Personio titles and departments decode entities once, and a stored department that differs only by its entities heals as a correction, unlogged, through the same RPC (20261111100000 teaches it department), on a visit that reads the row. The 17 names refuse a US state written out ahead of Lebanon or Jordan, a street named for a country, and Brazil's Macau beside RN or with Rio Grande do Norte or Brasil written; the street rule refuses a foreign postal code that happens to fit a state's ZIP prefixes (Trento TN 38122, Tel Aviv IL 61000). Each is a named negative in the corpus. COUNTRY_MAP_VERSION 13, so backfill-country walks the rows stored with no country.
+- A 429, or a 503 with Retry-After, defers the board instead of counting a failure; seven days deferred counts as failing (BB-09). A stale-lane board deferred by a 429, or whose feed had items and no row parsed, counts as tried, so it leaves the lane at STALE_TRIES_MAX instead of holding a seat forever. A date up to 24 h ahead is clamped to now (BB-10). The watchdog credits a chain only while its stamp is younger than the threshold (HB-1). A refresh kick that is then skipped no longer relabels the running hop 0 (UPK-3). The upkeep route and its coverage cache are gone; status reports dateCoverageSource rollup or unavailable (UPK-DROP). The preflight carries Access-Control-Max-Age 7200 (PERF-06). OUR_PAY_REWRITE and its n444 entries are gone; the n1426 entries stay, because .102 merges before 2026-11-30. An exhausted list answers nextOffset null (BR-04); exists names unknown ids, and its exit read takes at most 5 tokens a call, because job_board_exits has no posting_id index (BR-03); the place sweep reads the mode from the place it just wrote (BR-08); a sweep that moves the country re-reads the pay (VF-BMS); a board whose items all failed to normalise is not stamped empty (S14X-063(b)); a later SmartRecruiters page that throws keeps page one (S14X-121); a title that differs only by entities is not logged as an employer edit (S14X-216). status gains lastWrapMin and lastWrapAt.
+- The catalogue: 25 boards retired (OD1's six, BB-05's nine twins, the ten of 2026-10-24), six agency boards labelled in place, thirteen repointed in place (RETIRED_TWIN_KEYS prunes the seven kept-token twins and pinpoint:helsing by vendor and token once the high-water allows), four renamed (RENAMED_TOKENS, NAME_SYNC_VERSION 7), four taken off the hot list, and Convergint's Workday board appended last: 44,499 boards. The oversize registry drops keys the catalogue no longer carries. CURSOR SHIFT: the cold list is interleaved by vendor and the stored cursor is reused modulo its new length. Measured 2026-11-15 on the fallback hot list (HOT_TOKENS; the live list takes passEndServe's hot_tokens, so the live numbers differ a little): 44,396 cold boards before and 44,376 after, the first positional difference at index 7 and 41,174 positions moved, but no kept board moves more than 128 places (the live cursor's board at 6803, breezy:advanced-crypto-services-inc, sits at 6786). So the lap in flight skips or repeats at most about 128 boards once, about a minute and a quarter of cursor at the sampled .101 rate, and the next wrap is the first clean lap. The core section's Cursor line judges the cursor rate after the paste, never its place.
+
+ORDER (docs/deploy-ledger.json migrationOrder; the generated message's steps).
+- Before the paste, the owner's check, which the generated message has no step for: seo-connect and the cost wave verified, and get_cron_health lists no oneshot-drop-* job (the cost wave's concurrent index drops hold job_board_postings while they run). The message carries the same check as the first words of 20261111100000's line in step 1, so whoever pastes it sees it before the first ALTER. 20261109190000's reading note (oneshot-drop-* jobs and the mail-watch R10 mail) sits in migrationOrder on this branch; main still lists it under reservations, so the cost wave's message, generated from main, prints that file without it until the move lands on main (an owner step).
+- Step 1, before the functions: 20261111100000 adds exit_basis on job_board_exits and closes_at on job_board_postings, catalog-only, both in one block under a two-second lock wait, ten tries of the pair, so the hot table's lock is never held while the second ALTER waits, then restates apply_posting_corrections with closes_at and department (the fourteen columns of 20260906210500 verbatim, the same REVOKE and GRANT, no table lock) and raises unless the definition has a key-presence arm for all sixteen keys and only service_role can execute it; 20261111130000 writes the four renamed boards' evidence rows (company_name_evidence, ON CONFLICT DO NOTHING).
+- Step 2: job-board 2026-09-09.102 and layoff-filings 2026-11-11.1.
+- Step 3, once job-board .102 has written a slice (`slice:job-board@2026-09-09.102`: slice_stats names the build, which an OPTIONS answer precedes by minutes while .101's last hop finishes): 20261111110000 heals pay read in CAD under a US place (it counts first, prints the count and top tokens, and refuses above 5,000 rows; if it stops, apply 20261111120000 anyway, since it does not depend on the heal, then send the error); 20261111120000 lowers the catalogue high-water to 44,499. Never 20261111120000 while .101 serves: that bundle's next pass end raises the mark back and .102 starts blocked. The file refuses by itself when job_board_meta.slice_stats names a build before 2026-09-09.102, or none.
+- Step 4: the frontend publish is the merge's.
+- Then verify with NO_INDEXNOW=1 until section 49 shows no gap, then the changelog. The changelog's frontend publish is the one that rebakes the retired boards' landers off the board (their rows are gone once .102's first pass end after 20261111120000 has pruned them, catalogue R2); run 83-profiles-design-bake.sh's C4 after that publish. If the changelog waits, publish the frontend once R2 passes and run C4 then.
+
+HEAL ESTIMATE (2026-11-15, read-only list probes with x-rb-budget: probe and noLog, US rows with stated pay). Bristol Myers Squibb (bristolmyerssquibb~wd5~BMS, 253 rows): 1 in the class, R1606914, New Brunswick NJ, '$238,970 - $289,574' read CAD. Bank of America (ghr~wd1~Lateral-US, 554 rows; ghr~wd1~lateral-canada, none in the US): 0. UPS (hcmportal~wd5~Search, 228 rows): 0. One row, against the 5,000 refusal; the file's NOTICE gives the whole table's count when it runs.
+
+FRONTEND FIRST. The merge publishes the pages ahead of the functions. No page, string or checkout changes. The bake builds company pages from the live job-board companiesFacet, so while .101 serves the retired boards' rows the merge's publish bakes their pages exactly as before. They turn noindex only at the first frontend publish after .102's orphan prune empties them, which is the changelog publish; /jobs/company/helsing stops being a two-system page at the merge (both boards are Helsing's), and Convergint's postings become eligible for posting pages once .102 serves them.
+
+PRIVACY DATE. src/config/seller.ts PRIVACY_LAST_UPDATED stays 2026-11-06 on this branch. It moves in the merge-to-main commit, on the merge day (UTC), so the page's date is never ahead of what is live. No datedAtDeploy rule names .102 (no Privacy text changes in this build), so the ledger does not hold the message for it: the merge commit is where it moves.
+
+UPLOAD. job-board plus all of _shared is 4,438,782 raw bytes at the merged tip after the review fixes (git ls-tree -r -l), against the 4,440,000 trigger and the 4,450,000 guard: 1,218 under the trigger, 11,218 under the guard. Before the review it measured 4,431,800; the review's fixes added 6,982 (the wait lane and bare flag, the closes_at and department patches and the stored-row mapping they compare, the trade-term rule, the stated-close gate, the 5-token exists cap, one bare read a slice, the S14X-120 subdivision table and the Brazilian Macau refusal). The base fix/cost-wave measures 4,446,283, so .102 takes 7,501 off: the core lane's room step moved 29,284 B of comment runs into docs/job-board-index-notes.md; core's code added 11,969, normalize's 3,538 (412 of it the interface commit core carried) and the catalogue took 706 off. The trigger is met, so no item moved to W4, but the room left is 1,218 B: the next job-board change must find room first. index.ts keeps 2,065 guard-counted comment lines (2,043 on the base; the floor is 2,010). Teaching the RPC the two keys (20261111100000, tests and these notes) adds no counted byte: the tally is 4,438,782 after it too.
+
+VERIFY. The RPC's two new arms are proved where the migration runs, by its own DO block (pg_get_functiondef with comments cut, every one of the sixteen keys, and EXECUTE for service_role alone). From outside, the department arm shows only through its effect, which normalize's E1 already judges: a Personio row re-read by .102 that still carries &amp; in its department FAILs it (Teamtailor rows are judged only once inserted by .102, since its capped visit stamps the board without reading every row). The closes_at arm has no read-only line and none is added: the list serves no closes_at, job_board_postings is not anon-readable (42501 on 2026-11-15), and pg_get_functiondef is not reachable through PostgREST; XR-1's statedClosed and closed_90d pass with or without it. scripts/verify-deploy.d/99zzzzzzz-board-102-core.sh, 99zzzzzzz-board-102-normalize.sh and 99zzzzzzz-board-102-catalogue.sh, read-only, each with a harness test; every line is INFO until job-board .102 (and layoff-filings 2026-11-11.1) serve, and per-board lines wait for rows the build has read. Re-read: 49-deploy-ledger.sh, 99zzzz-audit-rest-held-board.sh (U1, rewritten with no POST), 99zz-trusted-pages.sh (ThePlace1), 99zzzz-board-search.sh (Wien), 83-profiles-design-bake.sh C4 (the retired paths, judged only after the changelog publish that follows the orphan prune; before it they still bake as live pages) and 90-job-board-light-and-deep.sh, whose 393-minute line stays an expected FAIL until W4. Core's Lap bar is 1.1 x the longest of the last three .101 wraps, taken from the lap sampler (jobs-data-2026-11-07/plan/baseline/status.jsonl, VDBC_BASELINE) and the wrap ledger on .101 only, never a mix with .100 (derived 2026-11-15 from 165 .101 samples: 460, 440, 455, 542 and 521 min, the last ending 16:34Z; bar 1.1 x 542 = 596); INFO with fewer than three. Core's Cursor line judges the cold cursor between cold slices no more than 15 min apart (wrap-adjusted): FAIL when slices advance and the cursor does not, or when the rate is under half the sampled .101 rate (106 boards/min over 1,067 min of cold samples, 2026-11-15); INFO under 5 min of cold time. D12 judges every streamed vendor and the unheld Workable boards: a registered board is late when it is not bare and either waited more than 2 h past its first refusal 12 h after the deploy, or was refused 12 h after it; the held line FAILs only while .102 itself serves. CAP-8 FAILs only above one streamed read a slice. Catalogue's H and normalize's freshness lines judge later builds without pinning .102's exact state: H's size is INFO on a build after .102; normalize, and core's per-board lines, count a row read by this build when its board's verified read (recheckedAt) or its insert (lastSeen) is after buildSince, and recheckedAt only off the seven capped-visit vendors (workday, oracle, icims, smartrecruiters, rippling, usajobs, teamtailor), whose 250-posting visit stamps the board without reading every row; a stored row on those boards waits as INFO until a 48 h line judges it. Catalogue's R1 asks for the 24 retired tokens five at a time (the board looks up five names a call) and reads companiesNotLookedUp, companiesUnresolved and companiesResolved as well as unknownCompanies. INFO-only lines, which can never FAIL: core's S14X-216 and NEW-PAYREWRITE (their tests, build_ge and section 49 judge them), its D12 registry count, and its Stale-read record (reads of this build and sampler samples on .101 whose chain stamp was older than thresholdMs, 10 of 165 on .101; a record, not a check, because one chain death spans several reads 90 s apart). Before the paste, run the catalogue section once so its saved pre-paste counts are fresh; after it, set VD102C_MIGRATED_AT if the apply time is known.
+
+ROLLBACK
+- job-board: redeploy .101 (origin/main's job-board before this merge). HAZARD: .101 carries the 25 retired boards, so its next pass end raises the high-water back to 44,523 and it serves those boards again; the D12/D7 boards go dark again, and closes_at and exit_basis stay unread (harmless). Apply nothing to undo 20261111120000: a larger bundle raises the mark by itself.
+- layoff-filings: redeploy 2026-10-26.1 with its old copy.
+- 20261111110000: none; USD is the reading a bare '$' under a US place gets.
+- 20261111100000 and 20261111130000: none; two unread nullable columns, an RPC that lands two keys .101 never sends, and four evidence rows.
+
+OWNER STEPS (spec-102 section 10). Paste the generated message after the cost wave verifies and get_cron_health shows its oneshot index jobs gone; send any error back unedited. Keep the lap sampler running until 48 h after the paste, and glance at WORKER_RESOURCE_LIMIT deaths over the two laps after it. Decide nogigiddy, weekday-1 and hire-resolve on the mill screen (board-program-2026-11-08/build-102/mill-screen.json). Mark names-spot-check.md for board/102-names.
+
+DEFERRED (spec-102 section 7): SEO-B13a and S14X-063(a) to .103; the rotation-pace death fix, bootstrap re-seed and the W4 hot-path items; S14X-005, -017, -065 and the S14X-244 board half to W5; the stored work-mode heal; the Belém comma reading; the BMS siblings filed CA; a held check in the D7 filler for the three held Workable tokens (they serve no rows today, about 45 B, .103's call).
+
+CHANGELOG. None rides in the merge. After the verify and the record, board/102-changelog writes the live-checked entries in nine locales for the next frontend publish. The USAJOBS entry may say an announcement now closes on the date the agency states, and that a date the agency extends moves when a read reaches the row; it must not say closures are exact or that every announcement closes on its date. The RESIDUAL under WHAT .102 DOES stands: a row outside the 10,000-row read window can still be closed on a date the agency later extended (exit_basis stated_close), and a row stored before .102 that no read reaches has no date to close on.
+
 ## UPKEEP HOTFIX (fix/upkeep-vault-free): migration 20261107100000, no function
 
 THE DEAD-CHAIN KICK ON THE DATABASE'S CLOCK (branch fix/upkeep-vault-free on main 1ea46d4c, 2026-11-07; reservation `upkeep-hotfix`, deployOrder 4.1). The audit-rest deploy of 2026-11-06 took 61 functions to their builds (job-board .101) and 12 of its 14 migrations. Lovable's agent refused the other two because they read the vault ("Agent access to secrets is not allowed"): 20261103120000 (cron_disarmed_jobs for mail-watch R10) and 20261103221000 (the job-board-upkeep cron, the only caller job-board .101 left its chain watchdog). Since then nothing acts on the watchdog.
@@ -41,7 +786,7 @@ Ships:
 - Through _shared/model-spend-gate.ts only, one S9-001 line: analyze-linkedin-profile, application-fit, free-keyword-scan, free-keyword-scan-stream, generate-application-answers, generate-apply-package, generate-ats-defense, generate-career-path, generate-career-snapshot, generate-cover-letter, generate-cover-letter-stream, generate-elevator-pitch, generate-freelance-boost, generate-graduate-gameplan, generate-interview-coach, generate-keyword-fix, generate-premium-package, generate-premium-package-stream, generate-product-preview, generate-recruiter-view, generate-resume-roast, generate-summary, generate-tailored-resume, import-freelance-profile, job-fit, nl-search, parse-resume-structured, test-ai-fallback.
 - Fourteen migrations, 20261103100000 to 20261103240000.
 - A frontend publish, which the merge into main makes by itself.
-- Generate the deploy message over the whole branch at the merge commit (scripts/deploy-ledger.mjs --message). On the merge day src/config/seller.ts PRIVACY_LAST_UPDATED must read that day (UTC), or the ledger refuses the message; it reads 2026-11-06 now. Plan the merge and the paste for that UTC day: past it, another date commit must land before the message can be made, while the pages are already public.
+- Generate the deploy message over the whole branch at the merge commit (scripts/deploy-ledger.mjs --message). On the merge day src/config/seller.ts PRIVACY_LAST_UPDATED must read that day (UTC), or the ledger refuses the message; it reads 2026-12-31 now. Plan the merge and the paste for that UTC day: past it, another date commit must land before the message can be made, while the pages are already public.
 
 APPLY ORDER. All fourteen go in step 1, before the functions, in filename order. None waits for a function.
 - 20261103100000 an affiliate buying under an alias of their own address earns nothing.

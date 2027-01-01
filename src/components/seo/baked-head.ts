@@ -177,6 +177,29 @@ export function supersedeBakedTitleAndShareTags(): void {
   }
 }
 
+/**
+ * THE BAKE'S LANGUAGE ALTERNATES GIVE WAY TOO (get-found round 35).
+ *
+ * A baked /industries/healthcare carries hreflang links to itself and to
+ * /es/industrias/healthcare. Nothing removed them: once React printed its own
+ * set, the head held each one twice, and after an in-app move to /jobs the
+ * head still declared healthcare's Spanish twin as the board's alternate.
+ *
+ * The unowned (baked) ones are removed when React has written a set of its
+ * own, or when the address is no longer the one the document was loaded at.
+ * On the baked page itself, before React writes any, they stay whole.
+ */
+export function supersedeBakedAlternates(): void {
+  if (typeof document === "undefined" || typeof window === "undefined") return;
+  const nodes = [...document.head.querySelectorAll('link[rel="alternate"][hreflang]')];
+  if (!nodes.length) return;
+  const reactWroteSome = nodes.some(ownedByReact);
+  const baked = bakedHead();
+  const moved = !baked || normalisePath(window.location.pathname) !== baked.path;
+  if (!reactWroteSome && !moved) return;
+  for (const n of nodes) if (!ownedByReact(n)) n.remove();
+}
+
 // Read at module evaluation, before a route renders and React adopts or
 // supersedes the baked tags.
 bakedHead();

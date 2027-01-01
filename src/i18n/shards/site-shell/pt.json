@@ -1,0 +1,52 @@
+{
+  "siteShell": {
+    "skipToMain": "Pular para o conteúdo principal",
+    "crashHome": "Ir para a página inicial",
+    "newVersion": {
+      "loading": "Carregando a nova versão…",
+      "reload": "Recarregar agora"
+    },
+    "notFound": {
+      "title": "Página não encontrada",
+      "jobs": "Ver vagas abertas",
+      "pricing": "Ver preços"
+    },
+    "titles": {
+      "account": "Sua conta",
+      "auth": "Entrar",
+      "shortlist": "Lista de candidatos para empregadores",
+      "success": "Sua análise completa",
+      "productSuccess": "Sua compra",
+      "paymentFailed": "Pagamento não concluído",
+      "affiliates": "Programa de afiliados",
+      "affiliateRedirect": "Redirecionando…",
+      "agent": "Candidate-se com a sua própria IA",
+      "analytics": "Análises",
+      "errors": "Registro de erros",
+      "healthCheck": "Verificação do sistema",
+      "scanMetrics": "Métricas de análise"
+    },
+    "share": {
+      "group": "Compartilhar esta página",
+      "copy": "Copiar link",
+      "copied": "Copiado",
+      "copiedSaid": "Link copiado",
+      "native": "Compartilhar…",
+      "failed": "Não foi possível copiar o link. Ele está selecionado na caixa abaixo: copie-o de lá.",
+      "manualLabel": "Link para esta página",
+      "failedShort": "Não foi possível copiar o link",
+      "email": "Enviar por e-mail",
+      "emailHint": "(abre seu app de e-mail)",
+      "emailBody": "Encontrei isto no Resume Booster e lembrei de você:",
+      "emailBodyPosting": "Encontrei esta vaga no Resume Booster e lembrei de você:"
+    },
+    "alert": {
+      "labelRemoteUs": "vagas remotas nos EUA",
+      "labelRemote": "vagas remotas",
+      "labelFieldIn": "vagas de {{field}} em {{place}}",
+      "labelIn": "vagas em {{place}}",
+      "nameRole": "Receba alertas grátis por e-mail da vaga que você escolher",
+      "poolCut": "Este alerta acompanha os primeiros 12 dos {{n}} sites de vagas deste empregador."
+    }
+  }
+}

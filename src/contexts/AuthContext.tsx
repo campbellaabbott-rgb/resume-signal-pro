@@ -10,7 +10,7 @@ import { lovable } from "@/integrations/lovable";
 import { TERMS_VERSION } from "@/config/terms";
 import { GOOGLE_TERMS_KEY, clearTermsShown, noteTermsShown, termsToRecord } from "@/lib/google-terms";
 import { toast } from "@/hooks/use-toast";
-import { clearLocalResumeCopies } from "@/lib/local-resume-copies";
+import { LOCAL_RESUME_COPY_KEYS, LOCAL_RESUME_COPY_PREFIXES, clearLocalResumeCopies } from "@/lib/local-resume-copies";
 import { CREDIT_SESSIONS_KEY, FREELANCE_PURCHASE_KEY } from "@/lib/purchase-proofs";
 import { resolveTokens, revoke, type Probed } from "@/lib/auth-probe";
 import {
@@ -29,6 +29,7 @@ import {
 import { SignedInAsInterstitial } from "@/components/auth/SignedInAsInterstitial";
 import { LinkSignInBanner } from "@/components/auth/LinkSignInBanner";
 import { loadAuthStrings } from "@/i18n/auth/load";
+import { confirmRedirect } from "@/i18n/auth/mail-language";
 
 /**
  * A MEMBER SIGNED IN ON THIS BROWSER, FOR THE CHECKOUT'S ONE QUESTION
@@ -111,6 +112,10 @@ export const PERSONAL_LOCAL_KEYS: readonly string[] = [
   CREDIT_SESSIONS_KEY,  // use-scan-credits: the Stripe session ids of credit purchases made here
   FREELANCE_PURCHASE_KEY, // FreelanceBoost: that this browser bought one
   GOOGLE_TERMS_KEY,     // google-terms: a Google press on a page that showed the Terms (S12-078)
+  "rb_recent_searches", "rb_recent_jobs", "rb_viewed_jobs", // Jobs: what this person searched for and opened
+  "rb_board_pending_action", // Jobs: a save or alert waiting for a sign-in, which would run in the next person's account
+  "rb_board_resume_kept", // fit-check KEPT_RESUME_KEY: the résumé "Keep it for next time" kept in this browser for 7 days
+  "rb_saved_jobs_device", // device-saved-jobs DEVICE_SAVED_JOBS_KEY: postings saved on the board while signed out
 ];
 export const PERSONAL_SESSION_KEYS = [
   "rb_resume_text", "rb_linkedin_text", "rb_job_description_text", "rb_multi_column_detected", // use-session-resume
@@ -120,24 +125,86 @@ export const PERSONAL_SESSION_KEYS = [
   "rb_boost_insert",                        // ResumeBuilder's hand-off
   "rb_prestored_resume_session", "rb_checkout_retry", // use-product-checkout
   "rb_jd_handoff",                          // jd-handoff
+  "rb_builder_seed",                        // ResumeBuilder: a paid rewrite on its way into the builder
+  "rb_pending_report",                      // Index: a report kept across a sign-in
   "rb_gap_fits",                            // gap-report: Account's re-measured fits (S13-093)
+  "rb_fit_return", "rb_posting_tailor",     // fit-check: a Check fit answer and a tailor press waiting for a sign-in
 ] as const;
 
 /** The "signed in from a link" banner, per tab (LinkSignInBanner). */
 export const LINK_BANNER_KEY = "rb_link_banner";
 
+/**
+ * Session keys named by a prefix, one per row (review of accounts round 3):
+ * RowNotes keeps a row's unsaved private notes under `rb:row-notes-draft:<row id>`
+ * (recruiter names, what was said). On a shared computer the next person signs
+ * in on the same tab: a sign-out removes them like the keys above.
+ */
+export const PERSONAL_SESSION_PREFIXES: readonly string[] = ["rb:row-notes-draft:"];
+const sessionKeysByPrefix = (): string[] => {
+  const out: string[] = [];
+  try {
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (k && PERSONAL_SESSION_PREFIXES.some((p) => k.startsWith(p))) out.push(k);
+    }
+  } catch { /* storage blocked: nothing kept */ }
+  return out;
+};
+
 /** What one tab holds for the person: its session copies and its stash. */
 function clearThisTabsPersonalData(): void {
   try { for (const k of PERSONAL_SESSION_KEYS) sessionStorage.removeItem(k); } catch { /* storage blocked: nothing kept */ }
+  try { for (const k of sessionKeysByPrefix()) sessionStorage.removeItem(k); } catch { /* storage blocked: nothing kept */ }
   try { sessionStorage.removeItem(LINK_BANNER_KEY); } catch { /* nothing kept */ }
   clearStash();
 }
 
-export function clearPersonalBrowserData(): void {
+/** keepWork: the person chose to keep the builder and Freelance Boost drafts on this device (S14X-097). */
+export function clearPersonalBrowserData(opts?: { keepWork?: boolean }): void {
   try { for (const k of PERSONAL_LOCAL_KEYS) localStorage.removeItem(k); } catch { /* storage blocked: nothing kept */ }
   clearThisTabsPersonalData();
-  clearLocalResumeCopies();
+  clearLocalResumeCopies({ keepWork: opts?.keepWork === true });
   clearPendingSignIn();
+}
+
+/**
+ * WHAT ACCOUNT A HELD HERE, KEPT IN MEMORY WHILE ANOTHER ACCOUNT'S LINK IS
+ * HANDED OVER (AUTH-RLS-03). The clear must come before the handover
+ * (S14X-099: B never inherits A's data), but a handover that then fails
+ * leaves A signed in with nothing: the builder draft that exists nowhere
+ * else, the scans, the résumé this tab carried. So the values the clear is
+ * about to remove (the personal keys, this tab's session copies and banner,
+ * the résumé copies) are read first, and a failed handover that leaves A's
+ * session in place puts them back. No new copy is kept anywhere: the
+ * snapshot lives in this page's memory for the length of one handover.
+ */
+type BrowserDataSnapshot = { local: Array<[string, string]>; session: Array<[string, string]> };
+function snapshotPersonalBrowserData(): BrowserDataSnapshot {
+  const local: Array<[string, string]> = [];
+  const session: Array<[string, string]> = [];
+  try {
+    const exact = new Set<string>([...PERSONAL_LOCAL_KEYS, ...Object.values(LOCAL_RESUME_COPY_KEYS)]);
+    const prefixes = Object.values(LOCAL_RESUME_COPY_PREFIXES);
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !(exact.has(k) || prefixes.some((p) => k.startsWith(p)))) continue;
+      const v = localStorage.getItem(k);
+      if (v !== null) local.push([k, v]);
+    }
+  } catch { /* storage blocked: nothing to keep, and nothing will be cleared */ }
+  try {
+    for (const k of [...PERSONAL_SESSION_KEYS, LINK_BANNER_KEY, ...sessionKeysByPrefix()]) {
+      const v = sessionStorage.getItem(k);
+      if (v !== null) session.push([k, v]);
+    }
+  } catch { /* storage blocked */ }
+  return { local, session };
+}
+/** Puts back what the snapshot held, never over a value written since. */
+function restorePersonalBrowserData(snap: BrowserDataSnapshot): void {
+  try { for (const [k, v] of snap.local) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); } catch { /* storage blocked */ }
+  try { for (const [k, v] of snap.session) if (sessionStorage.getItem(k) === null) sessionStorage.setItem(k, v); } catch { /* storage blocked */ }
 }
 
 /**
@@ -164,6 +231,9 @@ function forgetSessionTraces(): void {
  * never blocks the app, and is awaited only by the password reset, which must
  * not set a new password the guard could then clear. signedOut: the guard
  * had to end every session, this one included (the person signs in again).
+ * keysRevoked: the prefixes of the account's API and connector keys made
+ * before the proven sign-in, which the guard turned off with the password
+ * (S14X-228); empty from a guard that predates it.
  */
 export type GuardResult = {
   state: "idle" | "pending" | "done" | "failed";
@@ -172,8 +242,10 @@ export type GuardResult = {
   signedOut: boolean;
   reason: string | null;
   status: number | null;
+  keysRevoked: string[];
 };
-export const GUARD_IDLE: GuardResult = { state: "idle", proven: false, passwordCleared: false, signedOut: false, reason: null, status: null };
+export const GUARD_IDLE: GuardResult = { state: "idle", proven: false, passwordCleared: false, signedOut: false, reason: null, status: null, keysRevoked: [] };
+const prefixes = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 20) : []);
 const GUARD_CACHE_KEY = "rb_guard_seen";
 const GUARD_RECHECK_MS = 60 * 60 * 1000;      // a "not proven" answer is asked again after an hour
 const GUARD_FAILED_RECHECK_MS = 10 * 60 * 1000; // a failed ask, after ten minutes
@@ -193,7 +265,7 @@ function readGuardCache(key: string, now = Date.now()): GuardCache | null {
   try {
     const c = JSON.parse(localStorage.getItem(GUARD_CACHE_KEY) ?? "null") as GuardCache | null;
     if (!c || c.key !== key || typeof c.at !== "number") return null;
-    const r = { ...c, signedOut: c.signedOut === true };
+    const r = { ...c, signedOut: c.signedOut === true, keysRevoked: prefixes(c.keysRevoked) };
     if (r.state === "done" && (r.proven || now - r.at < GUARD_RECHECK_MS)) return r;
     if (r.state === "failed" && now - r.at < GUARD_FAILED_RECHECK_MS) return r;
     return null;
@@ -205,6 +277,31 @@ function writeGuardCache(c: GuardCache): void {
   try { localStorage.setItem(GUARD_CACHE_KEY, JSON.stringify(c)); } catch { /* asked again next load */ }
 }
 
+/**
+ * HOW LONG THE TERMS WRITE WAITS FOR THE GUARD (AR-03). The Google account's
+ * Terms record waits for the guard, and a hung auth-signed-in call held it
+ * for good. After this long the Terms write goes on without the answer.
+ *
+ * THE CLOCK IS THE TERMS WRITE'S ALONE. The guard itself is never given up
+ * on: auth-signed-in can still be clearing a pre-proof password (it rotates
+ * it as this session) when the clock runs out, and its contract is that the
+ * site waits for its answer before it lets the person set a password. So
+ * ensureGuard settles only with the real answer: the account page's password
+ * change and the reset wait for it, a fresh re-ask shares the call still
+ * running, and a late answer is kept and cached like any other, with its
+ * notices (old password cleared, keys turned off) and its sign-out.
+ */
+export const GUARD_TIMEOUT_MS = 10_000;
+
+/** The guard's answer, or "timeout" once GUARD_TIMEOUT_MS has passed; the ask itself goes on. */
+function guardOrClock(ask: Promise<GuardResult>): Promise<GuardResult | "timeout"> {
+  let clock: ReturnType<typeof setTimeout> | undefined;
+  const timedOut = new Promise<"timeout">((resolve) => {
+    clock = setTimeout(() => resolve("timeout"), GUARD_TIMEOUT_MS);
+  });
+  return Promise.race([ask, timedOut]).finally(() => clearTimeout(clock));
+}
+
 async function askGuard(accessToken: string): Promise<GuardResult> {
   try {
     const { data, error } = await supabase.functions.invoke("auth-signed-in", {
@@ -213,9 +310,9 @@ async function askGuard(accessToken: string): Promise<GuardResult> {
       // This session's own token, never whatever the client holds by the time the call leaves.
       headers: { Authorization: `Bearer ${accessToken}` },
     });
-    const d = data as { proven?: unknown; passwordCleared?: unknown; signedOut?: unknown; reason?: unknown } | null;
+    const d = data as { proven?: unknown; passwordCleared?: unknown; signedOut?: unknown; reason?: unknown; keysRevoked?: unknown } | null;
     if (!error && d && typeof d.proven === "boolean") {
-      return { state: "done", proven: d.proven, passwordCleared: d.passwordCleared === true, signedOut: d.signedOut === true, reason: typeof d.reason === "string" ? d.reason : null, status: 200 };
+      return { state: "done", proven: d.proven, passwordCleared: d.passwordCleared === true, signedOut: d.signedOut === true, reason: typeof d.reason === "string" ? d.reason : null, status: 200, keysRevoked: prefixes(d.keysRevoked) };
     }
     const ctx = (error as { context?: { status?: number; clone?: () => { json: () => Promise<unknown> } } } | null)?.context;
     let reason: string | null = error ? "error" : "unreadable_answer";
@@ -223,21 +320,25 @@ async function askGuard(accessToken: string): Promise<GuardResult> {
     // pre-proof password, and the body says so: that is explained like a 200's.
     let passwordCleared = false;
     let signedOut = false;
+    let keysRevoked: string[] = [];
     try {
-      const body = ctx?.clone ? (await ctx.clone().json()) as { reason?: unknown; error?: unknown; passwordCleared?: unknown; signedOut?: unknown } : null;
+      const body = ctx?.clone ? (await ctx.clone().json()) as { reason?: unknown; error?: unknown; passwordCleared?: unknown; signedOut?: unknown; keysRevoked?: unknown } : null;
       if (typeof body?.reason === "string") reason = body.reason;
       else if (typeof body?.error === "string") reason = body.error;
       passwordCleared = body?.passwordCleared === true;
       signedOut = body?.signedOut === true;
+      keysRevoked = prefixes(body?.keysRevoked);
     } catch { /* no body */ }
-    return { state: "failed", proven: false, passwordCleared, signedOut, reason, status: typeof ctx?.status === "number" ? ctx.status : null };
+    return { state: "failed", proven: false, passwordCleared, signedOut, reason, status: typeof ctx?.status === "number" ? ctx.status : null, keysRevoked };
   } catch {
-    return { state: "failed", proven: false, passwordCleared: false, signedOut: false, reason: "network", status: null };
+    return { ...GUARD_IDLE, state: "failed", reason: "network" };
   }
 }
 
-function tr(key: string, fallback: string): string {
-  try { return i18next.isInitialized ? i18next.t(key, fallback) : fallback; } catch { return fallback; }
+function tr(key: string, fallback: string, vars?: Record<string, string>): string {
+  let s = fallback;
+  try { if (i18next.isInitialized) s = i18next.t(key, fallback); } catch { /* the English default */ }
+  return vars ? s.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k: string) => vars[k] ?? m) : s;
 }
 
 // ── a session that arrived in the URL ───────────────────────────────────────
@@ -259,6 +360,11 @@ function tr(key: string, fallback: string): string {
  * network failure, a timeout, a 5xx). The tokens and the marker are KEPT and
  * the page offers Try again (retryStashedSession): a still-valid session is
  * never thrown away by a blip (second recheck of R1).
+ *
+ * adoptRetry: the auth server vouched for the tokens, and handing them to the
+ * site's client then failed for a network reason (S14X-208). The resolved
+ * session is KEPT in memory and Try again hands it over once more: the link
+ * was good, so it is never called expired.
  */
 export type StashState =
   | { kind: "none" }
@@ -266,8 +372,27 @@ export type StashState =
   | { kind: "adopted"; next: string | null; type: string | null }
   | { kind: "interstitial"; email: string; type: string | null }
   | { kind: "unreachable"; next: string | null; type: string | null }
+  | { kind: "adoptRetry"; next: string | null; type: string | null; banner: boolean }
   | { kind: "failed"; type: string | null; email?: string | null }
   | { kind: "error"; code: string | null; description: string | null; email?: string | null };
+
+/**
+ * An auth answer the next try may pass: unreachable, a 5xx, a 408 or a 429
+ * (the rule of src/lib/auth-probe.ts's transientAuthFailure, kept here so the
+ * context does not depend on the probe module for it).
+ */
+function retryable(e: unknown): boolean {
+  const status = (e as { status?: unknown } | null)?.status;
+  if (typeof status === "number") return status === 0 || status >= 500 || status === 408 || status === 429;
+  return /fetch|network|timeout|timed out|load failed|aborted|ECONN|socket/i.test(String((e as { message?: unknown } | null)?.message ?? e));
+}
+
+/**
+ * What handing a resolved session to the site's client came to (S14X-208):
+ * "transient" is a network failure, a 5xx or a throw, after which the same
+ * session may well be adopted on a second try; "refused" is a definite answer.
+ */
+export type AdoptResult = "ok" | "refused" | "transient";
 
 const STASH_MAX_AGE_MS = 60 * 60 * 1000;
 
@@ -304,11 +429,14 @@ interface AuthContextValue {
   /**
    * This device only unless a scope is named. A deliberate sign-out clears
    * what the person left in this browser; keepLocalWork (a session a link put
-   * here, turned away) clears only what that session wrote.
+   * here, turned away) clears only what that session wrote; keepLocalDrafts
+   * (the person chose "keep it on this device") clears everything but the
+   * builder and Freelance Boost drafts. This device is signed out even when
+   * the auth server cannot be reached, and the person is told (S14X-098).
    */
-  signOut: (opts?: { scope?: "local" | "others" | "global"; keepLocalWork?: boolean }) => Promise<void>;
+  signOut: (opts?: { scope?: "local" | "others" | "global"; keepLocalWork?: boolean; keepLocalDrafts?: boolean }) => Promise<void>;
   /** Every device this account is signed in on. */
-  signOutEverywhere: () => Promise<void>;
+  signOutEverywhere: (opts?: { keepLocalDrafts?: boolean }) => Promise<void>;
   /** True when a previously-active session disappeared (token expiry/revocation) */
   sessionExpired: boolean;
   /** The account guard's answer for the current session. */
@@ -317,13 +445,18 @@ interface AuthContextValue {
   ensureGuard: (session?: Session | null, opts?: { fresh?: boolean }) => Promise<GuardResult>;
   /** A password reset is on screen: the guard's "password cleared" notice would only confuse it. */
   setResetUnderway: (on: boolean) => void;
-  /** Hand a session resolved by src/lib/auth-probe.ts to the site's client (the person said yes, or started it). */
-  adoptSession: (p: Probed, opts?: { recovery?: boolean; banner?: boolean }) => Promise<boolean>;
+  /**
+   * Hand a session resolved by src/lib/auth-probe.ts to the site's client (the
+   * person said yes, or started it). A session of ANOTHER account than the one
+   * signed in here first clears what that account left in this browser
+   * (S14X-099).
+   */
+  adoptSession: (p: Probed, opts?: { recovery?: boolean; banner?: boolean }) => Promise<AdoptResult>;
   /** A session that arrived in the URL, and what became of it. */
   stashState: StashState;
   /** The sign-in page showed the stash's error or failure: it is not shown again. */
   clearStashOutcome: () => void;
-  /** The auth server could not be asked about the stashed tokens: ask again (they were kept). */
+  /** The stashed tokens could not be checked, or their session could not be handed over: try again (both were kept). */
   retryStashedSession: () => void;
   /** The "Is this your account?" prompt's Continue. */
   acceptStashedSession: () => Promise<void>;
@@ -344,7 +477,7 @@ const AuthContext = createContext<AuthContextValue>({
   guardResult: GUARD_IDLE,
   ensureGuard: async () => GUARD_IDLE,
   setResetUnderway: () => {},
-  adoptSession: async () => false,
+  adoptSession: async () => "refused",
   stashState: { kind: "none" },
   clearStashOutcome: () => {},
   retryStashedSession: () => {},
@@ -440,6 +573,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           });
         });
       }
+      // The keys go with the password, and are named whatever screen is up.
+      if (r.keysRevoked.length) {
+        const keys = r.keysRevoked.map((p) => `${p}…`).join(", ");
+        void loadAuthStrings().then(() => {
+          toast({ description: tr("auth.guard.keysRevoked", "We also turned off the API and connector keys made on this account before you proved the address ({{keys}}). Make a new one in your account if you need it.", { keys }) });
+        });
+      }
       return r;
     });
     inflight.current.set(key, run);
@@ -500,10 +640,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // (changed_since_sign_in) when the account changed since it, so written
         // alongside the guard it usually cost the new account its proof. Read
         // when the guard has answered: an earlier event may have written them,
-        // or this session may have ended.
+        // or this session may have ended. A guard that has not answered within
+        // GUARD_TIMEOUT_MS no longer holds them (AR-03); the guard's own ask
+        // runs on, and whoever needs its answer still waits for it.
         const timer = setTimeout(() => {
           timers.delete(timer);
-          void ensureGuard(s).catch(() => undefined).then(() => {
+          void guardOrClock(ensureGuard(s)).catch(() => undefined).then(() => {
             if (currentKey.current !== key) return;
             const terms = termsToRecord(s.user);
             if (terms) void recordTerms(terms);
@@ -559,16 +701,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** Hand a resolved session to the site's own client. */
-  const adoptSession = useCallback(async (p: Probed, opts?: { recovery?: boolean; banner?: boolean }): Promise<boolean> => {
+  /**
+   * Hand a resolved session to the site's own client. ANOTHER ACCOUNT'S LINK
+   * (S14X-099): when this browser holds a session of a different account, what
+   * that account left here goes first, as its deliberate sign-out would clear
+   * it (in every tab, through the mark), so the new account never inherits
+   * the first one's credits, addresses or résumé copies. The same account
+   * clears nothing.
+   *
+   * A HANDOVER THAT FAILS GIVES THE FIRST ACCOUNT ITS WORK BACK (AUTH-RLS-03).
+   * What the clear removes is read into memory first; when the handover then
+   * comes back transient or refused and this browser's session still names
+   * the first account, it is put back and the sign-out mark is withdrawn, so
+   * the first account carries on as it was. If the first session went too,
+   * nothing is put back: no account is signed in to own it.
+   */
+  const adoptSession = useCallback(async (p: Probed, opts?: { recovery?: boolean; banner?: boolean }): Promise<AdoptResult> => {
     if (opts?.recovery) resetUnderway.current = true;
+    let first: { user: User; data: BrowserDataSnapshot; mark: string | null } | null = null;
+    const giveBack = async (): Promise<void> => {
+      if (!first) return;
+      const held = first;
+      first = null;
+      let still: User | null = null;
+      try { still = (await supabase.auth.getSession())?.data?.session?.user ?? null; } catch { /* nothing readable: put nothing back */ }
+      if (!still || still.id !== held.user.id) return;
+      restorePersonalBrowserData(held.data);
+      try { if (held.mark !== null && localStorage.getItem(SIGN_OUT_MARK_KEY) === held.mark) localStorage.removeItem(SIGN_OUT_MARK_KEY); } catch { /* storage blocked */ }
+    };
     try {
+      let here: User | null = null;
+      try { here = (await supabase.auth.getSession())?.data?.session?.user ?? null; } catch { /* nothing readable here */ }
+      const id = p.session.user?.id;
+      if (here && (id ? here.id !== id : (here.email ?? "").toLowerCase() !== p.email)) {
+        const data = snapshotPersonalBrowserData();
+        mark(SIGN_OUT_MARK_KEY);
+        let marked: string | null = null;
+        try { marked = localStorage.getItem(SIGN_OUT_MARK_KEY); } catch { /* storage blocked */ }
+        first = { user: here, data, mark: marked };
+        clearPersonalBrowserData();
+      }
       const { error } = await supabase.auth.setSession({ access_token: p.session.access_token, refresh_token: p.session.refresh_token });
-      if (error) return false;
+      // A blip after the link was verified is not an expired link (S14X-208).
+      if (error) {
+        await giveBack();
+        return retryable(error) ? "transient" : "refused";
+      }
       if (opts?.banner) setBanner({ email: p.email });
-      return true;
+      return "ok";
     } catch {
-      return false;
+      await giveBack();
+      return "transient";
     }
   }, [setBanner]);
 
@@ -608,8 +791,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // the link type says or does not say: a crafted token pair carries no
       // type at all (lead decision E).
       const banner = !pending?.email;
-      const ok = await adoptSession(r, { recovery: type === "recovery", banner });
-      setStashState(ok ? { kind: "adopted", next: pending?.next ?? null, type } : { kind: "failed", type });
+      const res = await adoptSession(r, { recovery: type === "recovery", banner });
+      if (res === "transient") { resolved.current = r; setStashState({ kind: "adoptRetry", next: pending?.next ?? null, type, banner }); return; }
+      setStashState(res === "ok" ? { kind: "adopted", next: pending?.next ?? null, type } : { kind: "failed", type });
     })();
   }, [stashState, adoptSession]);
 
@@ -622,8 +806,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!r) { setStashState({ kind: "failed", type }); return; }
     setInterstitialBusy(true);
     try {
-      const ok = await adoptSession(r, { recovery: type === "recovery" });
-      setStashState(ok ? { kind: "adopted", next: null, type } : { kind: "failed", type });
+      const res = await adoptSession(r, { recovery: type === "recovery" });
+      if (res === "transient") { resolved.current = r; setStashState({ kind: "adoptRetry", next: null, type, banner: false }); return; }
+      setStashState(res === "ok" ? { kind: "adopted", next: null, type } : { kind: "failed", type });
     } finally {
       setInterstitialBusy(false);
     }
@@ -643,10 +828,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const retryStashedSession = useCallback(() => {
-    if (stashState.kind !== "unreachable") return;
-    adoptStarted.current = false;
-    setStashState({ kind: "adopting", next: stashState.next, type: stashState.type });
-  }, [stashState]);
+    if (stashState.kind === "unreachable") {
+      adoptStarted.current = false;
+      setStashState({ kind: "adopting", next: stashState.next, type: stashState.type });
+      return;
+    }
+    if (stashState.kind !== "adoptRetry") return;
+    // The session the auth server vouched for, handed over once more.
+    const { next, type, banner: withBanner } = stashState;
+    const r = resolved.current;
+    if (!r) { setStashState({ kind: "failed", type }); return; }
+    adoptStarted.current = true;
+    setStashState({ kind: "adopting", next, type });
+    void adoptSession(r, { recovery: type === "recovery", banner: withBanner }).then((res) => {
+      if (res === "transient") { setStashState({ kind: "adoptRetry", next, type, banner: withBanner }); return; }
+      resolved.current = null;
+      setStashState(res === "ok" ? { kind: "adopted", next, type } : { kind: "failed", type });
+    });
+  }, [stashState, adoptSession]);
 
   const signUp = async (email: string, password: string, next?: string) => {
     const { data, error } = await supabase.auth.signUp({
@@ -682,7 +881,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: result.error?.message ?? null };
   };
 
-  const signOut = async (opts?: { scope?: "local" | "others" | "global"; keepLocalWork?: boolean }) => {
+  /**
+   * SIGNED OUT HERE EVEN WHEN THE SERVER DID NOT HEAR IT (S14X-098). auth-js
+   * keeps the stored session when /logout fails with anything but a
+   * 401/403/404 (a 503, a dropped connection) and fires no SIGNED_OUT, so the
+   * page used to move on as if signed out while the session stayed. A failed
+   * call is followed by removing this device's stored session through the
+   * client's own storage, and a local sign-out that then has no token to send
+   * and only clears. Answers whether the server heard it.
+   */
+  const endHere = async (scope: "local" | "global"): Promise<boolean> => {
+    try {
+      const r = await supabase.auth.signOut({ scope });
+      if (!r?.error) return true;
+    } catch { /* read as an error answer */ }
+    try {
+      const a = supabase.auth as unknown as { storage?: { removeItem?: (k: string) => unknown }; storageKey?: string };
+      if (a.storageKey) await a.storage?.removeItem?.(a.storageKey);
+    } catch { /* storage blocked: the local sign-out below still ends it */ }
+    try { await supabase.auth.signOut({ scope: "local" }); } catch { /* nothing left to end */ }
+    return false;
+  };
+
+  /** The notice for a sign-out the server did not hear; "everywhere" can be asked again with the old token, held in memory only. */
+  const tellNotHeard = (scope: "local" | "global", token: string | null) => {
+    void loadAuthStrings().then(() => {
+      const everywhere = scope === "global";
+      toast({
+        title: tr("auth.signOut.offlineTitle", "Signed out on this device"),
+        description: everywhere
+          ? tr("auth.signOut.offlineEverywhere", "You're signed out on this device, but we couldn't reach the server, so your other devices may still be signed in.")
+          : tr("auth.signOut.offlineHere", "You're signed out on this device, but we couldn't reach the server to end the session there too."),
+        ...(everywhere && token ? { action: { label: tr("auth.signOut.retry", "Try again"), onClick: () => { void endEverywhere(token); } } } : {}),
+      });
+    });
+  };
+
+  const endEverywhere = async (token: string) => {
+    let status = 0;
+    try {
+      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/logout?scope=global`, {
+        method: "POST",
+        headers: { apikey: String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ""), Authorization: `Bearer ${token}` },
+      });
+      status = res.status;
+    } catch { /* unreachable again */ }
+    if (status >= 200 && status < 300) toast({ description: tr("auth.signOut.everywhereDone", "You're signed out on every device.") });
+    else if (retryable({ status })) tellNotHeard("global", token);
+    else toast({ description: tr("auth.signOut.signInAgain", "We couldn't sign out your other devices from here. Sign in again and choose Sign out everywhere.") });
+  };
+
+  const signOut = async (opts?: { scope?: "local" | "others" | "global"; keepLocalWork?: boolean; keepLocalDrafts?: boolean }) => {
     const scope = opts?.scope ?? "local";
     if (scope === "others") {
       // Not a sign-out of this device: nothing here is cleared.
@@ -696,7 +945,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       mark(QUIET_SIGN_OUT_MARK_KEY);
       forgetSessionTraces();
       try {
-        await supabase.auth.signOut({ scope: "local" });
+        await endHere("local");
       } finally {
         forgetSessionTraces();
         setStashState({ kind: "none" });
@@ -704,19 +953,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return;
     }
+    const token = scope === "global" ? session?.access_token ?? null : null;
+    const keepWork = opts?.keepLocalDrafts === true;
     mark(SIGN_OUT_MARK_KEY);
-    clearPersonalBrowserData();
+    clearPersonalBrowserData({ keepWork });
+    let heard = true;
     try {
-      await supabase.auth.signOut({ scope });
+      heard = await endHere(scope);
     } finally {
       // The SIGNED_OUT listener runs inside that call; clear once more after it.
-      clearPersonalBrowserData();
+      clearPersonalBrowserData({ keepWork });
       setStashState({ kind: "none" });
       setBanner(null);
     }
+    if (!heard) tellNotHeard(scope, token);
   };
 
-  const signOutEverywhere = () => signOut({ scope: "global" });
+  const signOutEverywhere = (opts?: { keepLocalDrafts?: boolean }) => signOut({ scope: "global", keepLocalDrafts: opts?.keepLocalDrafts });
 
   return (
     <AuthContext.Provider value={{
@@ -744,25 +997,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Where an emailed confirmation or sign-in link lands: the confirm step, which acts only on a press. */
-export function confirmRedirect(next?: string | null): string {
-  const safe = safeNextPath(next);
-  const tail = safe === DEFAULT_AFTER_AUTH ? "" : `&next=${encodeURIComponent(safe)}`;
-  return `${window.location.origin}/auth?mode=confirm${tail}${mailLanguageParam()}`;
-}
-
-/**
- * THE LANGUAGE THE AUTH MAIL IS WRITTEN IN (S12-180). The mail is built by the
- * auth hook from the auth server's payload, which carries no locale, only the
- * link the page asked for. So the page names its language in that link, and
- * the hook reads it back from the redirect. English needs no parameter.
- */
-export const MAIL_LANGUAGES: readonly string[] = ["en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"];
-export function mailLanguageParam(lng: string | null | undefined = i18next.language): string {
-  const want = String(lng ?? "");
-  const code = MAIL_LANGUAGES.includes(want) ? want : MAIL_LANGUAGES.includes(want.split("-")[0]) ? want.split("-")[0] : null;
-  return code ? `&lng=${encodeURIComponent(code)}` : "";
-}
+// The auth mail's language and the confirm link (S12-180), kept in their own
+// module for the account page's security card (S14X-236).
+// eslint-disable-next-line react-refresh/only-export-components
+export { MAIL_LANGUAGES, confirmRedirect, mailLanguageParam } from "@/i18n/auth/mail-language";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {

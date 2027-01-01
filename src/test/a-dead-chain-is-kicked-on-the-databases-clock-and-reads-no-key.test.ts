@@ -262,10 +262,10 @@ describe("(c) the job's threshold is the watchdog's; its 'continued' rule and th
     expect(await posts(db, command, []), "no pulse at all").toBe(0);
   });
 
-  it("does not apply the watchdog's 'continued' rule: a chain that died between hops is kicked where the watchdog reads it alive", async () => {
+  it("does not apply the watchdog's 'continued' rule: a chain that died between hops is kicked, and since HB-1 the watchdog reads a stamp that old as dead too", async () => {
     const { db, command } = await applied();
     const rows: Row[] = [...pulses(400), ["chain_kick", { outcome: "continued", fromHop: 16 }, 399]];
-    expect(watchdog(rows, SLICE_LOCK_MS, { outcome: "continued", ago: 399 }).decision).toBe("chain_alive");
+    expect(watchdog(rows, SLICE_LOCK_MS, { outcome: "continued", ago: 399 }).decision).toBe("rekick");
     expect(await posts(db, command, rows)).toBe(1);
   });
 });
@@ -290,7 +290,7 @@ describe("(d) no migration Lovable refuses can reach a deploy message", () => {
   });
 
   it("positive control: without them on the ledger, the guard names both", () => {
-    expect(unrefusable("20261103000000", { neverApply: ["20260928003117"], appliedOutsideDrizzle: LEDGER.appliedOutsideDrizzle }).map((f) => f.slice(0, 14)))
+    expect(unrefusable("20261103000000", { neverApply: LEDGER.neverApply.filter((s) => s !== "20261103120000" && s !== "20261103221000"), appliedOutsideDrizzle: LEDGER.appliedOutsideDrizzle }).map((f) => f.slice(0, 14)))
       .toEqual(["20261103120000", "20261103221000"]);
   });
 });

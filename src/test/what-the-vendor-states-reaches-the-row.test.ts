@@ -299,13 +299,26 @@ describe("our reading changed: the first fill is unlogged for a dated window (n1
   const REMOVE_AFTER = "2026-11-30";
   const ENTRIES = ["lever:employment_type", "bamboohr:employment_type", "recruitee:employment_type", "breezy:employment_type", "personio:employment_type", "breezy:salary", "lever:salary"];
   const line = /const OUR_READING_CHANGED = new Set\(\[[\s\S]*?\]\);/.exec(RAW)?.[0] ?? "";
-  it("the set names every field these readers now fill", () => {
-    for (const e of ENTRIES) expect(line, e).toContain(`"${e}"`);
-    expect(line).toContain(`Remove after ${REMOVE_AFTER} (n1426)`);
+  it("the window closed: .105 dropped the entries, so a change these readers make logs as an employer edit again", () => {
+    expect(line, "the set is still there for future dated entries").toMatch(/new Set\(\[/);
+    for (const e of ENTRIES) expect(codeOf(line), e).not.toContain(`"${e}"`);
+    expect(line).not.toContain("(n1426)");
   });
-  it(`the entries are removed by ${REMOVE_AFTER}`, () => {
+  // The date alone turned every branch red on the first day past it, whatever
+  // that branch shipped (the pay rewrite's case did exactly that from
+  // 2026-11-10). Keeping the entries past the window only spares a few false
+  // "employer edit" lines; dropping them early is the harmful direction. So
+  // the builds already cut with them may carry them; the first build after
+  // .102 may not. A list, not a compare: as strings ".99" sorts after ".102".
+  // .103 (board-103) was cut on 2026-11-17, inside the window, so dropping
+  // the entries there would be the early, harmful direction: .103 may carry
+  // them and the first build after it may not.
+  const BUILDS_THAT_MAY_CARRY = ["2026-09-09.101", "2026-09-09.102", "2026-09-09.103"];
+  it(`the entries are removed by ${REMOVE_AFTER}, in the first job-board build after .103`, () => {
     const today = new Date().toISOString().slice(0, 10);
     const present = ENTRIES.some((e) => codeOf(line).includes(`"${e}"`));
-    expect(today <= REMOVE_AFTER || !present, `remove the n1426 entries from OUR_READING_CHANGED in job-board/index.ts: the window closed ${REMOVE_AFTER}`).toBe(true);
+    const build = /const BUILD_VERSION = "([^"]+)"/.exec(RAW)?.[1];
+    expect(build, "job-board/index.ts names no BUILD_VERSION").toBeTruthy();
+    expect(today <= REMOVE_AFTER || !present || BUILDS_THAT_MAY_CARRY.includes(build!), `remove the n1426 entries from OUR_READING_CHANGED in job-board ${build}: the window closed ${REMOVE_AFTER}, and only ${BUILDS_THAT_MAY_CARRY.join(" and ")} may carry them`).toBe(true);
   });
 });

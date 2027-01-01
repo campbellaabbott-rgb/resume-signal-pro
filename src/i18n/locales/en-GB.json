@@ -1,6 +1,6 @@
 {
   "productPreview": {
-    "seeSample": "See a sample from your résumé",
+    "seeSample": "See a sample from your CV",
     "generating": "Generating your sample…",
     "previewBadge": "Preview",
     "beforeLabel": "Your current version",
@@ -36,9 +36,12 @@
     "companies": "Companies",
     "forAiChats": "For AI chats",
     "more": "More",
-    "language": "Language"
+    "language": "Language",
+    "jobAlerts": "Job alerts",
+    "jobWidget": "Job board for your site"
   },
   "hero": {
+    "checkerHeadline": "A free CV checker that shows its work",
     "badge": "Live job board — every posting read from the employer's own hiring system",
     "freeScan": "Try Free Scan",
     "heading": "Stop guessing.",
@@ -49,16 +52,16 @@
     "jobSeekers": "job seekers",
     "seeSample": "See Sample Analysis",
     "whyBetter": "Why Better Than ChatGPT?",
-    "problemBadge": "Most resumes are screened by software first",
-    "mainHeading": "Is Your Resume",
+    "problemBadge": "Most CVs are screened by software first",
+    "mainHeading": "Is Your CV",
     "mainHeadingHighlight": "Invisible to Recruiters?",
-    "atsTooltip": "ATS (Applicant Tracking Systems) parse your CV into a database recruiters search. They rarely auto-reject — but bad parsing or missing keywords means searches never surface you. Over 98% of Fortune 500 companies use them.",
+    "atsTooltip": "ATS (Applicant Tracking Systems) parse your CV into a database recruiters search. They rarely auto-reject — but bad parsing or missing keywords means searches never surface you.",
     "ctaButton": "Scan my CV free",
     "freeBadge": "FREE",
     "noSignup": "No sign-up required",
     "worksWithAny": "Works with any CV",
     "actionableFixes": "Actionable fixes included",
-    "private": "100% private",
+    "private": "Never sold · deleted within {{days}} days",
     "headline": {
       "get": "The job board with",
       "recruiterGrade": "live jobs straight from employers' own hiring systems",
@@ -67,7 +70,7 @@
     "description": "Upload your CV and get ATS-optimised rewrites, red-flag warnings, and keyword improvements — written the way hiring managers actually review CVs.",
     "benefits": {
       "seniorRoles": "Built for senior ICs, managers, and competitive roles",
-      "atsCompatible": "Works on all ATS systems (Workday, Greenhouse, Lever & 50+ more)",
+      "atsCompatible": "Formatting checked for {{vendors}}",
       "oneTime": "One-time payment (never auto-renews)",
       "private": "Free scan: your CV is deleted within 7 days and never sold"
     },
@@ -78,12 +81,12 @@
       "industriesCovered": "Industries covered",
       "checksPerScan": "Checks per scan",
       "languagesSupported": "Languages supported",
-      "resumesScanned": "Resumes scanned",
+      "resumesScanned": "CVs scanned",
       "countries": "Countries"
     },
     "chips": {
-      "scan": "30-second scan",
-      "private": "100% private",
+      "scan": "Results within {{seconds}} seconds",
+      "private": "Never sold · deleted within {{days}} days",
       "fixes": "Instant fixes"
     },
     "testimonial": "\"This is a very wonderful product. I have just gone through the freemium features & I can confidently say it's going to be a big success.\"",
@@ -118,22 +121,12 @@
       "recentActivityCount": "{{count}} people",
       "recentActivityText": "scanned their CV in the last hour"
     },
-    "benefitLed": {
-      "painBadge": "The #1 reason qualified candidates get rejected",
-      "painHeadingPrefix": "Most resumes are",
-      "painHeadingHighlight": "invisible to recruiter searches",
-      "painSubheading": "Before a human ever sees them. Is yours one of them?",
-      "solutionLabel": "The solution",
-      "solutionHeadingHighlight": "instant ATS-proof fixes",
-      "solutionHeadingSuffix": "within {{seconds}} seconds",
-      "solutionSubheading": "Our AI scanner finds exactly what's blocking your CV and shows you how to fix it."
-    },
     "ultraCompactDescription": "ATS-optimised rewrites • Red-flag warnings • Keyword improvements",
-    "worksOnAllAts": "Works on all ATS",
-    "atsExplainerToggle": "Large employers screen resumes with ATS software before a human reads them",
+    "worksOnAllAts": "Formatting checked for {{n}} ATS",
+    "atsExplainerToggle": "Large employers screen CVs with ATS software before a human reads them",
     "atsExplainerBoldLead": "ATS (Applicant Tracking Systems)",
-    "atsExplainerRest": "parse your CV into a database recruiters search. They rarely auto-reject — the real risk is bad parsing or missing keywords making you unsearchable. Over 98% of Fortune 500 companies use them.",
-    "atsExplainerSystems": "We analyse against Workday, Greenhouse, Lever, Taleo, iCIMS & 50+ more.",
+    "atsExplainerRest": "parse your CV into a database recruiters search. They rarely auto-reject — the real risk is bad parsing or missing keywords making you unsearchable.",
+    "atsExplainerSystems": "We check formatting for {{vendors}}.",
     "seeMethodology": "See our methodology",
     "packagesTeaserPrefix": "Need more than a scan?",
     "packagesTeaserHighlight": "Explore CV Packages",
@@ -164,6 +157,7 @@
     "navAriaLabel": "Footer navigation",
     "jobs": "Job board",
     "explore": "Explore by field",
+    "jobsByField": "Jobs by field",
     "resourcesAriaLabel": "Resources",
     "links": {
       "companies": "Companies hiring",
@@ -182,6 +176,7 @@
       "methodology": "Methodology",
       "dataApi": "Hiring Data & API",
       "agents": "Connect your agent",
+      "docs": "Developer docs",
       "payTransparency": "Pay Transparency Index",
       "ghostJobIndex": "Ghost Job Index",
       "hiringTrends": "Weekly Hiring Trends",
@@ -189,12 +184,19 @@
       "atsBenchmarks": "ATS score benchmarks",
       "cvStandards": "CV standards by country",
       "affiliates": "Affiliates",
-      "about": "About"
-    }
+      "about": "About",
+      "remoteJobs": "Remote jobs",
+      "entryLevelJobs": "Entry-level jobs",
+      "partTimeJobs": "Part-time jobs",
+      "secondChanceJobs": "Second-chance employers",
+      "esResumeChecker": "Revisar currículum gratis (en español)"
+    },
+    "jobsByType": "Jobs by type",
+    "jobsByCity": "Jobs by city"
   },
   "howItWorks": {
     "badge": "AI-Powered Analysis",
-    "title": "24-Point Deep CV Scan",
+    "title": "{{checks}}-Point Deep CV Scan",
     "subtitle": "Our AI simulates how modern AI-powered ATS systems scan your CV, analysing every word against real recruiter standards.",
     "whatWeAnalyze": "What We Analyse",
     "dataNotStored": "Your CV is deleted within 7 days",
@@ -233,7 +235,6 @@
       "powerWords": "Power Words",
       "weakPhrases": "Weak Phrases",
       "timelineAnalysis": "Timeline Analysis",
-      "industryBenchmark": "Industry Benchmark",
       "quickWins": "Quick Wins",
       "sampleRewrite": "Sample Rewrite",
       "careerTrajectory": "Career Trajectory"
@@ -241,7 +242,7 @@
     "footer": {
       "realAi": "Real AI analysis",
       "results": "Results within {{seconds}} seconds",
-      "private": "100% private"
+      "private": "Never sold · deleted within {{days}} days"
     }
   },
   "tieredPricing": {
@@ -411,7 +412,9 @@
     "securePaymentStripe": "Secure payment via Stripe",
     "gsheetsImportFailed": "Failed to import from Google Sheets. Please try again.",
     "gsheetsImportFailedShared": "Failed to import from Google Sheets. Make sure the sheet is shared with 'Anyone with the link'.",
-    "scanFooterPro": "Results within {{seconds}} seconds • Pro: no daily cap on scans"
+    "scanFooterPro": "Results within {{seconds}} seconds • Pro: no daily cap on scans",
+    "handedResume": "Using the CV you gave the job board.",
+    "handedResumeOther": "Use a different file"
   },
   "faq": {
     "title": "Frequently Asked Questions",
@@ -431,7 +434,7 @@
       },
       "subscription": {
         "question": "Is this a subscription?",
-        "answer": "Both options exist, and you choose. Every report and tool is a one-time payment that never renews. Separately, there is one optional monthly plan: Pro at ${{proPrice}}/month for unlimited scans and every tool. It renews every month until you cancel. The resume scan, the job board and connecting your own AI stay free either way. Nothing else upgrades you automatically."
+        "answer": "Both options exist, and you choose. Every report and tool is a one-time payment that never renews. Separately, there is one optional monthly plan: Pro at ${{proPrice}}/month for unlimited scans and every tool. It renews every month until you cancel. The CV scan, the job board and connecting your own AI stay free either way. Nothing else upgrades you automatically."
       },
       "share": {
         "question": "Can I share my analysis with others?",
@@ -445,16 +448,12 @@
         "question": "Do you store my CV data?",
         "answer": "Only briefly, and on a clock. When you upload or paste a CV, its text is held for 24 hours so a checkout can use it, then deleted. Your free report, which quotes lines from your CV, is kept for 7 days so a rescan of the same file against the same posting gets the same report, then deleted. A paid analysis stays behind its private link for 90 days unless you delete it sooner. We keep a CV longer only when you ask us to: a version you save to your account, the CV you set for job matching, or a CV you gave our apply agent before it was switched off. We never sell it. Our Trust page lists every copy and its clock."
       },
-      "vsChatGPT": {
-        "question": "Why is this better than ChatGPT or CV templates?",
-        "answer": "Resume Booster is purpose-built for ATS optimisation with a 5-category weighted scoring system, 14 industry-specific templates, and recruiter-calibrated feedback. Unlike ChatGPT, you get consistent 10-section structured output without prompt engineering. Unlike templates, we provide personalised rewrites, LinkedIn analysis, and job description alignment. Your CV is never used for training, and the free scan deletes it within 7 days."
-      },
       "bringYourAgent": {
         "question": "Can my own AI agent use this?",
         "answer": "Yes, for free. Connect Resume Booster to Claude, ChatGPT or Claude Code, and your AI can search the board, read postings in full and help you apply on the employer's own site; reading the board needs no key and no account. Your AI drafts and you decide: we never submit an application for you. Every posting and every search on the board has a control that copies a prompt for your AI, and the setup for each app is at /agents."
       },
       "howLongBound": {
-        "answer": "Usually a minute or two after payment, and a few minutes at most. It opens on the page Stripe returns you to, and the private link we email you keeps it for 90 days.",
+        "answer": "It opens on the page Stripe returns you to after payment, and the private link we email you keeps it for {{paidDays}} days.",
         "question": "How long does the analysis take?"
       },
       "subscriptionLine": {
@@ -464,7 +463,7 @@
         "answer": "Both options exist, and you choose. The ${{price}} Full Analysis is a one-time payment that never renews. Separately, there is one optional monthly plan, Pro at ${{proPrice}}/month: {{proSummary}}. It renews every month until you cancel. The CV scan, the job board and connecting your own AI stay free either way. Nothing else upgrades you automatically."
       },
       "vsChatGPTTrue": {
-        "answer": "{{name}} scores your CV the way applicant tracking systems read it, with a 5-category weighted score, 14 industry-specific templates and recruiter-calibrated feedback. Unlike ChatGPT, you get the same structured report every time, with no prompt to write. Unlike templates, you get rewrites of your own bullets and alignment with the job description. We do not train AI models on your CV, and the free scan deletes it within 7 days.",
+        "answer": "{{name}} scores your CV the way applicant tracking systems read it, with a four-part score (keywords, format, impact and content), checks for {{industries}} industries and feedback written from a recruiter's point of view. Unlike ChatGPT, you get the same structured report every time, with no prompt to write. Unlike templates, you get rewrites of your own bullets and alignment with the job description. We do not train AI models on your CV, and the free scan deletes it within {{days}} days.",
         "question": "Why is this better than ChatGPT or CV templates?"
       },
       "whatDoIGetNamed": {
@@ -488,8 +487,8 @@
     "free": "Free",
     "ctaText": "Try It Now",
     "features": {
-      "atsScoring": "5-Category ATS Scoring",
-      "industryTemplates": "14 Industry-Specific Templates",
+      "atsScoring": "Four-Part Score with an Audit Trail",
+      "industryTemplates": "Checks for {{n}} Industries",
       "consistentOutput": "Consistent Structured Output",
       "linkedinAnalysis": "LinkedIn Profile Analysis",
       "jobAlignment": "Job Description Alignment",
@@ -746,7 +745,8 @@
       "jurisdictionsCa": "16.2 California",
       "jurisdictionsNv": "16.3 Nevada",
       "contactUs": "17. Contact Us",
-      "mcp": "Using Resume Booster from your own AI"
+      "mcp": "Using Resume Booster from your own AI",
+      "jobAlerts": "Job alerts by email"
     },
     "changeConsent": "Change my analytics choice"
   },
@@ -798,7 +798,7 @@
   },
   "scanProgress": {
     "title": "AI Analysis in Progress",
-    "subtitle": "Using Gemini Pro for maximum accuracy",
+    "subtitle": "Reading your CV, step by step",
     "complete": "{{percent}}% complete",
     "live": "Live",
     "securityNote": "Your CV is deleted within 7 days and never sold",
@@ -813,7 +813,7 @@
       },
       "ats": {
         "label": "Running ATS Simulation",
-        "description": "Testing against 50+ ATS systems"
+        "description": "Checking how parsers read your file"
       },
       "keywords": {
         "label": "Analysing Keywords",
@@ -821,7 +821,7 @@
       },
       "scoring": {
         "label": "Scoring & Benchmarking",
-        "description": "Comparing against top candidates"
+        "description": "Placing your score against real scans"
       },
       "ai": {
         "label": "AI Deep Analysis",
@@ -833,11 +833,9 @@
       }
     },
     "tips": {
-      "numbers": "💡 Tip: CVs with numbers get 40% more callbacks",
-      "atsReject": "📊 Large employers screen resumes with ATS software before a human ever reads them",
-      "keywords": "🎯 Targeted keywords increase match rates by 3x",
-      "actionVerbs": "⚡ Action verbs like 'drove' and 'launched' outperform 'managed' and 'helped'",
-      "placement": "🔑 Most ATS systems rank keyword placement in your top third highest"
+      "numbers": "💡 Tip: Recruiters look for numbers. Add them where they're true",
+      "atsReject": "📊 Large employers screen CVs with ATS software before a human ever reads them",
+      "actionVerbs": "⚡ Action verbs like 'drove' and 'launched' outperform 'managed' and 'helped'"
     }
   },
   "lockedInsight": {
@@ -1072,9 +1070,9 @@
       "savedAsWordTitle": "Saved as a Word file"
     },
     "grounding": {
-      "title": "Fact-checked against your resume",
-      "description": "Every employer, title, school, and date was verified against your original resume — nothing was invented.",
-      "removed": "Removed as unsupported by your resume:"
+      "title": "Fact-checked against your CV",
+      "description": "Every employer, title, school, and date was verified against your original CV — nothing was invented.",
+      "removed": "Removed as unsupported by your CV:"
     },
     "template": {
       "label": "Template:",
@@ -1131,7 +1129,8 @@
       "fontUnreadable": "This PDF's letters can't be read",
       "fontUnreadableDescription": "Its font doesn't map to real characters. Upload a .docx or paste your CV text instead.",
       "unreadCharacters": "Some characters couldn't be read",
-      "unreadCharactersDescription": "We skipped {{count}} characters this PDF doesn't name. For the most accurate scan, upload a .docx or paste your CV text.",
+      "unreadCharactersDescription_one": "We skipped {{count}} character this PDF doesn't name. For the most accurate scan, upload a .docx or paste your CV text.",
+      "unreadCharactersDescription_other": "We skipped {{count}} characters this PDF doesn't name. For the most accurate scan, upload a .docx or paste your CV text.",
       "checkoutRefusedTitle": "Couldn't start checkout",
       "resumeTooLong": "CV too long to scan",
       "resumeTooLongDescription": "This CV is {{length}} characters; the free scan reads up to {{max}}. Shorten it (older roles and long lists go first) and scan again."
@@ -1217,11 +1216,6 @@
         "title": "Improvement Potential",
         "description": "Estimated score increase possible with optimisation.",
         "whyMatters": "Shows how much room you have to outcompete other candidates."
-      },
-      "industryBenchmark": {
-        "title": "Industry Benchmark",
-        "description": "Compares your score against others in your field.",
-        "whyMatters": "Know where you stand against your direct competition."
       },
       "timeline": {
         "title": "Career Timeline",
@@ -1428,7 +1422,8 @@
       "subtitle": "Editable sections, live preview, export to PDF or Word"
     },
     "actionBanner": {
-      "issuesFound": "{{count}} issues found — fix them now",
+      "issuesFound_one": "{{count}} issue found — fix it now",
+      "issuesFound_other": "{{count}} issues found — fix them now",
       "keyImprovements": "Key improvements available",
       "withRole": "{{industry}}-specific fixes for your {{role}} CV",
       "withoutRole": "Industry-specific fixes with rewritten bullet points",
@@ -1556,7 +1551,8 @@
       "careerBrand": "• Personal brand assessment: current vs ideal positioning",
       "careerDescWithRole": "Salary negotiation guidance, next-role paths, and interview talking points for your {{role}} background",
       "careerDescDefault": "Salary negotiation guidance, next-role paths, and interview talking points for {{industry}}",
-      "kwDescWithStats": "{{count}} missing keywords found specific to {{industry}} that ATS systems look for",
+      "kwDescWithStats_one": "{{count}} missing keyword found specific to {{industry}} that ATS systems look for",
+      "kwDescWithStats_other": "{{count}} missing keywords found specific to {{industry}} that ATS systems look for",
       "kwDescGood": "Strong keyword coverage for {{industry}} — get phrasing and placement tips to make them count even more",
       "kwDescDefault": "Missing keywords specific to {{industry}} that ATS systems look for"
     },
@@ -1598,13 +1594,13 @@
       "pulseConfirmSent": "If this address isn't confirmed for the monthly market pulse yet, we've emailed it a confirmation link. The pulse starts only after that link is clicked.",
       "pulseNotCovered": "The monthly market pulse doesn't cover your field yet, so no confirmation was sent.",
       "dripConfirmSent": "Your report email has a button to start the fix-plan emails. Nothing more is sent until you press it.",
-      "emailSpotted": "We spotted this address on your resume — nothing is sent unless you click Send.",
+      "emailSpotted": "We spotted this address on your CV — nothing is sent unless you click Send.",
       "dripOptIn": "Break my fix plan into a short email sequence: top fixes on day 2, the rest on day 4, a rescan reminder on day 6 — and one question on day 14: did it get you interviews? Four short emails, cancel anytime.",
       "summaryLabel": "Summary",
       "summaryLine": "ATS score {{score}}/100: {{critical}} critical, {{warnings}} to check, {{passed}} passed."
     },
     "targeting": {
-      "title": "Roles this resume screens for",
+      "title": "Roles this CV screens for",
       "subtitle": "From the same detection your score used — not a guess. Search links open in your target market.",
       "reachTitle": "Within reach — your {{pct}}% {{industry}} side",
       "reachNote": "The gap for these is keyword coverage, not experience — each role page lists exactly what to add.",
@@ -1612,25 +1608,26 @@
     },
     "posting": {
       "title": "Now check it against a real opening",
-      "desc": "This report graded your resume in general. The version that gets interviews is tailored to one posting — paste one and we'll rescan against its exact requirements, free.",
+      "desc": "This report graded your CV in general. The version that gets interviews is tailored to one posting — paste one and we'll rescan against its exact requirements, free.",
       "placeholder": "Paste the full job posting here…",
       "cta": "Rescan against this posting",
       "tooShort": "Paste the full posting for a real comparison"
     },
     "matches": {
-      "title": "Live openings matching this resume",
+      "title": "Live openings matching this CV",
       "titleSearching": "Finding live openings for this CV",
       "titleIndustry": "Live openings in your field",
       "subtitle": "Ranked by the same deterministic fit scoring as your report — from live company job boards, re-read through the day against each employer's own feed.",
       "subtitleSearched": "Searched live company job boards for {{role}} — the occupation this CV names — then ranked by the same deterministic fit scoring as your report.",
       "subtitleIndustry": "We couldn't read a job title from this CV, so these are current openings in your field — scored against your CV, not found by it. Search the board yourself to narrow them.",
-      "loading": "Ranking live openings against your resume…",
+      "loading": "Ranking live openings against your CV…",
       "apply": "Apply",
       "seeAll": "See all matches on the job board — save searches, track applications",
       "openBoardFallbackLive": "Open the live job board — {{n}}+ openings live now, ranked against your CV",
       "openBoardFallbackPlain": "Open the live job board — live openings, ranked against your CV",
       "openBoardNoteLive": "{{n}}+ openings live now · save searches, watch companies, track applications",
-      "openBoardNotePlain": "Live openings · save searches, watch companies, track applications"
+      "openBoardNotePlain": "Live openings · save searches, watch companies, track applications",
+      "openBoard": "Open your ranked board — every opening scored against this CV"
     },
     "nextSteps": {
       "eyebrow": "Next steps",
@@ -2323,7 +2320,7 @@
     "analysisCompleteWithLinkedIn": "Analysis Complete + LinkedIn",
     "fullProfileBreakdown": "Your Full Profile Breakdown",
     "resumeBreakdown": "Your CV Breakdown",
-    "heroSubtitle": "Here is what we found and how to fix it. Apply these changes to increase your interview chances.",
+    "heroSubtitle": "Here is what we found and how to fix it.",
     "experienceLevel": "{{level}} level",
     "linkedInIncluded": "LinkedIn included",
     "jdMatchPercent": "{{score}}% JD Match",
@@ -2473,8 +2470,8 @@
     "actionPlanTip": "Tip: Complete these tasks in order. Each one builds on the previous to maximise your CV's impact.",
     "analysisProcessing": "Analysis Processing",
     "analysisProcessingDescription": "We could not extract detailed recommendations from your CV. This might happen if the CV format is unusual or if there was an issue during processing.",
-    "bottomCta": "Apply these changes to your CV and watch your interview rate improve!",
-    "bottomCtaWithLinkedIn": "Apply these changes to your CV and LinkedIn profile and watch your interview rate improve!",
+    "bottomCta": "Apply these changes to your CV, then rescan to check them.",
+    "bottomCtaWithLinkedIn": "Apply these changes to your CV and LinkedIn profile, then rescan to check them.",
     "analysisSaved": "This analysis is kept for {{analysisDays}} days, then deleted. Download it as a PDF to keep your own copy.",
     "enum": {
       "industry": {
@@ -2756,7 +2753,12 @@
         "browserLocal": {
           "what": "A CV you build on the site (in the builder or in Freelance Boost), a history of your recent scans (name, role and scores), and your recent reports",
           "where": "This browser's local storage, on your device",
-          "howLong": "Until it is cleared: the Clear Browser Data button on a paid results page clears all of it, and so does clearing this site's data in your browser"
+          "howLong": "Until it is cleared: signing out on this device clears it (when a CV you built or your Freelance Boost details exist only here, you are asked first and can keep them), and so do the Clear Browser Data button on a paid results page and clearing this site's data in your browser"
+        },
+        "boardKept": {
+          "what": "A CV you add to Check fit on the job board while signed out (kept without a press, so you add it once)",
+          "where": "This browser's local storage, on your device",
+          "howLong": "{{reportDays}} days, or until you press “Forget it”"
         },
         "ai": {
           "what": "Your CV text, while a report is written",
@@ -2764,9 +2766,9 @@
           "howLong": "Sent only to produce your report, under that provider's terms"
         },
         "email": {
-          "what": "A report you email to yourself, the paid analysis we email you, and any fix-plan emails you opt into",
-          "where": "Your inbox, sent through our email provider; scheduled fix-plan emails wait in our send queue",
-          "howLong": "The queued emails go out over 14 days; unsubscribing cancels the rest"
+          "what": "A report you email to yourself and the paid analysis we email you",
+          "where": "Your inbox, sent through our email provider",
+          "howLong": "In your inbox for as long as you keep it"
         },
         "paid": {
           "what": "A paid analysis, which quotes your CV",
@@ -2786,7 +2788,7 @@
         "agent": {
           "what": "The CV you give the apply agent: the file and its text",
           "where": "Private storage that only you and the agent can read",
-          "howLong": "The apply agent is switched off and sends it to no one. A CV given to it earlier is kept until you delete your account or ask for erasure: deleting your account erases the text; email {{email}} to have the file erased."
+          "howLong": "The apply agent is switched off and sends it to no one. A CV given to it earlier is kept until you delete your account, which erases both the text and the file; to have them erased without deleting your account, email {{email}}."
         },
         "payment": {
           "what": "Your payment",
@@ -2796,7 +2798,7 @@
         "shortlist": {
           "what": "Candidates' CVs an employer screens with Shortlist",
           "where": "That employer's account, as redacted text",
-          "howLong": "Until the employer deletes them"
+          "howLong": "Until the employer deletes the candidate, the role or its account; anything still held four years after it was uploaded is deleted"
         }
       },
       "footnote": "Deletion runs every 15 minutes for the temporary store and every hour for the report cache, the AI cache and paid analyses. To have anything erased sooner, email {{email}}."
@@ -2804,8 +2806,8 @@
     "transparentScoringTitle": "Transparent AI Scoring",
     "transparentScoringSubtitle": "We believe in complete transparency. See exactly how our AI analyses CVs, what factors we consider, and how scores are calculated.",
     "viewMethodology": "View Our Methodology",
-    "realResultsTitle": "Real Results, Real Improvements",
-    "realResultsSubtitle": "See how our AI transforms vague bullet points into powerful, quantified achievements.",
+    "realResultsTitle": "What a rewrite looks like",
+    "realResultsSubtitle": "Three made-up examples of the kind of rewrite the analysis suggests. Their numbers are invented: put in only figures that are true for you.",
     "trustedByTitle": "Trusted by Job Seekers at Top Companies",
     "trustedBySubtitle": "Professionals from leading companies use Resume Booster to land their dream roles.",
     "ctaTitle": "Ready to Boost Your CV?",
@@ -3066,7 +3068,7 @@
     },
     "atsIssues": {
       "tablesDetected": "Tables detected",
-      "tablesImpact": "May break parsing in 60% of ATS systems",
+      "tablesImpact": "Tables often break parsing",
       "graphicsUsed": "Graphics/icons used",
       "graphicsImpact": "Will be ignored or cause errors",
       "nonStandardHeaders": "Non-standard section headers",
@@ -3191,11 +3193,11 @@
     "crafting": "Crafting personalised feedback..."
   },
   "aiGenerationProgress": {
-    "title": "GPT-5 is Working",
+    "title": "AI is working",
     "generating": "Generating {{productName}}",
     "steps": {
       "analyzingTitle": "Analysing CV",
-      "analyzingDesc": "GPT-5 is reading your experience and skills",
+      "analyzingDesc": "Reading your experience and skills",
       "optimizingTitle": "Optimising for ATS",
       "optimizingDesc": "Adding keywords and improving formatting",
       "generatingTitle": "Generating Content",
@@ -3204,7 +3206,7 @@
       "finalizingDesc": "Quality checks and formatting"
     },
     "complete": "{{progress}}% complete",
-    "quality": "Using GPT-5 for maximum quality",
+    "quality": "Written with AI",
     "secure": "Your data is processed securely"
   },
   "atsDefenseResults": {
@@ -3353,7 +3355,8 @@
     "gapsByCategory": "Gaps by Category",
     "gapCount_one": "({{count}} gap)",
     "gapCount_other": "({{count}} gaps)",
-    "topActions": "Top {{count}} Actions to Improve Your Match",
+    "topActions_one": "Top {{count}} Action to Improve Your Match",
+    "topActions_other": "Top {{count}} Actions to Improve Your Match",
     "addSkill": "Add \"{{skill}}\"",
     "copySuggestion": "Copy suggestion",
     "technical": "Technical Skills",
@@ -3504,7 +3507,7 @@
     "copied": "Copied",
     "error": "Generation Error",
     "waiting": "Waiting for content...",
-    "gpt5Writing": "GPT-5 is writing..."
+    "gpt5Writing": "AI is writing..."
   },
   "notFound": {
     "code": "404",
@@ -3534,9 +3537,11 @@
     "dropHere": "Drop your CV here",
     "supported": "PDF, DOCX, or TXT files supported",
     "browseFiles": "Browse Files",
+    "removeFile": "Remove file",
     "extracting": "Extracting text...",
     "readyToAnalyze": "Ready to analyse!",
     "pastePlaceholder": "Paste your CV content here...\n\nInclude your work experience, skills and education.",
+    "chars": "chars",
     "extractingBtn": "Extracting...",
     "generateAnalysis": "Generate Analysis",
     "readyInSeconds": "Your analysis will be ready in seconds",
@@ -3787,7 +3792,7 @@
     "fitFetchErrorTitle": "Couldn't load that posting",
     "fitFetchError": "The company's feed didn't return the description. Open the posting and paste it into the scanner instead.",
     "fitLoadedTitle": "Job description loaded",
-    "fitLoadedDesc": "{{title}} at {{company}} — upload or paste your resume and the scan will check fit against this posting.",
+    "fitLoadedDesc": "{{title}} at {{company}} — upload or paste your CV and the scan will check fit against this posting.",
     "allFields": "All fields",
     "companySeoTitle": "{{company}} jobs: open roles from their own hiring system",
     "companySeoDescription": "Open roles at {{company}}, read from {{companyPossessive}} own hiring system. Check your CV's fit free before you apply.",
@@ -3813,22 +3818,29 @@
       "product": "Product",
       "marketing": "Marketing & Comms",
       "sales": "Sales & Partnerships",
-      "customer": "Customer Success & Support",
+      "customer": "Customer Service & Support",
       "finance": "Finance & Accounting",
       "legal": "Legal & Compliance",
-      "people_hr": "People & Recruiting",
+      "people_hr": "HR & Recruitment",
       "operations": "Operations & Logistics",
       "healthcare": "Healthcare & Clinical",
       "science": "Science & Research",
       "education": "Education",
       "hospitality_retail": "Hospitality & Retail",
-      "security": "Security & Trust",
+      "security": "Security & Cybersecurity",
       "admin": "Administrative",
       "other": "Other"
     },
     "signInToSaveTitle": "Sign in to track jobs",
     "signInToSave": "Saved jobs and searches live in your free account.",
     "jobSaved": "Saved to your application tracker",
+    "jobSavedDevice": "Saved on this device",
+    "jobSavedDeviceDesc": "Sign in any time to keep it in your application tracker.",
+    "alertCannotCarry": "This alert can't include: {{filters}}. It may email you roles this page leaves out.",
+    "zeroAlertUncarried": "This search may be empty because of {{filters}}, which an email alert can't include, so the alert may send roles this page leaves out.",
+    "deviceSavesAsk": "Jobs saved on this device while signed out: {{n}}. Add them to your application tracker?",
+    "deviceSavesAdd": "Add",
+    "deviceSavesNotNow": "Not now",
     "saveAskTitle": "Save this posting to your tracker?",
     "saveAskBody": "Your free tracker keeps what you applied to, where and when. Nothing is saved until you choose to.",
     "saveAskSave": "Save to my tracker",
@@ -3847,17 +3859,16 @@
     "freshWeek": "This week",
     "fitRankingCta": "Rank by my fit",
     "fitRankingOn": "Ranked by your fit",
-    "fitRankingNote": "Deterministic keyword coverage vs your scanned resume — postings without stored descriptions show no score.",
+    "fitRankingNote": "Ordered by keyword fit score against your scanned CV — postings without stored descriptions show no score.",
     "fitBadge": "fit {{pct}}%",
-    "fitNeedsResumeTitle": "Scan your resume first",
-    "fitNeedsResume": "Run the free scan (or save a resume version in your account) and the board can rank every posting against it.",
+    "fitNeedsResumeTitle": "Scan your CV first",
+    "fitNeedsResume": "Run the free scan (or save a CV version in your account) and the board can rank every posting against it.",
     "landerSeoTitle": "{{category}} Jobs — Live Openings from Company Boards",
     "landerH1": "Live {{category}} jobs",
     "addToCompete": "Add to compete:",
     "matchStrong": "Strong match",
     "matchPossible": "Possible match",
     "matchStretch": "Stretch",
-    "matchCoverage": "{{pct}}% of this posting's recognised keywords are already in your CV",
     "allCountries": "All countries",
     "countryTip": "Country read from each posting's own location text — postings we can't place are excluded while this is on, never guessed.",
     "freshHint": "Counts company-stated posting dates only",
@@ -3946,24 +3957,24 @@
     "backToExplore": "Back to Explore",
     "orientTitle": "{{total}} live openings — where do you want to start?",
     "orientTitlePlain": "Live openings — where do you want to start?",
-    "orientSub": "Pick a field, drop your résumé below for personal ranking, or just browse the newest.",
+    "orientSub": "Pick a field, drop your CV below for personal ranking, or just browse the newest.",
     "orientBrowse": "Browse newest openings →",
     "orientExplore2": "Or start from a field — every field on the board, with an exact live count and the roles inside it",
-    "dropParsing": "Reading your résumé…",
+    "dropParsing": "Reading your CV…",
     "dropBrowse": "Choose file",
     "dropScannerLink": "or run the full free scan",
-    "dropParsedSearched": "Résumé loaded — finding {{role}} roles and ranking them by fit.",
-    "dropParsedNoRole": "Résumé loaded — ranking what you're browsing by fit. Search a job title to widen it.",
-    "fitTermsSearched": "“{{role}}” came from your résumé — clear it to browse everything.",
-    "fitTermsAvailable": "From your résumé:",
+    "dropParsedSearched": "CV loaded — finding {{role}} roles and ranking them by fit.",
+    "dropParsedNoRole": "CV loaded — ranking what you're browsing by fit. Search a job title to widen it.",
+    "fitTermsSearched": "“{{role}}” came from your CV — clear it to browse everything.",
+    "fitTermsAvailable": "From your CV:",
     "dropFailed": "Couldn't parse that file. The full free scan handles trickier formats.",
-    "dropRateLimited": "Too many scans from this network for now — try again in an hour, or sign in.",
+    "dropRateLimited": "Too many scans from this network for now — try again in an hour.",
     "dropTooShort": "We couldn't read enough text from that file — try the full scanner instead.",
     "dropTooLarge": "That file is over 10 MB — export a lighter copy and try again.",
     "nlHintTip": "Understands pay, remote, dates, fields, and 'companies that actually hire' — turns your sentence into real filters.",
-    "verdictFitStrong": "strong keyword fit for your résumé",
+    "verdictFitStrong": "strong keyword fit for your CV",
     "verdictFitPossible": "possible fit — check the gaps below",
-    "verdictFitStretch": "a stretch for your current résumé",
+    "verdictFitStretch": "a stretch for your current CV",
     "verdictFresh": "posted {{d}}d ago, by the employer's own date",
     "verdictFills": "this company genuinely fills roles ({{n}} in our tracking)",
     "verdictChurn": "at least {{n}} roles we watched come down came back under the same posting or had another posting with the same title live when they came down",
@@ -3971,7 +3982,7 @@
     "verdictGo": "Worth applying now",
     "verdictCaution": "Apply with expectations",
     "verdictNeutral": "What the data says",
-    "takedownsLast24h": "{{n}} roles filled or closed in the last 24 hours",
+    "takedownsLast24h": "{{n}} postings taken down by their employers in the last 24 hours, cleared to keep the board fresh",
     "recheckLine": "median feed re-checked {{m}} min ago",
     "chipWeek": "Posted this week",
     "chipRemote": "Remote",
@@ -4129,7 +4140,7 @@
       "declaredCompany": "Declared {{m}}/yr median across {{n}} H-1B filings ({{fy}}) — US DOL public records; H-1B roles only.",
       "companyPage": "Full {{company}} hiring profile"
     },
-    "orderFit": "ordered by fit to your résumé",
+    "orderFit": "ordered by fit to your CV",
     "orderSalaryStated": "ordered by stated pay in approximate US dollars (fixed rates unchanged since {{since}}) — only postings whose figure we can compare appear here",
     "orderSalaryUsd": "ordered by stated pay in approximate US dollars (fixed rates unchanged since {{since}}) — postings we cannot compare sort last",
     "orderRelevance": "ordered by relevance to your search",
@@ -4156,13 +4167,14 @@
     "discWorkMode2": "{{shown}} of these employers state where the work happens. Another {{hidden}} openings match everything else but carry no stated mode — their employer said nothing, or said two different things and we refused to choose — so this filter hides them.",
     "discShowAll": "Show those too",
     "discCategory": "Separately, {{hidden}} openings across the whole board have a job title that never says which field they're in, so no field filter can reach them.",
-    "fuzzyExtraLine": "Only a few exact matches for “{{q}}” — {{count}} close-match titles are included below, labelled.",
+    "fuzzyExtraLine_one": "Only a few exact matches for “{{q}}” — {{count}} close-match title is included below, labelled.",
+    "fuzzyExtraLine_other": "Only a few exact matches for “{{q}}” — {{count}} close-match titles are included below, labelled.",
     "closeMatchChip": "close match",
     "zeroAlertHint": "New postings land here every day. Get an email when roles matching this search appear:",
     "zeroAlertCta": "Alert me when this exists",
-    "deadLinkKnown": "“{{title}}”{{at}} is no longer live — it was filled or taken down.",
+    "deadLinkKnown": "“{{title}}”{{at}} is no longer listed — the employer took it down or it closed.",
     "deadLinkAt": "at",
-    "deadLinkUnknown": "The posting in that link is no longer live — it was filled or taken down.",
+    "deadLinkUnknown": "The posting in that link is no longer listed — the employer took it down or it closed.",
     "unlistedLink": "The posting in that link is no longer listed on this board. That says nothing about the employer — it may still be open on their own site.",
     "unlistedLinkDesc": "Read the last description we held",
     "deepLinkFailed": "We couldn't load the posting in that link just now.",
@@ -4279,8 +4291,10 @@
     "skillUnlockPlain": "is missing from {{n}} of these postings.",
     "skillUnlockCta": "Have it? Add it to your CV honestly →",
     "updating": "updating…",
-    "hiddenCount": "{{count}} hidden",
-    "hiddenByViews": "{{count}} hidden by {{views}}",
+    "hiddenCount_one": "{{count}} hidden",
+    "hiddenCount_other": "{{count}} hidden",
+    "hiddenByViews_one": "{{count}} hidden by {{views}}",
+    "hiddenByViews_other": "{{count}} hidden by {{views}}",
     "restoreHidden": "restore",
     "benchmarkTip": "Median of the annualised lower bounds companies publish themselves (hourly and monthly rates annualised), computed over this field's dominant stated currency only — never converted, never mixed. Live from this board — not a survey or an estimate.",
     "benchmarkLine": "Advertised pay in this field: median floor {{symbol}}{{median}} ({{currency}}) — from {{n}} postings here that state pay",
@@ -4429,7 +4443,8 @@
     "a11yLoading": "Loading openings…",
     "a11yError": "Could not load openings. Try again.",
     "a11yNoResults": "No openings match these filters.",
-    "a11yResults": "{{count}} openings shown.",
+    "a11yResults_one": "{{count}} opening shown.",
+    "a11yResults_other": "{{count}} openings shown.",
     "experienceFieldLabel": "Experience level",
     "salaryFieldLabel": "Minimum stated pay",
     "companyFieldLabel": "Employer",
@@ -4529,13 +4544,13 @@
     "fieldCurveCompare": "{{gone}}% of {{field}} roles are off the board within {{d}} days — {{fillPct}}% taken down for good, the rest re-listed. Measured over {{n}} roles in the last {{window}} days.",
     "fillCoverageQualifier": "Across the {{pct}}% of these roles that carry a posting date from the company itself.",
     "fieldMedianCensored": "We did not see half of them come down inside {{d}} days, so there is no typical figure to give.",
-    "fieldMedian": "Half of these roles are filled by day {{d}}.",
+    "fieldMedian": "Half of these roles were taken down for good by day {{d}}.",
     "employerOutlivedCurve": "That is longer than this employer usually leaves a role up: {{gone}}% of its roles are off the board within {{d}} days — {{fillPct}}% taken down for good ({{lo}}–{{hi}}%), the rest re-listed.",
     "employerOutlivedCurveBasis": "Measured over {{n}} of its roles across {{tracking}} days of tracking.",
     "fillCurveLine": "{{gone}}% of roles in this field are off the board within {{d}} days — {{fillPct}}% taken down for good ({{lo}}–{{hi}}%), the rest re-listed. Measured over {{n}} roles in the last {{window}} days.",
     "hhFillRate": "{{pct}}% of its roles come down within {{d}} days ({{lo}}–{{hi}}% either way), measured over {{n}} roles.",
     "hhMedianCensored": "We did not see half of them come down inside {{d}} days, so there is no typical figure to give.",
-    "hhMedian": "Half of these roles are filled by day {{d}}.",
+    "hhMedian": "Half of these roles were taken down for good by day {{d}}.",
     "hhPaceThin": "Not enough of this company's roles have finished yet to say how fast it moves — {{d}}d of tracking so far.",
     "hhPaceThinUntracked": "Not enough of this company's roles have finished yet to say how fast it moves.",
     "hhGate": {
@@ -4627,6 +4642,10 @@
     "companySeoTitleCountShort": "{{company}} jobs: {{n}} open roles",
     "companySeoTitleShort": "{{company}} jobs",
     "companySeoDescriptionCount": "{{n}} open roles at {{company}}, read from {{companyPossessive}} own hiring system. Check your CV's fit free before you apply.",
+    "companySeoTitleCountField": "{{company}} jobs: {{n}} open roles in {{field}}",
+    "companySeoTitleCountFieldMore": "{{company}} jobs: {{n}} open roles in {{field}} and more",
+    "companySeoDescriptionFacts": "{{n}} open roles at {{company}}, counted {{day}}. Top fields: {{fields}}. Read from {{companyPossessive}} own hiring system.",
+    "companySeoDescriptionFactsCountries": "{{n}} open roles at {{company}}, counted {{day}}. Top fields: {{fields}}. Top countries: {{countries}}. Read from {{companyPossessive}} own hiring system.",
     "agencySeoTitleCount": "{{company}} jobs: {{n}} roles listed by a staffing agency",
     "agencySeoTitleCountShort": "{{company}} jobs: {{n}} roles",
     "agencySeoTitle": "{{company}} jobs: roles listed by a staffing agency",
@@ -4638,6 +4657,13 @@
     "landerSeoDescriptionLeadCount": "{{exact}} live {{category}} openings, {{countsDay}}",
     "landerSeoDescriptionBoards": ", from {{boards}} company job boards",
     "landerSeoDescriptionTail": ", each read from the hiring system that published it.",
+    "landerSeoTitleCountRoles": "{{n}} {{category}} Jobs: {{roles}} & More",
+    "landerSeoTitleRoles": "{{category}} Jobs: {{roles}} & More",
+    "landerSeoTitleShort": "{{category}} Jobs — Live Openings",
+    "landerSeoDescriptionRoles": ", including {{roles}} roles",
+    "seoTitleCountBoards": "{{n}} Live Jobs From {{boards}} Company Job Boards",
+    "seoPhraseAsOf": "{{phrase}} ({{asOf}})",
+    "seoDescriptionShort": "Browse {{phrase}}, each read from the hiring system that published it.",
     "seoTitleCount": "Live Job Board — {{n}} Openings Direct From Company Career Pages",
     "seoPhrase": "live openings from companies' own job boards",
     "seoPhraseCount": "{{n}} live openings",
@@ -4648,7 +4674,173 @@
     "relatedUnavailable": "Postings that mention your search only in their description could not be searched just now, so they are not counted or listed here. Try again in a moment.",
     "watchNameBoards": "New roles on boards named “{{token}}”",
     "watchSavedBoards": "Watching boards named “{{token}}”",
-    "watchExistsBoards": "You're already watching boards named “{{token}}”."
+    "watchExistsBoards": "You're already watching boards named “{{token}}”.",
+    "cityLanderSeoTitleCount": "{{n}} {{category}} Jobs in {{place}}",
+    "cityLanderSeoTitleRoles": "{{category}} Jobs in {{place}}: {{roles}} & More",
+    "cityLanderSeoTitle": "{{category}} Jobs in {{place}}",
+    "cityLanderSeoDescriptionCount": "{{exact}} live {{category}} openings in {{place}}, {{countsDay}}, each read from the hiring system that published it.",
+    "cityLanderSeoDescription": "Live {{category}} openings in {{place}}, each read from the hiring system that published it. Check your CV's fit free before you apply.",
+    "cityLanderH1": "{{category}} jobs in {{place}}",
+    "cityLanderCountLine": "{{exact}} live {{category}} openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+    "cityLanderThin": "{{category}} openings matching {{place}} when this page was counted ({{day}}): {{exact}}. The field page and the live board have every opening.",
+    "cityLanderUncounted": "The openings here have not been counted recently. Search the live board for {{category}} jobs in {{place}}.",
+    "cityLanderTowns": "Matched on each posting's stated place: {{city}} and the nearby towns the board counts with it ({{towns}}).",
+    "cityLanderNewest": "The newest {{shown}}",
+    "cityLanderMatched": "Openings that matched",
+    "cityLanderPosted": "posted {{day}}",
+    "cityLanderSeeAll": "See all {{exact}} on the live board, with every filter",
+    "cityLanderSearch": "Search the live board for {{category}} jobs in {{place}}",
+    "cityLanderFieldLink": "All {{category}} jobs, every place",
+    "cityLanderOtherFields": "Other fields in {{place}}",
+    "cityLanderOtherCities": "{{category}} jobs in other cities",
+    "cityLanderByCity": "{{category}} jobs near you, by city",
+    "cityLanderCrumbBoard": "Job board",
+    "cityLanderCrumbField": "{{category}} jobs",
+    "cityLanderCounted": "counted {{day}}",
+    "cityLanderLoading": "Reading the openings…",
+    "hubs": {
+      "floor": "The board stopped counting at {{cap}}, so {{exact}} is a floor, not a count.",
+      "coverage": "{{share}} of the board's postings state this at all (measured {{day}}); the rest are left out, never guessed.",
+      "newest": "The newest {{shown}}, taking turns between employers",
+      "thin": "Openings that matched when this page was counted ({{day}}): {{exact}}. The live board has every opening.",
+      "uncounted": "The openings here have not been counted recently. The live board has every opening.",
+      "unfiltered": "The board does not apply this filter yet, so this page lists nothing: a list without the filter would not be what this page says it is.",
+      "search": "Search the live board",
+      "employers": "The members we carry: {{names}}.",
+      "other": "Other ways to search",
+      "entryIndex": "Who hires people early in their careers: the Entry-Level Index",
+      "widget": "Put this list on your own site with the job board widget",
+      "remote": {
+        "seoTitle": "Remote Jobs in the US, From Employers' Own Boards",
+        "seoTitleCount": "{{n}} Remote Jobs in the US",
+        "seoDescription": "Remote jobs at US employers, each a posting that says it is remote, read from the hiring system that published it. Apply on the employer's site.",
+        "seoDescriptionCount": "{{exact}} live remote openings at US employers, {{countsDay}}, each a posting that says it is remote, read from its own hiring system.",
+        "h1": "Remote jobs in the US",
+        "countLine": "{{exact}} live openings in the US say they are remote, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "means": "Remote here means the posting itself says so, in its work type or its stated place. A posting that says hybrid or on-site is not here, and neither is one that does not say: nothing is guessed."
+      },
+      "entryLevel": {
+        "seoTitle": "Entry-Level Jobs in the US, From Employers' Own Boards",
+        "seoTitleCount": "{{n}} Entry-Level Jobs in the US",
+        "seoDescription": "Entry-level jobs at US employers: postings that ask for two years' experience or less, or are titled entry level, junior, graduate or intern.",
+        "seoDescriptionCount": "{{exact}} live entry-level openings at US employers, {{countsDay}}: two years' experience or less, or titled junior, graduate or intern.",
+        "h1": "Entry-level jobs in the US",
+        "countLine": "{{exact}} live entry-level openings in the US, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "means": "Entry level here means the posting asks for two years' experience or less or, when it states no years, its title or the employer's hiring system calls it entry level, junior, graduate, trainee, intern or apprentice. A posting that does not say is not here."
+      },
+      "partTime": {
+        "seoTitle": "Part-Time Jobs in the US, From Employers' Own Boards",
+        "seoTitleCount": "{{n}} Part-Time Jobs in the US",
+        "seoDescription": "Part-time jobs at US employers, each a posting the employer's own hiring system lists as part-time. Apply on the employer's own site.",
+        "seoDescriptionCount": "{{exact}} live part-time openings at US employers, {{countsDay}}, each listed as part-time by the employer's own hiring system.",
+        "h1": "Part-time jobs in the US",
+        "countLine": "{{exact}} live part-time openings in the US, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "means": "Part-time here means the employer's own hiring system lists the job as part-time or casual. A job it lists as full-time, contract or temporary is not here, and neither is one with no type: nothing is guessed."
+      },
+      "secondChance": {
+        "seoTitle": "Jobs at Second Chance Business Coalition Members",
+        "seoTitleCount": "{{n}} Jobs at Second Chance Business Coalition Members",
+        "seoDescription": "Open US jobs at members of the Second Chance Business Coalition. A commitment by the company, not a promise about any one job.",
+        "seoDescriptionCount": "{{exact}} live US openings at Second Chance Business Coalition members, {{countsDay}}. A company commitment, not a promise about one job.",
+        "h1": "Jobs at Second Chance Business Coalition members",
+        "countLine": "{{exact}} live US openings at the coalition's members we carry, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "means": "Each employer here is a member of the Second Chance Business Coalition, whose members commit to expanding job opportunities for people with criminal records (member list checked {{checked}}). This is about the company, not any one job: a background check may still apply, and US federal law bars banks and insurers from employing people with certain convictions unless a regulator consents."
+      },
+      "noDegree": {
+        "seoTitle": "Jobs Where the Employer Says No Degree Is Needed",
+        "seoTitleCount": "{{n}} Jobs Where the Employer Says No Degree Is Needed",
+        "seoDescription": "US jobs whose employer says in the posting that no degree is needed, such as a high school diploma or equivalent experience instead.",
+        "seoDescriptionCount": "{{exact}} live US openings whose employer says no degree is needed, {{countsDay}}, from the posting's own words.",
+        "h1": "Jobs where the employer says no degree is needed",
+        "countLine": "{{exact}} live US openings whose employer says no degree is needed, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "means": "No degree here means the employer's own words say so: \"no degree required\", \"high school diploma or equivalent\", or experience in place of a degree. A posting that does not say is not here."
+      }
+    },
+    "cityPage": {
+      "seoTitle": "Jobs in {{place}}",
+      "seoTitleCount": "{{n}} Jobs in {{place}}",
+      "seoTitleFields": "{{n}} Jobs in {{place}}: {{fields}} & More",
+      "seoDescription": "Live openings in {{place}} from employers' own hiring systems: the newest postings, the top fields and who is hiring most. Apply on the employer's site.",
+      "seoDescriptionCount": "{{exact}} live openings in {{place}}, {{countsDay}}: the newest, the top fields and who is hiring most, from employers' own hiring systems.",
+      "h1": "Jobs in {{place}}",
+      "crumb": "{{place}}",
+      "counted": "counted {{day}}",
+      "countLine": "{{exact}} live openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+      "floor": "The board stopped counting at {{exact}}, so that is a floor, not a count.",
+      "towns": "Matched on each posting's stated place: {{city}} and the nearby towns the board counts with it ({{towns}}).",
+      "places": "Where the newest {{sampled}} openings are",
+      "placeItem": "{{town}}: {{n}}",
+      "fields": "Top fields in {{place}}",
+      "fieldsNote": "Openings in each field, counted {{day}} with the board's own field filter for {{place}}. A posting the board files under no field is in the total, not here.",
+      "fieldItem": "{{category}}: {{exact}}",
+      "fieldPage": "{{category}} jobs in {{place}}",
+      "fieldSearch": "{{category}} jobs in {{place}} on the live board",
+      "employers": "Employers with the most of the newest {{sampled}} openings",
+      "employerItem": "{{name}}: {{n}} of them",
+      "newest": "The newest {{shown}}, taking turns between employers",
+      "matched": "Openings that matched",
+      "posted": "posted {{day}}",
+      "seeAll": "See all {{exact}} on the live board, with every filter",
+      "search": "Search the live board for jobs in {{place}}",
+      "thin": "Openings matching {{place}} when this page was counted ({{day}}): {{exact}}. The live board has every opening.",
+      "uncounted": "The openings here have not been counted recently. Search the live board for jobs in {{place}}.",
+      "unfiltered": "The board did not confirm it searched {{place}} for this page's last count, so this page lists nothing: a list of anywhere else would not be what this page says it is.",
+      "otherCities": "Jobs in other cities",
+      "byCity": "Jobs by city",
+      "allInCity": "All jobs in {{place}}",
+      "loading": "Reading the openings…"
+    },
+    "townPage": {
+      "seoTitle": "Jobs in {{place}}",
+      "seoTitleCount": "{{n}} Jobs in {{place}}",
+      "seoTitleFields": "{{n}} Jobs in {{place}}: {{fields}} & More",
+      "seoDescription": "Live openings in {{place}}, near {{metro}}, from employers' own hiring systems: the newest postings, the top fields and who is hiring most. Apply on the employer's site.",
+      "seoDescriptionCount": "{{exact}} live openings in {{place}}, near {{metro}}, {{countsDay}}: the newest, the top fields and who is hiring most, from employers' own hiring systems.",
+      "nearbyTowns": "Towns near {{city}}",
+      "otherTowns": "Other towns near {{city}}",
+      "zipNote": "{{n}} of these state only a ZIP code: each is placed in {{place}} by the US Census Bureau's 2020 ZIP-to-place table."
+    },
+    "cityHubPage": {
+      "remote": {
+        "seoTitle": "Remote Jobs in {{place}}",
+        "seoTitleCount": "{{n}} Remote Jobs in {{place}}",
+        "seoDescription": "Remote jobs at employers in {{place}}, each a posting that says it is remote, read from the hiring system that published it. Apply on the employer's site.",
+        "seoDescriptionCount": "{{exact}} live remote openings at employers in {{place}}, {{countsDay}}, each a posting that says it is remote, from its own hiring system.",
+        "h1": "Remote jobs in {{place}}",
+        "countLine": "{{exact}} live openings in {{place}} say they are remote, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "byCity": "Remote jobs by city"
+      },
+      "entryLevel": {
+        "seoTitle": "Entry-Level Jobs in {{place}}",
+        "seoTitleCount": "{{n}} Entry-Level Jobs in {{place}}",
+        "seoDescription": "Entry-level jobs in {{place}}: postings that ask for two years' experience or less, or are titled entry level, junior, graduate or intern.",
+        "seoDescriptionCount": "{{exact}} live entry-level openings in {{place}}, {{countsDay}}: two years' experience or less, or titled junior, graduate or intern.",
+        "h1": "Entry-level jobs in {{place}}",
+        "countLine": "{{exact}} live entry-level openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "byCity": "Entry-level jobs by city"
+      },
+      "partTime": {
+        "seoTitle": "Part-Time Jobs in {{place}}",
+        "seoTitleCount": "{{n}} Part-Time Jobs in {{place}}",
+        "seoDescription": "Part-time jobs in {{place}}, each a posting the employer's own hiring system lists as part-time. Apply on the employer's own site.",
+        "seoDescriptionCount": "{{exact}} live part-time openings in {{place}}, {{countsDay}}, each listed as part-time by the employer's own hiring system.",
+        "h1": "Part-time jobs in {{place}}",
+        "countLine": "{{exact}} live part-time openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "byCity": "Part-time jobs by city"
+      },
+      "secondChance": {
+        "seoTitle": "Second Chance Coalition Member Jobs in {{place}}",
+        "seoTitleCount": "{{n}} Second Chance Coalition Member Jobs in {{place}}",
+        "seoDescription": "Open jobs in {{place}} at members of the Second Chance Business Coalition. A commitment by the company, not a promise about any one job.",
+        "seoDescriptionCount": "{{exact}} live openings in {{place}} at Second Chance Business Coalition members, {{countsDay}}. A company commitment, not a promise about one job.",
+        "h1": "Jobs at Second Chance Business Coalition members in {{place}}",
+        "countLine": "{{exact}} live openings in {{place}} at the coalition's members we carry, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "byCity": "Second Chance Business Coalition member jobs by city"
+      },
+      "waysIn": "More ways to search jobs in {{city}}",
+      "allHub": "All of them in the US: {{hub}}",
+      "thin": "Openings matching {{place}} and this page's filter when it was counted ({{day}}): {{exact}}. The live board has every opening."
+    }
   },
   "accountPage": {
     "statusSaveFailed": "Couldn't save that status — please try again.",
@@ -4660,7 +4852,8 @@
     "laneAll": "All",
     "advanceTip": "Advance to {{stage}}",
     "statusLabel": "Application status",
-    "tracked": "{{count}} tracked",
+    "tracked_one": "{{count}} tracked",
+    "tracked_other": "{{count}} tracked",
     "tracker": "Application tracker",
     "scoreHistory": "Score history",
     "targetScore": "Target score",
@@ -4672,7 +4865,6 @@
     "deleteAccount": "Delete account",
     "welcome": "Welcome! Let's get your first score 🎯",
     "trackerEmpty": "Track where you've applied — status, dates, and the score you applied with, all in one place.",
-    "trackerEmptyCta": "Browse live openings — saving one starts your tracker",
     "status": {
       "saved": "Saved",
       "applied": "Applied",
@@ -4690,24 +4882,23 @@
     "doApplyNow": "Apply now",
     "momentumTip": "Applications per week, last 8 weeks — {{total}} total",
     "quietChip": "quiet for {{n}} days",
-    "followedUpOn": "followed up {{date}}",
     "interviewOn": "Interview date:",
     "navLabel": "Account sections",
     "navOverview": "Overview",
     "navPipeline": "Pipeline",
     "navSearches": "Searches",
-    "navResume": "Résumé",
+    "navResume": "CV",
     "gapTitle": "What to fix next",
-    "gapBlurb": "The skills most often missing from your résumé across the {{n}} target roles we've scored for you — from the postings' own requirements, not a guess.",
+    "gapBlurb": "The skills most often missing from your CV across the {{n}} target roles we've scored for you — from the postings' own requirements, not a guess.",
     "gapCount": "missing in {{n}} of {{total}} roles",
-    "gapCta": "Work these into my résumé in the builder",
+    "gapCta": "Work these into my CV in the builder",
     "ivhTitle": "Upcoming interviews",
     "ivhToday": "Today",
     "ivhTomorrow": "Tomorrow",
     "ivhInDays": "In {{n}} days",
     "ivhOpen": "Open the tracker for prep and details ↓",
     "setupTitle": "Finish setting up your search",
-    "setupScan": "Scan your résumé",
+    "setupScan": "Scan your CV",
     "setupSearch": "Save a job search on the board",
     "setupDigest": "Turn on the weekly match email for a search",
     "setupTrack": "Save or apply to your first role",
@@ -4735,14 +4926,10 @@
     "ssView": "View →",
     "ssNewBadge": "{{n}} new",
     "ssFitAria": "Minimum fit for {{name}} email alerts",
-    "ssFitTitle": "Only email me about roles that clear this résumé-fit bar (scored against your latest scan)",
+    "ssFitTitle": "Only email me about roles that clear this CV-fit bar (scored against your latest scan)",
     "ssFitAny": "Any new",
     "ssFitPossible": "Possible fit+",
     "ssFitStrong": "Strong fit only",
-    "ssBellOffAria": "Turn off weekly email for {{name}}",
-    "ssBellOffAriaDaily": "Turn off daily email for {{name}}",
-    "ssBellOnAria": "Email me weekly about {{name}}",
-    "ssBellOnAriaDaily": "Email me daily about {{name}}",
     "ssBellOnTitle": "Weekly email on — click to turn off",
     "ssBellOnTitleDaily": "Daily email on — click to turn off",
     "ssBellOffTitle": "Email me weekly when new jobs match",
@@ -4772,7 +4959,7 @@
     "acPrepAll_other": "Prep {{count}} tailored applications",
     "acGoPro_one": "Go Pro to batch-prep {{count}} saved job",
     "acGoPro_other": "Go Pro to batch-prep {{count}} saved jobs",
-    "acFitTitle": "{{pct}}% of the posting's recognized keywords are in your CV",
+    "acFitTitle": "Keyword fit score {{pct}} out of 100: how far this posting's recognised keywords and your CV overlap. It is not the share of the posting's keywords you already have.",
     "acApply": "Apply",
     "acToggleKit": "Toggle kit",
     "acKitUnreadable": "This kit couldn't be read — regenerate it from the tracker row below.",
@@ -4825,7 +5012,7 @@
     "deleteFailed": "Account deletion failed. Please contact support.",
     "lifecycleGoingDown": "Our last check did not find this posting on the employer's board. We'll date it once it is confirmed down.",
     "getMoreCredits": "Get more credits →",
-    "purchasesEmpty": "No purchases yet. Reports and tools bought with this email, and Agent Passes bought on this account, show up here.",
+    "purchasesEmpty": "No purchases yet. What you buy with this email shows up here.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "not started yet",
@@ -4834,7 +5021,7 @@
     },
     "withdraw": {
       "title": "Withdraw within {{days}} days",
-      "body": "Bought Pro or the Morning Queue in the last {{days}} days from the EU or the UK? You can withdraw: the plan is cancelled at once, and what you paid, less the days already provided, is refunded.",
+      "body": "Bought Pro in the last {{days}} days from the EU, the EEA or the UK? You can withdraw: the plan is cancelled at once, and what you paid is refunded in full, or, if you asked for Pro to start at once, less the days already provided.",
       "button": "Withdraw from my plan",
       "confirm": "Withdraw from your plan? It is cancelled now, and the refund for the days not yet provided goes back to your card.",
       "done": "Withdrawn. The plan is cancelled and {{amount}} is being refunded to your card. A confirmation is on its way by email.",
@@ -4860,7 +5047,6 @@
     "copyTitle": "You saved the document with this version: copy its text",
     "creditsProven": "Credits bought on this account or under its email address count here and never expire.",
     "creditsUnproven": "Credits bought in a browser where you're signed in follow your account and never expire. Credits bought under your email address count here once the address is proven.",
-    "deleteApplication": "Delete application",
     "fitCheck": "Check fit",
     "fitCheckFailed": "Fit check failed. Try again shortly.",
     "fitChecking": "Checking…",
@@ -4904,7 +5090,6 @@
     "navPrivacy": "Your data",
     "navSecurity": "Security",
     "noScans": "No scans saved yet. Run a free scan while signed in and it lands here automatically.",
-    "openPosting": "Open the job posting",
     "ordersMoreOnProof": "Purchases made under your email address are added once the address is proven.",
     "proveLive": "Sign out, then sign back in with that address using an option on the sign-in page that emails you or that your provider verifies: either one proves the address is yours.",
     "proveNotYet": "Until this page can check that the address is yours, open each purchase from the link in its email, or write to {{support}} from that address.",
@@ -4954,7 +5139,10 @@
     "acLimitHours": "Generation limit reached — the ones prepped so far are saved. Try the rest in about {{hours}} hours.",
     "acLimitMinutes": "Generation limit reached — the ones prepped so far are saved. Try the rest in about {{minutes}} minutes.",
     "acAiUnavailable": "The AI service can't take requests right now. What was prepped so far is saved; try the rest later.",
-    "acSavedNoLetter": "Tailored CVs saved: {{count}}. Their cover letters couldn't be written this time; run prep again to add them."
+    "acSavedNoLetter": "Tailored CVs saved: {{count}}. Their cover letters couldn't be written this time; run prep again to add them.",
+    "notifAgentEmail": "Apply Agent morning shortlist email",
+    "notifAgentPaused": "(mandate paused — no sends)",
+    "ssNewHeadlineMany": "New jobs for your saved searches since your last visit"
   },
   "applyAgent": {
     "badge": "Your AI apply agent",
@@ -4982,7 +5170,7 @@
     "repostWarn": "{{events}} takedowns here had another posting with the same title live, across {{roles}} titles in {{d}} days",
     "intentFields2": "Browse the whole board",
     "intentCheck": "Check an employer",
-    "seoTitle5": "Explore Every Field on the Board — An Exact Live Count and the Roles Inside Each One",
+    "seoTitle5": "Explore Every Field on the Board — Live Counts and Roles",
     "seoDescription5": "Every field on the board with a live count, the roles inside each, and remote, pay, experience and country filters that say how much of the field they can see.",
     "headline2": "Start with your field. Land on a list you can actually read.",
     "staleParts": "{{parts}} could not be recomputed in the last refresh and are shown from an earlier run.",
@@ -5088,12 +5276,12 @@
   "agentQueue": {
     "title": "Morning Queue",
     "badge": "Apply Agent",
-    "subtitle": "Set your search once. Every night the agent scans new postings, scores them against your résumé, skips companies that churn re-listings, and queues the best few — each with its reasons. You review, you send.",
+    "subtitle": "Set your search once. Every night the agent scans new postings, scores them against your CV, skips companies that churn re-listings, and queues the best few — each with its reasons. You review, you send.",
     "payPitch": "Wake up to a reviewed shortlist instead of another hour of scrolling.",
     "payBoundary": "The agent prepares, explains, and never invents an answer. In review mode — the default — nothing goes out until you press send. Switch it to auto and it submits the ones it can complete on its own, and hands you the rest. ${{agentPrice}}/month, everything in Pro included; first-time subscribers start with {{trialDays}} days free, and Pro's paid tools come with the first payment. Cancel any time.",
     "payCta": "Start the Apply Agent — {{trialDays}} days free for first-time subscribers",
     "checkoutError": "Couldn't open checkout — please try again.",
-    "needResume": "Save a résumé for matching first (above) — the agent scores every posting against it.",
+    "needResume": "Save a CV for matching first (above) — the agent scores every posting against it.",
     "saveError": "Couldn't save — please try again.",
     "activated": "Mandate active — your first queue arrives after tonight's run.",
     "paused": "Mandate paused — no new picks until you resume.",
@@ -5124,7 +5312,7 @@
     "emailToggle": "Email me the shortlist each morning — only when there's something new, never an empty list.",
     "emailSaveError": "Couldn't change that — please try again.",
     "reasonSendable": "the agent can submit this one for you",
-    "subtitleAuto": "Set your search once. Every night the agent scans new postings, scores them against your résumé, skips companies that churn re-listings, and queues the best few — each with its reasons. It submits the ones it can complete on its own and hands you the rest.",
+    "subtitleAuto": "Set your search once. Every night the agent scans new postings, scores them against your CV, skips companies that churn re-listings, and queues the best few — each with its reasons. It submits the ones it can complete on its own and hands you the rest.",
     "payBoundaryOffline": "The agent prepares, explains, and never invents an answer — every application arrives ready for you to send. Unattended sending is not running right now. ${{agentPrice}}/month, everything in Pro included; first-time subscribers start with {{trialDays}} days free, and Pro's paid tools come with the first payment. Cancel any time.",
     "addSearch": "Add another search",
     "deleteSearch": "Delete",
@@ -5136,7 +5324,55 @@
     "searchLimitHit": "You can run up to 10 active searches. Pause one to add another.",
     "searchLastRun": "Last run: scanned {{scanned}}, queued {{picked}}.",
     "passFunds": "Your Agent Pass funds this agent: {{left}} applications left. Switch the agent on below, and your connected AI can request applications.",
-    "trackerFull": "Kept, but your tracker is full (2,000 entries). Remove old entries to add more."
+    "trackerFull": "Kept, but your tracker is full (2,000 entries). Remove old entries to add more.",
+    "countryAny": "Countries — any (the agent applies wherever your roles and places match)",
+    "countryPicked": "Countries the agent may apply in",
+    "countryNote": "Reads each posting's country, not its wording — so picking Germany finds roles that only say “Berlin”. Leave all off to search everywhere.",
+    "needResumeHere": "Add your CV first — upload or paste it just below, and the agent can start.",
+    "keptTracked": "Kept — added to your tracker below.",
+    "cvTooShort": "That looks too short to match against — please upload the full CV, or paste the text.",
+    "cvSaveError": "Couldn't save that — please try again.",
+    "cvSaved": "CV saved — the agent will score every posting against it.",
+    "cvParseFailed": "Couldn't read that file — paste the text instead and it will work.",
+    "sumSalary": "{{n}}+",
+    "sumRemote": "remote only",
+    "sumAge": "posted within {{n}}d",
+    "sumUncat": "+ uncategorised",
+    "sumDaily": "{{n}}/morning",
+    "fromCvTitle": "From your CV",
+    "fromCvUseAll": "Use these",
+    "fromCvRoles": "Roles:",
+    "fromCvEvidence": "Read from: {{line}}",
+    "fromCvAlso": "Often a fit too:",
+    "fromCvAdjacentTip": "A career-adjacent role — our suggestion, not something your CV says",
+    "fromCvPlaces": "Places:",
+    "fromCvNote": "Suggestions only — nothing runs until you activate. We drop the seniority word (“Senior”) on purpose: postings title the same job a dozen ways, and the shorter term finds all of them.",
+    "startFromCv": "Start the agent with these",
+    "fewerOptions": "Fewer options",
+    "moreOptions": "More options",
+    "advancedActive": "Also applying:",
+    "fieldMaxAge": "Posted within",
+    "ageAny": "Any age",
+    "age1": "24 hours",
+    "age3": "3 days",
+    "age7": "7 days",
+    "age14": "14 days",
+    "age30": "30 days",
+    "ageNote": "Based on the date each employer states on its own feed. Postings that carry no date are left out — we never guess an age.",
+    "fieldUncategorised": "Also search uncategorised postings — about a quarter of the board, where the role's field could not be read from its title.",
+    "uncategorisedNoTerms": "With no job titles above, this widens the search a lot. Add titles and it costs you almost nothing.",
+    "needResumeTitle": "Add your CV to start",
+    "needResumeWhy": "The agent scores every posting against it, and reads your roles and locations from it — it is the only thing we cannot work out for you.",
+    "cvReading": "Reading…",
+    "cvUpload": "Upload CV",
+    "cvPasteHide": "Hide paste box",
+    "cvPaste": "or paste the text",
+    "cvPastePlaceholder": "Paste your CV text here…",
+    "cvPasteSave": "Save CV",
+    "cvPasteCount": "{{n}} characters — 100 needed",
+    "statusAwaiting": "Active — awaiting subscription",
+    "summaryAge": "posted within {{d}}d",
+    "summaryUncat": "+ uncategorised"
   },
   "applyProfile": {
     "authorized": "Are you authorised to work where you're applying?",
@@ -5147,11 +5383,11 @@
     "demographics": "Answer voluntary diversity questions myself. Left off, the agent declines the diversity questions it recognises on your behalf rather than filling them in.",
     "fAuth": "work authorisation",
     "fName": "your name",
-    "fResume": "a résumé file",
+    "fResume": "a CV file",
     "fSponsor": "sponsorship",
     "intro": "Answer these once and the agent stops having to ask. When a question it recognises needs an answer you left blank, that application waits for you.",
     "legalIntro": "A wrong answer here can void an application. The agent uses these answers on the questions it recognises as asking about you, and it can miss a question about you, even a plainly worded one. \"Not stated\" is a real answer: on a question it recognises, the agent waits for you.",
-    "legalTitle": "The questions a résumé can't answer",
+    "legalTitle": "The questions a CV can't answer",
     "linkedin": "LinkedIn",
     "loading": "Loading your apply profile…",
     "missing": "Still needed: {{list}}. Until then, applications asking for those will wait for you rather than be sent.",
@@ -5166,7 +5402,7 @@
     "relocate": "Are you willing to relocate?",
     "replaceResume": "Replace file",
     "resumeIntro": "The actual file employers receive. Almost every application form requires one, so without it the agent prepares everything and then stops at the last step.",
-    "resumeTitle": "Résumé file",
+    "resumeTitle": "CV file",
     "salary": "Salary expectation",
     "salaryPh": "e.g. $120,000",
     "save": "Save apply profile",
@@ -5176,11 +5412,11 @@
     "start": "Earliest start",
     "startPh": "e.g. 2 weeks",
     "title": "Apply profile",
-    "tooBig": "That file is over 10 MB — most résumés are under 1 MB",
+    "tooBig": "That file is over 10 MB — most CVs are under 1 MB",
     "unset": "Not stated",
     "uploadFailed": "Upload failed — try again",
     "uploadBlocked": "CV storage isn't set up on this account yet — retrying won't help. We've logged it.",
-    "uploaded": "Résumé attached — remember to save",
+    "uploaded": "CV attached — remember to save",
     "website": "Website or portfolio",
     "yes": "Yes",
     "consent": "Let the agent accept employers' privacy notices and “the information I have given is true” declarations for me. Left off, any form asking one is sent to your queue so you can tick it yourself.",
@@ -5227,7 +5463,7 @@
     "src": {
       "profile": "from your profile",
       "standing": "your saved answer",
-      "resume": "your résumé",
+      "resume": "your CV",
       "drafted": "drafted for you",
       "declined": "declined"
     },
@@ -5278,7 +5514,7 @@
     "confirming": "Confirming your subscription with Stripe. This takes a few seconds.",
     "notConfirmedYet": "We could not confirm your subscription yet. Refresh this page in a minute, or contact support if your plan does not appear.",
     "activeMember": "You're a Pro member: the writing tools are unlocked.",
-    "badge": "Writing tools",
+    "badge": "Pro",
     "checkoutRefusedTitle": "Couldn't start checkout",
     "endsOn": "Ends {{date}}: cancelled, it will not renew",
     "goPro": "Go Pro — ${{price}}/month",
@@ -5328,7 +5564,12 @@
     "heading": "Built for the systems employers actually use",
     "sub": "We read jobs straight from {{count}} applicant tracking systems — not scraped from a search engine.",
     "readTitle": "Read straight from the employer's own system",
-    "readBlurb": "Every posting on the board comes from one of these systems, and you apply on the employer's own site. We never submit an application for you."
+    "readBlurb": "Every posting on the board comes from one of these systems, and you apply on the employer's own site. We never submit an application for you.",
+    "asOf": "Live counts of currently open roles, measured {{time}}.",
+    "stripHeading": "Every job here comes straight from these systems",
+    "stripSub": "Read directly from all {{count}} — never scraped from a search engine.",
+    "eyebrow": "Where our jobs come from",
+    "subCounted": "{{total}} open roles, read straight from the {{count}} applicant tracking systems below — not scraped from a search engine."
   },
   "pendingQ": {
     "title": "Questions the agent stopped on",
@@ -5476,7 +5717,7 @@
     "layoffReasonFills": "fewer than {{minFills}} of those roles were seen taken down for good, and the share this sentence would print is a taken-down share",
     "layoffReasonRelists": "more of those roles were seen re-listed than taken down for good, so the taken-down share would rest on the smaller half of what we saw",
     "layoffReasonPrecision": "the interval is more than {{maxRel}}% as wide as the share of roles it says came down, so it does not pin that share",
-    "seoTitle": "Resume Booster Ghost Job Index: how many postings are real?",
+    "seoTitle": "Resume Booster Ghost Job Index: how long postings stay up",
     "seoDescription": "Resume Booster's live measure of job-posting freshness: open roles, posting age by the employer's own date, and roles taken down and not re-listed.",
     "fillTerm": "How often roles are taken down and not re-listed",
     "fillCurveTitle": "How often roles are taken down and not re-listed, by field",
@@ -5550,6 +5791,28 @@
     "heroSubNoCount": "Connect Resume Booster to Claude or ChatGPT, free on our side. Search live postings from employers' own hiring systems, read them in full, and apply on the employer's own site with your AI's help. In ChatGPT, your plan must allow custom connectors.",
     "manualSteps": "Or add it by hand",
     "stepsChecked": "These steps were checked against the vendor's own page on {{date}}:",
+    "pickerHeading": "Which agent do you use?",
+    "pickerLead": "Pick one. You will see only the steps for that app.",
+    "verifyLabel": "How you know it worked:",
+    "troubleTitle": "If it does not work",
+    "troubleLead": "Each row quotes what the server or your app actually says.",
+    "troubleHidden": "Rows for the other sign-in state are hidden.",
+    "signInOn": "switched on — those apps show a Connect card when a tool needs your account.",
+    "signInOff": "not available yet, and not needed to search, read postings in full or apply yourself: from those apps {{tools}} answer with no sign-in, and a tool that needs your account says so in words instead of showing a card.",
+    "signInUnknown": "could not be checked just now; try again in a minute.",
+    "signInUnknownChecked": "could not be checked just now (the server's last check was {{checkedAt}}); try again in a minute.",
+    "testUnreached": "Could not reach the server from this browser: {{what}}. Your agent may still reach it — try step 1 for your app, or check the troubleshooting list below.",
+    "testNoResponse": "no response",
+    "testHead": "The server answered: {{name}}, version {{version}} — {{tools}} tools, {{prompts}} prompts.",
+    "testUnnamed": "unnamed",
+    "testUnknownVersion": "unknown",
+    "testSearchOk": "Search works with no key: asked for the {{asked}} results an unkeyed search allows for \"{{query}}\" and got {{got}}; {{left}} of {{cap}} free calls left today from your network address{{world}}.",
+    "testSearchOkLeftUnknown": "Search works with no key: asked for the {{asked}} results an unkeyed search allows for \"{{query}}\" and got {{got}}; an unknown number of free calls left today from your network address.",
+    "testWorld": "({{n}} across every unkeyed caller — that number binds first)",
+    "testRefused": "The search was refused: {{error}}{{fix}}",
+    "testDidNotRun": "The search did not run: {{error}}.",
+    "testNoAnswer": "The search did not answer.",
+    "testSignIn": "Sign-in for {{hosts}}: {{clause}}",
     "chatgptPlanRule": "<rule>OpenAI's pricing page</rule>, read {{date}}, says “{{quote}}”: adding this server creates a plugin, which ChatGPT Free cannot do. <claude>On ChatGPT Free? Use Claude's free plan</claude>, which can add one custom connector.",
     "phoneNote": "On a phone? Add it once in your phone's browser at {{site}}, not in the app; it then appears in the {{app}} app.",
     "claudeConnectorCarriesOver": "Already added {{name}} in Claude? If you sign in to Claude Code with the same claude.ai account, it is already here: type /mcp and look for it. The steps below are for any other sign-in.",
@@ -5633,16 +5896,6 @@
     "home": "Back to Resume Booster"
   },
   "fixPlanConfirm": {
-    "title": "Start your fix-plan emails",
-    "body": "Four short emails over two weeks: your top fixes on day 2, the rest on day 4, a rescan reminder on day 6, and one question on day 14. Every email has an unsubscribe link.",
-    "button": "Yes, start the emails",
-    "done": "Done. The first email arrives in two days.",
-    "already": "A fix-plan sequence already started for this address this month, so nothing more was queued.",
-    "optedOut": "This address unsubscribed from our emails earlier, so nothing was queued.",
-    "invalid": "This link has expired or is not valid. Email yourself a fresh report from your next scan to get a new one.",
-    "missing": "This page needs the button from your report email.",
-    "error": "Could not start it right now. Try the button again shortly.",
-    "errorFinal": "Could not start the whole sequence, and pressing the button again will not restart it this month.",
     "home": "Back to Resume Booster"
   },
   "emailUnsubscribe": {
@@ -5656,7 +5909,9 @@
     "missing": "This page needs the unsubscribe link from one of our emails.",
     "error": "Could not turn them off right now. Try the button again shortly.",
     "home": "Back to Resume Booster",
-    "agentDigest": "Stop the morning shortlist emails. Your agent keeps running, and its picks stay in your account."
+    "agentDigest": "Stop the morning shortlist emails. The apply agent has been retired and applies nowhere; this stops any of its emails still scheduled to this address.",
+    "metaTitle": "Unsubscribe | Resume Booster",
+    "metaDescription": "Turn off emails from Resume Booster."
   },
   "purchaseTerms": {
     "finalSale": "All sales are final.",
@@ -5672,7 +5927,7 @@
     "startNewPurchase": "Buying for a different role? Start a new purchase.",
     "boughtHereTitle": "3. Your experience section — already bought on this device",
     "openYourLink": "To see or generate it, open the link in your purchase email. You won't be charged again.",
-    "noLongerSoldBody": "Freelance Boost and Transition Pro are no longer sold, and they are not part of Pro. If you bought one, open the link in your purchase email: it keeps working for 90 days. A free account now writes a tailored CV, cover letter and interview prep for a job each day.",
+    "noLongerSoldBody": "Freelance Boost and Transition Pro are no longer sold, and they are not part of Pro. If you bought one, open the link in your purchase email: it keeps working. A free account now writes a tailored CV, cover letter and interview prep for a job each day.",
     "noLongerSoldMeta": "Freelance Boost and Transition Pro are no longer sold. If you bought one, the link in your purchase email keeps working.",
     "noLongerSoldTitle": "Freelance Boost is no longer sold",
     "regenerate": "Regenerate",
@@ -5683,7 +5938,10 @@
     "soldBy": "Sold by {{name}}, {{address}}.",
     "termsParty": "These Terms are an agreement between you and {{name}}, {{address}}.",
     "terms": "These Terms are an agreement between you and {{name}}, {{address}}.",
-    "controller": "The controller of your personal data is {{name}}, {{address}}."
+    "controller": "The controller of your personal data is {{name}}, {{address}}.",
+    "soldByName": "Sold by {{name}}.",
+    "termsContact": "These Terms are an agreement between you and {{name}}, whom you can reach at {{email}}.",
+    "controllerContact": "The controller of your personal data is {{name}}, whom you can reach at {{email}}."
   },
   "affiliates": {
     "commission": {
@@ -5762,14 +6020,13 @@
       "Format restructuring for ATS parsing",
       "Targets up to 3 roles you name before checkout",
       "LinkedIn profile alignment tips",
-      "Industry keyword bank",
-      "30-day re-optimise guarantee"
+      "Industry keyword bank"
     ]
   },
   "dataApiPage": {
     "builderName": "Builder API (planned)",
     "builderPrice": "${{price}} a month",
-    "builderBody": "Ranked search, résumé fit scoring at volume and 180 days of closures, for display inside your own product with attribution. No feeds or resale; those are the commercial licence. Tell us if you'd use it.",
+    "builderBody": "Ranked search, CV fit scoring at volume and 180 days of closures, for display inside your own product with attribution. No feeds or resale; those are the commercial licence. Tell us if you'd use it.",
     "builderNotYet": "Not on sale yet: nothing is charged, and we reply to every request by email.",
     "builderCta": "Request Builder"
   },
@@ -5847,7 +6104,6 @@
     "pwWrong": "That isn't your current password.",
     "sessions": "Signed in as {{email}}",
     "signOutEverywhere": "Sign out everywhere",
-    "signOutHere": "Sign out of this device",
     "title": "Sign-in and security",
     "unproven": "Your address isn't proven yet, so purchases made under it without signing in don't show on this page.",
     "update": "Update"
@@ -5862,7 +6118,7 @@
     "draftButton": "Draft this application's questions",
     "draftAgain": "Draft again",
     "failed": "Couldn't draft answers right now.",
-    "inferredIntro": "Likely questions for this role (this ATS doesn't publish its form) — grounded in your CV. Review before you paste.",
+    "inferredIntro": "Likely questions for this role (we did not read this employer's form) — grounded in your CV. Review before you paste.",
     "limit": "You've used this allowance for now. Please try again later.",
     "limitHours": "You've reached the drafting limit for now. Please try again in about {{hours}} hours.",
     "limitMinutes": "You've reached the drafting limit for now. Please try again in about {{minutes}} minutes.",
@@ -5882,7 +6138,7 @@
     "autoRenewTitle": "Please tick the renewal box",
     "fairUseTitle": "You've reached Pro's fair-use limit",
     "planUnpaidTitle": "Your plan is not paid yet",
-    "retiredBody": "This product is no longer sold, and nothing was charged. If you bought it before, your link keeps working for 90 days.",
+    "retiredBody": "This product is no longer sold, and nothing was charged. If you bought it before, your link keeps working.",
     "retiredTitle": "No longer sold"
   },
   "consent": {
@@ -5924,12 +6180,20 @@
   "saveResume": {
     "boardFit": "Save this CV and the job board scores each opening you look at against it",
     "boardFitWithCount": "Save this CV and the job board scores each opening you look at against it — over {{n}} live openings to browse",
-    "versionExplainer": "Stored in your account until you delete it — this is the only time we keep CV content, and only because you asked. It powers fit scores on the openings you browse on the job board, automatic fit scores on tracked applications, and the which-version-lands-interviews view.",
+    "versionExplainer": "Stored in your account until you delete it, because you asked. It powers fit scores on the openings you browse on the job board, automatic fit scores on tracked applications, and the which-version-lands-interviews view. Every other copy of a CV we keep, and for how long, is listed on our Trust page.",
     "signedOutTitle": "Keep this scan working for you",
     "signedOutSearches": "Save searches (\"remote healthcare\") and see how many new postings match since you last looked",
     "signedOutTracker": "Bookmark jobs and your application tracker fills itself — fit scores included",
     "signedOutKeeps": "After you sign in, your account page offers to save this CV",
-    "signedOutCta": "Create a free account"
+    "signedOutCta": "Create a free account",
+    "defaultLabelScored": "{{date}} — scored {{score}}",
+    "untitled": "Untitled version",
+    "savedTitle": "Version saved",
+    "savedBody": "Find it under <account>your account</account> — tag your applications with it to track which version gets interviews. Delete it any time.",
+    "saveTitle": "Save this CV version",
+    "saving": "Saving…",
+    "saveButton": "Save version",
+    "saveFailed": "Couldn't save this version. Please try again."
   },
   "writingRefusal": {
     "daily": "You've used today's writing allowance. You can make more after {{when}}; what you made so far is saved.",
@@ -6012,7 +6276,7 @@
     "sentence": "Every posting is read from the hiring system that published it — an employer's own, a staffing agency's (labelled as one) or the federal government's listing site — never copied from another job board."
   },
   "entryLevelIndex": {
-    "leadersHeading": "Where a beginner has the best chance right now — ranked by share",
+    "leadersHeading": "Boards with the largest early-career share right now",
     "totalCaption": "live entry-level openings right now"
   },
   "aboutPage": {
@@ -6175,5 +6439,246 @@
       "minor_one": "{{count}} minor",
       "minor_other": "{{count}} minor"
     }
+  },
+  "edgeErrors": {
+    "rateLimited": {
+      "title": "Rate limit reached",
+      "description": "You've made too many requests. Please wait a few minutes and try again."
+    },
+    "aiUnavailable": {
+      "title": "AI service busy",
+      "description": "Our AI service is temporarily unavailable. Please try again in a moment."
+    },
+    "serviceUnavailable": {
+      "title": "Service unavailable",
+      "description": "The service is temporarily unavailable. Please try again shortly."
+    },
+    "paymentRequired": {
+      "title": "Payment required",
+      "description": "Please complete payment to access this feature."
+    },
+    "sessionUsed": {
+      "title": "Session expired",
+      "description": "This purchase session has already been used. Please contact support if you need help."
+    },
+    "invalidInput": {
+      "title": "Invalid input",
+      "description": "Please check your input and try again."
+    },
+    "aiTimeout": {
+      "title": "AI timeout",
+      "description": "The AI took longer than expected. This usually works on a retry—click the button below to try again."
+    },
+    "aiBusy": {
+      "title": "AI busy",
+      "description": "Our AI service is handling high demand. Please wait a moment and try again."
+    },
+    "aiOutage": {
+      "title": "AI service busy",
+      "description": "Our AI service can't take requests right now. This is on our side, not a problem with your payment. Please try again in a few minutes."
+    },
+    "busyShort": {
+      "title": "Busy right now",
+      "description": "This is on our side, not a limit you reached. Please try again in a few minutes."
+    },
+    "busyLong": {
+      "title": "Too busy for now",
+      "description": "This tool has had too many requests for now. Please try again later."
+    },
+    "status400": {
+      "title": "Invalid request",
+      "description": "There was a problem with your request. Please check your input and try again."
+    },
+    "status401": {
+      "title": "Authentication required",
+      "description": "Please verify your purchase or log in to continue."
+    },
+    "status403": {
+      "title": "Access denied",
+      "description": "You don't have permission to access this resource."
+    },
+    "status404": {
+      "title": "Not found",
+      "description": "The requested resource was not found."
+    },
+    "status409": {
+      "title": "Already processed",
+      "description": "This request has already been processed."
+    },
+    "status422": {
+      "title": "Couldn't process that",
+      "description": "We couldn't process what was sent. If it was a file, try a .docx, or paste your CV text instead."
+    },
+    "status429": {
+      "title": "Too many requests",
+      "description": "You've hit the hourly limit. Please try again later, or paste your CV text instead."
+    },
+    "status500": {
+      "title": "Server error",
+      "description": "Something went wrong on our end. Please try again."
+    },
+    "status502": {
+      "title": "Service unavailable",
+      "description": "Our service is temporarily unavailable. Please try again in a moment."
+    },
+    "status503": {
+      "title": "Service busy",
+      "description": "Our AI service is currently busy. Please try again in a few moments."
+    },
+    "status504": {
+      "title": "AI response timeout",
+      "description": "The AI took longer than expected to respond. This usually works on a retry—please try again."
+    },
+    "unknown": {
+      "title": "Something went wrong",
+      "description": "An unexpected error occurred. Please try again."
+    },
+    "network": {
+      "title": "Connection error",
+      "description": "Unable to connect to the server. Please check your internet connection and try again."
+    },
+    "relay": {
+      "title": "Service error",
+      "description": "There was a problem connecting to our service. Please try again."
+    },
+    "non2xx": {
+      "title": "Request failed",
+      "description": "The request could not be completed. Please try again."
+    },
+    "plain": {
+      "title": "Error"
+    }
+  },
+  "agentControls": {
+    "saveError": "Couldn't save that — please try again.",
+    "blocklist": {
+      "title": "Never apply to these employers",
+      "help": "Add your current employer first. The agent will skip every posting from these companies, and it matches the name however it is capitalised.",
+      "placeholder": "Company name",
+      "remove": "Remove {{name}}"
+    },
+    "add": "Add",
+    "pause": {
+      "title": "Pause, with a date it comes back",
+      "active": "Paused until {{when}}. It resumes on its own — nothing to remember.",
+      "help": "Going on holiday, or interviewing somewhere already? Pause it and it switches itself back on.",
+      "resumeNow": "Resume now",
+      "1w": "1 week",
+      "2w": "2 weeks",
+      "1m": "1 month"
+    },
+    "cooldown": {
+      "title": "Days between applications to the same employer",
+      "help": "Stops several applications landing on one recruiter's desk in a week. 0 turns it off."
+    }
+  },
+  "agentNight": {
+    "title": "Since yesterday",
+    "sent": "applied",
+    "waiting": "waiting for you",
+    "unconfirmed": "sent but unconfirmed",
+    "skipped": "skipped",
+    "ourFault": "On us:"
+  },
+  "agent": {
+    "reach": {
+      "title": "Where the agent can apply for you",
+      "body": "It submits automatically to {{drivable}} of the {{total}} postings on the board ({{pct}}%). The rest put bot protection on their application form, so the agent prepares everything and you press submit.",
+      "vendors": "Auto-submits on: {{vendors}}. Counted from the live board, not an estimate.",
+      "vendorsCount": "Auto-submits on {{n}} application systems. Counted from the live board, not an estimate."
+    }
+  },
+  "agentSetup": {
+    "profile": {
+      "title": "Upload your CV",
+      "why": "That is the whole of setup. We read your name and contact details straight off it, and ask about anything else only when a form actually needs it."
+    },
+    "exclusions": {
+      "title": "Optional: name employers to skip",
+      "why": "Your current employer above all. Worth a moment now — it is the one thing that cannot be undone afterwards."
+    },
+    "mandate": {
+      "title": "Tell it what you're looking for",
+      "why": "Job titles, location and how many a day. Start with one a day until you've seen its work."
+    },
+    "title": "Two things before it can start",
+    "progress": "{{done}} of {{total}}",
+    "continue": "Continue",
+    "howItWorks": "What happens after this →"
+  },
+  "receipt": {
+    "title": "What we submitted for you",
+    "noRecord": "This application was submitted before we started keeping per-field records, so we can't show the exact wording.",
+    "changedAtSend": "updated at send time (prepared: “{{was}}”)",
+    "evidence": "The employer's confirmation",
+    "noEvidence": "The form accepted this but returned no confirmation text we could capture.",
+    "via": "Submitted via {{via}}."
+  },
+  "morningQueue": {
+    "qPlaceholder": "Product Manager, Programme Manager",
+    "locPlaceholder": "London, Manchester, Remote"
+  },
+  "fitCheck": {
+    "title": "Your fit for this job",
+    "subtitle": "{{title}} at {{company}}",
+    "finding": "Finding your CV…",
+    "reading": "Reading your CV…",
+    "scoring": "Scoring your CV against this posting…",
+    "have": "You already have",
+    "missing": "Add to compete, if you have them",
+    "noneMatched": "None of this posting's keywords are in your CV yet.",
+    "unscoredResume": "The scorer recognised no skill or tool in your CV (it reads English keywords only), so there was nothing to compare. Try another file, or the full report.",
+    "unscoredTerms": "We hold this posting's description, but the scorer recognised no skill or tool in it (it reads English keywords only). That is no score, not a low one.",
+    "unscoredNoDescription": "We couldn't get this job's description. Open the posting, copy its description and paste it below.",
+    "stillAsking": "Still getting this job's description…",
+    "limitedHour": "You've used this hour's free fit checks. They come back within the hour; the full report still works now.",
+    "limitedDay": "You've used today's free fit checks. They come back within a day; the full report still works now.",
+    "limitedHourAt": "You've used this hour's free fit checks. They come back by {{time}}; the full report still works now.",
+    "limitedDayAt": "You've used today's free fit checks. They come back by {{time}}; the full report still works now.",
+    "failed": "We couldn't score this just now. That's on our side, not your CV.",
+    "failedOffline": "You're offline. We'll score it when you're back online.",
+    "failedSlow": "That took too long, probably a slow connection. Try again.",
+    "retry": "Try again",
+    "tailor": "Tailor my CV for this",
+    "tailorNote": "Never invents experience.",
+    "tailorNoteSignedOut": "Free with an account. Never invents experience.",
+    "fullReport": "Full report",
+    "fullReportFailed": "We couldn't load this posting's description for the full report. Open it on the employer's site and paste it into the scanner.",
+    "otherResume": "Use a different CV",
+    "needTitle": "Add your CV once",
+    "needBody": "We'll score this job now, and every job on the board after it.",
+    "chooseFile": "Choose your CV file",
+    "dropHint": "or drop a PDF, Word (.docx) or text file here",
+    "linkedin": "Have a LinkedIn profile? On LinkedIn open your profile → More → Save to PDF, then drop that PDF here.",
+    "pasteToggle": "Or paste your CV text",
+    "pasteLabel": "Your CV text",
+    "pastePlaceholder": "Paste your CV here",
+    "pasteUse": "Score this job",
+    "privacy": "Used only to score jobs, and kept in this tab unless you choose to keep it.",
+    "privacyKept": "Used only to score jobs. Kept in this browser for {{days}} days so you add it once; Forget it any time.",
+    "tooShortTitle": "Not enough text",
+    "tooShort": "We need more of your CV to score against. Paste the whole thing, or choose the file.",
+    "signInTitle": "Sign in to tailor your CV",
+    "signInBody": "It's free. You'll come straight back to this posting and the tailoring starts.",
+    "addedBoard": "Your CV is in: every job on the board now shows your fit, and Check fit is one click.",
+    "addedPage": "Check fit is now one click on every job.",
+    "reportLoadedTitle": "Your CV and this posting are loaded",
+    "reportLoaded": "{{title}} at {{company}}: run the scan for the full report against this posting.",
+    "keep": "Keep it for next time",
+    "keepDeviceNote": "Stays in this browser for {{days}} days. Forget it any time.",
+    "keepAccountNote": "Saves it as your account's matching CV.",
+    "forgetResume": "Forget my CV",
+    "keptAccount": "Saved to your account. Every device scores with it.",
+    "keepFailed": "That didn't save. Your CV is still here for this tab; try again.",
+    "keepFailedTitle": "Your CV didn't save to your account",
+    "addedBoardLater": "Close this: every job now shows your fit.",
+    "openPosting": "Open the posting",
+    "newTab": "(opens in a new tab)",
+    "pasteDescLabel": "Paste its description",
+    "pasteDescPlaceholder": "Paste the job description here",
+    "pasteDescShort": "That's too short for a job description. Paste all of it.",
+    "pasteDescScore": "Score it",
+    "captionNoDescription": "We don't hold this posting's description: paste it from the employer's page and it's scored at once.",
+    "paneLimit": "The list's free scoring is used up for now. Check fit still scores this one."
   }
 }

@@ -18,6 +18,8 @@
  *   runLaneTakes, runDeepLane, runCompose — the lane sizes at a shed level,
  *               the deep lane's selection block, and the composed slice, so a
  *               test can run a whole slice through runGate (n426).
+ *   runWaitLane — the oversize board a cold slice streams first (CAP-8's
+ *               waiting board, from the registry) and the slice it heads.
  *
  * A miss throws: the code moved, and the harness must be re-pointed on
  * purpose rather than pass on nothing.
@@ -27,10 +29,11 @@ import { resolve } from "node:path";
 import { transformSync } from "esbuild";
 import { startGate } from "../../../supabase/functions/job-board/start-gate";
 import { lightReread, lightRereadStats, type LightRereadStats } from "../../../supabase/functions/job-board/light-reread";
-import { noteOversize, type OversizeEntry } from "../../../supabase/functions/job-board/oversize-registry";
+import { nextWaiting, noteOversize, type OversizeEntry } from "../../../supabase/functions/job-board/oversize-registry";
 import { cursorAfterFailure } from "../../../supabase/functions/job-board/read-window";
 import { selectDeepLane } from "../../../supabase/functions/job-board/deep-lane";
 import { STALE_PER_SLICE } from "../../../supabase/functions/job-board/stale-lane";
+import { outageGate, outageKindOf, type OutageRead } from "../../../supabase/functions/job-board/vendor-outage";
 
 export const INDEX_PATH = resolve(__dirname, "../../../supabase/functions/job-board/index.ts");
 const RAW = (): string => readFileSync(INDEX_PATH, "utf8");
@@ -50,6 +53,13 @@ const compile = (ts: string, params: string[]) => {
     throw new Error(`the lifted source does not compile (${e instanceof Error ? e.message : String(e)})\n--- lifted ---\n${ts}`);
   }
   return new Function(...params, `${js}\nreturn __run;`);
+};
+
+/** WORKABLE_OVERSIZE_HELD as index.ts spells it (D7). */
+export const workableHeld = (): Set<string> => {
+  const m = RAW().match(/^const WORKABLE_OVERSIZE_HELD: ReadonlySet<string> = new Set\(\[([^\]]*)\]\);/m);
+  if (!m) throw new Error("const WORKABLE_OVERSIZE_HELD not found at the top level of index.ts");
+  return new Set([...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]));
 };
 
 /** Live values of index.ts's own constants, read off the source. */
@@ -80,6 +90,8 @@ export interface GateEnv {
   inHotPhase?: boolean;
   /** Loop turns to run before giving up (default 1). A deferral or a yield ends a turn; a start ends the run. */
   turns?: number;
+  /** Vendors OUT at the slice's start (breaker-1219): one sample board each, the rest held. */
+  outVendors?: string[];
 }
 export interface GateOut {
   /** The board the turn started, or null when it deferred, skipped, yielded or found the queue empty. */
@@ -94,6 +106,8 @@ export interface GateOut {
   baseAttempted: number;
   /** Board keys started or skipped as dormant, the run's turns included. */
   consumed: string[];
+  /** Board keys held unread because their vendor is OUT (breaker-1219). */
+  held: string[];
   /** The worker left the loop (the queue was empty), as opposed to moving on to its next turn. */
   exited: boolean;
 }
@@ -106,6 +120,7 @@ export function runGate(env: GateEnv): Promise<GateOut> {
     "env", "queue", "skipTokens", "boardKeyOf", "yieldsByToken", "YIELD_SPIN_LIMIT", "budgetSkipped", "setTimeout",
     "inHotPhase", "deepTokens", "CAPPED_VISIT_VENDORS", "MAX_POSTINGS_PER_VISIT", "COLD_BOARD_RESERVE", "baseTokens",
     "baseConsumed", "startGate", "SLICE_POSTING_BUDGET", "sliceWallStart", "SLICE_WALL_BUDGET_MS", "memStamp", "HEAP_SOFT_LIMIT_MB", "boardBudget",
+    "outGate", "outageHeld", "outageReads", "outageKindOf",
   ];
   const run = compile(`async function __run() {
     let fetchedInSlice = env.fetchedInSlice, inFlightReserve = env.inFlightReserve, boardsDone = env.boardsDone, baseAttempted = env.baseAttempted;
@@ -121,6 +136,7 @@ export function runGate(env: GateEnv): Promise<GateOut> {
   const deferred: string[] = [];
   const waitedMs: number[] = [];
   const consumed = new Set<string>(env.consumed ?? []);
+  const held = new Set<string>();
   const first = env.queue[0];
   const yields = new Map<string, number>(first && env.spinsSoFar ? [[first.token, env.spinsSoFar]] : []);
   const scope: Record<string, unknown> = {
@@ -146,11 +162,15 @@ export function runGate(env: GateEnv): Promise<GateOut> {
     memStamp: () => ("heapMb" in env ? (env.heapMb === undefined ? {} : { heapMb: env.heapMb }) : { heapMb: 40 }),
     HEAP_SOFT_LIMIT_MB: constOf("HEAP_SOFT_LIMIT_MB"),
     boardBudget: env.boardBudget ?? constOf("MAX_BOARDS_PER_SLICE"),
+    outGate: outageGate(new Set(env.outVendors ?? [])),
+    outageHeld: held,
+    outageReads: [] as OutageRead[],
+    outageKindOf,
   };
-  return (run(...names.map((n) => scope[n])) as () => Promise<Omit<GateOut, "deferred" | "queue" | "waitedMs"> | undefined>)().then((o) => ({
+  return (run(...names.map((n) => scope[n])) as () => Promise<Omit<GateOut, "deferred" | "queue" | "waitedMs" | "held"> | undefined>)().then((o) => ({
     started: null, sizeStopped: false, wallStopped: false, heapStopped: false, baseAttempted: env.baseAttempted ?? 0, exited: true,
     ...(o ?? {}),
-    deferred, queue: queue.map((b) => b.token), waitedMs, consumed: [...consumed],
+    deferred, queue: queue.map((b) => b.token), waitedMs, consumed: [...consumed], held: [...held],
   }));
 }
 
@@ -179,6 +199,22 @@ export interface VisitEnv {
   slimSpecs?: Record<string, unknown>;
   /** What the streamed read (readOversizeBoard) answers, told whether the board is light when it starts. */
   stream?: (call: { light: boolean }) => Read;
+  /** The slice is in its hot phase (CAP-8: no streamed read then). */
+  hot?: boolean;
+  /** Streamed reads this slice has already made (CAP-8: one at most). */
+  streamedBefore?: number;
+  /** Workable details=false reads this slice has already made (D7: one at most). */
+  bareBefore?: number;
+  /** The heap the preflight reads (default 40 MB). */
+  heapMb?: number;
+  /** How long the slice has run when the visit starts (default 1 s): CAP-8's and D7's clock. */
+  elapsedMs?: number;
+  /** The registry before the visit (default empty). */
+  registry?: Map<string, OversizeEntry>;
+  /** What the Workable details=false read (readWorkableBare, D7) answers. */
+  bare?: () => Read;
+  /** WORKABLE_OVERSIZE_HELD as the span sees it (default: the shipped set). */
+  held?: ReadonlySet<string>;
 }
 export interface VisitOut {
   r: Read;
@@ -186,6 +222,14 @@ export interface VisitOut {
   fetchCalls: Array<{ light: boolean; startOffset: number; reserveDuring: number }>;
   /** Each streamed read: whether the board was light (so its list URL the light one) and the reservation during it. */
   streamCalls: Array<{ light: boolean; reserveDuring: number }>;
+  /** Each Workable details=false read (D7) and the reservation during it. */
+  bareCalls: Array<{ token: string; reserveDuring: number }>;
+  /** The slice's streamed-read count after the visit (CAP-8). */
+  streamed: number;
+  /** The slice's details=false read count after the visit (D7). */
+  bare: number;
+  /** Boards the vendor refused for load this visit (BB-09). */
+  rateLimited: string[];
   enrolCalls: number;
   light: boolean;
   fetchedInSlice: number;
@@ -198,11 +242,15 @@ export interface VisitOut {
   registry: Map<string, OversizeEntry>;
   gateAsked: unknown[];
   stats: LightRereadStats;
+  /** Age-band visits the span recorded (a base-slice board only; a failed read records null bands). */
+  agedVisits: Array<{ key: string; source: string; hot: boolean; bands: unknown }>;
+  /** What the visit told the vendor-outage breaker (breaker-1219): ok, and the failure it named. */
+  outageNotes: Array<{ ok: boolean; why: string }>;
 }
 
 export async function runVisit(env: VisitEnv): Promise<VisitOut> {
   const raw = RAW();
-  const fetchAt = raw.indexOf("r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0);");
+  const fetchAt = raw.indexOf("r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0, wdParts);");
   if (fetchAt < 0) throw new Error("the worker's first fetch moved — re-point this harness");
   const release = "finally { inFlightReserve -= reserve; }";
   const startAt = raw.indexOf(release, fetchAt);
@@ -214,7 +262,8 @@ export async function runVisit(env: VisitEnv): Promise<VisitOut> {
     "lightRereadDone", "lightStats", "SLIM_SPECS", "sliceWallStart", "STREAM_READ_BUDGET_MS", "SLICE_WALL_BUDGET_MS", "memStamp",
     "HEAP_SOFT_LIMIT_MB", "readOversizeBoard", "freshCutoffMs", "breadcrumb", "deepLane", "deepTokens", "oversized", "noteOversize",
     "OVERSIZE_BOARDS", "SHARED_TOKENS", "budgetSkipped", "failed", "waitUntil", "boardFailures", "boardKeyOf", "cursorAfterFailure",
-    "deepCursors", "baseTokens",
+    "deepCursors", "baseTokens", "inHotPhase", "sliceReads", "SLIM_ELEMENT_BYTES", "SLIM_RETAINED_BYTES", "WORKABLE_OVERSIZE_HELD",
+    "readWorkableBare", "MAX_RESPONSE_BYTES", "tallied", "agedVisits", "noteRead",
   ];
   const run = compile(`async function __run() {
     let r = env.r, failReason = env.failReason, inFlightReserve = env.inFlightReserve, fetchedInSlice = 0, boardsDone = 0;
@@ -230,10 +279,14 @@ export async function runVisit(env: VisitEnv): Promise<VisitOut> {
   const lightSet = new Set<string>(env.lightAtStart ? [key] : []);
   const fetchCalls: VisitOut["fetchCalls"] = [];
   const streamCalls: VisitOut["streamCalls"] = [];
+  const bareCalls: VisitOut["bareCalls"] = [];
+  const sliceReads = { streamed: env.streamedBefore ?? 0, bare: env.bareBefore ?? 0, rateLimited: [] as string[], rawNoRows: [] as string[], srPartial: [] as string[] };
   let enrolCalls = 0;
   const gateAsked: unknown[] = [];
-  const registry = new Map<string, OversizeEntry>();
+  const registry = env.registry ?? new Map<string, OversizeEntry>();
   const deferred: string[] = [], oversized: string[] = [], failed: string[] = [];
+  const agedVisits: VisitOut["agedVisits"] = [];
+  const outageNotes: VisitOut["outageNotes"] = [];
   const stats = env.stats ?? lightRereadStats();
   const inner: { r: Read; failReason: string; inFlightReserve: number; baseAttempted: number; reserveNow?: () => number } = {
     r: env.firstRead ?? null, failReason: env.failReason, inFlightReserve: env.inFlightReserve ?? 7, baseAttempted: env.baseAttempted ?? 0,
@@ -263,10 +316,10 @@ export async function runVisit(env: VisitEnv): Promise<VisitOut> {
     lightRereadDone: env.done ?? new Set<string>(),
     lightStats: stats,
     SLIM_SPECS: env.slimSpecs ?? {},
-    sliceWallStart: Date.now() - 1_000,
+    sliceWallStart: Date.now() - (env.elapsedMs ?? 1_000),
     STREAM_READ_BUDGET_MS: constOf("STREAM_READ_BUDGET_MS"),
     SLICE_WALL_BUDGET_MS: constOf("SLICE_WALL_BUDGET_MS"),
-    memStamp: () => ({ heapMb: 40 }),
+    memStamp: () => ({ heapMb: env.heapMb ?? 40 }),
     HEAP_SOFT_LIMIT_MB: constOf("HEAP_SOFT_LIMIT_MB"),
     readOversizeBoard: async (b: Board) => {
       const light = lightSet.has(`${b.source}:${b.token}`);
@@ -289,9 +342,22 @@ export async function runVisit(env: VisitEnv): Promise<VisitOut> {
     cursorAfterFailure,
     deepCursors: new Map<string, number>(),
     baseTokens: new Set(env.base ? [s.token] : []),
+    inHotPhase: env.hot ?? false,
+    sliceReads,
+    SLIM_ELEMENT_BYTES: constOf("SLIM_ELEMENT_BYTES"),
+    SLIM_RETAINED_BYTES: constOf("SLIM_RETAINED_BYTES"),
+    WORKABLE_OVERSIZE_HELD: env.held ?? workableHeld(),
+    readWorkableBare: async (b: Board) => {
+      bareCalls.push({ token: b.token, reserveDuring: inner.reserveNow!() });
+      return env.bare ? env.bare() : null;
+    },
+    MAX_RESPONSE_BYTES: constOf("MAX_RESPONSE_BYTES"),
+    tallied: () => env.base ?? false,
+    agedVisits,
+    noteRead: (ok: boolean, why = "") => { outageNotes.push({ ok, why }); },
   };
   const out = await (run(...names.map((n) => scope[n])) as () => Promise<{ r: Read; failReason: string; inFlightReserve: number; fetchedInSlice: number; boardsDone: number; baseAttempted: number }>)();
-  return { ...out, fetchCalls, streamCalls, enrolCalls, light: lightSet.has(key), deferred, oversized, failed, registry, gateAsked, stats };
+  return { ...out, fetchCalls, streamCalls, bareCalls, streamed: sliceReads.streamed, bare: sliceReads.bare, rateLimited: sliceReads.rateLimited, enrolCalls, light: lightSet.has(key), deferred, oversized, failed, registry, gateAsked, stats, agedVisits, outageNotes };
 }
 
 // ── lanes ───────────────────────────────────────────────────────────────────
@@ -364,12 +430,34 @@ function runDeepLaneWith(run: ReturnType<typeof compile>, names: string[], env: 
   return (run(...names.map((n) => scope[n])) as () => DeepLaneOut)();
 }
 
-export interface Lanes<T> { demand: T[]; bootstrap: T[]; retry: T[]; stale: T[]; deep: T[]; base: T[] }
+export interface Lanes<T> { demand: T[]; bootstrap: T[]; retry: T[]; stale: T[]; deep: T[]; base: T[]; wait?: T[] }
 
-/** The shipped slice composition over the given lanes. */
+/** The shipped slice composition over the given lanes (the waiting oversize board, if any, first). */
 export function runCompose<T>(lanes: Lanes<T>): T[] {
   const stmt = between(RAW(), "const slice = [", "];", "the slice composition", true);
-  const names = ["demandBoards", "bootstrapBoards", "retryBoards", "staleBoards", "deepBoards", "baseSlice"];
+  const names = ["waitBoards", "demandBoards", "bootstrapBoards", "retryBoards", "staleBoards", "deepBoards", "baseSlice"];
   const run = compile(`function __run() {\n    ${stmt}\n    return slice;\n  }`, names);
-  return (run(lanes.demand, lanes.bootstrap, lanes.retry, lanes.stale, lanes.deep, lanes.base) as () => T[])();
+  return (run(lanes.wait ?? [], lanes.demand, lanes.bootstrap, lanes.retry, lanes.stale, lanes.deep, lanes.base) as () => T[])();
+}
+
+export interface WaitLaneEnv<T extends Board> {
+  inHotPhase: boolean;
+  registry: Map<string, OversizeEntry>;
+  catalogue: T[];
+  lanes: Lanes<T>;
+}
+
+/** The shipped wait lane: the board a cold slice streams first, from the registry, and the slice it composes. */
+export function runWaitLane<T extends Board>(env: WaitLaneEnv<T>): { waitKey: string | null; slice: T[] } {
+  const span = between(RAW(), "const waitKey = ", "const startIso = ", "the wait lane and the slice composition");
+  const names = ["inHotPhase", "nextWaiting", "OVERSIZE_BOARDS", "demandBoards", "bootstrapBoards", "retryBoards", "staleBoards", "deepBoards", "baseSlice", "boardKeyOf", "boardByKey"];
+  const run = compile(`function __run() {\n    ${span}\n    return { waitKey, slice };\n  }`, names);
+  const byKey = new Map(env.catalogue.map((b) => [b.token, b]));
+  const scope: Record<string, unknown> = {
+    inHotPhase: env.inHotPhase, nextWaiting, OVERSIZE_BOARDS: env.registry,
+    demandBoards: env.lanes.demand, bootstrapBoards: env.lanes.bootstrap, retryBoards: env.lanes.retry, staleBoards: env.lanes.stale,
+    deepBoards: env.lanes.deep, baseSlice: env.lanes.base,
+    boardKeyOf: (b: Board) => b.token, boardByKey: (k: string) => byKey.get(k),
+  };
+  return (run(...names.map((n) => scope[n])) as () => { waitKey: string | null; slice: T[] })();
 }

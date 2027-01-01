@@ -21,7 +21,7 @@
     },
     "before": {
       "h2": "Antes de comprar",
-      "finalBody": "Sin reembolsos, salvo cuando la ley exija uno. ¿No te convence un resultado de pago? Responde a tu recibo y lo hacemos de nuevo, gratis.",
+      "finalBody": "Sin reembolsos, salvo cuando la ley exija uno. ¿No te convence un resultado de pago? Escribe a {{support}} y lo revisamos.",
       "renewalTitle": "Pro: dólares estadounidenses, se renueva cada mes.",
       "renewalBody": "Pro se cobra en dólares estadounidenses y se renueva cada mes por {{proPrice}} hasta que lo canceles, y aceptas la renovación con una casilla aparte antes del pago. El Análisis completo es un solo pago que nunca se renueva, con su precio en dólares estadounidenses, y se cobra por un valor similar en la moneda de la zona horaria de tu dispositivo cuando reconocemos esa zona y admitimos su moneda o, si no, en dólares estadounidenses."
     },
@@ -145,6 +145,7 @@
       "writingFree": "{{perDay}} de cada al día",
       "writingPro": "{{perDay}} de cada al día, {{perMonth}} al mes",
       "faEach": "{{price}} cada uno",
+      "faProCapped": "Incluido: {{perDay}} al día, {{perMonth}} al mes",
       "faNotOnSale": "Aún no está a la venta",
       "sharedAllowance": "Cupo diario compartido",
       "codeSearch": "Cupo compartido, o {{perDay}} al día con una clave gratuita",
@@ -156,7 +157,7 @@
     "faq": {
       "h2": "Preguntas antes de pagar",
       "refundQ": "¿Puedo obtener un reembolso?",
-      "refundA": "No. Todas las ventas son finales, salvo cuando la ley exija un reembolso. Si no te convence un resultado de pago, responde a tu recibo y lo hacemos de nuevo sin coste, como dicen nuestros Términos.",
+      "refundA": "No. Todas las ventas son finales, salvo cuando la ley exija un reembolso, como dicen nuestros Términos. Si no te convence un resultado de pago, escribe a {{support}} y lo revisamos.",
       "fitQ": "¿Necesito una cuenta para comprobar mi ajuste?",
       "fitA": "No. El ajuste es gratis con o sin cuenta. Sin sesión, usa el currículum que analizaste o soltaste en el tablón, en este navegador. Con una cuenta gratuita, tu currículum guardado funciona en cualquier dispositivo. El ajuste es una coincidencia de palabras: muestra qué términos de una oferta usa tu currículum. No predice entrevistas ni ofertas de trabajo.",
       "packageQ": "¿Qué es un paquete?",

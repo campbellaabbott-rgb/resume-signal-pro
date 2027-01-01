@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1358-export-interface-rekickinput
+// Rationale: docs/job-board-index-notes.md#n1358
 
 export interface RekickInput {
   /** Date.now() of the evaluation. */
@@ -26,7 +26,7 @@ export interface RekickInput {
 export type RekickDecision =
   /** Nothing has ever pulsed: nothing to judge, and the cron owns first light. */
   | "no_pulse"
-  /** chain_kick.outcome === 'continued' and no pulse has landed since — never fires here, however old the pulse. */
+  /** chain_kick.outcome === 'continued', no pulse has landed since, and the stamp is inside thresholdMs (HB-1). */
   | "chain_alive"
   /** The freshest pulse is inside 2 x coldEmaMs + sliceLockMs — a slow board or a tail, not a death. */
   | "within_window"
@@ -53,11 +53,7 @@ export interface RekickVerdict {
 
 const parse = (v: unknown): number => (typeof v === "string" ? Date.parse(v) : NaN);
 
-/**
- * Decide whether the chain is dead enough to re-kick. Pure; the same inputs
- * give the same verdict. `decision === "rekick"` is the ONLY value on which
- * index.ts sends anything.
- */
+// Rationale: docs/job-board-index-notes.md#n2064
 export function decideRekick(input: RekickInput): RekickVerdict {
   const coldEma = Number(input.coldEmaMs);
   const thresholdMs = 2 * (Number.isFinite(coldEma) && coldEma > 0 ? coldEma : 0) + input.sliceLockMs;
@@ -78,14 +74,13 @@ export function decideRekick(input: RekickInput): RekickVerdict {
   }
   const pulseAgeMs = input.now - pulseMs;
 
-  // 'continued' proves the chain alive only while nothing has pulsed since it
-  // was stamped. An unparseable stamp time is read conservatively, as "not
-  // superseded": the never-fire holds when the row cannot say.
+  // Rationale: docs/job-board-index-notes.md#n2065
   let stampSuperseded = false;
   if (chainOutcome === "continued") {
     const chainMs = parse(input.chainAt);
     stampSuperseded = Number.isFinite(chainMs) && pulseMs > chainMs;
-    if (!stampSuperseded) return { decision: "chain_alive", pulseAgeMs, pulse, thresholdMs, chainOutcome, stampSuperseded };
+    // HB-1: a stamp older than the threshold proves nothing; the child it named never pulsed.
+    if (!stampSuperseded && !(input.now - chainMs > thresholdMs)) return { decision: "chain_alive", pulseAgeMs, pulse, thresholdMs, chainOutcome, stampSuperseded };
   }
   if (pulseAgeMs <= thresholdMs) return { decision: "within_window", pulseAgeMs, pulse, thresholdMs, chainOutcome, stampSuperseded };
   const wdMs = parse(input.watchdogAt);

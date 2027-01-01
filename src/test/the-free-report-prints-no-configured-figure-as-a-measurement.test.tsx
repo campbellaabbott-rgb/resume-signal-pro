@@ -262,8 +262,12 @@ const BANNED_SOURCE_PROSE: RegExp[] = [
 /* 1. The locales                                                      */
 /* ------------------------------------------------------------------ */
 
-/** Namespaces the report shares with other pages: only the keys it uses are its strings. */
-const SHARED_NAMESPACES = new Set(["common", "auth", "jobsPage", "uploader", "purchaseTerms", "checkoutGate"]);
+/**
+ * Namespaces the report shares with other pages: only the keys it uses are its
+ * strings. The account page's namespace is the account's; the report's
+ * save-a-version box borrows its one key for naming a version (SH-07).
+ */
+const SHARED_NAMESPACES = new Set(["common", "auth", "jobsPage", "uploader", "purchaseTerms", "checkoutGate", "accountPage"]);
 
 function keysUsed(): { whole: Set<string>; exact: Set<string> } {
   const whole = new Set<string>();
@@ -418,12 +422,16 @@ describe("the report's modules", () => {
     // The downloadable summary printed "→ 83 after fixes" and each step's
     // "~15 min, +5 pts" with no basis, the same fixed amounts the page now
     // calls a rough guide (the review of 2026-10-27, finding 7).
+    // The summary's lines are the reader's language now (free-scan-page lane,
+    // 2026-11-12): the projection is the shard's freeScanPage.pdf.projected.
     const code = codeOf(read(ENTRY));
-    const pdf = code.slice(code.indexOf("line(`ATS Score: ${atsScoreEstimate}/100"), code.indexOf("doc.save("));
+    const pdf = code.slice(code.indexOf("add(t('freeScanPage.pdf.title')"), code.indexOf("doc.save("));
     expect(pdf.length, "the PDF block was found").toBeGreaterThan(400);
     expect(pdf).not.toMatch(/\$\{projectedScore\} after fixes`/);
-    expect(pdf).toMatch(/about \$\{projectedScore\} after fixes, a rough guide/);
-    expect(pdf).toMatch(/fixRoadmap\.steps\.forEach\([^\n]*\n\s*line\(FIX_PLAN_BASIS\b/);
+    expect(pdf).toMatch(/t\('freeScanPage\.pdf\.projected', \{ score: projectedScore \}\)/);
+    const shard = JSON.parse(read("src/i18n/shards/free-scan-page/en.json")) as { freeScanPage: { pdf: { projected: string } } };
+    expect(shard.freeScanPage.pdf.projected).toMatch(/^about \{\{score\}\} after fixes \(a rough guide\)$/);
+    expect(pdf).toMatch(/fixRoadmap\.steps\.forEach\([^\n]*\n\s*add\(FIX_PLAN_BASIS\b/);
   });
 });
 
@@ -594,6 +602,10 @@ describe("a report whose scan answer carries every configured field", () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     render(<MemoryRouter><FreeKeywordResults {...(props as any)} onReset={() => {}} /></MemoryRouter>);
     const text = document.body.textContent ?? "";
+    // The skills and timeline cards' headings are the reader's language now
+    // (S14X-057): this English render reads them from the shard.
+    const headings = (JSON.parse(read("src/i18n/shards/free-scan-page/en.json")) as { freeScanPage: { report: Record<string, string> } }).freeScanPage.report;
+    const literal = (s: string) => new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     // The report rendered the cards this test is about.
     expect(text).toMatch(/Local standards: Germany/);
     expect(text).toMatch(/Market Intelligence/);
@@ -604,7 +616,7 @@ describe("a report whose scan answer carries every configured field", () => {
       /Avg bullets per role/i, /\b78%/, /\b55%/, /\b85%/, /70%\+/, /15-25%/,
       // The review of 2026-10-27.
       /Keyword Gap Heat Map/, /how often this keyword appears/i, /high demand/i, /Hot skills right now/i,
-      /Rising keywords in job postings/i, /declining in job postings/i, /Skills Freshness\s*\d/, /\d+-second/i, /\b6 seconds\b/i,
+      /Rising keywords in job postings/i, /declining in job postings/i, /Skills Freshness\s*\d/, new RegExp(`${literal(headings.skillsFreshness).source}\\s*\\d`), /\d+-second/i, /\b6 seconds\b/i,
       /flagged by many ATS/i, /recruiters like/i, /screening hundreds/i, /Survives the pile/i, /of the pile/i,
       /Recruiters will skip/i, /rescan should land near/i, /\$141,000/, /Below Market/i, /At Market/i, /Above Market/i,
       /invisible in recruiter searches/i, /hide you from searches/i,
@@ -614,7 +626,7 @@ describe("a report whose scan answer carries every configured field", () => {
     const nodes = textNodes();
     for (const label of ["Very common", "Common", "Occasional"]) expect(nodes, `a node reading "${label}"`).not.toContain(label);
     // The cards those checks are about rendered.
-    for (const card of [/Skills Freshness/, /Employment Timeline/, /First-Glance Screener/, /A Recruiter's First Read/, /Minute Fix Plan/, /What happens if you fix it/, /Your Score Potential/]) {
+    for (const card of [literal(headings.skillsFreshness), literal(headings.employmentTimeline), /First-Glance Screener/, /A Recruiter's First Read/, /Minute Fix Plan/, /What happens if you fix it/, /Your Score Potential/]) {
       expect(text, `the report rendered ${card}`).toMatch(card);
     }
     // The lists and the projections name their basis.

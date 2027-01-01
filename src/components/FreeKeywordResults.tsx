@@ -1,17 +1,18 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { FIX_PLAN_BASIS, marketBasis, skillsBasis } from "@/lib/report-basis";
+import { unsupportedPdfCharacters } from "@/lib/pdf-text-support";
+import { resumeLanguageCode } from "@/lib/scan-fallback";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useConversionTracking } from "@/hooks/use-conversion-tracking";
 import { useABTest } from "@/hooks/use-ab-test";
 import { 
-  Sparkles, ArrowRight, CheckCircle2, Target, Zap, Lock, Mail, Loader2, ListChecks, Award,
+  Sparkles, ArrowRight, CheckCircle2, Target, Zap, Lock, Loader2, ListChecks, Award,
   FileCheck, FileText, AlertTriangle, Type, User, LayoutList, Phone, 
   Trophy, Hash, Pencil, XCircle, CheckCircle, HelpCircle, Briefcase, Download, Apple, X,
   TrendingUp, RefreshCw, Share2, Star, MessageSquare, Lightbulb, Copy, Rocket,
   BarChart3, Shield, Search, Settings2, FileEdit, Send
 } from "lucide-react";
-import { LockedPremiumInsight } from "./LockedPremiumInsight";
 import { ScanOutcomeAsk } from "./ScanOutcomeAsk";
 import { SaveResumeVersion } from "./SaveResumeVersion";
 import { PersonalizedInsights } from "./PersonalizedInsights";
@@ -19,7 +20,6 @@ import { InterviewCoach } from "./InterviewCoach";
 import { useAuth } from "@/contexts/AuthContext";
 import { JobKeywordMatcher } from "./JobKeywordMatcher";
 import { ATSParseSimulator } from "./ATSParseSimulator";
-import { ReturningUserInsights } from "./ReturningUserInsights";
 import { IndustryKeywordSuggestions } from "./IndustryKeywordSuggestions";
 import { RoleKeywordSuggestions } from "./RoleKeywordSuggestions";
 import { analyzeKeywordPresence } from "@/config/industry-keywords";
@@ -33,7 +33,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { getVisitorId } from '@/lib/track-transport';
 import { useToast } from "@/hooks/use-toast";
 import { useScanHistory, generateChecklist } from "@/hooks/use-scan-history";
-import { emailSchema } from "@/lib/security-validation";
 import { InteractiveChecklist } from "./InteractiveChecklist";
 import { ShareableScoreCard } from "./ShareableScoreCard";
 import { ResumeXRay } from "./ResumeXRay";
@@ -50,7 +49,7 @@ import { MetricCardsGrid } from "./scorecard/MetricCardsGrid";
 import { RedFlagsSection, KeywordsSection } from "./scorecard/RedFlagsKeywords";
 import { SectionNav } from "./scorecard/SectionNav";
 import { scoreTone } from "@/lib/score-bands";
-import { isUsableRewrite } from "@/lib/builder-import";
+import { isUsableRewrite, textFingerprint } from "@/lib/builder-import";
 import { fixLabel, isFixCode } from "@/lib/fix-labels";
 import { CollapsibleSection } from "./scorecard/CollapsibleSection";
 import { 
@@ -130,7 +129,7 @@ const MetricTooltip = ({ metricKey }: { metricKey: MetricTooltipKey }) => {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <HelpCircle className="w-3 h-3 text-muted-foreground/50 hover:text-muted-foreground cursor-help transition-colors" />
+        <HelpCircle data-track={`help:${tooltip.title}`} data-track-hover className="w-3 h-3 text-muted-foreground/50 hover:text-muted-foreground cursor-help transition-colors" />
       </TooltipTrigger>
       <TooltipContent side="top" className="max-w-[280px] p-3">
         <p className="font-semibold text-foreground mb-1">{tooltip.title}</p>
@@ -210,6 +209,8 @@ interface RedFlag {
   issue: string;
   impact: string;
   severity?: "critical" | "moderate" | "minor";
+  /** The backup scanner's fixed finding (NB-18): see FALLBACK_CODES. */
+  code?: unknown;
 }
 
 interface ReadabilityScore {
@@ -260,6 +261,8 @@ interface QuickWin {
   impact: "low" | "medium" | "high";
   scoreImpact?: number;
   category?: string;
+  /** The backup scanner's fixed finding (NB-18): see FALLBACK_CODES. */
+  code?: unknown;
 }
 
 interface SampleRewrite {
@@ -401,6 +404,8 @@ export interface FreeKeywordResultsProps {
   industryScoreInsight?: IndustryScoreInsight;
   formatGrade: string;
   formatIssue: string;
+  /** The backup scanner's code for formatIssue (NB-18): see FALLBACK_CODES. */
+  formatIssueCode?: string | null;
   resumeLength: ResumeLength;
   wordCount?: WordCount;
   experienceLevel?: ExperienceLevel;
@@ -512,7 +517,7 @@ export interface FreeKeywordResultsProps {
   // 10 reporting improvements (batch 1)
   scoreBreakdown?: { keywords: number; format: number; quantification: number };
   additionalRewrites?: Array<{ before: string; after: string; improvement: string }>;
-  nextBestAction?: { action: string; why: string; estimatedImpact: string };
+  nextBestAction?: { action: string; why: string; estimatedImpact: string; code?: unknown };
   recruiterFirstPassSummary?: string;
   formatGradeDrivers?: Array<{ driver: string; impact: string }>;
   // 10 reporting improvements (batch 2)
@@ -598,6 +603,63 @@ export interface FreeKeywordResultsProps {
   sourceWasFile?: boolean;
   /** Provenance of keyword expectations: employer's posting, O*NET, or model */
   keywordSource?: { source: 'job_description' | 'onet' | 'model'; occupation?: string; code?: string } | null;
+  /** The résumé's language as the scanner detected it ("de", or {code}). */
+  detectedLanguage?: string | { code?: string } | null;
+  /** The file's email and phone sit only in its page header (RC-S13-036). */
+  contactOnlyInHeader?: boolean;
+  /**
+   * Called just before a sign-in link leaves the report (S14X-019), with what
+   * the reader was about to do, so the page can keep this report and bring
+   * the reader back to it.
+   */
+  onBeforeSignIn?: (intent: 'tailor' | 'interview') => void;
+  /** Open the interview-prep section on mount: a reader back from signing in to use it. */
+  openInterviewPrep?: boolean;
+}
+
+/**
+ * THE BACKUP SCANNER'S FINDINGS IN THE READER'S LANGUAGE (NB-18). When every
+ * model fails, free-keyword-scan writes a report from rules alone, and its
+ * fixed sentences are English whatever the résumé's language; each carries
+ * one of these codes, and the page says it from freeScanPage.fallback.*.
+ */
+export const FALLBACK_CODES = ["automated_review_only", "duty_not_result", "add_numbers", "rewrite_passive_openers", "number_top_three"] as const;
+export type FallbackCode = (typeof FALLBACK_CODES)[number];
+export const isFallbackCode = (v: unknown): v is FallbackCode => typeof v === "string" && (FALLBACK_CODES as readonly string[]).includes(v);
+
+/** One line of the PDF summary: text, size and colour, or a gap in points. */
+export interface SummaryLine { text: string; size: number; bold: boolean; color: [number, number, number]; gap?: number }
+
+/**
+ * The PDF summary as a page for the browser's print dialog, for a summary
+ * jsPDF's built-in fonts cannot draw (NB-7). Every line is escaped.
+ */
+export function summaryPrintHtml(lines: SummaryLine[], lang: string): string {
+  const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
+  const body = lines.map((l) => (l.gap
+    ? `<div style="height:${l.gap}pt"></div>`
+    : `<p style="margin:0 0 4pt;font-size:${l.size}pt;font-weight:${l.bold ? 700 : 400};color:rgb(${l.color.join(",")})">${esc(l.text)}</p>`)).join("");
+  const title = esc(lines.find((l) => !l.gap)?.text ?? "");
+  return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:40pt;color:#282828}</style></head><body>${body}</body></html>`;
+}
+
+/** Opens the browser's print dialog on a page of its own, in a hidden frame. */
+function printSummary(html: string): void {
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.setAttribute("data-summary-print", "true");
+  frame.style.position = "fixed";
+  frame.style.width = "0";
+  frame.style.height = "0";
+  frame.style.border = "0";
+  document.body.appendChild(frame);
+  const doc = frame.contentDocument;
+  if (!doc || !frame.contentWindow) { frame.remove(); return; }
+  doc.open();
+  doc.write(html);
+  doc.close();
+  try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch { /* a browser without print */ }
+  setTimeout(() => frame.remove(), 60_000);
 }
 
 export function FreeKeywordResults({
@@ -608,6 +670,7 @@ export function FreeKeywordResults({
   industryScoreInsight,
   formatGrade,
   formatIssue,
+  formatIssueCode,
   resumeLength: resumeLengthProp,
   wordCount: wordCountProp,
   experienceLevel: experienceLevelProp,
@@ -719,10 +782,19 @@ export function FreeKeywordResults({
   reportMeta,
   parseQuality,
   scoreBand,
-  hadJobDescription,
   sourceWasFile,
   keywordSource,
+  detectedLanguage,
+  contactOnlyInHeader,
+  onBeforeSignIn,
+  openInterviewPrep,
 }: FreeKeywordResultsProps) {
+  // A résumé the scanner read as another language (NB-6): its English-only
+  // section checks are not shown as findings.
+  const resumeNotEnglish = (() => {
+    const code = resumeLanguageCode(detectedLanguage);
+    return !!code && code !== 'en';
+  })();
   // A null list from the model is an empty list, not a crash: a default
   // parameter applies only to undefined (S11-029).
   const matchingSkills = Array.isArray(matchingSkillsProp) ? matchingSkillsProp : [];
@@ -755,8 +827,8 @@ export function FreeKeywordResults({
   const { variant: contentDepthVariant, trackClick: trackContentDepthConversion } = useABTest('free_content_depth');
   // Diagnostic layout supersedes the gated-content experiment: locked/blurred
   // cards mid-report are interleaved commerce, which the layout decision
-  // rejected. Deep insights render ungated for everyone.
-  const gateDeepInsights = false;
+  // rejected. Deep insights render ungated for everyone, and the locked
+  // branches are deleted (copy audit 2026-12-27).
   void contentDepthVariant;
   // Diagnostic-report layout — promoted from A/B test to the default by owner
   // decision (2026-07-05): findings run uninterrupted, every offer lives in
@@ -764,49 +836,32 @@ export function FreeKeywordResults({
   const diagnosticLayout = true;
   // Strip decorative emoji from headings in the diagnostic variant
   const tone = (s: string) => diagnosticLayout ? s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\s*/gu, '').trim() : s;
-  const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubscribed, setIsSubscribed] = useState(false);
   const { toast } = useToast();
-  const { addScanEntry, setUserEmail, isReturningUser, getLatestScan, getPreviousScan } = useScanHistory();
+  const { addScanEntry, isReturningUser, getLatestScan, getPreviousScan } = useScanHistory();
   const [hasRecordedScan, setHasRecordedScan] = useState(false);
   const [correctedIndustry, setCorrectedIndustry] = useState<string | null>(null);
   const [scanTimestamp] = useState(() => Date.now());
 
   // Use corrected industry if set, otherwise use detected
   const effectiveIndustry = correctedIndustry || industry;
+  // The industry the scan read, in the reader's words, not as a raw id. The
+  // format recommendation was written by the scan for it, and a correction
+  // does not rewrite it, so the format copy names this one, not the
+  // corrected one; the detection note says so (S10-147).
+  const formatIndustry = scanIndustryLabel(industry, t);
   // The ATS score's one set of bands (src/lib/score-bands.ts, S13-019).
   const atsTone = scoreTone(atsScoreEstimate);
 
-  // Real counts for the "Complete Keyword Gap Analysis" upsell card below —
-  // these used to be the same hardcoded marketing copy for every user
-  // ("50+ missing keywords", "12 critical hard skills") regardless of what's
-  // actually in their resume, which is exactly the kind of fake-precision
-  // claim that undercuts trust right in the section meant to convert. Computed
-  // from the same analyzeKeywordPresence() used by IndustryKeywordSuggestions.
-  const realKeywordGapStats = useMemo(() => {
-    if (!resumeText) return null;
-    const analysis = analyzeKeywordPresence(effectiveIndustry, resumeText);
-    if (analysis.missing.length === 0 && analysis.present.length === 0) return null; // No config for this industry
-
-    const byCategory = (category: string) => analysis.missing.filter((k) => k.category === category).length;
-    return {
-      totalMissing: analysis.missing.length,
-      criticalMissing: analysis.missing.filter((k) => k.importance === 'critical').length,
-      technical: byCategory('technical'),
-      certifications: byCategory('certification'),
-      tools: byCategory('tool'),
-      methodology: byCategory('methodology'),
-    };
-  }, [effectiveIndustry, resumeText]);
-
-  // Handle industry correction
-  const handleIndustryChange = (newIndustry: string) => {
+  // Handle industry correction. ONE CORRECTION IS ONE LOGGED ROW (S14X-046):
+  // the industry card's grid (IndustryConfidenceIndicator) logs its own full
+  // row before it calls back here, so a change from the card is not logged a
+  // second time; only the "We read this as" select logs from here.
+  const handleIndustryChange = (newIndustry: string, source: 'select' | 'card' = 'select') => {
     setCorrectedIndustry(newIndustry);
     onIndustryChange?.(newIndustry);
     // Feed the detection feedback loop: recurring detected→corrected pairs
     // surface in the weekly digest and become disambiguation rules.
-    if (industry && newIndustry !== industry) {
+    if (source === 'select' && industry && newIndustry !== industry) {
       supabase.rpc('log_industry_correction' as never, {
         p_detected: industry,
         p_corrected: newIndustry,
@@ -816,7 +871,7 @@ export function FreeKeywordResults({
     }
     toast({
       title: t('freeResults.industryUpdated'),
-      description: t('freeResults.industryUpdatedDescription', { industry: scanIndustryLabel(newIndustry) }),
+      description: t('freeResults.industryUpdatedDescription', { industry: scanIndustryLabel(newIndustry, t) }),
     });
   };
   
@@ -824,8 +879,8 @@ export function FreeKeywordResults({
   // industry card's grid (S13-018): the report re-reads itself, and the next
   // scan is told. "General / Other" is no industry to hold the scanner to (it
   // drops a confirmed "general"), so it is sent as no override.
-  const confirmIndustry = (newIndustry: string) => {
-    handleIndustryChange(newIndustry);
+  const confirmIndustry = (newIndustry: string, source: 'select' | 'card' = 'select') => {
+    handleIndustryChange(newIndustry, source);
     onContextConfirm?.({ confirmedIndustry: newIndustry === 'general' ? null : newIndustry });
   };
 
@@ -833,11 +888,11 @@ export function FreeKeywordResults({
   useEffect(() => {
     if (!hasRecordedScan && atsScoreEstimate) {
       const checklist = generateChecklist({
-        quickWins: quickWinsProp,
+        quickWins,
         formatGrade,
-        formatIssue,
+        formatIssue: isFallbackCode(formatIssueCode) ? t(`freeScanPage.fallback.${formatIssueCode}`) : formatIssue,
         keywords,
-        redFlags: redFlagsProp,
+        redFlags,
       });
       
       addScanEntry({
@@ -954,29 +1009,6 @@ export function FreeKeywordResults({
       .map((l) => l.replace(/^([•\-*·])\s+/, "").trim())
       .filter(Boolean);
 
-  // Real weak bullets for the "AI-Rewritten Bullet Points" upsell card below —
-  // this used to show the same generic stock example ("Replace 'Responsible
-  // for managing team of 5'...") to every single user. Quoting their own
-  // actual bullet that lacks a number is both more honest and a much harder
-  // claim to dismiss than a made-up illustration. Deliberately NOT showing a
-  // fabricated "after" rewrite of their specific bullet — that's the actual
-  // paid output, not something to give away or fake in the free preview.
-  const realWeakBullets = useMemo(() => {
-    const expText = getExperienceSectionText();
-    const bullets = extractBullets(expText);
-    if (!bullets.length) return null;
-
-    const hasNumber = (s: string) => /(\$|%|\b\d[\d,.]*\b|\b\d+\s*(k|m|b)\b)/i.test(s);
-    const weak = bullets.filter((b) => !hasNumber(b) && b.length >= 30 && b.length <= 180);
-
-    return {
-      weakCount: weak.length,
-      totalCount: bullets.length,
-      examples: weak.slice(0, 2),
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resumeText]);
-
   const computeQuantificationFromText = (): QuantificationScore | null => {
     const expText = getExperienceSectionText();
     const bullets = extractBullets(expText);
@@ -1050,9 +1082,21 @@ export function FreeKeywordResults({
   // the same invented numbers. Non-derivable metrics fall through as null and
   // their tiles hide.
   const realWordCount = (resumeText ?? "").split(/\s+/).filter(Boolean).length;
+  // THE COUNTRY'S PAGE RANGE (S14X-028): when the scanner sends the target
+  // country's bounds (countryStandards.pagesMin/pagesMax), a length inside
+  // them is right; a two-page German CV is not "too long" for a mid-level
+  // reader. Without them, the old worldwide 1-or-2-pages rule.
   const resumeLength = resumeLengthProp || (realWordCount > 0 ? (() => {
     const pages = Math.max(1, Math.ceil(realWordCount / 550));
     const recommended = (experienceLevelProp?.level === "senior" || experienceLevelProp?.level === "executive") ? 2 : 1;
+    const range = countryStandards as { pagesMin?: unknown; pagesMax?: unknown } | null | undefined;
+    const min = typeof range?.pagesMin === "number" && range.pagesMin > 0 ? range.pagesMin : null;
+    const max = typeof range?.pagesMax === "number" && min !== null && range.pagesMax >= min ? range.pagesMax : null;
+    if (min !== null && max !== null) {
+      // The target shown is the nearest length the range allows.
+      const inRange = Math.min(max, Math.max(min, pages));
+      return { currentPages: pages, recommendedPages: inRange, verdict: (pages > max ? "too_long" : pages < min ? "too_short" : "just_right") as "too_short" | "just_right" | "too_long" };
+    }
     return { currentPages: pages, recommendedPages: recommended, verdict: (pages > recommended ? "too_long" : pages < recommended ? "too_short" : "just_right") as "too_short" | "just_right" | "too_long" };
   })() : null);
   const wordCount = wordCountProp || (realWordCount > 0
@@ -1109,13 +1153,20 @@ export function FreeKeywordResults({
     missingSections: sectionCheckProp?.missingSections ?? [],
   };
 
-  const contactInfo = {
-    hasEmail: true,
-    hasPhone: true,
-    hasLinkedIn: false,
-    ...contactInfoProp,
-    missingItems: contactInfoProp?.missingItems ?? [],
-  };
+  // Contact facts only from a scan that read them (SCAN-M1, the S11-147
+  // rule). A report with no contactInfo (the backup scanner's) used to show
+  // an email and a phone as present: it now shows no Contact card and
+  // raises no contact finding. A field the scan sent as anything but true is
+  // not present.
+  const contactInfo: ContactInfo | null = contactInfoProp && typeof contactInfoProp === "object"
+    && typeof contactInfoProp.hasEmail === "boolean" && typeof contactInfoProp.hasPhone === "boolean"
+    ? {
+        hasEmail: contactInfoProp.hasEmail,
+        hasPhone: contactInfoProp.hasPhone,
+        hasLinkedIn: contactInfoProp.hasLinkedIn === true,
+        missingItems: Array.isArray(contactInfoProp.missingItems) ? contactInfoProp.missingItems : [],
+      }
+    : null;
 
   // ABSENT IS HIDDEN, NOT INVENTED (register S11-147). A report the model left
   // thin used to show "Clear Experience", a 2-year average tenure, "steady"
@@ -1136,12 +1187,24 @@ export function FreeKeywordResults({
     ({ score: 0, verdict: "balanced" as const, tip: "Bullet impact could not be detected from this text." } satisfies BulletImpactScore);
   const keywordDensity = keywordDensityProp || null;
   const improvementPotential = improvementPotentialProp || null;
-  const redFlags = redFlagsProp || [];
+  // A backup report's coded findings are said in the reader's language
+  // (NB-18); every other flag and win is the scan's own sentence, as sent.
+  // The bullet a duty_not_result flag quotes stays as written; only the
+  // scanner's English reason after it is said again.
+  const redFlags: RedFlag[] = (redFlagsProp || []).map((f) => {
+    if (!f || !isFallbackCode(f.code)) return f;
+    const quoted = typeof f.impact === 'string' ? /^("[\s\S]*")\s+—\s+starts with "([^"]*)"$/.exec(f.impact) : null;
+    return {
+      ...f,
+      issue: t(`freeScanPage.fallback.${f.code}`),
+      impact: quoted ? `${quoted[1]} — ${t('freeScanPage.fallback.startsWith', { opener: quoted[2] })}` : f.impact,
+    };
+  });
   const topSkipReasons = topSkipReasonsProp || [];
   const powerWords = powerWordsProp || [];
   const weakPhrases = weakPhrasesProp || [];
   const timelineAnalysis = timelineAnalysisProp ?? null;
-  const quickWins = quickWinsProp || [];
+  const quickWins: QuickWin[] = (quickWinsProp || []).map((w) => (w && isFallbackCode(w.code) ? { ...w, fix: t(`freeScanPage.fallback.${w.code}`) } : w));
   // The simulator's fixes are the scanner's one fix list (S13-058), so every
   // box ticked lands on the hero's projected score, the Fix Plan's last step
   // and Improvement Potential: the quick wins served plus the bullets and
@@ -1282,104 +1345,6 @@ export function FreeKeywordResults({
     return "bg-destructive/10 border-destructive/20";
   };
 
-  const contactItemsPresent = useMemo(
-    () => [contactInfo.hasEmail, contactInfo.hasPhone, contactInfo.hasLinkedIn].filter(Boolean).length,
-    [contactInfo.hasEmail, contactInfo.hasPhone, contactInfo.hasLinkedIn]
-  );
-
-  const getContactScore = () => `${contactItemsPresent}/3`;
-
-  const getContactColor = () => {
-    if (contactItemsPresent === 3) return "text-success";
-    if (contactItemsPresent >= 2) return "text-warning";
-    return "text-destructive";
-  };
-
-  const getContactBgColor = () => {
-    if (contactItemsPresent === 3) return "bg-success/10 border-success/20";
-    if (contactItemsPresent >= 2) return "bg-warning/10 border-warning/20";
-    return "bg-destructive/10 border-destructive/20";
-  };
-
-  const handleEmailSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-
-    // Check honeypot - if filled, silently ignore (it's a bot)
-    const honeypotValue = (e.target as HTMLFormElement).querySelector<HTMLInputElement>('[name="website"]')?.value;
-    if (honeypotValue) {
-      setIsSubscribed(true); // Fake success
-      return;
-    }
-
-    if (!emailSchema.safeParse(email).success) {
-      toast({
-        title: t('freeResults.toast.invalidEmail'),
-        description: t('freeResults.toast.invalidEmailDescription'),
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      const { data, error } = await supabase.functions.invoke('save-lead', {
-        body: { 
-          email, 
-          industry: effectiveIndustry, 
-          atsScore: atsScoreEstimate,
-          honeypot: honeypotValue || ''
-        }
-      });
-
-      if (error) {
-        // Parse error response
-        const errorBody = error?.context?.body;
-        if (errorBody) {
-          try {
-            const parsed = typeof errorBody === 'string' ? JSON.parse(errorBody) : errorBody;
-            toast({
-              title: t('freeResults.toast.couldntSaveEmail'),
-              description: parsed.error || t('freeResults.toast.tryAgain'),
-              variant: "destructive",
-            });
-            return;
-          } catch {
-            // Fall through to generic error
-          }
-        }
-        throw error;
-      }
-
-      if (data?.error) {
-        toast({
-          title: t('freeResults.toast.couldntSaveEmail'),
-          description: data.error,
-          variant: "destructive",
-        });
-        return;
-      }
-
-      setIsSubscribed(true);
-      // Also save email to scan history for returning user tracking
-      setUserEmail(email);
-      toast({
-        title: t('freeResults.toast.onTheList'),
-        description: t('freeResults.toast.onTheListDescription'),
-      });
-    } catch (error: unknown) {
-      console.error("Email capture error:", error);
-      toast({
-        title: t('freeResults.toast.somethingWrong'),
-        description: t('freeResults.toast.tryAgain'),
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const getReadabilityColor = (verdict: string) => {
     if (verdict === "easy_to_scan") return "text-success";
     if (verdict === "readable") return "text-warning";
@@ -1453,13 +1418,18 @@ export function FreeKeywordResults({
     const item = (key: string, opts?: Record<string, unknown>) => t(`reportInsights.findings.items.${key}`, opts);
     if (parseQuality?.verdict === 'poor') out.push({ severity: 'critical', label: item('parsePoor') });
     else if (parseQuality?.verdict === 'fair') out.push({ severity: 'warning', label: item('parseFair') });
+    // The scan sends each red flag's sentence as `issue` (SCAN-01): reading
+    // only title or flag, every free report's summary, Findings index, PDF
+    // and mailed counts said 0 critical. title and flag stay as fallbacks.
     for (const flag of (redFlags || []).slice(0, 3)) {
       const sev = (flag as { severity?: string }).severity === 'critical' ? 'critical' : 'warning';
-      const title = (flag as { title?: string; flag?: string }).title || (flag as { flag?: string }).flag;
-      if (title) out.push({ severity: sev, label: title });
+      const f = flag as { issue?: unknown; title?: unknown; flag?: unknown };
+      const label = [f.issue, f.title, f.flag].find((v): v is string => typeof v === 'string' && v.trim() !== '');
+      if (label) out.push({ severity: sev, label });
     }
-    if (!contactInfo.hasEmail) out.push({ severity: 'critical', label: item('noEmail') });
-    if (!contactInfo.hasPhone) out.push({ severity: 'warning', label: item('noPhone') });
+    // No contact finding from a scan that read no contact facts (SCAN-M1).
+    if (contactInfo && !contactInfo.hasEmail) out.push({ severity: 'critical', label: item('noEmail') });
+    if (contactInfo && !contactInfo.hasPhone) out.push({ severity: 'warning', label: item('noPhone') });
     for (const check of industrySpecificChecks?.items || []) {
       out.push(check.present ? { severity: 'pass', label: check.label } : { severity: 'warning', label: item('fieldMissing', { label: check.label }) });
     }
@@ -1477,8 +1447,13 @@ export function FreeKeywordResults({
       const rewritten = weakestBullets!.filter((b) => shownRewrite(b.rewrite) !== null).length;
       out.push({ severity: 'warning', label: item(rewritten === n ? 'weakBulletsAll' : rewritten > 0 ? 'weakBulletsSome' : 'weakBulletsNone', { count: n, rewritten }) });
     }
-    if (typeof quantificationScore === 'number' && quantificationScore < 40) out.push({ severity: 'warning', label: item('lowQuantification') });
-    else if (typeof quantificationScore === 'number' && quantificationScore >= 60) out.push({ severity: 'pass', label: item('quantified') });
+    // The scan's quantificationScore is an object (SCAN-05); its score is the
+    // share of bullets with a number. The placeholder used when neither the
+    // scan nor the text gave one is no measurement and raises nothing.
+    const quantShare = typeof quantificationScoreProp?.score === 'number' ? quantificationScoreProp.score
+      : typeof computedQuantificationScore?.score === 'number' ? computedQuantificationScore.score : null;
+    if (quantShare !== null && quantShare < 40) out.push({ severity: 'warning', label: item('lowQuantification') });
+    else if (quantShare !== null && quantShare >= 60) out.push({ severity: 'pass', label: item('quantified') });
     if (sectionCheck.hasExperience && sectionCheck.hasEducation && sectionCheck.hasSkills) out.push({ severity: 'pass', label: item('coreSections') });
     return out;
   })();
@@ -1504,7 +1479,9 @@ export function FreeKeywordResults({
     // neither (review round 2026-10-26).
     peerPercentile: null,
     applicationPassRate: null,
-    redFlags: redFlags.map(f => ({ issue: f.issue })),
+    // The scan's own issue lines: the sealed mail copy replaces them by
+    // position, so the page's translations of coded ones are not sent.
+    redFlags: (redFlagsProp || []).map(f => ({ issue: f.issue })),
     fixRoadmap: fixRoadmap ?? null,
     industry: effectiveIndustry,
     reportId: reportMeta?.reportId ?? null,
@@ -1565,53 +1542,83 @@ export function FreeKeywordResults({
             <p className="text-xs text-muted-foreground">{t('freeResults.enterprise.verdictEvidence', 'Everything below is the evidence — and the fix.')}</p>
             <button
               onClick={async () => {
+                // THE SUMMARY IS WRITTEN IN THE READER'S LANGUAGE AND DRAWN
+                // ONLY WITH CHARACTERS ITS FONT HAS (NB-7, S14X-057). jsPDF's
+                // built-in fonts draw WinAnsi alone: the score line's arrow
+                // and the findings' cross mark came out as clipped,
+                // letter-spaced garbage. The lines use ASCII marks, and when
+                // any line still holds a character the font cannot draw (a
+                // Hindi reader, a name or a step with one), the same lines go
+                // to the browser's print dialog ("Save as PDF") instead.
+                const lng = i18n.language || 'en';
+                const grey: [number, number, number] = [120, 120, 120];
+                const amber: [number, number, number] = [160, 110, 20];
+                const lines: SummaryLine[] = [];
+                const add = (text: string, size = 10, bold = false, color: [number, number, number] = [40, 40, 40]) => { lines.push({ text, size, bold, color }); };
+                const gap = (pt: number) => { lines.push({ text: '', size: 0, bold: false, color: grey, gap: pt }); };
+                add(t('freeScanPage.pdf.title'), 15, true, [30, 30, 30]);
+                if (reportMeta) {
+                  add(t('freeScanPage.pdf.meta', { id: reportMeta.reportId, date: new Date(reportMeta.generatedAt).toLocaleDateString(lng), engine: reportMeta.engineVersion }), 8.5, false, grey);
+                  const conf = ['high', 'medium', 'low'].includes(reportMeta.industryConfidence)
+                    ? ` (${t('freeResults.confidencePercent', { confidence: t(`freeScanPage.confidence.${reportMeta.industryConfidence}`) })})`
+                    : '';
+                  add(t('freeScanPage.pdf.subject', {
+                    name: candidateName || t('freeScanPage.diagnostic.candidate'),
+                    industry: `${scanIndustryLabel(reportMeta.industry ?? 'general', t)}${conf}`,
+                    benchmarks: reportMeta.benchmarkSource === 'measured' ? t('freeScanPage.diagnostic.benchmarksMeasured') : t('freeScanPage.diagnostic.benchmarksEstimated'),
+                  }), 8.5, false, grey);
+                } else {
+                  add(new Date().toLocaleDateString(lng), 9, false, grey);
+                }
+                gap(8);
+                if (resumeTruncated === true) add(`${t('freeResults.resumeTruncated.title')} ${t('freeResults.resumeTruncated.body')}`, 9.5, true, amber);
+                if (languageNoticeTitle) add(`${languageNoticeTitle} ${t('freeResults.languageNotice.body')}`, 9.5, true, amber);
+                add([
+                  t('freeScanPage.pdf.score', { score: atsScoreEstimate }),
+                  scoreBand ? t('freeScanPage.pdf.band', { low: scoreBand.low, high: scoreBand.high }) : '',
+                  projectedScore ? t('freeScanPage.pdf.projected', { score: projectedScore }) : '',
+                ].filter(Boolean).join('  '), 12, true);
+                if (scoreBreakdown) add(t('freeScanPage.pdf.breakdown', { keywords: `${scoreBreakdown.keywords}%`, format: `${scoreBreakdown.format}%`, quantification: `${scoreBreakdown.quantification}%` }), 10);
+                gap(6);
+                {
+                  const crit = findings.filter(f => f.severity === 'critical');
+                  const warn = findings.filter(f => f.severity === 'warning');
+                  const passN = findings.filter(f => f.severity === 'pass').length;
+                  add(t('freeScanPage.pdf.findings', { critical: crit.length, warnings: warn.length, passed: passN }), 11, true);
+                  [...crit, ...warn].slice(0, 6).forEach(f => add(`${f.severity === 'critical' ? '[x]' : '[!]'}  ${f.label}`, 9.5, false, f.severity === 'critical' ? [180, 40, 40] : amber));
+                  gap(4);
+                }
+                if (fixRoadmap && fixRoadmap.steps.length > 0) {
+                  add(t('freeScanPage.pdf.fixPlan', { minutes: fixRoadmap.totalMinutes }), 11, true);
+                  fixRoadmap.steps.forEach(st => add(`${st.order}. ${st.step} ${t('freeScanPage.pdf.stepCost', { minutes: st.minutes, points: st.scoreImpact })}`, 10));
+                  add(FIX_PLAN_BASIS, 8.5, false, grey);
+                  gap(4);
+                }
+                if (keywordSource?.source === 'onet') add(t('freeScanPage.pdf.sourceOnet', { code: keywordSource.code ?? '', occupation: keywordSource.occupation ?? '' }), 8.5, false, grey);
+                if (keywordSource?.source === 'job_description') add(t('freeScanPage.pdf.sourcePosting'), 8.5, false, grey);
+                // What is checked (S14X-269): the rewrites and the lines they
+                // quote, and nothing wider.
+                add(t('freeScanPage.pdf.footer'), 8.5, false, grey);
+                trackButtonClick('download_pdf_summary', 'verdict_hero');
+                if (lines.some(l => unsupportedPdfCharacters(l.text).length > 0)) {
+                  printSummary(summaryPrintHtml(lines, lng));
+                  return;
+                }
                 const { default: JsPDF } = await import('jspdf');
                 const doc = new JsPDF({ unit: 'pt', format: 'a4' });
                 const W = doc.internal.pageSize.getWidth();
                 const margin = 48;
                 let y = 56;
-                const line = (text: string, size = 10, bold = false, color: [number, number, number] = [40, 40, 40]) => {
-                  doc.setFontSize(size);
-                  doc.setFont('helvetica', bold ? 'bold' : 'normal');
-                  doc.setTextColor(...color);
-                  const wrapped = doc.splitTextToSize(text, W - margin * 2);
+                for (const l of lines) {
+                  if (l.gap) { y += l.gap; continue; }
+                  doc.setFontSize(l.size);
+                  doc.setFont('helvetica', l.bold ? 'bold' : 'normal');
+                  doc.setTextColor(...l.color);
+                  const wrapped = doc.splitTextToSize(l.text, W - margin * 2);
                   doc.text(wrapped, margin, y);
-                  y += wrapped.length * (size * 1.35) + 4;
-                };
-                // Diagnostic anatomy — same specimen header, findings
-                // triage, band, and provenance as the on-screen report.
-                line('RESUME DIAGNOSTIC REPORT', 15, true, [30, 30, 30]);
-                if (reportMeta) {
-                  line(`Report #${reportMeta.reportId}  ·  ${new Date(reportMeta.generatedAt).toLocaleDateString()}  ·  Engine ${reportMeta.engineVersion}`, 8.5, false, [120, 120, 120]);
-                  line(`Subject: ${candidateName || 'Candidate'}  ·  Industry: ${(reportMeta.industry ?? 'general').replace(/_/g, ' ')} (${reportMeta.industryConfidence} confidence)  ·  Benchmarks: ${reportMeta.benchmarkSource === 'measured' ? 'measured from real scans' : 'industry estimates'}`, 8.5, false, [120, 120, 120]);
-                } else {
-                  line(new Date().toLocaleDateString(), 9, false, [120, 120, 120]);
+                  y += wrapped.length * (l.size * 1.35) + 4;
                 }
-                y += 8;
-                if (resumeTruncated === true) line(`${t('freeResults.resumeTruncated.title')} ${t('freeResults.resumeTruncated.body')}`, 9.5, true, [160, 110, 20]);
-                if (languageNoticeTitle) line(`${languageNoticeTitle} ${t('freeResults.languageNotice.body')}`, 9.5, true, [160, 110, 20]);
-                line(`ATS Score: ${atsScoreEstimate}/100${scoreBand ? `  (modeling band ${scoreBand.low}–${scoreBand.high})` : ''}${projectedScore ? `  →  about ${projectedScore} after fixes, a rough guide` : ''}`, 12, true);
-                if (scoreBreakdown) line(`Breakdown — Keywords: ${scoreBreakdown.keywords}%  ·  Format: ${scoreBreakdown.format}%  ·  Quantification: ${scoreBreakdown.quantification}%`, 10);
-                y += 6;
-                {
-                  const crit = findings.filter(f => f.severity === 'critical');
-                  const warn = findings.filter(f => f.severity === 'warning');
-                  const passN = findings.filter(f => f.severity === 'pass').length;
-                  line(`Findings: ${crit.length} critical  ·  ${warn.length} warnings  ·  ${passN} passed`, 11, true);
-                  [...crit, ...warn].slice(0, 6).forEach(f => line(`${f.severity === 'critical' ? '✗' : '!'}  ${f.label}`, 9.5, false, f.severity === 'critical' ? [180, 40, 40] : [160, 110, 20]));
-                  y += 4;
-                }
-                if (fixRoadmap && fixRoadmap.steps.length > 0) {
-                  line(`Your ${fixRoadmap.totalMinutes}-minute fix plan:`, 11, true);
-                  fixRoadmap.steps.forEach(s => line(`${s.order}. ${s.step} (~${s.minutes} min, +${s.scoreImpact} pts)`, 10));
-                  line(FIX_PLAN_BASIS, 8.5, false, [120, 120, 120]);
-                  y += 4;
-                }
-                if (keywordSource?.source === 'onet') line(`Keyword expectations sourced from O*NET ${keywordSource.code} (U.S. Department of Labor — ${keywordSource.occupation}).`, 8.5, false, [120, 120, 120]);
-                if (keywordSource?.source === 'job_description') line('Keyword analysis matched against the job posting you provided.', 8.5, false, [120, 120, 120]);
-                line('Every quoted line in the full report is verified against your resume. Full detail: resumebooster.work', 8.5, false, [120, 120, 120]);
                 doc.save(`resume-diagnostic-${reportMeta?.reportId ?? 'report'}.pdf`);
-                trackButtonClick('download_pdf_summary', 'verdict_hero');
               }}
               className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/15 text-primary text-xs font-semibold hover:bg-primary/25 transition-colors"
             >
@@ -1676,21 +1683,23 @@ export function FreeKeywordResults({
         const flagsNow = redFlagsProp?.length ?? null;
         return (
           <div className={`rounded-2xl border p-4 mb-6 ${delta > 0 ? "border-success/40 bg-success/5" : delta < 0 ? "border-warning/40 bg-warning/5" : "border-border bg-card/60"}`}>
-            <p className="text-sm font-semibold text-foreground">
-              Since your last scan: {prev.atsScore} → {atsScoreEstimate}
+            {/* Live once a scan is recorded beside the earlier ones (S10-056),
+                so it is said in the reader's language. */}
+            <p data-since-last-scan className="text-sm font-semibold text-foreground">
+              {t('freeScanPage.since.title', { before: prev.atsScore, after: atsScoreEstimate })}
               {delta !== 0 && (
                 <span className={delta > 0 ? "text-success" : "text-warning"}> ({delta > 0 ? "+" : ""}{delta})</span>
               )}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
               {prevFlags != null && flagsNow != null && prevFlags !== flagsNow
-                ? `Red flags ${prevFlags} → ${flagsNow}. `
+                ? `${t('freeScanPage.since.flags', { before: prevFlags, after: flagsNow })} `
                 : ""}
               {delta > 0
-                ? "The fixes registered — this is the measured improvement, same rubric both times."
+                ? t('freeScanPage.since.up')
                 : delta < 0
-                  ? "Lower than last time — usually a different target or trimmed content. The findings below explain each point."
-                  : "No score change — the findings below show what would move it."}
+                  ? t('freeScanPage.since.down')
+                  : t('freeScanPage.since.same')}
             </p>
           </div>
         );
@@ -1720,7 +1729,7 @@ export function FreeKeywordResults({
             data-industry-select
           >
             {/* The scanner's own ids (S13-018), plus this report's if it is not one of them. */}
-            {scanIndustryOptions(effectiveIndustry).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            {scanIndustryOptions(effectiveIndustry, t).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </label>
         <label className="flex items-center gap-1.5">
@@ -1823,7 +1832,7 @@ export function FreeKeywordResults({
       {/* Mechanical ATS Parse Simulation — distinct from the AI judgment below */}
       {resumeText && (
         <div className="mb-4">
-          <ATSParseSimulator resumeText={resumeText} multiColumnDetected={multiColumnDetected} isActualExtraction={sourceWasFile} />
+          <ATSParseSimulator resumeText={resumeText} multiColumnDetected={multiColumnDetected} isActualExtraction={sourceWasFile} contactOnlyInHeader={contactOnlyInHeader} translated />
         </div>
       )}
 
@@ -1863,8 +1872,7 @@ export function FreeKeywordResults({
       {/* Score band — no real screening process resolves to one integer */}
       {scoreBand && (
         <p className="text-[11px] text-muted-foreground -mt-2 mb-4 px-1">
-          Score {atsScoreEstimate} sits in a modeling band of {scoreBand.low}–{scoreBand.high}. The band spans our deterministic
-          calculation and the AI estimate — single-point precision would be false confidence.
+          {t('freeScanPage.report.scoreBand', { score: atsScoreEstimate, low: scoreBand.low, high: scoreBand.high })}
         </p>
       )}
 
@@ -1881,9 +1889,12 @@ export function FreeKeywordResults({
         </p>
       )}
 
-      {/* Realism nudge: modeled vs exact expectations */}
-      {!hadJobDescription && (
-        <div className="rounded-xl border border-primary/25 bg-primary/5 p-3.5 mb-4 flex flex-col sm:flex-row sm:items-center gap-2.5">
+      {/* Realism nudge: modeled vs exact expectations. Shown unless the
+          keywords really were matched against a posting (SCAN-09): a posting
+          the re-check refused, or one too short to read, leaves the keywords
+          modeled, and pasting one still makes them exact. */}
+      {keywordSource?.source !== 'job_description' && (
+        <div data-realism-nudge className="rounded-xl border border-primary/25 bg-primary/5 p-3.5 mb-4 flex flex-col sm:flex-row sm:items-center gap-2.5">
           <p className="text-xs text-muted-foreground flex-1">
             <span className="font-semibold text-foreground">This scan modeled expectations for {effectiveIndustry.replace(/_/g, ' ')} generally.</span>{' '}
             Paste a real job posting and the keyword analysis becomes exact — matched against what that employer actually asked for, not an industry model.
@@ -1951,7 +1962,7 @@ export function FreeKeywordResults({
         industryDetection={industryDetection}
         industry={effectiveIndustry}
         candidateName={candidateName}
-        onIndustryChange={confirmIndustry}
+        onIndustryChange={(next) => confirmIndustry(next, 'card')}
         resumeTextLength={resumeText?.length}
         visitorId={getVisitorId()}
       />
@@ -1961,9 +1972,14 @@ export function FreeKeywordResults({
         <div className="rounded-2xl border border-warning/30 bg-warning/5 p-4 mb-5 flex items-start gap-3">
           <AlertTriangle className="w-4 h-4 text-warning mt-0.5 shrink-0" />
           <div>
-            <p className="text-sm font-semibold text-foreground mb-0.5">Industry auto-detected — does this look right?</p>
-            <p className="text-xs text-muted-foreground">
-              We detected <span className="font-medium text-foreground">{effectiveIndustry.replace(/_/g, ' ')}</span> based on limited signals. If that's wrong, use the industry selector above — it changes every recommendation below.
+            {/* What a correction changes, said as it is (S10-147): the
+                keyword lists, the tips and the interview practice follow the
+                selector; the score, the findings and the format advice are
+                the scan's, written for the industry it read, until the next
+                scan, which is sent the reader's choice. */}
+            <p className="text-sm font-semibold text-foreground mb-0.5">{t('freeScanPage.detection.title')}</p>
+            <p data-detection-note className="text-xs text-muted-foreground">
+              {t('freeScanPage.detection.body', { industry: formatIndustry })}
             </p>
           </div>
         </div>
@@ -2025,11 +2041,13 @@ export function FreeKeywordResults({
         </div>
       )}
 
-      {/* Returning User Insights - shown for users who have scanned before */}
-      <ReturningUserInsights
-        currentScore={atsScoreEstimate}
-        currentIndustry={effectiveIndustry}
-      />
+      {/* The earlier scan is told once, by the since-last-scan banner above,
+          with this candidate's numbers in the reader's language. The
+          returning-reader card that stood here read the history before this
+          scan was recorded (its scan number and change one scan behind),
+          checked no candidate and spoke English only; it never showed while
+          every scan overwrote the history (S10-056), and it is not shown now
+          that the history keeps the earlier scans. */}
 
       {/* Industry & Role Keyword Suggestions */}
       <CollapsibleSection
@@ -2258,6 +2276,7 @@ export function FreeKeywordResults({
               ) : (
                 <Link
                   to={`/auth?next=${encodeURIComponent(scannerReturnPath())}`}
+                  onClick={() => onBeforeSignIn?.('tailor')}
                   data-testid="tailored-resume-sign-in"
                   className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-success px-4 py-2 text-sm font-semibold text-success-foreground hover:bg-success/90"
                 >
@@ -2327,12 +2346,19 @@ export function FreeKeywordResults({
         defaultOpen={false}
       >
         <div className="p-4 rounded-xl bg-card/50 border border-border/50">
+          {/* The industry the reader confirmed, not only the one detected
+              (S10-147), and the page count of the market the scan used
+              (S10-148), so the tip agrees with the country card above. */}
           <PersonalizedInsights
-            industry={industry}
+            industry={effectiveIndustry}
             experienceLevel={experienceLevel}
             atsScore={atsScoreEstimate}
             hasJobDescription={!!jobMatchScore}
             currentRole={currentRole}
+            pageRange={(() => {
+              const range = countryStandards as { pagesMin?: unknown; pagesMax?: unknown } | null | undefined;
+              return typeof range?.pagesMin === "number" && typeof range.pagesMax === "number" ? { min: range.pagesMin, max: range.pagesMax } : null;
+            })()}
           />
         </div>
       </CollapsibleSection>
@@ -2349,12 +2375,12 @@ export function FreeKeywordResults({
           title={t('freeResults.interviewCoachSection.title')}
           subtitle={t('freeResults.interviewCoachSection.subtitle')}
           icon={<MessageSquare className="w-4 h-4" />}
-          defaultOpen={false}
+          defaultOpen={openInterviewPrep === true}
         >
           {user ? (
             <InterviewCoach
               resumeText={resumeText}
-              industry={industry}
+              industry={effectiveIndustry}
               currentRole={currentRole}
             />
           ) : (
@@ -2367,6 +2393,7 @@ export function FreeKeywordResults({
               </p>
               <Link
                 to={`/auth?next=${encodeURIComponent(scannerReturnPath())}`}
+                onClick={() => onBeforeSignIn?.('interview')}
                 className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
               >
                 {t('freeResults.interviewPrepSignIn.cta', 'Sign in or create a free account')}
@@ -2449,7 +2476,7 @@ export function FreeKeywordResults({
           candidateName={candidateName}
           atsScore={atsScoreEstimate}
           formatGrade={formatGrade}
-          industry={industry}
+          industry={effectiveIndustry}
           experienceLevel={getExperienceLevelLabel(experienceLevel.level)}
           topStrength={topStrength?.title ?? ""}
           improvementPotential={improvementPotential?.estimatedScoreIncrease}
@@ -2626,7 +2653,8 @@ export function FreeKeywordResults({
               careerSituation.confidence === "high" ? "bg-success/20 text-success" :
               careerSituation.confidence === "medium" ? "bg-warning/20 text-warning" : "bg-muted text-muted-foreground"
             )}>
-              {t('freeResults.confidencePercent', { confidence: careerSituation.confidence })}
+              {/* The confidence word in the reader's language (S13-122), never the enum. */}
+              {t('freeResults.confidencePercent', { confidence: t(`freeScanPage.confidence.${["high", "medium", "low"].includes(careerSituation.confidence) ? careerSituation.confidence : "low"}`) })}
             </span>
           </div>
           
@@ -2739,16 +2767,7 @@ export function FreeKeywordResults({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Next Role Suggestions */}
               {personalizedCareerInsights.nextRoleSuggestions && personalizedCareerInsights.nextRoleSuggestions?.length > 0 && (
-                gateDeepInsights ? (
-                  <LockedPremiumInsight
-                    title={t('freeResults.personalizedCareerInsights.nextMoves')}
-                    description={t('freeResults.lockedInsights.careerNextRole')}
-                    previewLines={(personalizedCareerInsights.nextRoleSuggestions ?? []).slice(0, 2).map(r => `→ ${r.title}`)}
-                    onUnlock={() => handleUpgradeClick('locked_next_roles')}
-                    isLoading={isLoading}
-                  />
-                ) : (
-                <div>
+                                <div>
                   <div className="flex items-center gap-2 mb-3">
                     <Rocket className="w-4 h-4 text-primary" />
                     <h5 className="font-semibold text-sm">{t('freeResults.personalizedCareerInsights.nextMoves')}</h5>
@@ -2773,21 +2792,11 @@ export function FreeKeywordResults({
                     ))}
                   </div>
                 </div>
-                )
               )}
 
               {/* Interview Talking Points */}
               {personalizedCareerInsights.interviewTalkingPoints && personalizedCareerInsights.interviewTalkingPoints?.length > 0 && (
-                gateDeepInsights ? (
-                  <LockedPremiumInsight
-                    title={t('freeResults.personalizedCareerInsights.interviewStories')}
-                    description={t('freeResults.lockedInsights.careerInterview')}
-                    previewLines={(personalizedCareerInsights.interviewTalkingPoints ?? []).slice(0, 2).map(p => `"${(p.achievement ?? '').substring(0, 60)}..."`)}
-                    onUnlock={() => handleUpgradeClick('locked_interview_stories')}
-                    isLoading={isLoading}
-                  />
-                ) : (
-                <div>
+                                <div>
                   <div className="flex items-center gap-2 mb-3">
                     <MessageSquare className="w-4 h-4 text-primary" />
                     <h5 className="font-semibold text-sm">{t('freeResults.personalizedCareerInsights.interviewStories')}</h5>
@@ -2801,7 +2810,6 @@ export function FreeKeywordResults({
                     ))}
                   </div>
                 </div>
-                )
               )}
             </div>
 
@@ -2832,19 +2840,7 @@ export function FreeKeywordResults({
 
               {/* Personal Brand */}
               {personalizedCareerInsights.personalBrand && (
-                gateDeepInsights ? (
-                  <LockedPremiumInsight
-                    title={t('freeResults.personalizedCareerInsights.personalBrand')}
-                    description={t('freeResults.lockedInsights.careerBrand')}
-                    previewLines={[
-                      `${t('freeResults.personalizedCareerInsights.currentLabel')} ${personalizedCareerInsights.personalBrand?.currentBrand.substring(0, 50)}...`,
-                      `${t('freeResults.personalizedCareerInsights.idealLabel')} ...`,
-                    ]}
-                    onUnlock={() => handleUpgradeClick('locked_personal_brand')}
-                    isLoading={isLoading}
-                  />
-                ) : (
-                <div>
+                                <div>
                   <div className="flex items-center gap-2 mb-2">
                     <User className="w-4 h-4 text-primary" />
                     <h5 className="font-semibold text-sm">{t('freeResults.personalizedCareerInsights.personalBrand')}</h5>
@@ -2864,7 +2860,6 @@ export function FreeKeywordResults({
                     </div>
                   </div>
                 </div>
-                )
               )}
             </div>
           </div>
@@ -2877,7 +2872,7 @@ export function FreeKeywordResults({
         <CollapsibleSection
           id="format-recommendation"
           title={t('freeResults.formatRecommendationSection.title')}
-          subtitle={t('freeResults.formatRecommendationSection.subtitle', { style: formatRecommendation.recommendedStyle, industry })}
+          subtitle={t('freeResults.formatRecommendationSection.subtitle', { style: formatRecommendation.recommendedStyle, industry: formatIndustry })}
           icon={<LayoutList className="w-4 h-4" />}
           defaultOpen={false}
           badge={
@@ -2891,7 +2886,7 @@ export function FreeKeywordResults({
         >
         <div className="rounded-xl bg-card border border-border p-4">
           <p className="text-xs text-muted-foreground mb-4">
-            {t('freeResults.formatRecommendationSection.basedOnStandards', { industry })}
+            {t('freeResults.formatRecommendationSection.basedOnStandards', { industry: formatIndustry })}
           </p>
 
           {/* Current Format Assessment */}
@@ -2959,7 +2954,7 @@ export function FreeKeywordResults({
           {/* Industry Norms */}
           {formatRecommendation.industryNorms && formatRecommendation.industryNorms?.length > 0 && (
             <div className="mb-4">
-              <p className="text-sm font-semibold mb-3">{t('freeResults.formatRecommendationSection.whatTopResumesDo', { industry })}</p>
+              <p className="text-sm font-semibold mb-3">{t('freeResults.formatRecommendationSection.whatTopResumesDo', { industry: formatIndustry })}</p>
               <div className="space-y-2">
                 {(formatRecommendation.industryNorms ?? []).map((norm, index) => (
                   <div key={index} className="flex items-start gap-2">
@@ -2981,7 +2976,7 @@ export function FreeKeywordResults({
           {/* Things to Avoid */}
           {formatRecommendation.avoidList && formatRecommendation.avoidList?.length > 0 && (
             <div className="p-3 rounded-lg bg-destructive/5 border border-destructive/20 mb-4">
-              <p className="text-xs font-semibold text-destructive mb-2">{t('freeResults.formatRecommendationSection.avoidForIndustry', { industry })}</p>
+              <p className="text-xs font-semibold text-destructive mb-2">{t('freeResults.formatRecommendationSection.avoidForIndustry', { industry: formatIndustry })}</p>
               <div className="flex flex-wrap gap-2">
                 {(formatRecommendation.avoidList ?? []).map((item, index) => (
                   <span key={index} className="text-xs px-2 py-1 rounded-full bg-destructive/10 text-destructive">
@@ -3188,7 +3183,7 @@ export function FreeKeywordResults({
           <div className="flex items-center gap-2 mb-3">
             <BarChart3 className="w-4 h-4 text-primary" />
             <h4 className="font-semibold text-foreground">
-              {marketIntelligence.countryName} Market Intelligence
+              {t('freeScanPage.market.title', { country: marketIntelligence.countryName })}
             </h4>
             <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
               {marketIntelligence.countryName}
@@ -3197,7 +3192,7 @@ export function FreeKeywordResults({
           <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{marketIntelligence.marketSummary}</p>
           {marketIntelligence.hotSkills?.length > 0 && (
             <div className="mb-3">
-              <p className="text-xs font-semibold text-foreground mb-1.5">🔥 Skills in demand (hand-compiled)</p>
+              <p className="text-xs font-semibold text-foreground mb-1.5">🔥 {t('freeScanPage.market.hotSkills')}</p>
               <div className="flex flex-wrap gap-1.5">
                 {(marketIntelligence.hotSkills ?? []).map((skill, i) => (
                   <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20 font-medium">{skill}</span>
@@ -3207,7 +3202,7 @@ export function FreeKeywordResults({
           )}
           {marketIntelligence.risingKeywords?.length > 0 && (
             <div className="mb-3">
-              <p className="text-xs font-semibold text-foreground mb-1.5">📈 Rising keywords (hand-compiled)</p>
+              <p className="text-xs font-semibold text-foreground mb-1.5">📈 {t('freeScanPage.market.risingKeywords')}</p>
               <div className="flex flex-wrap gap-1.5">
                 {(marketIntelligence.risingKeywords ?? []).map((kw, i) => (
                   <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-warning/10 text-warning border border-warning/20 font-medium">{kw}</span>
@@ -3217,7 +3212,7 @@ export function FreeKeywordResults({
           )}
           {marketIntelligence.cvNorms?.length > 0 && (
             <div className="mb-2">
-              <p className="text-xs font-semibold text-foreground mb-1.5">📋 {marketIntelligence.countryName} CV norms</p>
+              <p className="text-xs font-semibold text-foreground mb-1.5">📋 {t('freeScanPage.market.cvNorms', { country: marketIntelligence.countryName })}</p>
               <ul className="space-y-1">
                 {(marketIntelligence.cvNorms ?? []).map((norm, i) => (
                   <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
@@ -3247,7 +3242,7 @@ export function FreeKeywordResults({
         )}>
           <div className="flex items-center gap-2 mb-3">
             <RefreshCw className={cn("w-4 h-4", skillsRecency.hasAgingSignals ? "text-warning" : "text-success")} />
-            <h4 className="font-semibold text-foreground">Skills Freshness</h4>
+            <h4 className="font-semibold text-foreground">{t('freeScanPage.report.skillsFreshness')}</h4>
           </div>
           {skillsRecency.agingSkills?.length > 0 && (
             <div className="mb-3">
@@ -3281,7 +3276,7 @@ export function FreeKeywordResults({
         <div className="rounded-2xl border border-border bg-card p-5 mb-5">
           <div className="flex items-center gap-2 mb-2">
             <TrendingUp className="w-4 h-4 text-primary" />
-            <h4 className="font-semibold text-foreground">Career Trajectory</h4>
+            <h4 className="font-semibold text-foreground">{t('freeScanPage.report.careerTrajectory')}</h4>
             <span className={cn(
               "ml-auto text-xs px-2 py-0.5 rounded-full font-medium",
               careerTrajectory.trajectory === 'upward' ? "bg-success/15 text-success" :
@@ -3319,7 +3314,7 @@ export function FreeKeywordResults({
         <div className="rounded-2xl border border-destructive/20 bg-card p-5 mb-5">
           <div className="flex items-center gap-2 mb-3">
             <Target className="w-4 h-4 text-destructive" />
-            <h4 className="font-semibold text-foreground">Keywords Expected at Your Level</h4>
+            <h4 className="font-semibold text-foreground">{t('freeScanPage.report.levelKeywords')}</h4>
             <span className={cn(
               "ml-auto text-xs px-2 py-0.5 rounded-full font-semibold",
               competitiveGap.gapScore >= 70 ? "bg-success/15 text-success" :
@@ -3356,11 +3351,11 @@ export function FreeKeywordResults({
           <div className="flex items-center gap-2 mb-1">
             <Settings2 className="w-4 h-4 text-warning" />
             <p className="text-sm font-semibold text-foreground">
-              Target ATS: <span className="text-warning">{atsSystemDetected.name}</span>
+              {t('freeScanPage.ats.target')} <span className="text-warning">{atsSystemDetected.name}</span>
             </p>
           </div>
           <p className="text-xs text-muted-foreground">
-            We detected this company uses {atsSystemDetected.name}. Formatting recommendations above are tailored for this specific system.
+            {t('freeScanPage.ats.detected', { name: atsSystemDetected.name })}
           </p>
         </div>
       )}
@@ -3370,7 +3365,7 @@ export function FreeKeywordResults({
         <div className="rounded-2xl border border-warning/30 bg-warning/5 p-5 mb-5">
           <div className="flex items-center gap-2 mb-2">
             <AlertTriangle className="w-4 h-4 text-warning" />
-            <h4 className="font-semibold text-foreground">Employment Timeline</h4>
+            <h4 className="font-semibold text-foreground">{t('freeScanPage.report.employmentTimeline')}</h4>
             {resumeTimeline.rolesDetected > 0 && (
               <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-warning/15 text-warning font-medium">
                 {resumeTimeline.rolesDetected} role{resumeTimeline.rolesDetected !== 1 ? 's' : ''} detected
@@ -3379,7 +3374,7 @@ export function FreeKeywordResults({
           </div>
           {resumeTimeline.hasSignificantGap && (
             <div className="mb-2 p-2.5 rounded-lg bg-warning/10 border border-warning/20">
-              <p className="text-xs font-semibold text-warning mb-0.5">Employment gap detected</p>
+              <p className="text-xs font-semibold text-warning mb-0.5">{t('freeScanPage.report.gapFound')}</p>
               <p className="text-xs text-muted-foreground">
                 Your timeline shows a gap of more than six months between roles. A brief explanation in your summary (freelance consulting, caregiving, upskilling) or a short consulting/contract entry answers the question before anyone asks it.
               </p>
@@ -3558,14 +3553,18 @@ export function FreeKeywordResults({
         </CardErrorBoundary>
       )}
 
-      {/* ── Score Breakdown ─────────────────────────────────────────────────── */}
+      {/* ── The score's three parts, in the reader's language (S14X-057) ── */}
       {scoreBreakdown && (
-        <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
-          <h4 className="font-semibold text-foreground text-sm">Score Breakdown</h4>
+        <div data-score-breakdown className="rounded-2xl border border-border bg-card p-5 space-y-3">
+          <h4 className="font-semibold text-foreground text-sm">{t('freeScanPage.report.breakdown')}</h4>
           {(["keywords", "format", "quantification"] as const).map((key) => {
             const val = scoreBreakdown[key];
             const colors = { keywords: "bg-primary", format: "bg-warning", quantification: "bg-success" };
-            const labels = { keywords: "Keyword Match", format: "Format", quantification: "Quantification" };
+            const labels = {
+              keywords: t('freeScanPage.report.breakdownKeywords'),
+              format: t('freeScanPage.report.breakdownFormat'),
+              quantification: t('freeScanPage.report.breakdownQuantification'),
+            };
             return (
               <div key={key} className="space-y-1">
                 <div className="flex justify-between text-xs text-muted-foreground">
@@ -3603,25 +3602,25 @@ export function FreeKeywordResults({
         <div className="rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 mb-1">
             <Award className="w-4 h-4 text-primary" />
-            <h4 className="font-semibold text-foreground text-sm">Executive Scope Check</h4>
+            <h4 className="font-semibold text-foreground text-sm">{t('freeScanPage.execScope.title')}</h4>
             <span className={cn(
               "ml-auto text-xs px-2 py-0.5 rounded-full font-semibold",
               executiveScopeCheck.presentCount >= 4 ? "bg-success/10 text-success" :
               executiveScopeCheck.presentCount >= 2 ? "bg-warning/10 text-warning" : "bg-destructive/10 text-destructive"
             )}>
-              {executiveScopeCheck.presentCount}/5 scope signals
+              {t('freeScanPage.execScope.signals', { n: executiveScopeCheck.presentCount, total: 5 })}
             </span>
           </div>
           <p className="text-xs text-muted-foreground mb-3">
-            At the {executiveScopeCheck.level} level, recruiters screen for scope evidence before anything else.
+            {t('freeScanPage.execScope.intro')}
           </p>
           <div className="space-y-1.5">
             {([
-              { label: "Team size", value: executiveScopeCheck.signals.teamSize },
-              { label: "Budget / P&L ownership", value: executiveScopeCheck.signals.budgetOrPL },
-              { label: "Quantified business impact", value: executiveScopeCheck.signals.revenueImpact },
-              { label: "Board / governance exposure", value: executiveScopeCheck.signals.boardExposure ? "present" : null },
-              { label: "Strategic-scope language", value: executiveScopeCheck.signals.strategicLanguage ? "present" : null },
+              { label: t('freeScanPage.execScope.teamSize'), value: executiveScopeCheck.signals.teamSize },
+              { label: t('freeScanPage.execScope.budget'), value: executiveScopeCheck.signals.budgetOrPL },
+              { label: t('freeScanPage.execScope.impact'), value: executiveScopeCheck.signals.revenueImpact },
+              { label: t('freeScanPage.execScope.board'), value: executiveScopeCheck.signals.boardExposure ? "present" : null },
+              { label: t('freeScanPage.execScope.strategy'), value: executiveScopeCheck.signals.strategicLanguage ? "present" : null },
             ]).map((row, i) => (
               <div key={i} className="flex items-start gap-2 text-sm">
                 {row.value
@@ -3636,7 +3635,7 @@ export function FreeKeywordResults({
           </div>
           {executiveScopeCheck.missing.length > 0 && (
             <p className="text-xs text-muted-foreground mt-3">
-              <span className="font-medium text-foreground">Add next:</span> {executiveScopeCheck.missing[0]}
+              <span className="font-medium text-foreground">{t('freeScanPage.execScope.addNext')}</span> {executiveScopeCheck.missing[0]}
             </p>
           )}
         </div>
@@ -3699,9 +3698,12 @@ export function FreeKeywordResults({
       )}
 
       {/* ── Section Word Count Audit ─────────────────────────────────────────── */}
-      {sectionWordCounts && Object.keys(sectionWordCounts).length > 0 && (
+      {/* Not for a résumé in another language (NB-6): the audit finds sections
+          by their English headings, so every section of a clean German or
+          Spanish CV read as "Missing" until the scanner learns the headings. */}
+      {sectionWordCounts && Object.keys(sectionWordCounts).length > 0 && !resumeNotEnglish && (
         <div className="rounded-2xl border border-border bg-card p-5">
-          <h4 className="font-semibold text-foreground text-sm mb-3">Section Length Audit</h4>
+          <h4 className="font-semibold text-foreground text-sm mb-3">{t('freeScanPage.sectionAudit.title')}</h4>
           <div className="space-y-3">
             {(["summary", "experience", "skills", "education"] as const).map((sec) => {
               const s = sectionWordCounts[sec];
@@ -3709,12 +3711,12 @@ export function FreeKeywordResults({
               const pct = s.idealMax > 0 ? Math.min(100, Math.round((s.current / s.idealMax) * 100)) : 0;
               const color = s.verdict === 'ideal' ? "bg-success" : s.verdict === 'too_many' ? "bg-warning" : "bg-destructive";
               const badge = s.verdict === 'ideal' ? "text-success" : s.verdict === 'too_many' ? "text-warning" : "text-destructive";
-              const label = s.verdict === 'ideal' ? "Good" : s.verdict === 'too_many' ? "Too long" : s.current === 0 ? "Missing" : "Too short";
+              const label = t(s.verdict === 'ideal' ? 'freeScanPage.sectionAudit.good' : s.verdict === 'too_many' ? 'freeScanPage.sectionAudit.tooLong' : s.current === 0 ? 'freeScanPage.sectionAudit.missing' : 'freeScanPage.sectionAudit.tooShort');
               return (
                 <div key={sec} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-foreground capitalize font-medium">{sec}</span>
-                    <span className="text-muted-foreground">{s.current} words <span className="text-muted-foreground/60">(target {s.idealMin}–{s.idealMax})</span></span>
+                    <span className="text-foreground font-medium">{t(`freeScanPage.parseCheck.section.${sec}`)}</span>
+                    <span className="text-muted-foreground">{t('freeScanPage.sectionAudit.words', { n: s.current })} <span className="text-muted-foreground/60">{t('freeScanPage.sectionAudit.target', { min: s.idealMin, max: s.idealMax })}</span></span>
                     <span className={cn("font-semibold", badge)}>{label}</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-muted overflow-hidden">
@@ -3732,13 +3734,13 @@ export function FreeKeywordResults({
         <div className="rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 mb-3">
             <FileText className="w-4 h-4 text-muted-foreground" />
-            <h4 className="font-semibold text-foreground text-sm">ATS Parse Preview</h4>
-            <span className="ml-auto text-xs text-muted-foreground">What the ATS actually reads</span>
+            <h4 className="font-semibold text-foreground text-sm">{t('freeScanPage.parsePreview.title')}</h4>
+            <span className="ml-auto text-xs text-muted-foreground">{t('freeScanPage.parsePreview.subtitle')}</span>
           </div>
           <pre className="text-xs text-muted-foreground bg-muted/30 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap font-mono leading-relaxed max-h-40 overflow-y-auto">
             {atsParsedPreview}
           </pre>
-          <p className="text-xs text-muted-foreground mt-2">Formatting (bold, columns, icons) is stripped. If your name, title, or key sections don't appear clearly here, an ATS may miss them.</p>
+          <p className="text-xs text-muted-foreground mt-2">{t('freeScanPage.parsePreview.note')}</p>
         </div>
       )}
 
@@ -3952,10 +3954,10 @@ export function FreeKeywordResults({
               <div key={i} className="rounded-xl border border-border/60 bg-muted/20 p-3">
                 <p className="text-sm font-semibold text-foreground">“{q.question}”</p>
                 <p className="text-xs text-muted-foreground mt-1.5">
-                  <span className="font-medium text-destructive">Triggered by:</span> {q.trigger}
+                  <span className="font-medium text-destructive">{t('freeScanPage.questions.triggeredBy')}</span> {q.trigger}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  <span className="font-medium text-success">Prepare:</span> {q.howToPrepare}
+                  <span className="font-medium text-success">{t('freeScanPage.questions.prepare')}</span> {q.howToPrepare}
                 </p>
               </div>
             ))}
@@ -3978,29 +3980,37 @@ export function FreeKeywordResults({
             <Zap className="w-4 h-4 text-primary" />
             <h4 className="font-semibold text-primary text-sm uppercase tracking-wide">{t('freeResults.enterprise.nextActionLabel', 'Your #1 Next Action')}</h4>
           </div>
-          <p className="text-base font-semibold text-foreground mb-1">{nextBestAction.action}</p>
-          {nextBestAction.why && (
-            <p className="text-xs text-muted-foreground mb-2">{nextBestAction.why}</p>
-          )}
-          {nextBestAction.estimatedImpact && (
-            <span className="inline-block text-xs px-2 py-0.5 rounded-full bg-primary/15 text-primary font-medium">
-              Est. impact: {nextBestAction.estimatedImpact}
-            </span>
-          )}
+          {/* The backup scan's coded step is said in the reader's language
+              (NB-18); any other step is the scan's own words. */}
+          {(() => {
+            const coded = isFallbackCode(nextBestAction.code);
+            const why = coded ? t('freeScanPage.fallback.numberTopThreeWhy') : nextBestAction.why;
+            const impact = coded ? t('freeScanPage.fallback.numberTopThreeImpact') : nextBestAction.estimatedImpact;
+            return (
+              <>
+                <p data-next-action className="text-base font-semibold text-foreground mb-1">{coded ? t(`freeScanPage.fallback.${nextBestAction.code}`) : nextBestAction.action}</p>
+                {why && <p className="text-xs text-muted-foreground mb-2">{why}</p>}
+                {impact && (
+                  <span className="inline-block text-xs px-2 py-0.5 rounded-full bg-primary/15 text-primary font-medium">
+                    {t('freeScanPage.report.estImpact', { impact })}
+                  </span>
+                )}
+              </>
+            );
+          })()}
         </div>
       )}
 
       {/* Shareable score card */}
       <div className="mb-5">
+        {/* The score card only: its before/after image is drawn in English
+            and says the two scans used the same rubric, which the since
+            banner no longer claims. It was never reached while every scan
+            overwrote the history (S10-056), and the report does not reach it
+            now that the history keeps the earlier scan. */}
         <ShareScoreCard
           atsScore={atsScoreEstimate}
           industry={effectiveIndustry}
-          previousScore={(() => {
-            // Same-candidate guard as the delta banner: a household member's
-            // earlier scan must not produce a bogus before/after card.
-            const prev = getPreviousScan();
-            return prev && (prev.candidateName ?? null) === (candidateName ?? null) ? prev.atsScore : undefined;
-          })()}
         />
       </div>
 
@@ -4036,6 +4046,9 @@ export function FreeKeywordResults({
                   rewrites: handoffRewrites,
                   keywords: (keywords ?? []).slice(0, 12).map((k) => k.keyword),
                   reportId: reportMeta?.reportId ?? null,
+                  // The résumé these fixes were made for (S14X-285), so the
+                  // builder can refuse them for a different one.
+                  fingerprint: textFingerprint(resumeText),
                 }));
               } catch { /* session storage unavailable — builder still opens */ }
             }}
@@ -4048,92 +4061,9 @@ export function FreeKeywordResults({
         </div>
       )}
 
-      {/* Score-Gated Premium Insights — pure upsell; moved to Next Steps in diagnostic */}
-      {!diagnosticLayout && (
-      <div className="space-y-4 mb-6">
-        <LockedPremiumInsight
-          title={t('freeResults.bulletRewriteSection.title')}
-          description={t('freeResults.bulletRewriteSection.description')}
-          previewLines={
-            realWeakBullets && realWeakBullets.weakCount > 0
-              ? [
-                  ...realWeakBullets.examples.map((bullet) => {
-                    const truncated = bullet.length > 100 ? `${bullet.slice(0, 100)}...` : bullet;
-                    return t('freeResults.lockedInsights.bulletWithData1', { bullet: truncated });
-                  }),
-                  t('freeResults.lockedInsights.bulletWithData2', { weak: realWeakBullets.weakCount, total: realWeakBullets.totalCount }),
-                  t('freeResults.lockedInsights.bulletWithData3'),
-                ]
-              : [
-                  t('freeResults.lockedInsights.bulletLine1'),
-                  t('freeResults.lockedInsights.bulletLine2'),
-                  t('freeResults.lockedInsights.bulletLine3'),
-                  t('freeResults.lockedInsights.bulletLine4'),
-                ]
-          }
-          onUnlock={() => handleUpgradeClick('locked_bullet_rewrites')}
-          isLoading={isLoading}
-          variant="highlight"
-        />
-
-        <LockedPremiumInsight
-          title={t('freeResults.keywordGapSection.title')}
-          description={
-            realKeywordGapStats && realKeywordGapStats.totalMissing > 0
-              ? t('freeResults.lockedInsights.kwDescWithStats', { count: realKeywordGapStats.totalMissing, industry: effectiveIndustry.replace(/_/g, ' ') })
-              : realKeywordGapStats
-                ? t('freeResults.lockedInsights.kwDescGood', { industry: effectiveIndustry.replace(/_/g, ' ') })
-                : t('freeResults.lockedInsights.kwDescDefault', { industry: effectiveIndustry.replace(/_/g, ' ') })
-          }
-          previewLines={
-            realKeywordGapStats && realKeywordGapStats.totalMissing > 0
-              ? [
-                  t('freeResults.lockedInsights.kwHard', { count: realKeywordGapStats.criticalMissing }),
-                  ...(realKeywordGapStats.certifications > 0
-                    ? [t('freeResults.lockedInsights.kwCerts', { count: realKeywordGapStats.certifications })]
-                    : []),
-                  ...(realKeywordGapStats.tools > 0
-                    ? [t('freeResults.lockedInsights.kwTools', { count: realKeywordGapStats.tools })]
-                    : []),
-                  ...(realKeywordGapStats.methodology > 0
-                    ? [t('freeResults.lockedInsights.kwMethodology', { count: realKeywordGapStats.methodology })]
-                    : []),
-                ]
-              : realKeywordGapStats
-                ? [
-                    t('freeResults.lockedInsights.kwPlacement'),
-                    t('freeResults.lockedInsights.kwVerbs'),
-                    t('freeResults.lockedInsights.kwDensity'),
-                  ]
-                : [
-                    t('freeResults.lockedInsights.kwHardDefault'),
-                    t('freeResults.lockedInsights.kwCertsDefault'),
-                    t('freeResults.lockedInsights.kwVerbsDefault'),
-                    t('freeResults.lockedInsights.kwMethodDefault'),
-                  ]
-          }
-          onUnlock={() => handleUpgradeClick('locked_keyword_gap')}
-          isLoading={isLoading}
-        />
-
-        <LockedPremiumInsight
-          title={t('freeResults.careerStrategySection.title')}
-          description={
-            currentRole
-              ? t('freeResults.lockedInsights.careerDescWithRole', { role: currentRole })
-              : t('freeResults.lockedInsights.careerDescDefault', { industry: effectiveIndustry.replace(/_/g, ' ') })
-          }
-          previewLines={[
-            t('freeResults.lockedInsights.careerSalary'),
-            t('freeResults.lockedInsights.careerNextRole'),
-            t('freeResults.lockedInsights.careerInterview'),
-            t('freeResults.lockedInsights.careerBrand'),
-          ]}
-          onUnlock={() => handleUpgradeClick('locked_career_strategy')}
-          isLoading={isLoading}
-        />
-      </div>
-      )}
+      {/* The score-gated upsell cards (LockedPremiumInsight) are deleted, not
+          hidden behind a flag: they sold career, brand and interview content
+          the Full Analysis does not contain (copy audit 2026-12-27). */}
 
       {/* Detailed Section Check */}
       <div className="rounded-2xl bg-card border border-border p-5 mb-5">
@@ -4179,52 +4109,9 @@ export function FreeKeywordResults({
       {/* Missing Keywords - Priority sorted with impact indicators */}
       <KeywordsSection keywords={keywords} industry={effectiveIndustry} />
 
-      {/* Email Capture */}
-      <div className="rounded-2xl bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20 p-5 mb-5">
-        <div className="flex items-center gap-2 mb-2">
-          <Mail className="w-4 h-4 text-primary" />
-          <h4 className="font-semibold">{t('freeScan.emailCapture.title')}</h4>
-        </div>
-        <p className="text-sm text-muted-foreground mb-4">
-          {t('freeResults.emailCapture.joinMessage')}
-        </p>
-        
-        {isSubscribed ? (
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-success/10 border border-success/20">
-            <CheckCircle2 className="w-4 h-4 text-success" />
-            <span className="text-sm text-success font-medium">{t('freeScan.emailCapture.subscribed')}</span>
-          </div>
-        ) : (
-          <form onSubmit={handleEmailSubmit} className="flex gap-2">
-            {/* Honeypot field - hidden from users, bots will fill it */}
-            <input
-              type="text"
-              name="website"
-              tabIndex={-1}
-              autoComplete="off"
-              className="absolute -left-[9999px] opacity-0 h-0 w-0"
-              aria-hidden="true"
-            />
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={t('freeScan.emailCapture.placeholder')}
-              className="flex-1 h-10 px-4 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 text-sm transition-all"
-              disabled={isSubmitting}
-            />
-            <Button 
-              type="submit" 
-              variant="outline"
-              disabled={isSubmitting || !email.trim()}
-              className="h-10 px-4 border-primary/30 hover:bg-primary/10"
-            >
-              {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : t('freeScan.emailCapture.button')}
-            </Button>
-          </form>
-        )}
-        <p className="text-xs text-muted-foreground mt-2">{t('freeResults.emailCapture.noSpam')}</p>
-      </div>
+      {/* The weekly-tips box that posted an address to save-lead is gone
+          (S14X-101, the owner's answer 'remove'): the report's own mail box
+          (EmailReportCapture) is the one place an address is asked for. */}
 
       {/* Job Comparison CTA - show when jobs are uploaded (FREE feature) */}
       {uploadedJobs.length > 0 && (

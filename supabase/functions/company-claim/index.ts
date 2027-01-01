@@ -44,6 +44,11 @@
 // And a repeat request re-sends only after 10 minutes from the LAST send
 // (last_sent_at): the guard keyed on created_at, so after a row's first 10
 // minutes every request re-sent (L10-12).
+// S14X-061 (bug round, 2026-11-12): both mails link the company page in the
+// form this host serves (./public-href.ts: a dotted token needs its trailing
+// slash, or the link is a 9-byte "Not found"), and a request for an address
+// suppressed for a bounce or a complaint is answered "sent" with nothing
+// written, counted or mailed, as api_key_request_open answers one.
 // S13-071 and S13-098 (2026-11-03): the registrable domain comes from the full
 // Public Suffix List (domain-proof.ts). A send the mail provider refused, or
 // that threw, hands the inbox's and the day's counts back (mail_door_give,
@@ -55,11 +60,12 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { networkBucket } from "../_shared/network-bucket.ts";
-import { sameSecret } from "../_shared/service-caller.ts";
+import { adminKeyAccepted, adminKeyRefusal } from "../_shared/admin-key.ts";
 import { alertOwnerOnce } from "../_shared/owner-alert.ts";
 import { domainProven, employerDomains } from "./domain-proof.ts";
 import { CUSTOMER_REPLY_TO } from "../_shared/customer-mail.ts";
 import { CLAIM_COPY, mailLanguageOf, storedLanguage } from "./copy.ts";
+import { companyLanderPath } from "./public-href.ts";
 
 // Provable from outside without sending anything: every response, the CORS
 // preflight included, carries this in x-fn-build.
@@ -68,10 +74,17 @@ import { CLAIM_COPY, mailLanguageOf, storedLanguage } from "./copy.ts";
 // browser's Accept-Language, else English; ./copy.ts), and that language is
 // kept on the claim (company_claims.locale, 20261103195000) for the
 // "verified" notice the owner's decision sends later.
-const FN_BUILD = "company-claim.2026-11-03.1";
+// 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
+// 2026-11-12.1 (bug round of 2026-11-08, part A, site-shell lane, S14X-061): both mails link the company page in the form this host serves, and an inbox that bounced or complained is answered sent with nothing written, counted or mailed.
+// 2026-11-21.1 (bug reconcile of 2026-11-19, lane identity, CRITIC-01): a claim the owner declined answers 410 claim_declined to a new request, before any count, mail or owner note, and its link answers the same code.
+// 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "company-claim.2026-12-27.3";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Max-Age": "7200",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-key",
   "x-fn-build": FN_BUILD,
 };
@@ -157,9 +170,10 @@ Deno.serve(async (req) => {
     // as the analytics/error dashboards), and exempt from the public limits so
     // reviewing a batch of claims can't lock the owner out.
     if (body.action === "admin-list" || body.action === "admin-decide") {
-      const adminApiKey = Deno.env.get("ADMIN_API_KEY") ?? "";
       const provided = req.headers.get("x-admin-key") ?? "";
-      if (!adminApiKey || !sameSecret(provided, adminApiKey)) {
+      const refused = await adminKeyRefusal(req.headers, provided);
+      if (refused) return json({ error: refused.error }, refused.status);
+      if (!adminKeyAccepted(provided)) {
         return json({ error: "Unauthorized." }, 401);
       }
 
@@ -210,7 +224,7 @@ Deno.serve(async (req) => {
       // name is escaped here too.
       if (decision === "verified" && claim.status !== "verified" && RESEND_API_KEY) {
         const displayName = String(claim.company_name || claim.company_token);
-        const pageUrl = `${SITE}/jobs/company/${encodeURIComponent(claim.company_token)}`;
+        const pageUrl = `${SITE}${companyLanderPath(String(claim.company_token))}`;
         // The claimant's language (S13-102), read on its own so a missing
         // column (before 20261103195000) costs only the translation.
         let locale: unknown = null;
@@ -257,7 +271,7 @@ Deno.serve(async (req) => {
       if (claim.status === "verified" || claim.status === "email_confirmed") {
         return json({ status: claim.status });
       }
-      if (claim.status === "rejected") return json({ error: "This claim was declined." }, 410);
+      if (claim.status === "rejected") return json({ error: "This claim was declined.", code: "claim_declined" }, 410);
 
       // The proof is taken again at the click, never read from the row: a
       // claim still pending from before 2026-10-08 carries the old substring
@@ -313,11 +327,34 @@ Deno.serve(async (req) => {
         .from("company_claims").select("id, status, verify_token, created_at, last_sent_at")
         .eq("company_token", companyToken).eq("work_email", workEmail).maybeSingle();
       if (existing?.status === "verified") return json({ status: "verified" });
+      // A DECLINED CLAIM GETS NO SECOND LINK (CRITIC-01). Its row keeps its
+      // token, so a request re-mailed a link whose click answers "declined",
+      // spent the inbox's and the day's counts, and noted the owner again
+      // each time. The answer names the decision, and nothing below runs.
+      if (existing?.status === "rejected") {
+        return json({ error: "This claim was declined.", code: "claim_declined" }, 410);
+      }
       // From the last send that left, never the row's creation (S13-098).
       const lastSent = existing?.last_sent_at ? Date.parse(String(existing.last_sent_at)) : NaN;
       if (existing && Number.isFinite(lastSent) && Date.now() - lastSent < RESEND_AFTER_MS) {
         return json({ status: "sent" });
       }
+
+      // AN INBOX THAT BOUNCED OR COMPLAINED IS NOT MAILED AGAIN (S14X-061).
+      // Answered like a send, so the answer tells a caller nothing about the
+      // address; nothing is written, counted or sent. An unsubscribe does not
+      // stop this transactional mail, and a read that fails falls through to
+      // the path below, where the inbox's two a day still bound it.
+      try {
+        const { data: sup, error: supErr } = await supabase
+          .from("suppressed_emails").select("reason").eq("email", workEmail).maybeSingle();
+        const reason = supErr ? null : (sup as { reason?: unknown } | null)?.reason;
+        if (reason === "bounce" || reason === "complaint") {
+          console.log(`[COMPANY-CLAIM] request for ${companyToken} not mailed: the address is suppressed (${reason})`);
+          return json({ status: "sent" });
+        }
+        if (supErr) console.warn("[COMPANY-CLAIM] suppression read failed:", supErr.message?.slice(0, 120));
+      } catch { /* read failed: the counts below still bound the inbox */ }
 
       // THE COUNTS, before anything is written or sent: this network's day,
       // this inbox's day (whatever company is named), and everyone's day.
@@ -371,7 +408,7 @@ Deno.serve(async (req) => {
       }
       const resend = new Resend(RESEND_API_KEY);
 
-      const verifyUrl = `${SITE}/jobs/company/${encodeURIComponent(companyToken)}?claim_verify=${encodeURIComponent(String(verifyToken))}`;
+      const verifyUrl = `${SITE}${companyLanderPath(companyToken, `claim_verify=${encodeURIComponent(String(verifyToken))}`)}`;
       let sendError: unknown = null;
       // The claiming page's language (S13-102, ./copy.ts).
       const lang = mailLanguageOf(body, req.headers.get("accept-language"));

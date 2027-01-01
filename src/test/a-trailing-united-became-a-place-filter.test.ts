@@ -34,13 +34,17 @@ describe("the location-split rescue", () => {
     expect(probesAt()).toEqual([]);
   });
 
-  it("still tries a real place, and a two-word place", async () => {
+  it("still reads a real place, and a two-word place, once", async () => {
+    // Since the bare-place lift (query-place.ts liftBarePlace) a known place typed last is read before any rescue:
+    // a city as the location, a country as the country. Neither search it runs splits the query again (noRescue),
+    // so "boston" is asked once and "senior pilot" never offers "pilot" as a place (2026-12-13).
     board.answer((q) => (q.rpc === "search_jobs" ? thin(3) : undefined));
     await board.post({ action: "list", q: "nurse boston", limit: 20, groupSimilar: false });
     expect(probesAt()).toEqual(["boston"]);
     board.reset();
     board.answer((q) => (q.rpc === "search_jobs" ? thin(3) : undefined));
     await board.post({ action: "list", q: "senior pilot united kingdom", limit: 20, groupSimilar: false });
-    expect(probesAt()).toEqual(["united kingdom"]);
+    expect(probesAt()).toEqual([]);
+    expect(board.db.rpcArgs("search_jobs").some((a) => a.p_q === "senior pilot" && a.p_country === "GB")).toBe(true);
   });
 });

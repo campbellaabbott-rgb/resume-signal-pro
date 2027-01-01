@@ -28,6 +28,31 @@
 // (`onClick={...}`, `key={r.id}`) goes with the attribute; and a <button> is
 // left out whole, because a control does nothing on a page with no script.
 
+// THE ANALYTICS SECTION (2026-12-27) is written in its own shard,
+// src/i18n/shards/analytics-privacy/, which the app merges into the main
+// locale at start-up (src/i18n/merge-shards.ts). So the bake does the same:
+// a key the main locale lacks is looked up in the English shards, read once
+// from disk. The one read this file does itself; the page text still comes
+// from the caller.
+import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+let englishShards = null;
+function shardLookup(key) {
+  if (englishShards === null) {
+    englishShards = {};
+    const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "i18n", "shards");
+    if (existsSync(dir)) {
+      for (const group of readdirSync(dir)) {
+        const file = join(dir, group, "en.json");
+        if (existsSync(file)) Object.assign(englishShards, JSON.parse(readFileSync(file, "utf8")));
+      }
+    }
+  }
+  return lookup(englishShards, key);
+}
+
 const ALLOWED = new Set(["section", "h2", "h3", "h4", "p", "ul", "ol", "li", "strong", "em", "b", "i", "a", "br", "div", "span", "table", "thead", "tbody", "tr", "th", "td"]);
 
 /** A dotted key's value in a locale object, or undefined. */
@@ -62,7 +87,8 @@ export function legalBodyFromTsx(source, { locale, vars = {}, esc }) {
   });
   // {t('key')} and {t("key")}: the main locale's string.
   body = body.replace(/\{\s*t\(\s*(['"])([^'"]+)\1\s*(?:,[^)]*)?\)\s*\}/g, (_, _q, key) => {
-    const v = lookup(locale, key);
+    const found = lookup(locale, key);
+    const v = typeof found === "string" ? found : shardLookup(key);
     if (typeof v !== "string") throw new Error(`no main-locale string for ${key}`);
     return esc(v);
   });

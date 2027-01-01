@@ -28,18 +28,35 @@
 // is in every browser bundle, so a header alone would let a curl user pick
 // any bucket they liked and walk out of the IP allowance.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { computeFit, resumeRoleTerms, scanResume } from "../_shared/fit-score.ts";
+import { scoreBoardPosting } from "../_shared/board-fit.ts";
+import { resumeYears, scanResume, skillsToName } from "../_shared/fit-score.ts";
+import { placeSearch, readResumePlace } from "./resume-place.ts";
+import { searchTerms } from "./search-terms.ts";
+import { postingMinYears } from "./min-years.ts";
 import { spendAddressKey } from "../_shared/model-spend-gate.ts";
+import { unscoredReason, type UnscoredReason } from "./score-rows.ts";
+import { chipsWorthShowing } from "./chip-filter.ts";
 
 // 2026-10-09.1: a reader's allowance is keyed on the platform's address, hourly (S8-062).
 // 2026-10-09.1 (wave3/board-data-ingest): the fit score is capped at 100 (_shared/fit-score.ts, L8-13).
 // Provable from outside: every response, the preflight included, carries it.
-const FN_BUILD = "job-fit.2026-11-03.1";
+// 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
+// 2026-11-12.1 (bug round of 2026-11-08, part A, board-ui lane, S14X-052): each posting left unscored carries the reason it was not scored.
+// 2026-11-12.2 (the round's integration, S14X-052): a résumé the scan recognised no term in scores every held description null with no_resume_terms, not 0%.
+// 2026-11-21.1 (reconcile lane fit-digest, MATCH-04): a posting is scored by _shared/board-fit.ts, the one scorer the tracker shares. The score is the one this function gave before; its chips name only terms the posting states outside its equal-opportunity and benefits sentences, so "veteran", "dental" or "life insurance" is never a skill to add.
+// 2026-12-19.1 (match lane match1219-place, match bench 2026-12-19): fit-terms returns the résumé's own place (`place`, read off its header by _shared/resume-place.ts), the board filter it becomes (`placeSearch`) and the years its employment dates evidence (`years`) beside `terms`, so the site searches where the reader can work; resumeYears no longer counts a degree's date range, and the title vocabulary carries warehouse/shift leads and supervisors. `terms` is unchanged for a caller that reads nothing else.
+// 2026-12-21.1: a cold batch of twenty spends about a quarter of the CPU (_shared/fit-score.ts lists a posting's words before it runs a pattern); every score is unchanged.
+// 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): fit-batch's chips go through _shared/fit-score.ts skillsToName: never the ad's headings, hiring steps, pay, benefits or location line ("job description", "requirements", "retail" from a "Location:" line), specific terms first; the score is unchanged. fit-terms' years read month ranges and merge overlapping roles.
+// 2026-12-23.1 (Check fit round 6, fix/1223-checkfit-r6): a reader's own Check fit (one id, not marked `rank: true`) spends from its own hourly row (own:<address>, FIT_OWN_CLICK_HOUR), so the board's background ranking can no longer use up the click; the ranking's row and cap are unchanged.
+// 2026-12-24.1 (résumé matching accuracy, fix/1224-match-accuracy, fit-accuracy report 2026-12-24): fit-terms reads the place on far more headers (resume-place.ts 2026-12-24.1: "Leeds LS11", "Bristol |", "Co. Cork", "Joondalup WA 6027", "10115 Berlin", "detroit mi 48205"; "Perth, WA" is Australia), puts a stated objective's role first and, when no term is found, searches the résumé's own title line (search-terms.ts), and says which (`termsSource`, additive). fit-batch reads a posting's minimum years from its description when the stored column is null (min-years.ts). Corpora: src/test/match-1224/.
+// 2026-12-26.1 (Check fit round 11, fix/1226-checkfit-r11): fit-batch's chips leave out generic words ("development", "client", "reporting", "portfolio") and names of jobs ("accountant", "controller", the posting's own title) before the four and six are cut (chip-filter.ts, corpus src/test/fit-1226-r11/chip-corpus.json: 2,514 chips on 131 postings, no skill dropped); the score is unchanged. The select reads the title for it.
+const FN_BUILD = "job-fit.2026-12-26.1";
 
 // x-rb-bucket is deliberately NOT in Allow-Headers: a browser cannot send it,
 // and a server caller does not preflight.
 const cors = {
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Max-Age": "7200",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Expose-Headers": "x-fn-build",
@@ -50,8 +67,9 @@ const json = (b: unknown, status = 200, extra: Record<string, string> = {}) =>
 
 /** Mirrors job-board: twenty survives a shared worker pool where sixty did not. */
 const FIT_BATCH_MAX = 20;
-/** Mirrors job-board: computeFit walks the whole dictionary against the text. */
-const FIT_DESC_CHARS = 20_000;
+// The description bound (20,000 characters, job-board's) and the 40 terms
+// now live in _shared/board-fit.ts, beside the chips' boilerplate filter, so
+// the tracker cannot drift from them.
 /**
  * The site's allowance per reader address, per HOUR: job-board's
  * FIT_PER_ADDRESS_HOUR (abuse-guards.ts; a test holds the two equal). Hourly
@@ -68,6 +86,17 @@ const FIT_PER_ADDRESS_HOUR = 60;
  * default key can never hit this before its published limit.
  */
 const FIT_KEY_MAX = 1000;
+/**
+ * A READER'S OWN CHECK FIT HAS ITS OWN ROW (Check fit round 6). The board
+ * ranks every page it shows (about three batches per sixty cards, again on
+ * every search), and that spent the same sixty an hour a reader's own click
+ * on Check fit drew from, so after some browsing the click was refused. A
+ * call that names one posting and is not the board's ranking (which says
+ * `rank: true`) now spends from "own:<address>" instead, with its own hourly cap: ranking can never use it
+ * up, and a script sending one id at a time still gets at most this many
+ * scores an hour on top of the ranking's sixty.
+ */
+const FIT_OWN_CLICK_HOUR = 60;
 /** check_rate_limit refuses p_ip longer than 45; "key:" + a uuid is 40. */
 const BUCKET_SHAPE = /^key:[A-Za-z0-9-]{1,41}$/;
 
@@ -102,7 +131,13 @@ Deno.serve(async (req) => {
       // Pure CPU, nothing read or written, the résumé does not outlive the
       // isolate — and therefore no rate-limit round trip.
       if (resumeText.trim().length < 100) return json({ error: "resumeText (100+ chars) is required" }, 400);
-      return json({ terms: resumeRoleTerms(resumeText, 4) });
+      // `place` and `placeSearch` are ADDITIVE: a bundle that reads only
+      // `terms` sees the answer it always had. A header naming no place
+      // answers source "none" and placeSearch null, never a guess.
+      const place = readResumePlace(resumeText);
+      // `termsSource` is additive too: "roles" is the answer `terms` always gave.
+      const found = searchTerms(resumeText, 4);
+      return json({ terms: found.terms, termsSource: found.source, place, placeSearch: placeSearch(place), years: resumeYears(resumeText) });
     }
 
     if (action === "fit-batch") {
@@ -111,7 +146,11 @@ Deno.serve(async (req) => {
         return json({ error: "resumeText (100+ chars) and ids are required" }, 400);
       }
       const client = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
-      const bucket = bucketFor(req);
+      const shared = bucketFor(req);
+      // The reader's own click (one posting, not the board's ranking) from a reader's address; never a keyed caller's.
+      const bucket = shared.scope === "ip" && body.rank !== true && ids.length === 1
+        ? { ...shared, id: `own:${shared.id}`.slice(0, 45), max: FIT_OWN_CLICK_HOUR }
+        : shared;
       // Same bucket name, window and key as job-board's copy (addressAllowance),
       // so a reader's allowance is one allowance however the client reaches the scorer.
       const { data: allowed, error: limitErr } = await client.rpc("check_rate_limit", {
@@ -147,26 +186,40 @@ Deno.serve(async (req) => {
       // TITLE ("Senior…" ⇒ senior), which is a guess about the employer's
       // wording, while min_years is a number the posting printed. A demotion
       // has to be able to point at the sentence it came from.
-      const { data: rows, error } = await client.from("job_board_postings").select("id, description, min_years").in("id", ids);
+      const { data: rows, error } = await client.from("job_board_postings").select("id, title, description, min_years").in("id", ids);
       if (error) throw error;
       const fits: Record<string, number | null> = {};
+      // Beside each null, why (S14X-052): an additive key, so a bundle that
+      // never reads it, /v1/fit and fit_resume see the same answer as before.
+      const unscored: Record<string, UnscoredReason> = {};
       const missing: Record<string, string[]> = {};
       const matched: Record<string, string[]> = {};
       let scored = 0;
       const resumeScan = scanResume(resumeText);
       for (const r of rows ?? []) {
         if (r.description && r.description.length > 150) {
-          const minYears = typeof r.min_years === "number" ? r.min_years : null;
-          const f = computeFit(r.description.slice(0, FIT_DESC_CHARS), resumeScan, 40, minYears);
-          fits[r.id] = f.pct;
-          if (f.missing.length > 0) missing[r.id] = f.missing.slice(0, 4);
-          if (f.matched.length > 0) matched[r.id] = f.matched.slice(0, 6);
+          const stored = typeof r.min_years === "number" ? r.min_years : null;
+          // A null column is read from the description (min-years.ts); a stored number is never replaced.
+          const minYears = postingMinYears(stored, r.description);
+          // The first 20,000 characters, 40 terms and the stated minimum, as
+          // before; the chips leave out equal-opportunity and benefits words.
+          // The tracker's call too.
+          const f = scoreBoardPosting(r.description, resumeScan, minYears);
+          // A résumé the scan recognised nothing in is no measurement, not a 0%.
+          const why = unscoredReason(r.description, f.pct, resumeScan.terms.length);
+          fits[r.id] = why === "no_resume_terms" ? null : f.pct;
+          if (why) unscored[r.id] = why;
+          // Generic words and names of jobs are left out before the cut, so a real skill fills the place (round 11).
+          const lack = chipsWorthShowing(skillsToName(r.description, f.missing), r.title), have = chipsWorthShowing(skillsToName(r.description, f.matched), r.title);
+          if (lack.length > 0) missing[r.id] = lack.slice(0, 4);
+          if (have.length > 0) matched[r.id] = have.slice(0, 6);
           scored++;
         } else {
           fits[r.id] = null; // no stored description — honest null
+          unscored[r.id] = "no_description";
         }
       }
-      return json({ fits, missing, matched, scored, of: ids.length });
+      return json({ fits, unscored, missing, matched, scored, of: ids.length });
     }
 
     return json({ error: `unknown action "${action}"` }, 400);

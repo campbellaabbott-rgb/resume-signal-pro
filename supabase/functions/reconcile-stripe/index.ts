@@ -56,7 +56,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { findOrphanSessions, redeliveryOf, redeliveryOutcomeLine, redeliveryStateOf, type DeliveryRow, type ReconcileSession } from "./reconcile.ts";
 import { isServiceRoleCaller } from "../_shared/service-caller.ts";
-import { keyMatches } from "../_shared/admin-key.ts";
+import { adminKeyAccepted, adminKeyRefusal } from "../_shared/admin-key.ts";
 import { checkoutSessionSettled } from "../_shared/pass-settlement.ts";
 import { buyerEmailOf } from "../_shared/buyer-email.ts";
 
@@ -70,7 +70,11 @@ import { buyerEmailOf } from "../_shared/buyer-email.ts";
 // order row, never from the claim marker alone.
 // Also 2026-11-03.1 (audit-rest held mail): the run keeps a clock, so its mail
 // and its stamp always happen and what is left waits for the next run.
-const BUILD_VERSION = "2026-11-03.1";
+// 2026-11-21.1 (bug round of 2026-11-19, lane payments-delivery, S10-082):
+// the marker read's error is read, the ids go 100 at a time, and a run whose
+// read failed judges no orphan (no false alarm, no re-delivery) and says so.
+// 2026-12-27.1 (fix/1227-admin-lockout): a wrong x-admin-key counts toward the admin lockout, and a locked address is a 429 (_shared/admin-key.ts adminKeyRefusal).
+const BUILD_VERSION = "2026-12-27.1";
 const FN_BUILD = `reconcile-stripe.${BUILD_VERSION}`;
 
 const MAX_PAGES = 20;
@@ -92,6 +96,8 @@ const RUN_BUDGET_MS = 90_000;
 const RUN_HARD_MS = 105_000;
 /** One attempt at the owner's mail; the SDK's send takes no signal. */
 const MAIL_ATTEMPT_MS = 10_000;
+/** Session ids per marker read: one list of every id grows the request past what one read carries. */
+const MARKER_READ_CHUNK = 100;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -121,8 +127,10 @@ serve(async (req) => {
   // cron key long enough to be the vault's is even asked about, so a
   // stranger's POST costs no database call and no Stripe call.
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const refused = await adminKeyRefusal(req.headers, req.headers.get("x-admin-key") ?? "");
+  if (refused) return new Response(JSON.stringify({ error: refused.error }), { status: refused.status, headers: { ...cors, "Content-Type": "application/json" } });
   const byServer = isServiceRoleCaller(req.headers, serviceKey)
-    || keyMatches(req.headers.get("x-admin-key") ?? "", Deno.env.get("ADMIN_API_KEY") ?? "");
+    || adminKeyAccepted(req.headers.get("x-admin-key") ?? "");
   const cronKey = req.headers.get("x-reconcile-cron") ?? "";
   if (!byServer && cronKey.length < 32) return unauthorized();
 
@@ -192,18 +200,36 @@ serve(async (req) => {
       startingAfter = res.data[res.data.length - 1].id;
     }
 
-    // Which of those paid sessions have a fulfilment marker?
+    // Which of those paid sessions have a fulfilment marker? (S10-082.) The
+    // read's error was dropped, and every id went in one list, which 48
+    // hours of sales can grow past what one request carries: a read that
+    // failed left no marker, every paid session in the lookback counted as
+    // an orphan, each was re-sent to the webhook and the owner was mailed a
+    // false alarm. Now the ids go MARKER_READ_CHUNK at a time, and a run
+    // with any read that failed judges no orphan at all: it says so in its
+    // answer and its stamp, and the next run reads them again.
     const markers = new Set<string>();
-    if (paid.length > 0) {
-      const ids = paid.map((p) => p.id);
-      const { data: rows } = await supabase
-        .from("used_stripe_sessions")
-        .select("session_id")
-        .in("session_id", ids);
-      for (const r of (rows ?? []) as Array<{ session_id: string }>) markers.add(r.session_id);
+    let markerReadFailed = false;
+    const ids = paid.map((p) => p.id);
+    for (let i = 0; i < ids.length && !markerReadFailed; i += MARKER_READ_CHUNK) {
+      try {
+        const { data: rows, error: markerError } = await supabase
+          .from("used_stripe_sessions")
+          .select("session_id")
+          .in("session_id", ids.slice(i, i + MARKER_READ_CHUNK));
+        if (markerError) {
+          markerReadFailed = true;
+          console.error("[RECONCILE-STRIPE] marker read failed; no orphan is judged this run:", String(markerError.message ?? markerError).slice(0, 160));
+          break;
+        }
+        for (const r of (rows ?? []) as Array<{ session_id: string }>) markers.add(r.session_id);
+      } catch (e) {
+        markerReadFailed = true;
+        console.error("[RECONCILE-STRIPE] marker read failed; no orphan is judged this run:", e);
+      }
     }
 
-    const orphans = findOrphanSessions(paid, markers);
+    const orphans = markerReadFailed ? [] : findOrphanSessions(paid, markers);
 
     // RE-DELIVER EACH ORPHAN (S13-028). What happened to each, for the mail.
     const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET") ?? "";
@@ -314,7 +340,7 @@ serve(async (req) => {
       }
     }
 
-    console.log(`[RECONCILE-STRIPE] ${paid.length} paid sessions over ${lookbackHours}h, ${orphans.length} orphan(s), ${redelivered} delivered, ${failedAfterClaim} failed after the claim, ${inProgress} still generating, ${deferred} left for the next run, list cut: ${listCut}, ${elapsed()} ms`);
+    console.log(`[RECONCILE-STRIPE] ${paid.length} paid sessions over ${lookbackHours}h, ${orphans.length} orphan(s), ${redelivered} delivered, ${failedAfterClaim} failed after the claim, ${inProgress} still generating, ${deferred} left for the next run, list cut: ${listCut}, marker read failed: ${markerReadFailed}, ${elapsed()} ms`);
 
     // WHAT THE LAST SWEEP SAW, so a healthy result stops being indistinguishable
     // from no result. Counts only — session ids, addresses and amounts stay in
@@ -329,7 +355,7 @@ serve(async (req) => {
       await supabase.from("job_board_meta").upsert({
         k: "reconcile_stripe_run",
         v: { at: stampedAt, buildVersion: BUILD_VERSION, checkedPaid: paid.length,
-             orphans: orphans.length, redelivered, inProgress, failedAfterClaim, deferred, listCut, alerted, lookbackHours },
+             orphans: orphans.length, redelivered, inProgress, failedAfterClaim, deferred, listCut, alerted, lookbackHours, markerReadFailed },
         updated_at: stampedAt,
       }, { onConflict: "k" });
     } catch (e) {
@@ -338,9 +364,10 @@ serve(async (req) => {
       console.error("[RECONCILE-STRIPE] run stamp failed:", e);
     }
 
-    // Counts only — never PII.
+    // Counts only — never PII. A run that could not read the markers judged
+    // nothing, so it answers 503: the cron's refusal count sees it.
     return json({ checkedPaid: paid.length, orphans: orphans.length, redelivered, inProgress, failedAfterClaim, deferred, listCut, alerted, lookbackHours,
-                  buildVersion: BUILD_VERSION, at: stampedAt });
+                  markerReadFailed, buildVersion: BUILD_VERSION, at: stampedAt }, markerReadFailed ? 503 : 200);
   } catch (e) {
     console.error("[RECONCILE-STRIPE] error:", e);
     return json({ error: "reconciliation failed" }, 500);

@@ -1,0 +1,2311 @@
+{
+ "read": "2026-11-18",
+ "source": "The live board's company facet (get_job_board_facets as anon, 31,587 boards, as_of 2026-11-19T00:41:56.362068+00:00, saved in bug-sweep-2026-11-18/board/rpc_get_job_board_facets.json), the catalogue and live names of the SEO check of 2026-11-15 (45,103 pairs, seo-check-2026-11-15/fix-names/pairs.json) and the catalogue of origin/main 93d6798b4 (44,117 boards, read with src/test/helpers/catalog.ts): 45,125 distinct boards and names, judged by main's unpublishableNameReason and bakeEmployerName and by this lane's.",
+ "why": "S14X-060: 16 live ADP boards were named by the path of the logo file their administrator uploaded, so the board printed a Windows path as the employer on 270 roles. Main refused one of their 15 names (as logo text) and printed the other 14. Under this lane's gate the 16, and 10 more catalogue boards named by a path (7 by a drive, 3 by a network share), are refused as 'file name', which the board prints as no employer (REFUSALS_OF_THE_TEXT), and no other verdict among the 45,125 moved.",
+ "boards": [
+  {
+   "board": "adp:138d74c6-bad3-4968-99fd-67ed28f4b476",
+   "name": "C:OUTPUTWFN Clients0034 HAB Hutson IncClient's Hutson",
+   "roles": 13,
+   "open": 13,
+   "main": null
+  },
+  {
+   "board": "adp:1d027567-c08e-4c85-807a-59b127dc3c42",
+   "name": "C:UsersSWilsonDesktopnew CC May",
+   "roles": 9,
+   "open": 9,
+   "main": null
+  },
+  {
+   "board": "adp:0fbd3075-8e14-4a91-9e95-14be6e2eae87",
+   "name": "C:UsersarmstrolDownloadsCSI",
+   "roles": 14,
+   "open": 14,
+   "main": null
+  },
+  {
+   "board": "adp:2451a194-9717-4872-9cdf-9b1f898730f0",
+   "name": "C:UsersdcmajchrzakDocumentsCompany ImagesHSI",
+   "roles": 15,
+   "open": 15,
+   "main": null
+  },
+  {
+   "board": "adp:17774f26-8445-4d84-86c6-cc313e73d6e5",
+   "name": "C:UsershardynDocumentsTraining CertsHope Learning CenterThe",
+   "roles": 7,
+   "open": 7,
+   "main": null
+  },
+  {
+   "board": "adp:352f56f5-15d9-4beb-bd53-16e5b87e3f8a",
+   "name": "C:Usersjh13DesktopLogosSMS group",
+   "roles": 34,
+   "open": 34,
+   "main": null
+  },
+  {
+   "board": "adp:057a139b-6aeb-401d-a4b5-72c6ce0c8831",
+   "name": "C:UsersjozwikjDesktopLogosDentalDreams",
+   "roles": 114,
+   "open": 113,
+   "main": null
+  },
+  {
+   "board": "adp:2c321bb8-d2d8-42ea-84da-d65418a47761",
+   "name": "C:UsersmoorejtDocumentsCLIENTSCapeAirlogo capeair",
+   "roles": 7,
+   "open": 7,
+   "main": null
+  },
+  {
+   "board": "adp:4b7387de-bc2d-4e53-8a80-6ed4a25ad36e",
+   "name": "C:UsersmoorejtDocumentsCLIENTSCapeAirlogo capeair",
+   "roles": 7,
+   "open": 7,
+   "main": null
+  },
+  {
+   "board": "adp:e5e71cfd-c7d5-4cb4-b9f4-f3dffe1703fd",
+   "name": "C:UserssrossDesktopStrad ADP",
+   "roles": 3,
+   "open": 3,
+   "main": null
+  },
+  {
+   "board": "adp:604abd93-4691-4f0c-bb2a-00acba6ca943",
+   "name": "I:CommunicationsRevised LogosVector and another folderjpgsDC",
+   "roles": 18,
+   "open": 18,
+   "main": null
+  },
+  {
+   "board": "adp:0c68d588-8c9c-408d-9476-64d2fbc7640d",
+   "name": "O:ADPRecruiting moduleVC",
+   "roles": 2,
+   "open": 2,
+   "main": null
+  },
+  {
+   "board": "adp:35d1c462-f56e-471d-a774-279e0425c71e",
+   "name": "S:HRLycraTheLycraCo",
+   "roles": 4,
+   "open": 4,
+   "main": null
+  },
+  {
+   "board": "adp:3eaa597b-1b13-4503-af62-c00ce44e710a",
+   "name": "U:My DocumentsInsider docslogo",
+   "roles": 2,
+   "open": 1,
+   "main": null
+  },
+  {
+   "board": "adp:cd80a0db-72b5-4ec5-b466-835f7055da79",
+   "name": "Z:DepartmentsHRAdminAdmin Tasks DutiesLogos templatesLogo vo",
+   "roles": 20,
+   "open": 20,
+   "main": "logo or image text"
+  },
+  {
+   "board": "adp:dd2d9520-d3a0-45e8-a1ac-9faf2e0d1fbc",
+   "name": "Z:DocumentsFVCB 2c",
+   "roles": 1,
+   "open": 1,
+   "main": null
+  }
+ ],
+ "catalogue": [
+  {
+   "board": "adp:0160caf0-c484-4fb7-b0d9-6cf11da6e16b~1480568636_320",
+   "name": "C:UsersChris KoenigPicturesStore LogosNew Subaru",
+   "main": null
+  },
+  {
+   "board": "adp:0160caf0-c484-4fb7-b0d9-6cf11da6e16b~1527793610_1024",
+   "name": "C:UsersChris KoenigPictureschrysler dodge",
+   "main": null
+  },
+  {
+   "board": "adp:623cfe3a-c2f7-4c57-846a-89d672ab77c3",
+   "name": "C:UsersJonesc2DocumentsClient Folders2017 Clients0052 2D4 Tr",
+   "main": null
+  },
+  {
+   "board": "adp:b4384645-57eb-4b93-b0c5-2f3340a6cebf",
+   "name": "C:UsersKristin.LasterDesktopDTO",
+   "main": null
+  },
+  {
+   "board": "adp:5f54061b-30da-4865-9231-dcc10cb67cbe",
+   "name": "C:UsersbbenderDesktopAI 10.15.2019",
+   "main": null
+  },
+  {
+   "board": "adp:7cf2fb51-6207-4e4f-bc51-66e9507c846b",
+   "name": "C:UsersshofmannPicturesiconectiv adp registered",
+   "main": null
+  },
+  {
+   "board": "adp:3acf2f6d-63b9-49b7-b462-773fb5204bf0",
+   "name": "F:SFLOGOT (2)",
+   "main": null
+  },
+  {
+   "board": "adp:87ddc0a6-fb25-4e8c-bf5c-1cfa0c5bc83c",
+   "name": "\\FS MAINusers$michelle.bassMy PicturesFirst Oklahoma Bank",
+   "main": null
+  },
+  {
+   "board": "adp:1fa3e29a-ce88-41c2-94ca-3e7275e64ef2",
+   "name": "\\dc2eupsfs1XENACHFS1HOMESmagnomalDocumentsdecrescenteDDCLogo",
+   "main": null
+  },
+  {
+   "board": "adp:021792c1-3363-4d88-b43f-2ee02bf19b37",
+   "name": "\\mf 223fsuserscsmithMy Documents92017UNIFIED",
+   "main": null
+  }
+ ],
+ "passKeys": "Every name in the corpus nearest the new shapes that main's gate prints: a colon, a slash or a backslash anywhere, one letter and a mark first, or a home-folder word. Main prints each and so does this lane's gate.",
+ "pass": [
+  {
+   "name": "1915 South / Ashley",
+   "board": "workable:1915-south-ashley",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "3:15",
+   "board": "workable:315",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A-1 Screenprinting, LLC, DBA Underground Printing",
+   "board": "paylocity:94456855-48b4-458a-9c74-622413350859",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A-Core Concrete Specialists",
+   "board": "breezy:a-core-concrete-specialists",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A-Gas",
+   "board": "recruitee:agaseurope",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A-LIGN External",
+   "board": "greenhouse:align",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "A-Lottex Oy",
+   "board": "teamtailor:alottexoy",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A-point",
+   "board": "recruitee:apoint",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A-Team Solutions LLC",
+   "board": "adp:eb23e9d0-0921-458b-9544-adc0f893a19b",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A-TEK Inc.",
+   "board": "greenhouse:atek",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A. de Jong Groep",
+   "board": "recruitee:adj",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A. Duda & Sons Inc.",
+   "board": "jazzhr:adudasonsinc",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A. Hatzopoulos SA",
+   "board": "workable:a-hatzopoulos-sa",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A.B.S. Global Factoring AG",
+   "board": "personio:a-b-s-global-factoring-ag",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "a.i. solutions",
+   "board": "ukg:recruiting~AIS1000AISI~b22b728d-47a6-4550-9005-01c83b9a527f",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A.M.T.A.E. Solutions",
+   "board": "breezy:a-m-t-a-e-solutions",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "A.N. Publishing",
+   "board": "smartrecruiters:ANPublishing1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A.S.P. Incorporated",
+   "board": "jazzhr:aspincorporated",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "A.T.U Auto-Teile-Unger",
+   "board": "smartrecruiters:ATUAuto-Teile-Unger",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A&B BEVERAGE COMPANY LLC",
+   "board": "paylocity:e57d0863-e1f6-4e4d-b228-2abd6f792228",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A&C Plastics",
+   "board": "greenhouse:acplastics",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "A&E Design",
+   "board": "paylocity:f7dddef2-e50c-44f2-b9fd-812b42668e07",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A&K Railroad Materials Inc",
+   "board": "paylocity:e94008a0-59fb-4dd9-b245-84ba4e9191c9",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A&L Goodbody LLP",
+   "board": "workable:al-goodbody",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A&M Engineering and Environmental Services",
+   "board": "paylocity:f7b62d9c-621d-426d-93bb-80912971c16e",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "a&o Hostels",
+   "board": "teamtailor:aohostels",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "A+ Gestion | Conception | Construction",
+   "board": "recruitee:avantageplus",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "AAF/Dinair",
+   "board": "teamtailor:aafdinair",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "AIC/SAIC UPDATED 10/2024",
+   "board": "ukg:recruiting2~ART1010AICH~d263cd2b-c4ef-4e10-8876-a2896406a573",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Air Partners Corp. / AircraftWorks Ltd.",
+   "board": "bamboohr:apcawl",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "AJ Boggs/ProPower",
+   "board": "greenhouse:ajboggs",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "AllCare Georgia - Admin/Corporate",
+   "board": "paylocity:fca88527-9bc3-4198-a2c1-fd1c0283d1a1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "AM/NS India",
+   "board": "oracle:emfg~em4~CX_5001",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "AMP: AI-Powered Sortation for Waste and Recycling",
+   "board": "greenhouse:ampsortation",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Anglo American / De Beers Group",
+   "board": "smartrecruiters:AngloAmericanDeBeersGroup",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Anzet A/S",
+   "board": "teamtailor:anzet",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "attn:",
+   "board": "greenhouse:attn",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "audibene / hear.com",
+   "board": "greenhouse:audibenehearcom",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Aumann:Grün AG",
+   "board": "recruitee:aumanngrunag",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "b_labs",
+   "board": "workable:blabs",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "B-Stock",
+   "board": "greenhouse:bstocksolutions",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "B-T WASHINGTON",
+   "board": "paylocity:c17aaa24-044e-4ffc-84f3-57c8c71c3e70",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "B-Unlimited, Inc.",
+   "board": "paylocity:de44a6e9-3ab8-41fe-8c0c-2dbbc3b93707",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "B. Riley Securities",
+   "board": "greenhouse:brileysecurities",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "B.E.S.T. Fluidsysteme GmbH",
+   "board": "personio:b-e-s-t-fluidsysteme-gmbh",
+   "read": "catalogue and live 2026-11-15"
+  },
+  {
+   "name": "B.E.S.T. For Autism",
+   "board": "bamboohr:bestforautism",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "B.F. Saul Company",
+   "board": "lever:bfsaul",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "B.F. Saul Company Hospitality Group",
+   "board": "lever:bfsaulhotels",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "b'mine hotels",
+   "board": "teamtailor:bminehotels",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "B/SPOKE Studios",
+   "board": "breezy:b-spoke-studios",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "B&A Consulting Srl",
+   "board": "teamtailor:baconsultingsrl-1749809296",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "B&B Ventures Co.",
+   "board": "paylocity:0f505ed4-1e73-4b6c-9338-520c2d0ef340",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "B&M France",
+   "board": "teamtailor:bmfrance",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "B&P Advertising",
+   "board": "smartrecruiters:BPAdvertising",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "B&S Site Development",
+   "board": "greenhouse:bssitedevelopment",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "B&S Site Development LLC",
+   "board": "paylocity:e588dcd7-a941-4faa-9877-710468225b7e",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "B+B Beschäftigung und Bildung gGmbH",
+   "board": "personio:bb-hamburg",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "B+D/Agentur",
+   "board": "personio:agenturennetz",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "B+T Group",
+   "board": "paylocity:cd12c8d2-57d4-40ff-85d8-c6cf36b2e7da",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bäcker Görtz GmbH",
+   "board": "recruitee:baeckergoertz",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bäcker Müller GmbH & Co KG",
+   "board": "recruitee:baeckermueller",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bäckerei & Konditorei Ludwig Riedmair GmbH",
+   "board": "recruitee:riedmair",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bäckerei Evertzberg GmbH & Co. KG",
+   "board": "recruitee:backereievertzberg",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bäckerei Exner",
+   "board": "recruitee:exner",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bäckerei Konditorei Busch GmbH",
+   "board": "recruitee:backereikonditoreibuschgmbh",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bäckerei Moss GmbH",
+   "board": "recruitee:baeckereimoss",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bäckerei Nussbaumer GmbH & Co.KG",
+   "board": "recruitee:nussbaumer",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Bäckerei Plücker GmbH & Co.KG",
+   "board": "recruitee:pluecker",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bäckerei Sipl GmbH",
+   "board": "recruitee:baeckereisipl",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bäckerei Thollembeek GmbH & Co.KG",
+   "board": "recruitee:thollembeek",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Bäckerei Trunk GmbH",
+   "board": "recruitee:baeckertrunk",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Bäckerei und Conditorei Triffterer GmbH & Co. KG",
+   "board": "recruitee:triffterer",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Bäckerei und Konditorei Burger",
+   "board": "recruitee:baeckereiburger",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bacon Farmer Workman/Marcum Engineering",
+   "board": "bamboohr:bfweng",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Bardenay of Boise/ Bardenay Distilling Co.",
+   "board": "paylocity:0ca01c31-ffef-438e-8dbb-dfb3bf4f33bc",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bauer Hockey/ Cascade Maverik Lacrosse",
+   "board": "greenhouse:bauerhockeycascademaveriklacrosse",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "bbf:",
+   "board": "bamboohr:bbf",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Better Collective A/S",
+   "board": "recruitee:bettercollective",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "BFL/B2F",
+   "board": "workable:black-futures-lab",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Blockchain & Climate Institute/ BCI America Inc.",
+   "board": "workable:blockchain-climate-institute",
+   "read": "catalogue and live 2026-11-15"
+  },
+  {
+   "name": "BÖCKELS Beste GmbH",
+   "board": "recruitee:karriereboeckelsbestede",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bönders GmbH",
+   "board": "recruitee:bondersgmbh",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Börjessons",
+   "board": "teamtailor:borjessonkoncernen",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bravida Medical (Bioderm/Argentum & WCR)",
+   "board": "adp:35654c86-2f7f-4ade-a8a6-b0825054e526",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Bürgelin GmbH",
+   "board": "personio:buergelin-gmbh-1",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "C-Serv",
+   "board": "workable:c-serv",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "C. C. Veterinary Hospital",
+   "board": "greenhouse:columbiacityvet",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "C.A. Fortune",
+   "board": "greenhouse:cafortune",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "C.W. Wright Construction Company, LLC",
+   "board": "paylocity:22e31569-39dc-4f03-95c5-8604cc33b1a4",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "C&C Boiler Sales & Service, Inc",
+   "board": "paylocity:683ed3bf-52d1-4a7f-a5da-9920e5340019",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "C&M Dredging Inc.",
+   "board": "workable:cand-m-dredging-inc",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Cantor Fitzgerald/BGC",
+   "board": "oracle:hdow~us6~CX_1003",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Careers at Texas Woman\\u2019s University | TWU",
+   "board": "oracle:ewal~us8~CX_1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Catholic Charities Chemung/Schuyler",
+   "board": "paylocity:428596d0-e177-4d23-9343-57c13afb2899",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Catholic Charities Steuben/Livingston",
+   "board": "paylocity:6b6aad2c-8183-4414-aa03-0c8654c57d13",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "CBC/Radio-Canada",
+   "board": "workday:cbcrc~wd3~CBC_Radio-Canada_Jobs",
+   "read": "catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "charity: water",
+   "board": "lever:charitywater",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Cliff Drysdale/PBI",
+   "board": "ukg:recruiting2~TRO1001TROO~89e3e2d0-ec6f-45e5-8f61-1563089a6ba9",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "co:collective",
+   "board": "lever:cocollective",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "CO/ NJ Internal Job Board",
+   "board": "greenhouse:2uinlinepromotions",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "co//ectAI",
+   "board": "personio:collectai",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Codest Ltd. Company No. 12590542, VAT number: GB363431020",
+   "board": "recruitee:thecodest",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "CS Gruppe //",
+   "board": "personio:cs-gp",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "CSWI w/Subsidiaries",
+   "board": "ukg:recruiting2~CSW1002CSWI~45220d28-f191-42b7-878c-f4d4a4987652",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "D-EDGE",
+   "board": "teamtailor:dedge-1743088149",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "D-Fend Solutions",
+   "board": "lever:d-fendsolutions",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "D-ploy",
+   "board": "workable:d-ploy",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "D-reizen",
+   "board": "recruitee:dreizen",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "D.A. Davidson",
+   "board": "lever:dadavidson",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "D.B. Group",
+   "board": "oracle:fa-eozc-saasfaprod1~ocs~CX_2007",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "D.B. Group Def",
+   "board": "oracle:fa-eozc-saasfaprod1~ocs~CX_7001",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "D.B. Group ITA",
+   "board": "oracle:fa-eozc-saasfaprod1~ocs~CX_8001",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "D.Law, Inc.",
+   "board": "paylocity:993d019b-741f-4968-a32f-daa156a73c14",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "D'Amico Hospitality",
+   "board": "adp:5dab8858-9030-438f-84ab-71856dec3db2",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "D&AD",
+   "board": "teamtailor:dandad",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "D&H Group",
+   "board": "bamboohr:dhgroup",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "D&M Auto Leasing",
+   "board": "lever:dmautoleasing",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Dazzle: Commercial & Office Cleaning | London",
+   "board": "teamtailor:bluestorm",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "dmg::media",
+   "board": "greenhouse:dmgmedia",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Double \\u2013 Coding Copilot",
+   "board": "ashby:double",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "e-Careers Limited",
+   "board": "workable:ecareers",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "e-Luscious",
+   "board": "recruitee:eluscious",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "e-mobil BW GmbH",
+   "board": "personio:e-mobil-bw-gmbh",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "E-Space",
+   "board": "lever:espace",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "E. Breuninger GmbH & Co.",
+   "board": "smartrecruiters:EBreuningerGmbHCo",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "E. Hartikainen Oy / Maarakennus",
+   "board": "teamtailor:ehartikainenoymaarakennus",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "E.I. Williams Industries, LLC",
+   "board": "paylocity:20e02e5e-d00f-4182-a3a1-8c8a2ea68208",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "e.l.f. Beauty",
+   "board": "pinpoint:elfbeauty",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "E.ON Inhouse Consulting GmbH",
+   "board": "recruitee:eoninhouseconsultinggmbh",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "E&C",
+   "board": "recruitee:ecconsultants",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "E&E Foods Inc.",
+   "board": "paylocity:ce313ec7-6e0d-43f5-96d7-321ed9ac42e7",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "E&M Technologies, Inc.",
+   "board": "paylocity:4731cca6-d764-499e-9b4c-90f2eb981b37",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "E+E Consulting",
+   "board": "smartrecruiters:eeconsulting",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "EA Europäischer Austausch gGmbH / European Exchange",
+   "board": "personio:europeanexchange",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Ed:Za",
+   "board": "teamtailor:edzagroup",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "El Tigre / Tex Best / La Lomita, Inc.",
+   "board": "paylocity:400295e8-a99e-4f8e-8e43-5ab987c90a52",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "EōS Fitness",
+   "board": "greenhouse:eosfitness",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Espresso Services Inc / Intermix Beverage",
+   "board": "workable:espresso-services-inc",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "F. Schumacher & Co.",
+   "board": "greenhouse:fschumacherco",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "F.F. Group",
+   "board": "teamtailor:libra",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "F.H. Paschen",
+   "board": "workable:f-dot-h-paschen-1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "F.initiatives",
+   "board": "teamtailor:figroupfrance",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "F&L Rental Group",
+   "board": "recruitee:rentalgroup",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "F&M Bank",
+   "board": "paylocity:3765e02d-a3cd-443d-83be-211180eab0c4",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "F&P BRANDS LLC",
+   "board": "paylocity:b4b8fe84-4b56-4b8a-bbc7-65a299fc1be3",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Farrelli's Pizza / McNamara's Pub & Eatery",
+   "board": "paylocity:3b3e4799-90fd-49cb-a968-3b9ed4fe49b9",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Fédération Nationale du Crédit Agricole",
+   "board": "teamtailor:fnca",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Förschner & Partner",
+   "board": "recruitee:foerschnerundpartner",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "French Canadian Bauer Hockey/ Cascade Maverik Lacrosse",
+   "board": "greenhouse:bauerhockeycascademaveriklacrossefc",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "G-20 Group",
+   "board": "workable:g-20-advisors-ag",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "G-P",
+   "board": "greenhouse:globalizationpartners",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "G. Umbreit GmbH & Co. KG",
+   "board": "recruitee:umbreit",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "G.Z.Q.S.O.",
+   "board": "workable:gavin-zickerman-quinton-samuels-operations",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "G+D Netcetera",
+   "board": "workable:netcetera",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Gâteau de Mariée",
+   "board": "smartrecruiters:GateauDeMariee",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "GÉANT",
+   "board": "teamtailor:geant",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "GenScript/ProBio",
+   "board": "greenhouse:genscript",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Gérard Bertrand",
+   "board": "recruitee:gerardbertrand",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "GlobeSearch A/S",
+   "board": "teamtailor:globesearchas-1745424407",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "GML A/S",
+   "board": "teamtailor:gmlhr",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Great Northern A/S",
+   "board": "teamtailor:greatnorthernas",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Green Lawn Fertilizing/Green Pest Solutions",
+   "board": "paylocity:170ddebf-dcde-47ad-bca2-96fc1517e6b8",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "H. J. Russell & Company",
+   "board": "ukg:recruiting~CON1048CIHJR~884650c0-f9d3-449d-add0-444e8baa13c0",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "H&M Group",
+   "board": "smartrecruiters:HMGroup",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Hålogaland Helse og Omsorg",
+   "board": "teamtailor:2ho",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Hälsinglands Rekrytering",
+   "board": "teamtailor:halsinglandsrekrytering",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Hälsomedicinskt Center",
+   "board": "teamtailor:halsomedicinsktcenter",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Håndverksgruppen Norge",
+   "board": "teamtailor:handverksgruppen",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Hans Anders België/Belgique",
+   "board": "teamtailor:hansandersbelgiebvba",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Harbor's Edge/Fort Norfolk Retirement Community",
+   "board": "paylocity:b2ff8541-a558-4ab4-8fd6-ff26cf77cf64",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "HealthPartners/GHI",
+   "board": "oracle:fa-etnv-saasfaprod1~ocs~CX_4003",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "HERTIN / MANKERT",
+   "board": "teamtailor:hertinmankert",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "HNP San Francisco/Bay Area",
+   "board": "oracle:eevd~us6~CX_11007",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Hôpital fribourgeois",
+   "board": "breezy:hopital-fribourgeois",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Hôtel Bowmann Paris",
+   "board": "teamtailor:hotelbowmannparis",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Hôtels Providence & L'Eldorado",
+   "board": "teamtailor:hotelsprovidencehotelleldorado",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Hourly/Non-Exempt ShipBob",
+   "board": "adp:91ccd610-db87-4009-a7dc-8061ee51d3c9",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "House of Commons (Canada) / Chambre des communes (Canada)",
+   "board": "smartrecruiters:HouseOfCommonsCanadaChambreDesCommunesCanada",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Hütthaler KG",
+   "board": "recruitee:huetthalerkg",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "i-Health/Revo",
+   "board": "ukg:recruiting~TWI1001TWICO~944757aa-dcee-4cdf-bfde-5d25199d3468",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "i-profile GmbH",
+   "board": "recruitee:iprofilegmbh",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "i-Tech Support",
+   "board": "breezy:i-tech",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "I-TRACING",
+   "board": "teamtailor:itracing-1749199701",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "i.AI",
+   "board": "greenhouse:eu~iai",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "i.c.stars |*",
+   "board": "breezy:icstars",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "IÉSEG School of Management - Recrutement administratif",
+   "board": "teamtailor:iesegschoolofmanagementrecrutementadministratif",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Inpro US/CAN",
+   "board": "ukg:recruiting2~INP1000INPRO~562dc242-be7f-4acc-aa7f-3d0e531a408a",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "inStreamly / New Game +",
+   "board": "teamtailor:instreamly",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "ITS: International Transportation Services",
+   "board": "breezy:its-inc",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "J.B. Hunt",
+   "board": "workday:jbhunt~wd501~Careers",
+   "read": "catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "J.Crew",
+   "board": "workday:jcrew~wd1~JCrewCareers",
+   "read": "catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "J.D. Heiskell & Companies",
+   "board": "paylocity:ffeb44e5-c90e-4ebf-8894-f22d75ab990b",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "J.D. Irving, Limited",
+   "board": "oracle:hcpd~ca2~CX_1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "J.Lindeberg",
+   "board": "teamtailor:jlindeberg",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "J.McLaughlin",
+   "board": "adp:0f2ff4a2-0d91-4097-8a21-ebff0d0b4ce2",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "J.P. Boborykin Executive Search GmbH",
+   "board": "recruitee:boborykin",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "J.R McDade Co., LLC",
+   "board": "paylocity:70156c23-7b81-47ab-92da-a46113c55965",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "J.S. Held LLC",
+   "board": "smartrecruiters:JSHeldLLC",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "J&B Medical Supply Co Inc",
+   "board": "paylocity:25a080a9-3ec2-465c-80fb-7c6d7cf97c90",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "J&H Janitorial Company LLC",
+   "board": "workable:jandhjanitorial",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "J&H Services",
+   "board": "paylocity:8ca85f61-9eea-4058-8d70-be9df893600f",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "J&J Snack Foods",
+   "board": "greenhouse:jjsnackfoods",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "J&L Building Materials",
+   "board": "paylocity:2e3b56c2-f638-4013-9955-f81e34ac183f",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "J|D Operational Services",
+   "board": "paylocity:01c5d81a-24f9-4b66-a14d-f74f53de8265",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Jagex: The RuneScape Company",
+   "board": "workable:jagex-limited",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Jobnino BV:",
+   "board": "recruitee:jobninobv",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Joe & the Juice / Denmark",
+   "board": "greenhouse:eu~jjdk",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Joe & the Juice / United Kingdom",
+   "board": "greenhouse:eu~jjuk",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Joe & the Juice / United States",
+   "board": "greenhouse:eu~jjus",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "JUMBO Consulting Group A/S",
+   "board": "breezy:jumbo-consulting-group-a-s",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "k-ID",
+   "board": "ashby:k-id",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "K. Bonn Abfallwirtschafts GmbH & Co. KG",
+   "board": "recruitee:kbonnabfallwirtschaftsgmbhcokg",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "K.S. Verlichting BV",
+   "board": "recruitee:ksverlichting",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "K&D Pratt Inc",
+   "board": "bamboohr:kdpratt",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "K&H Elektrotechnik GmbH",
+   "board": "recruitee:khelektrotechnik",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "K&S",
+   "board": "oracle:etyy~ap2~CX_1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "K&Z Holdings - Pret A Manger",
+   "board": "teamtailor:pret",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "K+P Steuerberatungsgesellschaft mbH & Co. KG",
+   "board": "recruitee:kpsteuerberatung",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Käppalaförbundet",
+   "board": "teamtailor:kappalaforbundet",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "KÖ-KLINIK GmbH",
+   "board": "recruitee:koklinikgmbh",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Körner Real Estate GmbH",
+   "board": "recruitee:kornerrealestategmbh",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "L. Feddersen Baugesellschaft mbH",
+   "board": "recruitee:lfeddersenbaugesellschaftmbh",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "L.F. Driscoll",
+   "board": "oracle:fa-exrr-saasfaprod1~ocs~CX_7",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "L'Arche Erie",
+   "board": "bamboohr:larcheerie",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "L'atelier des Chefs",
+   "board": "teamtailor:latelierdeschefs",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "L'Atelier Entrecôte & Volaille",
+   "board": "teamtailor:latelierentrecotevolaille",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "L'Auberge Del Mar, a Noble House Resort",
+   "board": "paylocity:dffc207f-cabc-49de-a431-daf26e4dc2d3",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "L'OCCITANE EN PROVENCE | L'OCCITANE EN PROVENCE",
+   "board": "pinpoint:loccitane",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "L'Optimiste",
+   "board": "teamtailor:loptimiste",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "L&F Distributors LLC",
+   "board": "paylocity:9e65e43f-054b-46d8-8d6d-4752ff2e9079",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "L&S Mechanical",
+   "board": "paylocity:64b71163-a908-42f1-91dc-4796f31bd340",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Lady Nomada/Perdida",
+   "board": "paylocity:3d6402aa-0ba0-4b6b-87d3-7c65bc8d81ea",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "LäkarLeasing",
+   "board": "teamtailor:lakarleasing",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Léger",
+   "board": "smartrecruiters:Leger2",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Líbere Hospitality Group",
+   "board": "teamtailor:alliron",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Living Word/Maranatha Christian Academy",
+   "board": "bamboohr:lwcc",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Logan A/C & Heat Services",
+   "board": "breezy:logan-a-c-heat-services-b29ac6f9712d",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Logic20/20 Inc.",
+   "board": "smartrecruiters:Logic2020Inc",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Loyalty Key A/S",
+   "board": "recruitee:loyaltykey",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Lumenier/GetFPV",
+   "board": "workable:getfpv",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "M-Files",
+   "board": "workable:m-files",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "M-KOPA",
+   "board": "ashby:M-KOPA",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "M-studio",
+   "board": "recruitee:mstudio",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "M.C. Dean",
+   "board": "icims:careers.mcdean.com",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "M'akola Housing Society",
+   "board": "bamboohr:makola",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "M/I Homes",
+   "board": "workable:mi-homes",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "M&M International LLC",
+   "board": "paylocity:103d85a8-0d6d-46e9-ad5c-770c9625bb1f",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "M&S Opticians",
+   "board": "teamtailor:mandsopticians",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "M&T Bank",
+   "board": "workday:mtb~wd5~wtexternal",
+   "read": "catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "M&T GmbH",
+   "board": "recruitee:stilwelten",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "MÄDLER GmbH",
+   "board": "recruitee:madlergmbh",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Mäklarhuset",
+   "board": "teamtailor:maklarhuset",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Mälarhamnar",
+   "board": "teamtailor:malarhamnarab",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Märkische Revision GmbH",
+   "board": "recruitee:maerkischerevision",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Martin/Martin, Inc.",
+   "board": "paylocity:8a5ab9e1-9406-45b2-b796-ac8606d08a6b",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "MBO / Cross",
+   "board": "bamboohr:mboone",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Médecins du Monde",
+   "board": "workable:medecins-du-monde",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Médecins Sans Frontières",
+   "board": "bamboohr:taipeimsf",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Médecins Sans Frontières Suisse",
+   "board": "recruitee:medecinssansfrontieressuisse",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Médialo Inc.",
+   "board": "recruitee:medialo",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Medical Informatics Engineering/Enterprise Health",
+   "board": "greenhouse:medicalinformaticsengineering",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Médicos Sin Fronteras en México A.C [Proyectos en México y C",
+   "board": "greenhouse:proyectosenmexycentroamerica",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Médicos Sin Fronteras en México A.C [Proyectos internacionales]",
+   "board": "greenhouse:proyectosinternacionales",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Méthode Srl",
+   "board": "breezy:methode",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "METRO/MAKRO",
+   "board": "smartrecruiters:METROMAKRO",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Møbelkompagniet",
+   "board": "teamtailor:mobelkompagniet-1743438364",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "mod:group",
+   "board": "teamtailor:modgroup",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "MØLLER | HANSEN",
+   "board": "teamtailor:mollerhansen",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Monarca (Evans / Palmex)",
+   "board": "paylocity:1dcc0001-1f08-4cc9-b1d8-a858aa208494",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Morton/Windsor",
+   "board": "ukg:recruiting2~MOR1010MORTN~ec858bb9-ab0e-4f8d-82c3-fc21b3758af3",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "MUD\\WTR",
+   "board": "recruitee:mudwtr",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Müller & Kollegen GmbH Steuerberatungsgesellschaft Wirtschaf",
+   "board": "recruitee:muellerundkollegen",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Müller-Bau GmbH",
+   "board": "recruitee:mullerbaugmbh",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Müller`s Solutions",
+   "board": "workable:mullers-solutions-1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "N-able",
+   "board": "icims:careers.n-able.com",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "N-Power Medicine",
+   "board": "lever:npowermedicine",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "N. Ginsburg & Son, Inc DBA Floors, Etc",
+   "board": "paylocity:dcb8269b-69c8-421d-8a83-a053f617f6ba",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "N’AGE",
+   "board": "smartrecruiters:nage1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Nature's Herbs and Wellness / High Plainz Strains",
+   "board": "breezy:natures-herbs-and-wellness",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "NetDocuments",
+   "board": "greenhouse:netdocuments",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Northeast OB/GYN",
+   "board": "ukg:recruiting2~CON1057CWH~2bd7669a-2091-4dbf-88a7-93de6e84ee1c",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Nūmi",
+   "board": "workable:numi",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Nürnberger Wach- und Schließgesellschaft mbH",
+   "board": "recruitee:nwsgmbh",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Nüvitek | Nüvitek",
+   "board": "pinpoint:nuvitek",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "O'Brien Industries Inc",
+   "board": "paylocity:a45821f4-67ab-4f49-a414-2f8ae4e5d116",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "O'Brien Veterinary Group",
+   "board": "greenhouse:obrienveterinarygroup",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "O'Hagan Meyer",
+   "board": "workable:ohagan-meyer",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "O'Hara Corporation",
+   "board": "workable:ohara-corporation",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "O'Keefe Media Group",
+   "board": "breezy:o-keefe-media-group",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "O'Mally Management Group",
+   "board": "breezy:o-mally-management-group",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "O'Neal Industries",
+   "board": "ukg:recruiting~ONE1006ONEAL~7ffaba33-6238-4f0d-90b3-8215b183667d",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "O'Neal Manufacturing Services",
+   "board": "ukg:recruiting~ONE1006ONEAL~48993e46-6446-4916-acc8-4f68e04dd764",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "O'Neal Steel LLC",
+   "board": "ukg:recruiting~ONE1006ONEAL~f6b99375-ce81-4a50-83d2-47fc0bc2513b",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "O’Neill Vintners and Distillers",
+   "board": "paylocity:4e945c2b-1c67-4887-b406-a09d94475790",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "O'Reilly Auto Parts",
+   "board": "workday:oreillyauto~wd1~oreilly",
+   "read": "catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "O'Sullivans",
+   "board": "teamtailor:osullivans-1716381549",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "O&R",
+   "board": "oracle:ejcu~us6~CX_1036",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "P. M. Bedachungs-GmbH",
+   "board": "recruitee:pmbedachungsgmbh",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "P\\S\\L Group",
+   "board": "greenhouse:pslgroup",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "P&G",
+   "board": "workday:pg~wd5~1000",
+   "read": "catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "PAA/CABS",
+   "board": "paylocity:739acac3-ee9f-4861-859a-0b77ba17eb20",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Pääkaupunkiseudun Kaupunkiliikenne Oy",
+   "board": "recruitee:kaupunkiliikenne",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Pathlight School / Autism Resource Centre (Singapore)",
+   "board": "workable:pathlight",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Patriot Disposal / Apple Valley Waste",
+   "board": "adp:37053934-22c6-4362-aa6a-1fee41c0cca3",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Phys/DNP",
+   "board": "oracle:eppr~us2~CX_1001",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "PracticeLink/MountainPlex",
+   "board": "bamboohr:practicelink",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Promiflash / Celebrity News AG",
+   "board": "greenhouse:promiflash",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Protocase Inc./45Drives Ltd.",
+   "board": "bamboohr:protocase",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Pühl GmbH & Co. KG",
+   "board": "recruitee:puhlgmbhcokg",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Q-Block Computing",
+   "board": "breezy:q-block-computing",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Q-Centrix",
+   "board": "greenhouse:qcentrix",
+   "read": "catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Q-CTRL",
+   "board": "lever:q-ctrl",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Q-Fin",
+   "board": "recruitee:qfin",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Q-Free",
+   "board": "bamboohr:qfree",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Q-Lab Corporation",
+   "board": "paylocity:aabb88e0-188d-4a7c-bcf5-6c597f6adc2b",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Q-Park Operations Germany GmbH & Co.KG",
+   "board": "recruitee:qparkoperationsgermanygmbhcokg",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "QSAC 01/13/2023",
+   "board": "ukg:recruiting~QSA1000QSAC~d1dee834-9977-44db-8afd-d97fd6e60e44",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "R.A.D",
+   "board": "workable:r-dot-a-d-global",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "R.D. Offutt Farms Co.",
+   "board": "ukg:recruiting2~RDO1000RDO~d3a929a4-f29d-4aa2-b1ee-62b7eb97f5b3",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "R.F. MacDonald Co.",
+   "board": "paylocity:8bfd49cd-a879-4acb-b2b6-a0d5a3646b4b",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "R.L.K. And Company",
+   "board": "paylocity:d8ad8416-fea0-422d-b75b-868cf1ac5185",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "R.W. Zant",
+   "board": "greenhouse:rwzant",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "R&D Partners",
+   "board": "smartrecruiters:RDPartners1",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "R&L Spring Company and Medicoil",
+   "board": "adp:441f5554-eb92-4d62-8108-4c912032b523",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "R+L Carriers",
+   "board": "oracle:erhk~us2~CX_1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "R+L Global",
+   "board": "oracle:erhk~us2~CX_4",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "R+M Nölscher Umweltservice GmbH",
+   "board": "recruitee:rmnolscherumweltservicegmbh",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "R+V Allgemeine Versicherung AG",
+   "board": "smartrecruiters:RVAllgemeineVersicherungenAG",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Re:Build Manufacturing",
+   "board": "greenhouse:rebuildmanufacturing",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "re:fab",
+   "board": "breezy:re-fab",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "RE:GEN Group",
+   "board": "teamtailor:regengroup",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "RE/MAX Holdings, Inc.",
+   "board": "ukg:recruiting~REM1005REMAX~033cd003-989e-7efb-8d20-95f88d095aa3",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "RE/SPEC Inc.",
+   "board": "smartrecruiters:RESPECInc",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Reitmans (Canada) Ltée/Ltd",
+   "board": "smartrecruiters:ReitmansCanadaLteLtd",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Réseau de Vie Confort Foyers de Soins Francophones NB",
+   "board": "recruitee:villaprovidenceshediacinc",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Réseau Paris Formations & Compétences",
+   "board": "teamtailor:reseauparisformationsetcompetences",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Rockline Industries/Iatric",
+   "board": "ukg:recruiting2~ROC1009RLIND~b676a82a-4f0f-4d70-b729-7e56d45165a4",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "S-PRO",
+   "board": "recruitee:spro",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "S-Quantum Engine",
+   "board": "recruitee:sqe",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "S. Conley",
+   "board": "greenhouse:sconley",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "S.A. Studio Santagostino Srl",
+   "board": "teamtailor:studiosantagostino-1746448557",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "S.L",
+   "board": "adp:c428e01e-ab06-46f3-a22d-06cf14a3da8b",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "S.U.C.C.E.S.S.",
+   "board": "bamboohr:successbc",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "S&B USA",
+   "board": "greenhouse:sbusa",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "S&C Minimal",
+   "board": "oracle:ejia~us6~CX_1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "S&P Consultants, Inc.",
+   "board": "paylocity:9117ece8-34e9-486d-89dc-1d8d32ca3271",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "S&P Global",
+   "board": "workday:spgi~wd5~SPGI_Careers",
+   "read": "catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "S&S",
+   "board": "adp:2b689f2d-7d1e-4b8e-826f-a56ef2872fd0",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "S&S Firestone, Inc.",
+   "board": "paylocity:25f35f9c-1dfd-4f91-a8ea-d6f94a17c6e1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "S+B James Construction",
+   "board": "bamboohr:sbjames",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Scentsy/IBF Only",
+   "board": "paylocity:f135c024-3c7c-436a-a993-c9cedc402423",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Sécheron Hasler Group",
+   "board": "workable:secheron-s-dot-a",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Sézane",
+   "board": "workable:sezane-3",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Signals Audio/Video",
+   "board": "paylocity:bfa442d5-5f79-4faf-a24f-db4b18f81347",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Sony Pictures Imageworks",
+   "board": "greenhouse:sonypicturesimageworks",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "SPCP/Southeast Medical Group",
+   "board": "paylocity:f854ba87-4240-4926-8124-73027b42ff68",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Staff Zone/Select People",
+   "board": "bamboohr:staffzone",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "SÜDKURIER Medienhaus",
+   "board": "recruitee:skkarriere",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Südstärke GmbH",
+   "board": "recruitee:sudstarkegmbh",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Suffolk Regional OTB / Jake's 58 Casino Hotel",
+   "board": "ukg:recruiting~SUF1000SUFFO~e6dcfbd3-84d2-4036-be03-721840236f19",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Swank Motion Pictures",
+   "board": "workable:swank-motion-pictures",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Sword Technologies N.V./S.A.",
+   "board": "recruitee:swordtechnologies",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Synoptik Danmark A/S",
+   "board": "teamtailor:synoptikgroupdenmark-smarteyes",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "T-Mobile",
+   "board": "workday:tmobile~wd1~External",
+   "read": "catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "T-Rex Solutions",
+   "board": "greenhouse:trexsolutions",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "T-Systems Iberia",
+   "board": "smartrecruiters:T-SystemsIberia",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "T-Systems ICT India Pvt. Ltd.",
+   "board": "smartrecruiters:T-SystemsICTIndiaPvtLtd1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "T-Tech",
+   "board": "workable:ttech",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "T.Capital",
+   "board": "breezy:t-capital",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "T.E.S",
+   "board": "recruitee:tes",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "T.EN",
+   "board": "oracle:hcxg~em2~CX_1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "T's Restaurant Group",
+   "board": "paylocity:b1c37371-4b57-45e6-a99f-aee3739a5a59",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "T&B Planning Inc",
+   "board": "paylocity:bcd023d0-b190-4a42-aef6-1b5c6ac28d09",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "T&M Associates",
+   "board": "adp:997c62c3-b91e-420a-885f-913b617c7af2",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Take Ten Tire/Thompson Tire/Direct Discount Tire",
+   "board": "paylocity:1567a571-f83a-42d1-8964-4da7ffcab7ed",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Tänndalens Fjällanläggning AB",
+   "board": "teamtailor:tanndalen",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "TAPCO/Logix ITS",
+   "board": "adp:24984e29-b711-4b52-9a1a-9896ad0c0fd4",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "TBI/GovStrive",
+   "board": "adp:67f4b500-3fc2-4e65-9a1c-e4d5ddb6b474",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "TBWA\\Chiat\\Day",
+   "board": "greenhouse:tbwachiatday",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "TimeLog A/S",
+   "board": "teamtailor:timelog",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Trackman A/S",
+   "board": "recruitee:trackman",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Turn/River",
+   "board": "ashby:turn-river",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "U-Drive",
+   "board": "workable:u-drive",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "U-Haul",
+   "board": "workday:uhaul~wd1~UhaulJobs",
+   "read": "catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "U-Need GmbH",
+   "board": "recruitee:uneedgmbh",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "U. S. Digestive Health",
+   "board": "paylocity:084c8bd8-9357-4c42-b153-74864fa2d83c",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "U.M.C., INC.",
+   "board": "paylocity:3c70b46f-d8c8-4bdc-95b6-e0fce7424773",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "U.S. Bank",
+   "board": "workday:usbank~wd1~US_Bank_Careers",
+   "read": "catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "U.S. Court of Appeals, Ninth Circuit",
+   "board": "breezy:ca9-employment",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "U.S. Green Building Council",
+   "board": "adp:8d661a1d-66d3-4337-be21-bf05f238bb42",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "U.S. Institute of Peace",
+   "board": "ukg:recruiting~UNI1083USIOP~14900d11-c546-42ff-ab52-7bbbfa78cb97",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "U.S. Renal Care, Inc.",
+   "board": "icims:careers.usrenalcare.com",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "UMI Stone/Opustone",
+   "board": "greenhouse:umistone",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Umpqua/Seven Feathers Companies",
+   "board": "paylocity:ea17ede4-817b-4ed5-b477-644b7b625b05",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "UN/COMMON",
+   "board": "workable:uncommonagency",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "V-Thru",
+   "board": "breezy:v-thru",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Valpak/Clipp",
+   "board": "paylocity:a8e341a9-af81-4b6a-9e52-24653010363d",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Vis a/d Schelde",
+   "board": "recruitee:visaandeschelde",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "VISASQ/COLEMAN",
+   "board": "greenhouse:colemanresearch",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Visma e-conomic A/S",
+   "board": "teamtailor:vismaeconomic",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "VML/WPPEnterprise Solutions",
+   "board": "greenhouse:vmlenterprisesolutions",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "W.R. Case",
+   "board": "ukg:recruiting~ZIP1000ZPOM~0cbf2e07-bbda-4c22-b4b6-44c94465c128",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "W.S. Badger Company",
+   "board": "workable:w-dot-s-badger-company",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "W&H",
+   "board": "adp:5f704a12-fd4c-429e-a705-96d03b5ee0f5",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Wallwork/Valley Imports",
+   "board": "ukg:recruiting~WWW1001WWWAL~281a9ef1-5752-4585-a043-3d2bc26f2dce",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "WePractice (Psychotherapeut:in in Weiterbildung)",
+   "board": "greenhouse:pia",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "WePractice (Psychotherapeut:in)",
+   "board": "greenhouse:pt",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Wētā Workshop",
+   "board": "teamtailor:wetaworkshop",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Williams Plumbing / Williams Civil Construction",
+   "board": "bamboohr:willplumb",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Wüest Partner",
+   "board": "smartrecruiters:wuestpartner",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Würth Hellas",
+   "board": "workable:wurth-hellas",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "WÜSTHOF GmbH",
+   "board": "recruitee:wusthof",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "X-FLOW",
+   "board": "bamboohr:xflow",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "X-Microwave LLC",
+   "board": "paylocity:84151f28-ff42-41a0-99f8-9d14ad00c5dc",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "X-PHY",
+   "board": "workable:flexxon-1",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "X, bigly labs",
+   "board": "greenhouse:eu~xbiglylabs",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "X/Celerant",
+   "board": "breezy:x-celerant-consulting",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Y-12 FCU",
+   "board": "ukg:recruiting~YFE1000YFCU~59be1c61-e4ec-49d8-bb28-10b75af47122",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "YourHero/Douleutaras",
+   "board": "workable:yourhero-douleutaras",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Z-Catering Mitte GmbH",
+   "board": "recruitee:zteam",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "Zócalo Health",
+   "board": "greenhouse:zocalohealth",
+   "read": "catalogue; catalogue and live 2026-11-15"
+  },
+  {
+   "name": "Zūm",
+   "board": "lever:ridezum",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  },
+  {
+   "name": "ΟΜΙΛΟΣ ΓΕΚ ΤΕΡΝΑ / GEK TERNA GROUP",
+   "board": "workable:gek-terna",
+   "read": "catalogue; catalogue and live 2026-11-15; live 2026-11-18"
+  }
+ ],
+ "ownSpelling": [
+  {
+   "name": "X: The Moonshot Factory",
+   "why": "a letter and a colon with a space after it: the name the reconcile of 2026-11-19 measured as still passing"
+  },
+  {
+   "name": "Q2 Holdings",
+   "why": "a capital and a digit, no colon: the second name the reconcile measured"
+  },
+  {
+   "name": "e:fs TechHub GmbH",
+   "why": "a small letter and a colon run into a word, as this automotive engineering employer writes its name in its job ads (devjobs.de, overseasjobs.com, read 2026-11-28)"
+  },
+  {
+   "name": "m:con - mannheim:congress GmbH",
+   "why": "the same shape, the Mannheim congress operator's name in its job ads (\"m:con sucht ...\", cimunity.com, read 2026-11-28)"
+  },
+  {
+   "name": "/dev/color",
+   "why": "a forward slash first: a nonprofit for Black software engineers, named so"
+  }
+ ]
+}

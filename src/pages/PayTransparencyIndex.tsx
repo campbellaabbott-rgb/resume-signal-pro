@@ -23,6 +23,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BadgeDollarSign, Scale, MapPin } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
+import ShareLink from "@/components/share/ShareLink";
+import { PAY_STUDY_LATEST, payStudyAnchor } from "@/lib/studies/pay-transparency-study";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,6 +35,8 @@ import { useCompanyBoardHref } from "@/lib/seo/lander-manifest";
 import { employerName } from "@/lib/company-display";
 import { systemLabel } from "@/lib/listing/apply-url";
 import { foldToBoardCategories } from "@/lib/board-category-labels";
+// The dated study edition (get found round 21): the same section the bake prints.
+import { PayTransparencyStudy } from "@/components/studies/PayTransparencyStudy";
 
 const rpc = (fn: string, args?: Record<string, unknown>) =>
   (supabase as unknown as { rpc: (f: string, a?: Record<string, unknown>) => Promise<{ data: unknown }> }).rpc(fn, args);
@@ -60,6 +64,8 @@ export default function PayTransparencyIndex() {
   // The cache ships its own computed_at and the page was throwing it away, then
   // saying "Right now" over numbers up to an hour old. See the headline below.
   const [computedAt, setComputedAt] = useState<string | null>(null);
+  /** The parts the hourly refresh carried forward from an earlier run (S14X-160). */
+  const [staleParts, setStaleParts] = useState<string[]>([]);
   // Whether the one read this page makes has answered, either way. Until it
   // has, a section without its figure says "Loading…"; after, it says the
   // figure could not be read.
@@ -70,13 +76,14 @@ export default function PayTransparencyIndex() {
     Promise.resolve(rpc("get_transparency_cache"))
       .then((r) => {
         if (cancelled) return;
-        const c = r.data as { pay?: unknown; coverage?: unknown; computed_at?: unknown } | null;
+        const c = r.data as { pay?: unknown; coverage?: unknown; computed_at?: unknown; stale_parts?: unknown } | null;
         // Object-shape checks, not truthiness: the row is NULL before the first
         // refresh, and `typeof null === "object"` would put null into state.
         const isObj = (v: unknown) => !!v && typeof v === "object" && !Array.isArray(v);
         if (isObj(c?.pay)) setPay(c!.pay as PayData);
         if (isObj(c?.coverage)) setCov(c!.coverage as Coverage);
         if (typeof c?.computed_at === "string") setComputedAt(c.computed_at);
+        if (Array.isArray(c?.stale_parts)) setStaleParts(c!.stale_parts.filter((x): x is string => x === "pay" || x === "coverage"));
       })
       .catch(() => { /* rendered below as a figure we could not read */ })
       .finally(() => { if (!cancelled) setSettled(true); });
@@ -89,7 +96,8 @@ export default function PayTransparencyIndex() {
     </p>
   );
 
-  const fmt = (n: number | null | undefined) => (typeof n === "number" ? n.toLocaleString() : "—");
+  // en-US, as the bake prints it (S14X-255).
+  const fmt = (n: number | null | undefined) => (typeof n === "number" ? n.toLocaleString("en-US") : "—");
 
   return (
     <>
@@ -108,6 +116,8 @@ export default function PayTransparencyIndex() {
               <span className="text-sm font-medium text-primary">Pay Transparency Index</span>
             </div>
             <h1 className="text-4xl md:text-5xl font-bold mb-4">Who actually states salaries?</h1>
+            {/* The site's share control (get found round 30): the page's canonical with the study edition's anchor. */}
+            <ShareLink className="mb-6" hash={payStudyAnchor(PAY_STUDY_LATEST)} />
             <p className="text-lg text-muted-foreground mb-6 max-w-3xl">
               Counted from job postings' own text and the employers' ATS fields — never estimated, never modeled.
               {pay?.overall && (
@@ -139,6 +149,13 @@ export default function PayTransparencyIndex() {
               <p className="text-[13px] text-muted-foreground mb-2">
                 Measured {new Date(computedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}, refreshed hourly.
                 Counted across the postings the board currently carries, plus the few awaiting removal; the table keeps no postings that have come down.
+                {staleParts.length > 0 && (
+                  <span data-pay-carried>
+                    {" "}Carried forward: the latest hourly recomputation could not finish{" "}
+                    {staleParts.map((x) => (x === "pay" ? "the pay shares" : "the coverage figures")).join(" or ")}, so{" "}
+                    {staleParts.length === 1 ? "that part is" : "those parts are"} from an earlier run, no newer than this.
+                  </span>
+                )}
               </p>
             )}
             <p className="text-[13px] text-muted-foreground flex items-center gap-1.5">
@@ -239,6 +256,8 @@ export default function PayTransparencyIndex() {
             </div>
           </div>
         </section>
+
+        <PayTransparencyStudy />
       </main>
       <Footer />
     </>

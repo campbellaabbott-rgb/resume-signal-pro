@@ -12,6 +12,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { parseFailureCopyFromError } from "@/lib/parse-failure-copy";
 import { useSearchParams, Link } from "react-router-dom";
 import { Briefcase, Plus, Trash2, Loader2, Check, Copy, ArrowRight, RotateCcw } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
@@ -309,7 +310,13 @@ export default function FreelanceBoost() {
     try {
       // The purchase this link holds: the importer runs only for a Freelance Boost buyer.
       const { data, error } = await supabase.functions.invoke("import-freelance-profile", { body: { profileText: text, sessionId } });
-      if (error || !data?.success) throw new Error(data?.error || error?.message || "Import failed");
+      if (error || !data?.success) {
+        // A refusal's own sentence is in the answer's body; error.message is
+        // always "Edge Function returned a non-2xx status code".
+        const answer = (error as { context?: Response } | null)?.context;
+        const body = typeof answer?.json === "function" ? await answer.json().catch(() => null) as { error?: string } | null : null;
+        throw new Error(data?.error || body?.error || "Try pasting the text directly.");
+      }
       if (!data.data.projects.length) {
         toast({ title: "Nothing importable found", description: "The text didn't contain recognizable projects — the manual form below works just as well.", variant: "destructive" });
         return;
@@ -329,6 +336,12 @@ export default function FreelanceBoost() {
       const formData = new FormData();
       formData.append("file", file);
       const { data, error } = await supabase.functions.invoke("parse-pdf", { body: formData });
+      const refused = error ? await parseFailureCopyFromError(t, error) : null;
+      if (refused) {
+        toast({ ...refused, variant: "destructive" });
+        setImporting(false);
+        return;
+      }
       const text = (data as { text?: string })?.text;
       if (error || !text) throw new Error("Couldn't read that PDF — try pasting the text instead.");
       await runImport(text);
@@ -388,7 +401,7 @@ export default function FreelanceBoost() {
             <div role="note" data-no-longer-sold className="rounded-2xl border border-border bg-muted/40 p-5 mb-8 text-center">
               <p className="font-semibold text-foreground mb-1">{t("freelanceBoost.noLongerSoldTitle", "Freelance Boost is no longer sold")}</p>
               <p className="text-sm text-muted-foreground max-w-xl mx-auto">
-                {t("freelanceBoost.noLongerSoldBody", "Freelance Boost and Transition Pro are no longer sold, and they are not part of Pro. If you bought one, open the link in your purchase email: it keeps working for 90 days. A free account now writes a tailored résumé, cover letter and interview prep for a job each day.")}
+                {t("freelanceBoost.noLongerSoldBody", "Freelance Boost and Transition Pro are no longer sold, and they are not part of Pro. If you bought one, open the link in your purchase email: it keeps working. A free account now writes a tailored résumé, cover letter and interview prep for a job each day.")}
               </p>
               <Link to="/pricing" className="inline-block mt-3 text-sm text-primary hover:underline">{t("freelanceBoost.seePricing", "See what is on sale")}</Link>
             </div>

@@ -40,7 +40,11 @@ describe("the FAQ", () => {
   it("never promises the analysis within seconds, and states the bound it keeps", () => {
     const answer = answerTo(/How long does the analysis take/);
     expect(answer).not.toMatch(/within seconds|instantly/i);
-    expect(answer).toMatch(/a few minutes at most/);
+    // Copy audit 2026-12-27 (register row 109): no delivery has been watched,
+    // so the answer states no delivery time ("a few minutes at most" was
+    // unproven); it says where the analysis opens and how long its link keeps it.
+    expect(answer).not.toMatch(/minutes?|seconds?/i);
+    expect(answer).toMatch(/opens on the page Stripe returns you to after payment/);
     expect(answer).toMatch(/90 days/);
   });
 
@@ -53,7 +57,7 @@ describe("the FAQ", () => {
     // Pro's summary as a page may print it today: without the included Full
     // Analysis while that is not on sale (gate G2).
     expect(answer).toContain(proSummaryOnSale().text);
-    expect(answer).toMatch(/Everything in a free account, plus the writing tools/);
+    expect(answer).toMatch(/Everything in a free account, plus 5 writing packages a day/);
     expect(answer).toMatch(/\$45\/month/);
     expect(answer).toMatch(/Nothing else upgrades you automatically/);
   });

@@ -56,7 +56,8 @@ import { APPLY_AGENT_ON } from "../_shared/apply-agent-switch.ts";
 // kept, dormant, with its tests.
 // 2026-10-11.14: apply-agent-switch.ts gained the Apply Assistant's own switch (APPLY_ASSISTANT_ON_SALE); nothing this function does changed.
 // 2026-11-08.1: _shared/mandate-reach.ts and run-stamp.ts moved their long comments to docs/shared-notes.md (the job-board upload tally counts all of _shared); the code is byte-identical and the function stays switched off.
-const BUILD_VERSION = "2026-11-08.1";
+// 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): carries _shared/fit-score.ts (years from month ranges, overlaps merged); still switched off.
+const BUILD_VERSION = "2026-12-22.2";
 // Provable from outside with no key: the preflight carries it.
 const FN_BUILD = `agent-runner.${BUILD_VERSION}`;
 

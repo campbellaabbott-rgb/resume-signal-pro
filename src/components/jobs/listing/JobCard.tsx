@@ -49,7 +49,15 @@ export interface CardContext {
 }
 
 /** The reader's fit: a keyword-coverage percentage, or the scorer's honest "no description to score". */
-export type JobCardFit = { kind: "score"; pct: number } | { kind: "unscored" };
+/**
+ * `reason` is job-fit's own (S14X-052): no_description when we hold no
+ * stored description, no_recognised_terms when we hold one and the scorer
+ * recognised no skill or tool in it, no_resume_terms when it recognised none
+ * in the reader's résumé (job-fit 2026-11-12.2). Absent from an older
+ * job-fit, which reads as before.
+ */
+export type UnscoredFitReason = "no_description" | "no_recognised_terms" | "no_resume_terms";
+export type JobCardFit = { kind: "score"; pct: number } | { kind: "unscored"; reason?: UnscoredFitReason };
 
 export interface JobCardSlots {
   /** /jobs only: the employer's gated hiring-record chip. */
@@ -67,6 +75,12 @@ export interface JobCardProps {
   ctx: CardContext;
   /** The crawlable address of this posting (the board's /jobs?job=…, or the posting page). */
   href: string;
+  /**
+   * Set when `href` is the posting's own address but the bake wrote no page
+   * for it: a person still opens the posting, and a crawler is asked not to
+   * follow (the rule the employer's name already keeps, SEO-010).
+   */
+  hrefRel?: "nofollow";
   fit?: JobCardFit | null;
   fitKeywords?: { have: string[]; missing: string[] };
   saved?: boolean;
@@ -110,7 +124,7 @@ function Dotted({ items, className }: { items: ReactNode[]; className: string })
 }
 
 export function JobCard({
-  job, ctx, href, fit, fitKeywords, saved, applied, viewed, slots = {}, onOpen, onToggleSave, onCheckFit, checkFitBusy,
+  job, ctx, href, hrefRel, fit, fitKeywords, saved, applied, viewed, slots = {}, onOpen, onToggleSave, onCheckFit, checkFitBusy,
   menu, liProps, now,
 }: JobCardProps) {
   const { t, i18n } = useTranslation();
@@ -160,8 +174,8 @@ export function JobCard({
       data-job-id={job.id}
       aria-current={ctx.selected ? "true" : undefined}
       {...liProps}
-      className={`group relative min-w-0 rounded-lg border bg-card ${compact ? "px-4 py-2.5" : "p-4"} ${
-        ctx.selected ? "border-primary bg-primary/10 ring-2 ring-primary" : "border-border hover:border-primary/60"
+      className={`group relative min-w-0 rounded-lg border bg-card shadow-surface transition-[border-color,box-shadow,transform] duration-fast ${compact ? "px-4 py-2.5" : "p-4"} ${
+        ctx.selected ? "border-primary bg-primary/10 ring-2 ring-primary" : "border-border hover:border-primary/50 hover:shadow-lift motion-safe:hover:-translate-y-px"
       } ${onOpen ? "cursor-pointer" : ""} ${liProps?.className ?? ""}`}
       onClick={(e) => {
         liProps?.onClick?.(e);
@@ -172,7 +186,7 @@ export function JobCard({
     >
       <div className="flex min-w-0 items-start gap-3">
         {ctx.surface === "board" && (
-          <div aria-hidden="true" className="hidden h-9 w-9 shrink-0 select-none items-center justify-center rounded-md bg-muted text-sm font-semibold text-muted-foreground sm:flex">
+          <div aria-hidden="true" className="hidden h-9 w-9 shrink-0 select-none items-center justify-center rounded-md border border-border bg-muted text-sm font-semibold text-muted-foreground shadow-highlight sm:flex">
             {(employer || "?").charAt(0).toUpperCase()}
           </div>
         )}
@@ -182,8 +196,9 @@ export function JobCard({
               <Link
                 to={href}
                 onClick={open}
+                rel={hrefRel}
                 title={title}
-                className={`line-clamp-2 break-words hover:underline focus-visible:underline ${viewed && !ctx.selected ? "text-muted-foreground" : "text-foreground"}`}
+                className={`line-clamp-2 break-words transition-colors duration-fast hover:underline focus-visible:underline ${viewed && !ctx.selected ? "text-muted-foreground" : "text-foreground group-hover:text-primary-hover"}`}
               >
                 {title}
               </Link>
@@ -293,28 +308,56 @@ export function JobCard({
 
           {(tier || fit?.kind === "unscored" || applied || onCheckFit) && (
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-              {tier && fit?.kind === "score" && (
-                <span className="font-semibold text-foreground" title={t("jobsPage.matchCoverage", { defaultValue: "{{pct}}% of this posting's recognized keywords are already in your resume", pct: fit.pct })}>
-                  {tier === "strong" ? t("jobsPage.matchStrong", "Strong match") : tier === "possible" ? t("jobsPage.matchPossible", "Possible match") : t("jobsPage.matchStretch", "Stretch")}
-                </span>
-              )}
+              {/* THE TIER OPENS THE FIT PANEL (round 2): with "For you" on, the
+                  card shows a tier where "Check fit" was, so the tier itself is
+                  the one-click way in to the details, as is "Not scored". */}
+              {tier && fit?.kind === "score" && (() => {
+                const tip = t("boardUi.fitScoreTip", { defaultValue: "Keyword fit score {{pct}} out of 100: how far this posting's recognised keywords and your résumé overlap, lowered when the posting asks for more years than your résumé shows. It is not the share of the posting's keywords you already have.", pct: fit.pct });
+                const label = tier === "strong" ? t("jobsPage.matchStrong", "Strong match") : tier === "possible" ? t("jobsPage.matchPossible", "Possible match") : t("jobsPage.matchStretch", "Stretch");
+                return onCheckFit ? (
+                  <button
+                    type="button"
+                    title={tip}
+                    disabled={checkFitBusy}
+                    aria-label={`${label} · ${t("listing.card.checkFitLabel", { defaultValue: "Check fit: {{title}}", title })}`}
+                    onClick={(e) => { e.stopPropagation(); onCheckFit(job); }}
+                    className="min-h-6 coarse:min-h-11 font-semibold text-foreground underline decoration-dotted decoration-foreground/40 underline-offset-2 hover:decoration-foreground"
+                    data-fit-chip=""
+                  >
+                    {label}
+                  </button>
+                ) : <span className="font-semibold text-foreground" title={tip}>{label}</span>;
+              })()}
               {/* Deliberately NOT a tier: outlined and dashed rather than filled
                   and bold, so it cannot be mistaken for the muted "Stretch" band
                   that sits in the same slot for a genuinely low score. A null
-                  from the scorer is no measurement, never a low one. */}
+                  from the scorer is no measurement, never a low one.
+                  A LABEL, NOT A SECOND BUTTON (round 4): "Check fit" sits right
+                  beside it and opens the same panel, so the chip was a second
+                  control (and a second tab stop) doing the same thing. */}
               {!tier && fit?.kind === "unscored" && (
-                <span className="rounded-md border border-dashed border-border px-2 py-0.5 text-muted-foreground" title={t("jobsPage.notScoredTip", "We hold no stored description for this posting, so there was nothing to compare your resume against. This is not a low score — it is no score.")}>
+                <span
+                  className="rounded-md border border-dashed border-border px-2 py-0.5 text-muted-foreground" title={fit.reason === "no_resume_terms"
+                  ? t("boardUi.unscoredResumeTermsTip", "Not scored: the scorer recognised no skill or tool in your résumé (it reads English keywords only), so there was nothing to compare. This is not a low score — it is no score.")
+                  : fit.reason === "no_recognised_terms"
+                  ? t("boardUi.unscoredTermsTip", "Not scored: we hold this posting's description, but the scorer recognised no skill or tool in it (it reads English keywords only). This is not a low score — it is no score.")
+                  : t("jobsPage.notScoredTip", "We hold no stored description for this posting, so there was nothing to compare your resume against. This is not a low score — it is no score.")}>
                   {t("jobsPage.notScoredChip", "Not scored")}
                 </span>
               )}
               {applied && <span className="font-medium text-success">✓ {t("jobsPage.appliedBadge", "Applied")}</span>}
+              {/* A FINGER'S TARGET ON A PHONE (round 10): "Check fit" and the
+                  tier were 24px tall under a finger (min-h-6 outranks the
+                  44px coarse-pointer floor), and a near miss opened the
+                  posting instead. coarse:min-h-11 gives them the 44px. */}
               {onCheckFit && !tier && (
                 <button
                   type="button"
                   disabled={checkFitBusy}
                   aria-label={t("listing.card.checkFitLabel", { defaultValue: "Check fit: {{title}}", title })}
                   onClick={(e) => { e.stopPropagation(); onCheckFit(job); }}
-                  className="min-h-6 text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary disabled:cursor-wait"
+                  data-fit-check=""
+                  className="min-h-6 coarse:min-h-11 coarse:px-1 text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary disabled:cursor-wait"
                 >
                   {t("listing.card.checkFit", "Check fit")}
                 </button>

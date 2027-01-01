@@ -91,6 +91,7 @@ export function SampleReportPreview() {
           "relative rounded-2xl border-2 border-border/50 bg-card/80 backdrop-blur-sm shadow-xl transition-all duration-500 cursor-pointer",
           isExpanded ? "border-primary/30 shadow-2xl shadow-primary/10" : "hover:border-primary/30 hover:shadow-lg"
         )}
+        data-track="sample-report-toggle"
         onClick={() => setIsExpanded(!isExpanded)}
       >
         {/* Badges row */}

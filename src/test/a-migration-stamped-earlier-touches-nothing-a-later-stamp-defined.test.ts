@@ -14,10 +14,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { lateStampViolations, liveAheadRows, objectsOf } from "../../scripts/deploy-ledger.mjs";
+import { lateStampViolations, liveAheadRows, migrations, objectsOf } from "../../scripts/deploy-ledger.mjs";
 
 const SQL: Record<string, string> = {
   "20261011100000_early.sql": `
@@ -49,6 +49,25 @@ describe("the late-stamp rule", () => {
     expect(v).toEqual([{ pending: "20261011100000_early.sql", applied: "20261012100000_later.sql", objects: ["employer_key"] }]);
   });
 
+  it("a CREATE ... IF NOT EXISTS reverts nothing, and pg_temp is no stored object (2026-12-14: 20261207150000 vs 20261207151000)", () => {
+    // Both files carry the same CREATE TABLE IF NOT EXISTS job_board_board_watch;
+    // the earlier one, applied last, does nothing to the table that exists.
+    const files: Record<string, string> = {
+      "20261207150000_early.sql": "CREATE TABLE IF NOT EXISTS public.job_board_board_watch (company_token text PRIMARY KEY); CREATE OR REPLACE FUNCTION public.get_trending_categories() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$; DROP TABLE IF EXISTS pg_temp.fdp_watch;",
+      "20261207151000_later.sql": "CREATE TABLE IF NOT EXISTS public.job_board_board_watch (company_token text PRIMARY KEY); DROP TABLE IF EXISTS pg_temp.x; CREATE TEMP TABLE fdp (a int);",
+    };
+    expect(lateStampViolations(["20261207150000_early.sql"], ["20261207151000_later.sql"], (f: string) => files[f])).toEqual([]);
+    expect(objectsOf(files["20261207150000_early.sql"]).reverts.has("pg_temp")).toBe(false);
+    // Teeth: the same earlier file REPLACING what the later one defines is still named.
+    const replacing = { ...files, "20261207151000_later.sql": "CREATE OR REPLACE FUNCTION public.get_trending_categories() RETURNS int LANGUAGE sql AS $$ SELECT 2 $$;" };
+    expect(lateStampViolations(["20261207150000_early.sql"], ["20261207151000_later.sql"], (f: string) => replacing[f as keyof typeof replacing]))
+      .toEqual([{ pending: "20261207150000_early.sql", applied: "20261207151000_later.sql", objects: ["get_trending_categories"] }]);
+    // And an earlier ALTER of a table the later file creates is still named.
+    const altering = { "a_20261201000000.sql": "ALTER TABLE public.t ADD COLUMN y int;", "b_20261202000000.sql": "CREATE TABLE IF NOT EXISTS public.t (x int);" };
+    expect(lateStampViolations(["20261201000000_a.sql"], ["20261202000000_b.sql"], (f: string) => (f.startsWith("20261201") ? altering["a_20261201000000.sql"] : altering["b_20261202000000.sql"])))
+      .toEqual([{ pending: "20261201000000_a.sql", applied: "20261202000000_b.sql", objects: ["t"] }]);
+  });
+
   it("an earlier APPLIED migration never counts, nor an index on a table that a later file only reads", () => {
     expect(lateStampViolations(["20261012100000_later.sql"], ["20261011100000_early.sql"], sqlOf)).toEqual([]);
     // 20261012110000 defines an index ON job_board_postings, not the table itself.
@@ -57,21 +76,18 @@ describe("the late-stamp rule", () => {
 
   it("this checkout's own pending migrations revert nothing an applied migration with a later stamp defines", () => {
     const dir = resolve(__dirname, "../../supabase/migrations");
-    const files = readdirSync(dir).filter((f) => /^\d{14}_.+\.sql$/.test(f));
-    // The one deploy (f8d72a9b, 2026-10-31) applied wave 4's 20261011 files
-    // but the ones the ledger holds or never applies; those are what is still
-    // pending among them, with any the ledger released that no staged-runner
-    // stub or behaviour proof names yet (the 30-day prune, released
-    // 2026-11-08). A later file that redefines an applied 20261011 object
-    // (20261103100000's record_affiliate_conversion) restores nothing.
-    const ledger = JSON.parse(readFileSync(resolve(__dirname, "../../docs/deploy-ledger.json"), "utf8")) as { holdUntilVerified: Array<{ stamp: string }>; neverApply: string[]; appliedByBehaviour?: Record<string, unknown>; appliedOutsideDrizzle?: string[] };
-    const notApplied = new Set([...ledger.holdUntilVerified.map((h) => h.stamp), ...ledger.neverApply]);
-    const staged = new Set(readdirSync(resolve(__dirname, "../../drizzle/migrations")).map((f) => /^\d{4}_(\d{14})_/.exec(f)?.[1]).filter(Boolean));
-    const applied = new Set([...staged, ...Object.keys(ledger.appliedByBehaviour ?? {}), ...(ledger.appliedOutsideDrizzle ?? [])]);
-    const pending = files.filter((f) => f.startsWith("20261011") && (notApplied.has(f.slice(0, 14)) || !applied.has(f.slice(0, 14))));
-    expect(pending, "no 20261011 file is held: re-anchor this check on the ledger").not.toEqual([]);
-    const later = files.filter((f) => f.slice(0, 14) > "20261011999999");
-    expect(lateStampViolations(pending, later, (f) => readFileSync(resolve(dir, f), "utf8"))).toEqual([]);
+    // Anchored on the ledger since the 2026-11-15 deploy: its stubs applied
+    // the last 20261011 file (the 30-day prune, drizzle 0221), so wave 4's
+    // files no longer hold one. What the ledger itself lists as pending or
+    // held on this tree (with no network, the files only a behaviour proof
+    // applies stay listed) must revert nothing an applied file with a later
+    // stamp defines, the check its exit 7 makes before any message.
+    const ledger = JSON.parse(readFileSync(resolve(__dirname, "../../docs/deploy-ledger.json"), "utf8"));
+    const mig = migrations(ledger);
+    const pending = [...mig.pending, ...mig.hold];
+    expect(pending, "the ledger lists nothing pending or held: this check reads nothing, so re-anchor it").not.toEqual([]);
+    expect(mig.applied.length).toBeGreaterThan(pending.length);
+    expect(lateStampViolations(pending, mig.applied, (f: string) => readFileSync(resolve(dir, f), "utf8"))).toEqual([]);
   });
 });
 

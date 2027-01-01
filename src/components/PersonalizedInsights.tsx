@@ -30,6 +30,7 @@ import {
 } from "@/config/personalization";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { scoreTone } from "@/lib/score-bands";
 import { SkillsGapAnalysis } from "./SkillsGapAnalysis";
 import { CompetitorBenchmark } from "./CompetitorBenchmark";
 
@@ -42,6 +43,11 @@ interface PersonalizedInsightsProps {
   className?: string;
   // New props for enhanced personalization
   detectedSkills?: string[];
+  /**
+   * The page bounds of the market the scan used (its country standard's
+   * pagesMin and pagesMax). The length tip is said from these, or not at all.
+   */
+  pageRange?: { min: number; max: number } | null;
 }
 
 export function PersonalizedInsights({
@@ -52,6 +58,7 @@ export function PersonalizedInsights({
   currentRole,
   className,
   detectedSkills = [],
+  pageRange = null,
 }: PersonalizedInsightsProps) {
   const { t } = useTranslation();
   const industryConfig = getIndustryAdvice(industry);
@@ -65,6 +72,14 @@ export function PersonalizedInsights({
     hasJobDescription
   );
   
+  const bounds = pageRange && Number.isInteger(pageRange.min) && Number.isInteger(pageRange.max)
+    && pageRange.min > 0 && pageRange.max >= pageRange.min ? pageRange : null;
+  const lengthTip = bounds
+    ? bounds.min === bounds.max
+      ? t('freeScanPage.insights.lengthExact', { count: bounds.min })
+      : t('freeScanPage.insights.lengthRange', { min: bounds.min, max: bounds.max })
+    : null;
+
   const levelLabel = {
     entry: t('personalizedInsights.levels.entry'),
     mid: t('personalizedInsights.levels.mid'),
@@ -200,18 +215,20 @@ export function PersonalizedInsights({
           {t('personalizedInsights.yourTopPriorities')}
         </h4>
         <div className="space-y-2">
+          {/* The first priority is an alarm on the same bands every other
+              card grades by (RC-S13-019): below "fair", not below 60. */}
           {priorities.map((priority, i) => (
             <div 
               key={i}
               className={cn(
                 "p-3 rounded-lg border text-sm",
-                i === 0 && atsScore < 60 
+                i === 0 && scoreTone(atsScore) === "destructive"
                   ? "bg-destructive/10 border-destructive/30 text-foreground" 
                   : "bg-card border-border"
               )}
             >
               <div className="flex items-start gap-2">
-                {i === 0 && atsScore < 60 ? (
+                {i === 0 && scoreTone(atsScore) === "destructive" ? (
                   <AlertTriangle className="w-4 h-4 text-destructive mt-0.5 flex-shrink-0" />
                 ) : (
                   <CheckCircle2 className="w-4 h-4 text-success mt-0.5 flex-shrink-0" />
@@ -392,15 +409,19 @@ export function PersonalizedInsights({
         )}
       </div>
 
-      {/* Resume Length Recommendation */}
-      <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
-        <div className="flex items-center gap-2 text-sm">
-          <TrendingUp className="w-4 h-4 text-primary" />
-          <span className="text-muted-foreground">
-            {t('personalizedInsights.recommendedLength', { count: expConfig.resumeLengthPages, level: levelLabel.toLowerCase() })}
-          </span>
+      {/* RESUME LENGTH, FROM THE MARKET'S STANDARD (S10-148). The level's own
+          page count (one page below senior) sat under a country card that
+          says two pages are standard in the UK, Germany and most of Europe.
+          The tip now gives the standard's own range, and without one it is
+          not given. */}
+      {lengthTip && (
+        <div data-length-tip className="p-3 rounded-lg bg-muted/50 border border-border/50">
+          <div className="flex items-center gap-2 text-sm">
+            <TrendingUp className="w-4 h-4 text-primary" />
+            <span className="text-muted-foreground">{lengthTip}</span>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

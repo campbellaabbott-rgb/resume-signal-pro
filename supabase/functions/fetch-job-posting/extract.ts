@@ -15,21 +15,30 @@
  * JazzHR and USAJOBS pages are tried for a JobPosting; where there is none
  * the person is asked to paste the text.
  *
- * Pure, so vitest runs every parser on captured shapes.
+ * Pure, so vitest runs every parser on captured shapes. The one exception is
+ * slotDeps, at the end, which hands the shared host gate the wall clock.
  */
 import { dropHiddenElements } from "../_shared/posting-text.ts";
+import { awaitHostSlot, hostDelayOf, type GateDeps, type GateStore } from "../_shared/host-gate.ts";
 
 export interface Posting {
   title: string | null;
   company: string | null;
   /** The description as plain text, paragraphs on their own lines. */
   text: string;
+  /** True when the description was longer than MAX_DESCRIPTION_CHARS and its end was cut. */
+  truncated?: boolean;
 }
 
 /** Shorter than this is a teaser, not a job description. */
 export const MIN_DESCRIPTION_CHARS = 200;
-/** The most text handed back; the scan reads less than this. */
-export const MAX_DESCRIPTION_CHARS = 20_000;
+/**
+ * The most text handed back (S14X-270). The uploader puts a header before it
+ * (title and company up to 300 characters each, the link up to 2,048, and
+ * their labels), and the scan reads 20,000 characters in all: 17,000 leaves
+ * that header room, so the posting's own end is what is cut, and said.
+ */
+export const MAX_DESCRIPTION_CHARS = 17_000;
 
 const NAMED: Readonly<Record<string, string>> = {
   nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", rsquo: "’", lsquo: "‘",
@@ -90,7 +99,7 @@ function posting(title: unknown, company: unknown, html: string): Posting | null
   const text = htmlToText(html);
   if (text.length < MIN_DESCRIPTION_CHARS) return null;
   const str = (x: unknown) => (typeof x === "string" && x.trim() ? htmlToText(x).slice(0, 300) : null);
-  return { title: str(title), company: str(company), text: clip(text) };
+  return { title: str(title), company: str(company), text: clip(text), ...(text.length > MAX_DESCRIPTION_CHARS ? { truncated: true } : {}) };
 }
 
 const isJobPosting = (t: unknown): boolean =>
@@ -188,6 +197,8 @@ export function apiPlanFor(u: URL, vendor: string): ApiPlan | null {
   }
   if (vendor === "lever") {
     // jobs[.eu].lever.co/{token}/{uuid}[/apply]
+    // Both API hosts state a crawl-delay: this URL is only ever sent through
+    // pacedFetch (the end of this file), on the slot job-board's reads take.
     const [token, id] = p;
     if (!SAFE.test(token ?? "") || !/^[0-9a-f-]{36}$/i.test(id ?? "")) return null;
     const api = host.includes(".eu.") ? "api.eu.lever.co" : "api.lever.co";
@@ -357,4 +368,62 @@ export function vendorPageText(html: string, vendor: string): Posting | null {
     return posting(head[0] || null, head.length > 2 ? head[1] : null, end ? rest.slice(0, end.index) : rest.slice(0, 200_000));
   }
   return null;
+}
+
+// ── the shared host gate (board .104, lane 104-lever-gate) ───────────────────
+
+/**
+ * ONE STATED CRAWL-DELAY, EVERY CALLER. Lever's two API hosts state
+ * Crawl-delay: 1, and job-board has kept it since .103 through
+ * _shared/host-gate.ts. This function was the other caller of those hosts and
+ * asked them ungated. Now every request it sends goes through pacedFetch: a
+ * host the gate's table names takes its slot on the same job_board_meta row
+ * job-board's reads take, so the gap holds across both functions and
+ * job-board's status.pacing counts both. A slot not reached inside
+ * SLOT_WAIT_MS is answered busy (429, x-rb-gate: deferred) and nothing is
+ * sent; readPosting then reads the posting's own page, on a host that states
+ * no delay. A host the table does not name is sent at once, gate untouched.
+ *
+ * The host is judged bare (review of 2026-11-18): the fence admits a host
+ * spelled with a trailing dot (hosts.ts drops one before it matches), while
+ * the gate's table keys the bare name, so a link judged as spelled was sent
+ * with no slot asked. A paced host is gated and sent under its bare name, so
+ * the slot taken and the request sent name one host; a paced host on a port of
+ * its own has no slot the table keys, and is answered busy, unsent.
+ */
+export type Send = (url: string, init: RequestInit) => Promise<Response>;
+
+/** The longest a request waits for its slot: the 9 s fetch deadline still leaves the request 5 s. */
+export const SLOT_WAIT_MS = 4_000;
+
+/** One isolate's gate over the shared row store: the wall clock, and its own queue per host. */
+export function slotDeps(store: GateStore | null): GateDeps {
+  return { store, now: Date.now, sleep: (ms) => new Promise((r) => setTimeout(r, ms)), local: new Map(), queue: new Map(), maxWaitMs: SLOT_WAIT_MS };
+}
+
+/** The URL with its host's trailing dots dropped; the URL as given when there are none or it does not parse. */
+export function bareHostUrl(url: string): string {
+  let u: URL;
+  try { u = new URL(url); } catch { return url; }
+  const bare = u.hostname.replace(/\.+$/, "");
+  if (!bare || bare === u.hostname) return url;
+  u.hostname = bare;
+  return u.toString();
+}
+
+const deferred = () => new Response(null, { status: 429, headers: { "x-rb-gate": "deferred" } });
+
+/** `send` behind the gate. `gate` is asked only for a paced host, so an unpaced read never opens a client. */
+export function pacedFetch(send: Send, gate: () => GateDeps): Send {
+  return async (url, init) => {
+    const bare = bareHostUrl(url);
+    let hostname = "";
+    try { hostname = new URL(bare).hostname; } catch { hostname = ""; }
+    if (!hostname || !hostDelayOf(`https://${hostname}/`)) return send(url, init);
+    if (!hostDelayOf(bare)) return deferred();
+    const admitted = await awaitHostSlot(bare, gate());
+    // The fetch's own deadline may have passed while it queued: a request nobody is waiting for is not sent.
+    if (!admitted || init.signal?.aborted) return deferred();
+    return send(bare, init);
+  };
 }
