@@ -60,6 +60,7 @@
       "goneLink": "Get free email alerts for roles like this"
     },
     "sentTo": "Sent to {{email}}.",
-    "wrongAddress": "Wrong address?"
+    "wrongAddress": "Wrong address?",
+    "alreadyOn": "If this address already gets this alert, no new email is sent: the alert keeps coming as before."
   }
 }
