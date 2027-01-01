@@ -30,7 +30,7 @@
 # may not fetch it can never read its noindex (the app's, and the small page
 # the bake writes there), and a linked URL could still be indexed address-only.
 # Every route under /admin/ is the owner's (today /admin/claims, the claims
-# review): no page links one, and each served the homepage copy, indexable, to
+# review, and /admin/self-posts, the self-post review queue): no page links one, and each served the homepage copy, indexable, to
 # a reader that runs no JavaScript (SEO audit 2026-11-18, CRAWL-4), so every
 # group disallows the folder. It is the /admin/ entry of PRIVATE_PREFIXES in
 # src/test/sitemap-prerender-parity.test.ts.
