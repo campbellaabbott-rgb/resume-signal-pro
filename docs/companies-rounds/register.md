@@ -289,3 +289,24 @@ LOW left:
 - L6: the takedown line says "taken down by their employers". For lap-detected rows, that is when
   we saw the posting gone.
 - L7: there is one closed dialog per tile when signed out.
+
+## Round 12 (2026-12-31, feat/1231-companies-r12, on r11)
+
+Profile pages toward the directory's standard, without Jobs.tsx (PR #207 holds it):
+- The company page header carries Compare beside Watch: /companies?compare=<token>&name=<name>. It is
+  not shown on a zero page or a generic board label; collision, USAJOBS and uncarried pages draw no
+  CompanyHeader. On a phone it is an icon named for a screen reader.
+- The desktop rail's settling time shows a skeleton instead of an empty column (RailSkeleton, shown
+  only under data-company-rail="settling", absolutely placed: no shift).
+- /companies seeds the comparison from ?compare= and from this tab's sessionStorage. A board is
+  matched to its list row by token, cut scope or whole group (review M1); a board the list does not
+  carry is counted by the facts reader's open_n with its own time. A board is never named by its
+  address (review L2). The parameter is dropped on arrival.
+- The table view has its own Compare column (outside the row header: review L3).
+- Compare cells in flight show a bar and "Still reading"; the table is aria-busy (r11 L2 closed).
+
+Review (one independent reviewer): 0 HIGH, 1 MEDIUM (M1, fixed), 8 LOW. Fixed L2, L3, L8 (comment),
+L9 (es wording). Left: L4 (a refused arrival is not kept for later; an already-compared arrival is
+not announced), L5 (the status region mounts with the list, so the arrival line may be missed by
+some screen readers), L6 (a retried read shows blank, not "Still reading"), L7 (no page-level test
+of a failed facts read reaching the tray).
