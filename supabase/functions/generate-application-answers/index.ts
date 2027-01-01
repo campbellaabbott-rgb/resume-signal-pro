@@ -19,7 +19,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { CHAIN_DEADLINE_MS, callAIWithModelFallback, freeChainFrom, logAiUsage } from "../_shared/ai-fallback.ts";
 import { buildLanguageInstruction } from "../_shared/language-instruction.ts";
-import { checkInputLimits } from "../_shared/input-limits.ts";
+import { checkInputLimits, MAX_JOB_DESCRIPTION_LENGTH } from "../_shared/input-limits.ts";
 import { clipField, clipText, modelSpendGate } from "../_shared/model-spend-gate.ts";
 import { classifyQuestion, selectDraftable, roleGuidance, shapeModelAnswers, type AppQuestion, type QuestionClass } from "../_shared/application-questions.ts";
 import { coverNotePrompt, validateCoverNote, gateCanCheck, COVER_NOTE_VERSION } from "./cover-note.ts";
@@ -112,7 +112,7 @@ import { websiteSessionOf, type WebsiteAuth } from "../_shared/website-session.t
 // 2026-11-12.1 (bug round of 2026-11-08, part A, writing-tools lane, S14X-090, S14X-119, S14X-205, S14X-268, S14X-109): a letter or essay is left to the reader before any model call, each answer is capped, a failed chunk comes back retryable, a shared ceiling is not worded as the reader's own, a free account's scoring runs on flash, and a gateway out of credits is a retryable 503.
 // generate-application-answers.2027-01-01.1 (job-board .135 upload room): cover-note.ts moved from _shared into this folder, the only function
 // importing it; code unchanged. Lovable uploads job-board with the whole of _shared.
-const FN_BUILD = "generate-application-answers.2027-01-01.1";
+const FN_BUILD = "generate-application-answers.2027-01-01.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -143,7 +143,9 @@ serve(async (req) => {
     const body = await req.json();
     const { resumeText, mode } = body as { resumeText?: string; mode?: string };
     // A posting that arrives as HTML is read as the text a reader sees (S12-147).
-    const jobDescription = typeof body?.jobDescription === "string" ? postingText(body.jobDescription) : undefined;
+    // Cut to the cap, never refused for it (D7-04's rule for the paid writers;
+    // D7-12): a long board posting made "Draft my answers" a 400.
+    const jobDescription = typeof body?.jobDescription === "string" ? clipText(postingText(body.jobDescription), MAX_JOB_DESCRIPTION_LENGTH) : undefined;
     const language = clipField(body?.language, 35);
     // Every short field is bounded before it reaches a prompt (defect sweep
     // 1.64); the résumé and posting by the shared caps below.

@@ -71,7 +71,16 @@
       "addressConfirmed": "Je e-mailadres is bevestigd.",
       "emailChanged": "Je e-mailadres is gewijzigd. Log de volgende keer in met het nieuwe adres.",
       "emailTaken": "Een ander affiliateaccount gebruikt dat adres al.",
-      "failed": "Er ging iets mis. Probeer het opnieuw."
+      "failed": "Er ging iets mis. Probeer het opnieuw.",
+      "loginTitle": "Inloggen als affiliate",
+      "joinTitle": "Doe mee aan ons affiliateprogramma",
+      "loginIntro": "Log in om je affiliatedashboard te openen",
+      "signIn": "Inloggen",
+      "createAccount": "Account aanmaken",
+      "toSignUp": "Nog geen account? Meld je aan",
+      "toSignIn": "Al een account? Log in",
+      "welcomeBack": "Welkom terug!",
+      "accountCreated": "Account aangemaakt! Welkom bij het affiliateprogramma."
     },
     "confirm": {
       "bannerTitle": "Bevestig je e-mailadres om uitbetaald te worden",

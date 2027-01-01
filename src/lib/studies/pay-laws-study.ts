@@ -235,9 +235,9 @@ export function payPlaceHtml(r: PayPlaceReading, laws: PayLawsEdition, S: StudyS
     `</figure>`;
   const usFig = (id: string, rows: StudyRow[], title: string) => fig(id, rows, title, sp.us!.payPct, S.placeFigDesc, S.placeRefLabel);
   const group = (rows: StudyRow[], g: string) => rows.map((x) => `<tr><td class="py-1 pr-4">${esc(x.label)}</td><td class="py-1 pr-4">${esc(g)}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(pct(x.payPct))}</td><td class="py-1 pr-4 text-right tabular-nums">${esc(fmt(x.total))}</td></tr>`).join("");
-  const table = `<details class="mt-2"><summary class="text-sm cursor-pointer">${esc(S.tableSummary)}</summary><table class="w-full text-sm mt-2"><caption class="sr-only">${esc(fill(S.placeTableCaption, { measured }))}</caption><thead><tr>` +
+  const table = `<details class="mt-2"><summary class="text-sm cursor-pointer">${esc(S.tableSummary)}</summary><div class="overflow-x-auto" tabindex="0" role="region" aria-label="${esc(S.tableRegionLabel)}"><table class="w-full text-sm mt-2"><caption class="sr-only">${esc(fill(S.placeTableCaption, { measured }))}</caption><thead><tr>` +
     [S.placeColPlace, S.placeColGroup, S.colStatePay, S.colPostings].map((h, i) => `<th scope="col" class="py-1 pr-4 font-medium ${i > 1 ? "text-right" : "text-left"}">${esc(h)}</th>`).join("") +
-    `</tr></thead><tbody>${group(sp.withLaw, S.placeGroupLaw)}${group(sp.without, S.placeGroupNoLaw)}${group(countries, S.placeGroupCountry)}</tbody></table></details>`;
+    `</tr></thead><tbody>${group(sp.withLaw, S.placeGroupLaw)}${group(sp.without, S.placeGroupNoLaw)}${group(countries, S.placeGroupCountry)}</tbody></table></div></details>`;
   return `<div id="${esc(anchor)}" data-place="${esc(r.edition)}">
 <h3 class="text-lg font-semibold mt-8 mb-2">${esc(S.placeHeading)}</h3>
 <p class="text-sm text-muted-foreground mb-2">${esc(fill(S.placeIntro, { measured, min: fmt(r.min_postings), us: fmt(cov.us_total), withRegion: fmt(cov.us_with_region) }))}</p>
