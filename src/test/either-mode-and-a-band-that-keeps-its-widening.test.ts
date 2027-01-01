@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { normalizeFilters } from "../../supabase/functions/job-board/filters";
+import { codeOf, sqlCodeOf } from "./helpers/strip-comments";
 
 /**
  * Two filter defects, both measured live on 2026-08-27.
@@ -37,6 +38,9 @@ const ALERTS = readFileSync(
   resolve(__dirname, "../../supabase/functions/check-alerts/index.ts"), "utf8");
 const SCAN_REPORT = readFileSync(
   resolve(__dirname, "../../supabase/functions/send-scan-report/index.ts"), "utf8");
+const PULSE = readFileSync(
+  resolve(__dirname, "../../supabase/functions/send-market-pulse/index.ts"), "utf8");
+const MIGRATIONS = resolve(__dirname, "../../supabase/migrations");
 
 describe("either mode, and a band that keeps its widening", () => {
   it("accepts several work modes", () => {
@@ -125,9 +129,36 @@ describe("either mode, and a band that keeps its widening", () => {
     // there — and send-market-pulse selects its recipients with
     // `.is("unsubscribed_at", null)`. Writing null to that column from an
     // unauthenticated endpoint re-subscribed anyone whose address you knew.
-    const pulse = SCAN_REPORT.slice(SCAN_REPORT.indexOf('from("market_pulse_subscribers")'));
-    expect(pulse.slice(0, 400), "an opt-in must never clear an opt-out")
-      .not.toMatch(/unsubscribed_at: null/);
+    //
+    // THE OPT-IN MOVED, AND THIS GUARD USED TO READ ONE CHARACTER. The upsert
+    // left send-scan-report for send-market-pulse's double opt-in, so the
+    // slice that looked for it there started at -1 and checked the last
+    // character of the file. It now reads the opt-in where it lives, and fails
+    // by name when either end of that branch moves.
+    expect(codeOf(SCAN_REPORT), "send-scan-report writes the pulse list again: guard that write here")
+      .not.toMatch(/market_pulse_subscribers/);
+    const pulseCode = codeOf(PULSE);
+    const start = pulseCode.indexOf('if (body.action === "subscribe") {');
+    expect(start, "the pulse's subscribe branch moved — RE-ANCHOR this guard").toBeGreaterThan(-1);
+    const end = pulseCode.indexOf('if (body.action === "confirm") {', start);
+    expect(end, "the pulse's confirm branch no longer follows subscribe — RE-ANCHOR this guard").toBeGreaterThan(start);
+    const subscribe = pulseCode.slice(start, end);
+    // A request records a confirmation to send; it subscribes nobody.
+    expect(subscribe).toMatch(/\.rpc\("market_pulse_request_confirm",/);
+    expect(subscribe, "an opt-in must never clear an opt-out").not.toMatch(/unsubscribed_at/);
+    // And the function that request calls, as last defined, does not clear it
+    // either: only the confirm, which needs the token from the mailbox, does.
+    const CREATE = /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+public\.market_pulse_request_confirm\s*\(/i;
+    const defining = readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort()
+      .map((f) => sqlCodeOf(readFileSync(resolve(MIGRATIONS, f), "utf8")))
+      .filter((sql) => CREATE.test(sql));
+    expect(defining.length, "no migration defines the request the opt-in calls").toBeGreaterThan(0);
+    const last = defining[defining.length - 1];
+    const fromCreate = last.slice(last.search(CREATE));
+    const close = fromCreate.indexOf("$$;");
+    expect(close, "the request's body did not parse").toBeGreaterThan(-1);
+    expect(fromCreate.slice(0, close), "the confirmation request clears an opt-out")
+      .not.toMatch(/unsubscribed_at\s*=\s*NULL/i);
     // And the mailer itself is bounded — it sends from the project's own domain
     // and enqueues four more over fourteen days. Since 2026-10-04 the bound is
     // a mail_door_take count per network (plus per inbox and per day; see

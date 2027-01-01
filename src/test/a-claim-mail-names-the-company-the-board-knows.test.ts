@@ -195,7 +195,8 @@ describe("the rest of the door", () => {
     expect((await post({ action: "admin-list" }, { "x-admin-key": "wrong" })).status).toBe(401);
     expect((await post({ action: "admin-list" }, { "x-admin-key": ADMIN })).status).toBe(200);
     const src = readFileSync(resolve(__dirname, "../../supabase/functions/company-claim/index.ts"), "utf8");
-    expect(src).toMatch(/!sameSecret\(provided, adminApiKey\)/);
+    expect(src).toMatch(/!adminKeyAccepted\(provided\)/);
+    expect(readFileSync(resolve(__dirname, "../../supabase/functions/_shared/admin-key.ts"), "utf8")).toMatch(/function keyMatches/);
     expect(src, "the function reads a forwarding header itself").not.toMatch(/headers\.get\("x-forwarded-for"\)|headers\.get\("x-real-ip"\)/);
   });
 

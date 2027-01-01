@@ -114,6 +114,8 @@ describe("one press is one request", () => {
     await pressTailorAnswered(503, { error: "busy" });
     const calls = writer.mock.calls.filter(([fn]) => fn === "generate-tailored-resume");
     expect(calls).toHaveLength(1);
+    // The writer's tips follow the page's language, so the call names it (2026-12-20).
+    expect((calls[0][1] as { language?: string }).language).toBe(i18n.language);
     const options = calls[0][2] as { shouldRetry?: unknown; enableCircuitBreaker?: unknown };
     expect(options.shouldRetry, "an answered 429 or 5xx is sent again").toBe(shouldRetryScan);
     expect(options.enableCircuitBreaker).toBe(false);

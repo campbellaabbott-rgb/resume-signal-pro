@@ -9,6 +9,7 @@ import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import "@/i18n/pricing-strings";
 import { WRITING } from "./plan-facts";
+import { PRO_SUPPORT_EMAIL } from "@/config/pro-support";
 
 /**
  * No region question: a buyer in the EU, the EEA, the UK or India checks out
@@ -18,7 +19,7 @@ export const FAQ_IDS = ["refund", "fit", "package", "cancel", "apply", "intervie
 
 export function PricingFaq() {
   const { t } = useTranslation();
-  const vars = { perDay: WRITING.proPackagesPerDay, perMonth: WRITING.proPackagesPerMonth, freePerDay: WRITING.freePerToolPerDay };
+  const vars = { perDay: WRITING.proPackagesPerDay, perMonth: WRITING.proPackagesPerMonth, freePerDay: WRITING.freePerToolPerDay, support: PRO_SUPPORT_EMAIL };
   return (
     <section aria-labelledby="pricing-faq" className="border-t border-border py-8 sm:py-10 lg:py-16">
       <div className="container">

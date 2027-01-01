@@ -7,7 +7,9 @@
 // Authorization header on some hosts — claude.com's troubleshooting page
 // says so — and a proxy would fork the resource identity the OAuth server
 // binds tokens to), so this route is a tiny page that says so, shows the
-// real address with its one sentence, and links the how-to. noindex, listed
+// real address with its one sentence, and links the how-to and the docs
+// (/docs/mcp) in English, like the rest of this page, so this route loads no
+// docs strings for one link. noindex, listed
 // nowhere, prerendered (scripts/prerender-seo.mjs) so a curl sees the same.
 // A host that POSTs here still fails at initialize — the same as before,
 // and no page can change that.
@@ -63,6 +65,9 @@ export default function McpNotHere() {
           <p className="text-sm text-muted-foreground mt-3">{MCP_SERVER_ADDRESS_NOTE}</p>
           <p className="text-sm mt-6">
             <Link to="/agents" className="text-primary hover:underline">How to connect your agent, app by app →</Link>
+          </p>
+          <p className="text-sm mt-2">
+            <Link to="/docs/mcp" className="text-primary hover:underline">Read the MCP server docs →</Link>
           </p>
         </div>
       </main>

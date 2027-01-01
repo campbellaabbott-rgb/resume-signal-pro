@@ -44,7 +44,7 @@
       "newTab": "(abre numa nova aba)",
       "applyCaption": "Abre no {{system}}, numa nova aba.",
       "applyCaptionPlain": "Abre o site do próprio empregador, numa nova aba.",
-      "checkFit": "Checar meu encaixe, grátis",
+      "checkFit": "Checar encaixe",
       "checkFitCaption": "Compara o seu currículo com a descrição desta própria vaga."
     },
     "facts": {
@@ -101,12 +101,19 @@
     },
     "page": {
       "breadcrumb": "Trilha de navegação",
-      "jobs": "Vagas"
+      "jobs": "Vagas",
+      "moreFieldJobs": "Mais vagas em {{field}}"
     },
     "more": {
       "heading": "Mais vagas na {{employer}}",
       "seeAll": "Ver todas as vagas abertas na {{employer}}",
       "loading": "Carregando mais vagas…"
-    }
+    },
+    "otherFields": "Outras áreas",
+    "bakedPostings": {
+      "title": "Vagas com página própria"
+    },
+    "fitNoDescriptionSite": "O site da {{company}} não compartilha a descrição completa. Cole-a do anúncio para pontuar, ou candidate-se lá.",
+    "fitTheEmployer": "empresa"
   }
 }

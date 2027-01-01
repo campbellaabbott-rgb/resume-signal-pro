@@ -56,9 +56,15 @@ export const SLIM_SPECS: Record<string, SlimSpec> = {
   },
   // The light list only (index.ts streams no greenhouse content list), so no text; metadata (~7.5 KB a posting) is dropped.
   // Rationale: docs/job-board-index-notes.md#n424-greenhouse-streamed-light-read
+  // The stated pay ranges stay; each range's blurb and description (HTML prose) do not (n1602).
   greenhouse: {
     arrayKey: "jobs",
-    keep: ["id", "title", "location", "departments", "absolute_url", "first_published", "updated_at", "requisition_id", "internal_job_id", "company_name", "language"],
+    keep: ["id", "title", "location", "departments", "absolute_url", "first_published", "updated_at", "requisition_id", "internal_job_id", "company_name", "language", "pay_input_ranges"],
+    reduce: (o) => {
+      const p = o.pay_input_ranges;
+      if (Array.isArray(p)) o.pay_input_ranges = p.filter((r) => r && typeof r === "object").map((r) => pick(r as J, ["min_cents", "max_cents", "currency_type", "title"]));
+      else delete o.pay_input_ranges;
+    },
     postedAt: (j) => (typeof j.first_published === "string" ? j.first_published : null),
     text: () => "",
   },
@@ -83,10 +89,7 @@ export const SLIM_SPECS: Record<string, SlimSpec> = {
   },
 };
 
-/**
- * Settle `p` before `deadlineAt` or reject. A result that lands late is handed
- * to `late`, so a response nobody waited for is still released.
- */
+// Rationale: docs/job-board-index-notes.md#t105-65
 export async function beforeDeadline<T>(p: Promise<T>, deadlineAt: number, late: (v: T) => void): Promise<T> {
   const left = deadlineAt - Date.now();
   if (left <= 0) {
@@ -110,15 +113,7 @@ export async function beforeDeadline<T>(p: Promise<T>, deadlineAt: number, late:
 
 const isSpace = (c: number) => c === 32 || c === 10 || c === 13 || c === 9;
 
-/**
- * Yield the bytes of each object (or array) element of one array in a JSON
- * document, without ever holding the document. `key` null: the document is the
- * array. Otherwise the array is the value of that key at depth 1 only.
- *
- * Throws on a document whose first byte is the wrong shape, on a target that
- * never appears, on EOF before the document closes, on one element larger than
- * `maxElementBytes`, and when a read does not arrive by `deadlineAt`.
- */
+// Rationale: docs/job-board-index-notes.md#t105-66
 export async function* jsonArrayElements(
   body: ReadableStream<Uint8Array>,
   key: string | null,
@@ -138,9 +133,7 @@ export async function* jsonArrayElements(
       if (done) break;
       if (!chunk || chunk.length === 0) continue;
       const n = chunk.length;
-      // Next backslash at or after the last search; -1 none left in this chunk,
-      // -2 not searched. Cached, or a long run of strings with no escape in them
-      // rescans the rest of the chunk once per string.
+      // Rationale: docs/job-board-index-notes.md#t105-67
       let bs = -2;
       let i = 0;
       if (elStart >= 0) elStart = 0;
@@ -229,11 +222,7 @@ export interface SlimOptions {
   deadlineAt: number;
 }
 
-/**
- * The vendor's own document shape with only the normaliser's fields kept, and
- * each in-window posting's description pre-built into `descriptionPlain`, the
- * field index.ts's description code reads first for both vendors.
- */
+// Rationale: docs/job-board-index-notes.md#t105-68
 export async function streamSlim(
   body: ReadableStream<Uint8Array>,
   spec: SlimSpec,
@@ -242,8 +231,7 @@ export async function streamSlim(
   const dec = new TextDecoder();
   const out: J[] = [];
   const st: SlimStats = { elements: 0, bytes: 0, slimBytes: 0, descKept: 0, descDropped: 0 };
-  // An undated posting holds its text at ms Infinity: it outranks every dated
-  // arrival and is the last thing given up.
+  // Rationale: docs/job-board-index-notes.md#t105-69
   const held: Array<{ ms: number; row: J; len: number }> = [];
   let meta = 0;
   let descChars = 0;
@@ -267,8 +255,7 @@ export async function streamSlim(
     spec.reduce?.(slim);
     meta += JSON.stringify(slim).length;
     if (meta > o.maxBytes) throw new Error(`${OVERSIZE_MARKER} slim ${meta} > ${o.maxBytes}`);
-    // Metadata outranks EVERY held description, undated ones included, so the
-    // ceiling bounds the two together and retained never passes maxBytes.
+    // Rationale: docs/job-board-index-notes.md#t105-70
     while (meta + descChars > o.descCeiling && held.length > 0) evict(oldestHeld());
     const posted = sanePostedAt(spec.postedAt(j));
     if (!isDatedBefore(posted, o.freshCutoffMs)) {

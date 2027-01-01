@@ -86,7 +86,9 @@ export function SavedSearchPills() {
             });
             if (probeErr) {
               const refused = await readBoardBudgetRefusal(probeErr);
-              if (refused) { markBoardBudgetRefused(refused); break; }
+              // A badge count nobody is waiting on: its "pass" refusal never
+              // pauses the board (S10-164); an allowance refusal still does.
+              if (refused) { markBoardBudgetRefused(refused, { background: true }); break; }
               continue;
             }
             const n = (res as { total?: number | null } | null)?.total;
@@ -124,7 +126,7 @@ export function SavedSearchPills() {
           key={s.id}
           type="button"
           onClick={() => openSearch(s)}
-          className="inline-flex h-8 items-center text-sm px-3 rounded-md border border-border-strong bg-card text-foreground hover:bg-accent transition-colors duration-fast max-w-[240px] truncate coarse:h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-8 items-center text-sm px-3 rounded-full border border-border-strong bg-card text-foreground shadow-highlight hover:border-primary/50 hover:bg-accent transition-colors duration-fast max-w-[240px] truncate coarse:h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {s.name}
           {newCounts[s.id] ? (

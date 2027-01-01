@@ -7,6 +7,7 @@ import { PROJECTION_CEILING } from "../../supabase/functions/free-keyword-scan/s
 import { SHARE_SITE } from "./ShareableScoreCard";
 import { scoreTone, TONE_HEX } from "@/lib/score-bands";
 import { scanIndustryLabel } from "@/config/scan-industries";
+import { nativeHeadingSections } from "@/lib/ats-parse-simulator";
 
 /* ============================================================
  * New free-report insight cards:
@@ -120,7 +121,12 @@ export function computeVendorChecks(input: {
   // Feature detection on the raw text
   const hasTabRuns = /\t{2,}|(?: {6,}\S+){2,}/m.test(text);
   const hasSpecialBullets = /[✦✧➤➣◆◇►▶✓☑]/.test(text);
-  const nonStandardHeaders = !/(experience|employment|work history)/i.test(text) || !/(education|academic)/i.test(text);
+  // A heading in the résumé's own language is a standard header (SCAN-03):
+  // the parse simulator's tables, so "Berufserfahrung" and "Ausbildung" are
+  // not called creative.
+  const native = nativeHeadingSections(text);
+  const nonStandardHeaders = !(/(experience|employment|work history)/i.test(text) || native.has("experience"))
+    || !(/(education|academic)/i.test(text) || native.has("education"));
   const longLines = text.split("\n").filter(l => l.length > 220).length > 3;
 
   const NOTE = "reportInsights.vendor.note.";
@@ -405,10 +411,11 @@ const flagEmoji = (iso: string) =>
 
 // Local norms for the scanner's geo-resolved country — photo rules,
 // personal-data expectations, and market boilerplate checks (RODO, Italian
-// privacy consent, Gulf visa status, references). Data from a 52-country
-// standards review verified July 2026; medium-confidence markets are labeled
-// as directional. Photo advice is always advisory: text extraction can't see
-// images, and the card says so.
+// privacy consent, Gulf visa status, references). Medium-confidence markets
+// are labeled as directional. The card cites no source a reader cannot open
+// (ORPH-06): the study the data was transcribed from is not published. Photo
+// advice is always advisory: text extraction can't see images, and the card
+// says so.
 export function CountryStandardsCard({ data }: { data: CountryStandardsData }) {
   const sevStyle = {
     critical: "border-destructive/40 bg-destructive/5",
@@ -429,7 +436,7 @@ export function CountryStandardsCard({ data }: { data: CountryStandardsData }) {
         )}
       </div>
       <p className="text-xs text-muted-foreground mb-3">
-        {data.docTerm} · {data.paper} · {data.lengthNote}. From our 52-country standards review (July 2026).
+        {data.docTerm} · {data.paper} · {data.lengthNote}.
       </p>
 
       {data.structuredFormNote && (

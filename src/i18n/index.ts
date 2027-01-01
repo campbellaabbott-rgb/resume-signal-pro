@@ -8,6 +8,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 // every visitor to download all 9 locale files regardless of which one they use.
 import en from './locales/en.json';
 import { mergeShards, shardsFor, type Bundle } from './merge-shards';
+import { embedLang } from './embed-langs';
 
 // STRING SHARDS (see merge-shards.ts). English shards ride in the bundle with
 // en.json; every other language's shards load in the same Promise.all as that
@@ -69,6 +70,29 @@ const customLanguageDetector = {
   }
 };
 
+// A JOB BOARD WIDGET'S FRAME (/embed/) NEVER READS OR WRITES THE STORED
+// LANGUAGE (review round 4 on the second-chance widget, 2026-12-29). The frame
+// sits on a partner's page but shares this site's storage, so a board asked
+// for Spanish (data-lang="es") that remembered it turned the visitor's other
+// boards, and this site, Spanish on the next visit; and a language the
+// visitor once picked here overrode the one the partner's board asked for.
+// In the frame the language is the address's lang, else the browser's, and
+// nothing is cached. Checked at call time (the path is the page's own, and
+// tests move it), case-insensitively like main.tsx (/Embed/jobs).
+export function isEmbedFrame(): boolean {
+  return typeof window !== 'undefined' && /^\/embed\//i.test(window.location?.pathname ?? '');
+}
+
+
+/** The interface language a frame's address asks for, or undefined (the browser's then). */
+export function embedFrameLanguage(search: string): string | undefined {
+  let lang = '';
+  try { lang = (new URLSearchParams(search).get('lang') ?? '').trim().toLowerCase(); } catch { /* none */ }
+  return embedLang(lang);
+}
+
+const embedFrameAtInit = isEmbedFrame();
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
@@ -76,17 +100,21 @@ i18n
     resources: {
       en: { translation: enTranslation },
     },
+    // In a widget's frame: the address's language if it names one (detection is skipped then).
+    ...(embedFrameAtInit && embedFrameLanguage(window.location.search) ? { lng: embedFrameLanguage(window.location.search) } : {}),
     fallbackLng: 'en',
     supportedLngs: supportedLanguages,
     load: 'currentOnly', // Don't load region variants automatically
     interpolation: {
       escapeValue: false,
     },
-    detection: {
-      order: ['localStorage', 'navigator'],
-      caches: ['localStorage'],
-      lookupLocalStorage: 'i18nextLng',
-    },
+    detection: embedFrameAtInit
+      ? { order: ['navigator'], caches: [] }
+      : {
+        order: ['localStorage', 'navigator'],
+        caches: ['localStorage'],
+        lookupLocalStorage: 'i18nextLng',
+      },
   });
 
 // Lazy loaders for every locale besides English. fr-CA reuses the fr translations
@@ -142,7 +170,11 @@ export async function loadChangelogStrings(lng?: string): Promise<void> {
   if (i18n.language === target) i18n.emit('languageChanged', target);
 }
 
-async function loadLocale(lng: string): Promise<void> {
+// Exported for the header and footer of a translated page (SEO audit
+// 2026-11-18, CONTENT-N4, src/lib/locale-from-path.ts): they speak the page's
+// language, which may not be the reader's, so they load its strings the one
+// way every language loads, main bundle and shards together.
+export async function loadLocale(lng: string): Promise<void> {
   if (lng === 'en' || i18n.hasResourceBundle(lng, 'translation')) return;
 
   const loader = lazyLocaleLoaders[lng];
@@ -172,7 +204,8 @@ if (import.meta.env.DEV) {
 // Listen for language changes and persist + lazy-load the bundle if needed
 // (covers the user explicitly switching languages via the language picker).
 i18n.on('languageChanged', (lng) => {
-  localStorage.setItem('i18nextLng', lng);
+  // Never from a widget's frame: the partner's board must not choose this site's language.
+  if (!isEmbedFrame()) localStorage.setItem('i18nextLng', lng);
   loadLocale(lng);
   syncDocumentLang(lng);
   if (import.meta.env.DEV) {
@@ -196,9 +229,39 @@ i18n.on('languageChanged', (lng) => {
 //
 // Applied here rather than in the picker so it holds for EVERY path into a
 // language — detection, picker, and any future deep link.
-function syncDocumentLang(lng: string) {
+//
+// A PAGE WRITTEN IN ONE LANGUAGE KEEPS IT (L4-15). /fr/normes-cv/* and the
+// other translated CV pages, and /es/industrias/*, are written in one
+// language whatever the reader's. useDocumentLang put that language on
+// <html> when the page mounted, but a German reader's locale (de.json and its
+// shards, some 580 KB) usually finished loading after the small page chunk,
+// and the languageChanged it fired wrote "de" over the page's "fr" for good.
+// The page now pins its language here, and every write reads the pin first:
+// whatever language event comes later, the page's language stays on <html>
+// until the page goes.
+let pageLangPin: { lang: string } | null = null;
+
+function syncDocumentLang(readerLng: string) {
   if (typeof document === 'undefined') return;
+  const lng = pageLangPin?.lang ?? readerLng;
   document.documentElement.lang = lng;
+}
+
+/**
+ * Pin <html lang> to the language a page is written in, until the returned
+ * release is called. The release clears only its own pin (a page that
+ * mounted meanwhile keeps its own) and hands the attribute back to the
+ * reader's language.
+ */
+export function pinDocumentLang(lang: string): () => void {
+  const pin = { lang };
+  pageLangPin = pin;
+  syncDocumentLang(i18n.language || 'en');
+  return () => {
+    if (pageLangPin !== pin) return;
+    pageLangPin = null;
+    syncDocumentLang(i18n.language || 'en');
+  };
 }
 
 // The initial detection happens during init(), before this listener is

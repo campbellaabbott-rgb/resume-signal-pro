@@ -1,16 +1,4 @@
-/**
- * IS THIS ADDRESS IN CHINA? The registry's answer, read from the address the
- * platform hands us, because the platform does not hand us a country: on
- * Supabase's edge cf-ipcountry never reaches the function (all of the first
- * hour of .85 telemetry read XX). The blocks are APNIC's CN delegations plus
- * the mainland clouds filed elsewhere (Alibaba's pools under Singapore, AWS
- * Beijing/Ningxia), packed by scripts/build-cn-ranges.mjs, which describes the
- * format and the sources. Hong Kong and Macau are delegated separately, though
- * a few CN-delegated blocks serve Hong Kong cloud regions and read as CN.
- *
- * Takes the normalised key anon-budget.ts's addressKey makes ("a.b.c.d", or an
- * IPv6 /64 written "h:h:h:h::/64"), so it never parses raw header text itself.
- */
+// Rationale: docs/job-board-index-notes.md#n2057
 import { CN_V4, CN_V6 } from "./cn-ranges.ts";
 
 type Blocks = { starts: Float64Array; ends: Float64Array };

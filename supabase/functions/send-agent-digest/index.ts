@@ -53,7 +53,7 @@ import { ACCOUNT_SUBSCRIPTION_RPC, entitledAccounts } from "../_shared/agent-ent
 import { isScheduledCaller } from "../_shared/email-cron.ts";
 import { sameSecret } from "../_shared/service-caller.ts";
 import { CUSTOMER_REPLY_TO } from "../_shared/customer-mail.ts";
-import { sellerFooterHtml } from "../_shared/seller-footer.ts";
+import { sellerFooterHtml } from "./seller-footer.ts";
 import { oneClickHeaders, oneClickUrl, redirectToConfirm, unsubscribeParams, unsubscribePageUrl } from "../_shared/unsubscribe-link.ts";
 
 // Provable from outside without sending anything: every response, the CORS
@@ -66,7 +66,11 @@ import { oneClickHeaders, oneClickUrl, redirectToConfirm, unsubscribeParams, uns
 // and no response carries a marketing-state header.
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, mail lane): each recipient is checked against the do-not-mail list, fit is scored only against the owner's own scan, postings are dated by the calendar day, and every run is stamped.
-const FN_BUILD = "send-agent-digest.2026-11-12.1";
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+// send-agent-digest.2027-01-01.1 (job-board .135 upload room): seller-footer.ts moved from _shared into this folder, the only function
+// importing it; code unchanged. Lovable uploads job-board with the whole of _shared.
+const FN_BUILD = "send-agent-digest.2027-01-01.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

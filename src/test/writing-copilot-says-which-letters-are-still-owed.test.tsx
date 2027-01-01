@@ -21,7 +21,7 @@ import WRITING from "@/i18n/shards/writing-tools/en.json";
 const h = vi.hoisted(() => ({ invoke: vi.fn(), toasts: [] as string[] }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    from: () => ({ update: () => ({ eq: () => Promise.resolve({ error: null }) }) }),
+    from: () => ({ update: () => ({ eq: () => ({ select: () => Promise.resolve({ data: [{ id: "1" }], error: null }) }) }) }),
     functions: { invoke: (...a: unknown[]) => h.invoke(...a) },
   },
 }));
@@ -52,7 +52,8 @@ afterEach(() => cleanup());
 
 const prep = async (apps: CopilotApp[]) => {
   render(<MemoryRouter><ApplyCopilotPanel apps={apps} resumeFor={resumeFor} proActive onKit={vi.fn()} onStatus={() => {}} /></MemoryRouter>);
-  fireEvent.click(screen.getByRole("button", { name: /prep \d+ tailored application/i }));
+  // A run owed only letters says so on its button (acct round 2).
+  fireEvent.click(screen.getByRole("button", { name: /prep \d+ tailored application|write \d+ cover letter/i }));
 };
 
 describe("a kit from an earlier run whose letter fails again", () => {

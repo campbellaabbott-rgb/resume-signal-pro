@@ -12,6 +12,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { bandTone, scoreBand, scoreTone } from "@/lib/score-bands";
+import { scanIndustryLabel } from "@/config/scan-industries";
 
 interface ScoreHeroProps {
   candidateName?: string | null;
@@ -116,7 +117,9 @@ function RadialGauge({ score, size = 140, strokeWidth = 10 }: { score: number; s
           strokeDashoffset={offset}
           strokeLinecap="round"
           className="transition-all duration-1000 ease-out"
-          style={{ filter: `drop-shadow(0 0 6px ${getColor()}40)` }}
+          // The glow is the band's own token at 45%: a hex alpha appended to an
+          // hsl() string was invalid CSS, so the arc never glowed.
+          style={{ filter: `drop-shadow(0 0 8px hsl(var(--${scoreTone(animatedScore)}) / 0.45))` }}
         />
       </svg>
       {/* Center text */}
@@ -194,7 +197,10 @@ export function ScoreHero({
   };
 
   const firstName = candidateName?.split(" ")[0];
-  const displayIndustry = industry.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  // The industry in the words the report's "We read this as" select and the
+  // industry card use, in the reader's language (S13-018): the hero used to
+  // title-case the raw id, so an HR résumé read "Hr" here and "HR" there.
+  const displayIndustry = scanIndustryLabel(industry, t);
 
   return (
     <div className="mb-6">
@@ -230,7 +236,7 @@ export function ScoreHero({
       )}
 
       {/* Main hero card */}
-      <div className="rounded-2xl border border-border bg-card p-6">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-surface">
         {/* Top row: badge */}
         <div className="flex items-center justify-between mb-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-success/10 text-success text-xs font-semibold uppercase tracking-wider">
@@ -277,7 +283,7 @@ export function ScoreHero({
               </div>
             )}
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground mb-3">
-              <span className="text-foreground/80">{displayIndustry}</span>
+              <span data-hero-industry className="text-foreground/80">{displayIndustry}</span>
               <span className="text-border">•</span>
               <span>{t(`scoreHero.experienceLevel.${getExperienceLevelKey(experienceLevel.level)}`)}</span>
             </div>

@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1492-import-foldtypeahead-from-search-routing
+// Rationale: docs/job-board-index-notes.md#n1492
 import { foldTypeahead } from "./search-routing.ts";
 
 export type FacetEmployer = { token?: string; name?: string; open?: number; count?: number; tokens?: string[] };
@@ -17,14 +17,7 @@ export type CompanyScope = {
 
 /** Names looked up in one call; agent-mcp looks up the same five. */
 export const NAMES_PER_CALL = 5;
-/**
- * A lone exact match with fewer open roles than this is offered as a
- * candidate, never searched under the name: the merge recheck found "Meta"
- * resolving to a four-role staffing board. Its size alone holds it. Whether
- * the catalogue labels a board an agency's never holds it (recheck 3): the
- * label was wrong on some employers' own boards (State Farm, Principal), and a
- * real agency asked for by its own name is the board that was asked for.
- */
+// Rationale: docs/job-board-index-notes.md#n2059
 export const FEW_OPEN = 10;
 
 /** The scope a request asks for, when it names an employer by name rather than by token; null otherwise. */
@@ -59,11 +52,7 @@ function indexOf(employers: readonly FacetEmployer[]): NameIndex {
   return ix;
 }
 
-/**
- * `employers` is company-suggest's merged facet (one row per employer, its
- * sub-boards in `tokens`). Entries that are catalogue tokens, or not strings,
- * pass through untouched for normalizeFilters to judge.
- */
+// Rationale: docs/job-board-index-notes.md#n2060
 export function resolveCompanyNames(asked: readonly unknown[], catalogue: ReadonlySet<string>, employers: readonly FacetEmployer[], maxNames = NAMES_PER_CALL, facts?: BoardFacts): CompanyScope {
   const out: CompanyScope = { companies: [], resolved: [], unresolved: [], skipped: [] };
   const keep = new Set<unknown>();

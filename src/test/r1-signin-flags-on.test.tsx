@@ -310,7 +310,8 @@ describe("'on its way' only once the auth server took the request (review major;
 });
 
 describe("the reset's other ways out", () => {
-  it("a new account refused for an address that has one offers the reset, and says nothing about the account", async () => {
+  // Acct round 5: the address's account is named, with sign-in again and the reset one tap each.
+  it("a new account refused for an address that has one offers sign-in again and the reset", async () => {
     h.signInWithPassword.mockResolvedValue({ data: {}, error: { message: "Invalid login credentials" } });
     h.signUp.mockResolvedValue({ data: { user: null, session: null }, error: { message: "User already registered" } });
     mount("/auth");
@@ -319,10 +320,10 @@ describe("the reset's other ways out", () => {
     typeIn(/^Password$/, "not-my-password");
     await press(/^Continue$/);
     await press("Create a new account");
-    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't create an account with that email and password.");
-    expect(screen.getByText("Wrong password?")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Reset it" })).toHaveAttribute("href", "/auth?mode=reset");
-    expect(document.body.textContent).not.toMatch(/already|exists/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent("member@example.com already has an account.");
+    expect(screen.getByRole("button", { name: "Sign in again" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Reset my password" })).toHaveAttribute("href", "/auth?mode=reset");
+    expect(document.body.textContent).not.toMatch(/on its way/i);
   });
 
   it("a guard that had to end every session sends the reset back for a new code, with the reason", async () => {

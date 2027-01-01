@@ -1,14 +1,14 @@
-// Rationale: docs/job-board-index-notes.md#n1507-export-const-foldname-s-string-string
+// Rationale: docs/job-board-index-notes.md#n1507
 
-// Rationale: docs/job-board-index-notes.md#n1508-export-const-foldname-s-string-string
+// Rationale: docs/job-board-index-notes.md#n1508
 export const foldName = (s: string): string =>
   s.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
 
-// Rationale: docs/job-board-index-notes.md#n1509-export-const-foldtypeahead-s-string-stri
+// Rationale: docs/job-board-index-notes.md#n1509
 export const foldTypeahead = (s: string): string =>
   s.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase().replace(/ς/g, "σ").replace(/[^\p{L}\p{N}]+/gu, "");
 
-// Rationale: docs/job-board-index-notes.md#n1510-export-const-occupation_guard-readonlyse
+// Rationale: docs/job-board-index-notes.md#n1510
 export const OCCUPATION_GUARD: ReadonlySet<string> = new Set([
   "sales", "nurse", "nursing", "driver", "chef", "intern", "internship", "it",
   "hr", "manager", "engineer", "engineering", "developer", "analyst", "teacher",
@@ -20,13 +20,13 @@ export const OCCUPATION_GUARD: ReadonlySet<string> = new Set([
   "horizon", "unity", "spark", "match", "monster", "indeed", "visa", "discover",
   "guardian", "liberty", "progressive", "cardinal", "sage", "stripe", "square",
   "orange", "gap", "boots", "sky", "three", "giant", "remote", "hybrid",
-  // Rationale: docs/job-board-index-notes.md#n1511-ace-arrow-benchmark-card-continental-fle
+  // Rationale: docs/job-board-index-notes.md#n1511
   "ace", "arrow", "benchmark", "card", "continental", "flex", "infuse", "ing",
   "intuitive", "mars", "nov", "republic", "rochester", "sec", "wisconsin",
   "wood",
 ]);
 
-// Rationale: docs/job-board-index-notes.md#n1512-export-const-english_stopwords-readonlys
+// Rationale: docs/job-board-index-notes.md#n1512
 export const ENGLISH_STOPWORDS: ReadonlySet<string> = new Set([
   "a", "an", "the", "and", "or", "but", "if", "then", "else", "when", "at", "by",
   "for", "with", "about", "into", "to", "from", "up", "down", "in", "out", "on",
@@ -38,7 +38,7 @@ export const ENGLISH_STOPWORDS: ReadonlySet<string> = new Set([
 /** R3's token test: a stopword, or three letters or digits or fewer. */
 export const isLiteralToken = (t: string): boolean => ENGLISH_STOPWORDS.has(t) || foldName(t).length <= 3;
 
-// Rationale: docs/job-board-index-notes.md#n1513-export-const-stem_collisions-readonly-re
+// Rationale: docs/job-board-index-notes.md#n1513
 export const STEM_COLLISIONS: Readonly<Record<string, readonly string[]>> = (() => {
   const pairs: string[][] = [
     ["accountant", "accountants"], ["mechanic", "mechanics"], ["operator", "operators"],
@@ -62,7 +62,7 @@ export type TitleFilter = {
   orCompanyTokens?: string[];
 };
 
-// Rationale: docs/job-board-index-notes.md#n1514-export-function-simpleroutefilters
+// Rationale: docs/job-board-index-notes.md#n1514
 export function simpleRouteFilters(
   safeQ: string,
   aliases: Readonly<Record<string, readonly string[]>>,
@@ -85,7 +85,7 @@ export function simpleRouteFilters(
     const forms = isStemCollision(t) ? STEM_COLLISIONS[t].filter((f) => f !== t) : [];
     return [t, ...forms, ...alts(t)].join(" or ");
   };
-  // Rationale: docs/job-board-index-notes.md#n1515-const-boardsof-t-string-employers-foldna
+  // Rationale: docs/job-board-index-notes.md#n1515
   const boardsOf = (t: string) => (employers && foldName(t).length > 2 && !OCCUPATION_GUARD.has(foldName(t)) && Object.prototype.hasOwnProperty.call(employers, foldName(t)) ? employers[foldName(t)].tokens : []);
   const filters: TitleFilter[] = literal.map((t) => {
     const tokens = boardsOf(t);
@@ -108,7 +108,7 @@ export function singularReading(q: string): string {
 
 export type Route = "BROWSE" | "EMPLOYER" | "SYMBOL" | "SIMPLE" | "RANKED";
 
-// Rationale: docs/job-board-index-notes.md#n1516-export-const-retriever_for-readonly-reco
+// Rationale: docs/job-board-index-notes.md#n1516
 export const RETRIEVER_FOR: Readonly<Record<Route, "browse" | "company" | "simple" | "ranked">> = {
   BROWSE: "browse",
   EMPLOYER: "company",
@@ -119,7 +119,7 @@ export const RETRIEVER_FOR: Readonly<Record<Route, "browse" | "company" | "simpl
 
 export interface RouteDecision {
   route: Route;
-  // Rationale: docs/job-board-index-notes.md#n1517-reason-string
+  // Rationale: docs/job-board-index-notes.md#n1517
   reason: string;
   /** EMPLOYER only: the company_token values to filter on. */
   tokens?: string[];
@@ -127,12 +127,12 @@ export interface RouteDecision {
   matchedName?: string;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1518-type-aliases-readonly-record-string-toke
+// Rationale: docs/job-board-index-notes.md#n1518
 type Aliases = Readonly<Record<string, { tokens: string[]; name: string }>>;
 const own = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
 const fillerKeyMemo = new WeakMap<object, Map<string, { tokens: string[]; name: string }>>();
 
-// Rationale: docs/job-board-index-notes.md#n1519-export-function-fillerfoldedaliases-alia
+// Rationale: docs/job-board-index-notes.md#n1519
 export function fillerFoldedAliases(aliases: Aliases, filler: ReadonlySet<string>): ReadonlyMap<string, { tokens: string[]; name: string }> {
   const memo = fillerKeyMemo.get(aliases);
   if (memo) return memo;
@@ -152,7 +152,7 @@ export function fillerFoldedAliases(aliases: Aliases, filler: ReadonlySet<string
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1520-export-const-brand_min_open
+// Rationale: docs/job-board-index-notes.md#n1520
 export const BRAND_MIN_OPEN = 100;
 const CORPORATE_TAIL = /\s+(?:health|healthcare|health\s+system|co\.?|company|companies|inc\.?|incorporated|corp\.?|corporation|group|holdings?|llc|ltd\.?|limited|plc|stores?|international|industries|brands|enterprises)$/i;
 const keyShapeOk = (name: string, key: string): boolean =>
@@ -208,7 +208,7 @@ export function pickRoute(
   const alnum = foldName(raw);
   const tokens = raw.toLowerCase().split(/\s+/).filter(Boolean);
 
-  // Rationale: docs/job-board-index-notes.md#n1521-if-alnum-length-alnum-length-test
+  // Rationale: docs/job-board-index-notes.md#n1521
   if ((alnum.length >= 3 || (alnum.length === 2 && /[0-9&]/.test(raw))) && !OCCUPATION_GUARD.has(alnum)) {
     // Own keys only: aliases["constructor"] was Object's constructor, and the route threw (n447).
     const hit = own(aliases, alnum) ? aliases[alnum] : filler ? fillerFoldedAliases(aliases, filler).get(alnum) : undefined;
@@ -217,12 +217,12 @@ export function pickRoute(
     }
   }
 
-  // Rationale: docs/job-board-index-notes.md#n1522-if-test-raw
+  // Rationale: docs/job-board-index-notes.md#n1522
   if (/[+#]/.test(raw)) {
     return { route: "SYMBOL", reason: "symbol query — ranked retrieval, separated by literal scoring" };
   }
 
-  // Rationale: docs/job-board-index-notes.md#n1523-if-tokens-some-isliteraltoken
+  // Rationale: docs/job-board-index-notes.md#n1523
   if (tokens.some(isLiteralToken)) {
     return { route: "SIMPLE", reason: "query contains a token the english index discards" };
   }
@@ -231,11 +231,11 @@ export function pickRoute(
     return { route: "SIMPLE", reason: "query contains a word the english stemmer merges with another (accountant/account)" };
   }
 
-  // Rationale: docs/job-board-index-notes.md#n1524-return-route-ranked-reason-default
+  // Rationale: docs/job-board-index-notes.md#n1524
   return { route: "RANKED", reason: "default" };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1525-export-const-wordcount-text-string-term
+// Rationale: docs/job-board-index-notes.md#n1525
 export const wordCount = (text: string, term: string): number => {
   if (!term) return 0;
   const re = new RegExp(`(^|[^a-z0-9])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`, "gi");
@@ -249,8 +249,8 @@ export const wordCount = (text: string, term: string): number => {
   return n;
 };
 
-// Rationale: docs/job-board-index-notes.md#n1526-export-function-startswithword-text-stri
-// Rationale: docs/job-board-index-notes.md#n1527-export-function-startswithword-text-stri
+// Rationale: docs/job-board-index-notes.md#n1526
+// Rationale: docs/job-board-index-notes.md#n1527
 export function startsWithWord(text: string, prefix: string): boolean {
   if (!prefix || !text.startsWith(prefix)) return false;
   const next = text.charAt(prefix.length);
@@ -266,13 +266,13 @@ export function ringWordPattern(prefix: string): string {
 export function scoreTitle(title: string, query: string, ageDays?: number): number {
   const t = String(title ?? "");
   const tl = t.toLowerCase();
-  // Rationale: docs/job-board-index-notes.md#n1528-const-qraw-string-query-replace-g
+  // Rationale: docs/job-board-index-notes.md#n1528
   const qRaw = String(query ?? "").replace(/"/g, "").trim();
-  // Rationale: docs/job-board-index-notes.md#n1529-const-qtokens-qraw-tolowercase-split-a
+  // Rationale: docs/job-board-index-notes.md#n1529
   const qTokens = qRaw.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   if (qTokens.length === 0) return 0;
 
-  // Rationale: docs/job-board-index-notes.md#n1530-const-present-qtokens-filter-tok-wordcou
+  // Rationale: docs/job-board-index-notes.md#n1530
   const present = qTokens.filter((tok) => wordCount(tl, tok) > 0).length;
   let score = (100 * present) / qTokens.length;
 
@@ -283,7 +283,7 @@ export function scoreTitle(title: string, query: string, ageDays?: number): numb
 
   if (qTokens.length > 1 && tl.includes(qRaw.toLowerCase())) score += 25; // adjacency
 
-  // Rationale: docs/job-board-index-notes.md#n1531-if-a-z0-s-i-test
+  // Rationale: docs/job-board-index-notes.md#n1531
   if (/[^a-z0-9\s]/i.test(qRaw) && tl.includes(qRaw.toLowerCase())) score += 90;
 
   // The ts_rank knob that is not reachable through PostgREST.
@@ -301,9 +301,9 @@ export function scoreTitle(title: string, query: string, ageDays?: number): numb
   return score;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1532-const-perk_context
-// Rationale: docs/job-board-index-notes.md#n1533-const-perk_context
-// Rationale: docs/job-board-index-notes.md#n1534-const-perk_context
+// Rationale: docs/job-board-index-notes.md#n1532
+// Rationale: docs/job-board-index-notes.md#n1533
+// Rationale: docs/job-board-index-notes.md#n1534
 const PERK_CONTEXT =
   /\b(membership|reimbursement|discount(s|ed)?|perk|benefit(s)?|allowance|stipend|401\s?k|insurance|pto|gym|wellness|voucher|gift\s?card)\b/i;
 
@@ -311,10 +311,10 @@ export function isPerkListMatch(snippet: unknown): boolean {
   const text = String(snippet ?? "");
   const marks = [...text.matchAll(/\[\[(.+?)\]\]/g)];
   if (marks.length === 0) return false;
-  // Rationale: docs/job-board-index-notes.md#n1535-return-marks-every-m
+  // Rationale: docs/job-board-index-notes.md#n1535
   return marks.every((m) => {
     const at = m.index ?? 0;
-    // Rationale: docs/job-board-index-notes.md#n1536-const-from-text-lastindexof-n-at
+    // Rationale: docs/job-board-index-notes.md#n1536
     const from = text.lastIndexOf("\n", at) + 1;
     const toRaw = text.indexOf("\n", at);
     const line = text.slice(from, toRaw === -1 ? text.length : toRaw);
@@ -335,20 +335,20 @@ export function rerankWindow<T extends { title?: unknown; company?: unknown; tok
     r,
     i,
     s: Math.max(...queries.map((q) => scoreTitle(String(r.title ?? ""), q))),
-    // Rationale: docs/job-board-index-notes.md#n1537-c-math-max-queries-map-q
+    // Rationale: docs/job-board-index-notes.md#n1537
     c: Math.max(...queries.map((q) => scoreTitle(String(r.company ?? ""), q))),
   })).map((x) => ({
     ...x,
-    // Rationale: docs/job-board-index-notes.md#n1538-cls-x-s-x-c-isperklistmatch
+    // Rationale: docs/job-board-index-notes.md#n1538
     cls: x.s > 0 ? 0 : x.c > 0 ? 1 : isPerkListMatch(x.r.snippet) ? 3 : 2,
   }));
-  // Rationale: docs/job-board-index-notes.md#n1539-scored-sort-a-b-a-cls
+  // Rationale: docs/job-board-index-notes.md#n1539
   scored.sort((a, b) => (a.cls - b.cls) || (b.s - a.s) || (b.c - a.c) || (a.i - b.i));
   const seen = new Map<string, number>();
   const keep: typeof scored = [];
   const demoted: typeof scored = [];
   for (const x of scored) {
-    // Rationale: docs/job-board-index-notes.md#n1540-if-x-cls-keep-push-x
+    // Rationale: docs/job-board-index-notes.md#n1540
     if (x.cls === 1) { keep.push(x); continue; }
     const key = String(x.r.company ?? x.r.token ?? "").toLowerCase();
     const n = (seen.get(key) ?? 0) + 1;
@@ -388,7 +388,7 @@ export function rerankWindow<T extends { title?: unknown; company?: unknown; tok
  * than to silently ignore them", as the note above queryTerms puts it.
  */
 
-// Rationale: docs/job-board-index-notes.md#n1541-const-exclusion_stopwords-readonlyset-st
+// Rationale: docs/job-board-index-notes.md#n1541
 const EXCLUSION_STOPWORDS: ReadonlySet<string> = new Set([
   "for", "the", "a", "an", "of", "in", "at", "to", "on",
 ]);
@@ -407,7 +407,7 @@ export function splitExclusions(raw: string): { positive: string; excluded: stri
   for (let i = 0; i < words.length; i++) {
     const w = words[i];
     if (pendingNot !== null) {
-      // Rationale: docs/job-board-index-notes.md#n1542-if-exclusion_stopwords-has-w-tolowercase
+      // Rationale: docs/job-board-index-notes.md#n1542
       if (EXCLUSION_STOPWORDS.has(w.toLowerCase())) positive.push(pendingNot, w);
       // "not requiring night shifts": the verb is not the thing excluded (n1410).
       else if (NOT_LEAD_VERB.test(w) && i + 1 < words.length && !EXCLUSION_STOPWORDS.has(words[i + 1].toLowerCase()) && !/^not$/i.test(words[i + 1])) continue;
@@ -420,7 +420,7 @@ export function splitExclusions(raw: string): { positive: string; excluded: stri
     positive.push(w);
   }
   const cleanExcluded = [...new Set(excluded.map((e) => e.replace(/^"|"$/g, "").split(" ").map((x) => x.replace(/[^a-z0-9+#.]/gi, "")).filter(Boolean).join(" ").toLowerCase()).filter((e) => e.length >= 2))];
-  // Rationale: docs/job-board-index-notes.md#n1543-if-positive-length-cleanexcluded-length
+  // Rationale: docs/job-board-index-notes.md#n1543
   if (!positive.length || !cleanExcluded.length) return { positive: text, excluded: [] };
   return { positive: positive.join(" "), excluded: cleanExcluded };
 }
@@ -428,7 +428,7 @@ export function splitExclusions(raw: string): { positive: string; excluded: stri
 /** normalize.ts's negated-remote pattern, copied because this file imports nothing; a test pins the copy (n1411). */
 export const NEGATED_REMOTE_IN_TITLE = new RegExp("\\b(?:non|not|no)[-\\s]?remote\\b|\\bnot\\s+(?:a\\s+|an\\s+|fully\\s+)?remote\\b|\\bnot\\s+(?:eligible|available|open|considered)\\s+(?:for|to)\\s+remote\\b|\\bremote\\s*[:=(–—-]\\s*(?:no|none)\\s*(?=$|[).|,;·/])|\\b(?:remote|wfh|work\\s+from\\s+home|home\\s?office)\\s*[:=–—-]?\\s*(?:not\\s+(?:available|offered|permitted|an\\s+option)|unavailable)\\b|\\b(?:non|not|no)[-\\s]?(?:wfh|work\\s+from\\s+home|home\\s?office)\\b|\\bno\\s+remote\\s+(?:work|option|options|opportunit(?:y|ies))\\b|\\b(?:keine|kein|nicht)\\s+(?:im\\s+)?home\\s?office\\b|\\b(?:non|sans|aucun)[-\\s]?t[ée]l[ée]travail\\b|\\bpas\\s+de\\s+t[ée]l[ée]travail\\b|\\bt[ée]l[ée]travail\\s*[:=(–—-]\\s*non\\s*(?=$|[).|,;·/])|\\b(?:no|n[ãa]o)[-\\s]?remoto\\b|\\b(?:sin|no)\\s+teletrabajo\\b|\\b(?:geen|niet)\\s+thuiswerken\\b", "gi");
 
-// Rationale: docs/job-board-index-notes.md#n1544-export-function-titleexcluded-title-stri
+// Rationale: docs/job-board-index-notes.md#n1544
 export function titleExcluded(title: string, excluded: readonly string[]): boolean {
   if (!excluded.length) return false;
   const raw = String(title ?? "").toLowerCase();

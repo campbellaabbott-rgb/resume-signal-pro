@@ -309,13 +309,16 @@ describe("the shipped scan-heartbeat", () => {
     expect(j.status).not.toBe("healthy");
   });
 
-  it("the dead-man pair, positive control: a fresh stamp passes, and no stamp at all is a skip, not a verdict", async () => {
+  it("the dead-man pair, positive control: a fresh stamp passes, and no stamp at all fails (bug round 2026-11-19, BA1031-W4)", async () => {
     mailWatchAt = new Date(Date.now() - 12 * 60_000).toISOString();
     expect((await heartbeatRun()).checks.find((x) => x.name === "mail_watch_alive")?.passed).toBe(true);
+    // Was a skip ("mail-watch has not run here yet"), which a mail-watch that
+    // never stamps stayed forever: a-mail-watch-that-never-stamped-is-a-
+    // failure-not-a-skip holds the rule and the mail it now sends.
     mailWatchAt = undefined;
     const j = await heartbeatRun();
-    expect(j.checks.find((x) => x.name === "mail_watch_alive")).toBeUndefined();
-    expect(j.skipped.find((x) => x.name === "mail_watch_alive")?.reason).toMatch(/has not run here yet/);
+    expect(j.checks.find((x) => x.name === "mail_watch_alive")?.passed).toBe(false);
+    expect(j.skipped.find((x) => x.name === "mail_watch_alive")).toBeUndefined();
   });
 });
 

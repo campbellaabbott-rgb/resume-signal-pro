@@ -125,7 +125,7 @@ else
               "renewing automatically until you cancel|the Pro button names its renewal (item 11)" \
               "First-time subscribers get|the agent button names its trial and how not to be charged (item 11)" \
               "$( [ "$VD74_W4" = 1 ] && echo "there is one optional monthly plan|the FAQ names the one plan left and says it renews until cancelled (wave 4 retired the Morning Queue trial)" || echo "turns into the paid plan when it ends|the FAQ no longer says nothing upgrades a trial (item 11)" )" \
-              "Agent Passes bought on this account|Purchases lists the pass and says what shows up (L6-12)" \
+              "What you buy with this email shows up here|Purchases says what shows up, and no longer names the retired Agent Pass (L6-12; copy audit 2026-12-27)" \
               "Withdraw within|the withdrawal panel's copy ships (renders only with the switch on)" \
               "billed to an address in the EU, the EEA or the UK|a plan billed elsewhere is told the withdrawal is not its right (review fix)" \
               "cancelled a subscription on this account|a refused delete after a cancel says the plan was cancelled (review fix)" \

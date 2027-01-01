@@ -268,14 +268,20 @@ describe("the tree has one producer of a visitor id", () => {
     // (a new hook's private key, a reader of an old one) fails here.
     const KEY_LITERAL = /["']([a-z_]*visitor_id)["']/g;
     const seen = new Set<string>();
-    for (const src of [...sources.values(), code(CHOKEPOINT)]) all(src, KEY_LITERAL).forEach((k) => seen.add(k));
+    // The owner's dashboard (src/pages/admin/analytics/) names visitor_id as a
+    // column of the rows analytics_events returns, never as a storage key; it
+    // touches no storage. Any other file's literal still counts.
+    const DB_COLUMNS = /^src\/pages\/admin\/analytics\//;
+    for (const [f, src] of sources) if (!DB_COLUMNS.test(f)) all(src, KEY_LITERAL).forEach((k) => seen.add(k));
+    all(code(CHOKEPOINT), KEY_LITERAL).forEach((k) => seen.add(k));
+    for (const [f, src] of sources) if (DB_COLUMNS.test(f)) expect(src, `${f} touches storage`).not.toMatch(/localStorage|sessionStorage|document\.cookie/);
     expect(seen.size, "the scan found no keys at all — the regexes are not reading the tree").toBeGreaterThan(0);
     expect(seen.has(t.VISITOR_ID_KEY)).toBe(true);
     const strangers = [...seen].filter((k) => !known.has(k));
     expect(strangers, `visitor keys the chokepoint has never heard of: ${strangers.join(", ")}`).toEqual([]);
     // And outside the chokepoint, none at all.
     const outside = new Set<string>();
-    for (const src of sources.values()) all(src, KEY_LITERAL).forEach((k) => outside.add(k));
+    for (const [f, src] of sources) if (!DB_COLUMNS.test(f)) all(src, KEY_LITERAL).forEach((k) => outside.add(k));
     expect([...outside], "a visitor key literal outside the chokepoint").toEqual([]);
   });
 

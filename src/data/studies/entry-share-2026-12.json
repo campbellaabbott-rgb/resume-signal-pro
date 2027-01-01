@@ -1,0 +1,234 @@
+{
+  "edition": "2026-12",
+  "source": "get_stats_cache (entry_stats) + job-board facets (categories) + get_audit_result (labelAudit history)",
+  "captured_at": "2026-12-31T03:41:33Z",
+  "note": "Parts of three anon reads made once, 2026-12-31 03:41:33-03:41:43Z (get-found-1230/r24/requests.log). The values are verbatim; some keys are renamed: reading.entry = get_stats_cache computed_at, stale_parts, entry_stats.total_entry and entry_stats.by_category; reading.fields = the job-board facets answer's refreshedAt (refreshed_at), categories, and our own read time (read_at, from requests.log); facets_carried is false because the answer carries no facetsCarried key; reading.label_audit = each get_audit_result history entry's at, sampled, labelAudit.entryChecked (entry_checked) and labelAudit.entryContradicted (entry_contradicted). Dropped because the study does not print them: entry_stats.total_open (the board's open count read from an earlier refresh pass, so its count time is not known), remote_entry, companies_with_entry, the facets answer's totalAllCompanies and sources, and every other key. The raw answers are in get-found-1230/r24/.",
+  "reading": {
+    "entry": {
+      "cache_computed_at": "2026-12-31T03:27:00.050555+00:00",
+      "stale_parts": [],
+      "total_entry": 101602,
+      "by_category": {
+        "other": 21883,
+        "sales": 9337,
+        "finance": 5387,
+        "science": 1336,
+        "customer": 2590,
+        "education": 1189,
+        "marketing": 2113,
+        "people_hr": 1394,
+        "healthcare": 20093,
+        "operations": 19496,
+        "engineering": 7273,
+        "hospitality_retail": 5209
+      }
+    },
+    "fields": {
+      "refreshed_at": "2026-12-31T03:24:12.232Z",
+      "read_at": "2026-12-31T03:41:38Z",
+      "facets_carried": false,
+      "categories": {
+        "admin": 5681,
+        "legal": 8163,
+        "other": 169568,
+        "sales": 73042,
+        "design": 3452,
+        "data_ai": 7695,
+        "finance": 35018,
+        "product": 7387,
+        "science": 7664,
+        "customer": 30792,
+        "security": 7289,
+        "education": 10123,
+        "marketing": 14808,
+        "people_hr": 9631,
+        "healthcare": 120892,
+        "operations": 130344,
+        "engineering": 69124,
+        "hospitality_retail": 63750
+      }
+    },
+    "label_audit": [
+      {
+        "at": "2026-12-02T15:32:39.084Z",
+        "sampled": 300,
+        "entry_checked": 23,
+        "entry_contradicted": 8
+      },
+      {
+        "at": "2026-12-03T14:04:04.653Z",
+        "sampled": 300,
+        "entry_checked": 19,
+        "entry_contradicted": 0
+      },
+      {
+        "at": "2026-12-04T16:56:29.384Z",
+        "sampled": 200,
+        "entry_checked": 66,
+        "entry_contradicted": 0
+      },
+      {
+        "at": "2026-12-05T16:39:31.586Z",
+        "sampled": 300,
+        "entry_checked": 32,
+        "entry_contradicted": 2
+      },
+      {
+        "at": "2026-12-06T13:19:03.198Z",
+        "sampled": 300,
+        "entry_checked": 44,
+        "entry_contradicted": 0
+      },
+      {
+        "at": "2026-12-07T13:25:34.252Z",
+        "sampled": 300,
+        "entry_checked": 21,
+        "entry_contradicted": 2
+      },
+      {
+        "at": "2026-12-08T10:02:03.746Z",
+        "sampled": 300,
+        "entry_checked": 28,
+        "entry_contradicted": 0
+      },
+      {
+        "at": "2026-12-09T09:41:39.539Z",
+        "sampled": 300,
+        "entry_checked": 25,
+        "entry_contradicted": 4
+      },
+      {
+        "at": "2026-12-11T08:26:20.299Z",
+        "sampled": 300,
+        "entry_checked": 90,
+        "entry_contradicted": 11
+      },
+      {
+        "at": "2026-12-12T05:16:02.824Z",
+        "sampled": 300,
+        "entry_checked": 32,
+        "entry_contradicted": 3
+      },
+      {
+        "at": "2026-12-13T01:57:14.296Z",
+        "sampled": 300,
+        "entry_checked": 23,
+        "entry_contradicted": 2
+      },
+      {
+        "at": "2026-12-14T01:52:18.939Z",
+        "sampled": 300,
+        "entry_checked": 73,
+        "entry_contradicted": 4
+      },
+      {
+        "at": "2026-12-15T04:37:59.529Z",
+        "sampled": 300,
+        "entry_checked": 55,
+        "entry_contradicted": 8
+      },
+      {
+        "at": "2026-12-16T01:04:34.871Z",
+        "sampled": 200,
+        "entry_checked": 0,
+        "entry_contradicted": 0
+      },
+      {
+        "at": "2026-12-16T22:22:53.979Z",
+        "sampled": 300,
+        "entry_checked": 32,
+        "entry_contradicted": 0
+      },
+      {
+        "at": "2026-12-17T19:25:52.642Z",
+        "sampled": 300,
+        "entry_checked": 9,
+        "entry_contradicted": 1
+      },
+      {
+        "at": "2026-12-18T20:50:52.775Z",
+        "sampled": 300,
+        "entry_checked": 19,
+        "entry_contradicted": 2
+      },
+      {
+        "at": "2026-12-19T18:25:13.790Z",
+        "sampled": 300,
+        "entry_checked": 28,
+        "entry_contradicted": 0
+      },
+      {
+        "at": "2026-12-20T14:27:50.906Z",
+        "sampled": 300,
+        "entry_checked": 54,
+        "entry_contradicted": 6
+      },
+      {
+        "at": "2026-12-21T15:44:39.038Z",
+        "sampled": 300,
+        "entry_checked": 39,
+        "entry_contradicted": 21
+      },
+      {
+        "at": "2026-12-22T12:34:51.279Z",
+        "sampled": 300,
+        "entry_checked": 53,
+        "entry_contradicted": 1
+      },
+      {
+        "at": "2026-12-23T09:19:50.212Z",
+        "sampled": 300,
+        "entry_checked": 33,
+        "entry_contradicted": 2
+      },
+      {
+        "at": "2026-12-24T05:22:14.741Z",
+        "sampled": 300,
+        "entry_checked": 26,
+        "entry_contradicted": 0
+      },
+      {
+        "at": "2026-12-25T04:20:08.952Z",
+        "sampled": 300,
+        "entry_checked": 15,
+        "entry_contradicted": 0
+      },
+      {
+        "at": "2026-12-26T01:10:08.768Z",
+        "sampled": 300,
+        "entry_checked": 32,
+        "entry_contradicted": 1
+      },
+      {
+        "at": "2026-12-27T00:42:44.606Z",
+        "sampled": 300,
+        "entry_checked": 24,
+        "entry_contradicted": 1
+      },
+      {
+        "at": "2026-12-27T21:27:32.081Z",
+        "sampled": 300,
+        "entry_checked": 12,
+        "entry_contradicted": 0
+      },
+      {
+        "at": "2026-12-28T19:02:44.124Z",
+        "sampled": 300,
+        "entry_checked": 64,
+        "entry_contradicted": 2
+      },
+      {
+        "at": "2026-12-29T15:26:07.527Z",
+        "sampled": 300,
+        "entry_checked": 44,
+        "entry_contradicted": 5
+      },
+      {
+        "at": "2026-12-30T12:42:10.131Z",
+        "sampled": 300,
+        "entry_checked": 50,
+        "entry_contradicted": 16
+      }
+    ]
+  }
+}

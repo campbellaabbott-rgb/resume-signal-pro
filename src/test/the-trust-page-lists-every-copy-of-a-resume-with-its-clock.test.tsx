@@ -41,7 +41,7 @@ describe("/trust retention table", { timeout: 30_000 }, () => {
     const table = within(section).getByRole("table");
     const text = table.textContent ?? "";
 
-    expect(within(table).getAllByRole("row").length).toBe(1 + 14);
+    expect(within(table).getAllByRole("row").length).toBe(1 + 15);
     expect(text).toContain(`${TEMP_RESUME_HOURS} hours, then deleted`);
     expect(text).toContain(`${REPORT_CACHE_DAYS} days, then deleted`);
     expect(text).toContain(`${SHARED_ANALYSIS_DAYS} days, or until you press “Delete My Data” on the results page`);

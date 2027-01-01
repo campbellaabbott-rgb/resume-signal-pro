@@ -23,7 +23,7 @@ import * as readWindow from "../../supabase/functions/job-board/read-window";
 const FN = readFileSync(resolve(__dirname, "../../supabase/functions/job-board/index.ts"), "utf8");
 
 function lifted() {
-  const sel = /\.select\(`(id,lap_epoch,missing_since,[a-z_,]+)\$\{closesCol\}`\)/.exec(FN);
+  const sel = /\.select\(`(id,lap_epoch,missing_since,[a-z_,]+)\$\{closesCol\}\$\{whoCol\}`\)/.exec(FN);
   expect(sel, "the existing-rows select moved").not.toBeNull();
   const at = FN.indexOf("existingRows.push(...((page ?? []) as unknown as Array<ExistingRow>).map(");
   expect(at, "the existing-rows mapping moved").toBeGreaterThan(-1);
@@ -42,7 +42,10 @@ function lifted() {
   // patch compares every stored date with undefined and rewrites each row on every read.
   const closesCol = /let closesCol = s\.source === "usajobs" \? ",([a-z_]+)" : "";/.exec(FN);
   expect(closesCol, "the USAJOBS close column moved").not.toBeNull();
-  return { columns: [...sel![1].split(","), closesCol![1]], mapper, absent };
+  // A USAJOBS read also adds who may apply (whoCol, board .104); the same rule holds for it.
+  const whoCol = /let whoCol = s\.source === "usajobs" \? ",([a-z_,]+)" : "";/.exec(FN);
+  expect(whoCol, "the USAJOBS who-may-apply columns moved").not.toBeNull();
+  return { columns: [...sel![1].split(","), closesCol![1], ...whoCol![1].split(",")], mapper, absent };
 }
 
 describe("the existing-rows mapping carries what the cap rule reads", () => {

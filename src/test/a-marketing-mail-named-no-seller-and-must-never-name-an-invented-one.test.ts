@@ -8,15 +8,16 @@
  * chosen the entity or the address yet, so the place must exist and stay
  * silent until both are set: no blank "Sent by", no made-up name.
  *
- * WHAT HOLDS NOW, running the shipped morning digest with its network faked:
- * with the identity as shipped (empty) the mail carries no seller line; with
- * the identity filled the same mail prints the name and address, escaped;
- * half an identity prints nothing. The digest also carries the reply address.
+ * WHAT HOLDS NOW (owner 2026-12-27: "Resume Booster", no postal address),
+ * running the shipped morning digest with its network faked: as shipped the
+ * mail names Resume Booster and the support address, and no postal address;
+ * with a full identity filled the same mail prints the name and address,
+ * escaped; with no name it prints nothing. The digest carries the reply address.
  */
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { FakeDb, loadEdgeHandler, type EdgeHandler } from "./helpers/edge-harness";
 import { SELLER_IDENTITY } from "../../supabase/functions/_shared/seller-identity";
-import { sellerFooterHtml } from "../../supabase/functions/_shared/seller-footer";
+import { sellerFooterHtml } from "../../supabase/functions/send-agent-digest/seller-footer";
 
 const SERVICE = "service_role_key_for_the_harness_0123456789abcdef";
 const NAME = "Example Seller <LLC>";
@@ -63,17 +64,18 @@ const run = (h: EdgeHandler) => h(new Request("https://harness.supabase.co/funct
 }));
 
 describe("the seller line in a marketing mail", () => {
-  it("ships empty: the identity is not invented", () => {
-    expect(SELLER_IDENTITY).toEqual({ legalName: "", postalAddress: "" });
-    expect(sellerFooterHtml()).toBe("");
+  it("ships the owner's name and no postal address: the address is not invented", () => {
+    expect(SELLER_IDENTITY).toEqual({ legalName: "Resume Booster", postalAddress: "" });
+    expect(sellerFooterHtml()).toContain("Resume Booster · resumeboostersupp@gmail.com");
   });
 
   // Sales stay on (owner, 2026-10-27): no marketing mail waits for the
-  // identity, as on main; as shipped, it goes with no seller line.
-  it("as shipped, the morning digest carries no seller line, and its replies reach a person", async () => {
+  // identity, as on main; as shipped, it names the seller and the support address.
+  it("as shipped, the morning digest names Resume Booster and the support address, and its replies reach a person", async () => {
     install();
     await run(shipped);
     expect(sent).toHaveLength(1);
+    expect(sent[0].html).toContain("Resume Booster · resumeboostersupp@gmail.com");
     expect(sent[0].html).not.toContain(ADDRESS);
     expect(sent[0].html).not.toMatch(/&middot;\s*<\/p>|Sent by/);
     expect(sent[0].reply_to).toBe("resumeboostersupp@gmail.com");
@@ -90,8 +92,8 @@ describe("the seller line in a marketing mail", () => {
     expect(sent[0].reply_to).toBe("resumeboostersupp@gmail.com");
   });
 
-  it("half an identity prints nothing", () => {
-    expect(sellerFooterHtml({ legalName: NAME, postalAddress: " " })).toBe("");
+  it("a name with no postal address gives the support address; no name prints nothing", () => {
+    expect(sellerFooterHtml({ legalName: NAME, postalAddress: " " })).toContain("Example Seller &lt;LLC&gt; · resumeboostersupp@gmail.com");
     expect(sellerFooterHtml({ legalName: "", postalAddress: ADDRESS })).toBe("");
   });
 });

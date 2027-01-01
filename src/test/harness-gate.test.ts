@@ -30,12 +30,44 @@
  * exactly like a fix nobody wrote.
  */
 import { describe, it, expect } from "vitest";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 
 const root = resolve(__dirname, "../..");
 const hook = readFileSync(resolve(root, "scripts/hooks/pre-push"), "utf8");
 const workerPkg = JSON.parse(readFileSync(resolve(root, "worker/package.json"), "utf8"));
+const git = (...args: string[]) =>
+  execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+
+/**
+ * WHERE GIT RUNS THIS CHECKOUT'S HOOKS, OR WHY THAT CANNOT BE JUDGED HERE
+ * (S10-174). The check below used to read `<root>/.git/hooks/pre-push` and
+ * return when it was absent. In a worktree `.git` is a FILE, so that path
+ * never exists and every agent run passed the check without reading
+ * anything. git is asked instead (`rev-parse --git-path hooks`, which also
+ * honours core.hooksPath). A worktree shares the main checkout's hooks, and
+ * scripts/install-hooks.mjs installs only from the main checkout, so in a
+ * worktree whose branch changed the hook the installed copy is the main
+ * checkout's, not a drift this branch can fix: that is a SKIP with its
+ * reason printed, never a silent pass.
+ */
+function installedHook(): { path: string } | { skip: string } {
+  let hooksDir: string, gitDir: string, commonDir: string;
+  try {
+    hooksDir = resolve(root, git("rev-parse", "--git-path", "hooks"));
+    gitDir = resolve(root, git("rev-parse", "--git-dir"));
+    commonDir = resolve(root, git("rev-parse", "--git-common-dir"));
+  } catch {
+    return { skip: "not a git checkout (a tarball build), so no hook is installed here" };
+  }
+  if (gitDir !== commonDir) {
+    return { skip: `a worktree (${gitDir}): its hooks are the main checkout's ${hooksDir}, which install-hooks writes only from the main checkout` };
+  }
+  const path = resolve(hooksDir, "pre-push");
+  if (!existsSync(path)) return { skip: `${path} is absent: a fresh clone, before \`npm install\` runs install-hooks` };
+  return { path };
+}
 
 describe("the apply-driver harness is wired to a gate", () => {
   it("the worker exposes it as a script", () => {
@@ -55,11 +87,33 @@ describe("the apply-driver harness is wired to a gate", () => {
     expect(hook).toMatch(/grep -qE '\^worker\/'/);
   });
 
-  it("the installed hook matches the tracked source", () => {
-    const installed = resolve(root, ".git/hooks/pre-push");
-    if (!existsSync(installed)) return; // fresh clone, before `npm install`
-    expect(readFileSync(installed, "utf8"),
-      "run `npm run prepare` — .git/hooks/pre-push has drifted from scripts/hooks/pre-push")
+  it("finds the hooks folder by asking git, which a worktree's .git file cannot answer", () => {
+    const dotGit = resolve(root, ".git");
+    expect(existsSync(dotGit), "this checkout has no .git at all").toBe(true);
+    const hooksDir = resolve(root, git("rev-parse", "--git-path", "hooks"));
+    if (statSync(dotGit).isFile()) {
+      // The path the old check read is under a file, so it can never exist.
+      expect(existsSync(resolve(root, ".git/hooks/pre-push"))).toBe(false);
+      expect(hooksDir.startsWith(resolve(root, ".git") + "/")).toBe(false);
+      expect("skip" in installedHook(), "in a worktree the check must say why it skips").toBe(true);
+    } else {
+      // A main checkout: the check reads the hook git runs, wherever
+      // core.hooksPath puts it, or says it is absent.
+      const at = installedHook();
+      if ("path" in at) expect(at.path).toBe(resolve(hooksDir, "pre-push"));
+      else expect(at.skip).toMatch(/is absent/);
+    }
+  });
+
+  it("the installed hook matches the tracked source", (ctx) => {
+    const at = installedHook();
+    if ("skip" in at) {
+      console.log(`[harness-gate] SKIPPED the installed-hook check: ${at.skip}`);
+      ctx.skip(at.skip);
+      return;
+    }
+    expect(readFileSync(at.path, "utf8"),
+      `run \`npm run prepare\` — ${at.path} has drifted from scripts/hooks/pre-push`)
       .toBe(hook);
   });
 });

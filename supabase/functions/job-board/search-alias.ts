@@ -1,12 +1,4 @@
-// Role-alias expansion: job seekers type industry shorthand ("swe", "rn",
-// "sdr") but postings title the role in full — with zero synonym handling
-// those searches silently miss thousands of exact-fit roles. The map is
-// CURATED and deliberately small: only abbreviations whose job-search
-// meaning is unambiguous (or whose 2-3 readings are all jobs, e.g. "pm").
-// Anything context-dependent ("pt" could be part-time, "cs" could be
-// customer success or computer science) is left out — a wrong expansion is
-// worse than none. Expansions are disclosed in the UI ("also matching: …"),
-// never applied invisibly.
+// Rationale: docs/job-board-index-notes.md#n2055
 export const ROLE_ALIASES: Record<string, string[]> = {
   swe: ["software engineer"],
   sde: ["software development engineer"],
@@ -41,8 +33,10 @@ export const ROLE_ALIASES: Record<string, string[]> = {
   frontend: ["front end"],
   backend: ["back end"],
   fullstack: ["full stack"],
+  devops: ["dev ops"],
+  devsecops: ["dev sec ops"],
 
-  // Rationale: docs/job-board-index-notes.md#n1501-rep-representative
+  // Rationale: docs/job-board-index-notes.md#n1501
   rep: ["representative"],
   reps: ["representatives"],
   asst: ["assistant"],
@@ -69,15 +63,70 @@ export const ROLE_ALIASES: Record<string, string[]> = {
   devs: ["developers"],
 };
 
-// Rationale: docs/job-board-index-notes.md#n1502-const-phrase_to_abbrev-map-string-string
-// Rationale: docs/job-board-index-notes.md#n1503-const-phrase_to_abbrev-map-string-string
+// SEARCH REACH (job-board .103): "back end developer" found 32 jobs and "backend developer" 281.
+// Not "mobile": a facilities "Mobile Engineer" is a travelling HVAC technician; ios, android, swift and kotlin carry apps.
+// Rationale: docs/job-board-index-notes.md#n1600-one-role-word-in-every-spelling
+const SOFTWARE_FAMILY: ReadonlySet<string> = new Set([
+  "software", "backend", "frontend", "fullstack", "devops", "devsecops", "web", "ios", "android",
+  "java", "javascript", "typescript", "js", "python", "react", "angular", "vue", "node", "nodejs", "php",
+  "ruby", "rails", "golang", "rust", "kotlin", "swift", "scala", "salesforce", "wordpress", "ai", "ml",
+]);
+/** Words that make developer and engineer two different jobs, read from the board's own titles. */
+const NOT_SOFTWARE: ReadonlySet<string> = new Set([
+  "sales", "business", "property", "properties", "real", "estate", "land", "product", "products",
+  "residential", "commercial", "housing", "community", "content", "curriculum", "course", "instructional",
+  "training", "talent", "application", "applications", "solutions", "solution", "field", "support",
+]);
+const ROLE_NOUNS: ReadonlySet<string> = new Set([
+  "developer", "developers", "engineer", "engineers", "engineering", "dev", "devs", "eng", "engr",
+  "programmer", "programmers", "architect", "architects", "ui", "ux",
+]);
+const ROLE_SWAP: Readonly<Record<string, string>> = {
+  developer: "engineer", engineer: "developer", developers: "engineers", engineers: "developers",
+};
+const words = (q: string) => q.toLowerCase().split(/[\s-]+/).filter(Boolean);
+const softwareContext = (ws: readonly string[]) => ws.some((w) => ROLE_NOUNS.has(w) || SOFTWARE_FAMILY.has(w));
+
+/** True when developer and engineer name the same job in this query: a software family word, and no word that splits them. */
+export function roleSwapApplies(q: string): boolean {
+  const ws = words(q);
+  const family = ws.some((w) => SOFTWARE_FAMILY.has(w)) || (ws.includes("machine") && ws.includes("learning"));
+  return family && !ws.some((w) => NOT_SOFTWARE.has(w) || (w === "learning" && !ws.includes("machine")));
+}
+
+/** The alias table for one query: the role words trade places only inside a software family. */
+export function roleAliasesFor(q: string): Record<string, string[]> {
+  if (!roleSwapApplies(q)) return ROLE_ALIASES;
+  const out: Record<string, string[]> = { ...ROLE_ALIASES };
+  for (const [w, other] of Object.entries(ROLE_SWAP)) out[w] = [other];
+  return out;
+}
+
+// Rationale: docs/job-board-index-notes.md#n2056
+export function joinCompoundRoleWords(q: string): string {
+  return String(q ?? "").split(/("[^"]*")/).map((part) => {
+    if (part.startsWith('"')) return part;
+    let s = part
+      .replace(/(^|\s)a\.i\.?(?=\s|$)/gi, "$1ai")
+      .replace(/(^|\s)dev[\s-]*sec[\s-]*ops(?=\s|$)/gi, "$1devsecops")
+      .replace(/(^|\s)dev[\s-]+ops(?=\s|$)/gi, "$1devops")
+      .replace(/(^|\s)full[\s-]+stack(?=\s|$)/gi, "$1fullstack");
+    if (softwareContext(words(s.replace(/(^|\s)(?:back|front)[\s-]+end(?=\s|$)/gi, " ")))) {
+      s = s.replace(/(^|\s)(back|front)[\s-]+end(?=\s|$)/gi, (_m, pre: string, side: string) => `${pre}${side.toLowerCase()}end`);
+    }
+    return s;
+  }).join("");
+}
+
+// Rationale: docs/job-board-index-notes.md#n1502
+// Rationale: docs/job-board-index-notes.md#n1503
 const PHRASE_TO_ABBREV: Map<string, string[]> = (() => {
   const m = new Map<string, string[]>();
   for (const [abbrev, phrases] of Object.entries(ROLE_ALIASES)) {
     for (const phrase of phrases) {
       const key = phrase.toLowerCase();
       const cur = m.get(key) ?? [];
-      // Rationale: docs/job-board-index-notes.md#n1504-if-phrases-length-cur-includes-abbrev
+      // Rationale: docs/job-board-index-notes.md#n1504
       if (phrases.length === 1 && !cur.includes(abbrev)) cur.push(abbrev);
       m.set(key, cur);
     }
@@ -105,7 +154,8 @@ export function expandQuery(raw: string): { q: string; expansions: string[] } {
   if (tokens.length > 6) return { q: raw, expansions: [] };
   // Per-position alternatives: the original token plus up to 2 alias phrases.
   // Own keys only: ROLE_ALIASES["constructor"] is Object's, and the spread threw (n447).
-  const alts = tokens.map((t) => [t, ...(Object.prototype.hasOwnProperty.call(ROLE_ALIASES, t) ? ROLE_ALIASES[t] : []).slice(0, 2)]);
+  const aliases = roleAliasesFor(trimmed);
+  const alts = tokens.map((t) => [t, ...(Object.prototype.hasOwnProperty.call(aliases, t) ? aliases[t] : []).slice(0, 2)]);
   // The reverse reading: the reader spelled out something employers abbreviate.
   const spelledOut = longestSpelledOutRun(tokens);
   if (!alts.some((a) => a.length > 1) && !spelledOut) return { q: raw, expansions: [] };

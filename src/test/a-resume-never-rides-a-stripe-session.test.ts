@@ -39,7 +39,7 @@ import { join, resolve } from "node:path";
 import { FakeDb, loadEdgeHandler } from "./helpers/edge-harness";
 import { codeOf, sqlCodeOf } from "./helpers/strip-comments";
 import { buildIsAtLeast } from "./helpers/fn-build";
-import { RESUME_BEARING_METADATA_KEYS, withoutResumeText } from "../../supabase/functions/_shared/webhook-payload";
+import { RESUME_BEARING_METADATA_KEYS, withoutResumeText } from "../../supabase/functions/stripe-webhook/webhook-payload";
 import {
   CHECKOUT_RESUME_TABLE,
   rememberCheckoutResume,

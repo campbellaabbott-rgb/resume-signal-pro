@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { ageBands } from "../../supabase/functions/job-board/aged-in-feed";
 
 /**
  * A TABLE NOTHING READS YET IS STILL LOAD-BEARING.
@@ -837,15 +838,32 @@ describe("a table nothing reads yet is still load-bearing", () => {
     // by checking nothing.
     expect(checked, "the column check verified almost nothing — the resolver stopped following the row shapes").toBeGreaterThan(140);
 
-    // THE ONE SHAPE THE RESOLVER CANNOT FOLLOW, PINNED. `stamps` is the
+    // THE TWO SHAPES THE RESOLVER CANNOT FOLLOW, PINNED. `stamps` is the
     // parameter of the arrow the click stamps resolve into, so it has no
-    // declaration to follow. It is allowed BY NAME and its columns are checked
-    // explicitly below; anything else appearing here is a new blind spot and
-    // must fail rather than quietly shrink this test's reach.
+    // declaration to follow. `bands` (board .104) is the age-band fragment a
+    // helper in another module returns. Each is allowed BY NAME and its columns
+    // are checked explicitly below; anything else appearing here is a new
+    // blind spot and must fail rather than quietly shrink this test's reach.
     expect(
       [...unresolved].sort(),
       "a row expression this guard cannot follow was added. Extend resolveRowColumns (or add an explicit check like the click stamps below) — do not widen the allowlist and move on.",
-    ).toEqual(["stamps"]);
+    ).toEqual(["bands", "stamps"]);
+  });
+
+  it("the age bands the board-state write spreads in name real columns, for a dated vendor and an undated one", () => {
+    // Checked by hand because the fragment comes from ageBands in aged-in-feed.ts,
+    // which the resolver above does not open. The keys are read off what the
+    // shipped helper RETURNS, so a renamed band fails here, not in production.
+    const at = CODE.indexOf("const bands = ageBands(");
+    expect(at, "the board-state write no longer takes its bands from ageBands").toBeGreaterThan(0);
+    expect(CODE.slice(at, at + 3_000), "the bands are no longer spread into the board-state row").toContain("upsert({ ...stateRow, ...bands }");
+    const declared = COLUMNS.get("job_board_board_state")!;
+    const now = Date.parse("2026-11-19T00:00:00Z");
+    for (const source of ["greenhouse", "workday"]) {
+      const keys = Object.keys(ageBands(source, ["2026-09-01T00:00:00Z"], now - 30 * 86_400_000, now));
+      expect(keys.length, source).toBe(5);
+      for (const k of keys) expect(declared.has(k), `job_board_board_state.${k} is written (${source}) but no migration declares it`).toBe(true);
+    }
   });
 
   it("the click stamps name real columns, and stamp what the column means", () => {

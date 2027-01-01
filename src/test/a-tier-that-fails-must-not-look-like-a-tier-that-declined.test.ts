@@ -22,6 +22,10 @@ import { resolve } from "node:path";
 const FN = readFileSync(
   resolve(__dirname, "../../supabase/functions/job-board/index.ts"), "utf8");
 const JOBS = readFileSync(resolve(__dirname, "../pages/Jobs.tsx"), "utf8");
+// The prose moved to docs/job-board-index-notes.md with the comment trim of
+// 2026-12-13 (job-board's upload sits under Lovable's 4.44 MB trigger); the
+// source keeps a "Rationale:" pointer to it.
+const NOTES = readFileSync(resolve(__dirname, "../../docs/job-board-index-notes.md"), "utf8");
 
 describe("a tier that fails must not look like a tier that declined", () => {
   it("declares the flag ABOVE the path that sets it", () => {
@@ -104,7 +108,7 @@ describe("a tier that fails must not look like a tier that declined", () => {
       .not.toMatch(/semanticColdUntil/);
     expect(FN).not.toMatch(/SEMANTIC_COOLDOWN_MS/);
     // And the reason must stay written down, or it gets re-added.
-    expect(FN).toMatch(/IN-ISOLATE STATE DOES NOT SURVIVE BETWEEN REQUESTS HERE/);
+    expect(NOTES).toMatch(/IN-ISOLATE STATE DOES NOT SURVIVE BETWEEN REQUESTS HERE/);
   });
 
   it("a phase duration carries its outcome", () => {

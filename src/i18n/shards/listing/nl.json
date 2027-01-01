@@ -43,7 +43,7 @@
       "newTab": "(opent in een nieuw tabblad)",
       "applyCaption": "Opent op {{system}}, in een nieuw tabblad.",
       "applyCaptionPlain": "Opent de eigen site van de werkgever, in een nieuw tabblad.",
-      "checkFit": "Check mijn match, gratis",
+      "checkFit": "Match checken",
       "checkFitCaption": "Vergelijkt je cv met de eigen omschrijving van deze vacature."
     },
     "facts": {
@@ -98,12 +98,19 @@
     },
     "page": {
       "breadcrumb": "Kruimelpad",
-      "jobs": "Vacatures"
+      "jobs": "Vacatures",
+      "moreFieldJobs": "Meer vacatures in {{field}}"
     },
     "more": {
       "heading": "Meer functies bij {{employer}}",
       "seeAll": "Bekijk elke open functie bij {{employer}}",
       "loading": "Meer functies laden…"
-    }
+    },
+    "otherFields": "Andere vakgebieden",
+    "bakedPostings": {
+      "title": "Vacatures met een eigen pagina"
+    },
+    "fitNoDescriptionSite": "De site van {{company}} deelt niet de volledige omschrijving. Plak hem uit de vacature om te scoren, of solliciteer daar.",
+    "fitTheEmployer": "de werkgever"
   }
 }

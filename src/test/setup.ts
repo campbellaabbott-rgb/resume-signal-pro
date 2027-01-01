@@ -1,6 +1,17 @@
 import "@testing-library/jest-dom/vitest";
 import { afterAll, afterEach, vi } from "vitest";
 
+// JOB MARKUP IS ON IN TESTS UNLESS A TEST SAYS OTHERWISE (2026-11-29). The
+// owner's STOP rule fired and src/config/seo-switches.ts ships
+// JOB_POSTING_MARKUP = false, so production writes no JobPosting until the
+// owner turns it back on. The markup tests still check what the markup says
+// when it is on (that path comes back on re-enable), so every test sees it on.
+// The switch as shipped is judged elsewhere: the-job-markup-switch test mocks
+// it off and checks every writer goes quiet; the closure check, verify 98-r2
+// G1/G2 and 5v read the file itself; and the live ledger says markupWithheld
+// "switch" on every page once it is published.
+vi.mock("@/config/seo-switches", () => ({ JOB_POSTING_MARKUP: true }));
+
 // The Claude Code harness passes --localstorage-file without a valid path,
 // which causes jsdom to replace window.localStorage with a broken stub that
 // lacks standard methods (clear, key, length). Install a working in-memory
@@ -18,6 +29,7 @@ if (typeof window !== "undefined") {
   Object.defineProperty(window, "localStorage", { value: localStorageMock, writable: true });
 }
 import { strayPdfSweeper } from "./helpers/stray-test-pdfs";
+import { forgetSessionCurves } from "@/lib/board-curve-memo";
 
 // Initialize i18n with the bundled English resources so components using
 // useTranslation() render real English text in tests instead of raw keys.
@@ -53,6 +65,9 @@ if (typeof window !== "undefined" && !window.matchMedia) {
 const cleanupStrayTestPdfs = strayPdfSweeper(".");
 
 afterEach(cleanupStrayTestPdfs);
+// The board's hiring-badge memo is the tab's (src/lib/board-curve-memo.ts):
+// each test starts with none, as a fresh tab does.
+afterEach(forgetSessionCurves);
 afterAll(cleanupStrayTestPdfs);
 
 // A Radix focus scope dispatches its unmount event from a setTimeout(0). After
@@ -86,6 +101,15 @@ globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
   if (url && url.includes("/rest/v1/rpc/agent_sender_public_status")) {
     return Promise.resolve(new Response("false", {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }));
+  }
+  // A crash a test renders on purpose is written to the error log
+  // (src/lib/client-crash-report.ts, NB-42), and the checked-in .env names
+  // production: answered here, so no run writes a row to the owner's /errors.
+  if (url && url.includes("/rest/v1/rpc/log_error_telemetry")) {
+    return Promise.resolve(new Response("true", {
       status: 200,
       headers: { "content-type": "application/json" },
     }));

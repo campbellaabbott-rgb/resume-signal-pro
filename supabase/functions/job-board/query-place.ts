@@ -1,20 +1,7 @@
-/**
- * A PLACE TYPED INTO THE SEARCH BOX IS A PLACE (wave 4, job-board .93).
- *
- * "nurse jobs in Texas" matched 104 titles; q "nurse" + location "Texas" 1,592
- * (live 2026-10-12). A trailing "in / near / around <place>" moves into the
- * location (or country) filter only when the board knows the place by name: a
- * state or province, a metro alias, normalize.ts's city table, "City, ST" or a
- * country. "Engineer in Training" stays text. Named in intentFilters, undone
- * by noIntent.
- *
- * "City, ST" is the city in that state under every spelling: "Austin, TX" held
- * 2,564 rows, "Austin, Texas" 1,297 more, bare "Austin" 5,505 with Austin MN.
- *
- * Pure, so vitest walks it.
- */
-import { locationTerms, METRO_ALIASES, sanitizeTerm, STATE_ALIASES } from "../_shared/location-terms.ts";
+// Rationale: docs/job-board-index-notes.md#t105-42
+import { locationTerms, METRO_ALIASES, METRO_STATE, sanitizeTerm, STATE_ALIASES } from "../_shared/location-terms.ts";
 import { cityCountry } from "./normalize.ts";
+import { partMatchesTerm } from "./location-match.ts";
 
 export type PlaceLift = {
   /** The words moved, as typed ("in Texas"), for the intentFilters disclosure. */
@@ -24,12 +11,7 @@ export type PlaceLift = {
   patch: { location: string } | { country: string };
 };
 
-/**
- * Country names as people type them, with the code the country column holds.
- * The test reads every entry through normalize.ts's statedCountry, so this
- * cannot name a country differently from the column. Short forms count only in
- * capitals ("in US", "in UK"), never "us".
- */
+// Rationale: docs/job-board-index-notes.md#t105-43
 export const COUNTRY_NAMES: Readonly<Record<string, string>> = {
   "united states": "US", "usa": "US", "us": "US", "united kingdom": "GB", "uk": "GB",
   "germany": "DE", "canada": "CA", "france": "FR", "netherlands": "NL",
@@ -45,10 +27,7 @@ export const COUNTRY_NAMES: Readonly<Record<string, string>> = {
 /** State codes that are also words a query ends on ("nurse in OR" is the operating room). */
 const CODE_IS_A_WORD: ReadonlySet<string> = new Set(["OR", "ME", "IN", "OK", "HI", "ID"]);
 
-/**
- * City-table entries never taken from a query: English words ("in reading",
- * "nice") and fragments of other names ("cali", "bern", "gent", "roma").
- */
+// Rationale: docs/job-board-index-notes.md#t105-44
 const CITY_NOT_FROM_QUERY: ReadonlySet<string> = new Set(["reading", "nice", "cali", "bern", "gent", "roma"]);
 
 const stateOf = (s: string) => STATE_ALIASES[s.trim().toLowerCase()];
@@ -81,17 +60,11 @@ const NEGATION_BEFORE_PLACE = /(?:^|\s)(?:not|except|excluding|exclude|but|outsi
 /** The last "in / near / around", then the place to the end (a leading "the" dropped). */
 const TRAILING_PLACE = /^(.*\S)\s+(in|near|around)\s+(?:the\s+)?([\p{L}][\p{L} .'’,-]*?)[\s.!?]*$/iu;
 
-/**
- * The trailing place a query names, or null. `filler` is the board's own list
- * of words that cannot be in a title: when the head is only those ("jobs in
- * Texas"), the head becomes "" and the request browses the place.
- */
+// Rationale: docs/job-board-index-notes.md#t105-45
 export function liftTrailingPlace(q: string, filler: ReadonlySet<string>): PlaceLift | null {
   const m = TRAILING_PLACE.exec(q.trim());
   if (!m) return null;
-  // S12-172: a place after a negation is the place NOT wanted. "nurse jobs not
-  // in Texas" was searched as location Texas; the board has no place
-  // exclusion, so the words stay words.
+  // Rationale: docs/job-board-index-notes.md#t105-46
   if (NEGATION_BEFORE_PLACE.test(m[1])) return null;
   const place = m[3].replace(/’/g, "'").replace(/\s+/g, " ").trim();
   if (!place || place.split(" ").length > 4) return null;
@@ -102,14 +75,61 @@ export function liftTrailingPlace(q: string, filler: ReadonlySet<string>): Place
   return { label: `${m[2].toLowerCase()} ${m[3].trim()}`, head: onlyFiller ? "" : head, patch };
 }
 
-/**
- * A known place typed after a negation ("nurse jobs not in Texas"): the board
- * cannot leave a place out, and left as words the search matched nurse AND
- * texas, all Texas rows. The head without the negation and the place, which
- * the caller searches instead and discloses as an exclusion it could not apply.
- * `filler` as liftTrailingPlace reads it: a head of only those words is ""
- * ("jobs not in London" browses, rather than search titles saying "Jobs").
- */
+// Rationale: docs/job-board-index-notes.md#t105-47
+const NEAR_THE_SEARCHER = /^(?:(?:jobs?\s+)?(?:near|around|close\s+to)\s+(?:me|here|my\s+(?:area|location|city|town|home))|near\s*by|my\s+(?:area|location|city|town)|current\s+location|local(?:ly)?)$/i;
+export const nearTheSearcher = (raw: unknown): boolean =>
+  typeof raw === "string" && NEAR_THE_SEARCHER.test(raw.replace(/[\s.!?]+/g, " ").trim());
+
+// Rationale: docs/job-board-index-notes.md#t105-48
+const NAME_BEFORE_PLACE = /(?:^|\s)(?:of|at|for|the|and|&|de|du|del|la|le|bei|north|south|east|west|northern|southern|eastern|western|central|coastal|greater|upper|lower|upstate|downstate|metro)$/i;
+
+/** "Account Executive, Texas", "Intern - Texas": a separator before the place makes it a title's own place. */
+const SEPARATOR_BEFORE_PLACE = /[,;:|()–—/-]$/;
+
+/** "houston tx", "seattle wa": a city the table knows, then its state's code in either case. */
+function cityThenCode(words: string[]): { k: number; place: string; patch: { location: string } } | null {
+  const code = words[words.length - 1];
+  if (!/^[A-Za-z]{2}$/.test(code) || !stateOf(code.toUpperCase())) return null;
+  for (let c = Math.min(3, words.length - 2); c >= 1; c--) {
+    const city = words.slice(-(c + 1), -1).join(" ").replace(/,$/, "");
+    if (CITY_NOT_FROM_QUERY.has(city.toLowerCase()) || cityCountry(city) === null) continue;
+    const place = `${city}, ${code.toUpperCase()}`;
+    const patch = knownPlace(place);
+    if (patch && "location" in patch) return { k: c + 1, place, patch };
+  }
+  return null;
+}
+
+// Rationale: docs/job-board-index-notes.md#t105-49
+export function liftBarePlace(q: string, filler: ReadonlySet<string>): PlaceLift | null {
+  const words = q.trim().replace(/[\s.!?]+$/, "").split(/\s+/).filter(Boolean);
+  const lifted = (k: number, patch: PlaceLift["patch"]): PlaceLift | null => {
+    const headRaw = words.slice(0, -k).join(" ");
+    const head = headRaw.trim();
+    if (!head || SEPARATOR_BEFORE_PLACE.test(headRaw) || NEGATION_BEFORE_PLACE.test(head) || NAME_BEFORE_PLACE.test(head)) return null;
+    const onlyFiller = head.toLowerCase().split(/\s+/).every((w) => filler.has(w));
+    return { label: words.slice(-k).join(" "), head: onlyFiller ? "" : head, patch };
+  };
+  const cs = cityThenCode(words);
+  if (cs) return words.length > cs.k ? lifted(cs.k, cs.patch) : null;
+  for (let k = Math.min(3, words.length - 1); k >= 1; k--) {
+    const place = words.slice(-k).join(" ").replace(/’/g, "'");
+    if (place.replace(/[^\p{L}]/gu, "").length <= 2) continue;
+    if (!/^[\p{L}][\p{L} .'-]*$/u.test(place)) continue;
+    const patch = knownPlace(place);
+    if (patch) return lifted(k, patch);
+  }
+  return null;
+}
+
+// Rationale: docs/job-board-index-notes.md#t105-50
+export function typedRowsFirst<T extends { id?: unknown }>(typed: T[], placed: T[], keep = 3): T[] {
+  const head = typed.slice(0, keep);
+  const seen = new Set(head.map((r) => String(r.id ?? "")));
+  return [...head, ...placed.filter((r) => !seen.has(String(r.id ?? "")))];
+}
+
+// Rationale: docs/job-board-index-notes.md#t105-51
 export function negatedTrailingPlace(q: string, filler: ReadonlySet<string> = new Set()): { head: string; place: string } | null {
   const m = TRAILING_PLACE.exec(q.trim());
   if (!m || !NEGATION_BEFORE_PLACE.test(m[1])) return null;
@@ -121,22 +141,39 @@ export function negatedTrailingPlace(q: string, filler: ReadonlySet<string> = ne
   return { head: onlyFiller ? "" : head, place };
 }
 
-/**
- * The location strings to search, as locationTerms answers, except that
- * "City, ST" / "City, State" searches the city in that state under each
- * spelling the employers use: "Austin, TX", "Austin, Texas", "Austin,TX".
- */
+// Rationale: docs/job-board-index-notes.md#t105-52
 export function placeTerms(raw: unknown): { terms: string[]; expandedFrom: string | null } {
   const clean = sanitizeTerm(String(raw ?? ""));
   const cs = cityState(clean);
-  if (!cs) return locationTerms(raw);
+  if (!cs) {
+    const as = locationTerms(raw);
+    const saint = as.terms.length === 1 ? saintForms(as.terms[0]).filter((t, i) => !i || !t.startsWith("St ")) : [];
+    return saint.length > 1 ? { terms: saint, expandedFrom: clean } : as;
+  }
   const { city, st } = cs;
   const code = st.names.find((n) => n.startsWith(", "))?.slice(2) ?? "";
   const name = st.names.find((n) => !n.startsWith(", ")) ?? "";
-  const terms = [...new Set([`${city}, ${code}`, `${city}, ${name}`, `${city},${code}`].filter((t) => !/, ?$/.test(t)))];
+  // "Chicago, IL" IS THE CHICAGO METRO (2026-12-19). The three spellings below
+  // found 4,425 Chicago postings where "Chicago" alone found 6,249 ("IL -
+  // Chicago", "US-IL-Chicago") and none in Schaumburg or Naperville. A city
+  // with a metro in its own state searches that metro; "Austin, MN" does not.
+  if (code && METRO_STATE[city.toLowerCase()] === code) return { terms: locationTerms(city).terms, expandedFrom: clean };
+  // Hiring systems write it code first or with a dash too: "Boston, MA" missed 767 of 2,659 (2026-12-21).
+  // Not for a province's name: "CA - Ontario" is Canada.
+  const dashed = code && !(code === "CA" && STATE_ALIASES[city.toLowerCase()])
+    ? [`${code} - ${city}`, `${code}-${city}`, `${code}, ${city}`, `${city}-${code}`, ...(code === "ME" ? [] : [`${city} ${code}`])] : []; // "Portland Metro" is Oregon
+  const other = METRO_ALIASES[city.toLowerCase()]?.names ?? [];
+  const also = [...saintForms(city).slice(1), ...(other.length === 1 || code === "QC" ? other : [])].flatMap((c) => [`${c}, ${code}`, `${c}, ${name}`]);
+  const terms = [...new Set([`${city}, ${code}`, `${city}, ${name}`, `${city},${code}`, ...dashed, ...also].filter((t) => !/, ?$/.test(t)))];
   // What was typed stays a term unless one above holds it.
   if (!terms.some((t) => clean.toLowerCase().includes(t.toLowerCase()))) terms.push(clean);
   return { terms, expandedFrom: clean };
+}
+
+/** "St. Louis" and "Saint Louis" are one city: as typed first; the bare "St Louis" only beside a state ("West Louisville"). */
+function saintForms(s: string): string[] {
+  const m = /^(?:saint|st\.?)\s+(\p{L}{3}.*)$/iu.exec(s);
+  return m ? [...new Set([s, `St. ${m[1]}`, `Saint ${m[1]}`, `St ${m[1]}`])] : [s];
 }
 
 // Rationale: docs/job-board-index-notes.md#n1460-a-place-as-the-model-types-it
@@ -151,11 +188,27 @@ function cityState(s: string): { city: string; st: { names: string[] } } | null 
   if (stateOf(t) || w.length > 6) return null;
   for (let k = Math.min(3, w.length - 1); k > 0; k--) {
     const tail = w.slice(-k).join(" ").replace(/\./g, "");
-    const st = tail.length > 2 || tail === tail.toUpperCase() ? stateOf(tail) : undefined;
     const city = w.slice(0, -k).join(" ");
+    // "houston tx": a small code is a state's only after a city the table knows (179 postings read literally, 4,082 as Houston, TX).
+    const st = tail.length > 2 || tail === tail.toUpperCase() || cityCountry(city) || saintForms(city).length > 1 ? stateOf(tail) : undefined;
     if (st && /^\p{L}[\p{L}.'-]*(?: \p{L}[\p{L}.'-]*){0,3}$/u.test(city) && !/\b(?:or|and)\b/i.test(city)) return { city, st };
   }
   return null;
+}
+
+// Rationale: docs/job-board-index-notes.md#n1222-a-metro-row-in-another-state
+const NAME_AT = new RegExp(`(?:^|,)\\s*(${[...new Set(Object.entries(STATE_ALIASES).filter(([k]) => k.length > 2).map(([, v]) => v.names[0]))].join("|")})(?=\\s*(?:$|[,\\d-]))`, "gi");
+const CODE_AT = /(?:^|[,-])\s*([A-Z]{2})(?=\s*(?:$|[,\d)-]))/g;
+const statesIn = (p: string) => [...[...p.matchAll(NAME_AT)].map((m) => stateOf(m[1])?.names[1].slice(2)), ...[...p.matchAll(CODE_AT)].map((m) => stateOf(m[1]) && m[1])].filter(Boolean);
+export function inStatedState(location: unknown, raw: unknown): boolean {
+  const cs = cityState(sanitizeTerm(String(raw ?? "")));
+  const code = cs?.st.names[1]?.slice(2);
+  if (!cs || !code || METRO_STATE[cs.city.toLowerCase()] !== code) return true;
+  const city = cs.city.toLowerCase();
+  const others = locationTerms(cs.city).terms.filter((t) => t.toLowerCase() !== city);
+  const parts = String(location ?? "").split(/\s*[;/|]\s*/);
+  const hits = parts.filter((p) => p.toLowerCase().includes(city));
+  return !hits.length || parts.some((p) => others.some((t) => partMatchesTerm(p, t))) || hits.some((p) => { const s = statesIn(p); return !s.length || s.includes(code); });
 }
 
 /** placeTerms for search_jobs' p_location, pipe-joined as rankedLocationParam does. */

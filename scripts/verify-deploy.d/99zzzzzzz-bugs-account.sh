@@ -83,7 +83,7 @@
 # account-shard chunks. Nothing is posted.
 echo "== 99zzzzzzz-bugs-account. bug round, account lane: orders say what they are, the tracker says only what it knows, the account strings exist in nine languages =="
 
-rm -f /tmp/vd_bac_home.html /tmp/vd_bac_entry.js /tmp/vd_bac_acc.js /tmp/vd_bac_agt.js /tmp/vd_bac_cand.js /tmp/vd_bac_panels.js /tmp/vd_bac_shard.js /tmp/vd_bac_en.js
+rm -f /tmp/vd_bac_home.html /tmp/vd_bac_entry.js /tmp/vd_bac_acc.js /tmp/vd_bac_agt.js /tmp/vd_bac_cand.js /tmp/vd_bac_panels.js /tmp/vd_bac_shard.js /tmp/vd_bac_en.js /tmp/vd_bac_markin
 
 vdbac_build() { # $1 function -> the x-fn-build header, or empty
   curl -s -m 30 -D - -o /dev/null -X OPTIONS "$B/functions/v1/$1" -H "apikey: $K" -H "Authorization: Bearer $K" | tr -d '\r' | grep -i '^x-fn-build:' | head -1 | sed -E 's/^[^:]+: *//'
@@ -112,13 +112,57 @@ VDBAC_ACCN=$( { [ -f /tmp/vd_bac_entry.js ] && grep -oE 'Account-[A-Za-z0-9_-]+\
 VDBAC_AGTN=$( { [ -f /tmp/vd_bac_entry.js ] && grep -oE 'Agent-[A-Za-z0-9_-]+\.js' /tmp/vd_bac_entry.js; } | head -1)
 [ -n "$VDBAC_ACCN" ] && curl -s -m 30 "$SITE/assets/$VDBAC_ACCN" > /tmp/vd_bac_acc.js
 [ -n "$VDBAC_AGTN" ] && curl -s -m 30 "$SITE/assets/$VDBAC_AGTN" > /tmp/vd_bac_agt.js
-VDBAC_PANN=""
-if [ -f /tmp/vd_bac_agt.js ]; then
-  for VDBAC_C in $(grep -oE '\./[A-Za-z0-9_-]+\.js' /tmp/vd_bac_agt.js | sort -u); do
-    rm -f /tmp/vd_bac_cand.js
-    curl -s -m 30 "$SITE/assets/${VDBAC_C#./}" > /tmp/vd_bac_cand.js
-    if grep -qF 'applyProfile.title' /tmp/vd_bac_cand.js; then VDBAC_PANN="${VDBAC_C#./}"; cp /tmp/vd_bac_cand.js /tmp/vd_bac_panels.js; break; fi
+# vdbac_walk ROOTFILE ROOTNAME MODE PATTERN SKIP OUT: the chunk holding PATTERN
+# (grep MODE: -F or -E), the root itself or a chunk it imports, transitively
+# (2026-12-25: the load-time change of 2026-12-24 split chunks, so a key a
+# page carried moved one or two imports down). Breadth first, at most 3
+# imports deep and 150 fetches; each chunk is fetched once (kept in
+# /tmp/vd_bac_walk/ for the next walk), one at a time; SKIP (the entry, which
+# names every page) is never followed. Sets VDBAC_WIN (the chunk, copied to
+# OUT), VDBAC_WDEPTH, VDBAC_WREAD (fetches so far). A 429 or a challenge page
+# sets VDBAC_WSTOP and ends this walk and every later one: unread, never
+# retried, never read another way.
+VDBAC_WREAD=0; VDBAC_WSTOP=""
+rm -rf /tmp/vd_bac_walk; mkdir -p /tmp/vd_bac_walk
+vdbac_refs() { grep -aoE '(\./|assets/)[A-Za-z0-9_-]+\.js' "$1" 2>/dev/null | sed -E 's#^(\./|assets/)##' | awk '!s[$0]++'; }
+vdbac_walk() {
+  VDBAC_WIN=""; VDBAC_WDEPTH=""
+  [ -f "$1" ] || return 1
+  if grep -aq "$3" -e "$4" "$1"; then VDBAC_WIN=$2; VDBAC_WDEPTH=0; cp "$1" "$6"; return 0; fi
+  [ -n "$VDBAC_WSTOP" ] && return 1
+  local seen=" $2 $5 " frontier next d c code f
+  frontier=$(vdbac_refs "$1")
+  for d in 1 2 3; do
+    next=""
+    for c in $frontier; do
+      case "$seen" in *" $c "*) continue ;; esac
+      seen="$seen$c "
+      f="/tmp/vd_bac_walk/$c"
+      if [ ! -f "$f" ]; then
+        [ "$VDBAC_WREAD" -ge 150 ] && return 1
+        rm -f "$f.part" "$f.hdr"
+        curl -s -m 30 -D "$f.hdr" -o "$f.part" "$SITE/assets/$c"
+        code=$(tr -d '\r' < "$f.hdr" 2>/dev/null | awk '/^HTTP\//{c=$2} END{print c+0}'); rm -f "$f.hdr"
+        VDBAC_WREAD=$((VDBAC_WREAD + 1))
+        if [ "$code" = 429 ] || grep -aqE 'challenge-platform|cf_chl_|<title>Just a moment' "$f.part" 2>/dev/null; then
+          VDBAC_WSTOP="HTTP $code on $c"; rm -f "$f.part"; return 1
+        fi
+        if [ "$code" = 200 ]; then mv "$f.part" "$f"; else rm -f "$f.part"; : > "$f"; fi
+      fi
+      if grep -aq "$3" -e "$4" "$f"; then VDBAC_WIN=$c; VDBAC_WDEPTH=$d; cp "$f" "$6"; return 0; fi
+      [ "$d" -lt 3 ] && next="$next $(vdbac_refs "$f")"
+    done
+    frontier=$next
   done
+  return 1
+}
+
+# The panels chunk: the Agent chunk itself (since 2026-12-24), or a chunk it
+# imports, transitively (the mark lines name the chunk). A panel mark not in it is looked for the same way
+# from the Agent chunk (the queue panel rides in its own chunk since then).
+VDBAC_PANN=""; VDBAC_PANDEPTH=""
+if [ -f /tmp/vd_bac_agt.js ] && vdbac_walk /tmp/vd_bac_agt.js "$VDBAC_AGTN" -F 'applyProfile.title' "${VDBAC_MAIN#/assets/}" /tmp/vd_bac_panels.js; then
+  VDBAC_PANN=$VDBAC_WIN; VDBAC_PANDEPTH=$VDBAC_WDEPTH
 fi
 
 VDBAC_READ=yes
@@ -126,7 +170,7 @@ if [ -z "$VDBAC_MAIN" ]; then VDBAC_READ=no; echo "FAIL  A1 the homepage names n
 elif [ -z "$VDBAC_ACCN" ] || ! grep -qF 'get-account-data' /tmp/vd_bac_acc.js 2>/dev/null; then
   VDBAC_READ=no; echo "FAIL  A1 the entry $VDBAC_MAIN names no Account chunk that calls get-account-data (${VDBAC_ACCN:-none named}): the bundle layout moved, so the account page cannot be judged"
 elif [ -z "$VDBAC_PANN" ]; then
-  VDBAC_READ=no; echo "FAIL  Q1 no chunk the Agent page (${VDBAC_AGTN:-none named}) imports carries applyProfile.title: the bundle layout moved, so the agent panels cannot be judged"
+  VDBAC_READ=no; echo "FAIL  Q1 no chunk the Agent page (${VDBAC_AGTN:-none named}) imports carries applyProfile.title: the bundle layout moved, so the agent panels cannot be judged${VDBAC_WSTOP:+ (UNREAD: the walk of its imports stopped at $VDBAC_WSTOP after $VDBAC_WREAD reads, not retried)}"
 fi
 
 if [ "$VDBAC_READ" = yes ]; then
@@ -143,18 +187,27 @@ acc|serverRecords|A9|S14X-100 Download all my data includes the rows only the se
 acc|rb_scan_fixes",JSON\.stringify\(\{[^}]*fingerprint:|A10|S14X-285 the gap report hand-off names the resume it was made for
 panels|accountView\.queueRetired|Q1|S14X-165 leftover packets read not sent, the agent is switched off
 panels|accountView\.agentProfileRetired|Q2|S14X-199 the agent settings tab shows what is stored and deletes it, with no CV upload while the agent is off'
-  VDBAC_HITS=0
+  # Where each mark is: its chunk, or (a panel mark) a chunk the Agent page
+  # imports, by the same walk. One line per mark found: CLAIM CHUNK.
+  : > /tmp/vd_bac_markin
   while IFS= read -r VDBAC_L; do
     VDBAC_F=${VDBAC_L%%|*}; VDBAC_R=${VDBAC_L#*|}; VDBAC_R=${VDBAC_R%|*|*}
-    if grep -qE "$VDBAC_R" "/tmp/vd_bac_$VDBAC_F.js"; then VDBAC_HITS=$((VDBAC_HITS + 1)); fi
+    VDBAC_T=${VDBAC_L#*|}; VDBAC_T=${VDBAC_T#"$VDBAC_R"|}; VDBAC_CL=${VDBAC_T%%|*}
+    if grep -qE "$VDBAC_R" "/tmp/vd_bac_$VDBAC_F.js"; then
+      if [ "$VDBAC_F" = panels ]; then echo "$VDBAC_CL $VDBAC_PANN" >> /tmp/vd_bac_markin; else echo "$VDBAC_CL $VDBAC_ACCN" >> /tmp/vd_bac_markin; fi
+    elif [ "$VDBAC_F" = panels ] && vdbac_walk /tmp/vd_bac_agt.js "$VDBAC_AGTN" -E "$VDBAC_R" "${VDBAC_MAIN#/assets/}" /tmp/vd_bac_cand.js; then
+      echo "$VDBAC_CL $VDBAC_WIN, which the Agent page imports" >> /tmp/vd_bac_markin
+    fi
   done <<< "$VDBAC_MARKS"
+  VDBAC_HITS=$(wc -l < /tmp/vd_bac_markin | tr -d ' ')
   VDBAC_FE=old; [ "$VDBAC_HITS" -gt 0 ] && VDBAC_FE=published
   while IFS= read -r VDBAC_L; do
     VDBAC_F=${VDBAC_L%%|*}; VDBAC_R=${VDBAC_L#*|}; VDBAC_R=${VDBAC_R%|*|*}
     VDBAC_T=${VDBAC_L#*|}; VDBAC_T=${VDBAC_T#"$VDBAC_R"|}; VDBAC_CL=${VDBAC_T%%|*}; VDBAC_W=${VDBAC_T#*|}
     VDBAC_CH=$VDBAC_ACCN; [ "$VDBAC_F" = panels ] && VDBAC_CH=$VDBAC_PANN
-    if grep -qE "$VDBAC_R" "/tmp/vd_bac_$VDBAC_F.js"; then echo "PASS  $VDBAC_CL $VDBAC_W ($VDBAC_CH)"
-    elif [ "$VDBAC_FE" = published ]; then echo "FAIL  $VDBAC_CL $VDBAC_W: missing from $VDBAC_CH, though $VDBAC_HITS of the lane's marks are published"
+    VDBAC_IN=$(grep -m1 "^$VDBAC_CL " /tmp/vd_bac_markin | sed -E 's/^[^ ]+ //')
+    if [ -n "$VDBAC_IN" ]; then echo "PASS  $VDBAC_CL $VDBAC_W ($VDBAC_IN)"
+    elif [ "$VDBAC_FE" = published ]; then echo "FAIL  $VDBAC_CL $VDBAC_W: missing from $VDBAC_CH$([ "$VDBAC_F" = panels ] && echo " and every chunk the Agent page imports, up to 3 deep${VDBAC_WSTOP:+ (UNREAD: the walk stopped at $VDBAC_WSTOP, not retried)}"), though $VDBAC_HITS of the lane's marks are published"
     else echo "INFO  $VDBAC_CL $VDBAC_W: not published yet ($VDBAC_CH)"; fi
   done <<< "$VDBAC_MARKS"
 

@@ -41,7 +41,7 @@
  *   company-claim mail's token, which confirms a claim, with
  *   claim_verify_path (S14X-103);
  * - fragment, with fragment_path: the whole fragment on /email/unsubscribe,
- *   /market-pulse/confirm and /fix-plan/confirm, whose pages parse it
+ *   /market-pulse/confirm, /fix-plan/confirm and /alerts/confirm, whose pages parse it
  *   themselves, and "#confirm=..." on /data-api (the API key link);
  * - _at and _path: when and where the last capture happened.
  * Those path-bound values stay in the address when the stash cannot be

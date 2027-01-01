@@ -102,6 +102,7 @@ export function ScanPackPurchase({ onClose, className, open, onOpenChange, defau
                 size="icon"
                 className="h-8 w-8"
                 onClick={() => adjustAmount(-1)}
+                data-track="scan-pack-fewer"
                 disabled={creditAmount <= MIN_SCAN_CREDITS}
               >
                 <Minus className="h-4 w-4" />
@@ -120,6 +121,7 @@ export function ScanPackPurchase({ onClose, className, open, onOpenChange, defau
                 size="icon"
                 className="h-8 w-8"
                 onClick={() => adjustAmount(1)}
+                data-track="scan-pack-more"
                 disabled={creditAmount >= MAX_SCAN_CREDITS}
               >
                 <Plus className="h-4 w-4" />

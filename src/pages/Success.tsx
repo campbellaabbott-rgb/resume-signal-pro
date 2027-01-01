@@ -393,14 +393,11 @@ const Success = () => {
           p_session_id: tempSessionId
         });
 
-        if (tempError) {
-          console.error("Error retrieving temp resume:", tempError);
-          setNeedsResume(true);
-          setIsLoading(false);
-          return;
-        }
+        if (tempError) console.error("Error retrieving temp resume:", tempError);
 
-        if (!tempData || tempData.length === 0 || !(tempData[0] as any).resume_text) {
+        // A read that failed is no different from a copy that expired: the
+        // buyer may already hold the analysis, so ask for that first.
+        if (tempError || !tempData || tempData.length === 0 || !(tempData[0] as any).resume_text) {
           // Data expired or not found: the delivered analysis first (S11-016),
           // then the copy the checkout recorded (C-S14-010).
           const answer = await showDeliveredAnalysis(sessionId);

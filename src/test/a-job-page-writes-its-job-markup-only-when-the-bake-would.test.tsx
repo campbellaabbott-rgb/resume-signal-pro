@@ -94,6 +94,7 @@ import { clearBoardBudgetRefusal } from "@/lib/board-budget";
 import { shownPosting } from "@/lib/listing/liveness";
 import { resetBakedHeadForTests } from "@/components/seo/baked-head";
 import { setLanderManifestForTests } from "@/lib/seo/lander-manifest";
+import { setPostingManifestForTests } from "@/lib/seo/posting-manifest";
 import { MOUNT_TEST_BUDGET, SLOW } from "./helpers/mount-budget";
 import { bakePostingPage } from "../../scripts/prerender-seo.mjs";
 import { postingRowEligible } from "../../scripts/prerender-pages.mjs";
@@ -487,9 +488,14 @@ describe("the board's detail pane writes no job markup the bake would not", () =
     matchMedia = window.matchMedia;
     window.matchMedia = ((q: string) => ({ matches: /min-width:\s*1024px/.test(q), media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
   });
-  afterEach(() => { cleanup(); window.matchMedia = matchMedia; document.head.innerHTML = ""; window.history.replaceState({}, "", "/"); });
+  afterEach(() => { cleanup(); setPostingManifestForTests(null); window.matchMedia = matchMedia; document.head.innerHTML = ""; window.history.replaceState({}, "", "/"); });
 
+  // CRAWL-1 (2026-12-05): the pane takes over the head only for a posting
+  // whose page the bake wrote, and then at that page's address. Each opened
+  // row here is listed as written, so the gates below are what refuse.
+  const pageUrl = (opened: ReturnType<typeof paneRow>) => `${SITE}${postingPagePath(String(opened.id))}`;
   const paneMarkup = async (opened: ReturnType<typeof paneRow>) => {
+    setPostingManifestForTests([postingPagePath(String(opened.id))!]);
     const first = paneRow({ id: "greenhouse:acme:1", title: "Front Desk Coordinator" });
     const rows = [first, opened];
     invoke.mockImplementation(async (fn: string, a: { body?: Record<string, unknown> } | undefined) => {
@@ -513,7 +519,7 @@ describe("the board's detail pane writes no job markup the bake would not", () =
     })).toBe(true), SLOW);
     expect(new URLSearchParams(window.location.search).has("job")).toBe(false);
     fireEvent.click((await screen.findAllByText(String(opened.title), undefined, SLOW))[0]);
-    await waitFor(() => expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(`${SITE}/jobs?job=${encodeURIComponent(String(opened.id))}`), SLOW);
+    await waitFor(() => expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(pageUrl(opened)), SLOW);
     await new Promise((r) => setTimeout(r, 300));
     return [...document.head.querySelectorAll('script[type="application/ld+json"]')].filter((s) => /"JobPosting"/.test(s.textContent ?? ""));
   };
@@ -524,10 +530,10 @@ describe("the board's detail pane writes no job markup the bake would not", () =
     expect(await paneMarkup(refused)).toEqual([]);
   });
 
-  /** The bake's markup for the row, at the pane's own address (its canonical while it is open). */
+  /** The bake's markup for the row, at its written page's address (the pane's canonical while it is open). */
   const bakesAtPaneUrl = (opened: ReturnType<typeof paneRow>) => {
     const ld = postingJsonLd(opened as unknown as PostingRow, DESC_PANE, { site: SITE });
-    return ld ? asWritten({ ...ld, url: `${SITE}/jobs?job=${encodeURIComponent(String(opened.id))}` }) : [];
+    return ld ? asWritten({ ...ld, url: pageUrl(opened) }) : [];
   };
   const parsed = (tags: Element[]) => tags.map((s) => JSON.parse(s.textContent || "null"));
 

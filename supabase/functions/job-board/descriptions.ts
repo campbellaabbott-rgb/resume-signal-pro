@@ -1,16 +1,16 @@
-// Rationale: docs/job-board-index-notes.md#n1292-vendors-whose-description-needs-a-per
+// Rationale: docs/job-board-index-notes.md#n1292
 
 /** Vendors whose description needs a per-posting fetch (the backfill sweep's scope). */
-// Rationale: docs/job-board-index-notes.md#n1293-export-const-detail_desc_sources-workday
+// Rationale: docs/job-board-index-notes.md#n1293
 export const DETAIL_DESC_SOURCES = ["workday", "smartrecruiters", "bamboohr", "oracle", "breezy", "rippling", "paylocity", "adp", "ukg", "jazzhr"] as const;
 
-// Rationale: docs/job-board-index-notes.md#n1294-export-const-board_desc_sources-workable
+// Rationale: docs/job-board-index-notes.md#n1294
 export const BOARD_DESC_SOURCES = ["workable", "pinpoint", "icims"] as const;
 
-// Rationale: docs/job-board-index-notes.md#n1295-export-const-no_desc_sources-as-const
+// Rationale: docs/job-board-index-notes.md#n1295
 export const NO_DESC_SOURCES = [] as const;
 
-// Rationale: docs/job-board-index-notes.md#n1296-export-function-buildembedinput
+// Rationale: docs/job-board-index-notes.md#n1296
 export function buildEmbedInput(
   title: string | null | undefined,
   company: string | null | undefined,
@@ -25,14 +25,14 @@ export function buildEmbedInput(
   return parts.join("\n").slice(0, 1600);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1297-export-function-clusterkey-companykey-st
+// Rationale: docs/job-board-index-notes.md#n1297
 export function clusterKey(companyKey: string, title: string, location?: string | null): string {
-  // Rationale: docs/job-board-index-notes.md#n1298-const-companykey0-companykey-tolowercase
+  // Rationale: docs/job-board-index-notes.md#n1298
   const companyKey0 = (companyKey || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const placeWords = qualifierWords(location ?? "");
   const t = (title || "")
     .toLowerCase()
-    // Rationale: docs/job-board-index-notes.md#n1299-replace-g-_m-inner-string-qualifierisnoi
+    // Rationale: docs/job-board-index-notes.md#n1299
     .replace(/[([{]([^)\]}]*)[)\]}]/g, (_m, inner: string) => (qualifierIsNoise(inner, placeWords) ? " " : ` ${inner} `))
     // requisition ids: R12345, JR-9620, #2025-031054
     .replace(/#?\b(?:jr|r|req|job)?[-\s]?\d[\d-]{3,}\b/gi, " ")
@@ -53,7 +53,7 @@ function qualifierWords(location: string): Set<string> {
   return new Set(foldQualifier(location).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2));
 }
 
-// Rationale: docs/job-board-index-notes.md#n1300-function-qualifierisnoise-inner-string-p
+// Rationale: docs/job-board-index-notes.md#n1300
 function qualifierIsNoise(inner: string, placeWords: ReadonlySet<string>): boolean {
   const s = foldQualifier(inner).trim();
   if (!s) return true;
@@ -63,7 +63,7 @@ function qualifierIsNoise(inner: string, placeWords: ReadonlySet<string>): boole
   return words.every((w) => placeWords.has(w) || WORK_MODE_WORDS.has(w));
 }
 
-// Rationale: docs/job-board-index-notes.md#n1301-export-function-workdaycxsurl-applyurl-s
+// Rationale: docs/job-board-index-notes.md#n1301
 export function workdayCxsUrl(applyUrl: string): string | null {
   const m = (applyUrl || "").match(
     /^https:\/\/([a-z0-9][a-z0-9-]*)\.(wd\d+)\.myworkdayjobs\.com\/(?:[a-z]{2}-[a-z]{2}\/)?([^/?#]+)(\/job\/[^?#]+)/i,
@@ -73,7 +73,7 @@ export function workdayCxsUrl(applyUrl: string): string | null {
   return `https://${tenant}.${wd}.myworkdayjobs.com/wday/cxs/${tenant}/${site}${path}`;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1302-export-interface-ldbasesalary
+// Rationale: docs/job-board-index-notes.md#n1302
 export interface LdBaseSalary {
   /** ISO code exactly as the MonetaryAmount states it; null when it states none. */
   currency: string | null;
@@ -85,8 +85,8 @@ export interface LdBaseSalary {
   unitText: string | null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1303-export-function-jobpostingld-html-string
-export function jobPostingLd(html: string): { description: string | null; pay: LdBaseSalary | null } {
+// Rationale: docs/job-board-index-notes.md#n1303
+export function jobPostingLd(html: string): { description: string | null; pay: LdBaseSalary | null; posted: string | null } {
   const re = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   for (const m of (html || "").matchAll(re)) {
     let parsed: unknown;
@@ -97,13 +97,13 @@ export function jobPostingLd(html: string): { description: string | null; pay: L
     }
     const nodes = Array.isArray(parsed) ? parsed : [parsed];
     for (const node of nodes) {
-      const n = node as { "@type"?: unknown; description?: unknown; baseSalary?: unknown } | null;
+      const n = node as { "@type"?: unknown; description?: unknown; baseSalary?: unknown; datePosted?: unknown } | null;
       if (n && n["@type"] === "JobPosting" && typeof n.description === "string" && n.description.length > 100) {
-        return { description: n.description, pay: ldBaseSalary(n.baseSalary) };
+        return { description: n.description, pay: ldBaseSalary(n.baseSalary), posted: typeof n.datePosted === "string" ? n.datePosted : null };
       }
     }
   }
-  return { description: null, pay: null };
+  return { description: null, pay: null, posted: null };
 }
 
 /** The MonetaryAmount's figures, unchanged. Null when there is nothing to read. */
@@ -113,7 +113,7 @@ function ldBaseSalary(raw: unknown): LdBaseSalary | null {
   const v = bs.value;
   if (!v || typeof v !== "object") return null;
   const q = v as { minValue?: unknown; maxValue?: unknown; value?: unknown; unitText?: unknown };
-  // Rationale: docs/job-board-index-notes.md#n1304-const-num-x-unknown-number-null
+  // Rationale: docs/job-board-index-notes.md#n1304
   const num = (x: unknown): number | null => {
     if (typeof x === "number") return Number.isFinite(x) && x > 0 ? x : null;
     const s = typeof x === "string" ? x.trim() : "";

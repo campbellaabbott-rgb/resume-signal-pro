@@ -14,13 +14,14 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { ADMIN_CATALOGUE_RPCS, ADMIN_OPS_RPCS, ARG_NAME } from "./rpcs.ts";
-import { keyMatches } from "../_shared/admin-key.ts";
+import { adminKeyAccepted, adminKeyRefusal } from "../_shared/admin-key.ts";
 
 // Provable from outside without the key: every response, the CORS preflight
 // included, carries this in x-fn-build. 2026-10-08.1: the owner's catalogue
 // reader client_callable_unlisted_names (ADMIN_CATALOGUE_RPCS).
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
-const FN_BUILD = "admin-ops.2026-11-09.1";
+// 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
+const FN_BUILD = "admin-ops.2026-12-27.2";
 
 const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -41,8 +42,9 @@ serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json(405, { error: "POST only" });
 
-  const secret = Deno.env.get("ADMIN_API_KEY") ?? "";
-  if (!keyMatches(req.headers.get("x-admin-key") ?? "", secret)) {
+  const refused = await adminKeyRefusal(req.headers, req.headers.get("x-admin-key") ?? "");
+  if (refused) return json(refused.status, { error: refused.error });
+  if (!adminKeyAccepted(req.headers.get("x-admin-key") ?? "")) {
     return json(401, { error: "Unauthorized" });
   }
 

@@ -54,7 +54,7 @@ describe("C1 reads the trust pages and C7 reads the strings React renders", () =
     expect(SH).toMatch(/const pages = \["\/", "\/pricing", "\/agent", "\/agents", "\/guides", \.\.\.guides, "\/trust", "\/privacy", "\/terms", \.\.\.threeCompanies\];/);
   });
   it("C7 reads the entry, the English chunks and the Index chunk for each retired sentence the home, FAQ and trust strings carried", () => {
-    expect(SH).toMatch(/\(\?:en\(\?:-GB\)\?\|Index\)-/);
+    expect(SH).toMatch(/\(\?:en\(\?:-GB\)\?\|Index\|HomePage\)-/);
     for (const s of ["The agent applies for you", "submits where employers allow", "Live job board + AI apply agent", "the agent can submit for you", "pass gives your agent", "where the apply agent prepares a shortlist", "To have your agent request applications", "the employers it applies to for you", "re-verified all day"]) {
       expect(SH, s).toContain(`"${s}"`);
     }

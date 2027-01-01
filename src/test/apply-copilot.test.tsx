@@ -1,7 +1,7 @@
 // Apply co-pilot: batch-prep panel. Verifies the gating and render states
 // without a live session — pure given props, board/generate calls mocked.
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 vi.mock("@/integrations/supabase/client", () => ({
@@ -59,5 +59,28 @@ describe("ApplyCopilotPanel", () => {
     expect(screen.getByText("Strong match")).toBeInTheDocument();
     // No raw percentage leaks into the visible label.
     expect(screen.queryByText(/25%/)).not.toBeInTheDocument();
+  });
+
+  const kit = { tailoredResume: { name: "Jo" }, jobMetadata: { company: "Acme", roleTitle: "Engineer", applyMethodHint: "" }, skillGaps: [], checklist: [] };
+
+  it.each(["applied", "interviewing", "offer", "rejected", "no_response"])("a job already %s is not offered for prepping, Pro or not", (status) => {
+    for (const pro of [true, false]) {
+      const { container, unmount } = wrap(<ApplyCopilotPanel apps={[withPosting({ status })]} resumeFor={resumeFor} proActive={pro} onKit={noop} onStatus={noop} />);
+      expect(container.firstChild).toBeNull();
+      unmount();
+    }
+  });
+
+  it("counts only the saved jobs", () => {
+    wrap(<ApplyCopilotPanel apps={[withPosting(), withPosting({ id: "2", status: "applied" })]} resumeFor={resumeFor} proActive={false} onKit={noop} onStatus={noop} />);
+    expect(screen.getByText(/Go Pro to batch-prep 1 saved job$/)).toBeInTheDocument();
+  });
+
+  it("a kit made earlier can still be opened after applying, even with its posting text gone", () => {
+    wrap(<ApplyCopilotPanel apps={[withPosting({ status: "applied", kit, job_posting: null })]} resumeFor={() => null} proActive={false} onKit={noop} onStatus={noop} />);
+    expect(screen.queryByText(/batch-prep/)).toBeNull();
+    expect(screen.getByText(/1\/1 prepped/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Toggle kit" }));
+    expect(screen.getByTestId("kit-render")).toBeInTheDocument();
   });
 });

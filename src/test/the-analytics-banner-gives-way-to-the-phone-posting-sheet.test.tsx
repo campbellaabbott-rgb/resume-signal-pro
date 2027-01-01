@@ -127,7 +127,7 @@ describe("on a 360px phone, with the analytics question unanswered", () => {
     expect(document.body.hasAttribute("data-scroll-locked")).toBe(true);
     const footer = dialog.querySelector("[data-posting-actions='short']")!;
     const apply = screen.getByRole("link", { name: /Apply on employer site/ });
-    const fit = [...footer.querySelectorAll("button")].find((b) => /Check my fit/.test(b.textContent ?? ""));
+    const fit = [...footer.querySelectorAll("button")].find((b) => /^\s*Check fit\s*$/.test(b.textContent ?? ""));
     expect(footer.contains(apply), "Apply is in the sheet's footer").toBe(true);
     expect(fit, "Check my fit is in the sheet's footer").toBeTruthy();
     // The banner sits on a higher layer than the sheet: only being hidden keeps it off the footer.

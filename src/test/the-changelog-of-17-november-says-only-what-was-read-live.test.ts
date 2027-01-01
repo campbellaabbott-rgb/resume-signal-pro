@@ -123,11 +123,16 @@ describe("the six entries", () => {
     }
   });
 
-  it("each shard lists them last, in this order, after the 15 November entries", () => {
+  it("each shard lists them in this order right after the 15 November entries, with only newer batches after them", () => {
+    // The changelog step appends each batch at the end of every shard, so a
+    // later batch (18 November's twelve) follows these; nothing older may.
+    const later = new Set(changelog.slice(0, AT).map((e) => e.id));
     for (const l of LOCALES) {
       const keys = Object.keys(SHARDS[l]);
-      expect(keys.slice(-IDS.length), l).toEqual(IDS);
-      expect(keys[keys.length - IDS.length - 1], l).toBe("theFooterLinksOurDataPages");
+      const at = keys.indexOf(IDS[0]);
+      expect(keys.slice(at, at + IDS.length), l).toEqual(IDS);
+      expect(keys[at - 1], l).toBe("theFooterLinksOurDataPages");
+      for (const k of keys.slice(at + IDS.length)) expect(later.has(k), `${l}: ${k} follows the 17 November entries but is not newer`).toBe(true);
     }
   });
 
@@ -478,7 +483,8 @@ describe("what the entries name is what the site itself carries", () => {
     const READ: Record<string, string> = { transperfect: "TransPerfect", duravermeer: "Dura Vermeer", aaff: "aaff B.V.", tether: "Tether Operations Limited" };
     const sources = source("supabase/functions/job-board/sources.ts");
     for (const [token, name] of Object.entries(READ)) {
-      expect(sources, `${name} in the catalogue under ${token}`).toContain(`${name}\\v7\\v${token}`);
+      // Board .126 spelled the packed separators raw (a U+000B between fields); .135 writes the escape \v again.
+      expect([`${name}\u000b7\u000b${token}`, `${name}\\v7\\v${token}`].some((r) => sources.includes(r)), `${name} in the catalogue under ${token}`).toBe(true);
       expect(employerName(token, name), token).toBe(name);
       for (const l of LOCALES) expect(SHARDS[l][OVERSIZE].description, `${l} ${name}`).toContain(name);
     }

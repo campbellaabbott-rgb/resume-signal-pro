@@ -109,7 +109,9 @@ describe("the bake", () => {
     const at = BAKE.indexOf("const POOLED_MEMBERS = pooledMembersOf(");
     const call = BAKE.slice(at, BAKE.indexOf("});", at));
     expect(call).toContain("displayName: (c) => bakeEmployerName(c.token, c.name, NAME_PARTS).name");
-    const landersCall = BAKE.slice(BAKE.indexOf("const LANDERS = bakeLanders("), BAKE.indexOf("});", BAKE.indexOf("const LANDERS = bakeLanders(")));
+    // Get-found round 13: the LANDERS call lives in landersWith (the growth switch).
+    expect(BAKE).toContain("const LANDERS = landersWith(GROWTH_LIVE);");
+    const landersCall = BAKE.slice(BAKE.indexOf("const landersWith = (growth) => bakeLanders("), BAKE.indexOf("});", BAKE.indexOf("const landersWith = (growth) => bakeLanders(")));
     expect(landersCall).toContain("nameOf: (c) => bakeEmployerName(c.token, c.name, NAME_PARTS).name");
   });
 });

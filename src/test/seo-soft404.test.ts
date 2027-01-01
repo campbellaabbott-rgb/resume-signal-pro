@@ -76,12 +76,15 @@ describe("the JobPosting markup carries the board's own expiry", () => {
   const posting = read("../components/jobs/posting-page.ts");
   const row = (postedAt: string) => ({ id: "greenhouse:acme:1", postedAt, missingSince: null }) as PostingRow;
 
-  it("the pane writes the posting page's own markup, at its own ?job= address", () => {
+  it("the pane writes the posting page's own markup, at that page's address and only when the bake wrote it", () => {
     // One builder for every JobPosting this site writes (the trusted-pages
     // round, 2026-10-25): the pane's own block named the stored company and
     // marked any remote label as telework.
     expect(jobs).toMatch(/const baked = postingJsonLd\(detailJob, detailDesc, \{ site: "https:\/\/resumebooster\.work" \}\);/);
-    expect(jobs).toMatch(/\.\.\.baked,\s*url: `https:\/\/resumebooster\.work\/jobs\?job=\$\{encodeURIComponent\(detailJob\.id\)\}`/);
+    // CRAWL-1 (2026-12-05): the url is the written page (paneUrl), and an unwritten posting gets no block.
+    expect(jobs).toMatch(/const paneUrl = detailBakedPath \? `https:\/\/resumebooster\.work\$\{detailBakedPath\}` : null;/);
+    expect(jobs).toMatch(/\.\.\.baked, url: paneUrl/);
+    expect(jobs).toMatch(/if \(!paneUrl \|\| !detailJob/);
   });
 
   it("validThrough is the end of the board's 30-day window", () => {

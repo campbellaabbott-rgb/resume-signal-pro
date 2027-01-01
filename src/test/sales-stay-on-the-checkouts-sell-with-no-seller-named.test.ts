@@ -57,9 +57,9 @@ const expectSold = async (res: Response, what: string) => {
   expect(String(body.url ?? ""), what).toMatch(/^https:\/\/checkout\.stripe\.com\//);
 };
 
-describe("the premise: the seller's identity ships empty, and nothing is invented", () => {
-  it("both halves of the server's copy are empty, and the page's copy equals it", () => {
-    expect(SELLER_IDENTITY).toEqual({ legalName: "", postalAddress: "" });
+describe("the premise: the seller ships with no postal address, and nothing is invented", () => {
+  it("the server's copy is the owner's name (2026-12-27) with no address, and the page's copy equals it", () => {
+    expect(SELLER_IDENTITY).toEqual({ legalName: "Resume Booster", postalAddress: "" });
     expect({ ...PAGE_SELLER }).toEqual({ ...SELLER_IDENTITY });
   });
 });

@@ -56,7 +56,7 @@ describe("a cap that restarts at zero is a ceiling", () => {
   it.each(["fetchWorkday", "fetchOracle", "fetchRippling", "fetchSmartRecruiters"])(
     "%s resumes from a caller-supplied offset", (fn) => {
       expect(CODE, `${fn} still starts every pass at 0`)
-        .toMatch(new RegExp(`async function ${fn}\\(s: JobSource, startOffset = 0\\)`));
+        .toMatch(new RegExp(`async function ${fn}\\(s: JobSource, startOffset = 0[,)]`));
     },
   );
 
@@ -106,7 +106,7 @@ describe("a cap that restarts at zero is a ceiling", () => {
     // So the cursor is now published on `status`, and that is the part that
     // must never be removed: without it the only way to judge this rotation is
     // to infer it from row counts, which is exactly how I got it wrong.
-    expect(CODE).toMatch(/fetchBoard\(s, \(m\) => \{ failReason = m; \}, deepCursors\.get\(s\.token\) \?\? 0\)/);
+    expect(CODE).toMatch(/fetchBoard\(s, \(m\) => \{ failReason = m; \}, deepCursors\.get\(s\.token\) \?\? 0, wdParts\)/);
   });
 
   it("status publishes the cursor, so the rotation can be judged by a number", () => {

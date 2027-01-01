@@ -411,7 +411,8 @@ describe("every browser call to job-board goes through the door", () => {
     expect(files.length).toBeGreaterThan(200);
     const users = files.filter((f) => /\binvokeJobBoard\(/.test(f.code)).map((f) => f.rel);
     expect(users.length, users.join(", ")).toBeGreaterThanOrEqual(15);
-    for (const must of ["src/pages/Jobs.tsx", "src/pages/JobPosting.tsx", "src/lib/board-facets.ts", "src/components/LiveMatches.tsx"]) expect(users).toContain(must);
+    // The report card's board calls live in lib/resume-matches since 2026-12-19.
+    for (const must of ["src/pages/Jobs.tsx", "src/pages/JobPosting.tsx", "src/lib/board-facets.ts", "src/lib/resume-matches.ts"]) expect(users).toContain(must);
   });
 
   it("no other file invokes job-board or fetches it directly", () => {

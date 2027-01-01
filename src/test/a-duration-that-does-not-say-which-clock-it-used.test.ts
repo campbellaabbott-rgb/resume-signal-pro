@@ -91,6 +91,9 @@ const FUNCTION_CODE = FUNCTION_FILES.map((f) => ({ path: f.path, code: stripComm
 
 const BOARD_RAW = read("supabase/functions/job-board/index.ts");
 const BOARD_CODE = stripComments(BOARD_RAW);
+// The prose moved to docs/job-board-index-notes.md with the comment trim of
+// 2026-12-13 (job-board's upload sits under Lovable's 4.44 MB trigger).
+const BOARD_NOTES = read("docs/job-board-index-notes.md");
 
 const BASIS_MIGRATION = "supabase/migrations/20260906214000_a_stored_duration_must_name_its_clock.sql";
 const BASIS_RAW = read(BASIS_MIGRATION);
@@ -316,11 +319,11 @@ describe("every stored duration in supabase/functions names its origin basis", (
     expect(hits, "OUR discovery date silently standing in for the employer's").toEqual([]);
   });
 
-  it("still tells the story in prose, in the raw source", () => {
-    // Prose against RAW: the comment must survive, but it is never what the
-    // code assertions above read.
-    expect(BOARD_RAW).toMatch(/first_seen is OUR DISCOVERY DATE/i);
-    expect(BOARD_RAW).toMatch(/2\.8-day median/);
+  it("still tells the story in prose, in the notes the source points to", () => {
+    // Prose against the notes: the comment must survive, but it is never what
+    // the code assertions above read.
+    expect(BOARD_NOTES).toMatch(/first_seen is OUR DISCOVERY DATE/i);
+    expect(BOARD_NOTES).toMatch(/2\.8-day median/);
     expect(BOARD_RAW).toMatch(/origin_basis/);
     // ...and the prose alone must not be able to satisfy the code rule.
     expect(BOARD_CODE).not.toMatch(/2\.8-day median/);

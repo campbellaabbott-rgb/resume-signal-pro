@@ -28,9 +28,11 @@
  * 100 roles, so the dark proxy fires on the unstamped fifty-row batch of B2
  * and on nothing else.
  */
+import { SUPABASE_DEFAULTS } from "./supabase-defaults";
+
 export const SEEN_AGAIN_SCHEMA = `
   SET TIME ZONE 'UTC';
-  CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+  ${SUPABASE_DEFAULTS}
   CREATE TABLE public.job_board_postings (
     id text PRIMARY KEY, source text, company_token text, category text NOT NULL DEFAULT 'other',
     posted_at timestamptz, effective_posted timestamptz, first_seen timestamptz NOT NULL DEFAULT now(),

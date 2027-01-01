@@ -140,7 +140,9 @@ function handTypedRuns(source: string): string[] {
  */
 function sourceIntroductions(source: string): string[] {
   const flat = code(source).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
-  const re = /official job boards? \(([^)]{0,220})\)/g;
+  // No length bound (was 220): with AppVault (2026-12-30) the whole carried list ran past it, and a window shorter
+  // than the list it must catch lets that very sentence through. [^)] still stops at the parenthesis.
+  const re = /official job boards? \(([^)]*)\)/g;
   return [...flat.matchAll(re)].map((m) => m[1]);
 }
 

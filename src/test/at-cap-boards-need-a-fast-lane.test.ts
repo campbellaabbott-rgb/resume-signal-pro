@@ -137,7 +137,7 @@ describe("at-cap boards need a fast lane", () => {
       .toMatch(/if \(deepLane && deepTokens\.has\(s\.token\)\) deepLane\.visited\+\+;/);
     // Written when the lane ran EVEN IF no cursor moved — "ran and selected
     // none" is precisely the state that has to be distinguishable.
-    expect(CODE).toMatch(/if \(deepCursorsDirty \|\| deepLane\) \{/);
+    expect(CODE).toMatch(/if \(deepCursorsDirty \|\| deepLane( \|\| wdParts\.touched\.size)?\) \{/);
     expect(CODE, "the lane's counters never reach the status bundle")
       .toMatch(/lane: \(\(\) => \{/);
   });
