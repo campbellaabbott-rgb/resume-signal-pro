@@ -55,7 +55,7 @@ import { DirectoryInsights } from "@/components/companies/DirectoryInsights";
 import { KnownEmployers } from "@/components/companies/KnownEmployers";
 import { CategoryRails } from "@/components/companies/CategoryRails";
 import { buildRails, railCandidates } from "@/components/companies/category-rails";
-import { WELL_KNOWN, type KnownCategory } from "@/components/companies/well-known";
+import { KNOWN_CATEGORIES, WELL_KNOWN, type KnownCategory } from "@/components/companies/well-known";
 import { DirectoryGlance } from "@/components/companies/DirectoryGlance";
 import { DirectoryTable } from "@/components/companies/DirectoryTable";
 import { CompanyLetterNav } from "@/components/companies/CompanyLetterNav";
@@ -113,6 +113,8 @@ export function companyLinkScope(c: { token: string; tokens?: string[] }): strin
 
 /** Well-known tiles shown first, and how many more each "show more" adds. */
 const KNOWN_FIRST = 12;
+/** The sector a link may open the well-known rail on (companies round 18: the company page's sector peers link here). */
+const SECTOR_PARAM = "sector";
 const KNOWN_STEP = 24;
 /** How long after a twice-failed read the page asks once more by itself. */
 const QUIET_RETRY_MS = 15_000;
@@ -191,6 +193,27 @@ export default function Companies() {
   // reader's own count (compare-model seedCompare).
   const [compareFromFacts, setCompareFromFacts] = useState<ReadonlySet<string>>(new Set());
   const [searchParams, setSearchParams] = useSearchParams();
+  // ?sector=<sector> (companies round 18): a company page's "See every
+  // well-known employer in <sector>" link opens the sector rail on that
+  // sector and brings the well-known employers into view. Anything else in
+  // the parameter is ignored.
+  // The parameter is dropped once applied (review L8), so choosing another
+  // sector or reloading does not bring it back; the scroll waits for the
+  // section, which mounts only once the list has loaded (review M1).
+  const sectorAsked = searchParams.get(SECTOR_PARAM);
+  const sectorScrollPending = useRef(false);
+  useEffect(() => {
+    if (!sectorAsked) return;
+    if ((KNOWN_CATEGORIES as readonly string[]).includes(sectorAsked)) {
+      setKnownCategory(sectorAsked as KnownCategory);
+      setKnownLimit(KNOWN_FIRST);
+      sectorScrollPending.current = true;
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete(SECTOR_PARAM);
+    setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sectorAsked]);
   // The comparison is written back to this tab's storage only once it has
   // been seeded from it: an empty first render must not erase it.
   const compareSeeded = useRef(false);
@@ -347,6 +370,14 @@ export default function Companies() {
   // asked for the tiles on screen and a few spare, so an entry skipped for
   // having no open role does not leave a hole.
   const showKnown = !field && !searching;
+  const knownMounted = showKnown && companies.length > 0;
+  useEffect(() => {
+    if (!sectorScrollPending.current || !knownMounted) return;
+    const el = document.getElementById("known-employers");
+    if (!el) return;
+    sectorScrollPending.current = false;
+    el.scrollIntoView?.({ block: "start" });
+  }, [knownMounted, knownCategory]);
   const knownPool = knownCategory ? WELL_KNOWN.filter((e) => e.category === knownCategory) : WELL_KNOWN;
   const knownCandidates = searching
     ? WELL_KNOWN.filter((e) => fold(e.name).includes(fold(query)))
