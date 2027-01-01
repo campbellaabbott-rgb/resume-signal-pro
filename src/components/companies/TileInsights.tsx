@@ -70,7 +70,7 @@ function Sparkline({ counts, label }: { counts: number[]; label: string }) {
   );
 }
 
-function Basis({ children, basis, className }: { children: ReactNode; basis: string; className?: string }) {
+function Basis({ children, basis, className, title }: { children: ReactNode; basis: string; className?: string; title?: string }) {
   const id = useId();
   return (
     <Tooltip>
@@ -78,6 +78,7 @@ function Basis({ children, basis, className }: { children: ReactNode; basis: str
         <button
           type="button"
           aria-describedby={id}
+          title={title}
           className={`rounded-sm text-left underline decoration-dotted decoration-border-strong underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11 ${className ?? ""}`}
         >
           {children}
@@ -215,7 +216,8 @@ export function TileInsights({ facts, stats = true, entryLink = null, trend = nu
               <li key={c.key} className="min-w-0" data-tile-stat={c.key}>
                 <Basis basis={c.basis} className="block w-full">
                   <span className="block text-sm font-semibold tabular-nums text-foreground">{c.value}</span>{" "}
-                  <span className="block truncate text-xs text-muted-foreground">{c.label}</span>
+                  {/* Two lines, never cut: "posted in 7 d…" hid what the figure counts (round 11). */}
+                  <span className="line-clamp-2 block text-xs leading-tight text-muted-foreground">{c.label}</span>
                 </Basis>
               </li>
             ))}
@@ -227,7 +229,7 @@ export function TileInsights({ facts, stats = true, entryLink = null, trend = nu
             {lines.map((l) => (
               l.key === "entry" && entryLink ? (
                 <li key={l.key} className="flex min-w-0 flex-wrap items-baseline gap-x-2" data-tile-line={l.key}>
-                  <Basis basis={l.basis} className="min-w-0 truncate">{l.text}</Basis>
+                  <Basis basis={l.basis} className="min-w-0 whitespace-normal">{l.text}</Basis>
                   <Link
                     to={entryLink.href}
                     className="shrink-0 rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11"
@@ -240,8 +242,11 @@ export function TileInsights({ facts, stats = true, entryLink = null, trend = nu
                   </Link>
                 </li>
               ) : (
-                <li key={l.key} className="min-w-0 truncate" data-tile-line={l.key}>
-                  <Basis basis={l.basis}>{l.text}</Basis>
+                // A LINE WITH A FIGURE WRAPS, NEVER CUTS (round 11): a clipped "$220K a yea" or
+                // "18 hr, 52 min" can state a wrong number. Only the places list, which has no
+                // figure, is held to two lines, with a visible ellipsis and the whole list on hover.
+                <li key={l.key} className="min-w-0" data-tile-line={l.key}>
+                  <Basis basis={l.basis} className={l.key === "places" ? "line-clamp-2 block max-w-full" : "whitespace-normal"} title={l.key === "places" ? l.text : undefined}>{l.text}</Basis>
                 </li>
               )
             ))}

@@ -29,6 +29,7 @@ import { DIRECTORY_READ_MAX, MOSTLY_SHARE, TILE_MIN_READ, isMost, rolesHref, typ
 import { CompanyLogo } from "./CompanyLogo";
 import { TileInsights } from "./TileInsights";
 import { RoleLinks, clickAttrs } from "./RoleLinks";
+import { TileActions } from "./TileActions";
 import { KNOWN_CATEGORIES, WELL_KNOWN, type KnownCategory } from "./well-known";
 
 /** A sector's name; each a literal key, so the shard test sees every one called. */
@@ -184,12 +185,20 @@ function KnownTileCard({ tile, facts, lang, eager, countedAt }: { tile: KnownTil
         </div>
       </div>
       {row.open !== null ? (
-        <p className="mt-4 flex items-baseline gap-1.5" data-known-open="">
-          <span className="text-3xl font-semibold leading-none tracking-tight tabular-nums text-foreground">{fmtCount(row.open, { lng: lang })}</span>{" "}
-          <span className="text-sm text-muted-foreground">
-            {tPlural(t, "companyProfile.directory.tileOpen", row.open, {}, "open role", "open roles")}
-          </span>
-        </p>
+        <div className="mt-4">
+          <p className="flex items-baseline gap-1.5" data-known-open="">
+            <span className="text-3xl font-semibold leading-none tracking-tight tabular-nums text-foreground">{fmtCount(row.open, { lng: lang })}</span>{" "}
+            <span className="text-sm text-muted-foreground">
+              {tPlural(t, "companyProfile.directory.tileOpen", row.open, {}, "open role", "open roles")}
+            </span>
+          </p>
+          {/* THE FIGURE AND ITS DATE TOGETHER (round 11): the time it was counted sits right under it. */}
+          {counted ? (
+            <p className="mt-1 whitespace-nowrap text-xs text-subtle-foreground" data-known-counted="">
+              {t("companyProfile.directory.countedShort", "Counted {{ago}}", { ago: fmtAgo(counted, { lng: lang }) })}
+            </p>
+          ) : null}
+        </div>
       ) : null}
       <TileInsights facts={read} trend={row.collided ? null : facts?.trend ?? null} entryLink={read ? { href: rolesHref(row.scope, { experience: "entry" }), company: row.name, attrs: clickAttrs(row.token, "roles", "known") } : null} />
       <div className="mt-auto pt-3">
@@ -200,11 +209,7 @@ function KnownTileCard({ tile, facts, lang, eager, countedAt }: { tile: KnownTil
           figure={row.open}
           compact
           countShown={row.open !== null}
-          aside={counted && row.open !== null ? (
-            <span className="whitespace-nowrap text-xs text-subtle-foreground" data-known-counted="">
-              {t("companyProfile.directory.countedShort", "Counted {{ago}}", { ago: fmtAgo(counted, { lng: lang }) })}
-            </span>
-          ) : null}
+          aside={<TileActions row={row} />}
         />
       </div>
     </li>

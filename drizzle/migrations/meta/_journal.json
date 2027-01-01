@@ -2269,6 +2269,41 @@
       "when": 1798730530779,
       "tag": "0323_a_title_that_says_non_remote_beats_a_location_that_says_remote",
       "breakpoints": true
+    },
+    {
+      "idx": 324,
+      "version": "7",
+      "when": 1798759654122,
+      "tag": "0324_a_saved_search_and_an_email_alert_can_pause_and_choose_their_rhythm",
+      "breakpoints": true
+    },
+    {
+      "idx": 325,
+      "version": "7",
+      "when": 1798759667480,
+      "tag": "0325_a_partner_credit_click_and_a_page_showing_a_board_are_counted_apart",
+      "breakpoints": true
+    },
+    {
+      "idx": 326,
+      "version": "7",
+      "when": 1798759696137,
+      "tag": "0326_self_posted_roles_and_projects_have_their_own_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 327,
+      "version": "7",
+      "when": 1798759985112,
+      "tag": "0327_a_closure_and_an_alert_say_what_kind_they_are",
+      "breakpoints": true
+    },
+    {
+      "idx": 328,
+      "version": "7",
+      "when": 1798759999571,
+      "tag": "0328_the_city_hub_pages_are_hub_landing_paths",
+      "breakpoints": true
     }
   ]
 }

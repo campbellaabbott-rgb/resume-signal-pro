@@ -9,7 +9,7 @@
  * heading, a list named by it and described by the rule, the rule behind a
  * real button, scroll buttons that are real buttons and do not move the page
  * on their own, a loading rail that draws placeholders and no link. Then the
- * page: the two featured rails (Startups hiring, Big employers hiring) come
+ * page: the two featured rails (Tech companies hiring, Big employers hiring) come
  * before the well-known tiles, each tile a link into /jobs, and the rails
  * leave with a search. Then the real editorial list and the nine languages.
  */
@@ -60,7 +60,7 @@ describe("the rules", () => {
     expect(new Set(RAILS.map((r) => r.id)).size).toBe(RAILS.length);
   });
 
-  it("Startups hiring: only the entries marked by hand, in the list's order, skipping one counted 0 or not counted", () => {
+  it("Tech companies hiring: only the entries marked by hand, in the list's order, skipping one counted 0 or not counted", () => {
     const es = [entry("Big", { tier: 1 }), entry("S1", { startup: true, category: "ai" }), entry("S2", { startup: true }), entry("S3", { startup: true }), entry("S4", { startup: true }), entry("S5", { startup: true })];
     const r = buildRails(input(es, { Big: 900, S1: 10, S2: 0, S3: 7, S4: 3 }));
     expect(members(r, "startups")).toEqual(["s1", "s3", "s4"]);
@@ -214,8 +214,8 @@ describe("the rail on screen", () => {
 
   it("a section named by its heading, a list named by it and described by its rule", () => {
     render(<MemoryRouter><CategoryRails rails={[readyRail("startups")]} featured /></MemoryRouter>);
-    const h = screen.getByRole("heading", { level: 2, name: "Startups hiring" });
-    const list = screen.getByRole("list", { name: "Startups hiring" });
+    const h = screen.getByRole("heading", { level: 2, name: "Tech companies hiring" });
+    const list = screen.getByRole("list", { name: "Tech companies hiring" });
     expect(list.getAttribute("aria-labelledby")).toBe(h.id);
     const desc = document.getElementById(list.getAttribute("aria-describedby")!)!;
     expect(desc.textContent).toContain("privately held, venture-backed, founded in 2010 or later");
@@ -232,7 +232,7 @@ describe("the rail on screen", () => {
 
   it("each tile is one link into /jobs, its name led by the visible words", () => {
     render(<MemoryRouter><CategoryRails rails={[readyRail("startups", 3)]} featured /></MemoryRouter>);
-    const links = within(screen.getByRole("list", { name: "Startups hiring" })).getAllByRole("link");
+    const links = within(screen.getByRole("list", { name: "Tech companies hiring" })).getAllByRole("link");
     expect(links).toHaveLength(3);
     expect(links[0].getAttribute("href")).toBe("/jobs?company=c0");
     expect(links[0].textContent).toMatch(/^See open roles \(Company 0\)/);
@@ -243,9 +243,9 @@ describe("the rail on screen", () => {
 
   it("scroll buttons are real buttons for the list, aria-disabled where there is nothing to scroll (focus kept), and move only on a press", () => {
     render(<MemoryRouter><CategoryRails rails={[readyRail("startups", 8)]} featured /></MemoryRouter>);
-    const list = screen.getByRole("list", { name: "Startups hiring" });
-    const back = screen.getByRole("button", { name: "Scroll “Startups hiring” back" }) as HTMLButtonElement;
-    const fwd = screen.getByRole("button", { name: "Scroll “Startups hiring” forward" }) as HTMLButtonElement;
+    const list = screen.getByRole("list", { name: "Tech companies hiring" });
+    const back = screen.getByRole("button", { name: "Scroll “Tech companies hiring” back" }) as HTMLButtonElement;
+    const fwd = screen.getByRole("button", { name: "Scroll “Tech companies hiring” forward" }) as HTMLButtonElement;
     expect(back.getAttribute("aria-controls")).toBe(list.id);
     expect(fwd.getAttribute("aria-controls")).toBe(list.id);
     // jsdom lays nothing out: nothing overflows, so both say so, yet stay focusable and do nothing.
@@ -275,7 +275,7 @@ describe("the rail on screen", () => {
 
   it("a loading rail draws placeholders, says it is busy, and links nowhere", () => {
     render(<MemoryRouter><CategoryRails rails={[{ ...readyRail("startups", 1), state: "loading" }]} featured /></MemoryRouter>);
-    const list = screen.getByRole("list", { name: "Startups hiring" });
+    const list = screen.getByRole("list", { name: "Tech companies hiring" });
     expect(list.getAttribute("aria-busy")).toBe("true");
     expect(list.querySelectorAll("[data-rail-loading]").length).toBeGreaterThan(0);
     expect(within(list).queryAllByRole("link")).toHaveLength(0);
@@ -285,7 +285,7 @@ describe("the rail on screen", () => {
     const { unmount } = render(<MemoryRouter><CategoryRails rails={[readyRail("startups"), readyRail("health"), readyRail("remote")]} featured={false} /></MemoryRouter>);
     expect(screen.getByRole("heading", { level: 2, name: "Browse by kind of employer" })).toBeTruthy();
     expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Health", "Mostly remote roles"]);
-    expect(screen.queryByText("Startups hiring")).toBeNull();
+    expect(screen.queryByText("Tech companies hiring")).toBeNull();
     unmount();
     const { container } = render(<MemoryRouter><CategoryRails rails={[]} featured /></MemoryRouter>);
     expect(container.innerHTML).toBe("");
@@ -414,7 +414,7 @@ describe("the rails on /companies", () => {
   beforeEach(() => { invoke.mockReset(); rpc.mockReset(); clearBoardBudgetRefusal(); resetDirectoryReaders(); });
   afterEach(() => { cleanup(); clearBoardBudgetRefusal(); });
 
-  it("Startups hiring and Big employers hiring lead, before the well-known tiles, each tile a /jobs search", async () => {
+  it("Tech companies hiring and Big employers hiring lead, before the well-known tiles, each tile a /jobs search", async () => {
     mount();
     await waitFor(() => expect(railTokens("startups")).toEqual(["sa", "sb", "sc"]), SLOW);
     await waitFor(() => expect(railTokens("big")).toEqual(["bigco", "megabank", "plainco"]), SLOW);
