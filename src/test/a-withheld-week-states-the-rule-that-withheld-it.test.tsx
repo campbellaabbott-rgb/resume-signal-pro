@@ -186,7 +186,9 @@ describe("every sentence that states the ceiling states the rule the verdict app
   it("the prerendered page, against its own mirror of the verdict and against the page's", () => {
     const { verdict, build } = loadSlice();
     const found = ceilingSentences(parse(build(payload(ROWS.slice(0, 4))).trends.html));
-    expect(found, "the crawler page printed no ceiling reason for a held week").toHaveLength(1);
+    // Two: the held headline week's reason, and the week-by-week table's
+    // caption, which states the same rule for every row (indexes round 3).
+    expect(found, "the crawler page printed no ceiling reason for a held week").toHaveLength(2);
     expect(found.flatMap((s) => disagreements(s, verdict))).toEqual([]);
     expect(found.flatMap((s) => disagreements(s, tsVerdict))).toEqual([]);
   });

@@ -31,6 +31,8 @@ vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, session
 
 import GhostJobIndex, { CLOSURE_COUNT_IS, auditAgeHours, ghostStatsStamp } from "../pages/GhostJobIndex";
 import HiringTrends, { trendsStamp } from "../pages/HiringTrends";
+// /hiring-trends prints its stamp in UTC, as its weeks are (indexes round 3).
+import { utcMinute } from "@/lib/ghost-answer";
 import PayTransparencyIndex from "../pages/PayTransparencyIndex";
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -151,7 +153,7 @@ describe("/hiring-trends (S14X-160)", () => {
     const at = iso(2 * HOUR);
     mount({ computed_at: at, stale_parts: ["hiring_trends", "entry_stats"], hiring_trends: WEEKS, trending_categories: [] });
     await waitFor(() => expect(document.querySelector("[data-trends-as-of]")).not.toBeNull());
-    expect(body()).toContain(`Figures as of ${stampText(at)} — carried forward: the latest hourly recomputation could not finish the weekly counts, so those are from an earlier run`);
+    expect(body()).toContain(`Figures as of ${utcMinute(at)} — carried forward: the latest hourly recomputation could not finish the weekly counts, so those are from an earlier run`);
     expect(body()).not.toContain("entry_stats");
   });
 
