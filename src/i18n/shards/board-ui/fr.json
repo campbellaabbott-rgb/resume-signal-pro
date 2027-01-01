@@ -44,6 +44,25 @@
     "applyUndo": "Je n'ai pas postulé",
     "applyUndone": "Annulé. Votre suivi est comme avant.",
     "applyUndoFailed": "Impossible d'annuler. Vérifiez le statut de cette offre dans votre compte.",
-    "trySimilarSearch": "Essayez une recherche proche : « {{q}} » — {{n}} offres"
+    "trySimilarSearch": "Essayez une recherche proche : « {{q}} » — {{n}} offres",
+    "answer": {
+      "companyFieldsBoard": "Sur ce tableau, postes ouverts par domaine (lu le {{date}}) : {{list}}.",
+      "companyFieldsSystem": "Dans tout le système de recrutement auquel appartient ce tableau, postes ouverts par domaine (lu le {{date}}) : {{list}}.",
+      "companyCountries": "Par pays, dans la même lecture : {{list}}.",
+      "companyModes": "Sur les {{read}} postes ouverts datés les plus récents lus le {{date}}, le tableau en lit {{remote}} comme à distance, {{hybrid}} comme hybrides et {{onsite}} comme sur site ; {{unstated}} n'indiquent aucun mode de travail.",
+      "companyPay": "{{pay}} de ces {{read}} indiquent une rémunération.",
+      "companyEntry": "{{entry}} d'entre eux sont des postes de début de carrière selon notre propre lecture du texte de l'offre, pas une étiquette de l'employeur.",
+      "postingClosed": "N'est plus publiée : le flux de l'employeur a cessé d'afficher cette offre le {{date}}.",
+      "postingOpen": "Ouverte sur le système de recrutement de l'employeur lors de la création de cette page, le {{date}}.",
+      "postingRead": "Le tableau a lu cette offre pour la dernière fois dans le flux de l'employeur le {{date}}.",
+      "postingChecked": "Vérifiée auprès du tableau lors de la création de cette page, le {{date}}.",
+      "postingMode": "Mode de travail, tel que le tableau l'a lu dans l'offre : {{mode}}.",
+      "postingSystem": "Publiée sur {{system}}, le système de recrutement de l'employeur ; la candidature se fait là-bas.",
+      "postingMore": "Le tableau liste {{n}} postes ouverts chez cet employeur, comptés le {{date}}.",
+      "readingsNote": "Le décompte propre du tableau, affiché sur la page d'accueil et le tableau d'offres, était de {{boardOpen}} postes ouverts au {{boardAt}} ; les {{ownOpen}} de cette page ont été mesurés le {{ownAt}}. Ce sont des lectures distinctes du tableau, chacune comptée à son heure par sa propre requête, et chaque chiffre de cette page est calculé sur la lecture de cette page.",
+      "modeRemote": "à distance",
+      "modeHybrid": "hybride",
+      "modeOnsite": "sur site"
+    }
   }
 }

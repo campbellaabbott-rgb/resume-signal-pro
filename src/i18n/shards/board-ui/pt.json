@@ -44,6 +44,25 @@
     "applyUndo": "Não me candidatei",
     "applyUndone": "Desfeito. Seu acompanhamento está como antes.",
     "applyUndoFailed": "Não foi possível desfazer. Confira o status desta vaga na sua conta.",
-    "trySimilarSearch": "Experimente uma busca parecida: “{{q}}” — {{n}} ofertas"
+    "trySimilarSearch": "Experimente uma busca parecida: “{{q}}” — {{n}} ofertas",
+    "answer": {
+      "companyFieldsBoard": "Neste quadro, vagas abertas por área (lido em {{date}}): {{list}}.",
+      "companyFieldsSystem": "Em todo o sistema de recrutamento a que este quadro pertence, vagas abertas por área (lido em {{date}}): {{list}}.",
+      "companyCountries": "Por país, na mesma leitura: {{list}}.",
+      "companyModes": "Das {{read}} vagas abertas datadas mais recentes que lemos em {{date}}, o quadro lê {{remote}} como remotas, {{hybrid}} como híbridas e {{onsite}} como presenciais; {{unstated}} não informam o modelo de trabalho.",
+      "companyPay": "{{pay}} dessas {{read}} informam a remuneração.",
+      "companyEntry": "{{entry}} delas são de início de carreira pela nossa própria leitura do texto da vaga, não um rótulo do empregador.",
+      "postingClosed": "Não está mais listada: o feed do empregador deixou de mostrar esta vaga em {{date}}.",
+      "postingOpen": "Aberta no próprio sistema de recrutamento do empregador quando esta página foi criada, em {{date}}.",
+      "postingRead": "O quadro leu esta vaga pela última vez no feed do empregador em {{date}}.",
+      "postingChecked": "Conferida com o quadro quando esta página foi criada, em {{date}}.",
+      "postingMode": "Modelo de trabalho, como o quadro o leu na vaga: {{mode}}.",
+      "postingSystem": "Listada em {{system}}, o próprio sistema de recrutamento do empregador; a candidatura acontece lá.",
+      "postingMore": "O quadro lista {{n}} vagas abertas deste empregador, contadas em {{date}}.",
+      "readingsNote": "A contagem do próprio quadro, mostrada na página inicial e no quadro de vagas, era de {{boardOpen}} vagas abertas em {{boardAt}}; as {{ownOpen}} desta página foram medidas em {{ownAt}}. São leituras separadas do quadro, cada uma contada no seu momento pela sua própria consulta, e cada número desta página é calculado sobre a leitura desta página.",
+      "modeRemote": "remoto",
+      "modeHybrid": "híbrido",
+      "modeOnsite": "presencial"
+    }
   }
 }

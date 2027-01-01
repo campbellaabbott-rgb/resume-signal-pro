@@ -1270,6 +1270,44 @@ export async function readCompanyIntel({ tokens, fetchIntel, deadlineMs = 90_000
 }
 
 /**
+ * THE NEWEST ROLES' MIX FOR THE COMPANY PAGES' OPENING ANSWER (SEO + GEO round
+ * 52): get_company_directory_facts in batches of at most
+ * DIRECTORY_FACTS_BATCH boards (the reader's own p_tokens[1:60] cap), one
+ * batch at a time, never one call per board. It is a PostgREST read, not a
+ * job-board call: it spends nothing from BAKE_BOARD_CALL_BUDGET or the
+ * board's build cap. Its cost, from the reader's own limits (2027-01-01): it
+ * reads at most 400 index-ordered rows a board (60 boards = at most 24,000
+ * rows) under its own 8-second statement timeout, so ~500 pages are 9 calls;
+ * the phase stops at `deadlineMs` or after `maxFailRun` failed batches, and
+ * every board left unread prints no split (our side, never the employer's).
+ * `fetchFacts(tokens)` answers the parsed rows, or null.
+ */
+export const DIRECTORY_FACTS_BATCH = 60;
+export async function readDirectoryFacts({ tokens, fetchFacts, deadlineMs = 45_000, maxFailRun = 2, batch = DIRECTORY_FACTS_BATCH, now = Date.now }) {
+  const asked = [...new Set((tokens ?? []).filter((t) => typeof t === "string" && t))];
+  const size = Math.max(1, Math.min(DIRECTORY_FACTS_BATCH, batch));
+  const rowsOf = new Map();
+  const deadline = now() + deadlineMs;
+  let failRun = 0;
+  let calls = 0;
+  let skipped = 0;
+  for (let i = 0; i < asked.length; i += size) {
+    if (now() > deadline || failRun >= maxFailRun) { skipped = asked.length - i; break; }
+    const chunk = asked.slice(i, i + size);
+    calls++;
+    try {
+      const rows = await fetchFacts(chunk);
+      if (!Array.isArray(rows)) { failRun++; continue; }
+      failRun = 0;
+      const want = new Set(chunk);
+      // A row answers only for its own token, and only for one this batch asked.
+      for (const r of rows) if (r && typeof r.company_token === "string" && want.has(r.company_token)) rowsOf.set(r.company_token, r);
+    } catch { failRun++; }
+  }
+  return { rowsOf, calls, skipped, asked: asked.length };
+}
+
+/**
  * THE GROWTH READ FOR THE EMPLOYER PAGES' "IS {X} HIRING?" LINE (SEO audit
  * 2026-11-28, upgrade 7): ONE batched get_company_growth call over every
  * lander token, never one per token, taken from the bake's board-call
@@ -1672,7 +1710,7 @@ export function landerPayHtml(pay, { openN = null, readOn = null, esc, copy = LA
             <p>${esc(C.payBasis)}</p>`;
 }
 
-export function companyLanderPage({ token, name, primaryToken, robots = null, canonicalTo = null, openN, countedOn = null, intelOn = null, facts, openings = [], openingsAt = null, vendor = null, boards = 1, nameShared = false, collision = null, boardCompanies, site, esc, possessive, fmt, href: hrefOf, kind = "employer", copy = LANDER_KIND_COPY, hiringLine = null }) {
+export function companyLanderPage({ token, name, primaryToken, robots = null, canonicalTo = null, openN, countedOn = null, intelOn = null, facts, openings = [], openingsAt = null, vendor = null, boards = 1, nameShared = false, collision = null, boardCompanies, site, esc, possessive, fmt, href: hrefOf, kind = "employer", copy = LANDER_KIND_COPY, hiringLine = null, answer = null }) {
   const C = { ...LANDER_KIND_COPY, ...(copy ?? {}) };
   const nm = name;
   const isPrimary = primaryToken === token;
@@ -1720,6 +1758,16 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
   // sentence only when this token's own reading grew or stayed under the bar.
   // An employer's own board only: never the federal listing site, an agency's
   // clients' roles, or a name two hiring systems share.
+  // THE PAGE'S OPENING ANSWER (SEO + GEO round 52): the paragraph
+  // src/lib/answers/company-answer.ts builds from this bake's own dated reads
+  // (the field and country counts, the newest roles' work-mode split, how
+  // many state pay), the same sentences the React page prints for a person
+  // (src/components/answers/CompanyAnswer.tsx). An employer's own board only,
+  // as the hiring line: never the federal listing site, an agency's clients'
+  // roles, or a name two hiring systems share.
+  const openingAnswerHtml = !usajobs && !agency && !collided && typeof answer === "string" && answer.trim()
+    ? `<p data-company-answer="">${esc(answer.trim())}</p>`
+    : "";
   const answerHtml = !usajobs && !agency && !collided && hasN && typeof hiringLine === "string" && hiringLine.trim()
     ? `<h2>Is ${esc(nm)} hiring?</h2>
             <p data-hiring-line="">${esc(hiringLine.trim())}</p>`
@@ -1929,7 +1977,8 @@ export function companyLanderPage({ token, name, primaryToken, robots = null, ca
     description,
     content: `
             ${breadcrumbNavHtml(trail, esc)}
-            ${lead}
+            ${lead}${openingAnswerHtml ? `
+            ${openingAnswerHtml}` : ""}
             ${factsHtml}
             <p><a href="${href}">${browse}</a> — filter by role, location, experience, and remote, and check any posting against your resume with the <a href="/resume-checker">free resume scan</a> before you spend an application on it.</p>
             <p>See <a href="/jobs">the full job board</a>${boardCompanies ? ` for openings across ${fmt(boardCompanies)} company job boards with roles open${countedOn ? ` (counted ${esc(countedOn)})` : " when this page was built"}` : ""}.</p>
