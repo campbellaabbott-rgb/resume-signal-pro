@@ -341,7 +341,6 @@
       "floorPooled_many": "Parte baja típica del rango salarial indicado: {{amount}} · mediana de {{m}} ofertas en {{currency}} en todo el sistema de contratación de esta empresa",
       "floorPooled_other": "Parte baja típica del rango salarial indicado: {{amount}} · mediana de {{m}} ofertas en {{currency}} en todo el sistema de contratación de esta empresa",
       "read": "leído el {{date}}",
-      "stated": "Salario indicado en {{k}} de {{n}} ofertas",
       "title": "Salario",
       "statedNewest": "Salario indicado en {{k}} de sus {{n}} puestos abiertos fechados más recientes, leído {{ago}}.",
       "statedNewestBoards": "Salario indicado en {{k}} de los {{n}} puestos abiertos fechados más recientes de sus {{boards}} portales, leído {{ago}}."

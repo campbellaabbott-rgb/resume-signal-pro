@@ -341,7 +341,6 @@
       "floorPooled_many": "Bas habituel de la fourchette de salaire indiquée : {{amount}} · médiane sur {{m}} offres en {{currency}} sur tout le système de recrutement de cet employeur",
       "floorPooled_other": "Bas habituel de la fourchette de salaire indiquée : {{amount}} · médiane sur {{m}} offres en {{currency}} sur tout le système de recrutement de cet employeur",
       "read": "lu le {{date}}",
-      "stated": "Salaire indiqué dans {{k}} offres sur {{n}}",
       "title": "Salaire",
       "statedNewest": "Salaire indiqué sur {{k}} de ses {{n}} postes ouverts datés les plus récents, lu {{ago}}.",
       "statedNewestBoards": "Salaire indiqué sur {{k}} des {{n}} postes ouverts datés les plus récents de ses {{boards}} sites d'offres, lu {{ago}}."

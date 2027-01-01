@@ -341,7 +341,6 @@
       "floorPooled_many": "Base típica da faixa salarial indicada: {{amount}} · mediana de {{m}} anúncios em {{currency}} em todo o sistema de recrutamento desta empresa",
       "floorPooled_other": "Base típica da faixa salarial indicada: {{amount}} · mediana de {{m}} anúncios em {{currency}} em todo o sistema de recrutamento desta empresa",
       "read": "lido a {{date}}",
-      "stated": "Salário indicado em {{k}} de {{n}} anúncios",
       "title": "Salário",
       "statedNewest": "Salário informado em {{k}} das {{n}} vagas abertas datadas mais recentes, lido {{ago}}.",
       "statedNewestBoards": "Salário informado em {{k}} das {{n}} vagas abertas datadas mais recentes nos seus {{boards}} portais, lido {{ago}}."

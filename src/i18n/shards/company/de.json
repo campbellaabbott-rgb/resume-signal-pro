@@ -321,7 +321,6 @@
       "floorPooled_one": "Typisches unteres Ende der angegebenen Gehaltsspanne: {{amount}} · Median über {{m}} Anzeige in {{currency}} im gesamten Bewerbungssystem dieses Arbeitgebers",
       "floorPooled_other": "Typisches unteres Ende der angegebenen Gehaltsspanne: {{amount}} · Median über {{m}} Anzeigen in {{currency}} im gesamten Bewerbungssystem dieses Arbeitgebers",
       "read": "gelesen am {{date}}",
-      "stated": "Gehalt angegeben in {{k}} von {{n}} Anzeigen",
       "title": "Gehalt",
       "statedNewest": "Gehalt genannt bei {{k}} seiner {{n}} neuesten datierten offenen Stellen, gelesen {{ago}}.",
       "statedNewestBoards": "Gehalt genannt bei {{k}} der {{n}} neuesten datierten offenen Stellen auf seinen {{boards}} Boards, gelesen {{ago}}."

@@ -321,7 +321,6 @@
       "floorPooled_one": "Karaniwang pinakamababa sa nakasaad na saklaw ng sahod: {{amount}} · median sa {{m}} posting na {{currency}} sa buong hiring system ng employer na ito",
       "floorPooled_other": "Karaniwang pinakamababa sa nakasaad na saklaw ng sahod: {{amount}} · median sa {{m}} posting na {{currency}} sa buong hiring system ng employer na ito",
       "read": "nabasa noong {{date}}",
-      "stated": "May sahod sa {{k}} sa {{n}} posting",
       "title": "Sahod",
       "statedNewest": "May nakasaad na sahod sa {{k}} sa {{n}} pinakabagong may-petsang bukas na role nito, binasa {{ago}}.",
       "statedNewestBoards": "May nakasaad na sahod sa {{k}} sa {{n}} pinakabagong may-petsang bukas na role sa {{boards}} board nito, binasa {{ago}}."
