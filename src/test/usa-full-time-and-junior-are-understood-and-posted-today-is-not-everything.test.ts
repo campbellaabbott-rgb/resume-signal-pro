@@ -43,12 +43,18 @@ describe("the values a model types reach the board as the board's own", () => {
     expect(r.text).toMatch(/full_time, part_time, contract, temporary, internship/);
     expect(metered()).toBe(0);
   });
-  it("a category named in words, four categories and a made-up vendor are refused", async () => {
-    expect((await call({ query: "nurse", category: "Software Engineering" })).isError).toBe(true);
+  it("a category named in words is read as the board's own; four categories and a made-up vendor are refused", async () => {
+    // The connector reads a near-miss value as the nearest real one and says so
+    // (an-agent-s-near-miss-argument-values-are-read-as-the-nearest-real-value.test.ts).
+    // The answer opens with that note, so it is read raw here rather than as JSON.
+    const words = await m.call({ query: "nurse", category: "Software Engineering" });
+    expect(words.isError).toBe(false);
+    expect(words.text).toContain('category "Software Engineering" was read as "engineering"');
+    expect(m.boardCalls[0]).toMatchObject({ category: "engineering" });
     const four = await call({ query: "nurse", category: "engineering,data,design,sales" });
     expect(four.isError).toBe(true);
     expect((await call({ query: "nurse", vendor: "made_up" })).isError).toBe(true);
-    expect(metered()).toBe(0);
+    expect(m.boardCalls).toHaveLength(1);
   });
   it("maxAgeDays 0 is refused naming postedAfter; null is no filter; 1 is sent", async () => {
     const zero = await call({ query: "nurse", maxAgeDays: 0 });

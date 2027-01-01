@@ -14,6 +14,9 @@ import NotFound from "./NotFound";
 import { supabase } from "@/integrations/supabase/client";
 import { VENDORS, atsGuideCountSentence } from "@/data/ats-vendors";
 import { SCAN_CHECK_COUNT } from "@/config/scan-checks";
+import { VENDOR_CHECK_SYSTEMS } from "@/config/score-method";
+import { REPORT_CACHE_DAYS } from "@/lib/resume-retention";
+import { andList } from "@/lib/home/stamps";
 
 const rpc = (fn: string) =>
   (supabase as unknown as { rpc: (f: string) => Promise<{ data: unknown }> }).rpc(fn);
@@ -67,12 +70,13 @@ export default function AtsVendorGuide() {
       <main className="pt-20 pb-20">
         <div className="container max-w-3xl">
           <nav className="text-xs text-muted-foreground mb-4">
-            <Link to="/" className="hover:text-foreground">Home</Link> / <span className="text-foreground">ATS guides</span> / <span className="text-foreground">{data.name}</span>
+            <Link to="/" className="hover:text-foreground">Home</Link> / <span className="text-foreground">{data.name}</span>
           </nav>
           <h1 className="text-3xl md:text-4xl font-bold mb-3">{data.headline}</h1>
           <p className="text-muted-foreground mb-8">
-            These are the documented parsing behaviors our scanner tests every resume against — not speculation.
-            The free scan below runs these exact checks on your file.
+            These are documented parsing behaviors of {data.name}, so you know what to check. Our free scan checks
+            your own file for the layout problems a parser trips on: multiple columns and tables (on a PDF upload),
+            tab-aligned text, symbol bullets, very long lines and non-standard section headings.
           </p>
           {countLine && (
             <p className="text-sm text-muted-foreground mb-8" data-ats-count={data.source}>{countLine}</p>
@@ -98,8 +102,8 @@ export default function AtsVendorGuide() {
           <section className="rounded-2xl border-2 border-primary bg-card p-6 text-center">
             <h2 className="text-xl font-bold mb-2">Test your resume against {data.name} — free</h2>
             <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
-              Our free scan checks your actual file against {data.name}'s parsing behaviors (and Workday, Greenhouse,
-              Lever, and iCIMS) as part of its {SCAN_CHECK_COUNT}-point scan. No signup; your resume is deleted within 7 days.
+              Our free scan checks your actual file as part of its {SCAN_CHECK_COUNT}-point scan, including formatting
+              checks for {andList(VENDOR_CHECK_SYSTEMS, "en")}. No signup; your resume is deleted within {REPORT_CACHE_DAYS} days.
             </p>
             <Link to="/resume-checker" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors">
               Run the free check <ArrowRight className="w-4 h-4" />

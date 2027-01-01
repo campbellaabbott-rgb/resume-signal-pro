@@ -61,7 +61,7 @@
     "noSignup": "Sem registo necessário",
     "worksWithAny": "Funciona com qualquer currículo",
     "actionableFixes": "Correções práticas incluídas",
-    "private": "100% privado",
+    "private": "Nunca vendido · apagado em até {{days}} dias",
     "headline": {
       "get": "O quadro de vagas com",
       "recruiterGrade": "vagas ao vivo direto dos sistemas de contratação dos empregadores",
@@ -70,7 +70,7 @@
     "description": "Carregue o seu currículo e receba reescritas otimizadas para ATS, alertas de red flags e melhorias de palavras‑chave — como recrutadores realmente avaliam currículos.",
     "benefits": {
       "seniorRoles": "Criado para perfis sénior, gestores e cargos competitivos",
-      "atsCompatible": "Funciona em todos os ATS (Workday, Greenhouse, Lever e 50+ mais)",
+      "atsCompatible": "Formatação verificada para {{vendors}}",
       "oneTime": "Pagamento único (nunca renova automaticamente)",
       "private": "Análise gratuita: o seu currículo é apagado no prazo de 7 dias e nunca é vendido"
     },
@@ -85,8 +85,8 @@
       "countries": "Países"
     },
     "chips": {
-      "scan": "Análise em 30 segundos",
-      "private": "100% privado",
+      "scan": "Resultados em até {{seconds}} segundos",
+      "private": "Nunca vendido · apagado em até {{days}} dias",
       "fixes": "Correções instantâneas"
     },
     "testimonial": "\"Este é um produto maravilhoso. Acabei de experimentar as funcionalidades gratuitas e posso dizer com confiança que vai ser um grande sucesso.\"",
@@ -122,11 +122,11 @@
       "recentActivityText": "verificaram o currículo na última hora"
     },
     "ultraCompactDescription": "Reescritas otimizadas para ATS • Alertas de sinais de risco • Melhorias de palavras-chave",
-    "worksOnAllAts": "Funciona com todos os ATS",
+    "worksOnAllAts": "Formatação verificada para {{n}} ATS",
     "atsExplainerToggle": "Grandes empregadores filtram currículos com software ATS antes de um humano lê-los",
     "atsExplainerBoldLead": "ATS (Sistemas de Rastreamento de Candidatos)",
     "atsExplainerRest": "transformam seu currículo em um banco de dados que os recrutadores pesquisam. Raramente rejeitam automaticamente — o risco real é um parsing ruim ou palavras-chave ausentes tornarem você inencontrável.",
-    "atsExplainerSystems": "Analisamos com base em Workday, Greenhouse, Lever, Taleo, iCIMS e mais de 50 outros sistemas.",
+    "atsExplainerSystems": "Verificamos a formatação para {{vendors}}.",
     "seeMethodology": "Ver a nossa metodologia",
     "packagesTeaserPrefix": "Precisa de mais do que uma verificação?",
     "packagesTeaserHighlight": "Explore os Pacotes de Currículo",
@@ -176,6 +176,7 @@
       "methodology": "Metodologia",
       "dataApi": "Dados de contratação e API",
       "agents": "Conecte seu agente",
+      "docs": "Documentação para desenvolvedores",
       "payTransparency": "Índice de transparência salarial",
       "ghostJobIndex": "Índice de vagas fantasmas",
       "hiringTrends": "Tendências semanais de contratação",
@@ -183,8 +184,15 @@
       "atsBenchmarks": "Referências de pontuação ATS",
       "cvStandards": "Padrões de currículo por país",
       "affiliates": "Afiliados",
-      "about": "Sobre"
-    }
+      "about": "Sobre",
+      "remoteJobs": "Vagas remotas",
+      "entryLevelJobs": "Vagas de nível inicial",
+      "partTimeJobs": "Vagas de meio período",
+      "secondChanceJobs": "Empregadores de segunda chance",
+      "esResumeChecker": "Revisar currículum gratis (en español)"
+    },
+    "jobsByType": "Vagas por tipo",
+    "jobsByCity": "Vagas por cidade"
   },
   "howItWorks": {
     "badge": "Análise com IA",
@@ -234,7 +242,7 @@
     "footer": {
       "realAi": "Análise IA real",
       "results": "Resultados em até {{seconds}} segundos",
-      "private": "100% privado"
+      "private": "Nunca vendido · apagado em até {{days}} dias"
     }
   },
   "tieredPricing": {
@@ -442,16 +450,12 @@
         "question": "Armazenam os dados do meu currículo?",
         "answer": "Apenas por pouco tempo, e com prazo. Quando carrega ou cola um currículo, o texto é guardado durante 24 horas para que um pagamento o possa usar, e depois apagado. O seu relatório gratuito, que cita linhas do seu currículo, é guardado durante 7 dias para que uma nova análise do mesmo ficheiro com a mesma vaga receba o mesmo relatório, e depois apagado. Uma análise paga fica atrás da sua ligação privada durante 90 dias, a menos que a apague antes. Só guardamos um currículo durante mais tempo quando nos pede: uma versão que guarda na sua conta, o currículo que define para a correspondência de vagas ou um CV que entregou ao nosso agente de candidaturas antes de ele ser desligado. Nunca o vendemos. A nossa página de Confiança lista cada cópia e o respetivo prazo."
       },
-      "vsChatGPT": {
-        "question": "Porque é isto melhor que o ChatGPT ou modelos de currículo?",
-        "answer": "O Resume Booster é construído especificamente para otimização ATS com um sistema de pontuação ponderado de 5 categorias, 14 modelos específicos por indústria e feedback calibrado por recrutadores. Ao contrário do ChatGPT, obtém uma saída estruturada consistente de 10 secções sem engenharia de prompts. Ao contrário dos modelos, fornecemos reescritas personalizadas, análise do LinkedIn e alinhamento com descrições de emprego. O seu currículo nunca é usado para treino, e a análise gratuita apaga-o no prazo de 7 dias."
-      },
       "bringYourAgent": {
         "question": "O meu próprio agente de IA pode usar isto?",
         "answer": "Sim, de graça. Conecte o Resume Booster ao Claude, ao ChatGPT ou ao Claude Code, e a sua IA pode buscar no quadro, ler as vagas por completo e ajudar você a se candidatar no site do empregador; ler o quadro não exige chave nem conta. A sua IA faz o rascunho e você decide: nunca enviamos uma candidatura por você. Cada vaga e cada busca no quadro tem um controle que copia um prompt para a sua IA, e a configuração de cada app está em /agents."
       },
       "howLongBound": {
-        "answer": "Normalmente um ou dois minutos após o pagamento, e no máximo alguns minutos. Abre na página para onde a Stripe o devolve, e a ligação privada que lhe enviamos por e-mail guarda-a durante 90 dias.",
+        "answer": "Ela abre na página para onde a Stripe leva você depois do pagamento, e o link privado que enviamos por e-mail a mantém disponível por {{paidDays}} dias.",
         "question": "Quanto tempo demora a análise?"
       },
       "subscriptionLine": {
@@ -461,7 +465,7 @@
         "answer": "Existem as duas opções, e é você quem escolhe. A Análise completa de ${{price}} é um pagamento único que nunca se renova. À parte, existe um plano mensal opcional, o Pro a ${{proPrice}}/mês: {{proSummary}}. Renova-se todos os meses até cancelar. A análise do currículo, o quadro de empregos e a ligação da sua própria IA continuam gratuitos em qualquer caso. Nada mais o passa automaticamente para um plano superior."
       },
       "vsChatGPTTrue": {
-        "answer": "O {{name}} pontua o seu currículo como os sistemas de gestão de candidaturas o leem, com uma pontuação ponderada em 5 categorias, 14 modelos por setor e feedback calibrado com recrutadores. Ao contrário do ChatGPT, obtém sempre o mesmo relatório estruturado, sem escrever nenhum prompt. Ao contrário dos modelos, obtém reescritas dos seus próprios tópicos e alinhamento com a descrição de funções. Não treinamos modelos de IA com o seu currículo, e a análise gratuita elimina-o no prazo de 7 dias.",
+        "answer": "O {{name}} pontua seu currículo do jeito que os sistemas de recrutamento (ATS) o leem, com uma pontuação em quatro partes (palavras-chave, formato, impacto e conteúdo), verificações para {{industries}} setores e feedback escrito do ponto de vista de um recrutador. Diferente do ChatGPT, você recebe sempre o mesmo relatório estruturado, sem precisar escrever nenhum prompt. Diferente dos modelos, você recebe reescritas dos seus próprios tópicos e alinhamento com a descrição da vaga. Não treinamos modelos de IA com o seu currículo, e a análise gratuita o apaga em até {{days}} dias.",
         "question": "Porque é melhor do que o ChatGPT ou modelos de currículo?"
       },
       "whatDoIGetNamed": {
@@ -484,8 +488,8 @@
     "free": "Grátis",
     "ctaText": "Experimente Agora",
     "features": {
-      "atsScoring": "Pontuação ATS de 5 Categorias",
-      "industryTemplates": "14 Modelos Específicos por Indústria",
+      "atsScoring": "Pontuação em quatro partes com detalhamento",
+      "industryTemplates": "Verificações para {{n}} setores",
       "consistentOutput": "Saída Estruturada Consistente",
       "linkedinAnalysis": "Análise do Perfil LinkedIn",
       "jobAlignment": "Alinhamento com Descrição de Emprego",
@@ -810,7 +814,7 @@
       },
       "ats": {
         "label": "Simulação ATS em curso",
-        "description": "A testar contra 50+ sistemas ATS"
+        "description": "Verificando como os leitores de ATS leem seu arquivo"
       },
       "keywords": {
         "label": "A analisar palavras-chave",
@@ -818,7 +822,7 @@
       },
       "scoring": {
         "label": "Pontuação e benchmark",
-        "description": "A comparar com os melhores candidatos"
+        "description": "Comparando sua pontuação com análises reais"
       },
       "ai": {
         "label": "Análise IA profunda",
@@ -830,11 +834,9 @@
       }
     },
     "tips": {
-      "numbers": "💡 Dica: Currículos com números recebem 40% mais respostas",
+      "numbers": "💡 Dica: recrutadores procuram números. Inclua-os onde forem verdadeiros",
       "atsReject": "📊 Grandes empregadores filtram currículos com software ATS antes de um humano lê-los",
-      "keywords": "🎯 Palavras-chave direcionadas aumentam a taxa de correspondência em 3x",
-      "actionVerbs": "⚡ Verbos de ação como 'impulsionei' e 'lancei' superam 'geri' e 'ajudei'",
-      "placement": "🔑 A maioria dos ATS valoriza mais as palavras-chave no primeiro terço"
+      "actionVerbs": "⚡ Verbos de ação como 'impulsionei' e 'lancei' superam 'geri' e 'ajudei'"
     }
   },
   "lockedInsight": {
@@ -2339,7 +2341,7 @@
     "analysisCompleteWithLinkedIn": "Análise concluída + LinkedIn",
     "fullProfileBreakdown": "A sua análise de perfil completa",
     "resumeBreakdown": "A sua análise de currículo",
-    "heroSubtitle": "Eis o que encontrámos e como corrigir. Aplique estas alterações para aumentar as suas hipóteses de entrevista.",
+    "heroSubtitle": "Veja o que encontramos e como corrigir.",
     "experienceLevel": "Nível {{level}}",
     "linkedInIncluded": "LinkedIn incluído",
     "jdMatchPercent": "{{score}}% de correspondência com a vaga",
@@ -2489,8 +2491,8 @@
     "actionPlanTip": "Dica: conclua estas tarefas por ordem. Cada uma baseia-se na anterior para maximizar o impacto do seu currículo.",
     "analysisProcessing": "A processar análise",
     "analysisProcessingDescription": "Não foi possível extrair recomendações detalhadas do seu currículo. Isto pode acontecer se o formato do currículo for inusual ou se tiver ocorrido um problema durante o processamento.",
-    "bottomCta": "Aplique estas alterações ao seu currículo e veja a sua taxa de entrevistas melhorar!",
-    "bottomCtaWithLinkedIn": "Aplique estas alterações ao seu currículo e perfil LinkedIn e veja a sua taxa de entrevistas melhorar!",
+    "bottomCta": "Aplique estas mudanças no seu currículo e depois faça uma nova análise para conferir.",
+    "bottomCtaWithLinkedIn": "Aplique estas mudanças no seu currículo e no seu perfil do LinkedIn e depois faça uma nova análise para conferir.",
     "analysisSaved": "Esta análise fica salva por {{analysisDays}} dias e depois é excluída. Baixe-a em PDF para guardar a sua própria cópia.",
     "pageCount_many": "{{count}} páginas",
     "enum": {
@@ -2827,8 +2829,8 @@
     "transparentScoringTitle": "Pontuação de IA transparente",
     "transparentScoringSubtitle": "Acreditamos em total transparência. Veja exatamente como a nossa IA analisa currículos, que fatores consideramos e como as pontuações são calculadas.",
     "viewMethodology": "Ver a nossa metodologia",
-    "realResultsTitle": "Resultados reais, melhorias reais",
-    "realResultsSubtitle": "Veja como a nossa IA transforma tópicos vagos em conquistas poderosas e quantificadas.",
+    "realResultsTitle": "Como fica uma reescrita",
+    "realResultsSubtitle": "Três exemplos inventados do tipo de reescrita que a análise sugere. Os números são fictícios: coloque apenas números que sejam verdadeiros para você.",
     "trustedByTitle": "A confiança de candidatos nas melhores empresas",
     "trustedBySubtitle": "Profissionais de empresas líderes usam o Resume Booster para conseguir os seus empregos de sonho.",
     "ctaTitle": "Pronto para melhorar o seu currículo?",
@@ -3094,7 +3096,7 @@
     },
     "atsIssues": {
       "tablesDetected": "Tabelas detectadas",
-      "tablesImpact": "Pode interromper a análise em 60 % dos sistemas ATS",
+      "tablesImpact": "Tabelas costumam atrapalhar a leitura",
       "graphicsUsed": "Gráficos/ícones utilizados",
       "graphicsImpact": "Serão ignorados ou causarão erros",
       "nonStandardHeaders": "Cabeçalhos de seção não padronizados",
@@ -3869,6 +3871,13 @@
     "signInToSaveTitle": "Entre para acompanhar vagas",
     "signInToSave": "Vagas e buscas salvas ficam na sua conta gratuita.",
     "jobSaved": "Salvo no seu rastreador de candidaturas",
+    "jobSavedDevice": "Salvo neste dispositivo",
+    "jobSavedDeviceDesc": "Entre quando quiser para mantê-la no seu controle de candidaturas.",
+    "alertCannotCarry": "Este alerta não pode incluir: {{filters}}. Ele pode enviar vagas que esta página deixa de fora.",
+    "zeroAlertUncarried": "Esta busca pode estar vazia por causa de {{filters}}, que um alerta por e-mail não pode incluir, então o alerta pode enviar vagas que esta página deixa de fora.",
+    "deviceSavesAsk": "Vagas salvas neste dispositivo sem entrar na conta: {{n}}. Adicioná-las ao seu controle de candidaturas?",
+    "deviceSavesAdd": "Adicionar",
+    "deviceSavesNotNow": "Agora não",
     "saveAskTitle": "Salvar esta vaga no seu rastreador de candidaturas?",
     "saveAskBody": "Seu rastreador gratuito guarda a que vagas você se candidatou, onde e quando. Nada é salvo até você escolher.",
     "saveAskSave": "Salvar no meu rastreador",
@@ -4010,7 +4019,7 @@
     "verdictGo": "Vale aplicar agora",
     "verdictCaution": "Aplique com expectativas",
     "verdictNeutral": "O que os dados dizem",
-    "takedownsLast24h": "{{n}} vagas retiradas do ar nas últimas 24 horas",
+    "takedownsLast24h": "{{n}} vagas retiradas do ar pelos empregadores nas últimas 24 horas, removidas daqui para manter o quadro atualizado",
     "recheckLine": "feed mediano re-verificado há {{m}} min",
     "chipWeek": "Esta semana",
     "chipRemote": "Remoto",
@@ -4201,9 +4210,9 @@
     "closeMatchChip": "correspondência aproximada",
     "zeroAlertHint": "Novas vagas chegam todos os dias. Receba um e-mail quando surgirem vagas que correspondam a esta pesquisa:",
     "zeroAlertCta": "Avisar-me quando existir",
-    "deadLinkKnown": "“{{title}}”{{at}} já não está ativa — foi preenchida ou retirada.",
+    "deadLinkKnown": "“{{title}}”{{at}} não está mais publicada — o empregador a retirou ou ela foi encerrada.",
     "deadLinkAt": "na",
-    "deadLinkUnknown": "A vaga desse link já não está ativa — foi preenchida ou retirada.",
+    "deadLinkUnknown": "A vaga desse link não está mais publicada — o empregador a retirou ou ela foi encerrada.",
     "unlistedLink": "A vaga desse link não está mais listada neste quadro. Isso não diz nada sobre o empregador — pode continuar aberta no site dele.",
     "unlistedLinkDesc": "Ler a última descrição que guardamos",
     "deepLinkFailed": "Não conseguimos carregar a vaga desse link agora.",
@@ -4679,6 +4688,10 @@
     "companySeoTitleCountShort": "Vagas na {{company}}: {{n}} vagas abertas",
     "companySeoTitleShort": "Vagas na {{company}}",
     "companySeoDescriptionCount": "{{n}} vagas abertas na {{company}}, lidas do seu próprio sistema de recrutamento. Confira grátis o encaixe do seu currículo antes de se candidatar.",
+    "companySeoTitleCountField": "Vagas na {{company}}: {{n}} vagas abertas em {{field}}",
+    "companySeoTitleCountFieldMore": "Vagas na {{company}}: {{n}} vagas abertas em {{field}} e outras áreas",
+    "companySeoDescriptionFacts": "{{n}} vagas abertas na {{company}}, contadas em {{day}}. Principais áreas: {{fields}}. Lidas do seu próprio sistema de recrutamento.",
+    "companySeoDescriptionFactsCountries": "{{n}} vagas abertas na {{company}}, contadas em {{day}}. Principais áreas: {{fields}}. Principais países: {{countries}}. Lidas do seu próprio sistema de recrutamento.",
     "agencySeoTitleCount": "Vagas na {{company}}: {{n}} vagas publicadas por uma agência de recrutamento",
     "agencySeoTitleCountShort": "Vagas na {{company}}: {{n}} vagas",
     "agencySeoTitle": "Vagas na {{company}}: vagas publicadas por uma agência de recrutamento",
@@ -4690,6 +4703,13 @@
     "landerSeoDescriptionLeadCount": "{{exact}} vagas de {{category}} ao vivo, {{countsDay}}",
     "landerSeoDescriptionBoards": ", de {{boards}} murais de vagas de empresas",
     "landerSeoDescriptionTail": ", cada uma lida do sistema de recrutamento que a publicou.",
+    "landerSeoTitleCountRoles": "{{n}} vagas de {{category}}: {{roles}} e mais",
+    "landerSeoTitleRoles": "Vagas de {{category}}: {{roles}} e mais",
+    "landerSeoTitleShort": "Vagas de {{category}} ao vivo",
+    "landerSeoDescriptionRoles": ", incluindo vagas de {{roles}}",
+    "seoTitleCountBoards": "{{n}} vagas ao vivo de {{boards}} murais de vagas de empresas",
+    "seoPhraseAsOf": "{{phrase}} ({{asOf}})",
+    "seoDescriptionShort": "Explore {{phrase}}, cada uma lida do sistema de recrutamento que a publicou.",
     "seoTitleCount": "Mural de vagas ao vivo — {{n}} vagas direto das páginas de carreira das empresas",
     "seoPhrase": "vagas ao vivo dos próprios murais das empresas",
     "seoPhraseCount": "{{n}} vagas ao vivo",
@@ -4700,7 +4720,173 @@
     "relatedUnavailable": "As vagas que mencionam a sua pesquisa apenas na descrição não puderam ser pesquisadas agora, por isso não são contadas nem mostradas aqui. Tente novamente daqui a pouco.",
     "watchNameBoards": "Novas vagas em portais chamados «{{token}}»",
     "watchSavedBoards": "A acompanhar os portais chamados «{{token}}»",
-    "watchExistsBoards": "Já está a acompanhar os portais chamados «{{token}}»."
+    "watchExistsBoards": "Já está a acompanhar os portais chamados «{{token}}».",
+    "cityLanderSeoTitleCount": "{{n}} vagas de {{category}} em {{place}}",
+    "cityLanderSeoTitleRoles": "Vagas de {{category}} em {{place}}: {{roles}} e mais",
+    "cityLanderSeoTitle": "Vagas de {{category}} em {{place}}",
+    "cityLanderSeoDescriptionCount": "{{exact}} vagas de {{category}} ao vivo em {{place}}, {{countsDay}}, cada uma lida do sistema de recrutamento que a publicou.",
+    "cityLanderSeoDescription": "Vagas de {{category}} ao vivo em {{place}}, cada uma lida do sistema de recrutamento que a publicou. Verifique seu currículo grátis antes de se candidatar.",
+    "cityLanderH1": "Vagas de {{category}} em {{place}}",
+    "cityLanderCountLine": "{{exact}} vagas de {{category}} ao vivo em {{place}}, contadas em {{day}}. Cada uma é lida do sistema de recrutamento que a publicou, e você se candidata no site do próprio empregador.",
+    "cityLanderThin": "Vagas de {{category}} que correspondiam a {{place}} quando esta página foi contada ({{day}}): {{exact}}. A página da área e o quadro ao vivo têm todas as vagas.",
+    "cityLanderUncounted": "As vagas daqui não foram contadas recentemente. Procure no quadro ao vivo vagas de {{category}} em {{place}}.",
+    "cityLanderTowns": "Correspondência com o local informado em cada vaga: {{city}} e as cidades próximas que o quadro conta com ela ({{towns}}).",
+    "cityLanderNewest": "As {{shown}} mais recentes",
+    "cityLanderMatched": "Vagas que corresponderam",
+    "cityLanderPosted": "publicada em {{day}}",
+    "cityLanderSeeAll": "Ver todas as {{exact}} no quadro ao vivo, com todos os filtros",
+    "cityLanderSearch": "Procurar no quadro ao vivo vagas de {{category}} em {{place}}",
+    "cityLanderFieldLink": "Todas as vagas de {{category}}, em qualquer lugar",
+    "cityLanderOtherFields": "Outras áreas em {{place}}",
+    "cityLanderOtherCities": "Vagas de {{category}} em outras cidades",
+    "cityLanderByCity": "Vagas de {{category}} perto de você, por cidade",
+    "cityLanderCrumbBoard": "Quadro de vagas",
+    "cityLanderCrumbField": "Vagas de {{category}}",
+    "cityLanderCounted": "contadas em {{day}}",
+    "cityLanderLoading": "Lendo as vagas…",
+    "hubs": {
+      "floor": "O quadro parou de contar em {{cap}}, então {{exact}} é um mínimo, não uma contagem.",
+      "coverage": "{{share}} das vagas do quadro informam isso (medido em {{day}}); as demais ficam de fora, nunca são adivinhadas.",
+      "newest": "As {{shown}} mais recentes, alternando entre empregadores",
+      "thin": "Vagas que correspondiam quando esta página foi contada ({{day}}): {{exact}}. O quadro ao vivo tem todas as vagas.",
+      "uncounted": "As vagas daqui não foram contadas recentemente. O quadro ao vivo tem todas as vagas.",
+      "unfiltered": "O quadro ainda não aplica este filtro, então esta página não lista nada: uma lista sem o filtro não seria o que esta página diz ser.",
+      "search": "Buscar no quadro ao vivo",
+      "employers": "Os membros que acompanhamos: {{names}}.",
+      "other": "Outras formas de buscar",
+      "entryIndex": "Quem contrata pessoas no início da carreira: o Entry-Level Index",
+      "widget": "Coloque esta lista no seu próprio site com o widget do quadro de vagas",
+      "remote": {
+        "seoTitle": "Vagas remotas nos EUA, direto dos empregadores",
+        "seoTitleCount": "{{n}} vagas remotas nos EUA",
+        "seoDescription": "Vagas remotas em empregadores dos EUA, cada uma uma vaga que diz ser remota, lida do sistema de recrutamento que a publicou.",
+        "seoDescriptionCount": "{{exact}} vagas remotas ativas em empregadores dos EUA, {{countsDay}}, cada uma uma vaga que diz ser remota.",
+        "h1": "Vagas remotas nos EUA",
+        "countLine": "{{exact}} vagas ativas nos EUA dizem ser remotas, contadas em {{day}}. Cada uma é lida do sistema de recrutamento que a publicou, e você se candidata no site do próprio empregador.",
+        "means": "Remota aqui significa que a própria vaga diz isso, no tipo de trabalho ou no local informado. Uma vaga que diz híbrida ou presencial não está aqui, nem uma que não diz: nada é adivinhado."
+      },
+      "entryLevel": {
+        "seoTitle": "Vagas de nível inicial nos EUA, direto dos empregadores",
+        "seoTitleCount": "{{n}} vagas de nível inicial nos EUA",
+        "seoDescription": "Vagas de nível inicial nos EUA: vagas que pedem até dois anos de experiência ou com título de nível inicial, júnior, recém-formado ou estágio.",
+        "seoDescriptionCount": "{{exact}} vagas de nível inicial ativas nos EUA, {{countsDay}}: até dois anos de experiência, ou júnior ou estágio.",
+        "h1": "Vagas de nível inicial nos EUA",
+        "countLine": "{{exact}} vagas de nível inicial ativas nos EUA, contadas em {{day}}. Cada uma é lida do sistema de recrutamento que a publicou, e você se candidata no site do próprio empregador.",
+        "means": "Nível inicial aqui significa que a vaga pede até dois anos de experiência ou, se não informa anos, que o título ou o sistema de recrutamento do empregador a chama de nível inicial, júnior, recém-formado, trainee, estágio ou aprendiz. Uma vaga que não diz não está aqui."
+      },
+      "partTime": {
+        "seoTitle": "Vagas de meio período nos EUA, direto dos empregadores",
+        "seoTitleCount": "{{n}} vagas de meio período nos EUA",
+        "seoDescription": "Vagas de meio período nos EUA, cada uma uma vaga que o próprio sistema de recrutamento do empregador marca como meio período.",
+        "seoDescriptionCount": "{{exact}} vagas de meio período ativas nos EUA, {{countsDay}}, cada uma marcada assim pelo sistema do empregador.",
+        "h1": "Vagas de meio período nos EUA",
+        "countLine": "{{exact}} vagas de meio período ativas nos EUA, contadas em {{day}}. Cada uma é lida do sistema de recrutamento que a publicou, e você se candidata no site do próprio empregador.",
+        "means": "Meio período aqui significa que o próprio sistema de recrutamento do empregador marca a vaga como meio período ou eventual. Uma vaga marcada como tempo integral, contrato ou temporária não está aqui, nem uma sem tipo: nada é adivinhado."
+      },
+      "secondChance": {
+        "seoTitle": "Vagas em membros da Second Chance Business Coalition",
+        "seoTitleCount": "{{n}} vagas em membros da SCBC",
+        "seoDescription": "Vagas abertas nos EUA em membros da Second Chance Business Coalition. Um compromisso da empresa, não uma promessa sobre uma vaga.",
+        "seoDescriptionCount": "{{exact}} vagas ativas nos EUA em membros da Second Chance Business Coalition, {{countsDay}}. Um compromisso da empresa.",
+        "h1": "Vagas em membros da Second Chance Business Coalition",
+        "countLine": "{{exact}} vagas ativas nos EUA nos membros da coalizão que acompanhamos, contadas em {{day}}. Cada uma é lida do sistema de recrutamento que a publicou, e você se candidata no site do próprio empregador.",
+        "means": "Cada empregador aqui é membro da Second Chance Business Coalition, cujos membros se comprometem a ampliar oportunidades de emprego para pessoas com antecedentes criminais (lista de membros verificada em {{checked}}). Isso é sobre a empresa, não sobre uma vaga: pode haver verificação de antecedentes, e a lei federal dos EUA proíbe bancos e seguradoras de empregar pessoas com certas condenações sem o consentimento de um regulador."
+      },
+      "noDegree": {
+        "seoTitle": "Vagas em que o empregador diz que não precisa de diploma",
+        "seoTitleCount": "{{n}} vagas sem diploma exigido",
+        "seoDescription": "Vagas nos EUA cujo empregador diz na vaga que não é preciso diploma, como ensino médio completo ou experiência equivalente.",
+        "seoDescriptionCount": "{{exact}} vagas ativas nos EUA cujo empregador diz que não é preciso diploma, {{countsDay}}, pelas palavras da vaga.",
+        "h1": "Vagas em que o empregador diz que não precisa de diploma",
+        "countLine": "{{exact}} vagas ativas nos EUA cujo empregador diz que não é preciso diploma, contadas em {{day}}. Cada uma é lida do sistema de recrutamento que a publicou, e você se candidata no site do próprio empregador.",
+        "means": "Sem diploma aqui significa que o empregador diz isso com as próprias palavras: \"no degree required\", \"high school diploma or equivalent\" ou experiência no lugar de um diploma. Uma vaga que não diz não está aqui."
+      }
+    },
+    "cityPage": {
+      "seoTitle": "Vagas em {{place}}",
+      "seoTitleCount": "{{n}} vagas em {{place}}",
+      "seoTitleFields": "{{n}} vagas em {{place}}: {{fields}} e mais",
+      "seoDescription": "Vagas ao vivo em {{place}}, lidas dos sistemas de recrutamento dos próprios empregadores: as mais recentes, as principais áreas e quem mais contrata.",
+      "seoDescriptionCount": "{{exact}} vagas ao vivo em {{place}}, {{countsDay}}: as mais recentes, as principais áreas e quem mais contrata.",
+      "h1": "Vagas em {{place}}",
+      "crumb": "{{place}}",
+      "counted": "contadas em {{day}}",
+      "countLine": "{{exact}} vagas ao vivo em {{place}}, contadas em {{day}}. Cada uma é lida do sistema de recrutamento que a publicou, e você se candidata no site do próprio empregador.",
+      "floor": "O quadro parou de contar em {{exact}}, então isso é um mínimo, não uma contagem.",
+      "towns": "Correspondência com o local informado em cada vaga: {{city}} e as cidades próximas que o quadro conta com ela ({{towns}}).",
+      "places": "Onde estão as {{sampled}} vagas mais recentes",
+      "placeItem": "{{town}}: {{n}}",
+      "fields": "Principais áreas em {{place}}",
+      "fieldsNote": "Vagas em cada área, contadas em {{day}} com o próprio filtro de área do quadro para {{place}}. Uma vaga que o quadro não classifica em nenhuma área está no total, não aqui.",
+      "fieldItem": "{{category}}: {{exact}}",
+      "fieldPage": "Vagas de {{category}} em {{place}}",
+      "fieldSearch": "Vagas de {{category}} em {{place}} no quadro ao vivo",
+      "employers": "Empregadores com mais das {{sampled}} vagas mais recentes",
+      "employerItem": "{{name}}: {{n}} delas",
+      "newest": "As {{shown}} mais recentes, alternando entre empregadores",
+      "matched": "Vagas que corresponderam",
+      "posted": "publicada em {{day}}",
+      "seeAll": "Ver todas as {{exact}} no quadro ao vivo, com todos os filtros",
+      "search": "Buscar vagas em {{place}} no quadro ao vivo",
+      "thin": "Vagas que correspondiam a {{place}} quando esta página foi contada ({{day}}): {{exact}}. O quadro ao vivo tem todas as vagas.",
+      "uncounted": "As vagas daqui não foram contadas recentemente. Busque vagas em {{place}} no quadro ao vivo.",
+      "unfiltered": "O quadro não confirmou que buscou em {{place}} na última contagem desta página, então ela não lista nada: uma lista de outro lugar não seria o que esta página diz ser.",
+      "otherCities": "Vagas em outras cidades",
+      "byCity": "Vagas por cidade",
+      "allInCity": "Todas as vagas em {{place}}",
+      "loading": "Lendo as vagas…"
+    },
+    "townPage": {
+      "seoTitle": "Vagas em {{place}}",
+      "seoTitleCount": "{{n}} vagas em {{place}}",
+      "seoTitleFields": "{{n}} vagas em {{place}}: {{fields}} e mais",
+      "seoDescription": "Vagas ao vivo em {{place}}, perto de {{metro}}, lidas dos sistemas de recrutamento dos próprios empregadores: as mais recentes, as principais áreas e quem mais contrata.",
+      "seoDescriptionCount": "{{exact}} vagas ao vivo em {{place}}, perto de {{metro}}, {{countsDay}}: as mais recentes, as principais áreas e quem mais contrata.",
+      "nearbyTowns": "Cidades perto de {{city}}",
+      "otherTowns": "Outras cidades perto de {{city}}",
+      "zipNote": "{{n}} delas informam só um código postal (ZIP): cada uma é situada em {{place}} pela tabela ZIP-localidade de 2020 do Census Bureau dos EUA."
+    },
+    "cityHubPage": {
+      "remote": {
+        "seoTitle": "Vagas remotas em {{place}}",
+        "seoTitleCount": "{{n}} vagas remotas em {{place}}",
+        "seoDescription": "Vagas remotas em empregadores de {{place}}, cada uma um anúncio que se diz remoto, lido no sistema de recrutamento que o publicou.",
+        "seoDescriptionCount": "{{exact}} vagas remotas ativas em empregadores de {{place}}, {{countsDay}}, cada uma um anúncio que se diz remoto.",
+        "h1": "Vagas remotas em {{place}}",
+        "countLine": "{{exact}} vagas ativas em {{place}} se dizem remotas, contadas em {{day}}. Cada uma é lida no sistema de recrutamento que a publicou, e você se candidata no site do empregador.",
+        "byCity": "Vagas remotas por cidade"
+      },
+      "entryLevel": {
+        "seoTitle": "Vagas de nível inicial em {{place}}",
+        "seoTitleCount": "{{n}} vagas de nível inicial em {{place}}",
+        "seoDescription": "Vagas de nível inicial em {{place}}: anúncios que pedem dois anos de experiência ou menos, ou intitulados júnior, recém-formado ou estágio.",
+        "seoDescriptionCount": "{{exact}} vagas de nível inicial ativas em {{place}}, {{countsDay}}: dois anos de experiência ou menos, ou intituladas júnior ou estágio.",
+        "h1": "Vagas de nível inicial em {{place}}",
+        "countLine": "{{exact}} vagas de nível inicial ativas em {{place}}, contadas em {{day}}. Cada uma é lida no sistema de recrutamento que a publicou, e você se candidata no site do empregador.",
+        "byCity": "Vagas de nível inicial por cidade"
+      },
+      "partTime": {
+        "seoTitle": "Vagas de meio período em {{place}}",
+        "seoTitleCount": "{{n}} vagas de meio período em {{place}}",
+        "seoDescription": "Vagas de meio período em {{place}}, cada uma um anúncio que o sistema de recrutamento do empregador lista como meio período.",
+        "seoDescriptionCount": "{{exact}} vagas de meio período ativas em {{place}}, {{countsDay}}, cada uma listada como meio período pelo sistema do empregador.",
+        "h1": "Vagas de meio período em {{place}}",
+        "countLine": "{{exact}} vagas de meio período ativas em {{place}}, contadas em {{day}}. Cada uma é lida no sistema de recrutamento que a publicou, e você se candidata no site do empregador.",
+        "byCity": "Vagas de meio período por cidade"
+      },
+      "secondChance": {
+        "seoTitle": "Vagas em membros da Second Chance Coalition em {{place}}",
+        "seoTitleCount": "{{n}} vagas em membros da Second Chance Coalition em {{place}}",
+        "seoDescription": "Vagas em {{place}} de membros da Second Chance Business Coalition. Um compromisso da empresa, não uma promessa sobre uma vaga específica.",
+        "seoDescriptionCount": "{{exact}} vagas ativas em {{place}} de membros da Second Chance Business Coalition, {{countsDay}}. Um compromisso da empresa, não uma promessa sobre uma vaga.",
+        "h1": "Vagas em membros da Second Chance Business Coalition em {{place}}",
+        "countLine": "{{exact}} vagas ativas em {{place}} dos membros da coalizão que acompanhamos, contadas em {{day}}. Cada uma é lida no sistema de recrutamento que a publicou, e você se candidata no site do empregador.",
+        "byCity": "Vagas em membros da Second Chance Business Coalition por cidade"
+      },
+      "waysIn": "Mais formas de buscar vagas em {{city}}",
+      "allHub": "Todas nos EUA: {{hub}}",
+      "thin": "Vagas que correspondiam a {{place}} e ao filtro desta página na contagem ({{day}}): {{exact}}. O quadro ao vivo tem todas as vagas."
+    }
   },
   "accountPage": {
     "statusSaveFailed": "Não foi possível salvar esse status — tente novamente.",
@@ -4873,7 +5059,7 @@
     "deleteFailed": "A exclusão da conta falhou. Contacte o suporte.",
     "lifecycleGoingDown": "Na nossa última verificação, esta vaga já não estava no site da empresa. Vamos datá-la quando for confirmado que foi retirada.",
     "getMoreCredits": "Obter mais créditos →",
-    "purchasesEmpty": "Nenhuma compra ainda. Relatórios e ferramentas comprados com este e-mail, e Agent Passes comprados nesta conta, aparecem aqui.",
+    "purchasesEmpty": "Nenhuma compra ainda. O que você comprar com este e-mail aparece aqui.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "ainda não iniciado",
@@ -4882,7 +5068,7 @@
     },
     "withdraw": {
       "title": "Desistir em até {{days}} dias",
-      "body": "Comprou o Pro ou a Fila da Manhã nos últimos {{days}} dias a partir da UE ou do Reino Unido? Você pode desistir: o plano é cancelado na hora, e o que você pagou, menos os dias já prestados, é reembolsado.",
+      "body": "Comprou o Pro nos últimos {{days}} dias a partir da UE, do EEE ou do Reino Unido? Você pode desistir: o plano é cancelado na hora, e o que você pagou é reembolsado integralmente ou, se você pediu que o Pro começasse na hora, menos os dias já prestados.",
       "button": "Desistir do meu plano",
       "confirm": "Desistir do seu plano? Ele é cancelado agora, e o reembolso dos dias ainda não prestados volta para o seu cartão.",
       "done": "Desistência feita. O plano está cancelado e {{amount}} está sendo reembolsado no seu cartão. Uma confirmação está a caminho por e-mail.",
@@ -5586,7 +5772,7 @@
     "layoffReasonFills": "menos de {{minFills}} dessas vagas foram vistas retiradas definitivamente, e a proporção que esta frase imprimiria é uma proporção de retiradas",
     "layoffReasonRelists": "vimos mais dessas vagas republicadas do que retiradas definitivamente, pelo que a proporção de retiradas assentaria na metade menor do que vimos",
     "layoffReasonPrecision": "o intervalo é mais de {{maxRel}}% tão largo como a proporção de vagas que diz retiradas, pelo que não fixa essa proporção",
-    "seoTitle": "Índice de vagas fantasmas Resume Booster: quantas são reais?",
+    "seoTitle": "Índice de vagas fantasmas Resume Booster: quanto tempo duram",
     "seoDescription": "A medida ao vivo da Resume Booster sobre o frescor das vagas: vagas abertas, idade pela data do empregador e vagas retiradas e não republicadas.",
     "fillTerm": "Com que frequência as vagas são retiradas e não republicadas",
     "fillCurveTitle": "Com que frequência as vagas são retiradas e não republicadas, por área",
@@ -5807,7 +5993,10 @@
     "soldBy": "Vendido por {{name}}, {{address}}.",
     "termsParty": "Estes Termos são um acordo entre si e {{name}}, {{address}}.",
     "terms": "Estes Termos são um acordo entre você e {{name}}, {{address}}.",
-    "controller": "O controlador dos seus dados pessoais é {{name}}, {{address}}."
+    "controller": "O controlador dos seus dados pessoais é {{name}}, {{address}}.",
+    "soldByName": "Vendido por {{name}}.",
+    "termsContact": "Estes Termos são um acordo entre você e {{name}}, que você pode contatar em {{email}}.",
+    "controllerContact": "O controlador dos seus dados pessoais é {{name}}, que você pode contatar em {{email}}."
   },
   "affiliates": {
     "commission": {
@@ -5886,8 +6075,7 @@
       "Reestruturação do formato para leitura pelos ATS",
       "Foca até 3 funções que indica antes do pagamento",
       "Dicas para alinhar o seu perfil do LinkedIn",
-      "Banco de palavras-chave do seu setor",
-      "Garantia de reotimização de 30 dias"
+      "Banco de palavras-chave do seu setor"
     ]
   },
   "dataApiPage": {
@@ -6047,7 +6235,7 @@
   "saveResume": {
     "boardFit": "Guarde este currículo e o quadro de empregos pontua face a ele cada vaga que vir",
     "boardFitWithCount": "Guarde este currículo e o quadro de empregos pontua face a ele cada vaga que vir — mais de {{n}} vagas ativas para explorar",
-    "versionExplainer": "Guardado na sua conta até o eliminar — é a única vez que guardamos o conteúdo de um currículo, e só porque o pediu. Alimenta as pontuações de compatibilidade das vagas que vê no quadro de empregos, as pontuações automáticas das candidaturas acompanhadas e a vista que mostra que versão consegue entrevistas.",
+    "versionExplainer": "Salvo na sua conta até você excluí-lo, porque você pediu. Ele alimenta as pontuações de compatibilidade das vagas que você vê no quadro de empregos, as pontuações automáticas das candidaturas acompanhadas e a visão que mostra qual versão consegue entrevistas. Todas as outras cópias de um currículo que guardamos, e por quanto tempo, estão na nossa página de confiança.",
     "signedOutTitle": "Ponha esta análise a trabalhar para si",
     "signedOutSearches": "Guarde pesquisas (\"saúde remoto\") e veja quantas vagas novas correspondem desde a última visita",
     "signedOutTracker": "Guarde vagas e o seu acompanhamento de candidaturas preenche-se sozinho, com pontuações de adequação",

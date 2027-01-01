@@ -18,14 +18,16 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { INDUSTRY_KEYWORDS } from "../_shared/industry-detection.ts";
-import { CORRECTION_MENU_INDUSTRIES } from "../_shared/correction-menu-industries.ts";
+import { CORRECTION_MENU_INDUSTRIES } from "./correction-menu-industries.ts";
 import { isScheduledCaller } from "../_shared/email-cron.ts";
 
 // 2026-11-01.1: _shared/industry-detection.ts is now the scanner's detector byte for
 // byte (register S13-097). This function reads only INDUSTRY_KEYWORDS, which did
 // not change, so what it answers is the same; its bundle differs, so it takes a
 // new build.
-const FN_BUILD = "industry-corrections-digest.2026-11-01.1";
+// industry-corrections-digest.2027-01-01.1 (job-board .135 upload room): correction-menu-industries.ts moved from _shared into this folder, the only function
+// importing it; code unchanged. Lovable uploads job-board with the whole of _shared.
+const FN_BUILD = "industry-corrections-digest.2027-01-01.1";
 const OWNER_EMAIL = Deno.env.get("OWNER_NOTIFY_EMAIL") ?? "resumeboostersupp@gmail.com";
 
 const corsHeaders = {
@@ -37,7 +39,7 @@ const corsHeaders = {
 /**
  * The labels a pair may carry: what the scan detected (the detector's
  * industries) and what the correction menu can send (its own list, mirrored
- * in _shared/correction-menu-industries.ts). Anything else was typed by
+ * in industry-corrections-digest/correction-menu-industries.ts). Anything else was typed by
  * someone calling the RPC directly.
  */
 export const KNOWN_INDUSTRIES: ReadonlySet<string> = new Set([

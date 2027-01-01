@@ -1,0 +1,8 @@
+{
+  "oauthConsentPage": {
+    "readNoReason": "o pedido pode ter expirado. Comece novamente a partir do botão Ligar no chat.",
+    "decideRefused": "O servidor de início de sessão não aceitou a sua resposta, por isso nada foi ligado. O pedido pode ter expirado: comece novamente a partir do botão Ligar no chat.",
+    "decideNoWayBack": "A sua resposta foi enviada, mas o servidor de início de sessão não indicou como voltar ao chat. Volte ao chat e inicie a ligação novamente.",
+    "decideUnreached": "A sua resposta não chegou ao servidor de início de sessão, por isso nada foi ligado. Verifique a sua ligação e prima Permitir ou Recusar novamente."
+  }
+}

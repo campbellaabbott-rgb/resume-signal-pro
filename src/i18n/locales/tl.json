@@ -61,7 +61,7 @@
     "noSignup": "Walang kailangang mag-sign-up",
     "worksWithAny": "Gumagana sa kahit anong resume",
     "actionableFixes": "May kasamang praktikal na ayos",
-    "private": "100% private",
+    "private": "Hindi ibinebenta · binubura sa loob ng {{days}} araw",
     "headline": {
       "get": "Ang job board na may",
       "recruiterGrade": "mga live na trabaho mula mismo sa sariling hiring system ng mga employer",
@@ -70,7 +70,7 @@
     "description": "I-upload ang iyong resume at makakuha ng ATS-optimized rewrites, red-flag warnings, at keyword improvements — gaya ng tunay na pag-review ng hiring managers.",
     "benefits": {
       "seniorRoles": "Para sa senior roles, managers, at competitive positions",
-      "atsCompatible": "Gumagana sa lahat ng ATS (Workday, Greenhouse, Lever at 50+ pa)",
+      "atsCompatible": "Sinuri ang formatting para sa {{vendors}}",
       "oneTime": "Isang beses na bayad (hindi awtomatikong nagre-renew)",
       "private": "Libreng scan: binubura ang resume mo sa loob ng 7 araw at hindi kailanman ibinebenta"
     },
@@ -85,8 +85,8 @@
       "countries": "Mga bansa"
     },
     "chips": {
-      "scan": "30-second scan",
-      "private": "100% private",
+      "scan": "Resulta sa loob ng {{seconds}} segundo",
+      "private": "Hindi ibinebenta · binubura sa loob ng {{days}} araw",
       "fixes": "Instant fixes"
     },
     "testimonial": "\"Ito ay isang napakagandang produkto. Sinubukan ko ang mga libreng feature at masasabi kong magiging malaking tagumpay ito.\"",
@@ -122,11 +122,11 @@
       "recentActivityText": "ang nag-scan ng kanilang resume sa huling oras"
     },
     "ultraCompactDescription": "ATS-optimized na rewrites • Red-flag warnings • Keyword improvements",
-    "worksOnAllAts": "Gumagana sa lahat ng ATS",
+    "worksOnAllAts": "Sinuri ang formatting para sa {{n}} ATS",
     "atsExplainerToggle": "Malalaking employer ay nagsasala ng resume gamit ang ATS software bago pa ito basahin ng tao",
     "atsExplainerBoldLead": "ATS (Applicant Tracking Systems)",
     "atsExplainerRest": "ginagawang database ang resume mo na hinahanapan ng mga recruiter. Bihira silang awtomatikong tumanggi — ang tunay na panganib ay ang maling parsing o kulang na keywords na nagpapawala sa iyo sa paghahanap.",
-    "atsExplainerSystems": "Sinusuri namin laban sa Workday, Greenhouse, Lever, Taleo, iCIMS at 50+ pa.",
+    "atsExplainerSystems": "Sinusuri namin ang formatting para sa {{vendors}}.",
     "seeMethodology": "Tingnan ang aming methodology",
     "packagesTeaserPrefix": "Kailangan ng higit pa sa scan?",
     "packagesTeaserHighlight": "I-explore ang mga Resume Package",
@@ -176,6 +176,7 @@
       "methodology": "Metodolohiya",
       "dataApi": "Hiring data at API",
       "agents": "Ikonekta ang iyong agent",
+      "docs": "Docs para sa mga developer",
       "payTransparency": "Pay Transparency Index",
       "ghostJobIndex": "Index ng mga ghost job",
       "hiringTrends": "Lingguhang trend ng pag-hire",
@@ -183,8 +184,15 @@
       "atsBenchmarks": "Mga benchmark ng ATS score",
       "cvStandards": "Mga pamantayan ng CV ayon sa bansa",
       "affiliates": "Mga affiliate",
-      "about": "Tungkol sa amin"
-    }
+      "about": "Tungkol sa amin",
+      "remoteJobs": "Mga remote na trabaho",
+      "entryLevelJobs": "Mga entry-level na trabaho",
+      "partTimeJobs": "Mga part-time na trabaho",
+      "secondChanceJobs": "Mga second-chance na employer",
+      "esResumeChecker": "Revisar currículum gratis (en español)"
+    },
+    "jobsByType": "Mga trabaho ayon sa uri",
+    "jobsByCity": "Mga trabaho ayon sa lungsod"
   },
   "howItWorks": {
     "badge": "AI-Powered Analysis",
@@ -234,7 +242,7 @@
     "footer": {
       "realAi": "Tunay na AI analysis",
       "results": "Resulta sa loob ng {{seconds}} segundo",
-      "private": "100% private"
+      "private": "Hindi ibinebenta · binubura sa loob ng {{days}} araw"
     }
   },
   "tieredPricing": {
@@ -440,16 +448,12 @@
         "question": "Iniimbak ba ninyo ang aking resume data?",
         "answer": "Sandali lang, at may takdang oras. Kapag nag-upload o nag-paste ka ng resume, iniimbak ang text nito nang 24 oras para magamit ng checkout, saka binubura. Ang libre mong report, na sumisipi ng mga linya mula sa resume mo, ay iniimbak nang 7 araw para pareho ang report kapag ni-rescan ang parehong file laban sa parehong job posting, saka binubura. Ang bayad na pagsusuri ay nananatili sa likod ng pribadong link nito nang 90 araw, maliban kung burahin mo ito nang mas maaga. Mas matagal lang naming iniimbak ang resume kapag hiniling mo: isang bersyong sine-save mo sa account mo, ang resume na itinakda mo para sa job matching, o isang CV na ibinigay mo sa aming apply agent bago ito pinatay. Hindi namin ito kailanman ibinebenta. Nakalista sa aming Trust page ang bawat kopya at ang takdang oras nito."
       },
-      "vsChatGPT": {
-        "question": "Bakit ito mas maganda kaysa ChatGPT o resume templates?",
-        "answer": "Ang Resume Booster ay sadyang ginawa para sa ATS optimization na may 5-kategoryang weighted scoring system, 14 industry-specific na templates, at recruiter-calibrated feedback. Hindi tulad ng ChatGPT, makakakuha ka ng consistent 10-section structured output nang walang prompt engineering. Hindi tulad ng templates, nagbibigay kami ng personalized rewrites, LinkedIn analysis, at job description alignment. Hindi kailanman ginagamit sa training ang resume mo, at binubura ito ng libreng scan sa loob ng 7 araw."
-      },
       "bringYourAgent": {
         "question": "Magagamit ba ito ng sarili kong AI agent?",
         "answer": "Oo, nang libre. Ikonekta ang Resume Booster sa Claude, ChatGPT o Claude Code, at kaya ng iyong AI na maghanap sa board, basahin nang buo ang mga posting at tulungan kang mag-apply sa sariling site ng employer; hindi kailangan ng key o account para basahin ang board. Gumagawa ng draft ang iyong AI at ikaw ang nagpapasya: hindi kami kailanman nagsusumite ng application para sa iyo. Bawat posting at bawat paghahanap sa board ay may kontrol na kumokopya ng prompt para sa iyong AI, at ang setup para sa bawat app ay nasa /agents."
       },
       "howLongBound": {
-        "answer": "Kadalasan isa o dalawang minuto pagkatapos magbayad, at ilang minuto lang sa pinakamatagal. Bubukas ito sa page na pinagbabalikan sa iyo ng Stripe, at itatabi ito nang 90 araw ng pribadong link na ini-email namin sa iyo.",
+        "answer": "Bubukas ito pagkatapos magbayad sa page na pinagbabalikan sa iyo ng Stripe, at itatabi ito nang {{paidDays}} araw ng pribadong link na ini-email namin sa iyo.",
         "question": "Gaano katagal ang analysis?"
       },
       "subscriptionLine": {
@@ -459,7 +463,7 @@
         "answer": "Parehong mayroon, at ikaw ang pipili. Ang ${{price}} na Full Analysis ay isang beses na bayad na hindi kailanman nagre-renew. Hiwalay doon, may isang opsyonal na buwanang plan, ang Pro sa ${{proPrice}}/buwan: {{proSummary}}. Nagre-renew ito bawat buwan hanggang magkansela ka. Libre pa rin anuman ang piliin mo ang resume scan, ang job board at ang pag-connect ng sarili mong AI. Wala nang iba pang awtomatikong mag-a-upgrade sa iyo."
       },
       "vsChatGPTTrue": {
-        "answer": "Ini-score ng {{name}} ang resume mo kung paano ito binabasa ng mga applicant tracking system, gamit ang weighted score sa 5 kategorya, 14 na template ayon sa industriya at feedback na naka-calibrate sa mga recruiter. Hindi tulad ng ChatGPT, pare-pareho ang structured report na makukuha mo bawat beses, nang walang prompt na isusulat. Hindi tulad ng mga template, makakakuha ka ng mga rewrite ng sarili mong mga bullet at pagtutugma sa job description. Hindi kami nagte-train ng anumang AI model gamit ang resume mo, at binubura ito ng libreng scan sa loob ng 7 araw.",
+        "answer": "Ini-score ng {{name}} ang resume mo kung paano ito binabasa ng mga applicant tracking system, gamit ang score na may apat na bahagi (keywords, format, impact at content), mga check para sa {{industries}} na industriya at feedback na isinulat mula sa pananaw ng recruiter. Hindi tulad ng ChatGPT, pare-pareho ang structured report na makukuha mo bawat beses, nang walang prompt na isusulat. Hindi tulad ng mga template, makakakuha ka ng mga rewrite ng sarili mong mga bullet at pagtutugma sa job description. Hindi kami nagte-train ng anumang AI model gamit ang resume mo, at binubura ito ng libreng scan sa loob ng {{days}} araw.",
         "question": "Bakit mas mahusay ito kaysa sa ChatGPT o mga resume template?"
       },
       "whatDoIGetNamed": {
@@ -483,8 +487,8 @@
     "free": "Libre",
     "ctaText": "Subukan Ngayon",
     "features": {
-      "atsScoring": "5-Kategoryang ATS Scoring",
-      "industryTemplates": "14 Industry-Specific na Templates",
+      "atsScoring": "Score na may apat na bahagi at paliwanag",
+      "industryTemplates": "Mga check para sa {{n}} na industriya",
       "consistentOutput": "Consistent Structured Output",
       "linkedinAnalysis": "LinkedIn Profile Analysis",
       "jobAlignment": "Job Description Alignment",
@@ -809,7 +813,7 @@
       },
       "ats": {
         "label": "Pinapatakbo ang ATS Simulation",
-        "description": "Sinusubok laban sa 50+ ATS systems"
+        "description": "Sinusuri kung paano binabasa ng mga parser ang file mo"
       },
       "keywords": {
         "label": "Sinusuri ang mga Keyword",
@@ -817,7 +821,7 @@
       },
       "scoring": {
         "label": "Scoring at Benchmarking",
-        "description": "Ikinocompare sa mga top candidates"
+        "description": "Inihahambing ang score mo sa mga totoong scan"
       },
       "ai": {
         "label": "AI Deep Analysis",
@@ -829,11 +833,9 @@
       }
     },
     "tips": {
-      "numbers": "💡 Tip: Ang mga resume na may numero ay nakakakuha ng 40% mas maraming callbacks",
+      "numbers": "💡 Tip: Naghahanap ng mga numero ang mga recruiter. Idagdag ang mga ito kung totoo",
       "atsReject": "📊 Malalaking employer ay nagsasala ng resume gamit ang ATS software bago pa ito basahin ng tao",
-      "keywords": "🎯 Ang targeted keywords ay nagpapataas ng match rates ng 3x",
-      "actionVerbs": "⚡ Ang action verbs tulad ng 'pinangunahan' at 'inilunsad' ay mas maganda kaysa 'pinamamahalaan'",
-      "placement": "🔑 Karamihan ng ATS systems ay mas binibigyan ng halaga ang keywords sa unang ikatlong bahagi"
+      "actionVerbs": "⚡ Ang action verbs tulad ng 'pinangunahan' at 'inilunsad' ay mas maganda kaysa 'pinamamahalaan'"
     }
   },
   "lockedInsight": {
@@ -2318,7 +2320,7 @@
     "analysisCompleteWithLinkedIn": "Kumpleto ang Pagsusuri + LinkedIn",
     "fullProfileBreakdown": "Ang Iyong Kumpletong Pagsusuri ng Profile",
     "resumeBreakdown": "Ang Iyong Pagsusuri ng Resume",
-    "heroSubtitle": "Ito ang nahanap namin at paano ito ayusin. I-apply ang mga pagbabagong ito upang mapataas ang iyong mga pagkakataon sa interview.",
+    "heroSubtitle": "Ito ang nahanap namin at paano ito ayusin.",
     "experienceLevel": "Antas na {{level}}",
     "linkedInIncluded": "Kasama ang LinkedIn",
     "jdMatchPercent": "{{score}}% JD Match",
@@ -2468,8 +2470,8 @@
     "actionPlanTip": "Tip: Tapusin ang mga gawaing ito ayon sa pagkasunod-sunod. Ang bawat isa ay umaasa sa nauna upang mapakinabangan ang epekto ng iyong resume.",
     "analysisProcessing": "Pinoproseso ang Pagsusuri",
     "analysisProcessingDescription": "Hindi namin nakuha ang detalyadong rekomendasyon mula sa iyong resume. Maaari itong mangyari kung hindi pangkaraniwan ang format ng resume o nagkaroon ng isyu sa pagproseso.",
-    "bottomCta": "I-apply ang mga pagbabagong ito sa iyong resume at panoorin ang pagpapahusay ng iyong interview rate!",
-    "bottomCtaWithLinkedIn": "I-apply ang mga pagbabagong ito sa iyong resume at LinkedIn profile at panoorin ang pagpapahusay ng iyong interview rate!",
+    "bottomCta": "I-apply ang mga pagbabagong ito sa iyong resume, saka i-scan ulit para suriin ang mga ito.",
+    "bottomCtaWithLinkedIn": "I-apply ang mga pagbabagong ito sa iyong resume at LinkedIn profile, saka i-scan ulit para suriin ang mga ito.",
     "analysisSaved": "Itinatago ang pagsusuring ito nang {{analysisDays}} araw, saka binubura. I-download ito bilang PDF para magtabi ng sarili mong kopya.",
     "enum": {
       "industry": {
@@ -2804,8 +2806,8 @@
     "transparentScoringTitle": "Transparent na AI Scoring",
     "transparentScoringSubtitle": "Naniniwala kami sa kumpletong transparency. Tingnan nang eksakto kung paano sinusuri ng aming AI ang mga resume, anong mga factor namin isinasaalang-alang, at paano kinakalkula ang mga score.",
     "viewMethodology": "Tingnan ang Aming Methodology",
-    "realResultsTitle": "Tunay na Resulta, Tunay na Pagpapahusay",
-    "realResultsSubtitle": "Tingnan kung paano binabago ng aming AI ang malabo na bullet point patungo sa makapangyarihan, may sukat na mga tagumpay.",
+    "realResultsTitle": "Ganito ang hitsura ng isang rewrite",
+    "realResultsSubtitle": "Tatlong gawa-gawang halimbawa ng uri ng rewrite na iminumungkahi ng analysis. Gawa-gawa ang mga numero nila: ilagay lang ang mga numerong totoo para sa iyo.",
     "trustedByTitle": "Pinagkakatiwalaan ng mga Job Seeker sa Nangungunang Kumpanya",
     "trustedBySubtitle": "Ginagamit ng mga propesyonal mula sa nangungunang kumpanya ang Resume Booster upang makuha ang trabahong kanilang pinangarap.",
     "ctaTitle": "Handa na Pahusayin ang Iyong Resume?",
@@ -3066,7 +3068,7 @@
     },
     "atsIssues": {
       "tablesDetected": "Nadetektahan ang mga talahanayan",
-      "tablesImpact": "Maaaring makaabala sa pag-parse sa 60% ng mga ATS system",
+      "tablesImpact": "Kadalasang nasisira ng mga table ang pag-parse",
       "graphicsUsed": "Ginagamit ang mga graphics/icon",
       "graphicsImpact": "Maaaring balewalain o magdulot ng mga error",
       "nonStandardHeaders": "Hindi pamantayang mga header ng seksyon",
@@ -3832,6 +3834,13 @@
     "signInToSaveTitle": "Mag-sign in para subaybayan ang mga trabaho",
     "signInToSave": "Ang mga naka-save na trabaho at paghahanap ay nasa libreng account mo.",
     "jobSaved": "Na-save sa iyong application tracker",
+    "jobSavedDevice": "Na-save sa device na ito",
+    "jobSavedDeviceDesc": "Mag-sign in kahit kailan para manatili ito sa iyong application tracker.",
+    "alertCannotCarry": "Hindi maisasama ng alert na ito ang: {{filters}}. Baka mag-email ito ng mga trabahong hindi ipinapakita ng page na ito.",
+    "zeroAlertUncarried": "Baka walang laman ang search na ito dahil sa {{filters}}, na hindi maisasama ng email alert, kaya baka magpadala ang alert ng mga trabahong hindi ipinapakita ng page na ito.",
+    "deviceSavesAsk": "Mga trabahong na-save sa device na ito nang hindi naka-sign in: {{n}}. Idagdag sa iyong application tracker?",
+    "deviceSavesAdd": "Idagdag",
+    "deviceSavesNotNow": "Hindi muna",
     "saveAskTitle": "I-save ang posting na ito sa iyong application tracker?",
     "saveAskBody": "Itinatala ng libre mong tracker kung ano ang inapplyan mo, saan at kailan. Walang nase-save hangga't hindi mo pinipili.",
     "saveAskSave": "I-save sa aking tracker",
@@ -3973,7 +3982,7 @@
     "verdictGo": "Sulit mag-apply ngayon",
     "verdictCaution": "Mag-apply nang may inaasahan",
     "verdictNeutral": "Ang sabi ng datos",
-    "takedownsLast24h": "{{n}} posting ang tinanggal sa nakalipas na 24 oras",
+    "takedownsLast24h": "{{n}} posting ang tinanggal ng kanilang employer sa nakalipas na 24 oras, inalis din dito para manatiling sariwa ang board",
     "recheckLine": "median feed na-check {{m}} min na nakalipas",
     "chipWeek": "Ngayong linggo",
     "chipRemote": "Remote",
@@ -4163,9 +4172,9 @@
     "closeMatchChip": "malapit na tugma",
     "zeroAlertHint": "May mga bagong posting araw-araw. Makatanggap ng email kapag may lumabas na tugmang trabaho sa paghahanap na ito:",
     "zeroAlertCta": "Abisuhan ako kapag mayroon na",
-    "deadLinkKnown": "Ang “{{title}}”{{at}} ay hindi na live — napunan na o tinanggal.",
+    "deadLinkKnown": "Ang “{{title}}”{{at}} ay hindi na nakalista — tinanggal ito ng employer o nagsara na.",
     "deadLinkAt": "sa",
-    "deadLinkUnknown": "Ang posting sa link na iyon ay hindi na live — napunan na o tinanggal.",
+    "deadLinkUnknown": "Ang posting sa link na iyon ay hindi na nakalista — tinanggal ito ng employer o nagsara na.",
     "unlistedLink": "Hindi na nakalista sa board na ito ang posting sa link na iyon. Wala itong sinasabi tungkol sa employer — maaaring bukas pa rin ito sa sarili nilang site.",
     "unlistedLinkDesc": "Basahin ang huling paglalarawang hawak namin",
     "deepLinkFailed": "Hindi namin ma-load ang posting sa link na iyon ngayon.",
@@ -4633,6 +4642,10 @@
     "companySeoTitleCountShort": "Mga trabaho sa {{company}}: {{n}} bukas na posisyon",
     "companySeoTitleShort": "Mga trabaho sa {{company}}",
     "companySeoDescriptionCount": "{{n}} bukas na posisyon sa {{company}}, binasa mula sa sarili nitong hiring system. Libreng suriin ang fit ng iyong resume bago mag-apply.",
+    "companySeoTitleCountField": "Mga trabaho sa {{company}}: {{n}} bukas na posisyon sa {{field}}",
+    "companySeoTitleCountFieldMore": "Mga trabaho sa {{company}}: {{n}} bukas na posisyon sa {{field}} at iba pa",
+    "companySeoDescriptionFacts": "{{n}} bukas na posisyon sa {{company}}, binilang noong {{day}}. Pangunahing larangan: {{fields}}. Binasa mula sa sarili nitong hiring system.",
+    "companySeoDescriptionFactsCountries": "{{n}} bukas na posisyon sa {{company}}, binilang noong {{day}}. Pangunahing larangan: {{fields}}. Pangunahing bansa: {{countries}}. Binasa mula sa sarili nitong hiring system.",
     "agencySeoTitleCount": "Mga trabaho sa {{company}}: {{n}} posisyong inilista ng isang staffing agency",
     "agencySeoTitleCountShort": "Mga trabaho sa {{company}}: {{n}} posisyon",
     "agencySeoTitle": "Mga trabaho sa {{company}}: mga posisyong inilista ng isang staffing agency",
@@ -4644,6 +4657,13 @@
     "landerSeoDescriptionLeadCount": "{{exact}} live na {{category}} na bakante, {{countsDay}}",
     "landerSeoDescriptionBoards": ", mula sa {{boards}} job board ng mga kumpanya",
     "landerSeoDescriptionTail": ", bawat isa binasa mula sa hiring system na naglathala nito.",
+    "landerSeoTitleCountRoles": "{{n}} {{category}} Jobs: {{roles}} at iba pa",
+    "landerSeoTitleRoles": "{{category}} Jobs: {{roles}} at iba pa",
+    "landerSeoTitleShort": "{{category}} Jobs — live na bakante",
+    "landerSeoDescriptionRoles": ", kasama ang mga posisyong {{roles}}",
+    "seoTitleCountBoards": "{{n}} live na trabaho mula sa {{boards}} job board ng mga kumpanya",
+    "seoPhraseAsOf": "{{phrase}} ({{asOf}})",
+    "seoDescriptionShort": "Tingnan ang {{phrase}}, bawat isa binasa mula sa hiring system na naglathala nito.",
     "seoTitleCount": "Live na Job Board — {{n}} bakante mismo mula sa career pages ng mga kumpanya",
     "seoPhrase": "mga live na bakante mula sa sariling job board ng mga kumpanya",
     "seoPhraseCount": "{{n}} live na bakante",
@@ -4654,7 +4674,173 @@
     "relatedUnavailable": "Hindi mahanap ngayon ang mga posting na binabanggit lang ang hinanap mo sa paglalarawan, kaya hindi sila nabilang o nakalista rito. Subukan ulit maya-maya.",
     "watchNameBoards": "Mga bagong role sa mga board na may pangalang “{{token}}”",
     "watchSavedBoards": "Binabantayan ang mga board na may pangalang “{{token}}”",
-    "watchExistsBoards": "Binabantayan mo na ang mga board na may pangalang “{{token}}”."
+    "watchExistsBoards": "Binabantayan mo na ang mga board na may pangalang “{{token}}”.",
+    "cityLanderSeoTitleCount": "{{n}} {{category}} Jobs sa {{place}}",
+    "cityLanderSeoTitleRoles": "{{category}} Jobs sa {{place}}: {{roles}} at iba pa",
+    "cityLanderSeoTitle": "{{category}} Jobs sa {{place}}",
+    "cityLanderSeoDescriptionCount": "{{exact}} live na {{category}} na bakante sa {{place}}, {{countsDay}}, bawat isa binasa mula sa hiring system na naglathala nito.",
+    "cityLanderSeoDescription": "Mga live na {{category}} na bakante sa {{place}}, bawat isa binasa mula sa hiring system na naglathala nito. Suriin nang libre ang iyong resume bago mag-apply.",
+    "cityLanderH1": "Mga {{category}} job sa {{place}}",
+    "cityLanderCountLine": "{{exact}} live na {{category}} na bakante sa {{place}}, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
+    "cityLanderThin": "Mga {{category}} na bakanteng tumugma sa {{place}} noong binilang ang pahinang ito ({{day}}): {{exact}}. Nasa pahina ng larangan at sa live na board ang bawat bakante.",
+    "cityLanderUncounted": "Hindi pa nabibilang kamakailan ang mga bakante rito. Maghanap sa live na board ng {{category}} jobs sa {{place}}.",
+    "cityLanderTowns": "Itinugma sa nakasaad na lugar ng bawat bakante: {{city}} at ang mga kalapit na bayang ibinibilang ng board kasama nito ({{towns}}).",
+    "cityLanderNewest": "Ang {{shown}} pinakabago",
+    "cityLanderMatched": "Mga bakanteng tumugma",
+    "cityLanderPosted": "inilathala noong {{day}}",
+    "cityLanderSeeAll": "Tingnan ang lahat ng {{exact}} sa live na board, kasama ang bawat filter",
+    "cityLanderSearch": "Maghanap sa live na board ng {{category}} jobs sa {{place}}",
+    "cityLanderFieldLink": "Lahat ng {{category}} jobs, kahit saan",
+    "cityLanderOtherFields": "Iba pang larangan sa {{place}}",
+    "cityLanderOtherCities": "Mga {{category}} job sa ibang lungsod",
+    "cityLanderByCity": "Mga {{category}} job malapit sa iyo, ayon sa lungsod",
+    "cityLanderCrumbBoard": "Job board",
+    "cityLanderCrumbField": "Mga {{category}} job",
+    "cityLanderCounted": "binilang noong {{day}}",
+    "cityLanderLoading": "Binabasa ang mga bakante…",
+    "hubs": {
+      "floor": "Huminto ang board sa pagbilang sa {{cap}}, kaya ang {{exact}} ay pinakamababa, hindi eksaktong bilang.",
+      "coverage": "{{share}} lang ng mga posting sa board ang nagsasabi nito (sinukat noong {{day}}); ang iba ay hindi isinama, hindi kailanman hinuhulaan.",
+      "newest": "Ang pinakabagong {{shown}}, nagpapalitan ang mga employer",
+      "thin": "Mga posting na tumugma nang bilangin ang pahinang ito ({{day}}): {{exact}}. Nasa live board ang lahat ng posting.",
+      "uncounted": "Hindi pa nabibilang kamakailan ang mga posting dito. Nasa live board ang lahat ng posting.",
+      "unfiltered": "Hindi pa inilalapat ng board ang filter na ito, kaya walang nakalista sa pahinang ito: ang listahang walang filter ay hindi ang sinasabi ng pahinang ito.",
+      "search": "Maghanap sa live board",
+      "employers": "Ang mga miyembrong dala namin: {{names}}.",
+      "other": "Iba pang paraan ng paghahanap",
+      "entryIndex": "Sino ang kumukuha ng mga nagsisimula sa karera: ang Entry-Level Index",
+      "widget": "Ilagay ang listahang ito sa sarili mong site gamit ang job board widget",
+      "remote": {
+        "seoTitle": "Mga remote na trabaho sa US, mula sa mga employer",
+        "seoTitleCount": "{{n}} remote na trabaho sa US",
+        "seoDescription": "Mga remote na trabaho sa mga employer sa US, bawat isa ay posting na nagsasabing remote ito, binasa mula sa hiring system na naglathala nito.",
+        "seoDescriptionCount": "{{exact}} aktibong remote na posting sa mga employer sa US, {{countsDay}}, bawat isa ay nagsasabing remote ito.",
+        "h1": "Mga remote na trabaho sa US",
+        "countLine": "{{exact}} aktibong posting sa US ang nagsasabing remote sila, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
+        "means": "Ang remote dito ay nangangahulugang ang posting mismo ang nagsasabi, sa uri ng trabaho o sa nakasaad na lugar. Wala rito ang posting na nagsasabing hybrid o on-site, at wala rin ang hindi nagsasabi: walang hinuhulaan."
+      },
+      "entryLevel": {
+        "seoTitle": "Mga entry-level na trabaho sa US, mula sa mga employer",
+        "seoTitleCount": "{{n}} entry-level na trabaho sa US",
+        "seoDescription": "Mga entry-level na trabaho sa US: mga posting na humihingi ng dalawang taong karanasan o mas kaunti, o may pamagat na entry level, junior o intern.",
+        "seoDescriptionCount": "{{exact}} aktibong entry-level na posting sa US, {{countsDay}}: dalawang taon o mas kaunti, o may pamagat na junior o intern.",
+        "h1": "Mga entry-level na trabaho sa US",
+        "countLine": "{{exact}} aktibong entry-level na posting sa US, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
+        "means": "Ang entry level dito ay nangangahulugang humihingi ang posting ng dalawang taong karanasan o mas kaunti o, kapag walang nakasaad na taon, tinatawag ito ng pamagat o ng hiring system ng employer na entry level, junior, graduate, trainee, intern o apprentice. Wala rito ang posting na hindi nagsasabi."
+      },
+      "partTime": {
+        "seoTitle": "Mga part-time na trabaho sa US, mula sa mga employer",
+        "seoTitleCount": "{{n}} part-time na trabaho sa US",
+        "seoDescription": "Mga part-time na trabaho sa US, bawat isa ay posting na itinatala ng sariling hiring system ng employer bilang part-time.",
+        "seoDescriptionCount": "{{exact}} aktibong part-time na posting sa US, {{countsDay}}, bawat isa ay itinala bilang part-time ng sistema ng employer.",
+        "h1": "Mga part-time na trabaho sa US",
+        "countLine": "{{exact}} aktibong part-time na posting sa US, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
+        "means": "Ang part-time dito ay nangangahulugang itinatala ng sariling hiring system ng employer ang trabaho bilang part-time o casual. Wala rito ang itinalang full-time, contract o pansamantala, at wala rin ang walang uri: walang hinuhulaan."
+      },
+      "secondChance": {
+        "seoTitle": "Mga trabaho sa mga miyembro ng Second Chance Coalition",
+        "seoTitleCount": "{{n}} trabaho sa mga miyembro ng SCBC",
+        "seoDescription": "Mga bukas na trabaho sa US sa mga miyembro ng Second Chance Business Coalition. Pangako ng kumpanya, hindi pangako tungkol sa isang trabaho.",
+        "seoDescriptionCount": "{{exact}} aktibong posting sa US sa mga miyembro ng Second Chance Business Coalition, {{countsDay}}. Pangako ng kumpanya.",
+        "h1": "Mga trabaho sa mga miyembro ng Second Chance Business Coalition",
+        "countLine": "{{exact}} aktibong posting sa US sa mga miyembro ng coalition na dala namin, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
+        "means": "Bawat employer dito ay miyembro ng Second Chance Business Coalition, na ang mga miyembro ay nangangakong palawakin ang pagkakataong magtrabaho para sa mga taong may criminal record (sinuri ang listahan ng miyembro noong {{checked}}). Tungkol ito sa kumpanya, hindi sa isang trabaho: maaari pa ring may background check, at ipinagbabawal ng pederal na batas ng US sa mga bangko at insurer na kumuha ng mga taong may ilang hatol nang walang pahintulot ng regulator."
+      },
+      "noDegree": {
+        "seoTitle": "Mga trabahong sinasabi ng employer na di kailangan ng degree",
+        "seoTitleCount": "{{n}} trabahong walang hinihinging degree",
+        "seoDescription": "Mga trabaho sa US na sinasabi ng employer sa posting na hindi kailangan ng degree, gaya ng high school diploma o katumbas na karanasan.",
+        "seoDescriptionCount": "{{exact}} aktibong posting sa US na sinasabi ng employer na hindi kailangan ng degree, {{countsDay}}, mula sa sariling salita ng posting.",
+        "h1": "Mga trabahong sinasabi ng employer na di kailangan ng degree",
+        "countLine": "{{exact}} aktibong posting sa US na sinasabi ng employer na hindi kailangan ng degree, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
+        "means": "Ang walang degree dito ay nangangahulugang sinasabi ito ng employer sa sariling salita: \"no degree required\", \"high school diploma or equivalent\", o karanasan kapalit ng degree. Wala rito ang posting na hindi nagsasabi."
+      }
+    },
+    "cityPage": {
+      "seoTitle": "Mga trabaho sa {{place}}",
+      "seoTitleCount": "{{n}} trabaho sa {{place}}",
+      "seoTitleFields": "{{n}} trabaho sa {{place}}: {{fields}} at iba pa",
+      "seoDescription": "Mga live na bakante sa {{place}} mula sa sariling hiring system ng mga employer: ang pinakabago, ang pinakamalalaking larangan at kung sino ang pinakamaraming kumukuha.",
+      "seoDescriptionCount": "{{exact}} live na bakante sa {{place}}, {{countsDay}}: ang pinakabago, ang pinakamalalaking larangan at kung sino ang pinakamaraming kumukuha.",
+      "h1": "Mga trabaho sa {{place}}",
+      "crumb": "{{place}}",
+      "counted": "binilang noong {{day}}",
+      "countLine": "{{exact}} live na bakante sa {{place}}, binilang noong {{day}}. Bawat isa ay binabasa mula sa hiring system na naglathala nito, at nag-a-apply ka sa sariling site ng employer.",
+      "floor": "Huminto ang board sa pagbilang sa {{exact}}, kaya pinakamababang bilang iyon, hindi eksaktong bilang.",
+      "towns": "Itinugma sa nakasaad na lugar ng bawat bakante: {{city}} at ang mga kalapit na bayang ibinibilang ng board kasama nito ({{towns}}).",
+      "places": "Nasaan ang {{sampled}} pinakabagong bakante",
+      "placeItem": "{{town}}: {{n}}",
+      "fields": "Pinakamalalaking larangan sa {{place}}",
+      "fieldsNote": "Mga bakante sa bawat larangan, binilang noong {{day}} gamit ang sariling filter ng larangan ng board para sa {{place}}. Ang bakanteng hindi inilagay ng board sa anumang larangan ay nasa kabuuan, wala rito.",
+      "fieldItem": "{{category}}: {{exact}}",
+      "fieldPage": "Mga trabahong {{category}} sa {{place}}",
+      "fieldSearch": "Mga trabahong {{category}} sa {{place}} sa live na board",
+      "employers": "Mga employer na may pinakamarami sa {{sampled}} pinakabagong bakante",
+      "employerItem": "{{name}}: {{n}} sa mga ito",
+      "newest": "Ang {{shown}} pinakabago, salitan sa mga employer",
+      "matched": "Mga bakanteng tumugma",
+      "posted": "inilathala noong {{day}}",
+      "seeAll": "Tingnan ang lahat ng {{exact}} sa live na board, kasama ang bawat filter",
+      "search": "Maghanap ng trabaho sa {{place}} sa live na board",
+      "thin": "Mga bakanteng tumugma sa {{place}} noong binilang ang pahinang ito ({{day}}): {{exact}}. Nasa live na board ang bawat bakante.",
+      "uncounted": "Hindi pa nabibilang kamakailan ang mga bakante rito. Maghanap ng trabaho sa {{place}} sa live na board.",
+      "unfiltered": "Hindi kinumpirma ng board na hinanap nito ang {{place}} sa huling bilang ng pahinang ito, kaya walang inililista ang pahinang ito: hindi ito ang sinasabi ng pahina kung listahan ito ng ibang lugar.",
+      "otherCities": "Mga trabaho sa ibang lungsod",
+      "byCity": "Mga trabaho ayon sa lungsod",
+      "allInCity": "Lahat ng trabaho sa {{place}}",
+      "loading": "Binabasa ang mga bakante…"
+    },
+    "townPage": {
+      "seoTitle": "Mga trabaho sa {{place}}",
+      "seoTitleCount": "{{n}} trabaho sa {{place}}",
+      "seoTitleFields": "{{n}} trabaho sa {{place}}: {{fields}} at iba pa",
+      "seoDescription": "Mga live na bakante sa {{place}}, malapit sa {{metro}}, mula sa sariling hiring system ng mga employer: ang pinakabago, ang pinakamalalaking larangan at kung sino ang pinakamaraming kumukuha.",
+      "seoDescriptionCount": "{{exact}} live na bakante sa {{place}}, malapit sa {{metro}}, {{countsDay}}: ang pinakabago, ang pinakamalalaking larangan at kung sino ang pinakamaraming kumukuha.",
+      "nearbyTowns": "Mga bayan malapit sa {{city}}",
+      "otherTowns": "Iba pang bayan malapit sa {{city}}",
+      "zipNote": "{{n}} sa mga ito ay ZIP code lang ang nakasaad: bawat isa ay inilagay sa {{place}} ayon sa 2020 ZIP-to-place table ng US Census Bureau."
+    },
+    "cityHubPage": {
+      "remote": {
+        "seoTitle": "Mga remote na trabaho sa {{place}}",
+        "seoTitleCount": "{{n}} remote na trabaho sa {{place}}",
+        "seoDescription": "Mga remote na trabaho sa mga employer sa {{place}}, bawat isa ay posting na nagsasabing remote ito, binasa mula sa hiring system na naglathala nito.",
+        "seoDescriptionCount": "{{exact}} aktibong remote na posting sa mga employer sa {{place}}, {{countsDay}}, bawat isa ay nagsasabing remote ito.",
+        "h1": "Mga remote na trabaho sa {{place}}",
+        "countLine": "{{exact}} aktibong posting sa {{place}} ang nagsasabing remote sila, binilang noong {{day}}. Bawat isa ay binasa mula sa hiring system na naglathala nito, at mag-a-apply ka sa sariling site ng employer.",
+        "byCity": "Mga remote na trabaho ayon sa lungsod"
+      },
+      "entryLevel": {
+        "seoTitle": "Mga entry-level na trabaho sa {{place}}",
+        "seoTitleCount": "{{n}} entry-level na trabaho sa {{place}}",
+        "seoDescription": "Mga entry-level na trabaho sa {{place}}: mga posting na humihingi ng dalawang taong karanasan o mas kaunti, o may titulong entry level, junior, graduate o intern.",
+        "seoDescriptionCount": "{{exact}} aktibong entry-level na posting sa {{place}}, {{countsDay}}: dalawang taong karanasan o mas kaunti, o junior, graduate o intern.",
+        "h1": "Mga entry-level na trabaho sa {{place}}",
+        "countLine": "{{exact}} aktibong entry-level na posting sa {{place}}, binilang noong {{day}}. Bawat isa ay binasa mula sa hiring system na naglathala nito, at mag-a-apply ka sa sariling site ng employer.",
+        "byCity": "Mga entry-level na trabaho ayon sa lungsod"
+      },
+      "partTime": {
+        "seoTitle": "Mga part-time na trabaho sa {{place}}",
+        "seoTitleCount": "{{n}} part-time na trabaho sa {{place}}",
+        "seoDescription": "Mga part-time na trabaho sa {{place}}, bawat isa ay posting na nakalista bilang part-time sa sariling hiring system ng employer.",
+        "seoDescriptionCount": "{{exact}} aktibong part-time na posting sa {{place}}, {{countsDay}}, bawat isa ay part-time ayon sa sariling hiring system ng employer.",
+        "h1": "Mga part-time na trabaho sa {{place}}",
+        "countLine": "{{exact}} aktibong part-time na posting sa {{place}}, binilang noong {{day}}. Bawat isa ay binasa mula sa hiring system na naglathala nito, at mag-a-apply ka sa sariling site ng employer.",
+        "byCity": "Mga part-time na trabaho ayon sa lungsod"
+      },
+      "secondChance": {
+        "seoTitle": "Mga trabaho sa mga miyembro ng Second Chance Coalition sa {{place}}",
+        "seoTitleCount": "{{n}} trabaho sa mga miyembro ng Second Chance Coalition sa {{place}}",
+        "seoDescription": "Mga bukas na trabaho sa {{place}} sa mga miyembro ng Second Chance Business Coalition. Pangako ng kumpanya, hindi pangako tungkol sa isang trabaho.",
+        "seoDescriptionCount": "{{exact}} aktibong posting sa {{place}} sa mga miyembro ng Second Chance Business Coalition, {{countsDay}}. Pangako ng kumpanya, hindi tungkol sa isang trabaho.",
+        "h1": "Mga trabaho sa mga miyembro ng Second Chance Business Coalition sa {{place}}",
+        "countLine": "{{exact}} aktibong posting sa {{place}} sa mga miyembro ng koalisyon na dala namin, binilang noong {{day}}. Bawat isa ay binasa mula sa hiring system na naglathala nito, at mag-a-apply ka sa sariling site ng employer.",
+        "byCity": "Mga trabaho sa mga miyembro ng Second Chance Business Coalition ayon sa lungsod"
+      },
+      "waysIn": "Iba pang paraan ng paghahanap ng trabaho sa {{city}}",
+      "allHub": "Lahat sa US: {{hub}}",
+      "thin": "Mga bakanteng tumugma sa {{place}} at sa filter ng pahinang ito nang bilangin ({{day}}): {{exact}}. Nasa live board ang bawat bakante."
+    }
   },
   "accountPage": {
     "statusSaveFailed": "Hindi na-save ang status na iyon — pakisubukan muli.",
@@ -4826,7 +5012,7 @@
     "deleteFailed": "Nabigo ang pagbura ng account. Makipag-ugnayan sa support.",
     "lifecycleGoingDown": "Sa huli naming pagsusuri, wala na ang posting na ito sa board ng employer. Lalagyan namin ito ng petsa kapag nakumpirmang tinanggal na.",
     "getMoreCredits": "Kumuha ng mas maraming credit →",
-    "purchasesEmpty": "Wala pang binili. Lalabas dito ang mga report at tool na binili gamit ang email na ito, at ang mga Agent Pass na binili sa account na ito.",
+    "purchasesEmpty": "Wala pang binili. Lalabas dito ang bibilhin mo gamit ang email na ito.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "hindi pa nagsisimula",
@@ -4835,7 +5021,7 @@
     },
     "withdraw": {
       "title": "Mag-withdraw sa loob ng {{days}} araw",
-      "body": "Bumili ng Pro o ng Morning Queue sa nakaraang {{days}} araw mula sa EU o UK? Puwede kang mag-withdraw: kakanselahin agad ang plan, at ibabalik ang ibinayad mo, bawas ang mga araw na naibigay na.",
+      "body": "Bumili ng Pro sa nakaraang {{days}} araw mula sa EU, EEA o UK? Puwede kang mag-withdraw: kakanselahin agad ang plan, at ibabalik nang buo ang ibinayad mo, o, kung hiniling mong magsimula agad ang Pro, bawas ang mga araw na naibigay na.",
       "button": "I-withdraw ang plan ko",
       "confirm": "I-withdraw ang plan mo? Kakanselahin ito ngayon, at ibabalik sa card mo ang refund para sa mga araw na hindi pa naibibigay.",
       "done": "Na-withdraw na. Kanselado na ang plan at ibinabalik ang {{amount}} sa card mo. May kumpirmasyong darating sa email.",
@@ -5531,7 +5717,7 @@
     "layoffReasonFills": "wala pang {{minFills}} sa mga tungkuling iyon ang nakitang tuluyang inalis, at ang bahagdang ililimbag ng pangungusap na ito ay bahagdan ng pag-alis",
     "layoffReasonRelists": "mas marami sa mga tungkuling iyon ang nakitang inilista muli kaysa tuluyang inalis, kaya ang bahagdan ng pag-alis ay sasandal sa mas maliit na kalahati ng aming nakita",
     "layoffReasonPrecision": "ang saklaw ay mahigit {{maxRel}}% kalawak ng bahagdan ng mga tungkuling sinasabi nitong inalis, kaya hindi nito naitutukoy ang bahagdang iyon",
-    "seoTitle": "Index ng mga ghost job ng Resume Booster: ilan ang totoo?",
+    "seoTitle": "Ghost job index ng Resume Booster: gaano katagal ang posting",
     "seoDescription": "Live na sukat ng Resume Booster sa pagiging sariwa ng posting: bukas na posisyon, edad ayon sa petsa ng employer, at tinanggal na hindi muling ipinaskil.",
     "fillTerm": "Gaano kadalas tinatanggal ang mga posisyon at hindi muling ipinapaskil",
     "fillCurveTitle": "Gaano kadalas tinatanggal ang mga posisyon at hindi muling ipinapaskil, ayon sa larangan",
@@ -5752,7 +5938,10 @@
     "soldBy": "Ibinebenta ng {{name}}, {{address}}.",
     "termsParty": "Ang mga Tuntuning ito ay kasunduan sa pagitan mo at ng {{name}}, {{address}}.",
     "terms": "Ang mga Tuntuning ito ay kasunduan sa pagitan mo at ng {{name}}, {{address}}.",
-    "controller": "Ang controller ng iyong personal na data ay ang {{name}}, {{address}}."
+    "controller": "Ang controller ng iyong personal na data ay ang {{name}}, {{address}}.",
+    "soldByName": "Ibinebenta ng {{name}}.",
+    "termsContact": "Ang mga Tuntuning ito ay kasunduan sa pagitan mo at ng {{name}}, na maaabot mo sa {{email}}.",
+    "controllerContact": "Ang controller ng iyong personal na data ay ang {{name}}, na maaabot mo sa {{email}}."
   },
   "affiliates": {
     "commission": {
@@ -5831,8 +6020,7 @@
       "Pag-aayos ng format para mabasa nang malinis ng ATS",
       "Tinutugunan ang hanggang 3 posisyong ibibigay mo bago mag-checkout",
       "Mga tip para maitugma ang iyong LinkedIn profile",
-      "Keyword bank para sa iyong industriya",
-      "30-araw na garantiya ng muling pag-optimize"
+      "Keyword bank para sa iyong industriya"
     ]
   },
   "dataApiPage": {
@@ -5992,7 +6180,7 @@
   "saveResume": {
     "boardFit": "I-save ang resume na ito at ini-score ng job board ang bawat opening na tinitingnan mo laban dito",
     "boardFitWithCount": "I-save ang resume na ito at ini-score ng job board ang bawat opening na tinitingnan mo laban dito — mahigit {{n}} na live na opening na puwedeng i-browse",
-    "versionExplainer": "Nakatabi sa account mo hanggang burahin mo ito — ito lang ang pagkakataong nagtatabi kami ng laman ng resume, at dahil lang hiniling mo. Pinapagana nito ang mga fit score sa mga opening na bina-browse mo sa job board, ang awtomatikong fit score sa mga tina-track na application, at ang view kung aling bersyon ang nakakakuha ng interview.",
+    "versionExplainer": "Nakatabi sa account mo hanggang burahin mo ito, dahil hiniling mo. Pinapagana nito ang mga fit score sa mga opening na bina-browse mo sa job board, ang awtomatikong fit score sa mga tina-track na application, at ang view kung aling bersyon ang nakakakuha ng interview. Nakalista sa aming Trust page ang bawat iba pang kopya ng resume na itinatabi namin, at kung gaano katagal.",
     "signedOutTitle": "Hayaang patuloy na gumana ang scan na ito para sa iyo",
     "signedOutSearches": "I-save ang mga search (\"remote healthcare\") at tingnan kung ilang bagong posting ang tugma mula noong huli kang tumingin",
     "signedOutTracker": "I-bookmark ang mga trabaho at kusang mapupuno ang application tracker mo, kasama ang mga fit score",

@@ -60,8 +60,46 @@
       "readyTitle": "Mga handang board: kopyahin, i-paste, tapos na",
       "readyLead": "Hanapin ang board na gusto mo, pindutin ang Copy button nito, at i-paste ang code sa site mo kung saan dapat lumabas ang board. Wala nang ibang ise-set up.",
       "customTitle": "O gumawa ng sarili mo",
-      "customLead": "Limitahan ang board sa isang tungkulin o lugar, ipakita lang ang remote na trabaho, baguhin ang laki o kulay, o maglagay ng board para sa bawat isa sa ilang specialty sa iisang page."
+      "customLead": "Limitahan ang board sa isang tungkulin o lugar, ipakita lang ang remote na trabaho, baguhin ang laki o kulay, o maglagay ng board para sa bawat isa sa ilang specialty sa iisang page.",
+      "readyList": "Mga employer na nagbibigay ng pangalawang pagkakataon ({{list}})",
+      "readyCityTitle": "Mga handang job board para sa iyong lungsod",
+      "readyCityLead": "Piliin ang iyong lungsod, saka kopyahin ang board nito: lahat ng larangan doon, o isang larangan. Nakalista lang ang isang larangan para sa isang lungsod kapag nabilang ng board ang hindi bababa sa {{min}} na bakanteng trabaho sa larangang iyon doon sa nakaraang 30 araw (binilang noong {{date}}).",
+      "readyCityPick": "Lungsod",
+      "readyCityAll": "Job board ng {{city}} (lahat ng larangan)",
+      "readyCityField": "Mga trabaho sa {{field}} sa {{city}}",
+      "employers": "Mga employer",
+      "employersAll": "Lahat ng employer",
+      "employersListNote": "Mga employer lang na miyembro ng {{list}}, ayon sa sarili nitong pahina: {{carried}} sa mga miyembro nito ang dala namin. Laging ipinapakita ng board kung anong listahan ito at na maaari pa ring magkaroon ng background check. May neutral na source ang mga link nito, hindi kailanman ang pangalan ng site mo.",
+      "csp": "Kung nagpapadala ang site mo ng Content-Security-Policy, payagan ang https://resumebooster.work sa script-src at frame-src nito, o hindi lalabas ang board.",
+      "employersListLimits": "Mga trabaho sa US lang ang ipinapakita ng board na ito. Nagpapakita ito ng higit pa gamit ang “Magpakita ng higit pang trabaho” hanggang {{max}} trabaho at wala itong email alert. Idagdag ang data-source=\"your-tag\" sa div para itakda ang sarili mong neutral na tag.",
+      "credit": "Mga trabaho mula sa {{brand}}",
+      "creditNote": "Nagtatapos ang code sa isang simpleng linya sa page mo, “{{credit}}”, na naka-link sa aming job board. May rel=\"nofollow\" ito: isang pagkilala, hindi boto na hinihingi namin sa site mo. Panatilihin o burahin; gagana ang board alinman doon.",
+      "creditTag": "May tag ang link sa linyang iyon (utm_campaign=credit), para mabilang namin ang mga pagbisitang dala nito. Hindi kailanman nasa tag ang address ng site mo.",
+      "partnersTitle": "Para sa mga job center, aklatan, kolehiyo at programang pang-reentry",
+      "partnersLead": "Maglagay ng board sa site mo para sa mga taong tinutulungan mo: lahat ng employer, isang larangan, isang lugar, o ang mga miyembro lang ng {{list}}. Piliin sa ibaba, tingnan ang preview, kopyahin ang code. Libre, walang account, walang pipirmahan.",
+      "partnersBasis": "Ang second-chance board ay naglilista ng mga employer na miyembro ng {{list}}, ayon sa sarili nitong pahina ng mga miyembro. Pangako iyon ng employer, hindi pangako ng anumang trabaho: maaari pa ring may background check, at may legal na limitasyon ang ilang posisyon.",
+      "partnersPrivacy": "Bawat trabaho ay bumubukas sa aming site sa bagong tab, kung saan nag-a-apply ang tao sa sariling page ng employer. Hindi kailanman sinasabi sa amin ng second-chance board ang pangalan ng site na kinalalagyan nito."
     },
-    "nav": "Job board para sa site mo"
+    "nav": "Job board para sa site mo",
+    "list": {
+      "heading": "Mga trabaho sa mga miyembro ng {{list}}",
+      "basis": "Miyembro ng {{list}}, isang pangako ng kumpanya. Hindi ito pahayag tungkol sa trabahong ito.",
+      "notice": "Ang mga employer na nakalista rito ay miyembro ng {{list}}, na ang mga miyembro ay nangangakong palawakin ang mga oportunidad sa trabaho para sa mga taong may criminal record. Tungkol ito sa kumpanya, hindi sa isang partikular na trabaho: maaari pa ring magkaroon ng background check, at ayon sa pederal na batas ng US, hindi maaaring kumuha ang mga bangko at insurer ng mga taong may ilang conviction nang walang pahintulot ng regulator. Sinuri ang listahan noong {{date}}.",
+      "tag": "Miyembro ng {{list}}",
+      "retry": "Subukang muli",
+      "emptyPlace": "Wala sa mga employer na ito ang may bukas na posisyon na tugma sa {{place}} ngayon.",
+      "anywhere": "Ipakita ang kanilang mga trabaho sa lahat ng lugar",
+      "more": "Magpakita ng higit pang trabaho",
+      "moreError": "Hindi ma-load ang higit pang trabaho. Subukang muli",
+      "unknown": "Isang listahan ng employer na hindi namin kilala ang nakasaad sa board na ito, kaya wala itong ipinapakitang trabaho.",
+      "back": "Bumalik sa mga trabaho sa {{place}}",
+      "tagNote": "Ang mga trabahong may tag na “{{tag}}” ay sa mga miyembrong employer: pangako ito ng kumpanya, hindi pahayag tungkol sa trabaho.",
+      "headingUnknown": "Mga trabaho",
+      "moreCount_one": "{{count}} pang trabaho",
+      "moreCount_other": "{{count}} pang trabaho",
+      "none": "Walang nahanap na trabaho",
+      "endAll": "Iyan na ang lahat ng trabahong mayroon kami para sa paghahanap na ito.",
+      "endCap": "Iyan ang {{max}} pinakabagong trabaho. Magdagdag ng mga salita ng posisyon para paliitin ito."
+    }
   }
 }

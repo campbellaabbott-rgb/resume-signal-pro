@@ -1,9 +1,9 @@
-// Rationale: docs/job-board-index-notes.md#n958-import-type-jobsourcekind-from-sources-t
+// Rationale: docs/job-board-index-notes.md#n958
 
 import type { JobSourceKind } from "./sources.ts";
 import { categorize, type JobCategory } from "./categories.ts";
 import type { StatedLevel } from "./experience.ts";
-// Rationale: docs/job-board-index-notes.md#n959-import-load_dependent_periods-parsesalar
+// Rationale: docs/job-board-index-notes.md#n959
 import { LOAD_DEPENDENT_PERIODS, parseSalaryStructured } from "../_shared/salary-extract.ts";
 
 export interface JobPosting {
@@ -32,9 +32,9 @@ export interface JobPosting {
   country?: string | null;
   /** The company's own posting/application page — where Apply goes. */
   applyUrl: string;
-  // Rationale: docs/job-board-index-notes.md#n1214-employmenttype-employmenttype-null
+  // Rationale: docs/job-board-index-notes.md#n1214
   employmentType?: EmploymentType | null;
-  // Rationale: docs/job-board-index-notes.md#n1215-employmenttypetext-string-null
+  // Rationale: docs/job-board-index-notes.md#n1215
   employmentTypeText?: string | null;
   /** The level the employer picked in its ATS (Personio), n1421. */
   level?: StatedLevel | null;
@@ -47,7 +47,7 @@ export interface JobPosting {
 
 export type EmploymentType = "full_time" | "part_time" | "contract" | "temporary" | "internship";
 
-// Rationale: docs/job-board-index-notes.md#n1216-export-function-normalizeemploymenttype
+// Rationale: docs/job-board-index-notes.md#n1216
 export function normalizeEmploymentType(raw: unknown): EmploymentType | null {
   const v = String(raw ?? "").trim().toLowerCase().replace(/[\s_-]+/g, "");
   if (!v) return null;
@@ -58,7 +58,7 @@ export function normalizeEmploymentType(raw: unknown): EmploymentType | null {
   if (/^(intern|internship|trainee|apprentice|apprenticeship|workingstudent|werkstudent)$/.test(v)) return "internship";
   return null;
 }
-// Rationale: docs/job-board-index-notes.md#n1422-one-class-in-a-longer-label
+// Rationale: docs/job-board-index-notes.md#n1422
 export function employmentTypeFromLabel(raw: unknown): EmploymentType | null {
   const hit = ET_WORDS.filter(([, re]) => re.test(String(raw ?? "").toLowerCase()));
   return normalizeEmploymentType(raw) ?? (hit.length === 1 ? hit[0][0] : null);
@@ -71,7 +71,7 @@ const ET_WORDS: Array<[EmploymentType, RegExp]> = [
   ["internship", /(?<![a-z])intern(?:ship)?(?![a-z])|trainee|apprentic|working[\s_-]*student|werkstudent/],
 ];
 
-// Rationale: docs/job-board-index-notes.md#n960-const-safeurl-u-unknown-string
+// Rationale: docs/job-board-index-notes.md#n960
 const safeUrl = (u: unknown): string => {
   if (typeof u !== "string") return "";
   if (/^https:\/\//i.test(u)) return u;
@@ -79,22 +79,22 @@ const safeUrl = (u: unknown): string => {
   return "";
 };
 
-// Rationale: docs/job-board-index-notes.md#n961-export-const-posted_at_garbage_floor_ms
+// Rationale: docs/job-board-index-notes.md#n961
 export const POSTED_AT_GARBAGE_FLOOR_MS = Date.parse("2010-01-01T00:00:00Z");
 
-// Rationale: docs/job-board-index-notes.md#n962-export-function-sanepostedat-iso-string
+// Rationale: docs/job-board-index-notes.md#n962
 export function sanePostedAt(iso: string | null | undefined, now: number = Date.now()): string | null {
   if (!iso || typeof iso !== "string") return null;
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return null;
   if (t > now + 2 * 86_400_000) return null;      // future beyond clock-skew grace
-  // Rationale: docs/job-board-index-notes.md#n963-if-t-now-return-new-date
+  // Rationale: docs/job-board-index-notes.md#n963
   if (t > now) return new Date(now).toISOString();
   if (t < POSTED_AT_GARBAGE_FLOOR_MS) return null; // epoch-zero / typo junk
   return iso;
 }
 
-// Rationale: docs/job-board-index-notes.md#n964-export-function-normalizeclosetitle-titl
+// Rationale: docs/job-board-index-notes.md#n964
 export function normalizeCloseTitle(title: string, place?: string): string {
   const t = title
     .toLowerCase()
@@ -106,7 +106,7 @@ export function normalizeCloseTitle(title: string, place?: string): string {
   return t && place !== undefined ? `${t}@${place.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()}` : t;
 }
 
-// Rationale: docs/job-board-index-notes.md#n965-export-function-safeiso-value-unknown-st
+// Rationale: docs/job-board-index-notes.md#n965
 export function safeIso(value: unknown): string | null {
   if (value === null || value === undefined || value === "") return null;
   const d = new Date(value as string | number);
@@ -118,22 +118,22 @@ export function easternClose(value: unknown): string | null {
   return typeof value === "string" && /^\d{4}-\d\d-\d\d(?:T[\d:.]*)?$/.test(value) ? safeIso(`${value.slice(0, 10)}T23:59:59-05:00`) : safeIso(value);
 }
 
-// Rationale: docs/job-board-index-notes.md#n966-export-function-isdatedbefore-sanitizedp
+// Rationale: docs/job-board-index-notes.md#n966
 export function isDatedBefore(sanitizedPostedAt: string | null, cutoffMs: number): boolean {
   return sanitizedPostedAt !== null && Date.parse(sanitizedPostedAt) < cutoffMs;
 }
 
-// Rationale: docs/job-board-index-notes.md#n967-const-unescapeentities-s-string
+// Rationale: docs/job-board-index-notes.md#n967
 export const unescapeEntities = (s: string) =>
   s
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    // Rationale: docs/job-board-index-notes.md#n968-replace-x-a-f-gi-_
+    // Rationale: docs/job-board-index-notes.md#n968
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => { const c = parseInt(h, 16); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : " "; })
     .replace(/&#(\d+);/g, (_, d) => { const c = parseInt(d, 10); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : " "; })
     .replace(/&nbsp;/g, " ")
-    // Rationale: docs/job-board-index-notes.md#n969-replace-mdash-gi-u2014
+    // Rationale: docs/job-board-index-notes.md#n969
     .replace(/&mdash;/gi, "\u2014")
     .replace(/&ndash;/gi, "\u2013")
     .replace(/&(rsquo|apos);/gi, "'")
@@ -156,7 +156,7 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
-// Rationale: docs/job-board-index-notes.md#n970-const-p_negated_remote-new-regexp
+// Rationale: docs/job-board-index-notes.md#n970
 const P_NEGATED_REMOTE = new RegExp(
   [
     // EN — "non-remote", "non remote", "nonremote", "not remote", "no remote"
@@ -164,9 +164,9 @@ const P_NEGATED_REMOTE = new RegExp(
     // EN — "not a remote role", "not fully remote", "not eligible for remote"
     "\\bnot\\s+(?:a\\s+|an\\s+|fully\\s+)?remote\\b",
     "\\bnot\\s+(?:eligible|available|open|considered)\\s+(?:for|to)\\s+remote\\b",
-    // Rationale: docs/job-board-index-notes.md#n971-bremote-s-s-no-none-s
+    // Rationale: docs/job-board-index-notes.md#n971
     "\\bremote\\s*[:=(–—-]\\s*(?:no|none)\\s*(?=$|[).|,;·/])",
-    // Rationale: docs/job-board-index-notes.md#n972-b-remote-wfh-work-s-from
+    // Rationale: docs/job-board-index-notes.md#n972
     "\\b(?:remote|wfh|work\\s+from\\s+home|home\\s?office)\\s*[:=–—-]?\\s*(?:not\\s+(?:available|offered|permitted|an\\s+option)|unavailable)\\b",
     // EN — the other tokens P_REMOTE carries
     "\\b(?:non|not|no)[-\\s]?(?:wfh|work\\s+from\\s+home|home\\s?office)\\b",
@@ -187,15 +187,15 @@ const P_NEGATED_REMOTE = new RegExp(
   "gi",
 );
 
-// Rationale: docs/job-board-index-notes.md#n1217-export-const-negated_remote_source-p_neg
+// Rationale: docs/job-board-index-notes.md#n1217
 export const NEGATED_REMOTE_SOURCE = P_NEGATED_REMOTE.source;
 
-// Rationale: docs/job-board-index-notes.md#n1218-export-function-stripnegatedremote-s-str
+// Rationale: docs/job-board-index-notes.md#n1218
 export function stripNegatedRemote(s: string): string {
   return s.replace(P_NEGATED_REMOTE, " ");
 }
 
-// Rationale: docs/job-board-index-notes.md#n973-const-p_hybrid-bhybrid-b-bhybride-b
+// Rationale: docs/job-board-index-notes.md#n973
 const P_HYBRID = /\bhybrid\b|\bhybride\b|\bh[íi]brido?\b/i;
 const P_REMOTE = /\bremote\b|\bwork from home\b|\bwfh\b|\bt[ée]l[ée]travail\b|\bhome\s?office\b|\bremoto\b|\bthuiswerken\b|\bteletrabajo\b/i;
 const P_ONSITE = /\bon-?site\b|\bin-?office\b|\bvor ort\b|\bpresencial\b|\bsur site\b/i;
@@ -222,7 +222,7 @@ export function detectWorkMode(...parts: Array<string | null | undefined>): "rem
   return null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1219-export-function-statedworkmode-label-str
+// Rationale: docs/job-board-index-notes.md#n1219
 export function statedWorkMode(label: string | null | undefined): "remote" | "hybrid" | "onsite" | null {
   if (typeof label !== "string" || !label.trim()) return null;
   const enumMode = vendorWorkMode(label);
@@ -232,7 +232,7 @@ export function statedWorkMode(label: string | null | undefined): "remote" | "hy
   return /\boffice\b/i.test(stripNegatedRemote(label)) ? "onsite" : null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1220-export-function-workmodefrom
+// Rationale: docs/job-board-index-notes.md#n1220
 export function workModeFrom(
   label: string | null | undefined,
   ...parts: Array<string | null | undefined>
@@ -246,7 +246,7 @@ export function workModeFrom(
   return detected;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1221-export-const-home_office_token_source-bh
+// Rationale: docs/job-board-index-notes.md#n1221
 export const HOME_OFFICE_TOKEN_SOURCE = "\\bhome\\s+office\\b";
 // Rationale: docs/job-board-index-notes.md#n1222-export-const-site_label_word_source-b-in
 export const SITE_LABEL_WORD_SOURCE = "\\b(?:inc|llc|corp|foundation|gmbh|departments?)\\b";
@@ -258,28 +258,28 @@ const P_HOME_OFFICE_ALL = new RegExp(HOME_OFFICE_TOKEN_SOURCE, "gi");
 const P_SITE_LABEL_WORD = new RegExp(SITE_LABEL_WORD_SOURCE, "i");
 const P_SITE_LABEL_NUMBER = new RegExp(SITE_LABEL_NUMBER_SOURCE);
 
-// Rationale: docs/job-board-index-notes.md#n1223-export-function-homeofficeresidue-locati
+// Rationale: docs/job-board-index-notes.md#n1223
 export function homeOfficeResidue(locationName: string | null | undefined): string | null {
   const s = String(locationName ?? "");
   if (!P_HOME_OFFICE_ANY.test(s)) return null;
   return s.replace(P_HOME_OFFICE_ALL, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
-// Rationale: docs/job-board-index-notes.md#n1224-export-function-ishomeofficesitelabel-lo
+// Rationale: docs/job-board-index-notes.md#n1224
 export function isHomeOfficeSiteLabel(locationName: string | null | undefined): boolean {
   const residue = homeOfficeResidue(locationName);
   if (residue === null) return false;
   return residue === "" || P_SITE_LABEL_NUMBER.test(residue) || P_SITE_LABEL_WORD.test(residue);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1225-export-function-withouthomeofficetoken-s
+// Rationale: docs/job-board-index-notes.md#n1225
 export function withoutHomeOfficeToken(s: string | null | undefined): string | null {
   if (typeof s !== "string" || !s.trim()) return null;
   const left = s.replace(P_HOME_OFFICE_ALL, " ").replace(/\s+/g, " ").trim();
   return left === "" ? null : left;
 }
 
-// Rationale: docs/job-board-index-notes.md#n974-const-vendor_mode-new-map-string-remote
+// Rationale: docs/job-board-index-notes.md#n974
 const VENDOR_MODE = new Map<string, "remote" | "hybrid" | "onsite">([
   ["remote", "remote"], ["hybrid", "hybrid"], ["onsite", "onsite"], ["on_site", "onsite"],
   // Oracle Recruiting Cloud
@@ -304,10 +304,10 @@ const COUNTRY_NAMES_17: ReadonlyArray<readonly [RegExp, string]> = [
     "cameroon CM;algeria DZ;sri lanka LK;nepal NP;kazakhstan KZ;qatar QA").split(";").map((e) => [new RegExp(`\\b(?:${e.slice(0, -3)})\\b(?!\\s+${P_STREET_WORD.source})`, "i"), e.slice(-2)] as const),
   ...(["jordan JO", "lebanon LB"]).map((e) => [new RegExp(`^(?!.*${P_US_STATE_NAME.source})[^,]{3}.*,\\s*${e.slice(0, -3)}\\s*$`, "i"), e.slice(-2)] as const),
 ];
-// Rationale: docs/job-board-index-notes.md#n975-const-country_patterns-readonlyarray-rea
+// Rationale: docs/job-board-index-notes.md#n975
 const COUNTRY_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:united states|u\.?s\.?a\.?|estados unidos)\b/i, "US"],
-  // Rationale: docs/job-board-index-notes.md#n976-b-united-kingdom-england-scotland-new
+  // Rationale: docs/job-board-index-notes.md#n976
   [/\b(?:united kingdom|england|scotland|(?<!new south |lake )wales|northern ireland)\b|\bUK\b/i, "GB"],
   [/\b(?:germany|deutschland)\b/i, "DE"],
   [/\bcanada\b/i, "CA"],
@@ -317,7 +317,7 @@ const COUNTRY_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:australia|new south wales)\b/i, "AU"],
   [/\b(?:poland|polska)\b/i, "PL"],
   [/\b(?:spain|españa)\b/i, "ES"],
-  // Rationale: docs/job-board-index-notes.md#n977-b-new-mexico-m-xico-b
+  // Rationale: docs/job-board-index-notes.md#n977
   [/\b(?<!new )(?:mexico|méxico)\b/i, "MX"],
   [/\b(?:brazil|brasil)\b/i, "BR"],
   [/\bphilippines\b/i, "PH"],
@@ -338,7 +338,7 @@ const COUNTRY_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bhungary\b/i, "HU"],
   [/\b(?:finland|suomi)\b/i, "FI"],
   [/\bgreece\b/i, "GR"],
-  // Rationale: docs/job-board-index-notes.md#n978-b-beth-s-israel-b-i
+  // Rationale: docs/job-board-index-notes.md#n978
   [/\b(?<!beth\s)israel\b/i, "IL"],
   [/\b(?:united arab emirates|uae|dubai|abu dhabi)\b/i, "AE"],
   [/\bsaudi arabia\b/i, "SA"],
@@ -360,7 +360,7 @@ const COUNTRY_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bhong kong\b/i, "HK"],
   // Not Macau beside a Brazilian state's code ("Macau, RN").
   [/\bmaca[uo]\b(?!\s*[,/-]\s*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b|.*\b(?:rio grande do norte|bra[sz]il)\b)/i, "MO"],
-  // Rationale: docs/job-board-index-notes.md#n979-bchina-b-i-cn
+  // Rationale: docs/job-board-index-notes.md#n979
   [/\bchina\b/i, "CN"],
   [/\bpakistan\b/i, "PK"],
   [/\bbulgaria\b/i, "BG"],
@@ -380,31 +380,31 @@ const COUNTRY_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
 const P_US_STATE_CODE = /,\s*(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)(?![A-Za-z])/;
 const P_CA_PROV_CODE = /,\s*(ON|QC|BC|AB|MB|SK|NS|NB|PE|NL|YT|NT|NU)(?![A-Za-z])/;
 
-// Rationale: docs/job-board-index-notes.md#n1226-export-const-us_state_codes-readonlyset
+// Rationale: docs/job-board-index-notes.md#n1226
 /** The same fifty-one codes P_US_STATE_CODE carries, read off it so there is one list. */
 export const US_STATE_CODES: ReadonlySet<string> = new Set(
   (P_US_STATE_CODE.source.match(/\(([A-Z|]+)\)/)?.[1] ?? "").split("|").filter(Boolean),
 );
-// Rationale: docs/job-board-index-notes.md#n1396-us-towns-named-after-countries
+// Rationale: docs/job-board-index-notes.md#n1396
 const P_COUNTRY_WORD_US_TOWN = /\b(?:peru|turkey|greece)\s*,\s*([A-Za-z]{2})(?![A-Za-z])|^([A-Za-z]{2})\s*[-–—,]\s*(?:peru|turkey|greece)\s*$|\b(?:peru|turkey|greece|lake wales)\s+([A-Za-z]{2})\s*$/i;
 function countryWordNamesAUsTown(s: string): boolean {
   const m = P_COUNTRY_WORD_US_TOWN.exec(s);
   const c = m?.[1] ?? m?.[2] ?? m?.[3];
   return !!c && c === c.toUpperCase() && US_STATE_CODES.has(c);
 }
-// Rationale: docs/job-board-index-notes.md#n980-const-p_us_state_code_leading
+// Rationale: docs/job-board-index-notes.md#n980
 const P_US_STATE_CODE_LEADING =
   /^(AK|AR|AZ|CT|FL|IA|KS|KY|MN|NC|ND|NH|NJ|NM|NV|NY|RI|SD|TN|TX|UT|VT|WI|WV|WY|IL|MO)\s*[-–—]?\s+[A-Za-z]/;
 
-// Rationale: docs/job-board-index-notes.md#n981-const-p_us_state_code_leading_punct-new
+// Rationale: docs/job-board-index-notes.md#n981
 const P_US_STATE_CODE_LEADING_PUNCT = new RegExp(`^(${[...US_STATE_CODES].join("|")})\\s*[,\\-–—]\\s*(?=[A-Za-z])`);
 const P_US_PREFIXED_STATE = new RegExp(`^(?:US|USA)\\s*[-–—,]\\s*(${[...US_STATE_CODES].join("|")})\\s*(?:[-–—,]|$)`);
-// Rationale: docs/job-board-index-notes.md#n982-const-state_codes_that_are_countries_we_
+// Rationale: docs/job-board-index-notes.md#n982
 const STATE_CODES_THAT_ARE_COUNTRIES_WE_CARRY: ReadonlySet<string> = new Set([
   "AL", "AR", "AZ", "CA", "CO", "DE", "ID", "IL", "IN", "KY", "MA", "MO", "MT", "PA", "TN",
 ]);
 const P_CA_PROV_SEGMENT = /^(?:ON|QC|BC|AB|MB|SK|NS|NB|PE|NL|YT|NT|NU)$/;
-// Rationale: docs/job-board-index-notes.md#n1391-a-state-code-before-a-closing-us
+// Rationale: docs/job-board-index-notes.md#n1391
 const P_STATE_THEN_US = new RegExp(`(?:,|\\s[-–—])\\s*(${[...US_STATE_CODES].join("|")})\\s*(?:,|[-–—])\\s*USA?\\s*$`);
 const P_US_WORDS = /\b(?:US|USA|United States)\b/;
 
@@ -443,7 +443,7 @@ function leadingStatedState(s: string): string | null {
 }
 const P_CA_PROV_NAME = /\b(?:ontario|quebec|british columbia|alberta|manitoba|saskatchewan|nova scotia|new brunswick|newfoundland)\b/i;
 
-// Rationale: docs/job-board-index-notes.md#n983-export-const-country_map_version
+// Rationale: docs/job-board-index-notes.md#n983
 export const COUNTRY_MAP_VERSION = 14;
 const CITY_COUNTRY = new Map<string, string>([
   ["aarhus", "DK"],
@@ -770,7 +770,7 @@ const CITY_COUNTRY = new Map<string, string>([
   ["zaragoza", "ES"],
   ["zuerich", "CH"],
   ["zurich", "CH"],
-  // Rationale: docs/job-board-index-notes.md#n1839-served-places
+  // Rationale: docs/job-board-index-notes.md#n1839
   ["metro manila", "PH"], ["almaty", "KZ"], ["saipan", "MP"], ["yarraville", "AU"], ["sf", "US"],
 ]);
 
@@ -808,7 +808,7 @@ export function detectCountry(location: string | null | undefined): string | nul
   return countryOf(location, true);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1227-export-function-statedcountry-location-s
+// Rationale: docs/job-board-index-notes.md#n1227
 export function statedCountry(location: string | null | undefined): string | null {
   return countryOf(location, false);
 }
@@ -818,14 +818,14 @@ function countryOf(location: string | null | undefined, guessFromCity: boolean):
   const s = String(location).slice(0, 300);
   // Rationale: docs/job-board-index-notes.md#t105-7
   if (countryWordNamesAUsTown(s)) return "US";
-  // Rationale: docs/job-board-index-notes.md#n984-if-s-wa-sa-nt-s
+  // Rationale: docs/job-board-index-notes.md#n984
   if (/,\s*(?:WA|SA|NT)(?:\s+\d{4})?\s*$/.test(s) && cityCountry(s.split(",")[0]) === "AU") return "AU";
   if (P_STATE_THEN_US.test(s)) return "US";
   const tail = P_TRAILING_CODE.exec(s);
   if (tail) {
     const city = cityCountry(s.split(",")[0]);
     if (city !== null && city === tail[1]) return city;
-    // Rationale: docs/job-board-index-notes.md#n985-const-segs-s-split-map-x
+    // Rationale: docs/job-board-index-notes.md#n985
     const segs = s.split(",").map((x) => x.trim());
     if (tail[1] === "CA" && segs.length >= 3 && (P_CA_PROV_SEGMENT.test(segs[segs.length - 2]) || P_CA_PROV_NAME.test(segs[segs.length - 2]))) return "CA";
     if (city === "AU" && AU_STATE_CODES.has(tail[1])) return "AU";
@@ -837,7 +837,7 @@ function countryOf(location: string | null | undefined, guessFromCity: boolean):
   }
   // Rationale: docs/job-board-index-notes.md#t105-8
   if (leadingStatedState(s) !== null) return "US";
-  // Rationale: docs/job-board-index-notes.md#n986-const-refused-leadingcodeitsowncountry-s
+  // Rationale: docs/job-board-index-notes.md#n986
   const refused = leadingCodeItsOwnCountry(s);
   if (refused !== null) return refused;
   for (const [re, code] of COUNTRY_PATTERNS) if (re.test(s)) return code;
@@ -845,19 +845,19 @@ function countryOf(location: string | null | undefined, guessFromCity: boolean):
   if (usStreetAddress(s)) return "US";
   if (P_CA_PROV_CODE.test(s) || P_CA_PROV_NAME.test(s)) return "CA";
   if (/\bUS\b/.test(s)) return "US"; // "Remote - US", "US Remote" — after state codes so ", USA" paths won
-  // Rationale: docs/job-board-index-notes.md#n1838-alpha3-lead
+  // Rationale: docs/job-board-index-notes.md#n1838
   const a3 = UKG_ALPHA3[/^([A-Z]{3})\s*[-–—]/.exec(s)?.[1] ?? ""];
   if (a3) return a3;
   return guessFromCity ? cityCountry(s) : null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n987-bump-when-the-vocabularies-or-the
+// Rationale: docs/job-board-index-notes.md#n987
 
-// Rationale: docs/job-board-index-notes.md#n1228-export-const-region_map_version
-// Rationale: docs/job-board-index-notes.md#n988-export-const-region_map_version
+// Rationale: docs/job-board-index-notes.md#n1228
+// Rationale: docs/job-board-index-notes.md#n988
 export const REGION_MAP_VERSION = 3;
 
-// Rationale: docs/job-board-index-notes.md#n989-const-us_state_name_to_code-record-strin
+// Rationale: docs/job-board-index-notes.md#n989
 const US_STATE_NAME_TO_CODE: Record<string, string> = {
   alabama: "AL", alaska: "AK", arizona: "AZ", arkansas: "AR", california: "CA",
   colorado: "CO", connecticut: "CT", delaware: "DE", florida: "FL", hawaii: "HI",
@@ -878,13 +878,13 @@ const CA_PROV_NAME_TO_CODE: Record<string, string> = {
   "new brunswick": "NB", newfoundland: "NL",
 };
 
-// Rationale: docs/job-board-index-notes.md#n1229-const-namepattern-names-string
+// Rationale: docs/job-board-index-notes.md#n1229
 const namePattern = (names: string[]) =>
   new RegExp(`\\b(${[...names].sort((a, b) => b.length - a.length).join("|")})\\b`, "i");
 const P_US_STATE_NAME_CAP = namePattern(Object.keys(US_STATE_NAME_TO_CODE));
 const P_CA_PROV_NAME_CAP = namePattern(Object.keys(CA_PROV_NAME_TO_CODE));
 
-// Rationale: docs/job-board-index-notes.md#n1230-export-function-detectregion
+// Rationale: docs/job-board-index-notes.md#n1230
 export function detectRegion(
   location: string | null | undefined,
   country: string | null | undefined,
@@ -909,7 +909,7 @@ export function detectRegion(
     if (code[1] === "CA" && (P_CA_PROV_CODE.test(s) || P_CA_PROV_NAME_CAP.test(s))) return null;
     return `US-${code[1]}`;
   }
-  // Rationale: docs/job-board-index-notes.md#n990-const-prefixed-p_us_prefixed_state-exec
+  // Rationale: docs/job-board-index-notes.md#n990
   const prefixed = P_US_PREFIXED_STATE.exec(s);
   if (prefixed?.[1]) return `US-${prefixed[1]}`;
   const named = new Set<string>();
@@ -927,20 +927,20 @@ export function detectRegion(
   return null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1231-export-function-isplacelesslocation-v-st
-// Rationale: docs/job-board-index-notes.md#n991-block
+// Rationale: docs/job-board-index-notes.md#n1231
+// Rationale: docs/job-board-index-notes.md#n991
 
-// Rationale: docs/job-board-index-notes.md#n1232-export-function-isplacelesslocation-v-st
+// Rationale: docs/job-board-index-notes.md#n1232
 export function isPlacelessLocation(v: string | null | undefined): boolean {
   const s = String(v ?? "").trim();
   if (!s) return true;
   return /^\d+\s+(?:locations?|sites?|emplacements?|standorte|locaties)$/i.test(s);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1233-export-const-list_mode_unstated-readonly
+// Rationale: docs/job-board-index-notes.md#n1233
 export const LIST_MODE_UNSTATED: ReadonlySet<string> = new Set(["workday", "jazzhr"]);
 
-// Rationale: docs/job-board-index-notes.md#n1234-export-function-listmayrewritemode
+// Rationale: docs/job-board-index-notes.md#n1234
 export function listMayRewriteMode(
   source: string,
   prev: { work_mode?: string | null; location?: string | null; title?: string | null },
@@ -978,7 +978,7 @@ export function workdayDetailPlace(payload: unknown): WorkdayDetailPlace {
   const descRaw = (info.country as { descriptor?: unknown } | null | undefined)?.descriptor;
   // Rationale: docs/job-board-index-notes.md#t105-14
   const fromDescriptor = typeof descRaw === "string" ? detectCountry(descRaw) : null;
-  // Rationale: docs/job-board-index-notes.md#n992-const-lead-location-p_us_state_code_lead
+  // Rationale: docs/job-board-index-notes.md#n992
   const lead = location ? P_US_STATE_CODE_LEADING_PUNCT.exec(location) : null;
   const fromLocation = !location
     ? null
@@ -994,7 +994,7 @@ export function workdayDetailPlace(payload: unknown): WorkdayDetailPlace {
     country = code ?? fromDescriptor ?? fromLocation;
   }
   const addl = Array.isArray(info.additionalLocations) ? info.additionalLocations : [];
-  // Rationale: docs/job-board-index-notes.md#n993-if-country
+  // Rationale: docs/job-board-index-notes.md#n993
   if (country) {
     for (const a of addl) {
       const other = typeof a === "string" ? detectCountry(a) : null;
@@ -1066,18 +1066,21 @@ export function greenhouseSalary(ranges: readonly GreenhousePayRange[] | null | 
   return null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n994-const-coord_suffix-s-s-d-d
+// Rationale: docs/job-board-index-notes.md#n994
 const COORD_SUFFIX = /\s*\|\s*-?\d{1,3}\.\d{3,}(?:\s*\|\s*-?\d{1,3}\.\d{3,})?\s*$/;
 export function stripCoordinateSuffix(location: string): string {
   return location.replace(COORD_SUFFIX, "").trim();
 }
 
-// Rationale: docs/job-board-index-notes.md#n995-export-function-greenhouseapi-token-stri
+// Rationale: docs/job-board-index-notes.md#n995
 export function greenhouseApi(token: string): { host: string; token: string } {
   return token.startsWith("eu~")
     ? { host: "boards.eu.greenhouse.io", token: token.slice(3) }
     : { host: "boards-api.greenhouse.io", token };
 }
+
+/** What a board's hiring system calls it: `board` when the token is a source-scoped company key (n2069), else the token. */
+export const vendorBoard = (s: { token: string; board?: string }): string => s.board ?? s.token;
 
 export function leverApi(token: string): { host: string; token: string } {
   return token.startsWith("eu~")
@@ -1085,8 +1088,8 @@ export function leverApi(token: string): { host: string; token: string } {
     : { host: "api.lever.co", token };
 }
 
-export function normalizeGreenhouse(raw: { jobs?: GreenhouseJob[] }, company: string, token: string): JobPosting[] {
-  // Rationale: docs/job-board-index-notes.md#n996-const-titlesperurl-new-map-string-set
+export function normalizeGreenhouse(raw: { jobs?: GreenhouseJob[] }, company: string, token: string, board = token): JobPosting[] {
+  // Rationale: docs/job-board-index-notes.md#n996
   const titlesPerUrl = new Map<string, Set<string>>();
   for (const j of raw.jobs ?? []) {
     const u = j.absolute_url ?? "";
@@ -1094,10 +1097,10 @@ export function normalizeGreenhouse(raw: { jobs?: GreenhouseJob[] }, company: st
     if (!titlesPerUrl.has(u)) titlesPerUrl.set(u, new Set());
     titlesPerUrl.get(u)!.add(j.title ?? "");
   }
-  // Rationale: docs/job-board-index-notes.md#n997-const-euboard-token-startswith-eu
-  const euBoard = token.startsWith("eu~");
+  // Rationale: docs/job-board-index-notes.md#n997
+  const euBoard = board.startsWith("eu~");
   const pageHost = euBoard ? "job-boards.eu.greenhouse.io" : "job-boards.greenhouse.io";
-  const pageToken = euBoard ? token.slice(3) : token;
+  const pageToken = euBoard ? board.slice(3) : board;
   return (raw.jobs ?? []).map((j) => {
     const location = stripCoordinateSuffix(j.location?.name ?? "");
     const indexUrl = (titlesPerUrl.get(j.absolute_url ?? "")?.size ?? 0) >= 5;
@@ -1112,7 +1115,7 @@ export function normalizeGreenhouse(raw: { jobs?: GreenhouseJob[] }, company: st
       workMode,
       remote: workMode === "remote",
       department: j.departments?.[0]?.name ?? null,
-      // Rationale: docs/job-board-index-notes.md#n998-postedat-j-first_published-null
+      // Rationale: docs/job-board-index-notes.md#n998
       postedAt: j.first_published ?? null,
       category: categorize(j.title ?? "", j.departments?.[0]?.name),
       salary: greenhouseSalary(j.pay_input_ranges, location),
@@ -1135,7 +1138,7 @@ interface LeverJob {
 }
 
 const CURRENCY_SYMBOL: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", CAD: "CA$", AUD: "A$" };
-// Rationale: docs/job-board-index-notes.md#n999-const-fmtamount-n-number-n-tolocalestrin
+// Rationale: docs/job-board-index-notes.md#n999
 const fmtAmount = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 /** A vendor's pay-interval word to the board's period, or null when it names none. */
@@ -1184,7 +1187,7 @@ const STATED_PAY_PERIOD_WORD: Record<StatedPayPeriod, string> = {
 /** Two decimals, always: never three, which the parser reads as a thousands group. */
 const fmtStatedPay = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-// Rationale: docs/job-board-index-notes.md#n1235-function-statedpaytext
+// Rationale: docs/job-board-index-notes.md#n1235
 function statedPayText(
   period: StatedPayPeriod | null,
   min: number | null,
@@ -1209,7 +1212,7 @@ function statedPayText(
   return text;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1236-const-statedpayfigure-v-unknown-number-n
+// Rationale: docs/job-board-index-notes.md#n1236
 const statedPayFigure = (v: unknown): number | null => {
   if (typeof v === "number") return Number.isFinite(v) && v > 0 ? v : null;
   const s = String(v ?? "").trim();
@@ -1226,7 +1229,7 @@ const PERSONIO_PAY_PERIOD: Record<string, StatedPayPeriod> = {
   yearly: "year",
 };
 
-// Rationale: docs/job-board-index-notes.md#n1237-export-function-personiosalary-si
+// Rationale: docs/job-board-index-notes.md#n1237
 export function personioSalary(si: {
   min?: string | number | null;
   max?: string | number | null;
@@ -1242,7 +1245,7 @@ export function personioSalary(si: {
   return statedPayText(period, min, statedPayFigure(si.max), si.currencyCode ?? null, si.currencySymbol ?? null);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1238-export-function-statesthesamemoney-a-str
+// Rationale: docs/job-board-index-notes.md#n1238
 export function statesTheSameMoney(a: string | null, b: string | null, country?: string | null): boolean {
   if (!a || !b || a === b) return false;
   const x = parseSalaryStructured(a, country ?? null, null);
@@ -1252,7 +1255,7 @@ export function statesTheSameMoney(a: string | null, b: string | null, country?:
   return samePeriod && x.min === y.min && x.max === y.max && x.currency === y.currency;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1393-pay-to-reparse
+// Rationale: docs/job-board-index-notes.md#n1393
 export function payToReparse(patch: { salary?: unknown; country?: unknown }, rowSalary: unknown, prevSalary: unknown): string | null | undefined {
   if (patch.salary !== undefined) return (rowSalary ?? null) as string | null;
   if (patch.country === undefined) return undefined;
@@ -1260,7 +1263,7 @@ export function payToReparse(patch: { salary?: unknown; country?: unknown }, row
   return typeof t === "string" && t.trim() ? t : undefined;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1399-stored-town-refile
+// Rationale: docs/job-board-index-notes.md#n1399
 const TOWN_WORD_ABROAD: ReadonlyArray<readonly [RegExp, string]> = [[/\blake wales\b/i, "GB"], [/\bgreece\b/i, "GR"], [/\bperu\b/i, "PE"], [/\bturkey\b/i, "TR"]];
 export function townCountryRefile(location: unknown, stored: unknown): "US" | null {
   if (typeof location !== "string" || typeof stored !== "string") return null;
@@ -1289,7 +1292,7 @@ export function townRefilePatches(rows: ReadonlyArray<TownRow>, read: { has(id: 
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1239-export-const-schedule_words_not_stored-r
+// Rationale: docs/job-board-index-notes.md#n1239
 export const SCHEDULE_WORDS_NOT_STORED: ReadonlySet<string> = new Set(["personio"]);
 
 export function sweepRefusesAnnual(
@@ -1311,7 +1314,7 @@ const LD_PAY_PERIOD: Record<string, StatedPayPeriod> = {
   YEAR: "year",
 };
 
-// Rationale: docs/job-board-index-notes.md#n1240-const-ld_period_band-record-statedpayper
+// Rationale: docs/job-board-index-notes.md#n1240
 const LD_PERIOD_BAND: Record<StatedPayPeriod, { lo: number; hi: number } | null> = {
   // lo 0 defers to the parser's own hourly floor rather than restating it.
   hour: { lo: 0, hi: 200 },
@@ -1321,7 +1324,7 @@ const LD_PERIOD_BAND: Record<StatedPayPeriod, { lo: number; hi: number } | null>
   year: { lo: 20_000, hi: Number.POSITIVE_INFINITY },
 };
 
-// Rationale: docs/job-board-index-notes.md#n1241-export-function-ldbasesalarytext-pay
+// Rationale: docs/job-board-index-notes.md#n1241
 export function ldBaseSalaryText(pay: {
   currency: string | null;
   min: number | null;
@@ -1331,7 +1334,7 @@ export function ldBaseSalaryText(pay: {
 } | null | undefined): string | null {
   if (!pay) return null;
   const period = LD_PAY_PERIOD[String(pay.unitText ?? "").trim().toUpperCase()];
-  // Rationale: docs/job-board-index-notes.md#n1001-if-period-return-null
+  // Rationale: docs/job-board-index-notes.md#n1001
   if (!period) return null;
   const band = LD_PERIOD_BAND[period];
   if (!band) return null;
@@ -1343,7 +1346,7 @@ export function ldBaseSalaryText(pay: {
   return statedPayText(period, min, max, pay.currency, null);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1424-a-lever-posting-read-once-and-whole
+// Rationale: docs/job-board-index-notes.md#n1424
 export function leverText(j: { descriptionPlain?: unknown; lists?: unknown; additionalPlain?: unknown }): string {
   const lists = Array.isArray(j.lists) ? j.lists.map((l) => `${l?.text ?? ""}\n${htmlToText(String(l?.content ?? ""))}`) : [];
   return [j.descriptionPlain, ...lists, j.additionalPlain].map((x) => String(x ?? "").trim()).filter(Boolean).join("\n");
@@ -1360,7 +1363,7 @@ export function normalizeLever(raw: LeverJob[], company: string, token: string):
       company,
       title: j.text ?? "",
       location,
-      // Rationale: docs/job-board-index-notes.md#n1425-the-vendor-states-the-country
+      // Rationale: docs/job-board-index-notes.md#n1425
       country: vendorCountry(j.country, location),
       workMode,
       remote: workMode === "remote",
@@ -1397,7 +1400,7 @@ export function normalizeAshby(raw: { jobs?: AshbyJob[] }, company: string, toke
     .filter((j) => j.isListed !== false)
     .map((j) => {
       const location = j.location ?? "";
-      // Rationale: docs/job-board-index-notes.md#n1002-const-workmode-statedworkmode-j-workplac
+      // Rationale: docs/job-board-index-notes.md#n1002
       const workMode = statedWorkMode(j.workplaceType)
         ?? (j.isRemote === true && stripNegatedRemote(String(j.workplaceType ?? "")) === String(j.workplaceType ?? "")
               ? "remote" as const
@@ -1434,7 +1437,7 @@ interface SmartRecruitersPosting {
 
 const inNorthAmerica = (lat: number, lon: number) => lat >= 18 && lat <= 84 && lon >= -180 && lon <= -52;
 const coord = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
-// Rationale: docs/job-board-index-notes.md#n1392-smartrecruiters-states-the-country
+// Rationale: docs/job-board-index-notes.md#n1392
 export function smartRecruitersCountry(loc: SmartRecruitersPosting["location"], location: string): string | null {
   const raw = String(loc?.country ?? "").trim();
   const stated = /^[a-z]{2}$/i.test(raw) && !/^(?:xx|un|zz)$/i.test(raw) ? raw.toUpperCase() : null;
@@ -1458,7 +1461,7 @@ export function normalizeSmartRecruiters(raw: { content?: SmartRecruitersPosting
         p.location?.fullLocation ||
         [p.location?.city, p.location?.region, p.location?.country?.toUpperCase()].filter(Boolean).join(", ");
       const department = p.function?.label ?? p.department?.label ?? null;
-      // Rationale: docs/job-board-index-notes.md#n1003-const-workmode-p-location-hybrid-true
+      // Rationale: docs/job-board-index-notes.md#n1003
       const workMode = p.location?.hybrid === true ? "hybrid" as const
         : p.location?.remote === true ? "remote" as const
         : detectWorkMode(location, p.name);
@@ -1513,7 +1516,7 @@ export function normalizeWorkable(raw: { jobs?: WorkableJob[] }, company: string
         company,
         title: j.title ?? "",
         location,
-        // Rationale: docs/job-board-index-notes.md#n1425-the-vendor-states-the-country
+        // Rationale: docs/job-board-index-notes.md#n1425
         country: vendorCountry(j.locations?.[0]?.countryCode, location),
         workMode,
         remote: workMode === "remote",
@@ -1538,7 +1541,7 @@ interface BambooJob {
   atsLocation?: { country?: string | null; state?: string | null; province?: string | null; city?: string | null };
 }
 
-export function normalizeBambooHR(raw: { result?: BambooJob[] }, company: string, token: string): JobPosting[] {
+export function normalizeBambooHR(raw: { result?: BambooJob[] }, company: string, token: string, board = token): JobPosting[] {
   return (raw.result ?? [])
     .map((j) => {
       const location = [
@@ -1561,13 +1564,13 @@ export function normalizeBambooHR(raw: { result?: BambooJob[] }, company: string
         category: categorize(j.jobOpeningName ?? "", j.departmentLabel),
         salary: null,
         employmentType: employmentTypeFromLabel(j.employmentStatusLabel),
-        applyUrl: safeUrl(`https://${token}.bamboohr.com/careers/${j.id}`),
+        applyUrl: safeUrl(`https://${board}.bamboohr.com/careers/${j.id}`),
       };
     })
     .filter((j) => j.applyUrl !== "");
 }
 
-// Rationale: docs/job-board-index-notes.md#n1004-all-tag-tag-block-contents-in
+// Rationale: docs/job-board-index-notes.md#n1004
 
 /** All <tag>…</tag> block contents in document order. */
 export function xmlBlocks(xml: string, tag: string): string[] {
@@ -1592,7 +1595,7 @@ export function xmlText(block: string, tag: string): string | null {
   return v === null ? null : unescapeEntities(v).trim() || null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1423-a-personio-posting-in-another-language
+// Rationale: docs/job-board-index-notes.md#n1423
 export const PERSONIO_NO_DESCRIPTION = /<jobDescriptions>\s*<\/jobDescriptions>|<jobDescriptions\s*\/>/;
 export function mergePersonioDescriptions(xml: string, other: string): string {
   const EMPTY = PERSONIO_NO_DESCRIPTION;
@@ -1626,7 +1629,7 @@ export function normalizeRecruitee(raw: { offers?: RecruiteeOffer[] }, company: 
     .map((o) => {
       const location = o.location || [o.city, o.country].filter(Boolean).join(", ");
       const sal = o.salary;
-      // Rationale: docs/job-board-index-notes.md#n1005-const-salperiod-sal-vendorpayperiod-sal
+      // Rationale: docs/job-board-index-notes.md#n1005
       const salPeriod = sal ? vendorPayPeriod(sal.period ?? sal.type) : null;
       const salMin = sal ? statedPayFigure(sal.min) : null;
       const salMax = sal ? statedPayFigure(sal.max) : null;
@@ -1654,7 +1657,7 @@ export function normalizeRecruitee(raw: { offers?: RecruiteeOffer[] }, company: 
         postedAt: safeIso(o.published_at ?? o.created_at),
         category: categorize(o.title ?? "", o.department),
         salary,
-        // Rationale: docs/job-board-index-notes.md#n1006-employmenttype-normalizeemploymenttype-o
+        // Rationale: docs/job-board-index-notes.md#n1006
         employmentType: employmentTypeFromLabel(o.employment_type_code),
         applyUrl: safeUrl(o.slug ? `https://${token}.recruitee.com/o/${o.slug}` : (o.careers_url ?? "")),
       };
@@ -1673,9 +1676,9 @@ export function normalizePersonio(xml: string, company: string, token: string, h
       const schedule = xmlValue(block, "schedule") ?? "";
       // Rationale: docs/job-board-index-notes.md#t105-21
       const workMode = detectWorkMode(office, title, schedule);
-      // Rationale: docs/job-board-index-notes.md#n1007-const-pay-xmlblocks-block-salaryinformat
+      // Rationale: docs/job-board-index-notes.md#n1007
       const pay = xmlBlocks(block, "salaryInformation")[0];
-      // Rationale: docs/job-board-index-notes.md#n1421-the-level-the-employer-picked
+      // Rationale: docs/job-board-index-notes.md#n1421
       const et = xmlValue(block, "employmentType"), yrs = xmlValue(block, "yearsOfExperience") ?? "", sen = xmlValue(block, "seniority");
       return {
         id: `personio:${token}:${id}`,
@@ -1700,7 +1703,7 @@ export function normalizePersonio(xml: string, company: string, token: string, h
           : null,
         // Rationale: docs/job-board-index-notes.md#t105-22
         employmentType: (et !== "permanent" && normalizeEmploymentType(schedule) !== "part_time" && normalizeEmploymentType(et)) || normalizeEmploymentType(schedule),
-        // Rationale: docs/job-board-index-notes.md#n1008-employmenttypetext-schedule-null
+        // Rationale: docs/job-board-index-notes.md#n1008
         employmentTypeText: schedule || null,
         level: {
           band: sen === "executive" ? "expert" as const : sen === "entry-level" || sen === "student" ? "entry" as const : null,
@@ -1738,7 +1741,7 @@ export function normalizeBreezy(raw: BreezyPosition[], company: string, token: s
         company,
         title: p.name ?? "",
         location,
-        // Rationale: docs/job-board-index-notes.md#n1425-the-vendor-states-the-country
+        // Rationale: docs/job-board-index-notes.md#n1425
         country: vendorCountry(p.location?.country?.id, location),
         workMode,
         remote: workMode === "remote",
@@ -1747,7 +1750,7 @@ export function normalizeBreezy(raw: BreezyPosition[], company: string, token: s
         category: categorize(p.name ?? "", p.department),
         salary: p.salary || null,
         employmentType: normalizeEmploymentType(p.type?.id),
-        // Rationale: docs/job-board-index-notes.md#n1428-a-part-time-wage-beside-the-vendors-pay
+        // Rationale: docs/job-board-index-notes.md#n1428
         employmentTypeText: p.type?.name || null,
         applyUrl: safeUrl(p.url ?? (externalId ? `https://${token}.breezy.hr/p/${externalId}` : "")),
       };
@@ -1755,7 +1758,7 @@ export function normalizeBreezy(raw: BreezyPosition[], company: string, token: s
     .filter((j) => j.applyUrl !== "" && j.title !== "" && j.id !== `breezy:${token}:`);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1009-export-interface-icimsjobdata
+// Rationale: docs/job-board-index-notes.md#n1009
 export interface IcimsJobData {
   req_id?: string | number | null;
   title?: string | null;
@@ -1781,7 +1784,7 @@ export interface IcimsJobData {
 }
 export interface IcimsJobItem { data?: IcimsJobData | null }
 
-// Rationale: docs/job-board-index-notes.md#n1242-function-icimssalary-d-icimsjobdata-stri
+// Rationale: docs/job-board-index-notes.md#n1242
 function icimsSalary(d: IcimsJobData): string | null {
   const num = (v: unknown): number | null => {
     const n = typeof v === "string" ? Number(v.replace(/[^0-9.]/g, "")) : typeof v === "number" ? v : NaN;
@@ -1798,7 +1801,7 @@ function icimsSalary(d: IcimsJobData): string | null {
 
 /** A country's ISO 3166-2 subdivision codes (Mexico's: the usual BC, NL) that are also a US state or Canadian province code. */
 const OWN_SUBDIVISIONS: Record<string, string> = { AU: "NT WA", BR: "AL MA MS MT PA PE SC", CH: "AR NE", CN: "HI NM SC", CO: "DC", ES: "AB AL AR CA CO CT GA MA NC OR RI VA", IN: "AR GA LA MN NL SK TN", IT: "AL AR CA CO CT MB ME MI MN MO MS MT NU OR PA PE RI TN VA VT", MX: "BC NL", NG: "AB AK DE LA ON RI", NL: "FL NB NH UT", ZA: "NC" };
-// Rationale: docs/job-board-index-notes.md#n1243-export-function-icimscountry-feedcode-un
+// Rationale: docs/job-board-index-notes.md#n1243
 export function icimsCountry(feedCode: unknown, location: string | null | undefined): string | null {
   const code = /^[A-Za-z]{2}$/.test(String(feedCode ?? "")) ? String(feedCode).toUpperCase() : null;
   if (code === null) return detectCountry(location);
@@ -1822,13 +1825,13 @@ export function vendorCountry(feedCode: unknown, location: string | null | undef
   return named.length && !named.includes(own) && !backed ? detectCountry(location) : icimsCountry(feedCode, location);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1395-icims-org-scope
+// Rationale: docs/job-board-index-notes.md#n1395
 export function icimsOrgScope<T>(items: T[], org: string | undefined): T[] {
   if (!org) return items;
   return items.filter((j) => (j as { data?: { hiring_organization?: unknown } } | null)?.data?.hiring_organization === org);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1395-icims-org-scope
+// Rationale: docs/job-board-index-notes.md#n1395
 export function icimsOrgRefusal(org: string | undefined, whole: boolean, raw: number, kept: number): string | null {
   if (!org) return null;
   if (!whole) return `org ${org}: the feed is larger than one visit`;
@@ -1846,7 +1849,7 @@ export function normalizeIcims(raw: IcimsJobItem[], company: string, token: stri
       const dept = typeof d.department === "string" && d.department.trim() ? d.department.trim() : null;
       const cat = Array.isArray(d.category) ? d.category.filter(Boolean).map((c) => String(c).trim()).join(", ")
         : typeof d.category === "string" ? d.category.trim() : "";
-      // Rationale: docs/job-board-index-notes.md#n1010-const-workmode-workmodefrom-d-location_t
+      // Rationale: docs/job-board-index-notes.md#n1010
       const workMode = workModeFrom(d.location_type, location, d.title, cat);
       return {
         id: `icims:${token}:${externalId}`,
@@ -1861,9 +1864,9 @@ export function normalizeIcims(raw: IcimsJobItem[], company: string, token: stri
         postedAt: safeIso(d.posted_date ?? d.create_date),
         category: categorize(String(d.title ?? ""), dept ?? cat),
         salary: icimsSalary(d),
-        // Rationale: docs/job-board-index-notes.md#n1011-country-icimscountry-d-country_code-loca
+        // Rationale: docs/job-board-index-notes.md#n1011
         country: icimsCountry(d.country_code, location),
-        // Rationale: docs/job-board-index-notes.md#n1012-employmenttype-normalizeemploymenttype-d
+        // Rationale: docs/job-board-index-notes.md#n1012
         employmentType: normalizeEmploymentType(d.employment_type),
         applyUrl: safeUrl(String(d.apply_url ?? (externalId ? `https://${token}/jobs/${externalId}/job` : "")).replace(/\/login$/, "/job")),
       };
@@ -1871,7 +1874,7 @@ export function normalizeIcims(raw: IcimsJobItem[], company: string, token: stri
     .filter((j) => j.applyUrl !== "" && j.title !== "" && !j.id.endsWith(":"));
 }
 
-// Rationale: docs/job-board-index-notes.md#n1013-export-interface-ripplingjobitem
+// Rationale: docs/job-board-index-notes.md#n1013
 export interface RipplingJobItem {
   id?: string | number;
   name?: string;
@@ -1886,7 +1889,7 @@ export interface RipplingJobItem {
   }> | null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1244-export-function-extractripplingjobposts
+// Rationale: docs/job-board-index-notes.md#n1244
 export function extractRipplingJobPosts(html: string): { items: RipplingJobItem[]; totalPages: number } | null {
   const m = html.match(/__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
   if (!m) return null;
@@ -1896,7 +1899,7 @@ export function extractRipplingJobPosts(html: string): { items: RipplingJobItem[
     };
     const dehydrated = data.props?.pageProps?.dehydratedState;
     const queries = dehydrated?.queries ?? [];
-    // Rationale: docs/job-board-index-notes.md#n1014-if-dehydrated-queries-length-return-item
+    // Rationale: docs/job-board-index-notes.md#n1014
     if (dehydrated && queries.length === 0) return { items: [], totalPages: 1 };
     const q = queries.find((x) => Array.isArray(x.queryKey) && x.queryKey[2] === "job-posts");
     if (!q?.state?.data || !Array.isArray(q.state.data.items)) return null;
@@ -1913,7 +1916,7 @@ export function normalizeRippling(items: RipplingJobItem[], company: string, tok
       const first = locs[0] ?? {};
       const location = [first.name, locs.length > 1 ? `+${locs.length - 1} more` : ""].filter(Boolean).join(" ");
       const cc = typeof first.countryCode === "string" && /^[A-Z]{2}$/.test(first.countryCode) ? first.countryCode : null;
-      // Rationale: docs/job-board-index-notes.md#n1015-const-sitemodes-locs-map-l-statedworkmod
+      // Rationale: docs/job-board-index-notes.md#n1015
       const siteModes = locs.map((l) => statedWorkMode(l.workplaceType));
       const workMode = siteModes.some((m) => m === "hybrid") ? "hybrid" as const
         : siteModes.some((m) => m === "remote") ? "remote" as const
@@ -1941,7 +1944,7 @@ export function normalizeRippling(items: RipplingJobItem[], company: string, tok
     .filter((j) => j.applyUrl !== "" && j.title !== "" && j.id !== `rippling:${token}:`);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1016-export-interface-paylocityjobitem
+// Rationale: docs/job-board-index-notes.md#n1016
 export interface PaylocityJobItem {
   JobId?: string | number;
   JobTitle?: string;
@@ -1958,7 +1961,7 @@ export interface PaylocityJobItem {
   } | null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1245-export-function-extractpaylocitypagedata
+// Rationale: docs/job-board-index-notes.md#n1245
 export function extractPaylocityPageData(html: string): { items: PaylocityJobItem[]; moduleTitle: string | null } | null {
   const m = html.match(/window\.pageData\s*=\s*(\{[\s\S]*?\})\s*;?\s*<\/script>/);
   if (!m) return null;
@@ -1975,7 +1978,7 @@ export function extractPaylocityPageData(html: string): { items: PaylocityJobIte
   }
 }
 
-// Rationale: docs/job-board-index-notes.md#n1427-a-paylocity-page-with-no-structured-data
+// Rationale: docs/job-board-index-notes.md#n1427
 export function paylocityPageText(html: string): string {
   const head = '<div class="job-listing-header">Description</div>';
   const from = html.indexOf(head, html.indexOf('class="job-preview-details"'));
@@ -1987,11 +1990,11 @@ export function paylocityPageText(html: string): string {
 
 export function normalizePaylocity(items: PaylocityJobItem[], company: string, token: string): JobPosting[] {
   return (Array.isArray(items) ? items : [])
-    // Rationale: docs/job-board-index-notes.md#n1017-filter-j-j-isinternal-true
+    // Rationale: docs/job-board-index-notes.md#n1017
     .filter((j) => j.IsInternal !== true)
     .map((j) => {
       const loc = j.JobLocation ?? {};
-      // Rationale: docs/job-board-index-notes.md#n1018-const-sitename-string-j-locationname-tri
+      // Rationale: docs/job-board-index-notes.md#n1018
       const siteName = String(j.LocationName ?? "").trim();
       const cityState = [loc.City, loc.State].filter(Boolean).join(", ").trim();
       const siteLabel = isHomeOfficeSiteLabel(siteName);
@@ -1999,7 +2002,7 @@ export function normalizePaylocity(items: PaylocityJobItem[], company: string, t
       const title = String(j.JobTitle ?? "").trim();
       const dept = typeof j.HiringDepartment === "string" && j.HiringDepartment.trim() ? j.HiringDepartment.trim() : null;
       const externalId = String(j.JobId ?? "").trim();
-      // Rationale: docs/job-board-index-notes.md#n1019-const-modelocation-sitelabel-citystate-l
+      // Rationale: docs/job-board-index-notes.md#n1019
       const modeLocation = siteLabel ? cityState : location;
       const workMode = j.IsRemote === true
         ? "remote" as const
@@ -2018,9 +2021,9 @@ export function normalizePaylocity(items: PaylocityJobItem[], company: string, t
         // Rationale: docs/job-board-index-notes.md#t105-25
         postedAt: safeIso(j.PublishedDate),
         category: categorize(title, dept),
-        // Rationale: docs/job-board-index-notes.md#n1020-salary-null
+        // Rationale: docs/job-board-index-notes.md#n1020
         salary: null,
-        // Rationale: docs/job-board-index-notes.md#n1021-country-usa-us-u-s-a
+        // Rationale: docs/job-board-index-notes.md#n1021
         country: /^(?:usa|us|u\.s\.a?\.?|united states(?: of america)?)$/i.test(rawCountry)
           ? "US"
           : /^[A-Za-z]{2}$/.test(rawCountry)
@@ -2033,7 +2036,7 @@ export function normalizePaylocity(items: PaylocityJobItem[], company: string, t
     .filter((j) => j.applyUrl !== "" && j.title !== "" && !j.id.endsWith(":"));
 }
 
-// Rationale: docs/job-board-index-notes.md#n1022-export-interface-adpnamecodedfield
+// Rationale: docs/job-board-index-notes.md#n1022
 export interface AdpNameCodedField {
   nameCode?: { codeValue?: string };
   stringValue?: string;
@@ -2066,13 +2069,13 @@ export interface AdpJobRequisition {
 const adpField = (fields: AdpNameCodedField[] | undefined, code: string): AdpNameCodedField | undefined =>
   (Array.isArray(fields) ? fields : []).find((f) => f?.nameCode?.codeValue === code);
 
-// Rationale: docs/job-board-index-notes.md#n1246-export-function-adpboardparams-token-str
+// Rationale: docs/job-board-index-notes.md#n1246
 export function adpBoardParams(token: string): { cid: string; ccId: string } {
   const [cid, ccId] = String(token).split("~");
   return { cid: cid ?? "", ccId: ccId || "19000101_000001" };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1023-const-adp_salary_freq-record-string-stri
+// Rationale: docs/job-board-index-notes.md#n1023
 const ADP_SALARY_FREQ: Record<string, string> = { hourly: "per hour", annually: "per year", monthly: "per month", weekly: "per week" };
 function adpSalary(raw: unknown): string | null {
   const s = String(raw ?? "").trim();
@@ -2082,14 +2085,14 @@ function adpSalary(raw: unknown): string | null {
   const num = (x: string) => {
     const n = Number(x.replace(/,/g, ""));
     if (!Number.isFinite(n)) return x;
-    // Rationale: docs/job-board-index-notes.md#n1024-return-number-isinteger-n-n-tolocalestri
+    // Rationale: docs/job-board-index-notes.md#n1024
     return Number.isInteger(n) ? n.toLocaleString("en-US") : n.toFixed(2);
   };
   const freq = ADP_SALARY_FREQ[m[4].toLowerCase()] ?? m[4].toLowerCase();
   return `${m[3].toUpperCase()} ${num(m[1])}–${num(m[2])} ${freq}`;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1025-const-us_state_tail-al-ak-az-ar
+// Rationale: docs/job-board-index-notes.md#n1025
 const US_STATE_TAIL = /^(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)$/;
 function adpCountry(locationText: string): string | null {
   const segs = locationText.split(",").map((x) => x.trim()).filter(Boolean);
@@ -2105,7 +2108,7 @@ export function normalizeAdp(items: AdpJobRequisition[], company: string, token:
   const { cid, ccId } = adpBoardParams(token);
   const boardUrl = `https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=${cid}&ccId=${ccId}&lang=en_US`;
   return (Array.isArray(items) ? items : [])
-    // Rationale: docs/job-board-index-notes.md#n1026-filter-j-adpfield-j-customfieldgroup-ind
+    // Rationale: docs/job-board-index-notes.md#n1026
     .filter((j) => adpField(j.customFieldGroup?.indicatorFields, "InternalPostingFlag")?.indicatorValue !== true)
     .map((j) => {
       const title = String(j.requisitionTitle ?? "").trim();
@@ -2116,9 +2119,9 @@ export function normalizeAdp(items: AdpJobRequisition[], company: string, token:
         [first.address?.cityName, first.address?.countrySubdivisionLevel1?.codeValue].filter(Boolean).join(", ").trim();
       const location = [firstText, locs.length > 1 ? `+${locs.length - 1} more` : ""].filter(Boolean).join(" ");
       const dept = String(adpField(j.customFieldGroup?.stringFields, "HomeDepartment")?.stringValue ?? "").trim() || null;
-      // Rationale: docs/job-board-index-notes.md#n1027-const-shareid-string-adpfield-j-customfi
+      // Rationale: docs/job-board-index-notes.md#n1027
       const shareId = String(adpField(j.customFieldGroup?.stringFields, "ExternalJobID")?.stringValue ?? "").trim();
-      // Rationale: docs/job-board-index-notes.md#n1028-const-employmenttype-normalizeemployment
+      // Rationale: docs/job-board-index-notes.md#n1028
       const employmentType = normalizeEmploymentType(
         String(j.workLevelCode?.shortName ?? "").toLowerCase().split("/")[0].replace(/\b(hourly|salaried|salary|employee)\b/g, " ").trim(),
       );
@@ -2146,7 +2149,7 @@ export function normalizeAdp(items: AdpJobRequisition[], company: string, token:
     .filter((j) => j.title !== "" && !j.id.endsWith(":"));
 }
 
-// Rationale: docs/job-board-index-notes.md#n1029-export-interface-ukgopportunity
+// Rationale: docs/job-board-index-notes.md#n1029
 export interface UkgOpportunity {
   Id?: string;
   Title?: string;
@@ -2155,10 +2158,10 @@ export interface UkgOpportunity {
   JobCategoryName?: string;
   FullTime?: boolean;
   BriefDescription?: string;
-  // Rationale: docs/job-board-index-notes.md#n1030-joblocationtype-number-null
+  // Rationale: docs/job-board-index-notes.md#n1030
   JobLocationType?: number | null;
   Locations?: Array<{
-    // Rationale: docs/job-board-index-notes.md#n1031-localizedname-string-null
+    // Rationale: docs/job-board-index-notes.md#n1031
     LocalizedName?: string | null;
     LocalizedDescription?: string | null;
     Address?: {
@@ -2169,14 +2172,14 @@ export interface UkgOpportunity {
   }> | null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1247-const-ukg_location_type-new-map-number-s
+// Rationale: docs/job-board-index-notes.md#n1247
 const UKG_LOCATION_TYPE = new Map<number, string>([[0, "Hybrid"], [1, "On-site"], [2, "Remote"]]);
 export function ukgLocationTypeMode(raw: unknown): "remote" | "hybrid" | "onsite" | null {
   if (typeof raw !== "number" || !Number.isInteger(raw)) return null;
   return statedWorkMode(UKG_LOCATION_TYPE.get(raw) ?? null);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1248-function-logunmappedukglocationtype-raw
+// Rationale: docs/job-board-index-notes.md#n1248
 function logUnmappedUkgLocationType(raw: unknown): void {
   if (typeof raw === "number" && Number.isInteger(raw) && raw !== -1 && ukgLocationTypeMode(raw) === null) {
     console.log(`[JOB-BOARD] unmapped UKG JobLocationType: ${String(raw).slice(0, 40)}`);
@@ -2192,7 +2195,7 @@ export function ukgBoardParams(token: string): { pod: string; tenant: string; bo
   return { pod, tenant, board };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1249-const-ukg_alpha3-record-string-string
+// Rationale: docs/job-board-index-notes.md#n1249
 const UKG_ALPHA3: Record<string, string> = {
   USA: "US", CAN: "CA", GBR: "GB", IRL: "IE", AUS: "AU", NZL: "NZ", IND: "IN",
   DEU: "DE", FRA: "FR", ESP: "ES", ITA: "IT", NLD: "NL", BEL: "BE", CHE: "CH",
@@ -2217,22 +2220,22 @@ export function normalizeUkg(items: UkgOpportunity[], company: string, token: st
       const raw3 = String(addr.Country?.Code ?? "").trim().toUpperCase();
       const country = UKG_ALPHA3[raw3]
         ?? (/^[A-Z]{2}$/.test(raw3) ? raw3 : detectCountry([location, city, state, String(addr.Country?.Name ?? "")].filter(Boolean).join(", ")));
-      // Rationale: docs/job-board-index-notes.md#n1032-const-enummode-ukglocationtypemode-j-job
+      // Rationale: docs/job-board-index-notes.md#n1032
       const enumMode = ukgLocationTypeMode(j.JobLocationType);
       logUnmappedUkgLocationType(j.JobLocationType);
-      // Rationale: docs/job-board-index-notes.md#n1033-const-vendorlabels-j-locations
+      // Rationale: docs/job-board-index-notes.md#n1033
       const vendorLabels = (j.Locations ?? [])
         .flatMap((L) => [L?.LocalizedName, L?.LocalizedDescription])
         .filter((s): s is string => typeof s === "string" && s.trim() !== "")
         .join(" · ");
-      // Rationale: docs/job-board-index-notes.md#n1034-const-textmode-detectworkmode
+      // Rationale: docs/job-board-index-notes.md#n1034
       const textMode = detectWorkMode(
         withoutHomeOfficeToken(location),
         title,
         withoutHomeOfficeToken(dept),
         withoutHomeOfficeToken(vendorLabels),
       );
-      // Rationale: docs/job-board-index-notes.md#n1035-const-workmode-enummode-textmode-enummod
+      // Rationale: docs/job-board-index-notes.md#n1035
       const workMode = enumMode && textMode && enumMode !== textMode ? null : (enumMode ?? textMode);
       return {
         id: `ukg:${token}:${externalId}`,
@@ -2246,7 +2249,7 @@ export function normalizeUkg(items: UkgOpportunity[], company: string, token: st
         department: dept,
         postedAt: safeIso(j.PostedDate),
         category: categorize(title, dept),
-        // Rationale: docs/job-board-index-notes.md#n1036-salary-null
+        // Rationale: docs/job-board-index-notes.md#n1036
         salary: null,
         country,
         employmentType: j.FullTime === true ? ("full_time" as const) : null,
@@ -2258,7 +2261,7 @@ export function normalizeUkg(items: UkgOpportunity[], company: string, token: st
     .filter((j) => j.applyUrl !== "" && j.title !== "" && !j.id.endsWith(":"));
 }
 
-// Rationale: docs/job-board-index-notes.md#n1037-export-interface-pinpointposting
+// Rationale: docs/job-board-index-notes.md#n1037
 export interface PinpointPosting {
   id?: string | number;
   title?: string;
@@ -2283,7 +2286,7 @@ function pinpointSalary(j: PinpointPosting): string | null {
   const cur = typeof j.compensation_currency === "string" && /^[A-Z]{3}$/.test(j.compensation_currency) ? j.compensation_currency : "";
   const rawFreq = String(j.compensation_frequency ?? "");
   const freq = PINPOINT_FREQ[rawFreq] ?? (rawFreq ? `per ${rawFreq}` : "");
-  // Rationale: docs/job-board-index-notes.md#n1038-if-freq-min-_000-return-null
+  // Rationale: docs/job-board-index-notes.md#n1038
   if (!freq && min < 1_000) return null;
   const range = Number.isFinite(max) && max > min ? `${min.toLocaleString("en-US")}–${max.toLocaleString("en-US")}` : min.toLocaleString("en-US");
   return [cur, range, freq].filter(Boolean).join(" ") || null;
@@ -2353,7 +2356,7 @@ export interface WorkdayListItem {
 }
 
 // Rationale: docs/job-board-index-notes.md#t105-30
-// Rationale: docs/job-board-index-notes.md#n1039-const-wd_today-b-today-hoy-aujourd
+// Rationale: docs/job-board-index-notes.md#n1039
 const WD_TODAY = /\b(today|hoy|aujourd'?hui|heute|vandaag|hoje|oggi|i dag|idag|今天|本日)\b|ausgeschrieben heute/i;
 const WD_YESTERDAY = /\b(yesterday|ayer|hier|gestern|gisteren|ontem|ieri|i går|igår|昨天)\b/i;
 // Rationale: docs/job-board-index-notes.md#t105-31
@@ -2391,7 +2394,7 @@ export function normalizeWorkday(items: WorkdayListItem[], company: string, toke
   // token = tenant~dc~site
   const [tenant, dc, site] = token.split("~");
   if (!tenant || !dc || !site) return [];
-  // Rationale: docs/job-board-index-notes.md#n1040-const-fetchedat-date-now
+  // Rationale: docs/job-board-index-notes.md#n1040
   const fetchedAt = Date.now();
   const base = `https://${tenant}.${dc}.myworkdayjobs.com/en-US/${site}`;
   return (Array.isArray(items) ? items : [])
@@ -2405,7 +2408,7 @@ export function normalizeWorkday(items: WorkdayListItem[], company: string, toke
       // Rationale: docs/job-board-index-notes.md#t105-35
       const days = workdayPostedDays(j.postedOn);
       const stale = days !== null && days > 30; // Workday says it's past our cap
-      // Rationale: docs/job-board-index-notes.md#n1041-const-workmode-detectworkmode-loc-string
+      // Rationale: docs/job-board-index-notes.md#n1041
       const workMode = detectWorkMode(loc, String(j.title ?? ""));
       return {
         id: `workday:${token}:${reqId}`,
@@ -2418,7 +2421,7 @@ export function normalizeWorkday(items: WorkdayListItem[], company: string, toke
         workMode,
         remote: workMode === "remote",
         department: null,
-        // Rationale: docs/job-board-index-notes.md#n1042-postedat-days-null-new-date-fetchedat
+        // Rationale: docs/job-board-index-notes.md#n1042
         postedAt: days !== null ? new Date(fetchedAt - days * 86_400_000).toISOString() : null,
         category: categorize(String(j.title ?? ""), null),
         salary: null,
@@ -2427,12 +2430,12 @@ export function normalizeWorkday(items: WorkdayListItem[], company: string, toke
         _stale: stale, // consumed + stripped by the fetcher's freshness filter
       } as JobPosting & { _stale?: boolean };
     })
-    // Rationale: docs/job-board-index-notes.md#n1043-filter-j-j-applyurl-j-title
+    // Rationale: docs/job-board-index-notes.md#n1043
     .filter((j) => j.applyUrl !== "" && j.title !== "" && j.id !== `workday:${token}:`)
     .map(({ _stale: _drop, ...j }) => j as JobPosting);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1044-export-interface-oraclereq
+// Rationale: docs/job-board-index-notes.md#n1044
 export interface OracleReq {
   Id?: number | string;
   Title?: string;
@@ -2488,7 +2491,7 @@ export function normalizeOracle(items: OracleReq[], company: string, token: stri
     .filter((j) => j.applyUrl !== "" && j.title !== "" && j.id !== `oracle:${token}:`);
 }
 
-// Rationale: docs/job-board-index-notes.md#n1250-export-function-normalizeteamtailor-rss
+// Rationale: docs/job-board-index-notes.md#n1250
 export function normalizeTeamtailor(rss: string, company: string, token: string): JobPosting[] {
   return xmlBlocks(rss, "item")
     .map((item) => {
@@ -2496,11 +2499,11 @@ export function normalizeTeamtailor(rss: string, company: string, token: string)
       const link = xmlValue(item, "link") ?? "";
       const idMatch = link.match(/\/jobs\/(\d+)/);
       const externalId = idMatch ? idMatch[1] : "";
-      // Rationale: docs/job-board-index-notes.md#n1045-const-city-xmlvalue-item-tt-city
+      // Rationale: docs/job-board-index-notes.md#n1045
       const city = xmlValue(item, "tt:city");
       const country = xmlValue(item, "tt:country");
       const location = [city, country].filter(Boolean).join(", ");
-      // Rationale: docs/job-board-index-notes.md#n1046-const-status-xmlvalue-item-remotestatus
+      // Rationale: docs/job-board-index-notes.md#n1046
       const status = (xmlValue(item, "remoteStatus") ?? "").toLowerCase().trim();
       const statedMode = status === "hybrid" ? "hybrid" as const
         : status === "fully" ? "remote" as const
@@ -2564,7 +2567,7 @@ export function sortJobs(jobs: JobPosting[]): JobPosting[] {
   });
 }
 
-// Rationale: docs/job-board-index-notes.md#n1251-interface-usajobsremuneration-minimumran
+// Rationale: docs/job-board-index-notes.md#n1251
 interface UsajobsRemuneration { MinimumRange?: unknown; MaximumRange?: unknown; RateIntervalCode?: unknown; Description?: unknown }
 /** UserArea.Details: where the API puts the summary, the duties and the telework fields (S8-023). */
 interface UsajobsDetails { JobSummary?: unknown; MajorDuties?: unknown; TeleworkEligible?: unknown; RemoteIndicator?: unknown; WhoMayApply?: unknown; HiringPath?: unknown }
@@ -2622,7 +2625,7 @@ export function normalizeUsajobs(items: UsajobsItem[], _company: string, token: 
       const agency = String(d.OrganizationName ?? d.DepartmentName ?? "").trim();
       const first = Array.isArray(d.PositionLocation) && d.PositionLocation.length ? d.PositionLocation[0] : null;
       const loc = first ? String(first.LocationName ?? "").trim() : String(d.PositionLocationDisplay ?? "").trim();
-      // Rationale: docs/job-board-index-notes.md#n1047-const-remotesaid-statedbool-det-remotein
+      // Rationale: docs/job-board-index-notes.md#n1047
       const remoteSaid = statedBool(det.RemoteIndicator ?? d.RemoteIndicator);
       const teleworkSaid = statedBool(det.TeleworkEligible ?? d.TeleworkEligible);
       const stated = remoteSaid === true ? "remote" as const
@@ -2642,7 +2645,7 @@ export function normalizeUsajobs(items: UsajobsItem[], _company: string, token: 
       const salary = min > 0 && max > 0 && code !== "WC"
         ? `${money(min)} - ${money(max)}${per ? ` ${per}` : ""}`
         : null;
-      // Rationale: docs/job-board-index-notes.md#n1048-const-cc-string-first-countrycode-trim
+      // Rationale: docs/job-board-index-notes.md#n1048
       const cc = String(first?.CountryCode ?? "").trim();
       const country = (cc ? detectCountry(cc) : null) ?? (USAJOBS_US_TERRITORY.test(cc) ? "US" : detectCountry(loc)) ?? (!cc || /united states/i.test(cc) ? "US" : null);
       return {
@@ -2670,9 +2673,9 @@ export function normalizeUsajobs(items: UsajobsItem[], _company: string, token: 
     .filter((j) => j.applyUrl !== "" && j.title !== "" && !j.id.endsWith(":"));
 }
 
-// Rationale: docs/job-board-index-notes.md#n1049-block
+// Rationale: docs/job-board-index-notes.md#n1049
 
-// Rationale: docs/job-board-index-notes.md#n1252-export-const-oracle_dev_tenant_re-dev-te
+// Rationale: docs/job-board-index-notes.md#n1252
 export const ORACLE_DEV_TENANT_RE = /^[^~]*-(dev|test|stage|uat)\d*(?:-|$)/i;
 
 /** `tenant` of an Oracle `tenant~region~site` token (region may be empty); null for any other shape. */
@@ -2710,7 +2713,7 @@ export function oracleReqIdOfId(id: string): string | null {
   return parts[2];
 }
 
-// Rationale: docs/job-board-index-notes.md#n1253-export-function-rankoraclesites
+// Rationale: docs/job-board-index-notes.md#n1253
 export function rankOracleSites(
   entries: ReadonlyArray<{ source: string; token: string }>,
   canonical: Readonly<Record<string, string>>,
@@ -2742,7 +2745,7 @@ export interface OracleHolderRow {
   token: string;
   /** Catalog rank of the holder's site, or null when its token is not ranked (untracked, single-site, unknown). */
   rank: number | null;
-  // Rationale: docs/job-board-index-notes.md#n1254-missing-boolean
+  // Rationale: docs/job-board-index-notes.md#n1254
   missing?: boolean;
 }
 
@@ -2755,7 +2758,7 @@ export interface OracleSubsitePlan {
   shedSiblingIds: string[];
 }
 
-// Rationale: docs/job-board-index-notes.md#n1255-export-function-planoraclesubsitevisit-a
+// Rationale: docs/job-board-index-notes.md#n1255
 export function planOracleSubsiteVisit(args: {
   token: string;
   rank: number;
@@ -2793,7 +2796,7 @@ export function planOracleSubsiteVisit(args: {
       continue;
     }
     if (!fetchedSet.has(reqId)) {
-      // Rationale: docs/job-board-index-notes.md#n1050-const-mine-stored-get-reqid
+      // Rationale: docs/job-board-index-notes.md#n1050
       const mine = stored.get(reqId);
       if (fullRead && anyLiveSibling && mine) plan.shedMineIds.push(mine);
       continue;

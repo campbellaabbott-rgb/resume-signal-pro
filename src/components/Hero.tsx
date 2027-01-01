@@ -15,6 +15,8 @@ import { SampleReportPreview } from "./SampleReportPreview";
 import { DETECTED_INDUSTRY_COUNT } from "@/config/scan-coverage";
 import { SCAN_CHECK_COUNT } from "@/config/scan-checks";
 import { LANGUAGE_COUNT } from "@/i18n/languages";
+import { VENDOR_CHECK_SYSTEMS } from "@/config/score-method";
+import { andList } from "@/lib/home/stamps";
 
 // Animated result preview component - shows what users get
 function AnimatedResultPreview() {
@@ -122,9 +124,11 @@ export function HeroStatsBar() {
 // Quick benefit chips - now includes add-ons mention
 function BenefitChips() {
   const { t } = useTranslation();
+  // The scan's real bound and the free report's deletion clock (copy audit
+  // 2026-12-27: the chips said "30-second scan" and "100% private").
   const benefits = [
-    { icon: Clock, text: t('hero.chips.scan', '30-second scan') },
-    { icon: Shield, text: t('hero.chips.private', '100% private') },
+    { icon: Clock, text: t('hero.chips.scan', { defaultValue: 'Results within {{seconds}} seconds', seconds: SCAN_RESULTS_WITHIN_SECONDS }) },
+    { icon: Shield, text: t('hero.chips.private', { defaultValue: 'Never sold · deleted within {{days}} days', days: REPORT_CACHE_DAYS }) },
     { icon: Zap, text: t('hero.chips.fixes', 'Instant fixes') },
   ];
 
@@ -278,10 +282,10 @@ export function Hero({ onFileSelect, heading }: { onFileSelect?: (file: File) =>
     return (
       <>
       <label
-        className={`mt-3 flex w-full sm:max-w-md mx-auto cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-3 text-xs sm:text-sm transition-colors focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 focus-within:ring-offset-background ${
+        className={`mt-3 flex w-full sm:max-w-md mx-auto cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-3 text-xs sm:text-sm transition-[color,background-color,border-color,box-shadow] focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 focus-within:ring-offset-background ${
           isDragOver
-            ? 'border-success bg-success/10 text-foreground'
-            : 'border-border text-muted-foreground hover:border-success/60 hover:text-foreground'
+            ? 'border-primary bg-primary-tint text-foreground shadow-glow'
+            : 'border-border-strong bg-card/40 text-muted-foreground shadow-highlight hover:border-primary/60 hover:text-foreground'
         }`}
         onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
         onDragLeave={() => setIsDragOver(false)}
@@ -356,7 +360,7 @@ export function Hero({ onFileSelect, heading }: { onFileSelect?: (file: File) =>
       <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
       <span className="flex items-center gap-1">
         <Check className={compact ? "w-2.5 h-2.5 text-success" : "w-3 h-3 sm:w-4 sm:h-4 text-success"} />
-        {t('hero.private')}
+        {t('hero.private', { days: REPORT_CACHE_DAYS })}
       </span>
       {/* The anti-chatbot wedge, stated where every variant's CTA renders:
           what a ChatGPT/Claude answer structurally isn't. */}
@@ -507,7 +511,7 @@ export function Hero({ onFileSelect, heading }: { onFileSelect?: (file: File) =>
                       </div>
                       <div className="flex items-center gap-2.5 text-sm sm:text-base text-foreground">
                         <Check className="w-4 h-4 text-success flex-shrink-0" />
-                        <span>{t('hero.benefits.atsCompatible', 'Works on all ATS systems (Workday, Greenhouse, Lever & 50+ more)')}</span>
+                        <span>{t('hero.benefits.atsCompatible', { defaultValue: 'Formatting checked for {{vendors}}', vendors: andList(VENDOR_CHECK_SYSTEMS, i18n.language) })}</span>
                       </div>
                       <div className="flex items-center gap-2.5 text-sm sm:text-base text-foreground">
                         <Check className="w-4 h-4 text-success flex-shrink-0" />
@@ -522,11 +526,11 @@ export function Hero({ onFileSelect, heading }: { onFileSelect?: (file: File) =>
                     <div className="flex sm:hidden flex-wrap justify-center gap-x-4 gap-y-1 mb-3 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <Check className="w-3 h-3 text-success" />
-                        {t('hero.worksOnAllAts')}
+                        {t('hero.worksOnAllAts', { n: VENDOR_CHECK_SYSTEMS.length })}
                       </span>
                       <span className="flex items-center gap-1">
                         <Check className="w-3 h-3 text-success" />
-                        {t('hero.private')}
+                        {t('hero.private', { days: REPORT_CACHE_DAYS })}
                       </span>
                     </div>
                   </>
@@ -539,7 +543,7 @@ export function Hero({ onFileSelect, heading }: { onFileSelect?: (file: File) =>
                     </div>
                     <div className="flex items-center gap-2.5 text-sm sm:text-base text-foreground">
                       <Check className="w-4 h-4 text-success flex-shrink-0" />
-                      <span>{t('hero.benefits.atsCompatible', 'Works on all ATS systems (Workday, Greenhouse, Lever & 50+ more)')}</span>
+                      <span>{t('hero.benefits.atsCompatible', { defaultValue: 'Formatting checked for {{vendors}}', vendors: andList(VENDOR_CHECK_SYSTEMS, i18n.language) })}</span>
                     </div>
                     <div className="flex items-center gap-2.5 text-sm sm:text-base text-foreground">
                       <Check className="w-4 h-4 text-success flex-shrink-0" />
@@ -607,7 +611,7 @@ export function Hero({ onFileSelect, heading }: { onFileSelect?: (file: File) =>
                   <span className="font-semibold">{t('hero.atsExplainerBoldLead')}</span> {t('hero.atsExplainerRest')}
                 </p>
                 <p className="text-xs text-muted-foreground mt-2">
-                  {t('hero.atsExplainerSystems')}
+                  {t('hero.atsExplainerSystems', { vendors: andList(VENDOR_CHECK_SYSTEMS, i18n.language) })}
                 </p>
                 <Link
                   to="/methodology"

@@ -9,6 +9,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import { as119, carries121 } from "./board-1229-free";
+
 const ROOT = resolve(__dirname, "../../..");
 
 export type Append119 = {
@@ -33,13 +35,16 @@ export const M119 = JSON.parse(readFileSync(resolve(ROOT, "src/test/fixtures/boa
 
 const keyOf = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 
-/** True when the rows still carry .119 (its last append is their last board). */
+/** True when the rows still carry .119 (its last append is their last board, or .121's, which sits on it). */
 export function carries119(keys: readonly string[]): boolean {
+  if (carries121(keys)) return true;
   return M119.appended.length > 0 && keys.length > 0 && keys[keys.length - 1] === M119.appended[M119.appended.length - 1].key;
 }
 
 /** The catalogue as .115 to .118 carried it: .119's appends cut from the end. Throws when they are not its last boards. */
 export function as115<T extends { source: string; token: string }>(boards: readonly T[]): T[] {
+  // .121 undone first when the rows still carry it (helpers/board-1229-free.ts).
+  if (carries121(boards.map(keyOf))) boards = as119(boards);
   const n = boards.length - M119.appended.length;
   const tail = boards.slice(n).map(keyOf);
   if (JSON.stringify(tail) !== JSON.stringify(M119.appended.map((a) => a.key))) {

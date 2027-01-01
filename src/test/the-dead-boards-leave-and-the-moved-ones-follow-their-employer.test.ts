@@ -46,6 +46,12 @@ import { ashbyGate, ashbyNewIn103, newAshbyBoards, ASHBY_102 } from "./helpers/a
 import { as103, M104 } from "./helpers/board-104-manifest";
 import { M112 } from "./helpers/board-112-more";
 import { M111 } from "./helpers/board-111-demand";
+import { as121 } from "./board-1230/as121";
+import { as122, twins122 } from "./board-1230/as122";
+import { as123, twins123 } from "./board-1230/as123";
+import { as124 } from "./board-1230/as124";
+import { as126 } from "./board-1230/as126";
+import { as127 } from "./board-1230/as127";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
@@ -70,14 +76,15 @@ const ROW_A = (JSON.parse(read("src/test/fixtures/board-103-row-a-2026-11-17.jso
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const tokenOf = (k: string) => k.slice(k.indexOf(":") + 1);
 /** The catalogue as .103 left it: .104's manifest undone. */
-const BOARDS = as103(JOB_SOURCES.map((s) => ({ key: key(s), name: s.name })));
+const BOARDS = as103(as121(as122(as123(as124(as126(as127(JOB_SOURCES)))))).map((s) => ({ key: key(s), name: s.name })));
 const KEYS = BOARDS.map((b) => b.key);
 const HAS = new Set(KEYS);
 const TOKENS = new Set(KEYS.map(tokenOf));
 /** The catalogue as it is: what the hot list and the alias table must name. */
 const TOKENS_NOW = new Set(JOB_SOURCES.map((s) => s.token));
 const INDEX = read("supabase/functions/job-board/index.ts");
-const TWINS = JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(codeOf(INDEX))?.[1] ?? ""}]`) as string[];
+/** As .113 left it: .123's three keys (board-1230/as122.ts) are cut from the end. */
+const TWINS = twins122(twins123(JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(codeOf(INDEX))?.[1] ?? ""}]`) as string[]));
 /** Board .102's eight (a-retired-twin-leaves-with-its-own-vendor.test.ts). */
 const TWINS_102 = ["pinpoint:helsing", "greenhouse:wayve", "greenhouse:clickhouse", "lever:swordhealth", "greenhouse:lovable", "greenhouse:kalshi", "greenhouse:webflow", "greenhouse:worldlabs"];
 const LEFT = [...FIX.pruned.map(([k]) => k), ...FIX.retired, ...FIX.held.map((h) => h.key)];

@@ -112,7 +112,7 @@ export default function Privacy() {
                   <ul className="list-disc pl-6 mt-2 space-y-1" data-processors>
                     <li>Stripe (payment processing)</li>
                     <li>Lovable (hosting, and the AI gateway our analysis runs through); its cloud runs on Supabase (database, sign-in and server functions)</li>
-                    <li>Google and OpenAI, whose AI models analyze resume text, reached through Lovable's AI gateway</li>
+                    <li>Google and OpenAI, whose AI models analyze resume text and turn a job search typed as a sentence into search filters, reached through Lovable's AI gateway</li>
                     <li data-signin-mail>Lovable Emails, which sends sign-in emails through Mailgun from the EU; a sign-in email it cannot send goes through Resend, from the United States, instead</li>
                     <li>Resend (receipts, reports and our other email, from the United States)</li>
                     <li data-ipinfo>ipinfo (the country of the IP address a free scan, or a request to email you a scan report, comes from: to set the free scan's limits, and to refuse a report email from a region we do not serve)</li>
@@ -142,7 +142,7 @@ export default function Privacy() {
                 <li><strong className="text-foreground">Email Address and Mail:</strong> The monthly market pulse keeps your address until you unsubscribe. We keep a record of each email we send (the address, the time and whether it was delivered) to show delivery and to honour unsubscribes, and a do-not-mail note after you unsubscribe or delete your account, so that no mail already queued reaches you</li>
                 <li><strong className="text-foreground">Log Data:</strong> Retained for up to 90 days for security and debugging purposes</li>
                 <li data-search-retention><strong className="text-foreground">Job Board Searches:</strong> In the job board's own search log, the words, place and filters of a search, and which results were opened from it, are kept for 180 days with no account, address or visitor id attached, then only as daily totals. The site's usage record of the same search, described under "What we record when you use the site", is kept as that section says.</li>
-                <li><strong className="text-foreground">In Your Browser:</strong> The resume text a tab carries between pages is in that tab's session storage until you close it. A resume you build on the site, your recent scan history and recent reports are in this browser's local storage until it is cleared; the Clear Browser Data button on a paid results page clears them, as does clearing this site's data in your browser. Signing out on this device clears them too, apart from anything you choose to keep on this device.</li>
+                <li><strong className="text-foreground">In Your Browser:</strong> The resume text a tab carries between pages is in that tab's session storage until you close it. A resume you build on the site, your recent scan history and recent reports are in this browser's local storage until it is cleared; the Clear Browser Data button on a paid results page clears them, as does clearing this site's data in your browser. Signing out on this device clears them too, apart from anything you choose to keep on this device. Postings you save on the job board without an account are kept in this browser's local storage until you add them to your application tracker, remove them, or sign out on this device.</li>
               </ul>
             </section>
 
@@ -275,7 +275,7 @@ export default function Privacy() {
             <section>
               <h2 className="text-2xl font-semibold mb-4 text-foreground">{t('privacy.sections.international')}</h2>
               <p className="text-muted-foreground leading-relaxed">
-                Your information may be transferred to and processed in countries other than your country of residence, including the United States. These countries may have different data protection laws. We ensure appropriate safeguards are in place for such transfers, including Standard Contractual Clauses approved by the European Commission where applicable.
+                Your information may be transferred to and processed in countries other than your country of residence, including the United States. These countries may have different data protection laws. Each provider listed above is named so you can read the terms it processes data under.
               </p>
             </section>
 

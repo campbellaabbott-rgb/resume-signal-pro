@@ -18,17 +18,17 @@ import { cn } from "@/lib/utils";
  * A status chip takes an `icon`, so the meaning reads without the colour.
  */
 const chipVariants = cva(
-  "inline-flex h-6 max-w-full items-center gap-1 rounded-sm px-2 text-xs font-medium [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "inline-flex h-6 max-w-full items-center gap-1 rounded-sm border border-transparent px-2 text-xs font-medium [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        neutral: "bg-muted text-foreground",
-        outline: "border border-border-strong text-muted-foreground",
-        live: "bg-success-tint text-success",
-        signal: "bg-signal-tint text-signal",
-        caution: "bg-warning-tint text-warning",
-        danger: "bg-destructive-tint text-destructive",
-        agency: "border border-border-strong bg-card text-foreground",
+        neutral: "border-border bg-muted text-foreground",
+        outline: "border-border-strong text-muted-foreground",
+        live: "border-success/25 bg-success-tint text-success",
+        signal: "border-signal/25 bg-signal-tint text-signal",
+        caution: "border-warning/25 bg-warning-tint text-warning",
+        danger: "border-destructive/25 bg-destructive-tint text-destructive",
+        agency: "border-border-strong bg-card text-foreground",
       },
     },
     defaultVariants: { variant: "neutral" },
@@ -69,7 +69,7 @@ const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(
         "inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-sm font-medium transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background coarse:h-11 [&_svg]:size-4 [&_svg]:shrink-0",
         pressed
           ? "border-primary bg-primary-tint text-primary"
-          : "border-border-strong bg-card text-foreground hover:bg-accent",
+          : "border-border-strong bg-card text-foreground shadow-highlight hover:border-input hover:bg-accent",
         className,
       )}
       {...props}

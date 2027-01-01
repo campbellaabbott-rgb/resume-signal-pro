@@ -4,10 +4,12 @@
  * 10; 15 U.S.C. 7704(a)(5) wants a postal address in every one).
  *
  * The saved-search digest, the market pulse and the fix-plan drip end in
- * sellerFooterHtml() (supabase/functions/_shared/seller.ts), which is "" while
- * the owner has not set the seller. Run here: the shipped send-scan-report
- * queues its four drip mails with the shared module as shipped (no line) and
- * with a seller set (the line, escaped, in every mail).
+ * sellerFooterHtml() (supabase/functions/_shared/seller.ts). Owner 2026-12-27:
+ * the seller is "Resume Booster" with no postal address, so the shipped line
+ * is the name and the support address. Run here: the shipped send-scan-report
+ * queues its four drip mails with the shared module as shipped (name and
+ * support address) and with a full identity set (name and postal address,
+ * escaped, in every mail).
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { FakeDb, loadEdgeHandler, type EdgeHandler } from "./helpers/edge-harness";
@@ -56,13 +58,16 @@ const press = async (handler: EdgeHandler) => {
 };
 
 describe("the fix-plan drip's footer", () => {
-  // Sales stay on (owner, 2026-10-27): the sequence does not wait for the
-  // seller, as on main; as shipped it goes with no sender line.
-  it("as shipped, with no seller set, carries no sender line", async () => {
+  // As shipped (owner 2026-12-27): the name and the support address, never
+  // an invented postal address.
+  it("as shipped, names Resume Booster and the support address, and no postal address", async () => {
     install();
     expect(await (await press(shipped)).json()).toEqual({ success: true, queued: true });
     expect(enqueued).toHaveLength(4);
-    for (const e of enqueued) expect(e.payload.html).not.toMatch(/Example|·\s*\d/);
+    for (const e of enqueued) {
+      expect(e.payload.html).toContain("Resume Booster · resumeboostersupp@gmail.com");
+      expect(e.payload.html).not.toMatch(/Example|·\s*\d/);
+    }
   });
 
   it("with the seller set, every mail ends with the name and postal address, escaped", async () => {
@@ -76,10 +81,11 @@ describe("the fix-plan drip's footer", () => {
 });
 
 describe("the shared line", () => {
-  it("is empty while either half is unset, and names both once set", () => {
-    expect(sellerFooterHtml()).toBe("");
-    expect(sellerFooterText()).toBe("");
-    expect(sellerFooterHtml({ legalName: "A", postalAddress: "" })).toBe("");
+  it("is empty while the name is unset, gives the support address when there is no postal address, and the postal address once set", () => {
+    expect(sellerFooterText()).toBe("Resume Booster · resumeboostersupp@gmail.com");
+    expect(sellerFooterHtml()).toContain("Resume Booster · resumeboostersupp@gmail.com");
+    expect(sellerFooterHtml({ legalName: "", postalAddress: "1 Example Street" })).toBe("");
+    expect(sellerFooterText({ legalName: "A", postalAddress: "" })).toBe("A · resumeboostersupp@gmail.com");
     expect(sellerFooterText(SET)).toBe("Example & Sons LLC · 1 Example Street, Springfield, CA 90000, USA");
     expect(sellerFooterHtml(SET)).toContain("Example &amp; Sons LLC");
   });

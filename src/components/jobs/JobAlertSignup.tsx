@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ElementType, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BellRing, Check, Link2, Loader2 } from "lucide-react";
@@ -23,6 +23,21 @@ export interface JobAlertParams {
   country?: string;
   workMode?: string;
   location?: string;
+  // Every other filter the board can send (job-alerts/alert.ts), kept only
+  // while JOB_ALERT_ALL_FILTERS_ON (accounts-tools round 4).
+  includeUncategorised?: boolean;
+  experience?: string;
+  employmentType?: string;
+  salaryFloor?: number;
+  maxAgeDays?: number;
+  salaryCeiling?: number;
+  payBasis?: string;
+  hasStatedPay?: boolean;
+  includeUnstatedPay?: boolean;
+  maxYears?: number;
+  department?: string;
+  vendor?: string;
+  excludeAgencies?: boolean;
 }
 
 type State = "idle" | "sending" | "sent" | "invalid" | "error";
@@ -35,7 +50,9 @@ type State = "idle" | "sending" | "sent" | "invalid" | "error";
  * role they want without searching first; or a posting's own page, set to
  * that posting's role and place (PostingAlert, 2026-12-12).
  */
-export type JobAlertSurface = "board" | "scan" | "page" | "posting";
+// "dialog": the board's own dialog, opened by a signed-out Save search,
+// "Alert me" or Watch (growth round 4), counted apart from the foot-of-page box.
+export type JobAlertSurface = "board" | "scan" | "page" | "posting" | "dialog";
 
 /**
  * THE ALERT FUNNEL IS COUNTED, or a box nobody fills in looks the same as one
@@ -53,7 +70,17 @@ export function trackJobAlert(step: JobAlertStep, surface?: JobAlertSurface): vo
 
 export const ALERT_EMAIL = /^[^@\s<>,;"']+@[^@\s<>,;"']+\.[^@\s<>,;"'.]{2,}$/;
 
-export function JobAlertSignup({ params, label, page, className, surface = "board", countShown = true }: { params: JobAlertParams; label: string; page: string; className?: string; surface?: JobAlertSurface; countShown?: boolean }) {
+/**
+ * In a dialog (`inDialog`) the heading and lede render as the dialog's own
+ * Title and Description (`Heading`, `Description`), so the dialog is named and
+ * described once, by them, with no second heading; the card drops its own
+ * border and glow inside the dialog's. `note` is said under the lede, inside
+ * the description, before the address is asked for.
+ */
+export function JobAlertSignup({ params, label, page, className, surface = "board", countShown = true, inDialog, note }: {
+  params: JobAlertParams; label: string; page: string; className?: string; surface?: JobAlertSurface; countShown?: boolean;
+  inDialog?: { Heading: ElementType; Description: ElementType }; note?: ReactNode;
+}) {
   const { t, i18n } = useTranslation();
   const inputId = useId();
   const [email, setEmail] = useState("");
@@ -83,22 +110,40 @@ export function JobAlertSignup({ params, label, page, className, surface = "boar
     }
   };
 
+  const Heading: ElementType = inDialog?.Heading ?? "h2";
+  const Description: ElementType = inDialog?.Description ?? "p";
   return (
-    <section data-job-alert-signup="" aria-labelledby={`${inputId}-h`} className={`rounded-2xl border border-primary/30 bg-primary/5 p-5 ${className ?? ""}`}>
+    <section data-job-alert-signup="" aria-labelledby={inDialog ? undefined : `${inputId}-h`} className={`${inDialog ? "p-5" : "surface-featured rounded-xl border border-primary/40 bg-card p-5 shadow-glow"} ${className ?? ""}`}>
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 rounded-full bg-primary/10 p-2"><BellRing className="h-4 w-4 text-primary" aria-hidden /></div>
+        <div className="mt-0.5 rounded-lg border border-primary/25 bg-primary-tint p-2 shadow-highlight"><BellRing className="h-4 w-4 text-primary" aria-hidden /></div>
         <div className="min-w-0 flex-1">
-          <h2 id={`${inputId}-h`} className="text-base font-semibold text-foreground">
+          <Heading {...(inDialog ? {} : { id: `${inputId}-h` })} className="text-base font-semibold text-foreground">
             {t("jobAlerts.heading", "Get new {{label}} by email", { label })}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          </Heading>
+          <Description className="mt-1 text-sm text-muted-foreground">
             {t("jobAlerts.lede", "On any day new matches appear on companies' own job boards. No account, and one click to stop.")}
-          </p>
+            {note && <span data-alert-note="" className="mt-2 block text-foreground">{note}</span>}
+          </Description>
           {state === "sent" ? (
-            <p role="status" className="mt-3 flex items-center gap-2 text-sm font-medium text-foreground">
-              <Check className="h-4 w-4 text-success" aria-hidden />
-              {t("jobAlerts.check", "Check your inbox: we sent a link to turn the alert on.")}
-            </p>
+            <div role="status" className="mt-3 text-sm" data-alert-sent="">
+              <p className="flex items-center gap-2 font-medium text-foreground">
+                <Check className="h-4 w-4 text-success" aria-hidden />
+                {t("jobAlerts.check", "Check your inbox: we sent a link to turn the alert on.")}
+              </p>
+              {/* WHICH ADDRESS, AND A WAY TO FIX IT (accounts-tools round 4, L7): a
+                  typo (gmial.com) was stuck with no mail ever coming. */}
+              <p className="mt-1 text-muted-foreground" data-alert-sent-to="">
+                {t("jobAlerts.sentTo", "Sent to {{email}}.", { email: email.trim() })}{" "}
+                <button
+                  type="button"
+                  onClick={() => { setState("idle"); setMessage(null); requestAnimationFrame(() => document.getElementById(inputId)?.focus()); }}
+                  className="font-semibold text-primary underline underline-offset-2 hover:decoration-primary"
+                  data-alert-wrong-address=""
+                >
+                  {t("jobAlerts.wrongAddress", "Wrong address?")}
+                </button>
+              </p>
+            </div>
           ) : (
             <form onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row" noValidate>
               <label htmlFor={inputId} className="sr-only">{t("jobAlerts.emailLabel", "Email address")}</label>
@@ -112,12 +157,12 @@ export function JobAlertSignup({ params, label, page, className, surface = "boar
                 onChange={(e) => { setEmail(e.target.value); if (state === "invalid") setState("idle"); }}
                 placeholder={t("jobAlerts.placeholder", "you@example.com")}
                 aria-invalid={state === "invalid"}
-                className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-highlight transition-[border-color,box-shadow] duration-fast placeholder:text-muted-foreground hover:border-muted-foreground focus:outline-none focus:border-primary focus:shadow-focus-glow focus:ring-2 focus:ring-ring"
               />
               <button
                 type="submit"
                 disabled={state === "sending"}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+                className="btn-primary inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-[color,background-color,box-shadow] duration-fast hover:bg-primary-hover disabled:opacity-60"
               >
                 {state === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                 {t("jobAlerts.submit", "Email me new jobs")}

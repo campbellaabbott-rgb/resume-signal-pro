@@ -69,6 +69,20 @@ export function resolveTheme(search: string, storage: Pick<Storage, "getItem" | 
   return readStoredTheme(storage) ?? "dark";
 }
 
+/**
+ * A job board widget's frame (/embed/): the theme its address names, light
+ * unless ?theme=dark (embed.js always names one), and nothing remembered. The
+ * frame sits on a partner's page, so a choice there is the partner's, not the
+ * visitor's, and must not carry to this site (or mount the QA switch).
+ */
+export function embedTheme(search: string): Theme {
+  try {
+    return new URLSearchParams(search).get(THEME_QUERY_PARAM) === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
 /** Write the attribute. Called by main.tsx before React mounts. */
 export function applyTheme(theme: Theme, doc: Document = document): void {
   doc.documentElement.dataset.theme = theme;

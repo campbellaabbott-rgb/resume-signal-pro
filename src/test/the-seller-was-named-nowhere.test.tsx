@@ -3,11 +3,13 @@
  * 10; owner decision 2026-10-08).
  *
  * No legal name or postal address appeared in the footer, the Terms, the
- * Privacy policy, beside a buy button or in marketing mail. The owner has not
- * chosen the entity yet, so the place is built EMPTY: src/config/seller.ts
- * (mirrored in supabase/functions/_shared/seller.ts) renders nothing while
- * unset, and once both halves are filled in, every one of those places shows
- * them. The mail half is in the-seller-was-named-in-no-marketing-mail.test.ts.
+ * Privacy policy, beside a buy button or in marketing mail. Owner 2026-12-27:
+ * the seller is "Resume Booster", reached at the support address, with no
+ * postal address. src/config/seller.ts (mirrored in
+ * supabase/functions/_shared/seller.ts) renders nothing while the name is
+ * unset; with the name alone the buy line names it and the Terms and Privacy
+ * lines give the support address; with a postal address every place shows it.
+ * The mail half is in the-seller-was-named-in-no-marketing-mail.test.ts.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -32,19 +34,41 @@ const page = (el: React.ReactElement) => render(<HelmetProvider><MemoryRouter>{e
 afterEach(() => { cleanup(); seller.legalName = ""; seller.postalAddress = ""; });
 
 describe("while the seller is not set", () => {
-  it("the shipped config is empty in both runtimes, and nothing claims an identity", async () => {
+  it("the shipped config is the owner's name with no postal address, equal in both runtimes", async () => {
     const web = await vi.importActual<typeof import("@/config/seller")>("@/config/seller");
     const edge = await import("../../supabase/functions/_shared/seller");
     expect(web.SELLER).toEqual(edge.SELLER);
-    expect(web.SELLER).toEqual({ legalName: "", postalAddress: "" });
+    expect(web.SELLER).toEqual({ legalName: "Resume Booster", postalAddress: "" });
+  });
+
+  it("no name, nothing claims an identity", () => {
     page(<><Footer /><PurchaseTerms kind="payment" /></>);
     expect(screen.queryByTestId("seller-identity")).toBeNull();
   });
 
-  it("half an identity is no identity", () => {
-    seller.legalName = "Example Seller LLC";
+  it("an address with no name is no identity", () => {
+    seller.postalAddress = "1 Example Street";
     page(<Footer />);
     expect(screen.queryByTestId("seller-identity")).toBeNull();
+  });
+});
+
+describe("with a name and no postal address (as shipped, owner 2026-12-27)", () => {
+  const name = () => { seller.legalName = "Resume Booster"; };
+
+  it("the footer and every buy button name the seller, and print no address", () => {
+    name();
+    page(<><Footer /><PurchaseTerms kind="subscription" plan="pro" /></>);
+    expect(screen.getAllByTestId("seller-identity").map((el) => el.textContent)).toEqual(["Sold by Resume Booster.", "Sold by Resume Booster."]);
+  });
+
+  it("the Terms name the party and the Privacy policy the controller, each with the support address", () => {
+    name();
+    page(<Terms />);
+    expect(screen.getByText("These Terms are an agreement between you and Resume Booster, whom you can reach at resumeboostersupp@gmail.com.")).toBeTruthy();
+    cleanup();
+    page(<Privacy />);
+    expect(screen.getByText("The controller of your personal data is Resume Booster, whom you can reach at resumeboostersupp@gmail.com.")).toBeTruthy();
   });
 });
 

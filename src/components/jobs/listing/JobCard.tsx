@@ -174,8 +174,8 @@ export function JobCard({
       data-job-id={job.id}
       aria-current={ctx.selected ? "true" : undefined}
       {...liProps}
-      className={`group relative min-w-0 rounded-lg border bg-card ${compact ? "px-4 py-2.5" : "p-4"} ${
-        ctx.selected ? "border-primary bg-primary/10 ring-2 ring-primary" : "border-border hover:border-primary/60"
+      className={`group relative min-w-0 rounded-lg border bg-card shadow-surface transition-[border-color,box-shadow,transform] duration-fast ${compact ? "px-4 py-2.5" : "p-4"} ${
+        ctx.selected ? "border-primary bg-primary/10 ring-2 ring-primary" : "border-border hover:border-primary/50 hover:shadow-lift motion-safe:hover:-translate-y-px"
       } ${onOpen ? "cursor-pointer" : ""} ${liProps?.className ?? ""}`}
       onClick={(e) => {
         liProps?.onClick?.(e);
@@ -186,7 +186,7 @@ export function JobCard({
     >
       <div className="flex min-w-0 items-start gap-3">
         {ctx.surface === "board" && (
-          <div aria-hidden="true" className="hidden h-9 w-9 shrink-0 select-none items-center justify-center rounded-md bg-muted text-sm font-semibold text-muted-foreground sm:flex">
+          <div aria-hidden="true" className="hidden h-9 w-9 shrink-0 select-none items-center justify-center rounded-md border border-border bg-muted text-sm font-semibold text-muted-foreground shadow-highlight sm:flex">
             {(employer || "?").charAt(0).toUpperCase()}
           </div>
         )}
@@ -198,7 +198,7 @@ export function JobCard({
                 onClick={open}
                 rel={hrefRel}
                 title={title}
-                className={`line-clamp-2 break-words hover:underline focus-visible:underline ${viewed && !ctx.selected ? "text-muted-foreground" : "text-foreground"}`}
+                className={`line-clamp-2 break-words transition-colors duration-fast hover:underline focus-visible:underline ${viewed && !ctx.selected ? "text-muted-foreground" : "text-foreground group-hover:text-primary-hover"}`}
               >
                 {title}
               </Link>

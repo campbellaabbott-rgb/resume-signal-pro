@@ -2,7 +2,8 @@
  * A PHONE CAN SAVE ITS SEARCH WITHOUT OPENING THE FILTERS (2026-12-20). "Save
  * this search" was the last item of the filter panel, which a phone keeps
  * folded away. It now sits beside the chips there, and only one copy exists at
- * any width.
+ * any width. Since round 5 (2026-12-28) a desktop folds the advanced filters
+ * the same way, so the same rule holds there.
  */
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -44,10 +45,19 @@ it("on a phone with the filters closed, the one Save button is on screen", async
   expect(screen.getAllByRole("button", { name: "Save this search" })).toHaveLength(1);
 });
 
-it("on a desktop it stays at the end of the filter panel, once", async () => {
+// ROUND 5 OF THE ENTERPRISE PASS (2026-12-28): a desktop folds its advanced
+// filters behind "Filters" too, so the desktop behaves as the phone does: one
+// Save on screen beside the chips while the panel is closed, and once the
+// panel is open, one Save at its end.
+it("on a desktop it is on screen with the filters closed, and at the end of the panel once it is open, once", async () => {
   atWidth(1280);
   render(<MemoryRouter><Jobs /></MemoryRouter>);
   const save = await screen.findAllByRole("button", { name: "Save this search" }, SLOW);
   expect(save).toHaveLength(1);
-  expect(folded(save[0])).not.toBeNull();
+  expect(folded(save[0])).toBeNull();
+  expect(save[0].closest("[data-filter-panel]"), "with the filters closed it sits beside the chips").toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
+  const open = screen.getAllByRole("button", { name: "Save this search" });
+  expect(open).toHaveLength(1);
+  expect(open[0].closest("[data-filter-panel]"), "with the filters open it ends the panel").not.toBeNull();
 });

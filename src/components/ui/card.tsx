@@ -4,21 +4,24 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
- * SURFACES. One radius (8px), a 1px border, flat by default.
+ * SURFACES. One radius (8px), a 1px border and a 1px inner highlight along
+ * the top edge (shadow-surface, from the elevation tokens in src/index.css).
  *   default      a card on the page
- *   raised       a card that sits above the page (a hairline shadow on light)
+ *   raised       a card that sits above the page (the hover shadow, at rest)
  *   inset        a well inside a card (muted fill, no border)
- *   interactive  a card the whole of which is a target; `selected` draws the
- *                ring and the tint, never the tint alone
+ *   interactive  a card the whole of which is a target: hovered, its border
+ *                brightens and it lifts 1px onto a soft shadow (a transform
+ *                and a shadow, so no box moves). `selected` draws the ring
+ *                and the tint, never the tint alone
  */
 const surfaceVariants = cva("rounded-lg text-card-foreground", {
   variants: {
     variant: {
-      default: "border border-border bg-card",
-      raised: "border border-border bg-card shadow-xs",
+      default: "border border-border bg-card shadow-surface",
+      raised: "border border-border bg-card shadow-lift",
       inset: "bg-muted",
       interactive:
-        "border border-border bg-card transition-colors duration-fast hover:border-border-strong focus-within:border-border-strong",
+        "border border-border bg-card shadow-surface transition-[border-color,box-shadow,transform] duration-base motion-safe:hover:-translate-y-px hover:border-border-strong hover:shadow-lift focus-within:border-border-strong",
     },
     selected: {
       true: "ring-2 ring-primary bg-primary-tint/50",

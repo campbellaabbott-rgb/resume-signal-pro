@@ -1,6 +1,6 @@
 /**
  * WHO, ONCE THEY SAY. On sign-in the member's id joins every event, and an
- * identify event hands this browser's earlier events to them (the stitch in
+ * identify event hands this visit's earlier signed-out events to them (the stitch in
  * analytics_ingest). A member created in the last ten minutes is a sign_up,
  * else a sign_in, with the provider they used; signing out is sign_out.
  * A yes in the banner sends consent_granted naming the tab's memory id, so
@@ -29,6 +29,12 @@ export function noteAuth(event: string, user: AuthUser | null, token: string | n
         track(isNew ? "sign_up" : "sign_in", { props: { method: user.app_metadata?.provider ?? null } });
       }
     } else if (!user && before && event === "SIGNED_OUT") {
+      // Round 5: sign_out is recorded under the member who signed out (its
+      // `mem`), with no token: by the time the auth client says SIGNED_OUT their
+      // session is already ended on the server, so the token would not be
+      // believed. It is sent unclaimed (no member stored, never stitched), and
+      // it is the point the visit's stitch stops at. Their events still queued
+      // are sent the same way, never under whoever signs in next.
       setMember(before, null);
       track("sign_out");
       setMember(null, null);

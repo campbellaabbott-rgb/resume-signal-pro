@@ -357,6 +357,100 @@
     "detection": {
       "title": "Setor detectado automaticamente: está certo?",
       "body": "Lemos este currículo como {{industry}} a partir de poucos sinais. Se não for isso, escolha sua área no seletor de setor acima: as listas de palavras-chave, as dicas e o treino de entrevista deste relatório seguem a escolha na hora. A pontuação, as constatações e a recomendação de formato são desta análise, escritas para {{industry}}; analise de novo e elas serão escritas para a área que você escolheu."
+    },
+    "refusal": {
+      "kept": "Seu currículo continua na página.",
+      "stillFree": "Enquanto isso, o mural de vagas e os alertas de vagas continuam grátis.",
+      "dailyUsed": "Você usou todas as {{limit}} análises grátis de hoje.",
+      "dailyReset": "Elas voltam em cerca de {{hours}} h.",
+      "dailyResetUnknown": "Elas voltam em até 24 horas.",
+      "dailySignIn": "Uma conta grátis tem {{limit}} análises por dia.",
+      "dailyUnproven": "O Pro ou os créditos de análise no endereço desta conta são usados quando o endereço é confirmado: entre com o Google usando esse endereço.",
+      "tooShortTitle": "Parece curto demais para um currículo inteiro",
+      "tooShortBody": "Uma análise precisa de pelo menos {{min}} caracteres, e este texto tem {{count}}. Cole seu currículo inteiro ou envie o arquivo.",
+      "tooLongBody": "Cole só o seu currículo, sem cartas de apresentação nem anúncios de vagas, e analise de novo.",
+      "regionTitle": "A análise grátis não está disponível na sua região",
+      "regionBody": "Não é possível fazer análises de onde você está agora.",
+      "timeoutTitle": "A análise demorou demais",
+      "timeoutBody": "Tente de novo: a segunda tentativa costuma funcionar.",
+      "networkTitle": "A conexão caiu",
+      "networkBody": "Não conseguimos chegar ao analisador. Verifique sua conexão e tente de novo.",
+      "outageTitle": "O analisador teve um problema",
+      "outageBody": "Algo deu errado do nosso lado, não com o seu currículo. Tente de novo em um minuto.",
+      "tryAgain": "Tentar de novo",
+      "pasteShort": "Uma análise precisa de pelo menos {{min}} caracteres; este texto tem {{count}}. Cole seu currículo inteiro."
+    },
+    "upload": {
+      "noTextTitle": "Não encontramos texto nesse arquivo",
+      "noTextBody": "Se for uma digitalização ou foto, cole o texto do seu currículo ou salve-o de novo como .docx ou PDF no seu editor.",
+      "timeoutTitle": "A leitura do arquivo demorou demais",
+      "timeoutBody": "Tente o arquivo de novo ou cole o texto do seu currículo.",
+      "networkTitle": "O envio não chegou",
+      "networkBody": "Verifique sua conexão e tente o arquivo de novo, ou cole o texto do seu currículo.",
+      "busyTitle": "O leitor de arquivos está ocupado",
+      "busyBody": "Tente de novo em um minuto. Colar o texto do seu currículo funciona agora.",
+      "failedTitle": "Não conseguimos ler esse arquivo",
+      "failedBody": "Algo deu errado do nosso lado. Tente de novo ou cole o texto do seu currículo.",
+      "keptPrevious": "Seu currículo anterior continua na página.",
+      "linkedinNotPdfTitle": "Isso não é um PDF",
+      "linkedinNotPdfBody": "Salve seu perfil do LinkedIn como PDF (Mais e depois Salvar como PDF) e envie esse arquivo, ou cole o texto do perfil.",
+      "linkedinFailedTitle": "Não conseguimos ler esse PDF do LinkedIn",
+      "linkedinFailedBody": "Nada foi alterado. Tente o arquivo de novo ou cole o texto do seu perfil.",
+      "sheetWrongTypeTitle": "Isso não é uma planilha",
+      "sheetWrongTypeBody": "Envie um arquivo .xlsx, .xls ou .csv, ou cole um anúncio de vaga na caixa.",
+      "sheetFailedTitle": "Não conseguimos ler vagas desse arquivo",
+      "sheetFailedBody": "Nada foi adicionado à descrição da vaga. Confira se o arquivo tem uma coluna com descrições de vagas ou cole um anúncio na caixa.",
+      "sheetNoJobsTitle": "Nenhuma vaga encontrada",
+      "sheetNoJobsBody": "Não encontramos linhas com descrição de vaga. Cole um anúncio na caixa.",
+      "sheetLimitTitle": "Muitas importações de planilha nesta hora",
+      "sheetLimitBody": "As importações da sua conexão chegaram ao limite por hora. Tente de novo em cerca de uma hora ou cole agora um anúncio de vaga na caixa."
+    },
+    "limitDialog": {
+      "stillFreeTitle": "Continua grátis enquanto você espera",
+      "jobs": "Buscar no mural de vagas",
+      "alerts": "Receber alertas de vagas por e-mail"
+    },
+    "validation": {
+      "title": "Não conseguimos verificar esse currículo"
+    },
+    "download": {
+      "button": "Baixar em Markdown",
+      "copy": "Copiar como texto",
+      "hint": "Guarde-o ou abra-o no Claude ou no ChatGPT para trabalhar as correções.",
+      "saved": "Salvo como {{name}}.",
+      "failed": "Este navegador não salvou o arquivo. Tente \"Copiar como texto\".",
+      "copied": "Copiado. Cole onde quiser.",
+      "copyFailed": "Este navegador bloqueou a cópia. Use \"Baixar em Markdown\".",
+      "md": {
+        "title": "Relatório da análise de currículo",
+        "partial": "Falta parte deste relatório porque a análise terminou cedo. Analise de novo para ver o relatório inteiro.",
+        "scoreHeading": "Pontuação",
+        "score": "Pontuação ATS: {{score}}/100",
+        "band": "(faixa provável {{low}}–{{high}})",
+        "projected": "Depois das correções abaixo: cerca de {{score}}",
+        "format": "Nota de formato: {{grade}}",
+        "strength": "Ponto mais forte",
+        "fixFirst": "Corrija isto primeiro",
+        "plan": "Plano de correções",
+        "planMinutes": "Plano de correções (cerca de {{minutes}} min)",
+        "minutes": "~{{minutes}} min",
+        "points": "+{{points}} pts",
+        "after": "depois cerca de {{score}}",
+        "quickWins": "Ganhos rápidos",
+        "keywords": "Palavras-chave para adicionar",
+        "weakPhrases": "Frases fracas",
+        "rewrites": "Tópicos reescritos",
+        "before": "Antes",
+        "afterLabel": "Depois",
+        "missing": "Seções que faltam",
+        "more": "…e mais {{count}}",
+        "empty": "A análise não encontrou nada para listar.",
+        "footer": "Da análise grátis de currículo em {{site}}. Abra este arquivo no Claude ou no ChatGPT e peça ajuda com as correções.",
+        "reportId": "Relatório {{id}}"
+      }
+    },
+    "landing": {
+      "faqTitle": "Perguntas frequentes"
     }
   }
 }

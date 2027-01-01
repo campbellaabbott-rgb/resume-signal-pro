@@ -61,7 +61,7 @@
     "noSignup": "Geen aanmelding nodig",
     "worksWithAny": "Werkt met elk cv",
     "actionableFixes": "Concrete verbeteringen inbegrepen",
-    "private": "100% privé",
+    "private": "Nooit verkocht · binnen {{days}} dagen gewist",
     "headline": {
       "get": "Het vacaturebord met",
       "recruiterGrade": "live vacatures rechtstreeks uit de wervingssystemen van werkgevers",
@@ -70,7 +70,7 @@
     "description": "Upload je cv en krijg ATS-geoptimaliseerde herschrijvingen, red-flag waarschuwingen en keyword-verbeteringen — zoals hiring managers cv’s echt beoordelen.",
     "benefits": {
       "seniorRoles": "Gemaakt voor senior profielen, managers en competitieve rollen",
-      "atsCompatible": "Werkt op alle ATS-systemen (Workday, Greenhouse, Lever & 50+ meer)",
+      "atsCompatible": "Opmaak gecontroleerd voor {{vendors}}",
       "oneTime": "Eenmalige betaling (verlengt nooit automatisch)",
       "private": "Gratis scan: je cv wordt binnen 7 dagen verwijderd en nooit verkocht"
     },
@@ -85,8 +85,8 @@
       "countries": "Landen"
     },
     "chips": {
-      "scan": "Scan in 30 seconden",
-      "private": "100% privé",
+      "scan": "Resultaat binnen {{seconds}} seconden",
+      "private": "Nooit verkocht · binnen {{days}} dagen gewist",
       "fixes": "Directe fixes"
     },
     "testimonial": "\"Dit is een geweldig product. Ik heb de gratis functies getest en kan vol vertrouwen zeggen dat het een groot succes wordt.\"",
@@ -122,11 +122,11 @@
       "recentActivityText": "hebben hun cv in het afgelopen uur gescand"
     },
     "ultraCompactDescription": "ATS-geoptimaliseerde herschrijvingen • Waarschuwingssignalen • Zoekwoordverbeteringen",
-    "worksOnAllAts": "Werkt met alle ATS",
+    "worksOnAllAts": "Opmaak gecontroleerd voor {{n}} ATS",
     "atsExplainerToggle": "Grote werkgevers screenen cv's met ATS-software voordat een mens ze leest",
     "atsExplainerBoldLead": "ATS (Applicant Tracking Systems)",
     "atsExplainerRest": "zetten je cv om in een database die recruiters doorzoeken. Ze wijzen zelden automatisch af — het echte risico is dat slechte parsing of ontbrekende trefwoorden je onvindbaar maken.",
-    "atsExplainerSystems": "We analyseren tegen Workday, Greenhouse, Lever, Taleo, iCIMS en 50+ meer.",
+    "atsExplainerSystems": "We controleren de opmaak voor {{vendors}}.",
     "seeMethodology": "Bekijk onze methodologie",
     "packagesTeaserPrefix": "Meer nodig dan een scan?",
     "packagesTeaserHighlight": "Ontdek cv-pakketten",
@@ -176,6 +176,7 @@
       "methodology": "Methodologie",
       "dataApi": "Wervingsdata en API",
       "agents": "Verbind je agent",
+      "docs": "Documentatie voor ontwikkelaars",
       "payTransparency": "Salaristransparantie-index",
       "ghostJobIndex": "Spookvacature-index",
       "hiringTrends": "Wekelijkse wervingstrends",
@@ -183,8 +184,15 @@
       "atsBenchmarks": "ATS-scorebenchmarks",
       "cvStandards": "Cv-normen per land",
       "affiliates": "Partnerprogramma",
-      "about": "Over ons"
-    }
+      "about": "Over ons",
+      "remoteJobs": "Remote vacatures",
+      "entryLevelJobs": "Startersbanen",
+      "partTimeJobs": "Parttime banen",
+      "secondChanceJobs": "Werkgevers die een tweede kans geven",
+      "esResumeChecker": "Revisar currículum gratis (en español)"
+    },
+    "jobsByType": "Banen per soort",
+    "jobsByCity": "Vacatures per stad"
   },
   "howItWorks": {
     "badge": "AI-gestuurde Analyse",
@@ -234,7 +242,7 @@
     "footer": {
       "realAi": "Echte AI-analyse",
       "results": "Resultaten binnen {{seconds}} seconden",
-      "private": "100% privé"
+      "private": "Nooit verkocht · binnen {{days}} dagen gewist"
     }
   },
   "tieredPricing": {
@@ -440,16 +448,12 @@
         "question": "Slaan jullie mijn CV-gegevens op?",
         "answer": "Alleen kort, en met een vervaldatum. Als je een cv uploadt of plakt, wordt de tekst 24 uur bewaard zodat een betaling hem kan gebruiken, en daarna verwijderd. Je gratis rapport, dat regels uit je cv citeert, wordt 7 dagen bewaard zodat een nieuwe scan van hetzelfde bestand met dezelfde vacature hetzelfde rapport krijgt, en daarna verwijderd. Een betaalde analyse blijft 90 dagen achter de privélink, tenzij je hem eerder verwijdert. Langer bewaren we een cv alleen als jij daarom vraagt: een versie die je in je account opslaat, het cv dat je instelt voor vacaturematching, of een cv dat je aan onze sollicitatieagent gaf voordat die werd uitgeschakeld. We verkopen het nooit. Onze Vertrouwen-pagina somt elke kopie en de termijn ervan op."
       },
-      "vsChatGPT": {
-        "question": "Waarom is dit beter dan ChatGPT?",
-        "answer": "Resume Booster is specifiek gebouwd voor ATS-optimalisatie met een 5-categorie scoring systeem, 14 branchespecifieke templates, en recruiter-gekalibreerde feedback."
-      },
       "bringYourAgent": {
         "question": "Kan mijn eigen AI-agent dit gebruiken?",
         "answer": "Ja, gratis. Koppel Resume Booster aan Claude, ChatGPT of Claude Code, en je AI kan het bord doorzoeken, vacatures volledig lezen en je helpen solliciteren op de site van de werkgever; voor het lezen van het bord heb je geen sleutel en geen account nodig. Je AI schrijft een concept en jij beslist: we versturen nooit een sollicitatie namens jou. Elke vacature en elke zoekopdracht op het bord heeft een knop die een prompt voor je AI kopieert, en de instelling per app staat op /agents."
       },
       "howLongBound": {
-        "answer": "Meestal een minuut of twee na de betaling, en hooguit een paar minuten. Hij opent op de pagina waarnaar Stripe je terugstuurt, en de privélink die we je mailen bewaart hem 90 dagen.",
+        "answer": "Hij opent na de betaling op de pagina waarnaar Stripe je terugstuurt, en de privélink die we je mailen bewaart hem {{paidDays}} dagen.",
         "question": "Hoe lang duurt de analyse?"
       },
       "subscriptionLine": {
@@ -459,7 +463,7 @@
         "answer": "Beide opties bestaan, en jij kiest. De volledige analyse van ${{price}} is een eenmalige betaling die nooit wordt verlengd. Daarnaast is er één optioneel maandabonnement, Pro voor ${{proPrice}}/maand: {{proSummary}}. Het wordt elke maand verlengd totdat je opzegt. De cv-scan, de vacaturebank en het koppelen van je eigen AI blijven in elk geval gratis. Niets anders zet je automatisch over op een hoger abonnement."
       },
       "vsChatGPTTrue": {
-        "answer": "{{name}} beoordeelt je cv zoals sollicitatievolgsystemen het lezen, met een gewogen score over 5 categorieën, 14 branchespecifieke sjablonen en op recruiters gekalibreerde feedback. Anders dan bij ChatGPT krijg je elke keer hetzelfde gestructureerde rapport, zonder een prompt te schrijven. Anders dan bij sjablonen krijg je herschrijvingen van je eigen opsommingspunten en afstemming op de functieomschrijving. We trainen geen AI-modellen met je cv, en de gratis scan verwijdert het binnen 7 dagen.",
+        "answer": "{{name}} beoordeelt je cv zoals sollicitatievolgsystemen het lezen, met een score in vier delen (trefwoorden, opmaak, impact en inhoud), controles voor {{industries}} branches en feedback geschreven vanuit een recruiter. Anders dan bij ChatGPT krijg je elke keer hetzelfde gestructureerde rapport, zonder een prompt te schrijven. Anders dan bij sjablonen krijg je herschrijvingen van je eigen opsommingspunten en afstemming op de functieomschrijving. We trainen geen AI-modellen met je cv, en de gratis scan verwijdert het binnen {{days}} dagen.",
         "question": "Waarom is dit beter dan ChatGPT of cv-sjablonen?"
       },
       "whatDoIGetNamed": {
@@ -483,8 +487,8 @@
     "free": "Gratis",
     "ctaText": "Probeer nu",
     "features": {
-      "atsScoring": "5-categorie ATS-scoring",
-      "industryTemplates": "14 branchespecifieke templates",
+      "atsScoring": "Score in vier delen met onderbouwing",
+      "industryTemplates": "Controles voor {{n}} branches",
       "consistentOutput": "Consistente gestructureerde output",
       "linkedinAnalysis": "LinkedIn-profiel analyse",
       "jobAlignment": "Vacature-afstemming",
@@ -809,7 +813,7 @@
       },
       "ats": {
         "label": "ATS-simulatie draait",
-        "description": "Test tegen 50+ ATS-systemen"
+        "description": "Controleren hoe parsers je bestand lezen"
       },
       "keywords": {
         "label": "Keywords worden geanalyseerd",
@@ -817,7 +821,7 @@
       },
       "scoring": {
         "label": "Scoring en benchmark",
-        "description": "Vergelijking met topcandidaten"
+        "description": "Je score vergelijken met echte scans"
       },
       "ai": {
         "label": "AI diepte-analyse",
@@ -829,11 +833,9 @@
       }
     },
     "tips": {
-      "numbers": "💡 Tip: CV's met cijfers krijgen 40% meer reacties",
+      "numbers": "💡 Tip: recruiters zoeken naar cijfers. Voeg ze toe waar ze kloppen",
       "atsReject": "📊 Grote werkgevers screenen cv's met ATS-software voordat een mens ze leest",
-      "keywords": "🎯 Gerichte keywords verhogen de match-rate met 3x",
-      "actionVerbs": "⚡ Actiewerkwoorden zoals 'aangedreven' en 'gelanceerd' presteren beter dan 'beheerd'",
-      "placement": "🔑 De meeste ATS-systemen waarderen keywords in het bovenste derde het hoogst"
+      "actionVerbs": "⚡ Actiewerkwoorden zoals 'aangedreven' en 'gelanceerd' presteren beter dan 'beheerd'"
     }
   },
   "lockedInsight": {
@@ -2318,7 +2320,7 @@
     "analysisCompleteWithLinkedIn": "Analyse voltooid + LinkedIn",
     "fullProfileBreakdown": "Jouw volledige profielanalyse",
     "resumeBreakdown": "Jouw cv-analyse",
-    "heroSubtitle": "Dit is wat we hebben gevonden en hoe je het oplost. Pas deze wijzigingen toe om je interviewkansen te vergroten.",
+    "heroSubtitle": "Dit is wat we hebben gevonden en hoe je het oplost.",
     "experienceLevel": "{{level}}-niveau",
     "linkedInIncluded": "LinkedIn inbegrepen",
     "jdMatchPercent": "{{score}}% functie-match",
@@ -2468,8 +2470,8 @@
     "actionPlanTip": "Tip: voer deze taken op volgorde uit. Elke taak bouwt voort op de vorige om de impact van je cv te maximaliseren.",
     "analysisProcessing": "Analyse wordt verwerkt",
     "analysisProcessingDescription": "We konden geen gedetailleerde aanbevelingen uit je cv halen. Dit kan gebeuren als het cv-formaat ongewoon is of als er een probleem was tijdens de verwerking.",
-    "bottomCta": "Pas deze wijzigingen toe op je cv en zie je interviewpercentage verbeteren!",
-    "bottomCtaWithLinkedIn": "Pas deze wijzigingen toe op je cv en LinkedIn-profiel en zie je interviewpercentage verbeteren!",
+    "bottomCta": "Pas deze wijzigingen toe op je cv en scan het daarna opnieuw om ze te controleren.",
+    "bottomCtaWithLinkedIn": "Pas deze wijzigingen toe op je cv en LinkedIn-profiel en scan daarna opnieuw om ze te controleren.",
     "analysisSaved": "Deze analyse wordt {{analysisDays}} dagen bewaard en daarna verwijderd. Download hem als pdf om je eigen kopie te houden.",
     "enum": {
       "industry": {
@@ -2804,8 +2806,8 @@
     "transparentScoringTitle": "Transparante AI-scoring",
     "transparentScoringSubtitle": "Wij geloven in volledige transparantie. Bekijk precies hoe onze AI cv's analyseert, welke factoren we meenemen en hoe scores worden berekend.",
     "viewMethodology": "Bekijk onze methodologie",
-    "realResultsTitle": "Echte resultaten, echte verbeteringen",
-    "realResultsSubtitle": "Zie hoe onze AI vage bulletpoints omzet in krachtige, gekwantificeerde prestaties.",
+    "realResultsTitle": "Zo ziet een herschrijving eruit",
+    "realResultsSubtitle": "Drie verzonnen voorbeelden van het soort herschrijving dat de analyse voorstelt. De cijfers zijn verzonnen: zet er alleen cijfers in die voor jou kloppen.",
     "trustedByTitle": "Vertrouwd door werkzoekenden bij topbedrijven",
     "trustedBySubtitle": "Professionals van toonaangevende bedrijven gebruiken Resume Booster om hun droombaan te bemachtigen.",
     "ctaTitle": "Klaar om je cv te verbeteren?",
@@ -3066,7 +3068,7 @@
     },
     "atsIssues": {
       "tablesDetected": "Tabellen gedetecteerd",
-      "tablesImpact": "Kan parsing verstoren in 60 % van de ATS-systemen",
+      "tablesImpact": "Tabellen verstoren vaak het inlezen",
       "graphicsUsed": "Afbeeldingen/pictogrammen gebruikt",
       "graphicsImpact": "Worden genegeerd of veroorzaken fouten",
       "nonStandardHeaders": "Niet-standaard sectiekoppen",
@@ -3832,6 +3834,13 @@
     "signInToSaveTitle": "Log in om vacatures te volgen",
     "signInToSave": "Opgeslagen vacatures en zoekopdrachten staan in je gratis account.",
     "jobSaved": "Opgeslagen in je sollicitatietracker",
+    "jobSavedDevice": "Opgeslagen op dit apparaat",
+    "jobSavedDeviceDesc": "Log op elk moment in om de vacature in je sollicitatietracker te bewaren.",
+    "alertCannotCarry": "Deze melding kan dit niet meenemen: {{filters}}. Je kunt dus vacatures gemaild krijgen die deze pagina weglaat.",
+    "zeroAlertUncarried": "Deze zoekopdracht is misschien leeg door {{filters}}, wat een e-mailmelding niet kan meenemen, dus de melding kan vacatures sturen die deze pagina weglaat.",
+    "deviceSavesAsk": "Vacatures die zonder inloggen op dit apparaat zijn opgeslagen: {{n}}. Toevoegen aan je sollicitatietracker?",
+    "deviceSavesAdd": "Toevoegen",
+    "deviceSavesNotNow": "Niet nu",
     "saveAskTitle": "Deze vacature opslaan in je sollicitatietracker?",
     "saveAskBody": "Je gratis tracker houdt bij waarop je solliciteerde, waar en wanneer. Er wordt niets opgeslagen tot jij dat kiest.",
     "saveAskSave": "Opslaan in mijn tracker",
@@ -3973,7 +3982,7 @@
     "verdictGo": "Nu solliciteren loont",
     "verdictCaution": "Solliciteer met verwachtingen",
     "verdictNeutral": "Wat de data zegt",
-    "takedownsLast24h": "{{n}} vacatures offline gehaald in de afgelopen 24 uur",
+    "takedownsLast24h": "{{n}} vacatures in de afgelopen 24 uur door de werkgever offline gehaald, en hier verwijderd zodat het overzicht actueel blijft",
     "recheckLine": "mediaan feed {{m}} min geleden gecheckt",
     "chipWeek": "Deze week",
     "chipRemote": "Remote",
@@ -4163,9 +4172,9 @@
     "closeMatchChip": "vergelijkbaar resultaat",
     "zeroAlertHint": "Er komen dagelijks nieuwe vacatures bij. Ontvang een e-mail zodra er vacatures verschijnen die bij deze zoekopdracht passen:",
     "zeroAlertCta": "Waarschuw me zodra dit bestaat",
-    "deadLinkKnown": "“{{title}}”{{at}} is niet meer live — de functie is vervuld of verwijderd.",
+    "deadLinkKnown": "“{{title}}”{{at}} staat er niet meer — de werkgever heeft de vacature verwijderd of gesloten.",
     "deadLinkAt": "bij",
-    "deadLinkUnknown": "De vacature in die link is niet meer live — deze is vervuld of verwijderd.",
+    "deadLinkUnknown": "De vacature in die link staat er niet meer — de werkgever heeft haar verwijderd of gesloten.",
     "unlistedLink": "De vacature uit die link staat niet meer op dit bord. Dat zegt niets over de werkgever — op hun eigen site kan ze nog openstaan.",
     "unlistedLinkDesc": "Lees de laatste beschrijving die we hadden",
     "deepLinkFailed": "We konden de vacature uit die link nu even niet laden.",
@@ -4633,6 +4642,10 @@
     "companySeoTitleCountShort": "Vacatures bij {{company}}: {{n}} open functies",
     "companySeoTitleShort": "Vacatures bij {{company}}",
     "companySeoDescriptionCount": "{{n}} open functies bij {{company}}, gelezen uit het eigen wervingssysteem van {{company}}. Check gratis hoe je cv past voordat je solliciteert.",
+    "companySeoTitleCountField": "Vacatures bij {{company}}: {{n}} open functies in {{field}}",
+    "companySeoTitleCountFieldMore": "Vacatures bij {{company}}: {{n}} open functies in {{field}} en meer",
+    "companySeoDescriptionFacts": "{{n}} open functies bij {{company}}, geteld op {{day}}. Belangrijkste vakgebieden: {{fields}}. Gelezen uit het eigen wervingssysteem van {{company}}.",
+    "companySeoDescriptionFactsCountries": "{{n}} open functies bij {{company}}, geteld op {{day}}. Belangrijkste vakgebieden: {{fields}}. Belangrijkste landen: {{countries}}. Gelezen uit het eigen wervingssysteem van {{company}}.",
     "agencySeoTitleCount": "Vacatures bij {{company}}: {{n}} functies van een uitzendbureau",
     "agencySeoTitleCountShort": "Vacatures bij {{company}}: {{n}} functies",
     "agencySeoTitle": "Vacatures bij {{company}}: functies van een uitzendbureau",
@@ -4644,6 +4657,13 @@
     "landerSeoDescriptionLeadCount": "{{exact}} live {{category}}-vacatures, {{countsDay}}",
     "landerSeoDescriptionBoards": ", uit {{boards}} vacaturebanken van bedrijven",
     "landerSeoDescriptionTail": ", elk gelezen uit het wervingssysteem dat hem publiceerde.",
+    "landerSeoTitleCountRoles": "{{n}} {{category}}-vacatures: {{roles}} en meer",
+    "landerSeoTitleRoles": "{{category}}-vacatures: {{roles}} en meer",
+    "landerSeoTitleShort": "{{category}}-vacatures — live",
+    "landerSeoDescriptionRoles": ", waaronder functies als {{roles}}",
+    "seoTitleCountBoards": "{{n}} live vacatures van {{boards}} vacaturebanken van bedrijven",
+    "seoPhraseAsOf": "{{phrase}} ({{asOf}})",
+    "seoDescriptionShort": "Bekijk {{phrase}}, elk gelezen uit het wervingssysteem dat hem publiceerde.",
     "seoTitleCount": "Live vacaturebank — {{n}} vacatures rechtstreeks van de carrièrepagina's van bedrijven",
     "seoPhrase": "live vacatures van de eigen vacaturebanken van bedrijven",
     "seoPhraseCount": "{{n}} live vacatures",
@@ -4654,7 +4674,173 @@
     "relatedUnavailable": "Vacatures die je zoekopdracht alleen in de beschrijving noemen, konden nu niet worden doorzocht; ze worden hier niet geteld of getoond. Probeer het zo opnieuw.",
     "watchNameBoards": "Nieuwe vacatures op vacatureborden met de naam ‘{{token}}’",
     "watchSavedBoards": "Je volgt vacatureborden met de naam ‘{{token}}’",
-    "watchExistsBoards": "Je volgt vacatureborden met de naam ‘{{token}}’ al."
+    "watchExistsBoards": "Je volgt vacatureborden met de naam ‘{{token}}’ al.",
+    "cityLanderSeoTitleCount": "{{n}} {{category}}-vacatures in {{place}}",
+    "cityLanderSeoTitleRoles": "{{category}}-vacatures in {{place}}: {{roles}} en meer",
+    "cityLanderSeoTitle": "{{category}}-vacatures in {{place}}",
+    "cityLanderSeoDescriptionCount": "{{exact}} live {{category}}-vacatures in {{place}}, {{countsDay}}, elk gelezen uit het wervingssysteem dat hem publiceerde.",
+    "cityLanderSeoDescription": "Live {{category}}-vacatures in {{place}}, elk gelezen uit het wervingssysteem dat hem publiceerde. Check gratis je cv voordat je solliciteert.",
+    "cityLanderH1": "{{category}}-vacatures in {{place}}",
+    "cityLanderCountLine": "{{exact}} live {{category}}-vacatures in {{place}}, geteld op {{day}}. Elke vacature wordt gelezen uit het wervingssysteem dat hem publiceerde, en je solliciteert op de eigen site van de werkgever.",
+    "cityLanderThin": "{{category}}-vacatures die bij het tellen van deze pagina ({{day}}) bij {{place}} pasten: {{exact}}. De vakgebiedpagina en het live bord hebben elke vacature.",
+    "cityLanderUncounted": "De vacatures hier zijn niet recent geteld. Zoek op het live bord naar {{category}}-vacatures in {{place}}.",
+    "cityLanderTowns": "Gematcht op de opgegeven plaats van elke vacature: {{city}} en de nabije plaatsen die het bord ermee telt ({{towns}}).",
+    "cityLanderNewest": "De nieuwste {{shown}}",
+    "cityLanderMatched": "Vacatures die pasten",
+    "cityLanderPosted": "geplaatst op {{day}}",
+    "cityLanderSeeAll": "Bekijk alle {{exact}} op het live bord, met elk filter",
+    "cityLanderSearch": "Zoek op het live bord naar {{category}}-vacatures in {{place}}",
+    "cityLanderFieldLink": "Alle {{category}}-vacatures, overal",
+    "cityLanderOtherFields": "Andere vakgebieden in {{place}}",
+    "cityLanderOtherCities": "{{category}}-vacatures in andere steden",
+    "cityLanderByCity": "{{category}}-vacatures bij jou in de buurt, per stad",
+    "cityLanderCrumbBoard": "Vacaturebord",
+    "cityLanderCrumbField": "{{category}}-vacatures",
+    "cityLanderCounted": "geteld op {{day}}",
+    "cityLanderLoading": "De vacatures worden gelezen…",
+    "hubs": {
+      "floor": "Het bord stopte met tellen bij {{cap}}, dus {{exact}} is een ondergrens, geen telling.",
+      "coverage": "{{share}} van de vacatures op het bord vermeldt dit überhaupt (gemeten op {{day}}); de rest blijft buiten beschouwing en wordt nooit geraden.",
+      "newest": "De nieuwste {{shown}}, om de beurt per werkgever",
+      "thin": "Vacatures die overeenkwamen toen deze pagina werd geteld ({{day}}): {{exact}}. Het live bord heeft alle vacatures.",
+      "uncounted": "De vacatures hier zijn de laatste tijd niet geteld. Het live bord heeft alle vacatures.",
+      "unfiltered": "Het bord past dit filter nog niet toe, dus deze pagina toont niets: een lijst zonder het filter zou niet zijn wat deze pagina belooft.",
+      "search": "Zoeken op het live bord",
+      "employers": "De leden die we volgen: {{names}}.",
+      "other": "Andere manieren om te zoeken",
+      "entryIndex": "Wie starters aanneemt: de Entry-Level Index",
+      "widget": "Zet deze lijst op je eigen site met de vacaturebank-widget",
+      "remote": {
+        "seoTitle": "Remote vacatures in de VS, rechtstreeks van werkgevers",
+        "seoTitleCount": "{{n}} remote vacatures in de VS",
+        "seoDescription": "Remote vacatures bij Amerikaanse werkgevers, elk een vacature die zelf zegt dat ze remote is, gelezen uit het systeem dat haar publiceerde.",
+        "seoDescriptionCount": "{{exact}} actuele remote vacatures bij Amerikaanse werkgevers, {{countsDay}}, elk een vacature die zelf zegt dat ze remote is.",
+        "h1": "Remote vacatures in de VS",
+        "countLine": "{{exact}} actuele vacatures in de VS zeggen dat ze remote zijn, geteld op {{day}}. Elke vacature wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever zelf.",
+        "means": "Remote betekent hier dat de vacature het zelf zegt, in haar werkvorm of haar opgegeven plaats. Een vacature die hybride of op locatie zegt staat hier niet, en ook geen vacature die niets zegt: er wordt niets geraden."
+      },
+      "entryLevel": {
+        "seoTitle": "Startersbanen in de VS, rechtstreeks van werkgevers",
+        "seoTitleCount": "{{n}} startersbanen in de VS",
+        "seoDescription": "Startersbanen in de VS: vacatures die twee jaar ervaring of minder vragen, of als starter, junior, afgestudeerde of stage zijn getiteld.",
+        "seoDescriptionCount": "{{exact}} actuele startersvacatures in de VS, {{countsDay}}: twee jaar ervaring of minder, of getiteld junior of stage.",
+        "h1": "Startersbanen in de VS",
+        "countLine": "{{exact}} actuele startersvacatures in de VS, geteld op {{day}}. Elke vacature wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever zelf.",
+        "means": "Starter betekent hier dat de vacature twee jaar ervaring of minder vraagt of, als ze geen jaren noemt, dat de titel of het wervingssysteem van de werkgever haar starter, junior, afgestudeerde, trainee, stage of leerling noemt. Een vacature die niets zegt staat hier niet."
+      },
+      "partTime": {
+        "seoTitle": "Parttime banen in de VS, rechtstreeks van werkgevers",
+        "seoTitleCount": "{{n}} parttime banen in de VS",
+        "seoDescription": "Parttime banen in de VS, elk een vacature die het eigen wervingssysteem van de werkgever als parttime aanmerkt.",
+        "seoDescriptionCount": "{{exact}} actuele parttime vacatures in de VS, {{countsDay}}, elk zo aangemerkt door het eigen systeem van de werkgever.",
+        "h1": "Parttime banen in de VS",
+        "countLine": "{{exact}} actuele parttime vacatures in de VS, geteld op {{day}}. Elke vacature wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever zelf.",
+        "means": "Parttime betekent hier dat het eigen wervingssysteem van de werkgever de baan als parttime of oproep aanmerkt. Een baan die het als fulltime, contract of tijdelijk aanmerkt staat hier niet, en ook geen baan zonder type: er wordt niets geraden."
+      },
+      "secondChance": {
+        "seoTitle": "Vacatures bij leden van de Second Chance Business Coalition",
+        "seoTitleCount": "{{n}} vacatures bij leden van de SCBC",
+        "seoDescription": "Open vacatures in de VS bij leden van de Second Chance Business Coalition. Een toezegging van het bedrijf, geen belofte over één baan.",
+        "seoDescriptionCount": "{{exact}} actuele vacatures in de VS bij leden van de Second Chance Business Coalition, {{countsDay}}. Een toezegging van het bedrijf.",
+        "h1": "Vacatures bij leden van de Second Chance Business Coalition",
+        "countLine": "{{exact}} actuele vacatures in de VS bij de leden van de coalitie die we volgen, geteld op {{day}}. Elke vacature wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever zelf.",
+        "means": "Elke werkgever hier is lid van de Second Chance Business Coalition, waarvan de leden zich inzetten voor meer werkkansen voor mensen met een strafblad (ledenlijst gecontroleerd op {{checked}}). Dit gaat over het bedrijf, niet over één baan: een antecedentenonderzoek kan nog steeds gelden, en de Amerikaanse federale wet verbiedt banken en verzekeraars mensen met bepaalde veroordelingen in dienst te nemen zonder toestemming van een toezichthouder."
+      },
+      "noDegree": {
+        "seoTitle": "Banen waarvoor de werkgever geen diploma vraagt",
+        "seoTitleCount": "{{n}} banen zonder vereist diploma",
+        "seoDescription": "Banen in de VS waarvan de werkgever in de vacature zegt dat geen diploma nodig is, zoals een middelbareschooldiploma of gelijkwaardige ervaring.",
+        "seoDescriptionCount": "{{exact}} actuele vacatures in de VS waarvan de werkgever zegt dat geen diploma nodig is, {{countsDay}}, naar de eigen woorden.",
+        "h1": "Banen waarvoor de werkgever geen diploma vraagt",
+        "countLine": "{{exact}} actuele vacatures in de VS waarvan de werkgever zegt dat geen diploma nodig is, geteld op {{day}}. Elke vacature wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever zelf.",
+        "means": "Geen diploma betekent hier dat de werkgever het in eigen woorden zegt: \"no degree required\", \"high school diploma or equivalent\" of ervaring in plaats van een diploma. Een vacature die niets zegt staat hier niet."
+      }
+    },
+    "cityPage": {
+      "seoTitle": "Vacatures in {{place}}",
+      "seoTitleCount": "{{n}} vacatures in {{place}}",
+      "seoTitleFields": "{{n}} vacatures in {{place}}: {{fields}} en meer",
+      "seoDescription": "Live vacatures in {{place}} uit de eigen wervingssystemen van werkgevers: de nieuwste, de grootste vakgebieden en wie het meest aanneemt.",
+      "seoDescriptionCount": "{{exact}} live vacatures in {{place}}, {{countsDay}}: de nieuwste, de grootste vakgebieden en wie het meest aanneemt.",
+      "h1": "Vacatures in {{place}}",
+      "crumb": "{{place}}",
+      "counted": "geteld op {{day}}",
+      "countLine": "{{exact}} live vacatures in {{place}}, geteld op {{day}}. Elke vacature wordt gelezen uit het wervingssysteem dat hem publiceerde, en je solliciteert op de eigen site van de werkgever.",
+      "floor": "Het bord stopte met tellen bij {{exact}}, dus dat is een ondergrens, geen telling.",
+      "towns": "Gematcht op de opgegeven plaats van elke vacature: {{city}} en de nabije plaatsen die het bord ermee telt ({{towns}}).",
+      "places": "Waar de nieuwste {{sampled}} vacatures zijn",
+      "placeItem": "{{town}}: {{n}}",
+      "fields": "Grootste vakgebieden in {{place}}",
+      "fieldsNote": "Vacatures per vakgebied, geteld op {{day}} met het eigen vakgebiedfilter van het bord voor {{place}}. Een vacature die het bord onder geen vakgebied indeelt, zit in het totaal, niet hier.",
+      "fieldItem": "{{category}}: {{exact}}",
+      "fieldPage": "{{category}}-vacatures in {{place}}",
+      "fieldSearch": "{{category}}-vacatures in {{place}} op het live bord",
+      "employers": "Werkgevers met de meeste van de {{sampled}} nieuwste vacatures",
+      "employerItem": "{{name}}: {{n}} daarvan",
+      "newest": "De nieuwste {{shown}}, om de beurt per werkgever",
+      "matched": "Vacatures die pasten",
+      "posted": "geplaatst op {{day}}",
+      "seeAll": "Bekijk alle {{exact}} op het live bord, met elk filter",
+      "search": "Zoek op het live bord naar vacatures in {{place}}",
+      "thin": "Vacatures die bij het tellen van deze pagina ({{day}}) bij {{place}} pasten: {{exact}}. Het live bord heeft elke vacature.",
+      "uncounted": "De vacatures hier zijn niet recent geteld. Zoek op het live bord naar vacatures in {{place}}.",
+      "unfiltered": "Het bord bevestigde bij de laatste telling van deze pagina niet dat het in {{place}} zocht, dus deze pagina toont niets: een lijst van elders zou niet zijn wat deze pagina belooft.",
+      "otherCities": "Vacatures in andere steden",
+      "byCity": "Vacatures per stad",
+      "allInCity": "Alle vacatures in {{place}}",
+      "loading": "De vacatures worden gelezen…"
+    },
+    "townPage": {
+      "seoTitle": "Vacatures in {{place}}",
+      "seoTitleCount": "{{n}} vacatures in {{place}}",
+      "seoTitleFields": "{{n}} vacatures in {{place}}: {{fields}} en meer",
+      "seoDescription": "Live vacatures in {{place}}, bij {{metro}}, uit de eigen wervingssystemen van werkgevers: de nieuwste, de grootste vakgebieden en wie het meest aanneemt.",
+      "seoDescriptionCount": "{{exact}} live vacatures in {{place}}, bij {{metro}}, {{countsDay}}: de nieuwste, de grootste vakgebieden en wie het meest aanneemt.",
+      "nearbyTowns": "Plaatsen bij {{city}}",
+      "otherTowns": "Andere plaatsen bij {{city}}",
+      "zipNote": "{{n}} daarvan noemen alleen een postcode (ZIP): elk wordt in {{place}} geplaatst volgens de ZIP-plaatstabel 2020 van het Amerikaanse Census Bureau."
+    },
+    "cityHubPage": {
+      "remote": {
+        "seoTitle": "Remote vacatures in {{place}}",
+        "seoTitleCount": "{{n}} remote vacatures in {{place}}",
+        "seoDescription": "Remote vacatures bij werkgevers in {{place}}, elk een vacature die zegt remote te zijn, gelezen uit het wervingssysteem dat haar publiceerde.",
+        "seoDescriptionCount": "{{exact}} actieve remote vacatures bij werkgevers in {{place}}, {{countsDay}}, elk een vacature die zegt remote te zijn.",
+        "h1": "Remote vacatures in {{place}}",
+        "countLine": "{{exact}} actieve vacatures in {{place}} zeggen remote te zijn, geteld op {{day}}. Elke wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever.",
+        "byCity": "Remote vacatures per stad"
+      },
+      "entryLevel": {
+        "seoTitle": "Startersvacatures in {{place}}",
+        "seoTitleCount": "{{n}} startersvacatures in {{place}}",
+        "seoDescription": "Startersvacatures in {{place}}: vacatures die twee jaar ervaring of minder vragen, of junior, afgestudeerde, trainee of stage heten.",
+        "seoDescriptionCount": "{{exact}} actieve startersvacatures in {{place}}, {{countsDay}}: twee jaar ervaring of minder, of junior, trainee of stage genoemd.",
+        "h1": "Startersvacatures in {{place}}",
+        "countLine": "{{exact}} actieve startersvacatures in {{place}}, geteld op {{day}}. Elke wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever.",
+        "byCity": "Startersvacatures per stad"
+      },
+      "partTime": {
+        "seoTitle": "Parttime vacatures in {{place}}",
+        "seoTitleCount": "{{n}} parttime vacatures in {{place}}",
+        "seoDescription": "Parttime vacatures in {{place}}, elk een vacature die het wervingssysteem van de werkgever als parttime vermeldt.",
+        "seoDescriptionCount": "{{exact}} actieve parttime vacatures in {{place}}, {{countsDay}}, elk als parttime vermeld door het systeem van de werkgever.",
+        "h1": "Parttime vacatures in {{place}}",
+        "countLine": "{{exact}} actieve parttime vacatures in {{place}}, geteld op {{day}}. Elke wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever.",
+        "byCity": "Parttime vacatures per stad"
+      },
+      "secondChance": {
+        "seoTitle": "Vacatures bij leden van de Second Chance Coalition in {{place}}",
+        "seoTitleCount": "{{n}} vacatures bij leden van de Second Chance Coalition in {{place}}",
+        "seoDescription": "Vacatures in {{place}} bij leden van de Second Chance Business Coalition. Een toezegging van het bedrijf, geen belofte over één baan.",
+        "seoDescriptionCount": "{{exact}} actieve vacatures in {{place}} bij leden van de Second Chance Business Coalition, {{countsDay}}. Een toezegging van het bedrijf, geen belofte over één baan.",
+        "h1": "Vacatures bij leden van de Second Chance Business Coalition in {{place}}",
+        "countLine": "{{exact}} actieve vacatures in {{place}} bij de leden van de coalitie die we volgen, geteld op {{day}}. Elke wordt gelezen uit het wervingssysteem dat haar publiceerde, en je solliciteert op de site van de werkgever.",
+        "byCity": "Vacatures bij leden van de Second Chance Business Coalition per stad"
+      },
+      "waysIn": "Meer manieren om vacatures in {{city}} te zoeken",
+      "allHub": "Allemaal in de VS: {{hub}}",
+      "thin": "Vacatures voor {{place}} met het filter van deze pagina bij het tellen ({{day}}): {{exact}}. Het live bord heeft elke vacature."
+    }
   },
   "accountPage": {
     "statusSaveFailed": "Kon die status niet opslaan — probeer het opnieuw.",
@@ -4826,7 +5012,7 @@
     "deleteFailed": "Het verwijderen van het account is mislukt. Neem contact op met support.",
     "lifecycleGoingDown": "Bij onze laatste controle stond deze vacature niet meer op de site van de werkgever. We geven een datum zodra vaststaat dat ze is verwijderd.",
     "getMoreCredits": "Meer credits krijgen →",
-    "purchasesEmpty": "Nog geen aankopen. Rapporten en tools die met dit e-mailadres zijn gekocht, en Agent Passes die op dit account zijn gekocht, verschijnen hier.",
+    "purchasesEmpty": "Nog geen aankopen. Wat je met dit e-mailadres koopt, verschijnt hier.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "nog niet gestart",
@@ -4835,7 +5021,7 @@
     },
     "withdraw": {
       "title": "Herroepen binnen {{days}} dagen",
-      "body": "Pro of de Ochtendwachtrij in de afgelopen {{days}} dagen vanuit de EU of het VK gekocht? Je kunt herroepen: het abonnement stopt meteen, en wat je betaalde, min de dagen die al zijn geleverd, wordt terugbetaald.",
+      "body": "Pro in de afgelopen {{days}} dagen vanuit de EU, de EER of het VK gekocht? Je kunt herroepen: het abonnement stopt meteen, en wat je betaalde wordt volledig terugbetaald of, als je vroeg om Pro meteen te laten starten, min de dagen die al zijn geleverd.",
       "button": "Mijn abonnement herroepen",
       "confirm": "Je abonnement herroepen? Het stopt nu, en de terugbetaling voor de dagen die nog niet zijn geleverd gaat terug naar je kaart.",
       "done": "Herroepen. Het abonnement is gestopt en {{amount}} wordt terugbetaald op je kaart. Er komt een bevestiging per e-mail.",
@@ -5531,7 +5717,7 @@
     "layoffReasonFills": "minder dan {{minFills}} van die vacatures zagen we definitief verwijderd worden, en het aandeel dat deze zin zou afdrukken is een verwijderingsaandeel",
     "layoffReasonRelists": "we zagen meer van die vacatures opnieuw geplaatst worden dan definitief verwijderd, dus het verwijderingsaandeel zou op de kleinere helft van wat we zagen rusten",
     "layoffReasonPrecision": "het interval is meer dan {{maxRel}}% zo breed als het aandeel vacatures dat het als verwijderd opgeeft, en legt dat aandeel dus niet vast",
-    "seoTitle": "Resume Booster Spookvacature-index: hoeveel zijn er echt?",
+    "seoTitle": "Resume Booster Spookvacature-index: hoe lang ze online staan",
     "seoDescription": "De live meting van Resume Booster van hoe vers vacatures zijn: open vacatures, leeftijd volgens de werkgeversdatum en weggehaalde, niet herplaatste vacatures.",
     "fillTerm": "Hoe vaak vacatures worden weggehaald en niet opnieuw geplaatst",
     "fillCurveTitle": "Hoe vaak vacatures worden weggehaald en niet opnieuw geplaatst, per vakgebied",
@@ -5752,7 +5938,10 @@
     "soldBy": "Verkocht door {{name}}, {{address}}.",
     "termsParty": "Deze Voorwaarden zijn een overeenkomst tussen u en {{name}}, {{address}}.",
     "terms": "Deze Voorwaarden zijn een overeenkomst tussen jou en {{name}}, {{address}}.",
-    "controller": "De verwerkingsverantwoordelijke voor je persoonsgegevens is {{name}}, {{address}}."
+    "controller": "De verwerkingsverantwoordelijke voor je persoonsgegevens is {{name}}, {{address}}.",
+    "soldByName": "Verkocht door {{name}}.",
+    "termsContact": "Deze Voorwaarden zijn een overeenkomst tussen jou en {{name}}, bereikbaar via {{email}}.",
+    "controllerContact": "De verwerkingsverantwoordelijke voor je persoonsgegevens is {{name}}, bereikbaar via {{email}}."
   },
   "affiliates": {
     "commission": {
@@ -5831,8 +6020,7 @@
       "Opmaak aangepast zodat ATS je cv goed inlezen",
       "Richt zich op maximaal 3 functies die je vóór het afrekenen noemt",
       "Tips om je LinkedIn-profiel af te stemmen",
-      "Trefwoordenbank voor je branche",
-      "30 dagen garantie op heroptimalisatie"
+      "Trefwoordenbank voor je branche"
     ]
   },
   "dataApiPage": {
@@ -5992,7 +6180,7 @@
   "saveResume": {
     "boardFit": "Sla dit cv op en de vacaturebank beoordeelt elke vacature die je bekijkt ten opzichte ervan",
     "boardFitWithCount": "Sla dit cv op en de vacaturebank beoordeelt elke vacature die je bekijkt ten opzichte ervan — meer dan {{n}} actuele vacatures om door te bladeren",
-    "versionExplainer": "Bewaard in je account totdat je het verwijdert — dit is de enige keer dat we cv-inhoud bewaren, en alleen omdat je erom vroeg. Het zorgt voor matchscores bij de vacatures die je in de vacaturebank bekijkt, automatische matchscores bij gevolgde sollicitaties en het overzicht van welke versie tot gesprekken leidt.",
+    "versionExplainer": "Bewaard in je account totdat je het verwijdert, omdat je erom vroeg. Het zorgt voor matchscores bij de vacatures die je in de vacaturebank bekijkt, automatische matchscores bij gevolgde sollicitaties en het overzicht van welke versie tot gesprekken leidt. Elke andere kopie van een cv die we bewaren, en hoe lang, staat op onze Trust-pagina.",
     "signedOutTitle": "Laat deze scan voor je blijven werken",
     "signedOutSearches": "Sla zoekopdrachten op (\"zorg op afstand\") en zie hoeveel nieuwe vacatures passen sinds je laatste bezoek",
     "signedOutTracker": "Bewaar vacatures en je sollicitatietracker vult zichzelf, inclusief matchscores",

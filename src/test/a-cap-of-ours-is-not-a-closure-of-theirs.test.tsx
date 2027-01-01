@@ -121,7 +121,7 @@ describe("a cap of ours is not a closure of theirs", () => {
     mount(AGED);
     await waitFor(() => expect(body()).toContain("Senior Platform Engineer"), SLOW);
     expect(body(), "an aged-out posting is not evidence of a closure")
-      .not.toContain("it was filled or taken down");
+      .not.toContain("the employer took it down or it closed");
     expect(body()).toContain("Aging out is our rule, not the employer's");
   });
 
@@ -143,7 +143,7 @@ describe("a cap of ours is not a closure of theirs", () => {
   it("behaviour: a watched closure still reads as a closure — the two answers stay different", async () => {
     mount({ job: null, closed: { title: "Closed Role", company: "Gamma", closedAt: daysAgoIso(2) } });
     await waitFor(() => expect(body()).toContain("Closed Role"), SLOW);
-    expect(body()).toContain("it was filled or taken down");
+    expect(body()).toContain("the employer took it down or it closed");
     expect(body()).not.toContain("aged out of this board's freshness window");
   });
 
@@ -153,14 +153,14 @@ describe("a cap of ours is not a closure of theirs", () => {
     // board" -- answered, but with no claim that the employer filled it.
     await waitFor(() => expect(body()).toContain("The posting in that link is no longer listed on this board"), SLOW);
     expect(body()).not.toContain("aged out of this board's freshness window");
-    expect(body()).not.toContain("filled or taken down");
+    expect(body()).not.toContain("took it down or it closed");
   });
 
   it("behaviour: a live deep link renders the posting, not a banner", async () => {
     mount({ job: LIVE[0], description: "Still hiring." }, "live-1");
     await waitFor(() => expect(body()).toContain("Still hiring."), SLOW);
     expect(body()).not.toContain("no longer listed here");
-    expect(body()).not.toContain("The posting in that link is no longer live");
+    expect(body()).not.toContain("The posting in that link is no longer listed —");
   });
 
   it("the client reads the field the server has been sending all along", () => {

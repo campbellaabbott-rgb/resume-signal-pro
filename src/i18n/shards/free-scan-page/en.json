@@ -355,6 +355,100 @@
     "detection": {
       "title": "Industry auto-detected — does this look right?",
       "body": "We read this résumé as {{industry}} from few signals. If that's wrong, choose your field in the industry selector above: the keyword lists, the tips and the interview practice in this report follow it at once. The score, the findings and the format advice are this scan's, written for {{industry}}; scan again and they are written for the field you chose."
+    },
+    "refusal": {
+      "kept": "Your résumé is still on the page.",
+      "stillFree": "Meanwhile the job board and job alerts stay free.",
+      "dailyUsed": "You've used all {{limit}} free scans for today.",
+      "dailyReset": "They come back in about {{hours}} h.",
+      "dailyResetUnknown": "They come back within 24 hours.",
+      "dailySignIn": "A free account gets {{limit}} scans a day.",
+      "dailyUnproven": "Pro or scan credits under this account's address are used once the address is confirmed: sign in with Google using that address.",
+      "tooShortTitle": "That looks too short for a whole résumé",
+      "tooShortBody": "A scan needs at least {{min}} characters, and this has {{count}}. Paste your whole résumé, or upload the file.",
+      "tooLongBody": "Paste only your résumé, without cover letters or job postings, and scan again.",
+      "regionTitle": "The free scan isn't available in your region",
+      "regionBody": "Scans can't be run from where you are right now.",
+      "timeoutTitle": "The scan took too long",
+      "timeoutBody": "Try again: a second try usually works.",
+      "networkTitle": "The connection dropped",
+      "networkBody": "We couldn't reach the scanner. Check your connection and try again.",
+      "outageTitle": "The scanner hit a problem",
+      "outageBody": "Something went wrong on our side, not with your résumé. Try again in a minute.",
+      "tryAgain": "Try again",
+      "pasteShort": "A scan needs at least {{min}} characters; this has {{count}}. Paste your whole résumé."
+    },
+    "upload": {
+      "noTextTitle": "We couldn't find text in that file",
+      "noTextBody": "If it's a scan or a photo, paste your résumé text instead, or save it again as a .docx or PDF from your editor.",
+      "timeoutTitle": "Reading the file took too long",
+      "timeoutBody": "Try the file again, or paste your résumé text instead.",
+      "networkTitle": "The upload didn't get through",
+      "networkBody": "Check your connection and try the file again, or paste your résumé text instead.",
+      "busyTitle": "The file reader is busy",
+      "busyBody": "Try again in a minute. Pasting your résumé text works now.",
+      "failedTitle": "We couldn't read that file",
+      "failedBody": "Something went wrong on our side. Try again, or paste your résumé text instead.",
+      "keptPrevious": "Your previous résumé is still on the page.",
+      "linkedinNotPdfTitle": "That isn't a PDF",
+      "linkedinNotPdfBody": "Save your LinkedIn profile as a PDF (More, then Save to PDF) and upload that file, or paste the profile text.",
+      "linkedinFailedTitle": "We couldn't read that LinkedIn PDF",
+      "linkedinFailedBody": "Nothing was changed. Try the file again, or paste your profile text instead.",
+      "sheetWrongTypeTitle": "That isn't a spreadsheet",
+      "sheetWrongTypeBody": "Upload an .xlsx, .xls or .csv file, or paste one job posting into the box.",
+      "sheetFailedTitle": "We couldn't read job postings from that",
+      "sheetFailedBody": "Nothing was added to the job description. Check the file has a column of job descriptions, or paste one posting into the box.",
+      "sheetNoJobsTitle": "No job postings found",
+      "sheetNoJobsBody": "We found no rows with a job description. Paste one posting into the box instead.",
+      "sheetLimitTitle": "Too many spreadsheet imports this hour",
+      "sheetLimitBody": "Imports from your connection reached the hourly limit. Try again in about an hour, or paste one job posting into the box now."
+    },
+    "limitDialog": {
+      "stillFreeTitle": "Still free while you wait",
+      "jobs": "Search the job board",
+      "alerts": "Get job alerts by email"
+    },
+    "validation": {
+      "title": "We couldn't check that résumé"
+    },
+    "download": {
+      "button": "Download as Markdown",
+      "copy": "Copy as text",
+      "hint": "Keep it, or open it in Claude or ChatGPT to work through the fixes.",
+      "saved": "Saved as {{name}}.",
+      "failed": "This browser didn't save the file. Try Copy as text instead.",
+      "copied": "Copied. Paste it wherever you like.",
+      "copyFailed": "This browser blocked copying. Use Download as Markdown instead.",
+      "md": {
+        "title": "Résumé scan report",
+        "partial": "Part of this report is missing because the scan finished early. Scan again for the whole report.",
+        "scoreHeading": "Score",
+        "score": "ATS score: {{score}}/100",
+        "band": "(likely range {{low}}–{{high}})",
+        "projected": "After the fixes below: about {{score}}",
+        "format": "Format grade: {{grade}}",
+        "strength": "Top strength",
+        "fixFirst": "Fix these first",
+        "plan": "Fix plan",
+        "planMinutes": "Fix plan (about {{minutes}} min)",
+        "minutes": "~{{minutes}} min",
+        "points": "+{{points}} pts",
+        "after": "then about {{score}}",
+        "quickWins": "Quick wins",
+        "keywords": "Keywords to add",
+        "weakPhrases": "Weak phrases",
+        "rewrites": "Bullet rewrites",
+        "before": "Before",
+        "afterLabel": "After",
+        "missing": "Missing sections",
+        "more": "…and {{count}} more",
+        "empty": "The scan found nothing to list.",
+        "footer": "From the free résumé scan at {{site}}. Open this file in Claude or ChatGPT and ask for help with the fixes.",
+        "reportId": "Report {{id}}"
+      }
+    },
+    "landing": {
+      "faqTitle": "Common questions"
     }
   }
 }

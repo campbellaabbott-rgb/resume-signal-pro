@@ -53,8 +53,9 @@ describe("USAJOBS is baked as the federal listing site it is", () => {
   });
   it("positive control: an employer's page keeps its own-system wording and its Organization", () => {
     const e = companyLanderPage({ ...base, token: "dominos", name: "Domino's", primaryToken: "dominos" });
+    // Get-found round 11: the field enters the title only with the read's own total (fieldsTotal), which this fixture has not.
     expect(e.title).toBe("Domino's jobs: 13,926 open roles from their own hiring system");
-    expect(all(e)).toMatch(/The fields Domino's is hiring in/);
+    expect(all(e)).toMatch(/Which fields is Domino's hiring in\?/);
     expect(JSON.stringify(e.jsonLd)).toMatch(/"Organization"/);
     // The JSON-LD no longer says "re-checked throughout the day" (GD6/A3).
     expect(JSON.stringify(e.jsonLd)).not.toMatch(/throughout the day/);

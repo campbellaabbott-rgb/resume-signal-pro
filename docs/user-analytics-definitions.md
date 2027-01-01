@@ -16,7 +16,7 @@ Every number on the owner dashboard (`/admin/analytics`) has one definition, the
 
 - **visitors**: Distinct people with any event in the range: a signed-in member counts once across devices, else one browser. Bot-flagged rows excluded when Humans only is on. From analytics_events.
 - **members**: Distinct signed-in members with any event in the range. From analytics_events.user_id.
-- **sign_ups**: Accounts created in the range (auth.users.created_at).
+- **sign_ups**: Accounts created in the range (auth.users.created_at). The sparkline's days are the owner's (America/New_York), as the server counts them (round 6, R6-02; an older server's are UTC).
 - **searches**: Job board searches people ran on the site: a board_search event whose kind is search (typed words, a place or a filter; first page and Load more each count). Board loads with nothing chosen (browse) and lists other pages fill by themselves (listing: similar jobs, more at this employer) are left out unless All searches is on. Company-name suggestions while typing are never board searches. From analytics_events.
 - **fits**: Check fits that returned a score (check_fit_scored).
 - **saves**: Jobs saved to the tracker (job_saved).
@@ -37,12 +37,14 @@ Every number on the owner dashboard (`/admin/analytics`) has one definition, the
 - **Sign-ups**: auth.users: accounts created in the range, and all accounts.
 - **Every minute**: Events per minute in the last 30 minutes, robots included. Refreshes every 15 seconds while this tab is visible.
 - **Search terms → clicks, fits, saves, applies**: Per search term typed on the site: how many searches, and how many of those searches led to a result opened, a Check fit, a save or an apply click (linked by search id).
-- **Searches that found nothing**: job_board_search_events with no result, every caller: the demand we cannot answer yet.
+- **Searches that found nothing**: job_board_search_events whose first page had no result, by people (the site, the MCP connector, the API; never our own checks, digests or unlabelled calls): the demand we cannot answer yet. Did you mean: the board's suggestion as the site recorded it (from round 3, 2026-12-29).
 - **Where a result was opened**: result_click events by their position in the list (1 = first result).
-- **Top board terms, every caller**: job_board_search_events grouped by term: what is searched on the board through the site, the API and agents.
-- **Places and callers**: job_board_search_events by place searched, and by caller (web, api, mcp, digest, maintenance).
+- **What people search for**: job_board_search_events first pages by term, people only, split into site, MCP and API, with the median jobs found and a link to /jobs for the term (opening it is one more site search).
+- **Our own checks, not counted**: job_board_search_events with caller maintenance (scan-heartbeat's hourly probe, the board's self-check, verify probes sent with x-rb-budget: probe): one line with the count, and their terms in their own table, never in a term list.
+- **Who searched**: every board call in the range by caller class (site, MCP, API, our own checks, digests, unlabelled), counted or not; the classes add up to every call.
+- **Places and callers**: job_board_search_events first pages by place searched, and by caller, people only.
 - **Filters and suggestions used**: filter_set, filter_removed and search_suggestion events, by element.
-- **Board searches per day**: job_board_search_events per day, every caller.
+- **Board searches per day**: job_board_search_events first pages per day in the dashboard's zone, people only.
 - **Build a funnel**: Two to five steps. A person reaches a step when they did it after the step before, in the range (a signed-in member is one person across devices). tracker:interviewing and tracker:offer are a tracker row moved to that stage.
 - **Weekly retention**: People grouped by the week of their first event (the cohort); each cell is the share of that cohort with any event in the week after (week 0 is the first week). Weeks start Monday in the chosen time zone.
 - **Time to first value**: From a person's first event to their first Check fit, save or apply click: the median and the 90th percentile, among the people who got there in the range.
@@ -55,8 +57,8 @@ Every number on the owner dashboard (`/admin/analytics`) has one definition, the
 - **Paths: page → next page**: Each page view and the page the same visit opened next; the widest flows first. Exits are page views with no next page in the visit.
 - **Rage and dead clicks**: Rage: three clicks on one element within two seconds. Dead: a click on a button or link after which nothing on the page, no request and no address changed for a second.
 - **Every event name**: Every event type recorded in the range, with people and counts.
-- **Demand against supply, per search term**: Searches for a term (at least two in the range, job_board_search_events, every caller) against the median number of jobs those searches found. Demand per job = searches ÷ median jobs: the higher, the more the board should add for it.
-- **Searches the board missed**: job_board_search_misses: searches the board logged as unanswered, by term, place and source.
+- **Demand against supply, per search term**: First-page searches for a term by people (at least two in the range, job_board_search_events; never our own checks) against the median number of jobs those searches found. Demand per job = searches ÷ median jobs: the higher, the more the board should add for it.
+- **Searches the board missed**: job_board_search_misses: searches the board logged as unanswered, by term, place and source. The log names no caller: each row is matched to the board's search event with the same words within 60 seconds; rows matched to our own checks, digests or unlabelled calls are left out and counted; unmatched rows stay, labelled 'may include our own checks'.
 - **Board clicks (the board's own log)**: job_board_search_clicks: results opened and apply links followed, as the board logged them, with the average position.
 - **MCP calls per day**: mcp_calls_daily: connector calls per day, every tool and outcome.
 - **MCP calls per tool**: mcp_calls_daily grouped by tool, host, surface and outcome.
@@ -69,6 +71,7 @@ Every number on the owner dashboard (`/admin/analytics`) has one definition, the
 - **Events per hour (last 7 days of the range)**: analytics_events per hour; a gap is an hour nothing was recorded.
 - **Last row per source**: The newest row of every table this dashboard reads, against that source's normal gap.
 - **Daily totals against raw rows (yesterday, UTC)**: analytics_daily (the hourly rollup) summed for yesterday against a count of yesterday's raw events. The two must be equal.
+- **Outcomes checked against their own tables** (round 6): each outcome the dashboard shows beside a recount from its own table, the difference (dashboard − table, always shown) and what each side counts. Card rows (Sign-ups, its days, Checkouts started, Tracker rows added, Email alerts created, Saved searches created) are the card's number counted again by a separate query: any difference is a reader fault. Events rows (sign_up events against auth.users, purchases and Pro upgrades against paid Stripe sessions in webhook_events with test mode left out, purchase events in visits, apply clicks against job_board_search_clicks, saves and marked-Applied against tracker rows from a posting, alert sign-ups and confirmations against job_alerts, saved searches against user_job_searches) can differ for the reasons each basis names. Check fits have no table to recount (job-fit keeps no row per score). No filters; events Humans only; counts only.
 - **Raw events**: Every recorded row, newest first, with every field. Filter by event name; Load older pages back.
 
 ## Lifecycle (Retention)

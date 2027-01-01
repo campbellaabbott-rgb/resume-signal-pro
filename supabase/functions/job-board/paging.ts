@@ -1,9 +1,9 @@
-// Rationale: docs/job-board-index-notes.md#n1489-export-const-ranked_window
+// Rationale: docs/job-board-index-notes.md#n1489
 
-// Rationale: docs/job-board-index-notes.md#n2044-export-const-ranked_window
+// Rationale: docs/job-board-index-notes.md#n2044
 export const RANKED_WINDOW = 200;
 
-// Rationale: docs/job-board-index-notes.md#n1490-export-const-ring_window
+// Rationale: docs/job-board-index-notes.md#n1490
 export const RING_WINDOW = 400;
 
 export type RankedPagePlan = {
@@ -21,30 +21,30 @@ export type RankedPagePlan = {
   sliceEnd: number | undefined;
 };
 
-// Rationale: docs/job-board-index-notes.md#n1491-export-function-planrankedpage-opts
+// Rationale: docs/job-board-index-notes.md#n1491
 export function planRankedPage(opts: {
   offset: number;
   fetchLimit: number;
   scoreRanked: boolean;
   newestFirst: boolean;
   deepPageable: boolean;
-  // Rationale: docs/job-board-index-notes.md#n2045-ringmerged-boolean
+  // Rationale: docs/job-board-index-notes.md#n2045
   ringMerged?: boolean;
   rankedWindow?: number;
 }): RankedPagePlan {
   const w = opts.rankedWindow ?? RANKED_WINDOW;
   const seam = opts.ringMerged ? RING_WINDOW : w;
-  // Rationale: docs/job-board-index-notes.md#n2046-const-windowed-opts-newestfirst-opts-sco
+  // Rationale: docs/job-board-index-notes.md#n2046
   const windowed = opts.newestFirst || opts.scoreRanked;
   const deepPage = opts.deepPageable && opts.offset >= seam;
   return {
     deepPage,
     pLimit: windowed && !deepPage ? w : opts.fetchLimit,
-    // Rationale: docs/job-board-index-notes.md#n2047-poffset-windowed-deeppage-deeppage-opts
+    // Rationale: docs/job-board-index-notes.md#n2047
     pOffset: windowed && !deepPage ? 0 : deepPage && opts.ringMerged ? opts.offset - (RING_WINDOW - w) : opts.offset,
     rerank: opts.scoreRanked && !deepPage,
     sliceStart: deepPage ? 0 : windowed ? opts.offset : 0,
-    // Rationale: docs/job-board-index-notes.md#n2048-sliceend-deeppage-undefined-windowed-opt
+    // Rationale: docs/job-board-index-notes.md#n2048
     sliceEnd: deepPage ? undefined : windowed && opts.deepPageable ? seam : undefined,
   };
 }

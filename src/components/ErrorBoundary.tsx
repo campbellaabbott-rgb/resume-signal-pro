@@ -18,6 +18,9 @@ import { reportClientCrash } from "@/lib/client-crash-report";
 export function CrashScreen({ error }: { error: Error | null }) {
   const { t } = useTranslation();
   const detail = error?.message ? String(error.message).slice(0, 300) : "";
+  // In a job board widget's frame (/embed/) the homepage opens in a new tab: in the frame it would load
+  // the whole site inside the partner's page.
+  const inFrame = typeof window !== "undefined" && /^\/embed\//i.test(window.location.pathname);
   return (
     // Theme tokens, not gray-900 on the near-black body (~1.1:1): the
     // headline was invisible in the dark theme (sweep S8-117).
@@ -34,7 +37,7 @@ export function CrashScreen({ error }: { error: Error | null }) {
           {t("crashScreen.refresh", "Refresh page")}
         </button>
         <p>
-          <a className="text-sm text-primary underline" href="/">{t("siteShell.crashHome", "Go to the homepage")}</a>
+          <a className="text-sm text-primary underline" href="/" {...(inFrame ? { target: "_blank", rel: "noopener" } : {})}>{t("siteShell.crashHome", "Go to the homepage")}</a>
         </p>
         <p className="text-sm text-muted-foreground">
           {t("crashScreen.supportLead", "Still stuck, or did this happen right after a payment? Write to us:")}{" "}

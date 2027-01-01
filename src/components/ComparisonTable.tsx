@@ -4,6 +4,7 @@ import { useCurrency } from "@/hooks/use-currency";
 import { PRODUCTS } from "@/config/products";
 import { TRADING_NAME } from "@/config/seller";
 import { fullAnalysisOnSale } from "@/lib/purchases-open";
+import { DETECTED_INDUSTRY_COUNT } from "@/config/scan-coverage";
 
 type FeatureStatus = "yes" | "no" | "partial";
 
@@ -107,7 +108,7 @@ export function ComparisonTable() {
                     key={feature.key}
                     className={index !== features.length - 1 ? "border-b border-border/50" : ""}
                   >
-                    <td className="p-4 text-sm">{t(`comparison.features.${feature.key}`)}</td>
+                    <td className="p-4 text-sm">{t(`comparison.features.${feature.key}`, { n: DETECTED_INDUSTRY_COUNT })}</td>
                     <td className="p-4 bg-primary/5">
                       <StatusIcon status={feature.resumeBooster} />
                     </td>
@@ -130,7 +131,7 @@ export function ComparisonTable() {
                 key={feature.key}
                 className="p-4 rounded-xl border border-border bg-card/50 backdrop-blur-sm"
               >
-                <p className="font-medium mb-3">{t(`comparison.features.${feature.key}`)}</p>
+                <p className="font-medium mb-3">{t(`comparison.features.${feature.key}`, { n: DETECTED_INDUSTRY_COUNT })}</p>
                 <div className="grid grid-cols-3 gap-2 text-center text-sm">
                   <div className="flex flex-col items-center gap-1">
                     <StatusIcon status={feature.resumeBooster} />

@@ -47,6 +47,8 @@ const LIVE: Record<string, string | null> = {
   "process-email-queue": "process-email-queue.2026-10-14.1",
   // bugs/base's build, before the bug round's paste.
   "delete-account": "delete-account.2026-11-09.1",
+  // The build before the copy audit's round 2 (its Terms and Privacy are dated by job-alerts .27.1).
+  "job-alerts": "job-alerts.2026-12-25.1",
   // The analytics build (2026-12-27): not deployed yet, so it answers nothing.
   "track-event": null,
 };
@@ -191,9 +193,11 @@ describe("a constant dated at the deploy is checked against the day the message 
     expect(real.checks.map((c: { file: string; constant: string; need: string }) => `${c.file}#${c.constant}@${c.need}`).sort()).toEqual([
       "src/config/mcp-privacy.ts#CONNECTOR_SEARCH_LOG_CHANGED@job-board.2026-09-09.93",
       "src/config/seller.ts#PRIVACY_LAST_UPDATED@delete-account.2026-11-12.1",
+      "src/config/seller.ts#PRIVACY_LAST_UPDATED@job-alerts.2026-12-27.1",
       "src/config/seller.ts#PRIVACY_LAST_UPDATED@job-board.2026-09-09.101",
       "src/config/seller.ts#PRIVACY_LAST_UPDATED@job-board.2026-09-09.93",
       "src/config/seller.ts#PRIVACY_LAST_UPDATED@track-event.2026-12-27.1",
+      "src/config/terms.ts#TERMS_VERSION@job-alerts.2026-12-27.1",
     ]);
   });
 

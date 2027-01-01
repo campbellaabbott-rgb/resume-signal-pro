@@ -47,14 +47,16 @@ import { DIGEST_COPY, formatCount } from "./digest-copy.ts";
 import { postedDaysAgo } from "./digest-posted.ts";
 // A byte-identical copy of ../send-search-digest/more-jobs.ts (more jobs in each mail, 2026-12-25).
 import { EXTRA_WINDOW_DAYS, SHOWN_MAX, pickExtras, plainText, widenTitleQuery } from "./digest-more-jobs.ts";
-import { alertBoardUrl, alertKey, alertLabel, labelAsWatched, normaliseAlertParams, normaliseEmail, type AlertParams } from "./alert.ts";
+import { alertBoardFilters, alertBoardUrl, alertKey, alertLabel, labelAsWatched, normaliseAlertParams, normaliseEmail, type AlertParams } from "./alert.ts";
 import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 
 // 2026-12-19.1: re-stamp only, so a deploy of what changed since 2026-12-12.4 (digest-copy.ts, digest-posted.ts, this file) can be told from the live build.
 // 2026-12-20.1 (debug round, 2026-12-20): a mail call that throws is a refused send (given back, or the sign-up asked again), never the end of the run; an alert the run never reached is due the next hour; a U.S. ZIP is watched as its state.
 // 2026-12-22.1: re-stamp only; two commits after 89abf0e9 changed this function under the 12-20.1 stamp.
 // 2026-12-25.1 (owner 12-25, "more jobs in each email", feat/1225-digest-more-jobs): the alert mail lists up to 10 postings, as the saved-search digest now does: the new ones (the count, 10 shown, was 5), then "still open and matching your search" (the alert's own filters, not new, never mailed to it, newest first, 30 days), then "similar roles" (digest-more-jobs.ts widenTitleQuery), each recorded in job_alert_sent; still sent only when something is new; a plain-text part beside the HTML.
-const FN_BUILD = "job-alerts.2026-12-25.1";
+// 2026-12-27.1 (copy audit round 2, owner 12-27): the footer's seller line names "Resume Booster" and the support address (_shared/seller.ts; no postal address exists to print). The Terms and Privacy pages published with it date themselves by this build (docs/deploy-ledger.json datedAtDeploy).
+// 2026-12-30.1 (accounts-tools round 4): a resent confirmation keeps the first mail's link working (confirm_token_hash_prev, 20261230130000; audit M8); a second tab's sign-up of the same search answers "check your inbox", not 503 (L17); the send asks the board for every filter alert.ts keeps (more than six only while JOB_ALERT_ALL_FILTERS_ON, all-filters-switch.ts, which is off). Every write of the new column falls back without it while 20261230130000 is not applied.
+const FN_BUILD = "job-alerts.2026-12-30.1";
 const SITE_URL = "https://resumebooster.work";
 const FROM = "Resume Booster <reports@resumebooster.work>";
 const corsHeaders = {
@@ -101,6 +103,15 @@ const BOARD_CALL_MS = 20_000;
 const CANDIDATES = 60;
 
 const escapeHtml = (t: unknown) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+/**
+ * A column 20261230130000 adds, refused because the database predates it
+ * (PostgREST: PGRST204 on a write, 42703 on a read). The write or read is
+ * then made again without it, so a deploy of this build ahead of the
+ * migration changes nothing that worked.
+ */
+const missingColumn = (e: { code?: string; message?: string } | null | undefined, col: string): boolean =>
+  !!e && (e.code === "PGRST204" || e.code === "42703" || String(e.message ?? "").includes(col));
 
 async function sha256Hex(s: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -153,7 +164,9 @@ Deno.serve(async (req) => {
   if (un) {
     const id = un.id ?? "";
     if (!/^[0-9a-f-]{36}$/i.test(id) || !sameSecret(un.token ?? "", await unsubToken(id))) return json({ error: "invalid unsubscribe link" }, 400);
-    const { error } = await db.from("job_alerts").update({ status: "unsubscribed", unsubscribed_at: new Date().toISOString(), confirm_token_hash: null }).eq("id", id);
+    const stopped = { status: "unsubscribed", unsubscribed_at: new Date().toISOString(), confirm_token_hash: null };
+    let { error } = await db.from("job_alerts").update({ ...stopped, confirm_token_hash_prev: null }).eq("id", id);
+    if (missingColumn(error, "confirm_token_hash_prev")) ({ error } = await db.from("job_alerts").update(stopped).eq("id", id));
     if (error) { console.error("[JOB-ALERTS] unsubscribe failed:", error.message); return json({ error: "could not unsubscribe right now" }, 503); }
     return json({ unsubscribed: true });
   }
@@ -196,7 +209,7 @@ Deno.serve(async (req) => {
     if (stopErr) { console.error("[JOB-ALERTS] do-not-mail read failed:", stopErr.message); return json({ error: "Try again in a minute." }, 503); }
     if (stop) return accepted;
 
-    const { data: live, error: liveErr } = await db.from("job_alerts").select("id, status, confirm_sent_at, created_at").eq("email", email).eq("alert_key", key).neq("status", "unsubscribed").maybeSingle();
+    const { data: live, error: liveErr } = await db.from("job_alerts").select("id, status, confirm_sent_at, created_at, confirm_token_hash").eq("email", email).eq("alert_key", key).neq("status", "unsubscribed").maybeSingle();
     if (liveErr) { console.error("[JOB-ALERTS] live read failed:", liveErr.message); return json({ error: "Try again in a minute." }, 503); }
     if (live?.status === "confirmed") return accepted;
     if (live && live.confirm_sent_at) {
@@ -212,13 +225,23 @@ Deno.serve(async (req) => {
     const now = new Date().toISOString();
     let id: string;
     if (live) {
-      const { error } = await db.from("job_alerts").update({ confirm_token_hash: tokenHash, confirm_sent_at: now, label, page, locale }).eq("id", live.id);
+      // THE LAST DELIVERED MAIL'S LINK STILL WORKS (audit M8): the token it
+      // carried is kept as the previous one, so the newest and the one before
+      // it both confirm. A hash whose mail was refused (confirm_sent_at set
+      // back to null) was never delivered, so it never displaces the one that
+      // was: the previous hash is left as it is.
+      const resent = { confirm_token_hash: tokenHash, confirm_sent_at: now, label, page, locale };
+      let { error } = await db.from("job_alerts").update(live.confirm_sent_at ? { ...resent, confirm_token_hash_prev: live.confirm_token_hash ?? null } : resent).eq("id", live.id);
+      if (missingColumn(error, "confirm_token_hash_prev")) ({ error } = await db.from("job_alerts").update(resent).eq("id", live.id));
       if (error) { console.error("[JOB-ALERTS] pending update failed:", error.message); return json({ error: "Try again in a minute." }, 503); }
       id = live.id;
     } else {
       const { data: row, error } = await db.from("job_alerts")
         .insert({ email, params, alert_key: key, label, page, locale, confirm_token_hash: tokenHash, confirm_sent_at: now, ip_hash: ipHash })
         .select("id").single();
+      // A second tab sent the same sign-up a moment earlier (L17): its request
+      // holds the one live row and mails the one confirmation.
+      if (error?.code === "23505") return accepted;
       if (error || !row) { console.error("[JOB-ALERTS] insert failed:", error?.message); return json({ error: "Try again in a minute." }, 503); }
       id = row.id;
     }
@@ -252,15 +275,21 @@ Deno.serve(async (req) => {
     const id = typeof body.id === "string" ? body.id : "";
     const token = typeof body.token === "string" ? body.token : "";
     if (!/^[0-9a-f-]{36}$/i.test(id) || !/^[0-9a-f]{48}$/.test(token)) return json({ error: "This confirmation link is not valid." }, 400);
-    const { data: row, error } = await db.from("job_alerts").select("id, status, confirm_token_hash, params, label").eq("id", id).maybeSingle();
+    let { data: row, error } = await db.from("job_alerts").select("id, status, confirm_token_hash, confirm_token_hash_prev, params, label").eq("id", id).maybeSingle();
+    if (missingColumn(error, "confirm_token_hash_prev")) ({ data: row, error } = await db.from("job_alerts").select("id, status, confirm_token_hash, params, label").eq("id", id).maybeSingle());
     if (error) return json({ error: "Try again in a minute." }, 503);
     // Already on: say so, but not what it is for. The token was spent (its hash
     // is gone), so nothing here proves the caller holds this person's link.
     if (row?.status === "confirmed") return json({ confirmed: true });
-    if (!row || row.status !== "pending" || !row.confirm_token_hash || !sameSecret(await sha256Hex(token), row.confirm_token_hash)) {
+    const presented = await sha256Hex(token);
+    const prev = (row as { confirm_token_hash_prev?: string | null } | null)?.confirm_token_hash_prev ?? null;
+    const holds = !!row?.confirm_token_hash && (sameSecret(presented, row.confirm_token_hash) || (!!prev && sameSecret(presented, prev)));
+    if (!row || row.status !== "pending" || !holds) {
       return json({ error: "This confirmation link is not valid or has expired." }, 400);
     }
-    const { error: upErr } = await db.from("job_alerts").update({ status: "confirmed", confirmed_at: new Date().toISOString(), confirm_token_hash: null }).eq("id", id).eq("status", "pending");
+    const confirmed = { status: "confirmed", confirmed_at: new Date().toISOString(), confirm_token_hash: null };
+    let { error: upErr } = await db.from("job_alerts").update({ ...confirmed, confirm_token_hash_prev: null }).eq("id", id).eq("status", "pending");
+    if (missingColumn(upErr, "confirm_token_hash_prev")) ({ error: upErr } = await db.from("job_alerts").update(confirmed).eq("id", id).eq("status", "pending"));
     if (upErr) return json({ error: "Try again in a minute." }, 503);
     const watched = normaliseAlertParams(row.params);
     return json({ confirmed: true, label: labelAsWatched(row.label, row.params, watched), url: alertBoardUrl(watched) });
@@ -310,8 +339,8 @@ Deno.serve(async (req) => {
           signal: AbortSignal.timeout(BOARD_CALL_MS),
           headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}`, "Content-Type": "application/json", ...searchCallerHeader("digest"), ...readerProof },
           body: JSON.stringify({
-            action: "list", q: p.q, category: p.category, companies: p.companies, country: p.country,
-            workMode: p.workMode, location: p.location, includeFacets: false, groupSimilar: false, ...extra,
+            // Every filter the alert keeps (alert.ts; the first six unless JOB_ALERT_ALL_FILTERS_ON).
+            action: "list", ...alertBoardFilters(p), includeFacets: false, groupSimilar: false, ...extra,
           }),
         }).then((r) => (r.ok ? r.json() : null)).then((j) => (windowed ? windowAnswer(j, since) : j)).catch(() => null);
         const callBoard = (extra: Record<string, unknown>) => askBoard(extra, true);

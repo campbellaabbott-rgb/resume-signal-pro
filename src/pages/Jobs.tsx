@@ -91,7 +91,6 @@ import { listingAge, readerTimeZone } from "@/lib/listing/age";
 import { displayLocation as listingDisplayLocation, searchedAsPlaces } from "@/lib/listing/location";
 import { outOfReach, resumeSearchPlace, THIN_POOL } from "@/lib/card-place";
 import { parseFailureCopy } from "@/lib/parse-failure-copy";
-import { useMinWidth } from "@/lib/home/use-min-width";
 import { postingJsonLd, postingPagePath } from "@/components/jobs/posting-page";
 import { useBakedPostingPath } from "@/lib/seo/posting-manifest";
 import { LcaFiledWagesLine } from "@/components/jobs/LcaFiledWagesLine";
@@ -105,6 +104,7 @@ import { SimilarCompanies } from "@/components/jobs/SimilarCompanies";
 import { OlderRolesStillOpen } from "@/components/jobs/OlderRolesStillOpen";
 import { BoardLanderLinks } from "@/components/jobs/listing/BoardLanderLinks";
 import { JobAlertSignup, ShareSearchLink, type JobAlertParams } from "@/components/jobs/JobAlertSignup";
+import { JOB_ALERT_ALL_FILTERS_ON } from "../../supabase/functions/job-alerts/all-filters-switch";
 import { useHoldBakedPage } from "@/lib/hold-baked-page";
 import type { TailoredResumeContent } from "@/components/TailoredResumeModal";
 import { Suspense, lazy } from "react";
@@ -113,6 +113,8 @@ import { Suspense, lazy } from "react";
 // scanner (Index.tsx) already does.
 const TailoredResumeModal = lazy(() => import("@/components/TailoredResumeModal").then((m) => ({ default: m.TailoredResumeModal })));
 import { supabase } from "@/integrations/supabase/client";
+import { addDeviceSavedJob, readDeviceSavedJobs, removeDeviceSavedJob, subscribeDeviceSavedJobs } from "@/lib/device-saved-jobs";
+import { DeviceSavesPrompt } from "@/components/jobs/DeviceSavesPrompt";
 import { isAutomatedAgent, isSearchRenderer } from "@/lib/home/automation";
 import { boardStripFreshnessData } from "@/lib/home/use-board-freshness";
 import { invokeJobBoard, requestFreshBoardPass } from "@/lib/invoke-job-board";
@@ -2014,6 +2016,9 @@ function clearBoardAction(): void {
   try { localStorage.removeItem(PENDING_BOARD_ACTION_KEY); } catch { /* blocked */ }
 }
 
+// Saved on this device, no account (growth round 4): lib/device-saved-jobs.
+export { DEVICE_SAVED_JOBS_KEY } from "@/lib/device-saved-jobs";
+
 /**
  * A function's refusal as the page can read it: the HTTP status and the JSON
  * body supabase-js keeps on error.context (a Response). Nulls when the error
@@ -3852,7 +3857,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // already pending in the same debounce).
   const [listResync, setListResync] = useState(0);
   const { session } = useAuth();
-  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [savedIds, setSavedIds] = useState<Set<string>>(() => (session ? new Set() : new Set(readDeviceSavedJobs().map((j) => j.id))));
   // A save link (/jobs?job=<id>&save=1) asks once, on that posting, and never
   // saves on load: read before the board rewrites its address, held until
   // answered (SaveFromLinkPrompt).
@@ -4074,6 +4079,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // hero pushed the first job 2.5 screens down on mobile — the measured 76%
   // bounce), and on mobile the secondary filters live behind one button.
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [alertDialogOpen, setAlertDialogOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   // Dismissed postings: hidden on this device only (localStorage — works
   // signed-out). Nothing is deleted; a restore control brings them all back.
@@ -4152,9 +4158,20 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
       .select("job_id,status")
       .not("job_id", "is", null)
       .then(({ data }: { data: Array<{ job_id: string; status: string }> | null }) => {
+        // Postings kept on this device while signed out are not written
+        // here: DeviceSavesPrompt asks first (review M2).
         setSavedIds(new Set((data ?? []).map((r) => r.job_id)));
         setAppliedIds(new Set((data ?? []).filter((r) => r.status && r.status !== "saved").map((r) => r.job_id)));
       }, () => {});
+  }, [trackerUserId]);
+
+  // SIGNED OUT, THE BOARD'S SAVED MARKS FOLLOW THIS DEVICE'S LIST, including a
+  // save or unsave made in another tab (review L4).
+  useEffect(() => {
+    if (trackerUserId) return;
+    const sync = () => setSavedIds(new Set(readDeviceSavedJobs().map((j) => j.id)));
+    sync();
+    return subscribeDeviceSavedJobs(sync);
   }, [trackerUserId]);
 
   // THE SIGN-IN COMES BACK HERE (NB-3): to this page with its filters, and
@@ -4172,7 +4189,16 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // shows. Best effort afterwards: pull the description so the tracker's
   // deterministic fit check is one click instead of a paste.
   const saveJob = async (job: BoardJob) => {
-    if (!session) return requireAuth({ kind: "saveJob", job: { id: job.id, company: job.company, title: job.title, applyUrl: job.applyUrl, location: job.location } });
+    if (!session) {
+      if (savedIds.has(job.id)) return;
+      addDeviceSavedJob({ id: job.id, company: job.company, title: job.title, applyUrl: job.applyUrl, location: job.location });
+      setSavedIds((prev) => new Set(prev).add(job.id));
+      toast({
+        title: t("jobsPage.jobSavedDevice", "Saved on this device"),
+        description: t("jobsPage.jobSavedDeviceDesc", "Sign in any time to keep it in your application tracker."),
+      });
+      return;
+    }
     if (savedIds.has(job.id)) return;
     setSavedIds((prev) => new Set(prev).add(job.id));
     // Attach the latest scan as the working resume version — keeps "sent
@@ -4243,7 +4269,17 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // saveJob, which returns at once for a saved id, so nothing happened.
   // #pipeline is the section Account renders the tracker in.
   const saveOrOpenTracker = (job: BoardJob) => {
-    if (savedIds.has(job.id)) { navigate("/account#pipeline"); return; }
+    if (savedIds.has(job.id)) {
+      // Signed out, the bookmark is a toggle: the save lives on this device
+      // and taking it back is one more click (review L4).
+      if (!session) {
+        removeDeviceSavedJob(job.id);
+        setSavedIds((prev) => { const n = new Set(prev); n.delete(job.id); return n; });
+        return;
+      }
+      navigate("/account#pipeline");
+      return;
+    }
     void saveJob(job);
   };
 
@@ -4367,7 +4403,10 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // exists"). A plain save stays email-silent — clicking Save is not consent
   // to be mailed; clicking an alert CTA is, and it gets the daily cadence.
   const saveCurrentSearch = async (alert = false) => {
-    if (!session) return requireAuth({ kind: "saveSearch", alert });
+    // NO ACCOUNT NEEDED (growth round 4): a signed-out Save search or
+    // "Alert me" opens the email alert for this search, the same no-account
+    // JobAlertSignup the foot of the page carries.
+    if (!session) { setAlertDialogOpen(true); return; }
     // Every active filter must ride along: a saved search is a promise to mail
     // THIS query. country and the freshness window were dropped, so a US-only
     // zero-result "Alert me when this exists" saved an all-countries search
@@ -5854,7 +5893,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // same there (the SEO round's merge review).
   const watchCompany = async (promise = true) => {
     if (!landerCompany) return;
-    if (!session) return requireAuth({ kind: "watch", promise });
+    if (!session) { setAlertDialogOpen(true); return; }
     // A BOARD NAME TWO HIRING SYSTEMS SHARE IS NO EMPLOYER (S13-117): its
     // watch is named for the boards, as its page and its button are.
     const boardsNamed = landerModel?.variant === "collision";
@@ -8076,7 +8115,11 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
   // Save this search, in one place at a time: the end of the filter panel where
   // that panel is always open, beside the chips on a phone where it is folded.
   const canSaveSearch = !!q || activeBoardFilterKeys(filterState).length > 0;
-  const filterPanelAlwaysOpen = useMinWidth(768);
+  // WHERE "SAVE THIS SEARCH" SITS. It used to be the end of the filter panel
+  // from 768px up, where the panel was always open. Since round 5 the panel's
+  // advanced controls fold behind "Filters" at every width, so the button sits
+  // in the panel only while it is open, and in the active-filter row otherwise.
+  const filterPanelAlwaysOpen = filtersOpen;
 
   // Keep the last facet we were handed, and use it to replace a vague capped
   // total with the exact one when the ONLY thing narrowing the board is a single
@@ -8370,6 +8413,27 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
     if (category && inclUncat && sortMode !== "salary") f.push({ key: "inclUncat", label: t("jobsPage.chipInclUncat", "+ unsorted"), clear: () => setInclUncat(false) });
     return f;
   }, [q, location, category, experience, maxYears, company, companyTokens, country, salaryFloor, salaryCeiling, payBasis, statedPayOnly, includeUnstatedPay, hideAgencies, department, vendor, remoteOnly, workMode, employmentType, freshness, companies, activelyHiringOnly, inclUncat, sortMode, landerCompany, landerCompanyName, resumePlace, t]);
+  // WHAT AN EMAIL ALERT CANNOT CARRY (review H1, 2026-12-28). The no-account
+  // alert (job-alerts) takes the search words, fields, employers, ONE country,
+  // ONE work mode and the place; every other active filter is named to the
+  // reader before they subscribe, so a broader alert is never a surprise.
+  // CARRYING EVERY FILTER (accounts-tools round 4): with
+  // JOB_ALERT_ALL_FILTERS_ON the alert keeps every filter the board can send
+  // (job-alerts/alert.ts), so only Actively hiring, which no server
+  // predicate reads, is still named. Off, the six as before.
+  const alertUncarried = useMemo(() => {
+    if (JOB_ALERT_ALL_FILTERS_ON) return activeFilters.filter((f) => f.key === "activelyHiring").map((f) => f.label);
+    const oneCountry = /^[A-Za-z]{2}$/.test(country);
+    const oneMode = /^(remote|hybrid|onsite)$/.test(workMode);
+    return activeFilters
+      .filter((f) => {
+        if (f.key === "q" || f.key === "location" || f.key === "category" || f.key === "company") return false;
+        if (f.key === "country") return !oneCountry;
+        if (f.key.startsWith("mode:")) return !oneMode;
+        return true;
+      })
+      .map((f) => f.label);
+  }, [activeFilters, country, workMode]);
   // S1: search suggestions — recent searches (local), matching companies
   // (served facet), matching category pages, and a curated common-role list.
   // Everything suggested is real and clickable; nothing invented.
@@ -9737,8 +9801,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   const f = e.dataTransfer.files?.[0];
                   if (f) void handleBoardResumeFile(f);
                 }}
-                className={`rounded-xl border px-3 py-2 mb-3 ${display} flex-wrap items-center gap-x-3 gap-y-1.5 transition-colors ${
-                  resumeDragOver ? "border-primary bg-primary/10 border-dashed" : "border-primary/30 bg-primary/5"
+                className={`rounded-lg border px-3 py-2 ${display} flex-wrap items-center gap-x-3 gap-y-1.5 transition-colors ${
+                  resumeDragOver ? "border-primary bg-primary/10 border-dashed shadow-glow" : "border-primary/30 bg-primary-tint shadow-highlight"
                 }`}
               >
                 {parsingResume ? <Loader2 className="w-4 h-4 text-primary shrink-0 animate-spin" /> : <Upload className="w-4 h-4 text-primary shrink-0" />}
@@ -9828,6 +9892,52 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
             });
   const fieldHead = landerCategory ? fieldBoardHead({ label: t(`jobsPage.categories.${landerCategory}`, landerCategory), t: headT }) : null;
   const boardHead = jobsBoardHead({ t: headT });
+
+  // THE NO-ACCOUNT ALERT FOR THIS VIEW: its own filters and its name, for the
+  // box at the foot of the page and the dialog a signed-out Save search,
+  // "Alert me" or Watch opens (growth round 4).
+  const boardAlert = (): { params: JobAlertParams; label: string } => {
+    const qText = q.trim();
+    const one = (v: string, re: RegExp) => (re.test(v) ? v : undefined);
+    const companies = company ? company.split(",").map((c) => c.trim()).filter(Boolean) : [];
+    const params: JobAlertParams = {
+      q: qText || undefined,
+      category: category || undefined,
+      companies: companies.length ? companies : undefined,
+      country: one(country, /^[A-Za-z]{2}$/),
+      workMode: one(workMode, /^(remote|hybrid|onsite)$/),
+      location: location.trim() || undefined,
+      // EVERY FILTER ON SCREEN (round 4), the same values saveCurrentSearch
+      // saves for a member; kept by job-alerts only while
+      // JOB_ALERT_ALL_FILTERS_ON (otherwise dropped there, as before).
+      ...(JOB_ALERT_ALL_FILTERS_ON ? {
+        country: country || undefined,
+        workMode: workMode || ((remoteOnly && !workMode) ? "remote" : undefined),
+        companies: landerScope ?? (companies.length ? companies : undefined),
+        includeUncategorised: category && inclUncat ? true : undefined,
+        experience: experience || undefined,
+        employmentType: employmentType || undefined,
+        salaryFloor: salaryFloor || undefined,
+        maxAgeDays: Number(freshness) || undefined,
+        salaryCeiling: salaryCeiling || undefined,
+        payBasis: payBasis || undefined,
+        hasStatedPay: statedPayOnly || undefined,
+        includeUnstatedPay: includeUnstatedPay || undefined,
+        maxYears: maxYears || undefined,
+        department: department || undefined,
+        vendor: vendor || undefined,
+        excludeAgencies: hideAgencies || undefined,
+      } : {}),
+    };
+    const label = landerCompany && landerCompanyName
+      ? t("jobAlerts.labelCompany", "jobs at {{company}}", { company: landerCompanyName })
+      : category
+        ? t("jobAlerts.labelField", "{{field}} jobs", { field: t(`jobsPage.categories.${category}`, category) })
+        : qText
+          ? t("jobAlerts.labelSearch", "“{{q}}” jobs", { q: qText.slice(0, 60) })
+          : t("jobAlerts.labelAll", "jobs");
+    return { params, label };
+  };
 
   return (
     <div className="min-h-screen bg-background" {...holdBaked}>
@@ -9920,11 +10030,39 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
             />
           ) : (
           <>
-          <div className="flex items-center gap-2 mb-1">
+          {/* ONE QUIET HEADER ROW (round 5 of the enterprise pass). The trust
+              chips, the activity strip's details and the plain-language
+              search used to stack four rows above the search bar; the chips
+              now live inside "How this board works", and both toggles sit at
+              the end of the heading's row. */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
             <Briefcase className="w-5 h-5 text-primary" />
-            <h1 className="text-2xl md:text-3xl font-bold">{landerCategory
+            <h1 className="text-2xl md:text-3xl font-semibold tracking-[-0.02em]">{landerCategory
               ? t("jobsPage.landerH1", "Live {{category}} jobs", { category: t(`jobsPage.categories.${landerCategory}`, landerCategory) })
               : t("jobsPage.h1", "Live job board")}</h1>
+            {!onCompanyPage && (
+              <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-xs" data-board-trust="">
+                <button
+                  type="button"
+                  onClick={() => setAboutOpen((v) => !v)}
+                  aria-expanded={aboutOpen}
+                  className="inline-flex min-h-6 items-center gap-0.5 text-primary hover:underline"
+                >
+                  {t("jobsPage.aboutToggle", "How this board works")}
+                  <ChevronDown className={`w-3 h-3 transition-transform ${aboutOpen ? "rotate-180" : ""}`} />
+                </button>
+                {!nlOpen && (
+                  <button
+                    type="button"
+                    onClick={() => setNlOpen(true)}
+                    className="inline-flex min-h-6 items-center gap-1.5 text-primary hover:underline"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    {t("jobsPage.nlOpen", "Search in plain language")}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
           {/* THE COUNT LINE KEEPS ITS SPACE WHILE THE COUNTS LOAD (SEO-022).
               It painted one line (the count-free sentence), then the activity
@@ -10127,31 +10265,23 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               header. */}
           {!onCompanyPage && (
           <>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3 text-[11px] text-muted-foreground" data-board-trust="">
-            <span className="hidden sm:inline-flex items-center gap-1 min-w-0">
-              <ShieldCheck className="w-3.5 h-3.5 text-success shrink-0" />
-              {t("jobsPage.badgeOfficial", "Official feeds only")}
-            </span>
-            <span className="hidden sm:inline-flex items-center gap-1 min-w-0" title={t("jobsPage.guaranteeFreshTip", "Any role whose posting date passes 30 days is automatically dropped from the board — the ghost/pipeline postings other boards leave up for months never appear here.")}>
-              <Clock className="w-3.5 h-3.5 text-success shrink-0" />
-              {t("jobsPage.badgeFresh", "30-day freshness cap")}
-            </span>
-            <span className="hidden sm:inline-flex items-center gap-1 min-w-0">
-              <RefreshCw className="w-3.5 h-3.5 text-success shrink-0" />
-              {t("jobsPage.badgeLive", "Re-checked when you apply, where the system allows it")}
-            </span>
-            <button
-              type="button"
-              onClick={() => setAboutOpen((v) => !v)}
-              aria-expanded={aboutOpen}
-              className="inline-flex min-h-6 items-center gap-0.5 text-primary hover:underline"
-            >
-              {t("jobsPage.aboutToggle", "How this board works")}
-              <ChevronDown className={`w-3 h-3 transition-transform ${aboutOpen ? "rotate-180" : ""}`} />
-            </button>
-          </div>
           {aboutOpen && (
             <div className="rounded-xl border border-border bg-card p-4 mb-4 text-[13px] text-muted-foreground space-y-2">
+              {/* The trust chips, moved here from their own row above the search. */}
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs" data-board-trust-chips="">
+                <span className="inline-flex items-center gap-1 min-w-0">
+                  <ShieldCheck className="w-3.5 h-3.5 text-success shrink-0" />
+                  {t("jobsPage.badgeOfficial", "Official feeds only")}
+                </span>
+                <span className="inline-flex items-center gap-1 min-w-0" title={t("jobsPage.guaranteeFreshTip", "Any role whose posting date passes 30 days is automatically dropped from the board — the ghost/pipeline postings other boards leave up for months never appear here.")}>
+                  <Clock className="w-3.5 h-3.5 text-success shrink-0" />
+                  {t("jobsPage.badgeFresh", "30-day freshness cap")}
+                </span>
+                <span className="inline-flex items-center gap-1 min-w-0">
+                  <RefreshCw className="w-3.5 h-3.5 text-success shrink-0" />
+                  {t("jobsPage.badgeLive", "Re-checked when you apply, where the system allows it")}
+                </span>
+              </p>
               <p>
                 {t("jobsPage.subtitle", "Every job here is read from the hiring system that published it — an employer's own, a staffing agency's (labeled as one) or the federal government's listing site — never copied from another job board, and nothing is re-listed by us. When an employer itself re-lists a role, the posting says so. Where the employer's system allows it, we re-check a posting when you apply.")}
               </p>
@@ -10182,21 +10312,13 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           <>
           {/* Natural-language search: describe the search in plain words; an
               LLM maps it to the board's real filters and shows how it read it. */}
+          {nlOpen && (
           <div className="mb-2">
-            {!nlOpen ? (
-              <button
-                type="button"
-                onClick={() => setNlOpen(true)}
-                className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                {t("jobsPage.nlOpen", "Search in plain language")}
-              </button>
-            ) : (
               <div className="rounded-xl border border-primary/40 bg-primary/5 p-2.5">
                 <div className="flex gap-2">
                   <input
                     type="text"
+                    data-track-value
                     value={nlQuery}
                     autoFocus
                     onChange={(e) => setNlQuery(e.target.value)}
@@ -10207,7 +10329,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     placeholder={t("jobsPage.nlPlaceholder", "e.g. remote product roles over $150k posted this week")}
                     // NB-45: a placeholder is not a name; it vanishes as you type.
                     aria-label={t("boardUi.nlLabel", "Describe the job you want in plain language")}
-                    className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
                   />
                   <Button size="sm" disabled={nlLoading || nlQuery.trim().length < 3} onClick={() => void applyNlSearch()}>
                     {nlLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : t("jobsPage.nlGo", "Search")}
@@ -10218,8 +10340,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   {t("jobsPage.nlHintLong", "We map it to real filters and show exactly how we read it — adjust anything below.")}
                 </p>
               </div>
-            )}
           </div>
+          )}
 
           {/* P0 filter bar: the primary search row stays put (sticky) while the
               list scrolls; on mobile the secondary controls collapse behind one
@@ -10228,7 +10350,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
           {/* top-14 lg:top-16: the header's own heights (h-14, lg:h-16). At
               top-16 under lg a 7px strip showed cards scrolling between the
               header and this row. */}
-          <div className="sticky top-14 lg:top-16 z-20 -mx-4 px-4 py-2 bg-background/90 backdrop-blur mb-2">
+          <div className="glass sticky top-14 lg:top-16 z-20 -mx-4 px-4 py-2 mb-2">
             <div className="flex gap-2">
               <div className="relative flex-1 min-w-0">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -10252,7 +10374,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   id="board-search"
                   aria-label={t("filterBar.keywordLabel", "Search jobs by title or keyword")}
                   placeholder={t("jobsPage.searchPlaceholder", "Title or keyword — e.g. product designer")}
-                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-card border border-border-strong text-sm placeholder:text-subtle-foreground shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
                 {/* Long queries read like sentences — offer the AI parse right
                     where they typed it (salary, remote, dates, sort, proven
@@ -10268,7 +10390,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                   </button>
                 )}
                 {suggestOpen && flatSuggestions.length > 0 && (
-                  <div id="search-suggest-list" role="listbox" className="absolute z-30 mt-1 left-0 right-0 max-h-80 overflow-auto rounded-lg border border-border bg-background shadow-lg text-sm py-1">
+                  <div id="search-suggest-list" role="listbox" className="absolute z-30 mt-1 left-0 right-0 max-h-80 overflow-auto rounded-lg border border-border-strong bg-popover text-popover-foreground shadow-overlay text-sm py-1">
                     {flatSuggestions.map((sug, si) => (
                       <button
                         key={`${sug.kind}:${sug.value}`}
@@ -10295,18 +10417,22 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 <MapPin className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
+                  data-track-value
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder={t("jobsPage.locationPlaceholder", "Location")}
                   aria-label={t("filterBar.locationLabel", "Location")}
-                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-card border border-border-strong text-sm placeholder:text-subtle-foreground shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
               </div>
               <button
                 type="button"
                 onClick={() => setFiltersOpen((v) => !v)}
-                className={`md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm shrink-0 ${filtersOpen ? "border-primary text-primary" : "border-border text-muted-foreground"}`}
+                // EVERY WIDTH (round 5): the advanced filters fold behind this
+                // button on a desktop too; the quick row stays out.
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm shrink-0 shadow-highlight transition-colors ${filtersOpen ? "border-primary bg-primary-tint text-primary" : "border-border-strong bg-card text-foreground hover:border-input"}`}
                 aria-expanded={filtersOpen}
+                aria-controls="board-advanced-filters"
               >
                 <SlidersHorizontal className="w-4 h-4" />
                 {t("jobsPage.filtersBtn", "Filters")}
@@ -10318,18 +10444,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               </button>
             </div>
           </div>
-          <div className={`${filtersOpen ? "flex" : "hidden"} md:flex flex-wrap gap-2 mb-3`}>
-            <div className="relative w-full md:hidden">
-              <MapPin className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder={t("jobsPage.locationPlaceholder", "Location")}
-                aria-label={t("filterBar.locationLabel", "Location")}
-                className="w-full pl-9 pr-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
-              />
-            </div>
+          <div id="board-filter-panel" data-filter-panel="" data-filters-open={filtersOpen ? "true" : "false"} className={`${filtersOpen ? "flex" : "hidden md:flex"} flex-wrap items-center gap-2 mb-2`}>
             {/* THREE FIELDS AT ONCE. The board has unioned comma-joined fields
                 since the unsorted bucket shipped, so this control is catching up
                 with the API rather than extending it. The cap is measured, not
@@ -10352,484 +10467,34 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               atMaxNote={t("jobsPage.fieldsAtMax", "Three fields at a time — more than that is slow enough to be worse than a second search.")}
               clearLabel={t("jobsPage.clearFields", "Clear fields")}
             />
-            {/* THE QUARTER OF THE BOARD A FIELD CHOICE HIDES.
-                `other` is where a posting lands when its field could not be
-                read from the title — 162,800 of 590,808 on 2026-08-05 — not a
-                junk drawer, and plenty of them are ordinary engineering,
-                operations and healthcare roles. Shown only once a field is
-                chosen, because with "All fields" they are already included.
-                The live count comes from the same facets that fill the select,
-                so the number is measured rather than asserted. */}
-            {/* `category` is comma-joined once a selection is multi-value, so
-                the old `!== "other"` test passes for "design,other" — the
-                control would render, be tickable, and be silently discarded by
-                the server, which drops the opt-in when the bucket is already in
-                the selection. Ask the question the server asks. */}
-            {category && !category.split(",").includes("other") && (
-              <label
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-background text-sm whitespace-nowrap ${
-                  sortMode === "salary" ? "opacity-50 cursor-not-allowed text-muted-foreground/60" : "text-muted-foreground cursor-pointer"
-                }`}
-                title={sortMode === "salary"
-                  ? t("jobsPage.inclUncatSalaryTip", "Not available while sorting by salary — that combination is too slow to serve, so we don't pretend to apply it.")
-                  : t("jobsPage.inclUncatTip", "Some postings can't be sorted into a field from their job title. They're excluded when you pick one — this puts them back.")}
-              >
-                {/* DISABLED UNDER A SALARY SORT, matching what the server does.
-                    normalizeFilters drops the flag there and reports it in
-                    `ignored`, because ordering the unsorted bucket by salary
-                    returns a 500 after ~17s. A box that stays ticked while the
-                    server ignores it is the silent-filter failure this codebase
-                    has a whole contract against. */}
-                <input
-                  type="checkbox"
-                  checked={inclUncat && sortMode !== "salary"}
-                  disabled={sortMode === "salary"}
-                  onChange={(e) => setInclUncat(e.target.checked)}
-                  className="accent-[hsl(var(--primary))]"
-                />
-                {t("jobsPage.inclUncat", "+ unsorted")}
-                {/* THE NUMBER THAT NEVER PRINTED. This read the list reply's
-                    facet, which carries only the active field once one is
-                    bound — the only time this control renders — so the
-                    promised count was withheld exactly when the control that
-                    names it was on screen (controls guard F2). The bucket is
-                    a category like any other: under another filter the
-                    counted probe answers for it, capped like the rest; in the
-                    field-only state the kept board-wide facet is exact.
-                    Nothing when neither has it (the probe's deadline drops
-                    the bucket first — it is last in the loop), never "0". */}
-                {(() => {
-                  const otherN = filteredCats?.other ?? exactCats?.other;
-                  return typeof otherN === "number" && otherN > 0 ? (
-                    <span className="text-muted-foreground/70">({fmtFacet(otherN)})</span>
-                  ) : null;
-                })()}
-              </label>
-            )}
-            {/* THE TWO WAYS A POSTING STATES WHAT IT WANTS FROM YOU, named as
-                one group so a screen reader hears "Experience level" once and
-                then the two distinct controls inside it. They are separate
-                columns with separate coverage (experience_band usable on 43.1%,
-                min_years on 28.9%) and they AND together, so they cannot be one
-                control. */}
-            <div role="group" aria-label={t("jobsPage.experienceFieldLabel", "Experience level")} className="flex flex-wrap gap-2">
-              {/* FOUR BANDS AT ONCE. The cap IS the list, so nothing is ever
-                  disabled — but the at-max note still fires at 4 of 4, and it
-                  has to. Picking every band is NOT the same as picking none:
-                  318,607 rows read "unspecified" and match no band at all, so
-                  a full selection still hides them. `asBands` in filters.ts has
-                  accepted a comma list since the day it was written; only this
-                  control refused to send one. */}
-              <MultiSelectFilter
-                value={experience}
-                onChange={setExperience}
-                max={EXPERIENCE_IDS.length}
-                options={EXPERIENCE_IDS.map((x) => ({ value: x, label: t(`jobsPage.experience.${x}`, x) }))}
-                allLabel={t("jobsPage.allExperience", "Any experience")}
-                ariaLabel={t("jobsPage.experienceBandsLabel", "Seniority bands")}
-                selectedLabel={(n) => t("jobsPage.nExperience", "{{n}} levels", { n })}
-                atMaxNote={t("jobsPage.experienceAtMax", "That is every band the board records.")}
-                clearLabel={t("jobsPage.clearExperience", "Clear experience")}
-                title={t("jobsPage.experienceTip", "The band read from the posting's own wording. Postings that don't say are excluded while this is on — that is most of the board.")}
-              />
-              {/* THE JOB-SEEKER'S QUESTION, not the employer's: "does not demand
-                  more than n years". min_years <= n. */}
-              <select
-                value={maxYears || ""}
-                onChange={(e) => setMaxYears(Number(e.target.value) || 0)}
-                className="px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
-                aria-label={t("jobsPage.maxYearsFieldLabel", "Maximum years of experience required")}
-                title={t("jobsPage.maxYearsTip", "Hides postings that ask for more than this many years. Only postings that state a number can be matched, so the rest are hidden while this is on.")}
-              >
-                <option value="">{t("jobsPage.anyMaxYears", "Any years required")}</option>
-                {/* A value the steps do not hold (a parsed sentence, a shared
-                    link) is shown as what it is, so the control never reads
-                    "Any" while a filter applies (S14X-295). */}
-                {offStep(maxYears, MAX_YEARS_STEPS) && (
-                  <option value={maxYears}>{t("boardUi.yearsFromSearch", "Asks {{n}} yrs or fewer (from your search)", { n: maxYears })}</option>
-                )}
-                {MAX_YEARS_STEPS.map((y) => (
-                  <option key={y} value={y}>
-                    {y === 1 ? t("boardUi.maxYearsOne", "Asks 1 yr or less") : t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: y })}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {/* THE DIRECT FACET FIRST, THE RESULT SET ONLY IF IT FAILS.
-                get_country_facet DID return 57014 on 10 of 10 calls (3.20-3.32s,
-                2026-08-08), which is why the fallback exists and why this
-                control is not gated on the facet arriving. Re-measured against
-                production on 2026-08-25 it answers in 0.49s with US 253,609 /
-                GB 20,625 / CA 19,220 / IN 14,568 / DE 11,413 — twenty countries
-                with real counts, which the fallback can never produce: it can
-                only name the handful of countries on the page in front of you,
-                with no counts at all. So the facet is the source and the result
-                set is the safety net, not the other way round. Counts are an
-                enrichment; their absence must never remove the filter itself.
-
-                AND THE ENRICHMENT IS BOARD-WIDE. get_country_facet takes no
-                parameters, so those 253,609 US postings are the whole board's
-                — printed, until now, beside a page the reader had narrowed to
-                a few thousand. See countryCountsStillTrue: the OPTIONS survive
-                every filter, because membership is still right; the NUMBERS
-                are dropped the moment anything other than the country
-                selection is narrowing the board. */}
-            {(countryFacet.length > 0 || fallbackCountries.length > 0 || !countryFacetSettled) && (
-              <MultiSelectFilter
-                value={country}
-                onChange={setCountry}
-                max={5}
-                options={(countryFacet.length ? countryFacet : fallbackCountries.map((c) => ({ country: c, n: 0 }))).map((c) => ({
-                  value: c.country,
-                  label: countryLabel(c.country),
-                  count: countryCountsShown ? c.n : undefined,
-                }))}
-                allLabel={t("jobsPage.allCountries", "All countries")}
-                ariaLabel={t("jobsPage.allCountries", "All countries")}
-                selectedLabel={(n) => t("jobsPage.nCountries", "{{n}} countries", { n })}
-                atMaxNote={t("jobsPage.countriesAtMax", "Five countries at a time.")}
-                clearLabel={t("jobsPage.clearCountries", "Clear countries")}
-                /* The tooltip says which of the two states the picker is in.
-                   Dropping the numbers is the honest minimum; saying WHY they
-                   are gone is better than silently offering a shorter list —
-                   and it is the only visible place for the sentence that does
-                   not mean adding a prop to a shared control outside this
-                   page. */
-                title={countryCountsShown
-                  ? t("jobsPage.countryTipCounts", "Country read from each posting's own location text — postings we can't place are excluded while this is on, never guessed. The counts are the whole board's totals.")
-                  : t("jobsPage.countryTipNoCounts", "Country read from each posting's own location text — postings we can't place are excluded while this is on, never guessed. Counts are hidden because the only figures we hold are the whole board's, and you have narrowed the board.")}
-              />
-            )}
-            {/* U4: at ~25k companies a dropdown is unusable — type-ahead over the
-                served facet (top slice by count; the full set stays searchable
-                through the q box, which matches company names server-side). */}
-            <div className="relative">
-              <input
-                type="text"
-                role="combobox"
-                aria-expanded={companyQuery !== null}
-                aria-controls="company-typeahead-list"
-                aria-activedescendant={companyQuery !== null && companyIdx >= 0 ? `company-opt-${companyIdx}` : undefined}
-                // Several employers cannot be spelled into one text box, so the
-                // box says how many and the chip row names them — the same
-                // choice the multi-select trigger and the company chip already
-                // make rather than printing a wall of tokens.
-                value={companyQuery !== null
-                  ? companyQuery
-                  : companyTokens.length > 1
-                  ? t("jobsPage.companiesChip", "{{n}} companies", { n: companyTokens.length })
-                  : (companies.find((c) => c.token === company)?.name ?? companyNames.current[company] ?? "")}
-                onChange={(e) => { setCompanyQuery(e.target.value); setCompanyIdx(-1); }}
-                onFocus={() => setCompanyQuery(companyQuery ?? "")}
-                onBlur={() => setTimeout(() => { setCompanyQuery(null); setCompanyIdx(-1); }, 150)}
-                onKeyDown={(e) => {
-                  if (companyQuery === null) return;
-                  const opts = mergeCompanyOptions(companies, companySuggest, companyQuery);
-                  if (e.key === "ArrowDown") { e.preventDefault(); setCompanyIdx((i) => Math.min(i + 1, opts.length - 1)); }
-                  else if (e.key === "ArrowUp") { e.preventDefault(); setCompanyIdx((i) => Math.max(i - 1, -1)); }
-                  else if (e.key === "Enter" && companyIdx >= 0 && opts[companyIdx]) {
-                    e.preventDefault(); toggleCompanyGroup(scopeTokensOf(opts[companyIdx])); setCompanyQuery(""); setCompanyIdx(-1);
-                  } else if (e.key === "Escape") { setCompanyQuery(null); setCompanyIdx(-1); }
-                }}
-                placeholder={t("jobsPage.companySearch", "Company…")}
-                className="px-3 py-2 rounded-lg bg-background border border-border text-sm w-36 focus:outline-none focus:ring-2 focus:ring-primary/40"
-                aria-label={t("jobsPage.companyFieldLabel", "Employer")}
-              />
-              {companyQuery !== null && (
-                <div id="company-typeahead-list" role="listbox" className="absolute z-30 mt-1 w-64 max-h-72 overflow-auto rounded-lg border border-border bg-background shadow-lg text-sm">
-                  {company && (
-                    <button type="button" className="block w-full text-left px-3 py-2 hover:bg-muted text-muted-foreground" onMouseDown={(e) => { e.preventDefault(); setCompany(""); setCompanyQuery(null); }}>
-                      {t("jobsPage.allCompanies", "All companies")}
-                    </button>
-                  )}
-                  {mergeCompanyOptions(companies, companySuggest, companyQuery)
-                    .map((c, ci) => (
-                      <button
-                        key={c.token}
-                        id={`company-opt-${ci}`}
-                        role="option"
-                        // TWO STATES, TWO ATTRIBUTES. aria-selected on a listbox
-                        // option means "chosen", and it was carrying the
-                        // keyboard cursor instead — with one token that was
-                        // nearly the same thing, but a list that accumulates has
-                        // a highlighted row and several chosen ones at once.
-                        aria-selected={companyTokens.includes(c.token)}
-                        aria-current={ci === companyIdx ? "true" : undefined}
-                        type="button"
-                        className={`block w-full text-left px-3 py-2 hover:bg-muted ${ci === companyIdx ? "bg-muted" : ""}`}
-                        onMouseDown={(e) => { e.preventDefault(); toggleCompanyGroup(scopeTokensOf(c)); setCompanyIdx(-1); }}
-                      >
-                        <span className={`mr-1.5 ${companyTokens.includes(c.token) ? "text-primary" : "text-transparent"}`} aria-hidden="true">✓</span>
-                        {/* THE NUMBER IS THE ONE THIS OPTION WILL PRODUCE, or
-                            there is no number: `open` is counted under the same
-                            two predicates the filter applies, and an option
-                            whose count the server could not state renders as a
-                            bare name rather than as a promise. Under any other
-                            filter it is the whole board's figure, so it is not
-                            printed (BOARD-04, companyCountsStillTrue). */}
-                        {c.name}{companyCountsShown && typeof c.open === "number" ? <span className="text-muted-foreground"> ({c.open})</span> : null}
-                      </button>
-                    ))}
-                </div>
-              )}
-            </div>
-            {/* PAY, AS A BAND AND AS A BASIS — three controls over the same
-                published figure, grouped so they read as one question.
-                The floor was the only one of them the page had, and it silently
-                implied the third: setting it already restricts you to postings
-                that state pay, which is what "States pay" now says out loud on
-                its own. It never restricted you to the same SET, and the figure
-                that used to stand here (20.1%) was the annualised column's
-                2026-08-25 reading, which is neither control's population today:
-                the floor compares the annualised figure converted to approximate
-                dollars (~23.7% of the board) and the checkbox asks only whether
-                the employer wrote a figure at all (~28.3%), both read live
-                2026-09-27. */}
-            <div role="group" aria-label={t("jobsPage.payFieldLabel", "Pay")} className="flex flex-wrap gap-2">
-              {/* WHAT THE FLOOR ACTUALLY COMPARES, both halves of it. The old
-                  sentence named the annualization and not the CURRENCY
-                  CONVERSION, then blamed every disappearance on "postings that
-                  don't publish pay" — so a £14.80/hour posting the board is
-                  displaying, and a CAD posting that clears the floor only
-                  because the pinned rate is 3.2% stale, were both filed under
-                  employer silence. The comparison is: annualize if we can,
-                  convert to approximate USD at rates frozen since
-                  SALARY_FX_PINNED_SINCE, then compare. Both limits are ours and
-                  both are named here. */}
-              <select
-                value={salaryFloor || ""}
-                onChange={(e) => setSalaryFloor(Number(e.target.value) || 0)}
-                className="px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
-                aria-label={t("jobsPage.salaryFieldLabel", "Minimum stated pay")}
-                title={t("jobsPage.salaryFloorTip", "Filters on pay the posting itself states, annualized where we can and compared in approximate US dollars at fixed rates unchanged since {{since}}. Hidden while this is on: postings that publish no figure — most of the board — and figures we cannot turn into a comparable yearly dollar amount, like an hourly rate on a part-time role or a currency we don't convert.", { since: fxSince })}
-              >
-                <option value="">{t("jobsPage.anySalary", "Any salary")}</option>
-                {offStep(salaryFloor, SALARY_FLOOR_STEPS) && (
-                  <option value={salaryFloor}>{t("boardUi.salaryFromSearch", "{{amount}}k+ stated (from your search)", { amount: salaryFloor / 1000 })}</option>
-                )}
-                {SALARY_FLOOR_STEPS.map((f) => (
-                  <option key={f} value={f}>
-                    {t("jobsPage.salaryFloorOption", "{{amount}}k+ stated", { amount: f / 1000 })}
-                  </option>
-                ))}
-              </select>
-              {/* THE CEILING, beside the floor because together they are one
-                  band. Not clamped to the floor here: a ceiling under the floor
-                  is refused by the server and named in ignoredFilters, and the
-                  visitor learning that is better than the page quietly picking
-                  a number for them. */}
-              <select
-                value={salaryCeiling || ""}
-                onChange={(e) => setSalaryCeiling(Number(e.target.value) || 0)}
-                className="px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
-                aria-label={t("jobsPage.salaryCeilingFieldLabel", "Maximum stated pay")}
-                title={t("jobsPage.salaryCeilingTip", "The other end of the band, on the same annualized and approximately converted figure as the floor (fixed rates unchanged since {{since}}). Useful for screening out roles you're overqualified for — and, like the floor, it can only see postings whose figure we could convert.", { since: fxSince })}
-              >
-                <option value="">{t("jobsPage.anyCeiling", "No maximum")}</option>
-                {offStep(salaryCeiling, SALARY_CEILING_STEPS) && (
-                  <option value={salaryCeiling}>{t("boardUi.salaryCeilingFromSearch", "up to {{amount}}k stated (from your search)", { amount: salaryCeiling / 1000 })}</option>
-                )}
-                {SALARY_CEILING_STEPS.map((c) => (
-                  <option key={c} value={c}>
-                    {t("jobsPage.salaryCeilingOption", "up to {{amount}}k stated", { amount: c / 1000 })}
-                  </option>
-                ))}
-              </select>
-              {/* HOURLY vs SALARIED, from salary_period. The thinnest filter on
-                  the board — 59,505 of 559,805 rows say which — and the
-                  coverage line beneath the results says so whenever it is on. */}
-              <select
-                value={payBasis}
-                onChange={(e) => setPayBasis(e.target.value as "" | "hourly" | "salaried")}
-                className="px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
-                aria-label={t("jobsPage.payBasisFieldLabel", "Pay basis")}
-                title={t("jobsPage.payBasisTip", "Whether the posting quotes an hourly rate or a salary. Only one posting in ten says which, and the rest are hidden while this is on — this is a scalpel, not a broad filter.")}
-              >
-                <option value="">{t("jobsPage.anyPayBasis", "Any pay basis")}</option>
-                <option value="hourly">{t("jobsPage.payBasisHourly", "Paid hourly")}</option>
-                <option value="salaried">{t("jobsPage.payBasisSalaried", "Salaried")}</option>
-              </select>
-              {/* THE HALF OF THE PAY FLOOR NOBODY WAS TOLD ABOUT, on its own.
-                  Someone who only wants postings that name a figure, at any
-                  figure, had no way to ask for that except by setting a floor
-                  they did not mean.
-                  "WHATEVER IT IS" WAS NOT TRUE, AND THE PAGE DISPROVED IT ITSELF.
-                  The control bound the ANNUALISED figure — a figure OUR parser
-                  could turn into a comparable year — while the card prints the
-                  employer's verbatim pay text. A posting stating "£14.80 per
-                  hour" had a figure, had it printed in bold on its own card two
-                  hundred lines below this, and was excluded here. Measured
-                  2026-09-26 on a systematic 20-page walk of the live board (925
-                  rows, offsets spread over the uncapped 746,871): 201 rows print
-                  a figure, 181 carry an annual, so 20 of the 201 (10.0%,
-                  +/-4.1pp) were invisible to this control while showing their
-                  rate; an independent 981-row walk the same day put it at 39 of
-                  338 (11.5%).
-
-                  FIXED ON 2026-09-27 BY MOVING THE PREDICATE, which is the
-                  opposite of what this block used to prescribe. It called for a
-                  stored indexed boolean written by all four salary writers and
-                  forbade reading the pay column directly, on the grounds that
-                  doing so would re-admit prose like "Competitive" and put an
-                  unindexed arm in the hot query. BOTH HALVES WERE MEASURED AND
-                  NEITHER HELD. Prose: 0 of 5,472 stored pay texts carry no digit
-                  (2026-09-26/27 walks), 0 of 5,350 in a 12,000-row walk of the
-                  two vendors with structured pay fields (2026-09-27T03:30Z), and
-                  0 carrying "competitive", "DOE" or "negotiable" — the column
-                  holds figures, not prose, and get_filter_coverage publishes a
-                  nesting check over the three pay columns on every hourly pass so
-                  a change in that would surface as data. Cost: the pay column
-                  carries no index, and timed from outside against the indexed
-                  annualised column on a stratum whose count does not cap, the
-                  unindexed column was not slower. Re-measured from outside at
-                  2026-09-27T03:57:58Z, three runs each on a GB stratum whose
-                  count does not cap: the UNINDEXED period column answered
-                  677/414/753ms (1,870 rows) against the INDEXED annualised
-                  column's 693/823/571ms (4,825 rows) — the ranges overlap
-                  completely and the unindexed one is if anything faster. It is a
-                  single NULL test on a DENSER column (28.3% against 13.1% for the
-                  period column an existing filter already tests without an
-                  index), not an added OR arm.
-
-                  WHAT IS STILL TRUE OF THE ROWS: the parser's refusal to invent a
-                  schedule for a load-dependent part-time rate stands
-                  (_shared/salary-extract.ts v7, after
-                  {"q":"teacher","salaryFloor":90000} served fourteen hourly
-                  part-timers out of fifteen — a $44/hr read as 91,520), so those
-                  rows still carry no yearly amount and the pay floor, the pay
-                  ceiling and the pay order still cannot compare them. What
-                  changed is that a control labelled for the EMPLOYER'S act no
-                  longer answers with OUR arithmetic. The remaining divergence is
-                  disclosed per page rather than left for the reader to discover.
-
-                  ACCEPTED WITH IT: about 0.7% of the newly-admitted rows carry a
-                  figure of zero — 11 of 1,674 in the walk above, every one of
-                  them a vendor default of the "EUR 0 - 0" or "$0" shape — and the
-                  card prints that text, so the checkbox and the card agree about
-                  them, which is the property this change is about. Excluding them
-                  needs a nonzero-VALUE test in four runtimes; that decision has
-                  not been made. */}
-              <label
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-background text-sm whitespace-nowrap text-muted-foreground cursor-pointer"
-                /* THE PROMISE THE CHECKBOX NOW KEEPS. Until 2026-09-27 this
-                   control bound the ANNUALISED figure, so a posting printing
-                   "£14.80 per hour" was served with its wage in bold and
-                   classified as stating nothing — the tooltip had to apologise
-                   for it and point at the hourly control as a workaround. The
-                   predicate moved to the employer's own pay field (33,240
-                   postings board-wide, 2026-09-27T02:07:00Z), so the apology is
-                   retired and the {{hourly}} placeholder with it. What the
-                   sentence must still carry is the NEW divergence: the floor,
-                   the ceiling and the order compare a yearly amount, so this
-                   checkbox is a superset of what they can rank.
-
-                   AND THE PROMISE IS QUALIFIED, BECAUSE THE PAGE CANNOT ALWAYS
-                   KEEP IT. The gap count is taken over the rows the server
-                   SERVED, and the three comparing controls exclude the very rows
-                   it would count — the ranking column is generated from the
-                   annualised figure, so a floor, a ceiling or the pay order
-                   leaves every served row carrying one and the count is
-                   structurally zero. An unqualified "the page says how many" was
-                   therefore false in exactly the state where the exclusion bites,
-                   so the sentence now says WHEN the page says it. Counting the
-                   EXCLUDED rows instead would take a second count query with the
-                   rank arm dropped; that is a larger change than this one and is
-                   not pretended to exist here. */
-                title={t("jobsPage.statedPayTip", "Show only postings whose pay field carries a figure the employer published — an hourly or per-shift rate counts, part-time and casual roles included, and the card shows it. The pay floor, the pay ceiling and “{{order}}” compare a yearly amount instead, so some postings this admits cannot be compared by those three; the page says how many, but only while no pay floor, no pay ceiling and no “{{order}}” is narrowing the page.", { order: t("jobsPage.sortSalary", "Highest stated salary") })}
-              >
-                <input
-                  type="checkbox"
-                  checked={statedPayOnly}
-                  onChange={(e) => setStatedPayOnly(e.target.checked)}
-                  className="accent-[hsl(var(--primary))]"
-                />
-                {t("jobsPage.statedPay", "States pay")}
-              </label>
-              {/* ONLY WHERE IT MEANS SOMETHING. This relaxes an ACTIVE floor to
-                  admit postings with no stated pay; with no floor set there is
-                  nothing to relax and every unpriced row is already included.
-                  Rendering it always would offer a control that does nothing,
-                  which reads as a broken filter rather than an inapplicable one.
-
-                  It exists because a floor silently discarded about four fifths
-                  of the board: salary_rank_usd is NULL for every posting whose
-                  employer states no pay, and NULL fails every comparison. The
-                  cut was disclosed by the coverage line; what there was no way
-                  to do was decline it. */}
-              {(salaryFloor > 0 || salaryCeiling > 0) && (
-                <label
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-background text-sm whitespace-nowrap text-muted-foreground cursor-pointer"
-                  title={t("jobsPage.inclUnstatedPayTip", "Keep postings that don't publish a salary. Many employers don't state pay, so a pay floor hides their postings — this puts them back.")}
-                >
-                  <input
-                    type="checkbox"
-                    checked={includeUnstatedPay}
-                    onChange={(e) => setIncludeUnstatedPay(e.target.checked)}
-                    className="accent-[hsl(var(--primary))]"
-                  />
-                  {t("jobsPage.inclUnstatedPay", "Incl. unstated pay")}
-                </label>
-              )}
-            </div>
-            {/* THE DEPARTMENT BOX USED TO STAND HERE and was removed by owner
-                decision on 2026-09-09: it matched the employer's free-text team
-                label as a substring, on the two postings in five that carry one,
-                and its own tooltip conceded it narrowed rather than proved. The
-                filter itself is not gone — the server predicate, /v1's
-                `department` parameter and the nl-search mapping are promises to
-                other people's code — so a link or a parsed sentence can still
-                apply it, and when one does the active-filter chip above names
-                it and clears it. What this page no longer offers is a way to
-                ADD one. */}
-            {/* WHICH ATS THE POSTING CAME FROM. Every row has a source, so this
-                is the one new filter that hides nothing at all — and the only
-                vendor control before it was the agent-can-apply toggle, which
-                pins the board to the 5.4% the agent can drive. */}
-            <MultiSelectFilter
-              value={vendor}
-              onChange={setVendor}
-              max={VENDOR_LIMIT}
-              options={vendorOptions}
-              allLabel={t("jobsPage.allVendors", "Any source")}
-              ariaLabel={t("jobsPage.vendorFieldLabel", "Job board source")}
-              selectedLabel={(n) => t("jobsPage.nVendors", "{{n}} sources", { n })}
-              atMaxNote={t("jobsPage.vendorsAtMax", "Eight sources at a time — the same cap the board applies.")}
-              clearLabel={t("jobsPage.clearVendors", "Clear sources")}
-              // vendorTip2, not vendorTip: the tooltip now also says what the
-              // number beside each name is, so its MEANING changed and the
-              // old key is retired from every locale rather than edited.
-              title={t("jobsPage.vendorTip2", "The platform the employer publishes on. Every posting has one, so this filter hides nothing that isn't from another source. The number beside each name is that source's open roles on the whole board.")}
-              // THE BASIS, STATED ONCE, ON THE CONTROL, WITH THE FACET'S OWN
-              // STAMP — and only when there are numbers for it to describe.
-              // No inventory (an older function during the deploy window, a
-              // failed read, a carried map with no counted-at) means no
-              // numbers AND no basis line: silence, never a sentence about
-              // counts that are not there.
-              note={vendorInventory
-                ? t("jobsPage.vendorCountsBasis", "Counts are open roles on the whole board from each source, in the board's own scan{{when}} — not narrowed by your other filters.", {
-                    when: ` ${new Date(vendorInventory.at).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" })}`,
-                  })
-                : undefined}
-            />
-            {/* HIDE STAFFING AGENCIES — the opt-in decline of the disclosed
-                agency inventory (2026-08-31 charter: agencies are carried and
-                badged, never quietly dropped). Same checkbox idiom as "States
-                pay": a strict boolean the board takes literally, so the box
-                and the request cannot disagree. Every row has a verdict (the
-                flag rides the catalog with a false default), so unlike the
-                pay and mode scalpels this hides nothing it cannot see. */}
-            <label
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-background text-sm whitespace-nowrap text-muted-foreground cursor-pointer"
-              title={t("jobsPage.hideAgenciesTip", "Hide postings from staffing and recruiting agencies. Their cards carry a “Staffing agency” badge; this takes them off the page entirely. Off by default — agency openings are real openings.")}
+            {/* THE PAY FLOOR, in the quick row (round 5); the rest of the Pay group opens with the other filters. */}
+            {/* WHAT THE FLOOR ACTUALLY COMPARES, both halves of it. The old
+                sentence named the annualization and not the CURRENCY
+                CONVERSION, then blamed every disappearance on "postings that
+                don't publish pay" — so a £14.80/hour posting the board is
+                displaying, and a CAD posting that clears the floor only
+                because the pinned rate is 3.2% stale, were both filed under
+                employer silence. The comparison is: annualize if we can,
+                convert to approximate USD at rates frozen since
+                SALARY_FX_PINNED_SINCE, then compare. Both limits are ours and
+                both are named here. */}
+            <select
+              value={salaryFloor || ""}
+              onChange={(e) => setSalaryFloor(Number(e.target.value) || 0)}
+              className="px-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
+              aria-label={t("jobsPage.salaryFieldLabel", "Minimum stated pay")}
+              title={t("jobsPage.salaryFloorTip", "Filters on pay the posting itself states, annualized where we can and compared in approximate US dollars at fixed rates unchanged since {{since}}. Hidden while this is on: postings that publish no figure — most of the board — and figures we cannot turn into a comparable yearly dollar amount, like an hourly rate on a part-time role or a currency we don't convert.", { since: fxSince })}
             >
-              <input
-                type="checkbox"
-                checked={hideAgencies}
-                onChange={(e) => setHideAgencies(e.target.checked)}
-                className="accent-[hsl(var(--primary))]"
-              />
-              {t("jobsPage.hideAgencies", "Hide staffing agencies")}
-            </label>
+              <option value="">{t("jobsPage.anySalary", "Any salary")}</option>
+              {offStep(salaryFloor, SALARY_FLOOR_STEPS) && (
+                <option value={salaryFloor}>{t("boardUi.salaryFromSearch", "{{amount}}k+ stated (from your search)", { amount: salaryFloor / 1000 })}</option>
+              )}
+              {SALARY_FLOOR_STEPS.map((f) => (
+                <option key={f} value={f}>
+                  {t("jobsPage.salaryFloorOption", "{{amount}}k+ stated", { amount: f / 1000 })}
+                </option>
+              ))}
+            </select>
             {/* Definitive work-mode filter: only employer-stated tags match;
                 postings that don't say are excluded by the filter, honestly. */}
             {/* TOGGLES, NOT A SELECT. A <select> can hold one value, which is
@@ -10857,48 +10522,556 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 </button>
               ))}
             </div>
-            {/* Employment type: same toggle-list contract as work mode — a
-                select can hold one value, and "full-time or contract" is an
-                ordinary question. Employer-stated only (nine vendors carry a
-                structured field); unstated postings are excluded while active,
-                with the coverage disclosure saying how many that hides. */}
-            <div
-              role="group"
-              aria-label={t("jobsPage.employmentType.label", "Employment type")}
-              className="inline-flex items-center gap-1 rounded-lg border border-border bg-background p-1"
-            >
-              {EMPLOYMENT_TYPE_KEYS.map((et) => {
-                const on = employmentType.split(",").includes(et);
-                return (
-                  <button
-                    key={et}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => setEmploymentType((prev) => {
-                      // Canonical order at composition time, normalizeModes'
-                      // rule — appending made click order name the saved
-                      // search (see EMPLOYMENT_TYPE_KEYS).
-                      const parts = prev.split(",").filter(Boolean);
-                      const next = parts.includes(et) ? parts.filter((x) => x !== et) : [...parts, et];
-                      return EMPLOYMENT_TYPE_KEYS.filter((k) => next.includes(k)).join(",");
-                    })}
-                    className={`px-2.5 py-1 rounded-md text-sm transition-colors ${
-                      on
-                        ? "bg-primary text-primary-foreground font-medium"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {t(`jobsPage.employmentType.${et}`, EMPLOYMENT_TYPE_FALLBACK[et])}
-                  </button>
-                );
-              })}
+            {/* FIVE WINDOWS OUT OF THE THIRTY THE API TAKES, not two. The step
+                list is deliberately short — a chip row is not a slider — but it
+                now spans the whole serving window instead of stopping at a
+                week, which was the only reason "posted in the last fortnight"
+                required hand-editing the URL. */}
+            {/* IN THE QUICK ROW (round 5). From md up the six date chips sit
+                beside the field, pay and work-mode controls, the row a desktop
+                always shows. On a phone the panel folds behind "Filters" as it
+                always has, and the one-tap chips below the controls carry
+                "Posted this week", Remote, Hybrid and $100k+. */}
+            <div className="contents" data-board-date-chips="">
+            {([
+              ["", t("jobsPage.freshAll", "Any date")],
+              ["1", t("jobsPage.freshDay", "Today")],
+              ["3", t("jobsPage.fresh3", "Last 3 days")],
+              ["7", t("jobsPage.freshWeek", "This week")],
+              ["14", t("jobsPage.fresh14", "Last 2 weeks")],
+              ["30", t("jobsPage.fresh30", "Last 30 days")],
+            ] as const).map(([v, label]) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setFreshness(v)}
+                // The selected chip was distinguished by colour and weight
+                // only, so a screen reader read three identical buttons and
+                // could not tell which date window was applied.
+                aria-pressed={freshness === v}
+                title={v ? t("jobsPage.freshHint", "Counts company-stated posting dates only") : undefined}
+                className={`shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                  freshness === v ? "border-primary bg-primary-tint text-primary font-semibold shadow-highlight" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
             </div>
-            {canSaveSearch && filterPanelAlwaysOpen && (
-              <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => saveCurrentSearch()}>
-                <BookmarkCheck className="w-3.5 h-3.5" />
-                {t("jobsPage.saveSearch", "Save this search")}
-              </Button>
+            {freshness && (
+              <span className="text-[11px] text-muted-foreground">
+                {t("jobsPage.freshHint", "Counts company-stated posting dates only")}
+              </span>
             )}
+            {/* THE ADVANCED FILTERS, ONE WRAPPER (review L3): what "Filters" opens
+                and what its aria-controls names. The quick row above stays out. */}
+            <div id="board-advanced-filters" className={`${filtersOpen ? "flex" : "hidden"} basis-full flex-wrap items-center gap-2`}>
+              <div className="relative w-full md:hidden">
+                <MapPin className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="text"
+                  data-track-value
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder={t("jobsPage.locationPlaceholder", "Location")}
+                  aria-label={t("filterBar.locationLabel", "Location")}
+                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-card border border-border-strong text-sm placeholder:text-subtle-foreground shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
+                />
+              </div>
+              {/* THE QUARTER OF THE BOARD A FIELD CHOICE HIDES.
+                  `other` is where a posting lands when its field could not be
+                  read from the title — 162,800 of 590,808 on 2026-08-05 — not a
+                  junk drawer, and plenty of them are ordinary engineering,
+                  operations and healthcare roles. Shown only once a field is
+                  chosen, because with "All fields" they are already included.
+                  The live count comes from the same facets that fill the select,
+                  so the number is measured rather than asserted. */}
+              {/* `category` is comma-joined once a selection is multi-value, so
+                  the old `!== "other"` test passes for "design,other" — the
+                  control would render, be tickable, and be silently discarded by
+                  the server, which drops the opt-in when the bucket is already in
+                  the selection. Ask the question the server asks. */}
+              {category && !category.split(",").includes("other") && (
+                <label
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-background text-sm whitespace-nowrap ${
+                    sortMode === "salary" ? "opacity-50 cursor-not-allowed text-muted-foreground/60" : "text-muted-foreground cursor-pointer"
+                  }`}
+                  title={sortMode === "salary"
+                    ? t("jobsPage.inclUncatSalaryTip", "Not available while sorting by salary — that combination is too slow to serve, so we don't pretend to apply it.")
+                    : t("jobsPage.inclUncatTip", "Some postings can't be sorted into a field from their job title. They're excluded when you pick one — this puts them back.")}
+                >
+                  {/* DISABLED UNDER A SALARY SORT, matching what the server does.
+                      normalizeFilters drops the flag there and reports it in
+                      `ignored`, because ordering the unsorted bucket by salary
+                      returns a 500 after ~17s. A box that stays ticked while the
+                      server ignores it is the silent-filter failure this codebase
+                      has a whole contract against. */}
+                  <input
+                    type="checkbox"
+                    checked={inclUncat && sortMode !== "salary"}
+                    disabled={sortMode === "salary"}
+                    onChange={(e) => setInclUncat(e.target.checked)}
+                    className="accent-[hsl(var(--primary))]"
+                  />
+                  {t("jobsPage.inclUncat", "+ unsorted")}
+                  {/* THE NUMBER THAT NEVER PRINTED. This read the list reply's
+                      facet, which carries only the active field once one is
+                      bound — the only time this control renders — so the
+                      promised count was withheld exactly when the control that
+                      names it was on screen (controls guard F2). The bucket is
+                      a category like any other: under another filter the
+                      counted probe answers for it, capped like the rest; in the
+                      field-only state the kept board-wide facet is exact.
+                      Nothing when neither has it (the probe's deadline drops
+                      the bucket first — it is last in the loop), never "0". */}
+                  {(() => {
+                    const otherN = filteredCats?.other ?? exactCats?.other;
+                    return typeof otherN === "number" && otherN > 0 ? (
+                      <span className="text-muted-foreground/70">({fmtFacet(otherN)})</span>
+                    ) : null;
+                  })()}
+                </label>
+              )}
+              {/* THE TWO WAYS A POSTING STATES WHAT IT WANTS FROM YOU, named as
+                  one group so a screen reader hears "Experience level" once and
+                  then the two distinct controls inside it. They are separate
+                  columns with separate coverage (experience_band usable on 43.1%,
+                  min_years on 28.9%) and they AND together, so they cannot be one
+                  control. */}
+              <div role="group" aria-label={t("jobsPage.experienceFieldLabel", "Experience level")} className="flex flex-wrap gap-2">
+                {/* FOUR BANDS AT ONCE. The cap IS the list, so nothing is ever
+                    disabled — but the at-max note still fires at 4 of 4, and it
+                    has to. Picking every band is NOT the same as picking none:
+                    318,607 rows read "unspecified" and match no band at all, so
+                    a full selection still hides them. `asBands` in filters.ts has
+                    accepted a comma list since the day it was written; only this
+                    control refused to send one. */}
+                <MultiSelectFilter
+                  value={experience}
+                  onChange={setExperience}
+                  max={EXPERIENCE_IDS.length}
+                  options={EXPERIENCE_IDS.map((x) => ({ value: x, label: t(`jobsPage.experience.${x}`, x) }))}
+                  allLabel={t("jobsPage.allExperience", "Any experience")}
+                  ariaLabel={t("jobsPage.experienceBandsLabel", "Seniority bands")}
+                  selectedLabel={(n) => t("jobsPage.nExperience", "{{n}} levels", { n })}
+                  atMaxNote={t("jobsPage.experienceAtMax", "That is every band the board records.")}
+                  clearLabel={t("jobsPage.clearExperience", "Clear experience")}
+                  title={t("jobsPage.experienceTip", "The band read from the posting's own wording. Postings that don't say are excluded while this is on — that is most of the board.")}
+                />
+                {/* THE JOB-SEEKER'S QUESTION, not the employer's: "does not demand
+                    more than n years". min_years <= n. */}
+                <select
+                  value={maxYears || ""}
+                  onChange={(e) => setMaxYears(Number(e.target.value) || 0)}
+                  className="px-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  aria-label={t("jobsPage.maxYearsFieldLabel", "Maximum years of experience required")}
+                  title={t("jobsPage.maxYearsTip", "Hides postings that ask for more than this many years. Only postings that state a number can be matched, so the rest are hidden while this is on.")}
+                >
+                  <option value="">{t("jobsPage.anyMaxYears", "Any years required")}</option>
+                  {/* A value the steps do not hold (a parsed sentence, a shared
+                      link) is shown as what it is, so the control never reads
+                      "Any" while a filter applies (S14X-295). */}
+                  {offStep(maxYears, MAX_YEARS_STEPS) && (
+                    <option value={maxYears}>{t("boardUi.yearsFromSearch", "Asks {{n}} yrs or fewer (from your search)", { n: maxYears })}</option>
+                  )}
+                  {MAX_YEARS_STEPS.map((y) => (
+                    <option key={y} value={y}>
+                      {y === 1 ? t("boardUi.maxYearsOne", "Asks 1 yr or less") : t("jobsPage.maxYearsOption", "Asks {{n}} yrs or fewer", { n: y })}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {/* THE DIRECT FACET FIRST, THE RESULT SET ONLY IF IT FAILS.
+                  get_country_facet DID return 57014 on 10 of 10 calls (3.20-3.32s,
+                  2026-08-08), which is why the fallback exists and why this
+                  control is not gated on the facet arriving. Re-measured against
+                  production on 2026-08-25 it answers in 0.49s with US 253,609 /
+                  GB 20,625 / CA 19,220 / IN 14,568 / DE 11,413 — twenty countries
+                  with real counts, which the fallback can never produce: it can
+                  only name the handful of countries on the page in front of you,
+                  with no counts at all. So the facet is the source and the result
+                  set is the safety net, not the other way round. Counts are an
+                  enrichment; their absence must never remove the filter itself.
+
+                  AND THE ENRICHMENT IS BOARD-WIDE. get_country_facet takes no
+                  parameters, so those 253,609 US postings are the whole board's
+                  — printed, until now, beside a page the reader had narrowed to
+                  a few thousand. See countryCountsStillTrue: the OPTIONS survive
+                  every filter, because membership is still right; the NUMBERS
+                  are dropped the moment anything other than the country
+                  selection is narrowing the board. */}
+              {(countryFacet.length > 0 || fallbackCountries.length > 0 || !countryFacetSettled) && (
+                <MultiSelectFilter
+                  value={country}
+                  onChange={setCountry}
+                  max={5}
+                  options={(countryFacet.length ? countryFacet : fallbackCountries.map((c) => ({ country: c, n: 0 }))).map((c) => ({
+                    value: c.country,
+                    label: countryLabel(c.country),
+                    count: countryCountsShown ? c.n : undefined,
+                  }))}
+                  allLabel={t("jobsPage.allCountries", "All countries")}
+                  ariaLabel={t("jobsPage.allCountries", "All countries")}
+                  selectedLabel={(n) => t("jobsPage.nCountries", "{{n}} countries", { n })}
+                  atMaxNote={t("jobsPage.countriesAtMax", "Five countries at a time.")}
+                  clearLabel={t("jobsPage.clearCountries", "Clear countries")}
+                  /* The tooltip says which of the two states the picker is in.
+                     Dropping the numbers is the honest minimum; saying WHY they
+                     are gone is better than silently offering a shorter list —
+                     and it is the only visible place for the sentence that does
+                     not mean adding a prop to a shared control outside this
+                     page. */
+                  title={countryCountsShown
+                    ? t("jobsPage.countryTipCounts", "Country read from each posting's own location text — postings we can't place are excluded while this is on, never guessed. The counts are the whole board's totals.")
+                    : t("jobsPage.countryTipNoCounts", "Country read from each posting's own location text — postings we can't place are excluded while this is on, never guessed. Counts are hidden because the only figures we hold are the whole board's, and you have narrowed the board.")}
+                />
+              )}
+              {/* U4: at ~25k companies a dropdown is unusable — type-ahead over the
+                  served facet (top slice by count; the full set stays searchable
+                  through the q box, which matches company names server-side). */}
+              <div className="relative">
+                <input
+                  type="text"
+                  role="combobox"
+                  aria-expanded={companyQuery !== null}
+                  aria-controls="company-typeahead-list"
+                  aria-activedescendant={companyQuery !== null && companyIdx >= 0 ? `company-opt-${companyIdx}` : undefined}
+                  // Several employers cannot be spelled into one text box, so the
+                  // box says how many and the chip row names them — the same
+                  // choice the multi-select trigger and the company chip already
+                  // make rather than printing a wall of tokens.
+                  value={companyQuery !== null
+                    ? companyQuery
+                    : companyTokens.length > 1
+                    ? t("jobsPage.companiesChip", "{{n}} companies", { n: companyTokens.length })
+                    : (companies.find((c) => c.token === company)?.name ?? companyNames.current[company] ?? "")}
+                  onChange={(e) => { setCompanyQuery(e.target.value); setCompanyIdx(-1); }}
+                  onFocus={() => setCompanyQuery(companyQuery ?? "")}
+                  onBlur={() => setTimeout(() => { setCompanyQuery(null); setCompanyIdx(-1); }, 150)}
+                  onKeyDown={(e) => {
+                    if (companyQuery === null) return;
+                    const opts = mergeCompanyOptions(companies, companySuggest, companyQuery);
+                    if (e.key === "ArrowDown") { e.preventDefault(); setCompanyIdx((i) => Math.min(i + 1, opts.length - 1)); }
+                    else if (e.key === "ArrowUp") { e.preventDefault(); setCompanyIdx((i) => Math.max(i - 1, -1)); }
+                    else if (e.key === "Enter" && companyIdx >= 0 && opts[companyIdx]) {
+                      e.preventDefault(); toggleCompanyGroup(scopeTokensOf(opts[companyIdx])); setCompanyQuery(""); setCompanyIdx(-1);
+                    } else if (e.key === "Escape") { setCompanyQuery(null); setCompanyIdx(-1); }
+                  }}
+                  placeholder={t("jobsPage.companySearch", "Company…")}
+                  className="px-3 py-2 rounded-lg bg-card border border-border-strong text-sm placeholder:text-subtle-foreground shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow w-36 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  aria-label={t("jobsPage.companyFieldLabel", "Employer")}
+                />
+                {companyQuery !== null && (
+                  <div id="company-typeahead-list" role="listbox" className="absolute z-30 mt-1 w-64 max-h-72 overflow-auto rounded-lg border border-border-strong bg-popover text-popover-foreground shadow-overlay text-sm">
+                    {company && (
+                      <button type="button" className="block w-full text-left px-3 py-2 hover:bg-muted text-muted-foreground" onMouseDown={(e) => { e.preventDefault(); setCompany(""); setCompanyQuery(null); }}>
+                        {t("jobsPage.allCompanies", "All companies")}
+                      </button>
+                    )}
+                    {mergeCompanyOptions(companies, companySuggest, companyQuery)
+                      .map((c, ci) => (
+                        <button
+                          key={c.token}
+                          id={`company-opt-${ci}`}
+                          role="option"
+                          // TWO STATES, TWO ATTRIBUTES. aria-selected on a listbox
+                          // option means "chosen", and it was carrying the
+                          // keyboard cursor instead — with one token that was
+                          // nearly the same thing, but a list that accumulates has
+                          // a highlighted row and several chosen ones at once.
+                          aria-selected={companyTokens.includes(c.token)}
+                          aria-current={ci === companyIdx ? "true" : undefined}
+                          type="button"
+                          className={`block w-full text-left px-3 py-2 hover:bg-muted ${ci === companyIdx ? "bg-muted" : ""}`}
+                          onMouseDown={(e) => { e.preventDefault(); toggleCompanyGroup(scopeTokensOf(c)); setCompanyIdx(-1); }}
+                        >
+                          <span className={`mr-1.5 ${companyTokens.includes(c.token) ? "text-primary" : "text-transparent"}`} aria-hidden="true">✓</span>
+                          {/* THE NUMBER IS THE ONE THIS OPTION WILL PRODUCE, or
+                              there is no number: `open` is counted under the same
+                              two predicates the filter applies, and an option
+                              whose count the server could not state renders as a
+                              bare name rather than as a promise. Under any other
+                              filter it is the whole board's figure, so it is not
+                              printed (BOARD-04, companyCountsStillTrue). */}
+                          {c.name}{companyCountsShown && typeof c.open === "number" ? <span className="text-muted-foreground"> ({c.open})</span> : null}
+                        </button>
+                      ))}
+                  </div>
+                )}
+              </div>
+              {/* PAY, AS A BAND AND AS A BASIS — three controls over the same
+                  published figure, grouped so they read as one question.
+                  The floor was the only one of them the page had, and it silently
+                  implied the third: setting it already restricts you to postings
+                  that state pay, which is what "States pay" now says out loud on
+                  its own. It never restricted you to the same SET, and the figure
+                  that used to stand here (20.1%) was the annualised column's
+                  2026-08-25 reading, which is neither control's population today:
+                  the floor compares the annualised figure converted to approximate
+                  dollars (~23.7% of the board) and the checkbox asks only whether
+                  the employer wrote a figure at all (~28.3%), both read live
+                  2026-09-27. */}
+              <div role="group" aria-label={t("jobsPage.payFieldLabel", "Pay")} className="flex flex-wrap gap-2">
+                {/* THE CEILING, beside the floor because together they are one
+                    band. Not clamped to the floor here: a ceiling under the floor
+                    is refused by the server and named in ignoredFilters, and the
+                    visitor learning that is better than the page quietly picking
+                    a number for them. */}
+                <select
+                  value={salaryCeiling || ""}
+                  onChange={(e) => setSalaryCeiling(Number(e.target.value) || 0)}
+                  className="px-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  aria-label={t("jobsPage.salaryCeilingFieldLabel", "Maximum stated pay")}
+                  title={t("jobsPage.salaryCeilingTip", "The other end of the band, on the same annualized and approximately converted figure as the floor (fixed rates unchanged since {{since}}). Useful for screening out roles you're overqualified for — and, like the floor, it can only see postings whose figure we could convert.", { since: fxSince })}
+                >
+                  <option value="">{t("jobsPage.anyCeiling", "No maximum")}</option>
+                  {offStep(salaryCeiling, SALARY_CEILING_STEPS) && (
+                    <option value={salaryCeiling}>{t("boardUi.salaryCeilingFromSearch", "up to {{amount}}k stated (from your search)", { amount: salaryCeiling / 1000 })}</option>
+                  )}
+                  {SALARY_CEILING_STEPS.map((c) => (
+                    <option key={c} value={c}>
+                      {t("jobsPage.salaryCeilingOption", "up to {{amount}}k stated", { amount: c / 1000 })}
+                    </option>
+                  ))}
+                </select>
+                {/* HOURLY vs SALARIED, from salary_period. The thinnest filter on
+                    the board — 59,505 of 559,805 rows say which — and the
+                    coverage line beneath the results says so whenever it is on. */}
+                <select
+                  value={payBasis}
+                  onChange={(e) => setPayBasis(e.target.value as "" | "hourly" | "salaried")}
+                  className="px-3 py-2 rounded-lg bg-card border border-border-strong text-sm shadow-highlight transition-[border-color,box-shadow] hover:border-input focus:border-primary focus:shadow-focus-glow focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  aria-label={t("jobsPage.payBasisFieldLabel", "Pay basis")}
+                  title={t("jobsPage.payBasisTip", "Whether the posting quotes an hourly rate or a salary. Only one posting in ten says which, and the rest are hidden while this is on — this is a scalpel, not a broad filter.")}
+                >
+                  <option value="">{t("jobsPage.anyPayBasis", "Any pay basis")}</option>
+                  <option value="hourly">{t("jobsPage.payBasisHourly", "Paid hourly")}</option>
+                  <option value="salaried">{t("jobsPage.payBasisSalaried", "Salaried")}</option>
+                </select>
+                {/* THE HALF OF THE PAY FLOOR NOBODY WAS TOLD ABOUT, on its own.
+                    Someone who only wants postings that name a figure, at any
+                    figure, had no way to ask for that except by setting a floor
+                    they did not mean.
+                    "WHATEVER IT IS" WAS NOT TRUE, AND THE PAGE DISPROVED IT ITSELF.
+                    The control bound the ANNUALISED figure — a figure OUR parser
+                    could turn into a comparable year — while the card prints the
+                    employer's verbatim pay text. A posting stating "£14.80 per
+                    hour" had a figure, had it printed in bold on its own card two
+                    hundred lines below this, and was excluded here. Measured
+                    2026-09-26 on a systematic 20-page walk of the live board (925
+                    rows, offsets spread over the uncapped 746,871): 201 rows print
+                    a figure, 181 carry an annual, so 20 of the 201 (10.0%,
+                    +/-4.1pp) were invisible to this control while showing their
+                    rate; an independent 981-row walk the same day put it at 39 of
+                    338 (11.5%).
+
+                    FIXED ON 2026-09-27 BY MOVING THE PREDICATE, which is the
+                    opposite of what this block used to prescribe. It called for a
+                    stored indexed boolean written by all four salary writers and
+                    forbade reading the pay column directly, on the grounds that
+                    doing so would re-admit prose like "Competitive" and put an
+                    unindexed arm in the hot query. BOTH HALVES WERE MEASURED AND
+                    NEITHER HELD. Prose: 0 of 5,472 stored pay texts carry no digit
+                    (2026-09-26/27 walks), 0 of 5,350 in a 12,000-row walk of the
+                    two vendors with structured pay fields (2026-09-27T03:30Z), and
+                    0 carrying "competitive", "DOE" or "negotiable" — the column
+                    holds figures, not prose, and get_filter_coverage publishes a
+                    nesting check over the three pay columns on every hourly pass so
+                    a change in that would surface as data. Cost: the pay column
+                    carries no index, and timed from outside against the indexed
+                    annualised column on a stratum whose count does not cap, the
+                    unindexed column was not slower. Re-measured from outside at
+                    2026-09-27T03:57:58Z, three runs each on a GB stratum whose
+                    count does not cap: the UNINDEXED period column answered
+                    677/414/753ms (1,870 rows) against the INDEXED annualised
+                    column's 693/823/571ms (4,825 rows) — the ranges overlap
+                    completely and the unindexed one is if anything faster. It is a
+                    single NULL test on a DENSER column (28.3% against 13.1% for the
+                    period column an existing filter already tests without an
+                    index), not an added OR arm.
+
+                    WHAT IS STILL TRUE OF THE ROWS: the parser's refusal to invent a
+                    schedule for a load-dependent part-time rate stands
+                    (_shared/salary-extract.ts v7, after
+                    {"q":"teacher","salaryFloor":90000} served fourteen hourly
+                    part-timers out of fifteen — a $44/hr read as 91,520), so those
+                    rows still carry no yearly amount and the pay floor, the pay
+                    ceiling and the pay order still cannot compare them. What
+                    changed is that a control labelled for the EMPLOYER'S act no
+                    longer answers with OUR arithmetic. The remaining divergence is
+                    disclosed per page rather than left for the reader to discover.
+
+                    ACCEPTED WITH IT: about 0.7% of the newly-admitted rows carry a
+                    figure of zero — 11 of 1,674 in the walk above, every one of
+                    them a vendor default of the "EUR 0 - 0" or "$0" shape — and the
+                    card prints that text, so the checkbox and the card agree about
+                    them, which is the property this change is about. Excluding them
+                    needs a nonzero-VALUE test in four runtimes; that decision has
+                    not been made. */}
+                <label
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-background text-sm whitespace-nowrap text-muted-foreground cursor-pointer"
+                  /* THE PROMISE THE CHECKBOX NOW KEEPS. Until 2026-09-27 this
+                     control bound the ANNUALISED figure, so a posting printing
+                     "£14.80 per hour" was served with its wage in bold and
+                     classified as stating nothing — the tooltip had to apologise
+                     for it and point at the hourly control as a workaround. The
+                     predicate moved to the employer's own pay field (33,240
+                     postings board-wide, 2026-09-27T02:07:00Z), so the apology is
+                     retired and the {{hourly}} placeholder with it. What the
+                     sentence must still carry is the NEW divergence: the floor,
+                     the ceiling and the order compare a yearly amount, so this
+                     checkbox is a superset of what they can rank.
+
+                     AND THE PROMISE IS QUALIFIED, BECAUSE THE PAGE CANNOT ALWAYS
+                     KEEP IT. The gap count is taken over the rows the server
+                     SERVED, and the three comparing controls exclude the very rows
+                     it would count — the ranking column is generated from the
+                     annualised figure, so a floor, a ceiling or the pay order
+                     leaves every served row carrying one and the count is
+                     structurally zero. An unqualified "the page says how many" was
+                     therefore false in exactly the state where the exclusion bites,
+                     so the sentence now says WHEN the page says it. Counting the
+                     EXCLUDED rows instead would take a second count query with the
+                     rank arm dropped; that is a larger change than this one and is
+                     not pretended to exist here. */
+                  title={t("jobsPage.statedPayTip", "Show only postings whose pay field carries a figure the employer published — an hourly or per-shift rate counts, part-time and casual roles included, and the card shows it. The pay floor, the pay ceiling and “{{order}}” compare a yearly amount instead, so some postings this admits cannot be compared by those three; the page says how many, but only while no pay floor, no pay ceiling and no “{{order}}” is narrowing the page.", { order: t("jobsPage.sortSalary", "Highest stated salary") })}
+                >
+                  <input
+                    type="checkbox"
+                    checked={statedPayOnly}
+                    onChange={(e) => setStatedPayOnly(e.target.checked)}
+                    className="accent-[hsl(var(--primary))]"
+                  />
+                  {t("jobsPage.statedPay", "States pay")}
+                </label>
+                {/* ONLY WHERE IT MEANS SOMETHING. This relaxes an ACTIVE floor to
+                    admit postings with no stated pay; with no floor set there is
+                    nothing to relax and every unpriced row is already included.
+                    Rendering it always would offer a control that does nothing,
+                    which reads as a broken filter rather than an inapplicable one.
+
+                    It exists because a floor silently discarded about four fifths
+                    of the board: salary_rank_usd is NULL for every posting whose
+                    employer states no pay, and NULL fails every comparison. The
+                    cut was disclosed by the coverage line; what there was no way
+                    to do was decline it. */}
+                {(salaryFloor > 0 || salaryCeiling > 0) && (
+                  <label
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-background text-sm whitespace-nowrap text-muted-foreground cursor-pointer"
+                    title={t("jobsPage.inclUnstatedPayTip", "Keep postings that don't publish a salary. Many employers don't state pay, so a pay floor hides their postings — this puts them back.")}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={includeUnstatedPay}
+                      onChange={(e) => setIncludeUnstatedPay(e.target.checked)}
+                      className="accent-[hsl(var(--primary))]"
+                    />
+                    {t("jobsPage.inclUnstatedPay", "Incl. unstated pay")}
+                  </label>
+                )}
+              </div>
+              {/* THE DEPARTMENT BOX USED TO STAND HERE and was removed by owner
+                  decision on 2026-09-09: it matched the employer's free-text team
+                  label as a substring, on the two postings in five that carry one,
+                  and its own tooltip conceded it narrowed rather than proved. The
+                  filter itself is not gone — the server predicate, /v1's
+                  `department` parameter and the nl-search mapping are promises to
+                  other people's code — so a link or a parsed sentence can still
+                  apply it, and when one does the active-filter chip above names
+                  it and clears it. What this page no longer offers is a way to
+                  ADD one. */}
+              {/* WHICH ATS THE POSTING CAME FROM. Every row has a source, so this
+                  is the one new filter that hides nothing at all — and the only
+                  vendor control before it was the agent-can-apply toggle, which
+                  pins the board to the 5.4% the agent can drive. */}
+              <MultiSelectFilter
+                value={vendor}
+                onChange={setVendor}
+                max={VENDOR_LIMIT}
+                options={vendorOptions}
+                allLabel={t("jobsPage.allVendors", "Any source")}
+                ariaLabel={t("jobsPage.vendorFieldLabel", "Job board source")}
+                selectedLabel={(n) => t("jobsPage.nVendors", "{{n}} sources", { n })}
+                atMaxNote={t("jobsPage.vendorsAtMax", "Eight sources at a time — the same cap the board applies.")}
+                clearLabel={t("jobsPage.clearVendors", "Clear sources")}
+                // vendorTip2, not vendorTip: the tooltip now also says what the
+                // number beside each name is, so its MEANING changed and the
+                // old key is retired from every locale rather than edited.
+                title={t("jobsPage.vendorTip2", "The platform the employer publishes on. Every posting has one, so this filter hides nothing that isn't from another source. The number beside each name is that source's open roles on the whole board.")}
+                // THE BASIS, STATED ONCE, ON THE CONTROL, WITH THE FACET'S OWN
+                // STAMP — and only when there are numbers for it to describe.
+                // No inventory (an older function during the deploy window, a
+                // failed read, a carried map with no counted-at) means no
+                // numbers AND no basis line: silence, never a sentence about
+                // counts that are not there.
+                note={vendorInventory
+                  ? t("jobsPage.vendorCountsBasis", "Counts are open roles on the whole board from each source, in the board's own scan{{when}} — not narrowed by your other filters.", {
+                      when: ` ${new Date(vendorInventory.at).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" })}`,
+                    })
+                  : undefined}
+              />
+              {/* HIDE STAFFING AGENCIES — the opt-in decline of the disclosed
+                  agency inventory (2026-08-31 charter: agencies are carried and
+                  badged, never quietly dropped). Same checkbox idiom as "States
+                  pay": a strict boolean the board takes literally, so the box
+                  and the request cannot disagree. Every row has a verdict (the
+                  flag rides the catalog with a false default), so unlike the
+                  pay and mode scalpels this hides nothing it cannot see. */}
+              <label
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-background text-sm whitespace-nowrap text-muted-foreground cursor-pointer"
+                title={t("jobsPage.hideAgenciesTip", "Hide postings from staffing and recruiting agencies. Their cards carry a “Staffing agency” badge; this takes them off the page entirely. Off by default — agency openings are real openings.")}
+              >
+                <input
+                  type="checkbox"
+                  checked={hideAgencies}
+                  onChange={(e) => setHideAgencies(e.target.checked)}
+                  className="accent-[hsl(var(--primary))]"
+                />
+                {t("jobsPage.hideAgencies", "Hide staffing agencies")}
+              </label>
+              {/* Employment type: same toggle-list contract as work mode — a
+                  select can hold one value, and "full-time or contract" is an
+                  ordinary question. Employer-stated only (nine vendors carry a
+                  structured field); unstated postings are excluded while active,
+                  with the coverage disclosure saying how many that hides. */}
+              <div
+                role="group"
+                aria-label={t("jobsPage.employmentType.label", "Employment type")}
+                className="inline-flex items-center gap-1 rounded-lg border border-border bg-background p-1"
+              >
+                {EMPLOYMENT_TYPE_KEYS.map((et) => {
+                  const on = employmentType.split(",").includes(et);
+                  return (
+                    <button
+                      key={et}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setEmploymentType((prev) => {
+                        // Canonical order at composition time, normalizeModes'
+                        // rule — appending made click order name the saved
+                        // search (see EMPLOYMENT_TYPE_KEYS).
+                        const parts = prev.split(",").filter(Boolean);
+                        const next = parts.includes(et) ? parts.filter((x) => x !== et) : [...parts, et];
+                        return EMPLOYMENT_TYPE_KEYS.filter((k) => next.includes(k)).join(",");
+                      })}
+                      className={`px-2.5 py-1 rounded-md text-sm transition-colors ${
+                        on
+                          ? "bg-primary text-primary-foreground font-medium"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {t(`jobsPage.employmentType.${et}`, EMPLOYMENT_TYPE_FALLBACK[et])}
+                    </button>
+                  );
+                })}
+              </div>
+              {canSaveSearch && filterPanelAlwaysOpen && (
+                <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => saveCurrentSearch()}>
+                  <BookmarkCheck className="w-3.5 h-3.5" />
+                  {t("jobsPage.saveSearch", "Save this search")}
+                </Button>
+              )}
+            </div>
           </div>
 
           {/* Active-filter chips: everything narrowing the results, one click
@@ -10942,45 +11115,6 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
 
           {/* Freshness + fit-ranking row */}
           <div className="flex flex-wrap items-center gap-2 mb-1.5 lg:mb-3 -mt-2">
-            {/* FIVE WINDOWS OUT OF THE THIRTY THE API TAKES, not two. The step
-                list is deliberately short — a chip row is not a slider — but it
-                now spans the whole serving window instead of stopping at a
-                week, which was the only reason "posted in the last fortnight"
-                required hand-editing the URL. */}
-            {/* ONE ROW ON A PHONE. Six date chips wrapped to two rows there;
-                they scroll sideways under the same edge mask as the badge strip
-                (display:contents from sm up, so the wide layout is unchanged). */}
-            <div className="basis-full min-w-0 flex flex-nowrap items-center gap-2 overflow-x-auto [mask-image:linear-gradient(to_right,black_92%,transparent)] sm:contents">
-            {([
-              ["", t("jobsPage.freshAll", "Any date")],
-              ["1", t("jobsPage.freshDay", "Today")],
-              ["3", t("jobsPage.fresh3", "Last 3 days")],
-              ["7", t("jobsPage.freshWeek", "This week")],
-              ["14", t("jobsPage.fresh14", "Last 2 weeks")],
-              ["30", t("jobsPage.fresh30", "Last 30 days")],
-            ] as const).map(([v, label]) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setFreshness(v)}
-                // The selected chip was distinguished by colour and weight
-                // only, so a screen reader read three identical buttons and
-                // could not tell which date window was applied.
-                aria-pressed={freshness === v}
-                title={v ? t("jobsPage.freshHint", "Counts company-stated posting dates only") : undefined}
-                className={`shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                  freshness === v ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-            </div>
-            {freshness && (
-              <span className="text-[11px] text-muted-foreground">
-                {t("jobsPage.freshHint", "Counts company-stated posting dates only")}
-              </span>
-            )}
             {/* S2: the board's breadth, visible — live per-category counts as
                 one-tap pills (facet data the dropdown was hiding). */}
             {/* COLLAPSED TO ONE ROW, NOT SCROLLED SIDEWAYS.
@@ -11050,7 +11184,9 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               const worthToggling = cats.length > 6;
               return (
             <>
-            <div className="basis-full min-w-0 w-full flex items-start gap-2">
+            {/* The counted field rail opens with the other filters (round 5): the
+                quick row's Field control answers the same question in one box. */}
+            <div className={`${filtersOpen ? "flex" : "hidden"} basis-full min-w-0 w-full items-start gap-2`} data-board-field-rail="">
               {/* SWIPE ON TOUCH, EXPANDER ON DESKTOP — the same split this
                   file already uses for the disclosure row above.
                   A sideways swipe is a real, discoverable gesture on a phone,
@@ -11082,7 +11218,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                       type="button"
                       onClick={() => setCategory(category === c ? "" : c)}
                       className={`inline-flex h-[30px] items-center gap-1.5 text-xs px-3 rounded-full border whitespace-nowrap transition-colors ${
-                        category === c ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"
+                        category === c ? "border-primary bg-primary-tint text-primary font-semibold shadow-highlight" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
                       }`}
                     >
                       <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentFor(c) }} />
@@ -11114,7 +11250,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 a different matcher than the list it serves, so it sends no
                 numbers for a text search, and the rail says so (L13-24). */}
             {facetWithheld && q.trim() && (
-              <p className="basis-full text-[11px] text-muted-foreground" data-facet-withheld="">
+              <p className={`${filtersOpen ? "" : "hidden"} basis-full text-[11px] text-muted-foreground`} data-facet-withheld="">
                 {t("jobsPage.facetWithheld", "No counts beside the fields for a text search: we would count them a different way from the list, so they would not match it.")}
               </p>
             )}
@@ -11152,7 +11288,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               onClick={() => setActivelyHiringOnly((v) => !v)}
               aria-pressed={activelyHiringOnly}
               className={`hidden lg:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                activelyHiringOnly ? "border-success bg-success/10 text-success font-semibold" : "border-border text-muted-foreground hover:text-foreground"
+                activelyHiringOnly ? "border-success bg-success/10 text-success font-semibold" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
               }`}
               // THE LABEL IS "ACTIVELY HIRING" AND, SINCE MIGRATION
               // 20260909227000, BOTH HALVES OF THE CLAIM ARE MEASURED. The
@@ -11182,7 +11318,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 onClick={() => setSavedOnly((v) => !v)}
                 aria-pressed={savedOnly}
                 className={`inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                  savedOnly ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"
+                  savedOnly ? "border-primary bg-primary-tint text-primary font-semibold shadow-highlight" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
                 }`}
                 title={t("jobsPage.savedViewTip", "Show only the postings you've saved to your application tracker. Like the hiring toggle beside it, it narrows the results already loaded on this page rather than re-searching the whole board.")}
               >
@@ -11196,7 +11332,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 onClick={() => setHideViewed((v) => !v)}
                 aria-pressed={hideViewed}
                 className={`inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                  hideViewed ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"
+                  hideViewed ? "border-primary bg-primary-tint text-primary font-semibold shadow-highlight" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
                 }`}
                 title={t("jobsPage.hideViewedTip", "Hide postings you have already opened. Which ones those are is remembered in this browser only — it is the same record that dims a visited posting's title — so clearing site data resets it. The posting you are reading now stays put.")}
               >
@@ -11209,7 +11345,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 onClick={() => setHideApplied((v) => !v)}
                 aria-pressed={hideApplied}
                 className={`inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                  hideApplied ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:text-foreground"
+                  hideApplied ? "border-primary bg-primary-tint text-primary font-semibold shadow-highlight" : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground"
                 }`}
                 title={t("jobsPage.hideAppliedTip", "Hide postings your application tracker already records an application for — the same rows that wear the “Applied” check.")}
               >
@@ -11832,7 +11968,15 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               the same server parsers as the scanner) and the board re-ranks
               itself instantly; the full scan stays one link away. Shown only to
               visitors we KNOW have no résumé yet. */}
-          {resumeAvailable !== true && !fitRanking && resumeDropPanel(resumeAvailable === null ? "hidden lg:flex invisible" : "hidden lg:flex")}
+          {/* (Round 5: the strip moved into the results, after the first three
+              postings, at every width; see mobileDropAt below.) */}
+          {/* Postings saved here while signed out: asked, never imported silently (review M2). */}
+          {session && (
+            <DeviceSavesPrompt
+              className="mb-3"
+              onMoved={(ids) => setSavedIds((prev) => { const n = new Set(prev); ids.forEach((id) => n.add(id)); return n; })}
+            />
+          )}
 
           {/* Split-pane on lg+: list column left, detail column right. */}
           <div className={`lg:grid ${onCompanyPage && !detailJob ? "lg:grid-cols-[minmax(0,1fr)_380px]" : "lg:grid-cols-[minmax(0,46%)_minmax(0,54%)]"} lg:gap-6 lg:items-start`}>
@@ -12327,8 +12471,8 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 ) : (
                   <p className="text-foreground">
                     {deadLink.title
-                      ? t("jobsPage.deadLinkKnown", "“{{title}}”{{at}} is no longer live — it was filled or taken down.", { title: deadLink.title, at: deadLink.company ? ` ${t("jobsPage.deadLinkAt", "at")} ${deadLink.company}` : "" })
-                      : t("jobsPage.deadLinkUnknown", "The posting in that link is no longer live — it was filled or taken down.")}
+                      ? t("jobsPage.deadLinkKnown", "“{{title}}”{{at}} is no longer listed — the employer took it down or it closed.", { title: deadLink.title, at: deadLink.company ? ` ${t("jobsPage.deadLinkAt", "at")} ${deadLink.company}` : "" })
+                      : t("jobsPage.deadLinkUnknown", "The posting in that link is no longer listed — the employer took it down or it closed.")}
                   </p>
                 )}
                 <div className="mt-1 flex flex-wrap gap-3">
@@ -12365,6 +12509,12 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                 </div>
               </div>
             </div>
+          )}
+          {/* An empty result has no fourth posting to carry the résumé strip
+              (round 5 put it in the results), so it stands above the empty
+              state (or a failed list) instead: a visitor with no matches can still drop a résumé. */}
+          {!loading && jobs.length === 0 && resumeAvailable !== true && !fitRanking && (
+            <div className="mb-3">{resumeDropPanel(resumeAvailable === null ? "flex invisible" : "flex")}</div>
           )}
           {loading ? (
             // Skeleton cards: the page keeps its shape while the first load
@@ -12493,6 +12643,14 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     <Bell className="w-3.5 h-3.5" />
                     {t("jobsPage.zeroAlertCta", "Alert me when this exists")}
                   </Button>
+                  {/* Review H1: a signed-out alert is the no-account email,
+                      which cannot carry every filter; when one of those is on,
+                      the empty page may be its doing, and the alert may not. */}
+                  {!session && alertUncarried.length > 0 && (
+                    <p className="mt-2 text-xs text-muted-foreground" data-zero-alert-uncarried="">
+                      {t("jobsPage.zeroAlertUncarried", "This search may be empty because of {{filters}}, which an email alert can't include, so the alert may send roles this page leaves out.", { filters: alertUncarried.join(", ") })}
+                    </p>
+                  )}
                 </div>
               )}
             </div>
@@ -13151,8 +13309,14 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
                     {onCompanyPage && landerAbout && gi === 3 && (
                       <li className="lg:hidden"><CompanyLanderAccordion {...landerAbout} /></li>
                     )}
-                    {gi === mobileDropAt && resumeAvailable === false && !fitRanking && (
-                      <li className="lg:hidden">{resumeDropPanel("flex")}</li>
+                    {/* THE RÉSUMÉ STRIP IS ONE SLIM CARD IN THE RESULTS (round 5), at
+                        every width: above the list it pushed the first posting
+                        about 60px further down the first screen. While the
+                        board does not yet know whether a résumé exists, the
+                        slot is held invisibly, so the rows under it never move
+                        when the answer is "no résumé". */}
+                    {gi === mobileDropAt && resumeAvailable !== true && !fitRanking && (
+                      <li>{resumeDropPanel(resumeAvailable === null ? "flex invisible" : "flex")}</li>
                     )}
                     {gi === newSinceIndex && (
                       <li aria-hidden="true" className="flex items-center gap-3 py-1">
@@ -13811,7 +13975,7 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
               />
             </div>
           ) : (
-          <div className="hidden lg:block sticky top-[132px] max-h-[calc(100vh-9rem)] overflow-y-auto rounded-2xl border border-border bg-card min-w-0">
+          <div className="hidden lg:block sticky top-[132px] max-h-[calc(100vh-9rem)] overflow-y-auto rounded-xl border border-border bg-card shadow-lift min-w-0">
             {detailJob ? detailInner : (
               <div className="p-10 text-center text-sm text-muted-foreground">
                 {t("jobsPage.paneEmpty", "Select a posting — or use the ↑ ↓ keys to move through the list.")}
@@ -14254,30 +14418,39 @@ function JobsBoard({ boardId, curveMemo }: { boardId: string; curveMemo: CurveMe
         </div>
       )}
       {!session && (() => {
-        const qText = q.trim();
-        const one = (v: string, re: RegExp) => (re.test(v) ? v : undefined);
-        const companies = company ? company.split(",").map((c) => c.trim()).filter(Boolean) : [];
-        const params: JobAlertParams = {
-          q: qText || undefined,
-          category: category || undefined,
-          companies: companies.length ? companies : undefined,
-          country: one(country, /^[A-Za-z]{2}$/),
-          workMode: one(workMode, /^(remote|hybrid|onsite)$/),
-          location: location.trim() || undefined,
-        };
-        const label = landerCompany && landerCompanyName
-          ? t("jobAlerts.labelCompany", "jobs at {{company}}", { company: landerCompanyName })
-          : category
-            ? t("jobAlerts.labelField", "{{field}} jobs", { field: t(`jobsPage.categories.${category}`, category) })
-            : qText
-              ? t("jobAlerts.labelSearch", "“{{q}}” jobs", { q: qText.slice(0, 60) })
-              : t("jobAlerts.labelAll", "jobs");
+        const { params, label } = boardAlert();
         return (
           <div className="container mt-10">
             <JobAlertSignup params={params} label={label} page={typeof window === "undefined" ? "/jobs" : window.location.pathname} />
           </div>
         );
       })()}
+      {/* THE SAME ALERT, IN PLACE (growth round 4): what a signed-out Save
+          search, "Alert me" or Watch opens instead of the sign-in page. */}
+      {!session && (
+        <Dialog open={alertDialogOpen} onOpenChange={setAlertDialogOpen}>
+          {/* Named and described by the alert's own heading and lede, rendered
+              as the dialog's Title and Description (review L1); counted as
+              its own surface, "shown" when it opens (review L2). */}
+          <DialogContent className="max-w-lg p-0 overflow-hidden">
+            {(() => {
+              const { params, label } = boardAlert();
+              return (
+                <JobAlertSignup
+                  params={params}
+                  label={label}
+                  surface="dialog"
+                  inDialog={{ Heading: DialogTitle, Description: DialogDescription }}
+                  note={alertUncarried.length > 0
+                    ? t("jobsPage.alertCannotCarry", "This alert can't include: {{filters}}. It may email you roles this page leaves out.", { filters: alertUncarried.join(", ") })
+                    : undefined}
+                  page={typeof window === "undefined" ? "/jobs" : window.location.pathname}
+                />
+              );
+            })()}
+          </DialogContent>
+        </Dialog>
+      )}
       {/* CRAWL18B-4: the bake's posting-page and field links, drawn again for the rendered page. */}
       <BoardLanderLinks field={landerCategory ?? null} token={landerCompany && !landerCollision ? landerCompany : null} />
       {/* Older roles still open (31-90 days, its own list; never in the search above): job-board .112. */}

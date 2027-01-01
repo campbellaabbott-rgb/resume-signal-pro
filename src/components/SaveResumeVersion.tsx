@@ -98,7 +98,7 @@ export function SaveResumeVersion({
     <div className="rounded-2xl border border-border bg-card/60 p-4 mb-6">
       <p className="text-sm font-semibold text-foreground mb-0.5">{t("saveResume.saveTitle", "Save this résumé version")}</p>
       <p className="text-xs text-muted-foreground mb-3">
-        {t("saveResume.versionExplainer", "Stored in your account until you delete it — this is the only time we keep résumé content, and only because you asked. It powers fit scores on the openings you browse on the job board, automatic fit scores on tracked applications, and the which-version-lands-interviews view.")}
+        {t("saveResume.versionExplainer", "Stored in your account until you delete it, because you asked. It powers fit scores on the openings you browse on the job board, automatic fit scores on tracked applications, and the which-version-lands-interviews view. Every other copy of a résumé we keep, and for how long, is listed on our Trust page.")}
       </p>
       <div className="flex gap-2">
         {/* SH-07: the box was named only by an English hint that vanishes as

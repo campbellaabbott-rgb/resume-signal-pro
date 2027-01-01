@@ -1,0 +1,1941 @@
+{
+ "_about": "jobs.parklandcareers.com/api/mcp/jobs?tool=search_jobs&pageSize=100&page=1..3, read 2026-12-30T15:55:37Z (free-jobs round 3; raw in ~/.config/resumebooster/free-jobs-1229/raw/r3/hosp). Descriptions (300-char list snippets) are dropped: the reader stores none. getJob is tool=get_job&jobId=985502, read 2026-12-30T16:19:54Z (round 4), kept to its date fields: the list says 2026-11-30 (the read day minus 30) where the job was created 2026-10-30.",
+ "readAt": "2026-12-30T15:55:37Z",
+ "pages": [
+  {
+   "page": 1,
+   "pageSize": 100,
+   "totalCount": 212,
+   "results": [
+    {
+     "requisitionId": "991370",
+     "title": "Nurse Home Visitor - eMCAP",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Nurse-Home-Visitor---eMCAP_991370/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991907",
+     "title": "Advanced Practice Provider II - Emergency General Surgery",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-29",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Advanced-Practice-Provider-II---Emergency-General-Surgery_991907-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991519",
+     "title": "Respiratory Care Practitioner",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-29",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-LL-BLK-400/Respiratory-Care-Practitioner_991519/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991816",
+     "title": "Women's Health Educator",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-29",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/WISH-2nd-FLRBLK-100/Women-s-Health-Educator_991816/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991685",
+     "title": "Senior Registered Nurse - General Medicine Acute Care",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-29",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-12th-FLR-BLK-600/Senior-Registered-Nurse---General-Medicine-Acute-Care_991685/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991906",
+     "title": "Advanced Practice Provider II - Inpatient Podiatry",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-29",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Advanced-Practice-Provider-II---Emergency-General-Surgery_991906/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991078",
+     "title": "Environmental Services Technician - PRN",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-29",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Environmental-Services-Technician---PRN_991078/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990749",
+     "title": "Licensed Vocational Nurse - Correctional Health",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-29",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Jail-South-Tower/Licensed-Vocational-Nurse---Correctional-Health_990749/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990109",
+     "title": "Patient Care Assistant - General Medicine",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-29",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-12th-FLR-BLK-600/Patient-Care-Assistant---General-Medicine_990109/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989979",
+     "title": "Senior Registered Nurse - PCIM Clinic",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-29",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center/Senior-Registered-Nurse---PCIM-Clinic_989979-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991840",
+     "title": "Vice President - Correctional Health Clinical Operations",
+     "department": "General Healthcare",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-28",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Jail-Administration/Vice-President---Correctional-Health-Clinical-Operations_991840-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991758",
+     "title": "Contract Management Analyst - PCHP",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-28",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird-Towers-4th-FLR/Contract-Management-Analyst---PCHP_991758/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991860",
+     "title": "Referral and Care Coordinator",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-28",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Ron-J-Anderson-Clinic-Buildin/Referral-and-Care-Coordinator_991860/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991772",
+     "title": "Registered Nurse BioTel - Tele Health",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-28",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Registered-Nurse---Tele-Health_991772/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991294",
+     "title": "Senior Supply Chain Logistics Technician",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-28",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Esperanza-Health-Center/Senior-Supply-Chain-Logistics-Technician_991294/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990479",
+     "title": "Contact Center Specialist- Part Time",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-28",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-LL-BLK-400/Contact-Center-Specialist--Part-Time_990479/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991335",
+     "title": "Health Unit Coordinator - Medicine Specialties",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-28",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-14th-FLR-BLK-400/Health-Unit-Coordinator---Medicine-Specialties_991335/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989140",
+     "title": "Lactation Consultant",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-28",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg-8th-Floor/Lactation-Consultant_989140/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988959",
+     "title": "Licensed Vocational Nurse - Acute Response - Bachman",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-28",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/ARC-Bachman/Licensed-Vocational-Nurse---Acute-Response---Bachman_988959-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991636",
+     "title": "Psychiatric Technician - Inpatient Psychiatry",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-23",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/NPH-17th-Floor/Psychiatric-Technician---Inpatient-Psychiatry_991636/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991728",
+     "title": "Psychiatric Technician - Psychiatric Emergency Department",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-23",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Psychiatric-Technician---Psychiatric-Emergency-Department_991728/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991776",
+     "title": "Pharmacy Technician",
+     "department": "Pharmacy",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-23",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Hatcher-Station-Health-Center/Pharmacy-Technician_991776/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991751",
+     "title": "Advanced Practice Provider II - Hospitalist",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-23",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Advanced-Practice-Provider-II---Hospitalist_991751/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991821",
+     "title": "Senior Registered Nurse - Oncology Infusion Services",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-23",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center-3rd-Floor/Senior-Registered-Nurse---Oncology-Infusion-Services_991821/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991452",
+     "title": "Cardiac Catheterization/Electrophysiology Technologist",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-23",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-2nd-FLR-BLK-400/Cardiac-Catheterization-Electrophysiology-Technologist_991452/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989244",
+     "title": "Medical Assistant",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-23",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center-4th-Floor/Medical-Assistant_989244/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991420",
+     "title": "Cytotechnologist",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-22",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Cytotechnologist_991420/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991822",
+     "title": "Financial Counselor",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-22",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Financial-Counselor_991822/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991837",
+     "title": "Financial Counselor",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-22",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Financial-Counselor_991837/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991083",
+     "title": "Clinical Aide - Operating Room",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-22",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-3rd-FLR-BLK-400/Clinical-Aide---Operating-Room_991083/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990838",
+     "title": "Senior Registered Nurse Clinician - Labor and Delivery - Maternal Health",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-22",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-3rd-FLR-BLK-300/Senior-Registered-Nurse-Clinician---Maternal-Health_990838/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988357",
+     "title": "Senior Medical Staff Coordinator",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-22",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-Support-Serv-Bldg-A/Senior-Medical-Staff-Coordinator_988357-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991581",
+     "title": "Community Health Worker",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-21",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/8435-Stemmons-Bldg/Community-Health-Worker_991581/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991442",
+     "title": "Pharmacist PRN",
+     "department": "Pharmacy",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-21",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/RJA-Clinic-1st-FLR-BLK-700/Pharmacist-PRN_991442/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991761",
+     "title": "Medical Practice Assistant",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-21",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center-3rd-Floor/Medical-Practice-Assistant_991761/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989254",
+     "title": "Wound Care Technician - Burn Acute Care Unit",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-21",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-6th-FLR-BLK-600/Wound-Care-Technician---Burn-Acute-Care-Unit_989254/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988568",
+     "title": "Senior Registered Nurse - Emergency Department",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-21",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Senior-Registered-Nurse---Emergency-Department_988568/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991794",
+     "title": "Social Worker (LCSW)",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-18",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Social-Worker--LCSW-_991794/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990399",
+     "title": "Neurodiagnostic Technologist - PRN",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-18",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/RJA-Clinic-5th-FLR-BLK-800/Neurodiagnostic-Technologist---PRN_990399/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991628",
+     "title": "Senior Registered Nurse - Acute Care",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-18",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-12th-FLR-BLK-600/Senior-Registered-Nurse---Acute-Care_991628/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988888",
+     "title": "Environmental Services Technician",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-17",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Environmental-Services-Technician_988888/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991785",
+     "title": "Financial Counselor",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-17",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/WISH-Clinic-Building/Financial-Counselor_991785/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991497",
+     "title": "EMT Paramedic - BioTel Specialist",
+     "department": "Operations",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-17",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/EMS-Clini-Practice-BioTel-Spec_991497/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991579",
+     "title": "Senior Registered Nurse - General Medicine Acute Care",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-16",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Acute-Care-Hospital-Tower/Senior-Registered-Nurse---General-Medicine-Acute-Care_991579/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991517",
+     "title": "Respiratory Care Practitioner",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-16",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-LL-BLK-400/Respiratory-Care-Practitioner_991517-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991577",
+     "title": "Financial Counselor",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-16",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/WISH-2nd-FLRBLK-100/Financial-Counselor_991577-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991617",
+     "title": "Registered Nurse - Care Coordinator - Care Management",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-16",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Registered-Nurse---Care-Coordinator---Care-Management_991617/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991604",
+     "title": "Senior Registered Nurse - Medicine Progressive Care Unit",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-16",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-5th-FLR-BLK-600/Senior-Registered-Nurse---Medicine-Progressive-Care-Unit_991604/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990495",
+     "title": "Special Investigations Unit Manager - PCHP",
+     "department": "Legal & Compliance",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-16",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird/Special-Investigations-Unit-Manager-PCHP_990495/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991730",
+     "title": "Senior Registered Nurse - Cath/Electrophysiology Lab - PRN",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-15",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---2nd-Floor/Senior-Registered-Nurse---Cath-Electrophysiology-Lab---PRN_991730/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991405",
+     "title": "Referral and Care Coordinator PRN",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-14",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Acute-Care-Hospital-Tower/Referral-and-Care-Coordinator-PRN_991405/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991659",
+     "title": "Senior Registered Nurse - Psychiatry Clinic",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-14",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center-4th-Floor/Senior-Registered-Nurse---Transcranial-Magnetic-Stimulation-Electrical-Convulsive-Therapy-Addictions-Clinic_991659/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991454",
+     "title": "High School Intern Summer 2027 PRN",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-14",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center-5th-Floor/High-School-Intern-Summer-2027-PRN_991454/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991453",
+     "title": "College Intern Summer 2027 PRN",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-14",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center-5th-Floor/College-Intern-Summer-2027-PRN_991453/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989985",
+     "title": "Medical Assistant - Correctional Health",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-11",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Jail-West-Tower/Medical-Assistant---Correctional-Health_989985-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990725",
+     "title": "Respiratory Care Extern",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-11",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-LL-BLK-300/Respiratory-Care-Extern_990725/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991303",
+     "title": "Biotel Paramedic Coordinator - PRN",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-11",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Biotel-Paramedic-Coordinator---PRN_991303/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991319",
+     "title": "Mental Health Counselor- HOMES - experience with the community/shelter population needed",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-11",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center/Mental-Health-Counselor--HOMES---experience-with-the-community-shelter-population-needed_991319/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991716",
+     "title": "Financial Counselor",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-11",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Tower-Garage-Retail-Space/Financial-Counselor_991716/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991457",
+     "title": "Financial Counselor",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-11",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Irving-Health-Care-Ctr/Financial-Counselor_991457/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991121",
+     "title": "Senior Registered Nurse - Global Diabetes",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-11",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center/Senior-Registered-Nurse---Global-Diabetes_991121/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991504",
+     "title": "Enrollment Analyst - Parkland Community Health Plan",
+     "department": "Operations",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-10",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird-Towers-4th-FLR/Enrollment-Analyst---Parkland-Community-Health-Plan_991504/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989075",
+     "title": "Registered Nurse - Emergency Department",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-10",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Registered-Nurse---Emergency-Department_989075/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991654",
+     "title": "Advanced Practice Provider II - Cardiology",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-10",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/RJA-Clinic-1st-FLR-BLK-700/Advanced-Practice-Provider-II---Cardiology_991654/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988473",
+     "title": "Senior Registered Nurse - Oncology Infusion Services",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-10",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center-3rd-Floor/Senior-Registered-Nurse---Oncology-Infusion-Services_988473/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990085",
+     "title": "Medical Assistant - Correctional Health",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-10",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Jail-Main-Clinic/Medical-Assistant---Correctional-Health_990085/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991048",
+     "title": "Coding Specialist III",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-09",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center/Coding-Specialist-III_991048-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990464",
+     "title": "Senior Registered Nurse - GYN Oncology",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-09",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-7th-FLR-BLK-100/Senior-Registered-Nurse---Oncology_990464/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991715",
+     "title": "Financial Counselor - PRN",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-09",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Financial-Counselor---PRN_991715-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990941",
+     "title": "Patient Access Services Emergency Department Specialist",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-09",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Patient-Access-Services-Emergency-Department-Specialist_990941/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991411",
+     "title": "Senior Medical Practice Assistant",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-09",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Grand-Prairie-Health-Center/Senior-Medical-Practice-Assistant_991411/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991039",
+     "title": "Patient Access Services Emergency Department Specialist",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-09",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Patient-Access-Services-Emergency-Department-Specialist_991039/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990753",
+     "title": "Unit Technician - Maple Women's Health Center",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-09",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Maple-Plaza-Womens-Hlth-Ctr/Unit-Technician---Maple-Women-s-Health-Center_990753-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990258",
+     "title": "Certified Registered Nurse Anesthetist",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-09",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-3rd-FLR-BLK-400/Certified-Registered-Nurse-Anesthetist_990258/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991416",
+     "title": "Interventional Rad Tech",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Interventional-Rad-Tech_991416/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990996",
+     "title": "Advanced Practice Provider II - Correctional Health",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Lew-Sterrett-Jail/Advanced-Practice-Provider-II---Correctional-Health_990996/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991601",
+     "title": "Registered Nurse - Medicine Progressive Care Unit",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-5th-FLR-BLK-600/Registered-Nurse---Medicine-Progressive-Care-Unit_991601/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991129",
+     "title": "Senior Registered Nurse- Vascular Access",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---7th-Floor/Senior-Registered-Nurse--Vascular-Access_991129-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991550",
+     "title": "Registered Nurse - Care Coordinator - Care Management",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Registered-Nurse---Care-Coordinator---Care-Management_991550/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991545",
+     "title": "Occupational Therapist - CV Roman Health Center",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/COPC-CV-Roman-Health-Center/Occupational-Therapist---CV-Roman-Health-Center_991545/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990822",
+     "title": "Pharmacy Technician - Southeast Clinic Pharmacy",
+     "department": "Pharmacy",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Southeast-Dallas-Health-Ctr/Pharmacy-Technician_990822/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991537",
+     "title": "Senior Registered Nurse - Psych Services",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Sr-RN---Psych-Srvs_991537/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991532",
+     "title": "Inpatient Rehabilitation Coordinator",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-17th-FLR-BLK-600/Inpatient-Rehabilitation-Coordinator_991532/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991052",
+     "title": "Advanced Practice Provider I - Hospitalist",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Advanced-Practice-Provider-I---Hospitalist_991052/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991055",
+     "title": "Dentist",
+     "department": "Physician",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/HOMES/Dentist_991055/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990855",
+     "title": "Staff Adult Physician - Family or Internal Medicine",
+     "department": "Physician",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Southeast-Dallas-Health-Ctr/Staff-Adult-Physician---Family-or-Internal-Medicine_990855-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990737",
+     "title": "Staff Physician - Family Practice",
+     "department": "Physician",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Esperanza-Health-Center/Staff-Physician---Family-Practice_990737/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990386",
+     "title": "Lead Staff Physician - Community Medicine",
+     "department": "Physician",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Vickery-Health-Ctr/Lead-Staff-Physician-Community-Medicine_990386/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990275",
+     "title": "Staff Adult Physician - Community Medicine",
+     "department": "Physician",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Bluitt-Flowers-HC/Staff-Adult-Physician-Comm-Med_990275/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990179",
+     "title": "Staff Geriatrician - Community Medicine",
+     "department": "Physician",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Southeast-Dallas-Health-Ctr/Staff-Geriatrician---Community-Medicine_990179/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "983470",
+     "title": "Staff Physician Internist - Hospital at Home",
+     "department": "Physician",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-08",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/HAH-Staff-Physician-Internist_983470/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990322",
+     "title": "Registered Nurse - General Medicine",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-04",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Acute-Care-Hospital-Tower/Registered-Nurse---General-Medicine_990322/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991493",
+     "title": "Advanced Practice Maternal Fetal Medicine Sonographer",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-04",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/WISH-4th-FLR-BLK-100/Advanced-Practice-Maternal-Fetal-Medicine-Sonographer_991493/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991273",
+     "title": "BioTel Paramedic Coordinator - PRN",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-04",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/BioTel-Paramedic-Coordinator---PRN_991273/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991274",
+     "title": "BioTel Paramedic Coordinator - PRN",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-04",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/BioTel-Paramedic-Coordinator---PRN_991274/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991588",
+     "title": "Senior Registered Nurse - Surgical Progressive Care Unit",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-04",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Senior-Registered-Nurse---Surgical-Progressive-Care-Unit_991588-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991539",
+     "title": "Financial Counselor",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-03",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Tower-Garage-Retail-Space/Financial-Counselor_991539/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991327",
+     "title": "Senior Registered Nurse - Labor & Delivery Triage",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-03",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-3rd-FLR-BLK-400/Senior-Registered-Nurse---Labor---Delivery-Triage_991327-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991326",
+     "title": "Senior Registered Nurse - Labor & Delivery Triage",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-03",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-3rd-FLR-BLK-400/Senior-Registered-Nurse---Labor---Delivery-Triage_991326/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991325",
+     "title": "Senior Registered Nurse - Labor & Delivery Triage",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-03",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-3rd-FLR-BLK-400/Senior-Registered-Nurse---Labor---Delivery-Triage_991325/apply/autofillWithResume"
+    }
+   ]
+  },
+  {
+   "page": 2,
+   "pageSize": 100,
+   "totalCount": 212,
+   "results": [
+    {
+     "requisitionId": "991331",
+     "title": "Poison Information Specialist - North Texas Poison Center",
+     "department": "Operations",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-03",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Logistics-2nd-FLR-BLK-900/Poison-Information-Specialist---North-Texas-Poison-Center_991331/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991147",
+     "title": "Occupational Therapist - PRN - Outpatient Clinic",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-01",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center/Occupational-Therapist---PRN---Outpatient-Clinic_991147/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989870",
+     "title": "Registered Nurse- 8 General Medicine - PRN",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-12-01",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Acute-Care-Hospital-Tower/Registered-Nurse--8-General-Medicine---PRN_989870/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991031",
+     "title": "Dental Assistant - Esperanza Health Center",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-12-01",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Esperanza-Health-Center/Dental-Assistant--Esperanza-Health-Center_991031/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991465",
+     "title": "Medical Practice Assistant - Infusion Therapy",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center-3rd-Floor/Medical-Practice-Assistant---Infusion-Therapy_991465/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991298",
+     "title": "Medical Practice Assistant - PRN - Renal Services Group",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/RJA-Clinic-5th-FLR-BLK-700/Medical-Practice-Assistant---PRN---Renal-Services-Group_991298/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991322",
+     "title": "Manager Diagnostic Services",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---2nd-Floor/Manager-Diagnostic-Services_991322-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990975",
+     "title": "Food Service Associate",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Food-Service-Associate_990975/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991285",
+     "title": "Information Technology Application Senior Coding/Professional Billing Experience Preferred",
+     "department": "IT",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/8435-Stemmons-Bldg/Information-Technology-Application-Senior-Coding-Professional-Billing-Experience-Preferred_991285/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990113",
+     "title": "Senior Registered Nurse - Acute Care",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-13th-FLR-BLK-600/Senior-Registered-Nurse---Hospitalist-B---Acute-Care_990113/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990937",
+     "title": "Sonographer - OB/GYN Clinic",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/WISH-4th-FLR-BLK-100/Sonographer---OB-GYN-Clinic_990937/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990270",
+     "title": "Advanced Practice Provider II - Burns",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Advanced-Practice-Provider-II---Burns_990270-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991173",
+     "title": "Senior Registered Nurse Labor & Delivery",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-3rd-FLR-BLK-400/Senior-Registered-Nurse-Labor---Delivery_991173/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990960",
+     "title": "ACA Claims Resolution Specialist - PCHP",
+     "department": "Operations",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird-Towers-4th-FLR/ACA-Claims-Resolution-Specialist---PCHP_990960/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991184",
+     "title": "Senior Collector",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/8435-Stemmons-Bldg/Senior-Collector_991184/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991123",
+     "title": "Advanced Practice Provider I - Inpatient Palliative Care",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-14th-FLR-BLK-600/Advanced-Practice-Provider-I---Inpatient-Palliative-Care_991123/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991116",
+     "title": "Pharmacy Technician",
+     "department": "Pharmacy",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Pharmacy-Technician_991116/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991089",
+     "title": "Senior Registered Nurse - Trauma Clinician",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Senior-Registered-Nurse---Trauma-Clinician_991089/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991148",
+     "title": "Manager, Environmental Services",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center-5th-Floor/Manager--Environmental-Services_991148/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990982",
+     "title": "Senior Maintenance Mechanic",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Senior-Maintenance-Mechanic_990982/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990726",
+     "title": "Orthotics and Prosthetics Technician",
+     "department": "Clinical Support",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center/Orthotics-and-Prosthetics-Technician_990726/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991159",
+     "title": "Senior Registered Nurse - Surgical Progressive Care Unit",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-16th-FLR-BLK-400/Senior-Registered-Nurse---Surgical-Progressive-Care-Unit_991159/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991035",
+     "title": "Advanced Practice Provider I - Inpatient Podiatry",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Advanced-Practice-Provider-I---Inpatient-Podiatry_991035/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990857",
+     "title": "ACA Communications Specialist - PCHP",
+     "department": "General Healthcare",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird-Towers-4th-FLR/ACA-Communications-Specialist---PCHP_990857/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991113",
+     "title": "Peer Recovery Navigator",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center/Peer-Recovery-Navigator_991113/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991018",
+     "title": "Occupational Therapist - PRN- Inpatient Rehabilitation",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-17th-FLR-BLK-600/Occupational-Therapist---PRN--Inpatient-Rehabilitation_991018/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990330",
+     "title": "Police Officer",
+     "department": "Public Safety",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Police-Officer_990330/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991118",
+     "title": "Peer Recovery Navigator",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-LL-BLK-400/Peer-Recovery-Navigator--2p-10-_991118-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990991",
+     "title": "Associate Medical Director - Health Plan",
+     "department": "Physician",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird-Towers-4th-FLR/Associate-Medical-Director---Health-Plan_990991/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990517",
+     "title": "Senior Registered Nurse - Operating Room",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-3rd-FLR-BLK-400/Senior-Registered-Nurse---Operating-Room_990517/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990956",
+     "title": "Women's Health Educator - Hatcher Women's Health Center",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Hatcher-Station-Health-Center/Women-s-Health-Educator--Hatcher-Women-s-Health-Center_990956/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "991030",
+     "title": "Senior Registered Nurse - Gastroenterology Lab",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---2nd-Floor/Senior-Registered-Nurse---Gastroenterology-Lab_991030-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990969",
+     "title": "Nurse Home Visitor - Nurse Family Partnership",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Empire-Center-11th-FLR/Nurse-Home-Visitor---Nurse-Family-Partnership_990969/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990852",
+     "title": "Senior Registered Nurse - Trauma Clinician",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Senior-Registered-Nurse---Trauma-Clinician_990852/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990840",
+     "title": "Advanced Practice Provider - Correctional Health - PRN",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Jail-West-Tower/Advanced-Practice-Provider---Correctional---PRN_990840/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990841",
+     "title": "Advanced Practice Provider II - Correctional Health",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Jail-West-Tower/Advanced-Practice-Provider-II---Correctional-Health_990841/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990755",
+     "title": "Senior Registered Nurse - Hospital at Home",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Acute-Care-Hospital-Tower/Senior-Registered-Nurse---Hospital-at-Home_990755-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990520",
+     "title": "Registered Nurse - Acute Care - Central Staffing Office",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/RN-PRN-12-Acute-Care-CSO_990520/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989966",
+     "title": "Computed Tomography Scan Technologist PRN",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---2nd-Floor/Computed-Tomography-Scan-Technologist-PRN_989966/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990942",
+     "title": "Registered Nurse - Care Coordinator - Care Management",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Registered-Nurse---Care-Coordinator---Care-Management_990942/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990802",
+     "title": "Certified Registered Nurse Anesthetist",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---3rd-Floor/Certified-Registered-Nurse-Anesthetist_990802/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990795",
+     "title": "Project Engineer - Plan Design",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Logistics-Building/Project-Engineer-Plan-Design_990795/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990858",
+     "title": "ACA Clinical Pharmacist -  PCHP",
+     "department": "Pharmacy",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird-Towers-4th-FLR/ACA-Clinical-Pharmacist-PCHP_990858-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990866",
+     "title": "Director, Compensation",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center-5th-Floor/Director-Compensation_990866/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990648",
+     "title": "Nurse Manager - Gynecology Clinic",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/WISH-Clinic-Building/Nurse-Manager---Gynecology-Clinic_990648/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990528",
+     "title": "Pharmacist - Inpatient Critical Care",
+     "department": "Pharmacy",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---2nd-Floor/Inpatient-Pharmacist---Day-Shift_990528-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990770",
+     "title": "Advanced Practice Provider I - Neuro Critical Care",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-15th-FLR-BLK-400/Adv-Practice-Provider-I---ACLS_990770-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990603",
+     "title": "Biomedical Equipment Technician",
+     "department": "General Healthcare",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-LL-BLK-600/Biomedical-Equipment-Technician_990603/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990324",
+     "title": "Senior Maintenance Mechanic",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-LL-BLK-400/Senior-Maintenance-Mechanic_990324-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990788",
+     "title": "ACA Compliance Program Manager - PCHP",
+     "department": "Legal & Compliance",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird-Towers-4th-FLR/ACA-Compliance-Program-Manager-PCHP_990788/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990786",
+     "title": "Senior ACA Compliance Analyst - PCHP",
+     "department": "Legal & Compliance",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird-Towers-4th-FLR/ACA-Senior-Compliance-Analyst-PCHP_990786/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990368",
+     "title": "Senior Registered Nurse - Psych Services",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Senior-Registered-Nurse---Psych-Services_990368/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990448",
+     "title": "Senior Registered Nurse - Emergency",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Senior-Registered-Nurse---Emergency_990448/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990592",
+     "title": "Mammo Tech/Patient Navigator",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center/Mammo-Tech-Patient-Navigator_990592/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989959",
+     "title": "CT Scan Technologist",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---2nd-Floor/CT-Scan-Technologist_989959/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990470",
+     "title": "Cardiac Catheterization/Electrophysiology  Technologist - PRN",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---2nd-Floor/Cardiac-Cath-Ep-Tech-PRN_990470/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990558",
+     "title": "Senior Registered Nurse - Trauma Clinician",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Senior-Registered-Nurse---Trauma-Clinician_990558/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990618",
+     "title": "Lead Environmental Services Technician",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Lead-Environmental-Services-Technician_990618/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990500",
+     "title": "Registered Nurse - Diabetes Care & Education Specialist (CDCES)",
+     "department": "Operations",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center/Diabetes-Care---Education-Specialist--CDCES-_990500/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "985502",
+     "title": "HIM Coding Editor Specialist I",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Virtual-Employee/HIM-Coding-Editor-Specialist-I_985502/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990507",
+     "title": "Senior Registered Nurse - Burn Intensive Care Unit",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---6th-Floor/Senior-Registered-Nurse---Burn-Intensive-Care-Unit_990507/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989970",
+     "title": "Financial Counselor - PRN",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Registration-and-Financial-Counselor-PRN_989970/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990337",
+     "title": "Senior Director - Marketing - PCHP",
+     "department": "General Healthcare",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird-Towers-4th-FLR/Sr-Dir--Marketing-PCHP_990337/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990346",
+     "title": "Senior Registered Nurse - Medicine ICU",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-15th-FLR-BLK-600/Senior-Registered-Nurse---Medicine-ICU_990346/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990079",
+     "title": "Radiologic Technologist",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---2nd-Floor/Radiologic-Technologist_990079-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990323",
+     "title": "Coding Specialist II",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Virtual-Employee/Coding-Specialist-II_990323/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989776",
+     "title": "Advanced Practice Provider II - Correctional Health",
+     "department": "Advanced Practice",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Jail-South-Tower/Advanced-Practice-Provider-II---Correction-Health_989776/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990191",
+     "title": "Maintenance Mechanic",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-LL-BLK-400/Maintenance-Mechanic_990191-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990199",
+     "title": "ACA Product Director - PCHP",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird-Towers-4th-FLR/ACA-Product-Director-PCHP_990199/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990089",
+     "title": "Medical Technologist - Transfusion",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Medical-Technologist_990089/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989392",
+     "title": "Senior Collector",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/8435-Stemmons-Bldg/Senior-Collector_989392/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989863",
+     "title": "Senior Registered Nurse - Medical Surgical",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-14th-FLR-BLK-400/Senior-Registered-Nurse---Medical-Surgical_989863/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989658",
+     "title": "Registered Nurse - Care Coordinator - Care Management",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Registered-Nurse---Care-Coordinator---Care-Management_989658/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "990020",
+     "title": "Coding Specialist II",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Virtual-Employee/Coding-Specialist-II_990020-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989931",
+     "title": "Senior Registered Nurse - Acute Care",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg-8th-Floor/Senior-Registered-Nurse---Acute-Care_989931/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989954",
+     "title": "CT Scan Tech",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---2nd-Floor/CT-Scan-Tech_989954/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "985934",
+     "title": "Police Dispatcher",
+     "department": "Public Safety",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Logistics-Building/Police-Dispatcher_985934/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "987127",
+     "title": "Physical Therapist-PRN- Acute Care",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-LL-BLK-400/Physical-Therapist-PRN--Acute-Care_987127/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989365",
+     "title": "Manager, Ultrasound - OB Clinic",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/WISH-4th-FLR-BLK-100/Manager--Ultrasound_989365/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989672",
+     "title": "IT Solution Architect - PCHP",
+     "department": "IT",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird-Towers-4th-FLR/IT-Solution-Architect---PCHP_989672/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989806",
+     "title": "Registered Nurse Acute Care -8 Medical Surgical",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg-8th-Floor/Registered-Nurse-Acute-Care_989806/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989554",
+     "title": "Nurse Manager - Labor and Delivery",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---3rd-Floor/Nurse-Manager---Labor-and-Delivery_989554/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989256",
+     "title": "Social Worker (LCSW) - PRN",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-17th-FLR-BLK-600/Social-Worker--LCSW----PRN_989256/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989219",
+     "title": "Associate General Counsel",
+     "department": "Legal & Compliance",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/8435-Stemmons-Bldg/Associate-General-Counsel_989219/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "989073",
+     "title": "Clinical Pharmacy Specialist - Renal Services Outpatient",
+     "department": "Pharmacy",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/RJA-Clinic-5th-FLR-BLK-700/Clinical-Pharmacy-Specialist-Renal-Services-Outpatient_989073/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988933",
+     "title": "Speech Language Pathologist- PRN- Acute Care",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-LL-BLK-400/Speech-Lang-Pathologist-PRN--Acute-Care_988933/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988423",
+     "title": "Food Service Associate",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Food-Service-Associate_988423/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988151",
+     "title": "Radiologic Technologist",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---2nd-Floor/Radiologic-Technologist_988151/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988799",
+     "title": "Senior Registered Nurse - Oncology",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-14th-FLR-BLK-400/Senior-Registered-Nurse---Oncology_988799/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988265",
+     "title": "Clinical Special Investigations Unit Investigator - Health Plan",
+     "department": "Legal & Compliance",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird-Towers-4th-FLR/Clinical-Special-Investigations-Unit-Investigator--Health-Plan_988265/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988567",
+     "title": "Physical Therapist  - Inpatient Rehabilitation - PRN",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-17th-FLR-BLK-600/Physical-Therapist-PRN--Inpatient-Rehabilitation_988567/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988071",
+     "title": "HIM Clinical Documentation Integrity Specialist",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Remote---Texas/HIM-CDI-Specialist-I_988071/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988329",
+     "title": "Physical Therapist - PRN - CV Roman Health Center",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/COPC-CV-Roman/Physical-Therapist-PRN--CV-Roman-Health-Center_988329/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988345",
+     "title": "Senior Associate Food Services",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Senior-Associate-Food-Services_988345/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988185",
+     "title": "Manager, Spiritual Care Education",
+     "department": "Allied Health",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---1st-Flr/Manager--Spiritual-Care-Education_988185/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988266",
+     "title": "Associate General Counsel",
+     "department": "Legal & Compliance",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/8435-Stemmons-Bldg/Associate-General-Counsel_988266/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "988154",
+     "title": "Lactation Consultant",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg-8th-Floor/Lactation-Consultant_988154/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "987792",
+     "title": "Senior Registered Nurse - Medicine Surgery",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Acute-Care-Hospital-Tower/Senior-Registered-Nurse---Medicine-Surgery_987792/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "987786",
+     "title": "Senior Registered Nurse - Medicine Surgery",
+     "department": "Nursing",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Acute-Care-Hospital-Tower/Senior-Registered-Nurse---Medicine-Surgery_987786/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "987649",
+     "title": "Senior Patient Safety Risk Manager",
+     "department": "Quality & Process Improvement",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-Support-Serv-Bldg-A/Senior-Patient-Safety-Risk-Manager_987649-1/apply/autofillWithResume"
+    }
+   ]
+  },
+  {
+   "page": 3,
+   "pageSize": 100,
+   "totalCount": 212,
+   "results": [
+    {
+     "requisitionId": "987101",
+     "title": "Radiologic Technologist - OR",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Parkland-3rd-FLR-BLK-400/Radiologic-Technologist_987101/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "987161",
+     "title": "Treasury Director",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/8435-Stemmons-Bldg/Treasury-Director_987161/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "987178",
+     "title": "Clinical Pharmacy Specialist - Hospital at Home",
+     "department": "Pharmacy",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Clinical-Pharmacy-Specialist-Hospital-at-Home_987178/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "987164",
+     "title": "Senior Buyer",
+     "department": "Non-Clinical",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/8435-Stemmons-Bldg/Senior-Buyer_987164/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "986978",
+     "title": "Multi Modality Technologist PRN",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Part Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center/Multi-Modality-Technologist-PRN_986978-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "985701",
+     "title": "Investment Program Manager",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/8435-Stemmons-Bldg/Investment-Program-Manager_985701/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "987097",
+     "title": "Revenue Integrity Technician",
+     "department": "Corporate and Professional ",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Mockingbird-Towers-11th-FLR/Revenue-Integrity-Tech_987097/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "986404",
+     "title": "Radiologic Technologist",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---2nd-Floor/Radiologic-Technologist_986404/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "986434",
+     "title": "Medical Director - Correctional Health",
+     "department": "Physician",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Jail-Main-Clinic/Medical-Director---Correctional-Health_986434/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "985986",
+     "title": "Clinical Pharmacy Specialist - Diabetes",
+     "department": "Pharmacy",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/New-Parkland-Hospital/Clinical-Pharmacy-Specialist_985986/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "985536",
+     "title": "Clinical Pharmacy Specialist - Hematology/Oncology",
+     "department": "Pharmacy",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Main-Hospital-Bldg---2nd-Floor/Clinical-Pharmacy-Specialist_985536-1/apply/autofillWithResume"
+    },
+    {
+     "requisitionId": "996315",
+     "title": "Multi-Modality Technologist",
+     "department": "Radiology",
+     "location": "Dallas, TX, USA",
+     "employmentType": "Full Time",
+     "datePosted": "2026-11-30",
+     "applyUrl": "https://wd12.myworkdaysite.com/recruiting/parklandhospital/Parkland_Careers/job/Moody-Outpatient-Center/Multi-Modality-Tech_996315/apply/autofillWithResume"
+    }
+   ]
+  }
+ ],
+ "getJob": {
+  "requisitionId": "985502",
+  "datePosted": "2026-11-30T00:00:00.000Z",
+  "createdAt": "2026-10-30T00:00:00.000Z",
+  "updatedAt": "2026-12-30T06:07:20.992Z"
+ }
+}

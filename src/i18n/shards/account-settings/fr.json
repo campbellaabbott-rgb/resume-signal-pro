@@ -19,7 +19,7 @@
       "othersOpen": "Aller à E-mails et alertes"
     },
     "notif": {
-      "accountMail": "toujours envoyés, car chacun concerne votre compte ou une commande. Nous n'envoyons pas de newsletter.",
+      "accountMail": "toujours envoyés, car chacun concerne votre compte ou une commande. Tout autre e-mail, comme le pouls mensuel du marché ou une alerte emploi, est un e-mail que vous avez activé.",
       "accountMailLabel": "Connexion, reçus et vos achats",
       "agentSaveFailed": "Impossible d'enregistrer ce changement de votre e-mail du matin, il est donc revenu comme avant. Réessayez.",
       "blurbShort": "Chaque e-mail que nous pouvons vous envoyer, et où chacun s'active ou se coupe.",

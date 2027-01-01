@@ -6,6 +6,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { SCAN_RESULTS_WITHIN_SECONDS } from "@/config/scan-timing";
+import { REPORT_CACHE_DAYS } from "@/lib/resume-retention";
 import { SCAN_CHECKS, SCAN_CHECK_COUNT, type ScanCheck } from "@/config/scan-checks";
 
 /** How each check's cell looks; which checks there are is SCAN_CHECKS. */
@@ -133,7 +134,7 @@ export function HowItWorks() {
             </div>
             <div className="flex items-center gap-1.5">
               <Shield className="w-3 h-3 text-warning" />
-              {t("howItWorks.footer.private")}
+              {t("howItWorks.footer.private", { days: REPORT_CACHE_DAYS })}
             </div>
           </div>
         </div>

@@ -45,6 +45,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { codeOf } from "./helpers/strip-comments";
+import { RAW_GUARD } from "../../scripts/job-board-upload-size.mjs";
 
 const ROOT = resolve(__dirname, "../..");
 const JOB_BOARD = resolve(ROOT, "supabase/functions/job-board");
@@ -52,10 +53,14 @@ const SHARED = resolve(ROOT, "supabase/functions/_shared");
 const NOTES = resolve(ROOT, "docs/job-board-index-notes.md");
 const SHARED_NOTES = resolve(ROOT, "docs/shared-notes.md");
 
-/** The size past which the deploy keeps serving the previous bundle. */
+/** The size past which the deploy keeps serving the previous bundle, as the raw tally was thought to measure it. */
 const DEPLOY_LINE_BYTES = 4_500_000;
-/** The room the S12-083 fix asked to keep under it. */
-const HEADROOM_BYTES = 50_000;
+/**
+ * The room kept under it. Since job-board .135 the raw ceiling is the largest raw upload Lovable has accepted (.119,
+ * 4,442,339; RAW_GUARD), and the guard that decides is the ESCAPED tally in scripts/job-board-upload-size.mjs (.130 was
+ * refused at 4,313,117 raw bytes, under this line: src/test/the-upload-fits-under-the-trigger-before-it-merges.test.ts).
+ */
+const HEADROOM_BYTES = DEPLOY_LINE_BYTES - RAW_GUARD;
 /**
  * _shared files another round has written or grown and not merged here yet,
  * with their size on that round's branch: the profiles round's two files as
@@ -71,9 +76,10 @@ const HEADROOM_BYTES = 50_000;
  * board-stream merged it, so its growth is on disk and no round is in flight.
  */
 const PENDING_SHARED: Record<string, number> = {
-  // profiles, as design/integration holds them
+  // profiles, as design/integration holds them (perks-extract.ts left _shared for employer-profiles' folder in job-board
+  // .135, as w4b's customer-ownership.ts, planted-instructions.ts and shortlist-attestation.ts left for theirs: a file not
+  // in _shared is not in job-board's upload, so it is no longer listed)
   "hiring-record-gate.ts": 23_563,
-  "perks-extract.ts": 49_255,
   // w4b/agents-api
   "application-form.ts": 17_557,
   "application-questions.ts": 43_288,
@@ -82,7 +88,6 @@ const PENDING_SHARED: Record<string, number> = {
   "affiliate-commission.ts": 5_276,
   "checkout-buyer.ts": 8_959,
   "consumable-paid.ts": 4_180,
-  "customer-ownership.ts": 2_372,
   "pro-cancel.ts": 4_157,
   "product-cuts.ts": 10_139,
   // sales-territory.ts and sales-territory-zones.ts left _shared on land/all
@@ -98,8 +103,6 @@ const PENDING_SHARED: Record<string, number> = {
   // w4b/account-compliance
   "account-billing.ts": 6_605,
   "account-proof.ts": 1_632,
-  "planted-instructions.ts": 3_317,
-  "shortlist-attestation.ts": 935,
   "subscription-notice.ts": 17_344,
 };
 /** The entries above whose round had not merged when the board-stream merge measured them. */
@@ -179,6 +182,18 @@ function noteSections(): Map<string, string> {
   return out;
 }
 
+/**
+ * The section a pointer names. Since free-jobs round 4 (2026-12-30) a pointer may carry only the section's
+ * id (#n1931) instead of the whole heading slug (#n1931-u-fortinet-...): it resolves to the one heading that
+ * starts with that id. An id two headings share resolves to nothing, so such a pointer must keep its slug.
+ */
+function sectionFor(sections: Map<string, string>, ref: string): string | undefined {
+  const exact = sections.get(ref);
+  if (exact !== undefined || !/^n\d+$/.test(ref)) return exact;
+  const hits = [...sections.keys()].filter((k) => k.startsWith(`${ref}-`) || k === ref);
+  return hits.length === 1 ? sections.get(hits[0]) : undefined;
+}
+
 /** A pointer from a _shared file into docs/shared-notes.md; the section's `## sN` heading is its anchor. */
 const SHARED_POINTER = /docs\/shared-notes\.md#([A-Za-z0-9_-]+)/g;
 
@@ -254,7 +269,7 @@ describe("the job-board upload, tallied the deploy's way", () => {
     // files arrived with main (merged into this branch on 2026-10-25): each is
     // on disk at least at its measured size, so the folder tally counts it and
     // the pending list adds nothing for it.
-    for (const f of ["hiring-record-gate.ts", "perks-extract.ts"]) {
+    for (const f of ["hiring-record-gate.ts"]) {
       expect(files.get(join(SHARED, f)) ?? 0, `${f} is counted on disk`).toBeGreaterThanOrEqual(PENDING_SHARED[f]);
     }
     // Only the rounds still in flight add anything, and each adds exactly its growth over the disk.
@@ -292,7 +307,7 @@ describe("the job-board upload, tallied the deploy's way", () => {
       const src = readFileSync(f, "utf8");
       for (const m of src.matchAll(POINTER)) {
         pointers++;
-        const body = sections.get(m[2]);
+        const body = sectionFor(sections, m[2]);
         if (body === undefined) { dangling.push(`${relative(ROOT, f)} #${m[2]}`); continue; }
         // A lower bound on the run that stood there: each line back under "// ", no indent.
         const lines = body.split("\n");
@@ -305,6 +320,16 @@ describe("the job-board upload, tallied the deploy's way", () => {
       total + restored,
       `with the ${pointers} moved runs back beside their code the upload would be ${(total + restored).toLocaleString("en-US")} bytes, under the line: the notes doc is not what keeps the deploy serving, and this test no longer proves anything about it`,
     ).toBeGreaterThan(DEPLOY_LINE_BYTES);
+  });
+
+  it("TEETH: a short pointer resolves to the one section its id starts, and an id two sections share resolves to none", () => {
+    const secs = new Map([["n7-alpha", "why alpha"], ["n8-beta", "why beta"], ["n8-gamma", "why gamma"], ["n80-delta", "why delta"]]);
+    expect(sectionFor(secs, "n7-alpha")).toBe("why alpha");
+    expect(sectionFor(secs, "n7")).toBe("why alpha");
+    expect(sectionFor(secs, "n80")).toBe("why delta");
+    expect(sectionFor(secs, "n8"), "two sections start n8-: ambiguous").toBeUndefined();
+    expect(sectionFor(secs, "n9"), "no section starts n9-").toBeUndefined();
+    expect(sectionFor(secs, "n7-alph"), "a slug resolves only exactly").toBeUndefined();
   });
 
   it("every docs/shared-notes.md pointer in _shared names a section that names its file, and every section has a pointer", () => {

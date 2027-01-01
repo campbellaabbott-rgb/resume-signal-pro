@@ -95,7 +95,7 @@ describe("the baked page", () => {
   const block = BAKE_CODE.slice(BAKE_CODE.indexOf('path: "/ghost-job-index"'), BAKE_CODE.indexOf('path: "/ghost-job-index"') + 4000);
 
   it("carries the brand in its title and H1, and its title fits the snippet", () => {
-    const title = "Resume Booster Ghost Job Index: how many postings are real?";
+    const title = "Resume Booster Ghost Job Index: how long postings stay up";
     expect(title.length).toBeLessThanOrEqual(60);
     expect(block).toContain(`title: "${title}"`);
     expect(block).toContain("<h1>Resume Booster Ghost Job Index</h1>");

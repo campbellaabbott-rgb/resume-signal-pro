@@ -49,8 +49,11 @@ export default {
         xl: ["1.25rem", { lineHeight: "1.75rem", letterSpacing: "-0.011em" }],
         "2xl": ["1.5rem", { lineHeight: "2rem", letterSpacing: "-0.011em" }],
         "3xl": ["1.875rem", { lineHeight: "2.25rem", letterSpacing: "-0.02em" }],
-        "4xl": ["2.25rem", { lineHeight: "2.5rem", letterSpacing: "-0.02em" }],
-        "5xl": ["3rem", { lineHeight: "3.25rem", letterSpacing: "-0.02em" }],
+        "4xl": ["2.25rem", { lineHeight: "2.5rem", letterSpacing: "-0.025em" }],
+        "5xl": ["3rem", { lineHeight: "3.25rem", letterSpacing: "-0.03em" }],
+        // Display sizes, for a hero headline only: tight leading, tighter tracking.
+        "6xl": ["3.75rem", { lineHeight: "1.05", letterSpacing: "-0.035em" }],
+        "7xl": ["4.5rem", { lineHeight: "1.02", letterSpacing: "-0.04em" }],
       },
       maxWidth: {
         reading: "68ch",
@@ -133,6 +136,12 @@ export default {
       boxShadow: {
         xs: "var(--shadow-xs)",
         overlay: "var(--shadow-overlay)",
+        // Elevation (2026-12-28): see the tokens in src/index.css.
+        highlight: "var(--highlight)",
+        surface: "var(--shadow-surface)",
+        lift: "var(--shadow-lift)",
+        glow: "var(--shadow-glow)",
+        "focus-glow": "var(--shadow-focus-glow)",
       },
       zIndex: {
         sticky: "30",

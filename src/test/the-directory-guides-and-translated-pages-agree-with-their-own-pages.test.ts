@@ -32,7 +32,9 @@ describe("/companies (SEO-F17)", () => {
   it("states the count its linked page states: pooled when the page pools, else the board's own", () => {
     const rows = from("// ---- /companies: the directory", "COMPANY_PAGE_COUNT = employersListed;");
     expect(rows).toContain("const pooledRow = pooledOpen(c);");
-    expect(rows).toContain("— ${fmt(pooledRow ? pooledRow.open : o)} open roles");
+    // Round 14: one row builder for /companies and its letter pages; the row's figure is the pooled one.
+    expect(rows).toContain("open: typeof o === \"number\" ? (pooledRow ? pooledRow.open : o) : null");
+    expect(rows).toContain("letterWords.openRoles(fmt(r.open), r.open)");
     expect(rows).not.toContain("— ${fmt(o)} open roles");
     const page = from("const pageOf = (c, info, robots, canonicalTo = null) => {", "});");
     expect(page).toContain("openN: pooled ? pooled.open : openN");
@@ -44,7 +46,7 @@ describe("BreadcrumbList (SEO-F18)", () => {
     expect(from("// ---- /ats/:vendor", "content: `")).toContain('breadcrumbLd([{ name: "Home", path: "/" }, { name: data.name, path: `/ats/${vendor}` }])');
   });
   it("on the score benchmark study", () => {
-    expect(from("// ---- /research/ats-score-benchmarks", "content: `")).toContain('breadcrumbLd([{ name: "Home", path: "/" }, { name: "ATS score benchmarks", path: "/research/ats-score-benchmarks" }])');
+    expect(from("// ---- /research/ats-score-benchmarks", "content: `")).toContain('breadcrumbLd([{ name: "Home", path: "/" }, { name: "Guides", path: "/guides" }, { name: "ATS score benchmarks", path: "/research/ats-score-benchmarks" }])');
   });
   it("on every translated CV page, as on the English ones", () => {
     const translated = from("// Localized pages per CV_LOCALES", "content: `");

@@ -80,10 +80,17 @@ export function requestFreshBoardPass(): Promise<string | null> {
   return ensureBoardPass({ fresh: true, refused: heldBoardPass() ?? "" });
 }
 
+/**
+ * `observed.body`: what the owner's analytics record of this call, when it is
+ * not the body sent: a job board widget on a named employer list records the
+ * list's id, not the dozens of board tokens it asks for (src/lib/job-widget.ts
+ * widgetObservedBody). Without it, the body sent.
+ */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function invokeJobBoard<T = any>(options?: FunctionInvokeOptions) {
+export function invokeJobBoard<T = any>(options?: FunctionInvokeOptions, observed?: { body: unknown }) {
   const call = !boardPassEnabled() ? supabase.functions.invoke<T>("job-board", options) : withPass<T>(options);
   // Seen by the owner's analytics after the caller has its answer (src/lib/analytics/board.ts).
-  void Promise.resolve(call).then((res) => observeBoardCall(options?.body, res), () => undefined);
+  const seen = observed ? observed.body : options?.body;
+  void Promise.resolve(call).then((res) => observeBoardCall(seen, res), () => undefined);
   return call;
 }

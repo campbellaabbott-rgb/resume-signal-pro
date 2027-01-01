@@ -23,9 +23,15 @@ import type { DeleteRefusalView } from "@/lib/account-delete";
 import { CardBoundary } from "@/components/account-settings/CardBoundary";
 import { CALL_TIMEOUT_MS, failureOf, failureText, withTimeout } from "@/lib/settings-call";
 
+type ExportOutcome = { gaps?: number; activityCapped?: number | null };
+
 type Props = {
-  /** Builds the file and starts its download; `gaps` = parts it could not read, each marked in the file. */
-  onExport: () => void | { gaps?: number } | Promise<void | { gaps?: number }>;
+  /**
+   * Builds the file and starts its download; `gaps` = parts it could not read,
+   * each marked in the file; `activityCapped` = how many activity events the
+   * file holds when the record is longer than it can hold (else null).
+   */
+  onExport: () => void | ExportOutcome | Promise<void | ExportOutcome>;
   /** Runs the delete; answers the refusal (its message keys, or keys and billing page), or null when the account is gone. */
   onDelete: () => Promise<string[] | DeleteRefusalView | null>;
 };
@@ -36,7 +42,7 @@ export function DataPrivacyCard(props: Props) {
 }
 
 function DataPrivacyCardBody({ onExport, onDelete }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [refusal, setRefusal] = useState<DeleteRefusalView | null>(null);
@@ -44,6 +50,8 @@ function DataPrivacyCardBody({ onExport, onDelete }: Props) {
   const [deleteUnknown, setDeleteUnknown] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportMsg, setExportMsg] = useState<{ ok: boolean; text: string; partial?: boolean } | null>(null);
+  // A long activity record: the file holds its newest events, and says so (accounts-tools round 2, H2).
+  const [cappedAt, setCappedAt] = useState<number | null>(null);
   // One press at a time, even between a click and the re-render that disables the button.
   const inFlight = useRef(false);
   const mounted = useRef(true);
@@ -77,6 +85,7 @@ function DataPrivacyCardBody({ onExport, onDelete }: Props) {
     inFlight.current = true;
     setExporting(true);
     setExportMsg(null);
+    setCappedAt(null);
     // A SLOW EXPORT IS SLOW, NOT FAILED (debug2). The export is gathered in
     // this tab and cannot be called back: a large account's took past the
     // 15-second clock, the card said "too long, try again", the file still
@@ -92,6 +101,8 @@ function DataPrivacyCardBody({ onExport, onDelete }: Props) {
       // says the file was made and what to do if nothing arrived; a file
       // missing a part says how many, and that they are marked in it.
       const gaps = (out && typeof out === "object" && typeof out.gaps === "number") ? out.gaps : 0;
+      const capped = (out && typeof out === "object" && typeof out.activityCapped === "number") ? out.activityCapped : null;
+      if (mounted.current) setCappedAt(capped);
       if (mounted.current) setExportMsg(gaps > 0
         ? { ok: true, partial: true, text: t("settingsCards.privacy.exportPartial", "Your file resume-booster-data.json is made, but some parts couldn't be read just now (missing: {{n}}). Each is marked in the file. Download again in a minute for a full copy.", { n: gaps }) }
         : { ok: true, text: t("settingsCards.privacy.exportReady", "Your file resume-booster-data.json is made and your browser is saving it. If it isn't in your downloads, press the button again.") });
@@ -117,6 +128,11 @@ function DataPrivacyCardBody({ onExport, onDelete }: Props) {
           {exportMsg.text}
         </p>
       )}
+      {exportMsg?.ok && cappedAt !== null && (
+        <p className="text-xs text-muted-foreground mb-1" data-export-capped>
+          {t("accountActivity.exportCapped", "Your activity record is long, so the file holds its newest {{n}} events. Older events are still kept and are not in this file.", { n: cappedAt.toLocaleString(i18n?.language) })}
+        </p>
+      )}
       <div className="mb-3" />
 
       <div className="flex items-center gap-2 mb-2">
@@ -126,7 +142,9 @@ function DataPrivacyCardBody({ onExport, onDelete }: Props) {
       <ul className="text-xs text-muted-foreground space-y-1 mb-3 list-disc pl-4" data-delete-terms>
         <li>
           <span className="text-foreground font-medium">{t("accountPrivacy.deletedLabel", "Deleted:")}</span>{" "}
-          {t("accountPrivacy.deletedListDocs", "your account and sign-in; your scan history, checklist, goal, saved résumé versions and tracked applications; saved searches and alerts; any CV file you uploaded; the documents we made for your purchases and Pro inclusions; your API and connected-AI keys, which stop working; and, once your address is proven, its mailing-list entries and the documents made under it.")}
+          {t("accountPrivacy.deletedListDocs", "your account and sign-in; your scan history, checklist, goal, saved résumé versions and tracked applications; saved searches and alerts; any CV file you uploaded; the documents we made for your purchases and Pro inclusions; your API and connected-AI keys, which stop working; and, once your address is proven, its mailing-list entries and the documents made under it.")}{" "}
+          {/* H1 (accounts-tools round 2): the eraser takes the activity record too (20261229100000). */}
+          <span data-delete-activity>{t("accountActivity.deletedActivity", "Your activity record goes too: the pages, clicks and searches we recorded for this account, and those of the browsers you signed in on.")}</span>
         </li>
         <li>
           <span className="text-foreground font-medium">{t("accountPrivacy.cancelledLabel", "Cancelled:")}</span>{" "}

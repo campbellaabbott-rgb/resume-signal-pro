@@ -31,10 +31,17 @@ const VERB_KEYS = [
   "agentState.sender-offline",
   "agentControls.pause.active",
   "agentControls.pause.resumeNow",
+  "accountView.ssResume",
+  "accountView.ssResumeAria",
+  "accountView.alertResumeAria",
 ];
 
-/** The American noun, outside the product's name (and the export's file name, resume-booster-data.json). */
-const nounIn = (value: string) => /(?<![A-Za-zÀ-ÿ])r[eé]sum[eé]s?(?![A-Za-zÀ-ÿ])/i.test(value.replace(/Resume Booster|resume-booster-[\w.-]+/g, ""));
+/**
+ * The American noun, outside the product's name (and the export's file name,
+ * resume-booster-data.json) and the MCP tool fit_resume: a tool name is code
+ * the reader's AI sends, untranslated in every locale (/docs/mcp).
+ */
+const nounIn = (value: string) => /(?<![A-Za-zÀ-ÿ])r[eé]sum[eé]s?(?![A-Za-zÀ-ÿ])/i.test(value.replace(/Resume Booster|resume-booster-[\w.-]+|\bfit_resume\b/g, ""));
 
 describe("the UK pages say CV", () => {
   // What a British reader is served: the main file with every shard merged in,

@@ -14,12 +14,34 @@ import { botVerdict, browserOf, countryOf, deviceOf, osOf } from "./ua.ts";
 import { regionAnswer } from "./region.ts";
 
 // 2026-12-27.1: first build (feat/1227-user-analytics).
-export const FN_BUILD = "track-event.2026-12-27.1";
+// 2026-12-28.1: a job's, company's or search's own id is kept as sent, not masked as a number (validate.ts targetIdOf, C-01).
+// 2026-12-29.1: sent against stored (analytics round 2). The writer is handed the page's own count of the
+//   batch's ids and what validation dropped (p_meta); a batch refused before the writer is tallied by reason
+//   (analytics_ingest_refused), summed in memory and written at most once per REFUSAL_FLUSH_MS per isolate.
+//   Review: a writer without p_meta is remembered for META_RETRY_MS; a declared count over MAX_EVENTS is not believed.
+// 2026-12-29.2: a token's member is trusted for MEMBER_CACHE_MS (one minute, was five), so a deleted account
+//   stops being recorded under its id within a minute (analytics round 4).
+// 2026-12-29.3: an event the page marks unclaimed (recorded under a member, sent without their token) is
+//   stored with no member even if the request carries a token, and keeps the mark through the props bound,
+//   so the stitch never hands it to anyone (analytics round 5).
+// 2026-12-30.1: the unclaimed mark is read from the raw props, so the 40-key cut cannot drop it (review R5 LOW-1).
+export const FN_BUILD = "track-event.2026-12-30.1";
 
 /** One address's events an hour, held in the database across isolates. */
 export const ADDRESS_HOUR_CAP = 3000;
 /** One address's events a minute, held in this isolate's memory: the burst bound before any database call. */
 export const ADDRESS_MINUTE_CAP = 300;
+/** Refusals are summed in memory and written at most this often per isolate (a burst of bad or refused batches must not become a burst of writes). */
+export const REFUSAL_FLUSH_MS = 10_000;
+/** After the writer refuses p_meta (the migration not applied yet), this isolate writes without it for this long before it tries p_meta again. */
+export const META_RETRY_MS = 5 * 60_000;
+/**
+ * How long an isolate trusts its answer about a token's member (Round 4): a
+ * deleted account's token is believed for at most this long after the
+ * delete, so its events are recorded under it for at most a minute (was five).
+ * One auth lookup per token per minute per isolate.
+ */
+export const MEMBER_CACHE_MS = 60_000;
 
 export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -87,9 +109,44 @@ function bearerOf(h: Headers): string | null {
   return m ? m[1] : null;
 }
 
+/**
+ * A writer that does not take p_meta yet (track-event deployed before the
+ * round-2 migration applied): PostgREST names the missing function or the
+ * unknown argument. The batch is then written without it, never lost.
+ */
+export function noMetaYet(message: string): boolean {
+  return /p_meta|could not find the function|function public\.analytics_ingest\(.*\) does not exist|PGRST202/i.test(message);
+}
+
 export function makeHandler(deps: Deps, limiter = new MinuteLimiter()) {
   const userCache = new Map<string, { user: string | null; until: number }>();
   const now = () => (deps.now ? deps.now() : Date.now());
+  // Refusals not yet written, by reason: one write per reason per REFUSAL_FLUSH_MS at most. What an
+  // isolate holds when it is stopped is lost (at most REFUSAL_FLUSH_MS of refusals): the tally is a floor.
+  const pending = new Map<string, { batches: number; events: number }>();
+  let flushedAt = 0;
+  // Until when this isolate writes without p_meta (the database answered that it does not take it yet).
+  let metaOffUntil = 0;
+  function refuse(reason: string, events: number): void {
+    const p = pending.get(reason) ?? { batches: 0, events: 0 };
+    p.batches++;
+    p.events += Math.max(0, events);
+    pending.set(reason, p);
+  }
+  async function flushRefusals(): Promise<void> {
+    if (!pending.size || now() - flushedAt < REFUSAL_FLUSH_MS) return;
+    flushedAt = now();
+    const due = [...pending];
+    pending.clear();
+    await Promise.all(due.map(async ([reason, p]) => {
+      try {
+        const { error } = await deps.rpc("analytics_ingest_refused", { p_reason: reason, p_batches: p.batches, p_events: p.events });
+        if (error) console.error(`[TRACK-EVENT] refusal tally failed: ${error.message}`);
+      } catch (e) {
+        console.error("[TRACK-EVENT] refusal tally failed:", e instanceof Error ? e.message : e);
+      }
+    }));
+  }
 
   async function memberOf(tokens: Array<string | null>): Promise<string | null> {
     for (const t of tokens) {
@@ -101,7 +158,7 @@ export function makeHandler(deps: Deps, limiter = new MinuteLimiter()) {
       let user: string | null = null;
       try { user = await deps.userOf(t); } catch { user = null; }
       if (userCache.size > 1000) userCache.clear();
-      userCache.set(t, { user, until: now() + 5 * 60_000 });
+      userCache.set(t, { user, until: now() + MEMBER_CACHE_MS });
       if (user) return user;
     }
     return null;
@@ -125,19 +182,37 @@ export function makeHandler(deps: Deps, limiter = new MinuteLimiter()) {
     const parsed = parseBatch(text, t);
     if (parsed.ok === false) {
       const bad = parsed as Extract<typeof parsed, { ok: false }>;
+      refuse(bad.reason, bad.events);
+      await flushRefusals();
       return json(bad.status, { error: bad.error });
     }
     const { ctx, events, dropped } = parsed as Extract<typeof parsed, { ok: true }>;
 
     const bucket = await deps.bucketOf(addressOf(req.headers));
-    if (!limiter.take(bucket, events.length, t)) return json(429, { error: "slow down", recorded: 0 });
+    if (!limiter.take(bucket, events.length, t)) {
+      refuse("minute_limit", ctx.sent ?? events.length + dropped);
+      await flushRefusals();
+      return json(429, { error: "slow down", recorded: 0 });
+    }
+    await flushRefusals();
 
     const userId = await memberOf([bearerOf(req.headers), ctx.token]);
 
     const rows = shapeRows(events, ctx, userId, req.headers);
-    const { data, error } = await deps.rpc("analytics_ingest", { p_events: rows, p_bucket: bucket, p_hour_cap: ADDRESS_HOUR_CAP });
+    const meta = { sent: ctx.sent, invalid: dropped };
+    const plain = { p_events: rows, p_bucket: bucket, p_hour_cap: ADDRESS_HOUR_CAP };
+    let { data, error } = now() < metaOffUntil
+      ? await deps.rpc("analytics_ingest", plain)
+      : await deps.rpc("analytics_ingest", { ...plain, p_meta: meta });
+    if (error && now() >= metaOffUntil && noMetaYet(error.message)) {
+      // Round 2 review: remembered for META_RETRY_MS, so a database without p_meta costs one extra call per isolate per interval, not one per batch.
+      metaOffUntil = now() + META_RETRY_MS;
+      ({ data, error } = await deps.rpc("analytics_ingest", plain));
+    }
     if (error) {
       console.error(`[TRACK-EVENT] ingest failed: ${error.message}`);
+      refuse("write_failed", ctx.sent ?? events.length + dropped);
+      await flushRefusals();
       return json(500, { error: "could not record" });
     }
     const r = (data ?? {}) as { recorded?: number; duplicate?: number; limited?: number };
@@ -159,7 +234,7 @@ export function shapeRows(events: CleanEvent[], ctx: Ctx, userId: string | null,
       ...e,
       visitor_id: ctx.visitorId,
       session_id: ctx.sessionId,
-      user_id: userId,
+      user_id: e.props.unclaimed === true ? null : userId,
       country,
       language: cookieless ? null : ctx.language,
       timezone: cookieless ? null : ctx.timezone,

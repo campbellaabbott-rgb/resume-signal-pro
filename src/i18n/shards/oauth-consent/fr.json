@@ -1,0 +1,8 @@
+{
+  "oauthConsentPage": {
+    "readNoReason": "la demande a peut-être expiré. Recommencez depuis le bouton Connecter dans le chat.",
+    "decideRefused": "Le serveur de connexion n'a pas accepté votre réponse : rien n'a été connecté. La demande a peut-être expiré : recommencez depuis le bouton Connecter dans le chat.",
+    "decideNoWayBack": "Votre réponse a été envoyée, mais le serveur de connexion n'a indiqué aucun retour vers votre chat. Revenez au chat et relancez la connexion.",
+    "decideUnreached": "Votre réponse n'a pas atteint le serveur de connexion : rien n'a été connecté. Vérifiez votre connexion et appuyez à nouveau sur Autoriser ou Refuser."
+  }
+}

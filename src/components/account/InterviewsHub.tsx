@@ -41,8 +41,12 @@ interface AppRow extends TrackedApplication {
   notes?: string | null;
 }
 
-/** `shownAbove`: rows whose interview the page already names in Do next, so one interview is not announced twice in a row. */
-export function InterviewsHub({ applications, shownAbove }: { applications: AppRow[]; shownAbove?: ReadonlySet<string> }) {
+/**
+ * `shownAbove`: rows whose interview the page already names in Do next, so one interview is not announced twice in a row.
+ * `onPage`: the rows the tracker list holds. The prep sheet lives on the row, so its link shows only for those
+ * (review of accounts round 3: a row past the loaded pages linked to nothing). Absent: every row is on the page.
+ */
+export function InterviewsHub({ applications, shownAbove, onPage }: { applications: AppRow[]; shownAbove?: ReadonlySet<string>; onPage?: ReadonlySet<string> }) {
   const { t, i18n } = useTranslation();
   const upcoming = applications
     .filter((a) => isUpcomingInterview(a.interview_at) && !INTERVIEW_OFF.has(a.status ?? "") && !shownAbove?.has(a.id))
@@ -155,7 +159,7 @@ export function InterviewsHub({ applications, shownAbove }: { applications: AppR
                   )}
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
                     {/* The prep panel renders only at Interviewing. */}
-                    {a.status === "interviewing" && (
+                    {a.status === "interviewing" && (!onPage || onPage.has(a.id)) && (
                       <a
                         href={`#${prepAnchorId(a.id)}`}
                         onClick={openPrep(a.id)}

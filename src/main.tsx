@@ -4,9 +4,10 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App.tsx";
+import EmbedApp, { isEmbedBoardPath } from "./EmbedApp";
 import "./index.css";
 import "./i18n";
-import { applyTheme, resolveTheme } from "./lib/theme";
+import { applyTheme, embedTheme, resolveTheme } from "./lib/theme";
 import { captureBakedLanderName } from "./lib/baked-lander-name";
 import { mountBesidePrerendered } from "./lib/keep-prerendered-page";
 import { reloadForNewVersion } from "./lib/new-version-reload";
@@ -14,8 +15,13 @@ import { installWindowCrashReporting } from "./lib/client-crash-report";
 
 // The theme attribute goes on <html> before anything paints from React, so
 // no component renders once in the wrong palette. Dark for everyone unless
-// ?theme=light (QA) asked otherwise; see src/lib/theme.ts.
-applyTheme(resolveTheme(window.location.search));
+// ?theme=light (QA) asked otherwise; see src/lib/theme.ts. A job board
+// widget's frame (/embed/) takes the theme its address names, light unless
+// dark, and remembers nothing: a partner's light board must not turn this
+// site light, or show the QA switch, on the visitor's next visit.
+// Case-insensitive, like the router (/Embed/jobs is the same board).
+const embedded = /^\/embed\//i.test(window.location.pathname);
+applyTheme(embedded ? embedTheme(window.location.search) : resolveTheme(window.location.search));
 
 // The prerendered company lander carries the employer's name in its <h1>.
 // The baked markup leaves when the route renders, so the name is read here,
@@ -45,16 +51,19 @@ installWindowCrashReporting(window);
 createRoot(mountBesidePrerendered(document, document.getElementById("root")!)).render(
   <StrictMode>
     <HelmetProvider>
-      <App />
+      {/* The widget's frame carries only what the board needs (src/EmbedApp.tsx). */}
+      {isEmbedBoardPath(window.location.pathname) ? <EmbedApp /> : <App />}
     </HelmetProvider>
   </StrictMode>
 );
 
-// The analytics choice (S12-011): our own analytics wait for it, and the
-// banner asks in its own root after the app, loaded on its own. Never inside
-// a job board widget (/embed/), which is a frame on someone else's page: with
-// no choice made nothing is recorded there, as anywhere.
-if (!window.location.pathname.startsWith("/embed/")) {
+// The analytics choice (S12-011): the banner asks in its own root after the
+// app, loaded on its own. Never inside a job board widget (/embed/), which is
+// a frame on someone else's page, so no choice is ever made there: its events
+// ARE still recorded, on the law's rule for no choice (src/lib/analytics/core.ts):
+// where a yes is required, cookieless (an id in the tab's memory, nothing
+// stored); where none is, as on any page.
+if (!embedded) {
   void import("./components/ConsentBanner").then((m) => m.mountConsentBanner()).catch(() => undefined);
 }
 

@@ -73,7 +73,9 @@ import { REHEARSAL_UNCONFIGURED, rehearsalKeyOf, rehearsalRefusal } from "./owne
 // 2026-11-21.2 (the ship branch fix/1129-ship, DEPLOY-LEDGER §3): 2026-11-21.1 is lane money's build, stamped on code without the payments-webhook lane's _shared/checkout-resume-ref.ts; the merged bundle carries both, so it takes the next sequence. No line of this function changed.
 // 2026-12-20.1 (debug round, 2026-12-20): a checkout opened from a ?coupon= link sends Stripe the discount alone; discounts and allow_promotion_codes are one-or-the-other in Stripe's API.
 // 2026-12-27.1 (fix/1227-admin-lockout): the owner's rehearsal answers the admin lockout first: 5 wrong tries from one address refuse it for 15 minutes (429). A visitor's checkout never reaches it.
-const FN_BUILD = "create-checkout.2026-12-27.1";
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+const FN_BUILD = "create-checkout.2026-12-27.2";
 
 /** How long the checkout waits for the résumé reference before answering without it. */
 const RESUME_REF_WAIT_MS = 2_000;

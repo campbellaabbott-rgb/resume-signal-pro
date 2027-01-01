@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * A PERK STATED AS NOT OFFERED, OR IN ANOTHER LANGUAGE, IS NEVER COUNTED
- * (sweep S12-091 and S12-187; supabase/functions/_shared/perks-extract.ts).
+ * (sweep S12-091 and S12-187; supabase/functions/employer-profiles/perks-extract.ts).
  *
  * S12-091: "This temporary position does not include medical, dental, or
  * vision benefits" read dental and vision as offered (Y), and the checkmark
@@ -24,7 +24,7 @@
 import { describe, expect, it } from "vitest";
 import {
   EXTRACTOR_VERSION, PERK_BIT, extract, isEnglishText, isOtherLanguageLine, listNegated, readPosting, type PerkKey,
-} from "../../supabase/functions/_shared/perks-extract";
+} from "../../supabase/functions/employer-profiles/perks-extract";
 
 const ABOUT = "About us\nWe build software for logistics companies across the country, and we care about craft, kindness and shipping work that matters to the people who rely on it every single day. We are hiring engineers who will join our team and work with us on the platform that our customers use.";
 const bit = (r: ReturnType<typeof readPosting>, k: PerkKey) => ({

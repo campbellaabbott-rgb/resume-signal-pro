@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
+import i18next from 'i18next';
 import { parseEdgeFunctionError, ParsedEdgeFunctionError } from '@/lib/edge-function-errors';
 import { isNetworkRetryable } from '@/lib/resilient-edge-function';
 import { scannableJobDescription } from '@/lib/job-description-input';
@@ -274,7 +275,8 @@ export function useStreamingScan() {
     if (!resumeValidation.isValid) {
       const errorMsg = resumeValidation.errors.join('; ');
       const parsedError: ParsedEdgeFunctionError = {
-        title: 'Resume Validation Failed',
+        // In the reader's language (round 5, audit L25).
+        title: i18next.isInitialized ? i18next.t('freeScanPage.validation.title') : "We couldn't check that résumé",
         description: errorMsg,
         isRetryable: false,
         errorCode: 'VALIDATION_ERROR',
@@ -490,16 +492,16 @@ export function useStreamingScan() {
                   });
                   options?.onError?.(parsedError);
                   
-                  // Return rate limit info if present
-                  if (parsed.rateLimited) {
-                    return { 
-                      success: false, 
-                      rateLimited: true, 
-                      error: errorMsg,
-                      ...parsed 
-                    };
-                  }
-                  return null;
+                  // EVERY REFUSAL'S BODY GOES BACK (round 5 review M3): the page
+                  // says each of the fork's codes (busy, deadline_passed,
+                  // too_short, geo_blocked, the limits) for what it is, which a
+                  // null hid behind the primary's outage answer.
+                  return {
+                    success: false,
+                    ...(parsed.rateLimited ? { rateLimited: true } : {}),
+                    error: errorMsg,
+                    ...parsed,
+                  };
               }
             } catch (e) {
               console.warn('[StreamingScan] Failed to parse event:', e);

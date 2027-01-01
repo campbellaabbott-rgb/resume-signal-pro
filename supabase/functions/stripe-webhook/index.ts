@@ -37,7 +37,7 @@ import { buyerEmailOf } from "../_shared/buyer-email.ts";
 // webhook only has to recognise it, by the same constant analyze-resume gates on.
 import { FULL_ANALYSIS_PRODUCT_TYPE } from "../_shared/full-analysis.ts";
 // What of an event is stored: never the résumé text old sessions carry.
-import { withoutResumeText } from "../_shared/webhook-payload.ts";
+import { withoutResumeText } from "./webhook-payload.ts";
 // Which résumé a product is delivered from: kept on our side, never in Stripe.
 import { resumeRefUnreadable, resumeSessionForCheckout } from "../_shared/checkout-resume-ref.ts";
 // The roles an ATS Defense buyer named at checkout (S11-074).
@@ -90,7 +90,11 @@ import { commissionCentsFor } from "../_shared/affiliate-commission.ts";
 // 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, S14X-076, S14X-081, S14X-084, S14X-152, S14X-042): a second live Pro plan alerts the owner, a redelivered expired or failed checkout is one row and one mail, an abandoned checkout keeps no address, a refunded first invoice reaches its commission, and a paid session records one conversion.
 // 2026-11-21.1 (bug reconcile 2026-11-19, lane payments-webhook: S9-026, S9-027, S10-074, S10-075, S11-066, S11-080, S14X-152, AR-02): a refund takes back only the grants of the period it paid for and only its own pack's unspent credits; a claim or an order row the database could not write, a résumé reference it could not read and a delivery that threw answer 500 so Stripe sends the event again; the 'received' log row is written before the work; a paid session reaches the funnel's last stage; and a decline whose mail door cannot be asked still mails the owner.
 // 2026-12-21.1 (bug sweep, 2026-12-21): the subscription mails link to /account#plan, where Manage subscription is; plain /account now opens on Today.
-const FN_BUILD = "stripe-webhook.2026-12-21.1";
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+// stripe-webhook.2027-01-01.1 (job-board .135 upload room): webhook-payload.ts moved from _shared into this folder, the only function
+// importing it; code unchanged. Lovable uploads job-board with the whole of _shared.
+const FN_BUILD = "stripe-webhook.2027-01-01.1";
 const BUILD_HEADER = { "x-fn-build": FN_BUILD };
 
 // HOW LONG A MAKER HOLDS AN ORDER (20261011144000, CP-019). The lease

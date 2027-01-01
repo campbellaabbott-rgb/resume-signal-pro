@@ -65,7 +65,9 @@ describe("the repair migration", () => {
   it("is ordered after job-board .120 in the ledger, so .119 cannot read a repaired row back to remote", () => {
     const ledger = JSON.parse(readFileSync(resolve(__dirname, "../../docs/deploy-ledger.json"), "utf8"));
     expect(ledger.migrationOrder["20261227140000"].after).toBe("fn:job-board@2026-09-09.120");
-    expect(readFileSync(resolve(__dirname, "../../supabase/functions/job-board/index.ts"), "utf8")).toMatch(/const BUILD_VERSION = "2026-09-09\.120"/);
+    // .120 or any later build: each carries .120's work-mode reading, so none can read a repaired row back to remote.
+    const build = readFileSync(resolve(__dirname, "../../supabase/functions/job-board/index.ts"), "utf8").match(/const BUILD_VERSION = "2026-09-09\.(\d+)"/);
+    expect(Number(build?.[1])).toBeGreaterThanOrEqual(120);
   });
 
   it("run on a table that holds every case, it writes what detectWorkMode computes, touches no control, and runs twice cleanly", async () => {

@@ -104,7 +104,8 @@ function NotificationsPanelBody({ mail }: { mail?: ReactNode }) {
         <ul className="mt-2 space-y-1.5 list-disc pl-4">
           <li data-notif-other-row="job-alerts">
             <span className="text-foreground font-medium">{t("settingsCards.notif.jobAlertsLabel", "Job alerts made with only your email address")}:</span>{" "}
-            {t("settingsCards.notif.jobAlerts", "they are not tied to this account, so they are not listed here. Each one's email has a one-click unsubscribe link.")}
+            {/* Round 4: listed in the card above under a proven address (EmailAlertsList). */}
+            {t("accountView.alertsOtherLine", "listed above under Email alerts once this page can check that the address is yours. Each one's email also has a one-click unsubscribe link.")}
           </li>
           <li data-notif-other-row="scan-reports">
             <span className="text-foreground font-medium">{t("settingsCards.notif.scanReportsLabel", "Scan reports")}:</span>{" "}
@@ -112,7 +113,7 @@ function NotificationsPanelBody({ mail }: { mail?: ReactNode }) {
           </li>
           <li data-notif-other-row="account">
             <span className="text-foreground font-medium">{t("settingsCards.notif.accountMailLabel", "Sign-in, receipts and what you bought")}:</span>{" "}
-            {t("settingsCards.notif.accountMail", "always sent, because each is about your account or an order. We send no newsletters.")}
+            {t("settingsCards.notif.accountMail", "always sent, because each is about your account or an order. Every other email, such as the monthly market pulse or a job alert, is one you turned on.")}
           </li>
         </ul>
       </details>

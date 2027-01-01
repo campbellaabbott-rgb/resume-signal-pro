@@ -26,6 +26,7 @@
 
 import { BOARD_VENDORS, EMPLOYMENT_TYPES, EXPERIENCE_BANDS, JOB_CATEGORIES, WORK_MODES } from "../_shared/board-domains.ts";
 import { jobRefText, parseJobId } from "./job-link.ts";
+import { COUNTRY_CODES, countryArg, foldCountryName, readCountry } from "./country-names.ts";
 
 /** A value the caller actually gave: not undefined, null, a blank string or an empty array. */
 export function isSent(v: unknown): boolean {
@@ -153,6 +154,8 @@ export type ArgNotes = {
   argumentDidYouMean?: Record<string, string>;
   /** Said when `page` was read as the first page. */
   pageNote?: string;
+  /** Each value read as the nearest one the board takes, as a sentence (readLenientSearchValues). */
+  valuesNote?: string[];
   /** The tool name sent, the tool it was read as, and the first-line sentence (tool-names.ts; set by the dispatcher). */
   toolNameRead?: { sent: string; read: string; line: string };
 };
@@ -547,13 +550,65 @@ const SCOPED_VALUE_SYNONYMS: Readonly<Partial<Record<"workMode" | "employmentTyp
   experience: { graduate: "entry", grad: "entry" },
 };
 
+/**
+ * THE NEAREST REAL VALUE (lane feat/1229-mcp-lenient-args; findings
+ * demand-led-1229 section 4: 69 of 505 connector calls in a week were refused
+ * for their arguments, and agents speak in titles and plain words, not in the
+ * board's slugs). Each entry maps to a value of the board's own set (a test
+ * holds every target to FILTER_SETS), and each mapping is said back, in
+ * valuesRead and in valuesNote's sentence. Experience follows the board's own
+ * title rule (job-board/experience.ts bandFromTitle): lead, staff and
+ * principal titles are filed senior; director, VP, head-of and chief titles
+ * are filed expert, the board's executive band. A word with no honest nearest
+ * value (manager, per diem, PRN, permanent) is not here and is still refused,
+ * listing the set.
+ */
+export const NEAREST_VALUE_SYNONYMS: Readonly<Record<"employmentType" | "experience" | "category", Readonly<Record<string, string>>>> = {
+  experience: {
+    lead: "senior", principal: "senior", sr: "senior", "sr.": "senior", senior_level: "senior",
+    director: "expert", vp: "expert", vice_president: "expert", head: "expert", head_of: "expert",
+    executive: "expert", exec: "expert", chief: "expert", c_level: "expert", c_suite: "expert",
+    beginner: "entry", no_experience: "entry", new_grad: "entry", early_career: "entry", intermediate: "mid",
+  },
+  employmentType: { seasonal: "temporary", freelance: "contract", freelancer: "contract", ft: "full_time", pt: "part_time" },
+  category: {
+    tech: "engineering", technology: "engineering", software: "engineering", software_engineering: "engineering",
+    software_development: "engineering", developer: "engineering", programming: "engineering", engineer: "engineering",
+    ai: "data_ai", data_science: "data_ai", analytics: "data_ai", machine_learning: "data_ai", ml: "data_ai", artificial_intelligence: "data_ai",
+    ux: "design", ui: "design", ux_design: "design", ui_ux: "design", ux_ui: "design", graphic_design: "design", creative: "design",
+    product_management: "product",
+    advertising: "marketing", digital_marketing: "marketing",
+    business_development: "sales",
+    support: "customer", customer_service: "customer", customer_support: "customer", customer_success: "customer", call_center: "customer", customer_care: "customer",
+    accounting: "finance", accountant: "finance", bookkeeping: "finance", banking: "finance",
+    law: "legal", lawyer: "legal", attorney: "legal", paralegal: "legal",
+    hr: "people_hr", human_resources: "people_hr", people: "people_hr", recruiting: "people_hr", recruitment: "people_hr", talent: "people_hr", talent_acquisition: "people_hr",
+    logistics: "operations", warehouse: "operations", warehousing: "operations", supply_chain: "operations", transportation: "operations", manufacturing: "operations", fulfillment: "operations", ops: "operations",
+    nursing: "healthcare", nurse: "healthcare", medical: "healthcare", health: "healthcare", health_care: "healthcare", clinical: "healthcare", hospital: "healthcare",
+    research: "science", lab: "science", laboratory: "science",
+    teaching: "education", teacher: "education", academic: "education", tutoring: "education",
+    hospitality: "hospitality_retail", retail: "hospitality_retail", restaurant: "hospitality_retail", food_service: "hospitality_retail", hotel: "hospitality_retail",
+    cybersecurity: "security", cyber_security: "security", cyber: "security", infosec: "security", information_security: "security",
+    administrative: "admin", administration: "admin", clerical: "admin", office_admin: "admin", administrative_support: "admin",
+  },
+};
+
+/** The nearest real value a lenient entry maps to, or undefined (only the NEAREST_VALUE_SYNONYMS table). */
+function nearestValueOf(entry: string, name: "workMode" | "employmentType" | "experience" | "category"): string | undefined {
+  if (name === "workMode") return undefined;
+  const s = entry.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  const t = NEAREST_VALUE_SYNONYMS[name];
+  return Object.prototype.hasOwnProperty.call(t, s) ? t[s] : undefined;
+}
+
 /** One entry's spelling: lower case, spaces and hyphens to underscores, fulltime and parttime and on_site to the board's forms. */
 function filterSpelling(entry: string, name: "workMode" | "employmentType" | "experience" | "category"): string {
   const s = entry.trim().toLowerCase().replace(/[\s-]+/g, "_");
   const spelled = s === "fulltime" ? "full_time" : s === "parttime" ? "part_time" : s === "on_site" ? "onsite" : s;
   const scoped = SCOPED_VALUE_SYNONYMS[name];
   if (scoped && Object.prototype.hasOwnProperty.call(scoped, spelled)) return scoped[spelled];
-  return Object.prototype.hasOwnProperty.call(VALUE_SYNONYMS, spelled) ? VALUE_SYNONYMS[spelled] : spelled;
+  if (Object.prototype.hasOwnProperty.call(VALUE_SYNONYMS, spelled)) return VALUE_SYNONYMS[spelled];
+  return nearestValueOf(entry, name) ?? spelled;
 }
 
 export type FilterValues =
@@ -772,4 +827,161 @@ export function employerArgOf(v: unknown): unknown {
   if (typeof v !== "string") return v;
   const one = employerEntryOf(v);
   return one !== v.trim() ? one : v;
+}
+
+// ── lane feat/1229-mcp-lenient-args: the nearest real value, said ───────────
+
+/** The 50 U.S. states and D.C., by their USPS codes (territories are their own ISO codes and read as those). */
+const US_STATES: Readonly<Record<string, string>> = {
+  AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware",
+  DC: "Washington, DC", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa",
+  KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota",
+  MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico",
+  NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island",
+  SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington",
+  WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
+};
+/**
+ * A state sent as country, by its folded name, or by its code when that code
+ * is no country's (TX, NY, FL; CA stays Canada, IN India, GA Gabon, as the
+ * schema's "ISO-2 codes" says). Georgia never gets here: the country reader
+ * refuses it naming both readings, and that refusal stands.
+ */
+const STATE_BY_FOLD: ReadonlyMap<string, string> = (() => {
+  const m = new Map<string, string>();
+  const iso = new Set(COUNTRY_CODES);
+  for (const [code, name] of Object.entries(US_STATES)) {
+    m.set(foldCountryName(name), name);
+    if (!iso.has(code)) m.set(code.toLowerCase(), name);
+  }
+  m.set("district of columbia", "Washington, DC");
+  m.set("washington dc", "Washington, DC");
+  return m;
+})();
+/** A region that is a short list of countries, read as that list (each within the five-country cap). */
+export const REGION_COUNTRIES: Readonly<Record<string, readonly string[]>> = {
+  "north america": ["US", "CA", "MX"], dach: ["DE", "AT", "CH"], benelux: ["BE", "NL", "LU"],
+  nordics: ["SE", "NO", "DK", "FI", "IS"], "nordic countries": ["SE", "NO", "DK", "FI", "IS"], scandinavia: ["SE", "NO", "DK"],
+};
+/** A region with more countries than one search takes: refused, with five of its countries to send. */
+const REGION_EXAMPLES: Readonly<Record<string, string>> = {
+  europe: "GB,DE,FR,NL,IE", eu: "DE,FR,NL,IE,ES", "european union": "DE,FR,NL,IE,ES", emea: "GB,DE,FR,AE,ZA",
+  apac: "AU,SG,JP,IN,NZ", "asia pacific": "AU,SG,JP,IN,NZ", asia: "IN,SG,JP,PH,MY", latam: "BR,MX,AR,CO,CL",
+  "latin america": "BR,MX,AR,CO,CL", "south america": "BR,AR,CO,CL,PE", "central america": "CR,PA,GT,HN,SV",
+  africa: "ZA,NG,KE,EG,MA", "middle east": "AE,SA,IL,QA,TR", oceania: "AU,NZ,FJ,PG",
+};
+/** A country value that means "no country filter". */
+const ANYWHERE: ReadonlySet<string> = new Set(["worldwide", "global", "anywhere", "international", "any", "all"]);
+const REMOTE_WORDS: ReadonlySet<string> = new Set(["remote", "remote only", "fully remote", "wfh", "work from home"]);
+
+/** The code a country entry reads as, or undefined. */
+const codeOf = (entry: string): string | undefined => {
+  const r = readCountry(entry);
+  return "code" in r ? r.code : undefined;
+};
+
+export type LenientReading =
+  | { ok: true; args: Record<string, unknown>; lines: string[] }
+  | { ok: false; message: string; fix: string };
+
+/**
+ * THE SEARCH TOOLS' VALUES, READ AS THE NEAREST REAL ONE AND SAID (lane
+ * feat/1229-mcp-lenient-args). Run by the dispatcher after readToolArgs, on
+ * search_jobs, debug_search and fit_resume, before anything is counted. PURE.
+ * (1) A fraction of maxAgeDays is rounded up (1.5 days is 2), of maxYears and
+ * offset down (at most 1.5 years is at most 1; never a skipped row); 0 and negatives are left for searchBody
+ * to refuse as before. (2) A country value the country reader refuses is read
+ * entry by entry: a U.S. state is country US with the state as location (when
+ * no location was sent; two states and no location are refused, one place
+ * per search); remote is remote true; worldwide is no country filter; North
+ * America, DACH, Benelux, Nordics and Scandinavia are their countries. Europe
+ * and the other wide regions are refused naming five countries to send. Any
+ * entry still unread (Atlantis, Georgia) leaves the value as sent, so the
+ * country reader's own refusal stands. (3) An experience, employmentType or
+ * category word in NEAREST_VALUE_SYNONYMS is said; readFilterValues maps it.
+ * Every reading is a line in `lines`, which the answer carries as valuesNote.
+ */
+export function readLenientSearchValues(sent: Record<string, unknown>): LenientReading {
+  const args: Record<string, unknown> = { ...sent };
+  const lines: string[] = [];
+  // maxYears rounds DOWN: the board keeps a row when its whole minYears <= maxYears,
+  // so "at most 1.5 years" is exactly "at most 1"; rounding up would admit 2-year roles.
+  for (const [name, up, unit] of [["maxAgeDays", true, "days"], ["maxYears", false, "years"], ["offset", false, "rows"]] as const) {
+    const v = args[name];
+    if (!isSent(v) || (typeof v !== "number" && typeof v !== "string")) continue;
+    const n = Number(typeof v === "string" ? v.trim() : v);
+    if (!Number.isFinite(n) || n <= 0 || Number.isInteger(n)) continue;
+    const r = up ? Math.ceil(n) : Math.floor(n);
+    // maxYears 0.5 has no whole reading the board applies (it takes 1-20): left for searchBody's refusal.
+    if (name === "maxYears" && r < 1) continue;
+    args[name] = r;
+    lines.push(`${name} ${JSON.stringify(v)} was read as ${r}: it takes whole ${unit}, so the fraction was rounded ${up ? "up" : "down"}.`);
+  }
+
+  if (isSent(args.country) && countryArg(args.country).errors.length) {
+    const raw = args.country;
+    const pieces = (Array.isArray(raw) ? raw : String(raw).split(",")).map((x) => String(x ?? "").trim()).filter(Boolean);
+    const kept: string[] = [];
+    const states: string[] = [];
+    const said: string[] = [];
+    let remote = false;
+    let readable = true;
+    for (const p of pieces) {
+      const r = readCountry(p);
+      if ("code" in r) { if (!kept.some((k) => codeOf(k) === r.code)) kept.push(p); continue; }
+      if ("ambiguous" in r) { readable = false; break; }
+      const f = foldCountryName(p);
+      const state = STATE_BY_FOLD.get(f);
+      if (state) { states.push(state); if (!kept.some((k) => codeOf(k) === "US")) kept.push("US"); said.push(`country ${JSON.stringify(p)} is a U.S. state: searched as country US`); continue; }
+      if (REMOTE_WORDS.has(f) && args.remote !== false) { remote = true; said.push(`country ${JSON.stringify(p)} was read as remote true`); continue; }
+      if (ANYWHERE.has(f)) { said.push(`country ${JSON.stringify(p)} was read as no country filter (every country)`); continue; }
+      if (Object.prototype.hasOwnProperty.call(REGION_COUNTRIES, f)) {
+        for (const c of REGION_COUNTRIES[f]) if (!kept.some((k) => codeOf(k) === c)) kept.push(c);
+        said.push(`country ${JSON.stringify(p)} was read as ${REGION_COUNTRIES[f].join(",")}`);
+        continue;
+      }
+      if (Object.prototype.hasOwnProperty.call(REGION_EXAMPLES, f)) {
+        return {
+          ok: false,
+          message: `country ${JSON.stringify(p)} is a region, and the country filter takes up to 5 countries. The regions it reads as countries are North America, DACH, Benelux, Nordics and Scandinavia.`,
+          fix: `Send the countries that matter, e.g. {"country": ${JSON.stringify(REGION_EXAMPLES[f])}}, or leave country out to search every country.`,
+        };
+      }
+      readable = false;
+      break;
+    }
+    if (readable) {
+      const location = isSent(args.location) ? String(args.location).trim() : "";
+      const distinct = [...new Set(states)];
+      if (distinct.length > 1 && !location) {
+        return {
+          ok: false,
+          message: `country names ${distinct.length} U.S. states (${distinct.join(", ")}); a search takes one place.`,
+          fix: `Send country US with one state in location, e.g. {"country": "US", "location": ${JSON.stringify(distinct[0])}}, and search each state on its own.`,
+        };
+      }
+      if (distinct.length === 1 && !location) {
+        args.location = distinct[0];
+        said[said.findIndex((l) => l.includes("U.S. state"))] += ` with location ${JSON.stringify(distinct[0])}`;
+      } else if (distinct.length && location) {
+        for (let i = 0; i < said.length; i++) if (said[i].includes("U.S. state")) said[i] += `, with location ${JSON.stringify(location)} as sent`;
+      }
+      if (remote) args.remote = true;
+      const codes = [...new Set(kept)];
+      if (codes.length) args.country = codes.join(",");
+      else delete args.country;
+      // One line per distinct reading: "TX,TX,TX…" is not a line per entry.
+      for (const l of said) if (!lines.includes(`${l}.`)) lines.push(`${l}.`);
+    }
+  }
+
+  for (const name of ["experience", "employmentType", "category"] as const) {
+    if (!isSent(args[name])) continue;
+    for (const e of entriesOf(args[name])) {
+      const v = nearestValueOf(e, name);
+      const line = `${name} ${JSON.stringify(e)} was read as ${JSON.stringify(v)}, the nearest value the board files postings under.`;
+      if (v && filterSpelling(e, name) === v && !lines.includes(line)) lines.push(line);
+    }
+  }
+  return { ok: true, args, lines };
 }

@@ -145,7 +145,9 @@ describe("the bake pins the list when it chooses its company pages", () => {
   const GEN = readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8");
   it("imports D7_TRUSTED_COMPANY_TOKENS and passes it as `pin` to the bakeLanders call that sets LANDERS", () => {
     expect(GEN).toMatch(/import \{[^}]*\bD7_TRUSTED_COMPANY_TOKENS\b[^}]*\} from "\.\/prerender-pages\.mjs";/);
-    const call = /const LANDERS = bakeLanders\([^;]*?\}\);/.exec(GEN);
+    // Get-found round 13: the call sits in landersWith (the growth switch), and LANDERS is its answer.
+    expect(GEN).toMatch(/const LANDERS = landersWith\(GROWTH_LIVE\);/);
+    const call = /const landersWith = \(growth\) => bakeLanders\([^;]*?\}\);/.exec(GEN);
     expect(call, "the LANDERS call").not.toBeNull();
     expect(call![0]).toMatch(/\bpin: new Set\(D7_TRUSTED_COMPANY_TOKENS\)/);
     expect(call![0]).toMatch(/\bkeep: INDEXABLE_TODAY_TOKENS\b/);

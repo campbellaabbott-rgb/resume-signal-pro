@@ -101,6 +101,11 @@ export const CLIENT_CALLABLE: AllowedFunction[] = [
   // verify section 80 also asks it with the publishable key.
   since("20261012110100", A("public.get_employer_perks(text)", "src/components/jobs/CompanyPerks.tsx",
     "aggregates: one board's published perk rows -- k of n readable postings per country, one quoted benefits line and the id of the still-serving posting it came from, the statutory note where one exists, and why a board shows none")),
+  // Opened by the census re-issue that names it (feat/1227-companies-insights):
+  // the /companies directory's per-board facts, read from at most 400 of each
+  // board's newest dated open roles, for at most 60 boards a call.
+  since("20261227150000", A("public.get_company_directory_facts(text[],text,text[])", "src/components/companies/use-directory-facts.ts",
+    "aggregates: per board, counts of its newest dated open roles by work mode and stating pay, its most common field and three most common countries, the staffing flag, in field mode the board's open-role count in that field, and for the tile boards it names the board's open-role count under the serving predicate")),
 
   // ── the owner's tooling, run with the publishable key (verify-deploy, smoke, scan-trends)
   // The two board-meter readers and get_cron_health stay open ONLY because
@@ -155,6 +160,11 @@ export const CLIENT_CALLABLE: AllowedFunction[] = [
     "one seniority_corrections row from the level a visitor picked: both levels one of four values and different, years <=40 and industry <=60 chars, the visitor id only in visitor-id form, 20 per address and 300 in all an hour")),
 
   // ── signed-in browsers only
+  // Opened after the census, by the census re-issue that names it (F23 "My
+  // activity", 20261229110000): a definer that reads only auth.uid()'s own
+  // analytics rows, anon revoked; the account page asks it when the card opens.
+  since("20261230110000", U("public.account_my_activity(integer)", "src/lib/my-activity.ts",
+    "own rows: the signed-in member's own analytics record (auth.uid()) -- event totals and kinds, their newest board searches and events, and the browsers joined to the account; never another user's, and {available:false} while the tables are absent")),
   U("public.agent_sender_online(integer)", "src/components/account/AgentStatusBand.tsx", "aggregates: one boolean, is the apply worker alive"),
   // Was anon-callable for ANY 500 posting ids: the per-posting closure ledger
   // (the moat), in bulk, behind no meter. 20261004110000 made it signed-in

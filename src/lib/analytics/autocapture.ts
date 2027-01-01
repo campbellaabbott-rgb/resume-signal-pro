@@ -49,7 +49,7 @@ import { searchContextFor } from "./search-context";
 
 export { mask };
 
-const INTERACTIVE = [
+export const INTERACTIVE = [
   "a[href]", "button", "summary", "select", "label", "[data-track]", "[data-chip]",
   "input[type=checkbox]", "input[type=radio]", "input[type=submit]", "input[type=button]", "input[type=file]",
   "[role=button]", "[role=link]", "[role=tab]", "[role=switch]", "[role=checkbox]", "[role=radio]",
@@ -129,9 +129,13 @@ function textOf(el: Element): string {
   return img?.getAttribute("alt") || img?.getAttribute("aria-label") || "";
 }
 
-/** A control's stable name: data-track, else role:accessible-name. */
+/**
+ * A control's stable name: its own data-track, else role:accessible-name.
+ * Only the control's own data-track: a card or a dialog with data-track (so a
+ * click on its empty area records) must not rename the buttons inside it.
+ */
 export function elementName(el: Element): string {
-  const tagged = el.closest("[data-track]")?.getAttribute("data-track");
+  const tagged = el.getAttribute("data-track");
   if (tagged) return tagged.slice(0, 120);
   return `${roleOf(el)}:${mask(textOf(el)).replace(/\s+/g, " ").trim().slice(0, 60)}`.slice(0, 120);
 }
@@ -170,9 +174,24 @@ export function targetOf(el: Element): { tk: string | null; tid: string | null }
 }
 
 const NOT_SEARCH_TYPES = new Set(["password", "email", "tel", "hidden", "file", "number", "date", "color", "range", "checkbox", "radio"]);
-const SEARCH_WORDS = /search|query|keyword|keywords|location|where|city|place|job.?title|role|company|filter|^q$/i;
+/** A field whose name or id is exactly one of these is a search or filter box. */
+export const SEARCH_NAMES: ReadonlySet<string> = new Set(["q", "query", "search", "keyword", "keywords", "location", "where", "place"]);
 
-/** Only a search or filter box's value is ever read. */
+/**
+ * Only a search or filter box's value is ever read, and a box is one only by
+ * an explicit mark: data-track-value, type=search, role=searchbox or
+ * combobox, or a name or id that is exactly q, query, search, keyword(s),
+ * location, where or place.
+ *
+ * C-05 (analytics round 2): this used to also match any field whose name, id,
+ * label or placeholder CONTAINED a search word. The résumé builder's
+ * "builder-contact-location" and its experience rows' "…-company" and
+ * "…-location" ids contained one, so a person's own home town and employers
+ * were recorded as they typed them; and the board's boxes, named by a
+ * translated label, stopped being recognised in every language but English.
+ * The census (src/test/analytics-v2-data/census.ts) fails on a box that
+ * feeds a search without a mark.
+ */
 export function isSearchField(el: Element): el is HTMLInputElement {
   if (!(el instanceof HTMLInputElement) || isSensitive(el)) return false;
   const type = (el.type || "text").toLowerCase();
@@ -180,9 +199,9 @@ export function isSearchField(el: Element): el is HTMLInputElement {
   const auto = (el.getAttribute("autocomplete") ?? "").toLowerCase();
   if (/email|tel|name|address|postal|bday|organization-title/.test(auto)) return false;
   if (el.hasAttribute("data-track-value")) return true;
-  if (type === "search" || el.getAttribute("role") === "searchbox") return true;
-  const words = [el.name, el.id, el.getAttribute("aria-label"), el.getAttribute("placeholder")].filter(Boolean).join(" ");
-  return SEARCH_WORDS.test(words);
+  const role = el.getAttribute("role");
+  if (type === "search" || role === "searchbox" || role === "combobox") return true;
+  return SEARCH_NAMES.has((el.name || "").toLowerCase()) || SEARCH_NAMES.has((el.id || "").toLowerCase());
 }
 
 const filled = (el: Element): boolean => {
