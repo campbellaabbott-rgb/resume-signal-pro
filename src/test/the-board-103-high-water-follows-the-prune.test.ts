@@ -41,6 +41,7 @@ import { as123 } from "./board-1230/as123";
 import { as124 } from "./board-1230/as124";
 import { as126 } from "./board-1230/as126";
 import { as127 } from "./board-1230/as127";
+import { as128 } from "./board-1230/as128";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -56,7 +57,7 @@ const CODE = codeOf(RAW);
 const CLAMP = /LEAST\(\(v->>'size'\)::int,\s*(\d+)\)/g;
 const clampsOf = (sql: string) => [...codeOf(sql).matchAll(CLAMP)].map((m) => Number(m[1]));
 /** The catalogue .103's bundle carries: this one with .104's manifest undone (44,163). */
-const N = as103(as121(as122(as123(as124(as126(as127(JOB_SOURCES)))))).map((s) => ({ key: `${s.source}:${s.token}`, name: s.name }))).length;
+const N = as103(as121(as122(as123(as124(as126(as127(as128(JOB_SOURCES))))))).map((s) => ({ key: `${s.source}:${s.token}`, name: s.name }))).length;
 
 const TABLE = `
   ${SUPABASE_DEFAULTS}

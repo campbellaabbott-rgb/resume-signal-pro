@@ -223,7 +223,8 @@ describe("trust round 3: an employer's own board is not labelled an agency, and 
     // 167 since board .121 appended Cogent Analytics, which recruits for its clients (board-1229-free-jobs.json).
     // 168 since board .125 appended Metric Search, a recruitment agency (board-1230-free-jobs-search-r3.json).
     // 170 since board .127 appended E-gineering and Techstra Solutions, which place staff with clients (board-1230-free-jobs-search-r6.json).
-    expect(JOB_SOURCES.filter((s) => (s as { agency?: boolean }).agency === true).length).toBe(170);
+    // 177 since board .133 appended seven firms that place staff with clients (board-1230-free-jobs-search-r12.json).
+    expect(JOB_SOURCES.filter((s) => (s as { agency?: boolean }).agency === true).length).toBe(177);
   });
 
   it("every TrueBlue site that lists requisitions is labelled, so the label holds wherever the dedupe stores one", () => {

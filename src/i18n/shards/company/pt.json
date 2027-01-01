@@ -296,17 +296,20 @@
       "noMatchTry": "Tire um filtro:",
       "noMatchWithout_one": "Sem “{{filter}}”: {{n}} corresponde",
       "noMatchWithout_many": "Sem “{{filter}}”: {{n}} correspondem",
-      "noMatchWithout_other": "Sem “{{filter}}”: {{n}} correspondem"
+      "noMatchWithout_other": "Sem “{{filter}}”: {{n}} correspondem",
+      "arrowSpoken": "para"
     },
     "facts": {
       "countriesLabel": "A maioria das vagas em",
       "countriesLabelPooled": "A maioria das vagas de todo o sistema de recrutamento de {{company}} em",
       "payLabel": "Salário indicado em",
-      "payValue": "{{k}} de {{n}}",
       "systemLabel": "Sistema de recrutamento",
       "workMode": "{{remote}} remotas · {{hybrid}} híbridas · {{onsite}} presenciais · {{unstated}} sem indicação",
       "workModeLabel": "Modalidade",
-      "headcountLabel": "Funcionários"
+      "headcountLabel": "Funcionários",
+      "bandSmall": "empresa pequena",
+      "payValueNewest": "{{k}} das suas {{n}} vagas mais recentes",
+      "payValueNewestBoards": "{{k}} das {{n}} vagas mais recentes nos seus {{boards}} portais"
     },
     "factsLabel": "Sobre este portal",
     "h1Generic": "Vagas no portal «{{label}}»",
