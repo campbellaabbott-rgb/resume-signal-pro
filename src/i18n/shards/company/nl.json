@@ -20,7 +20,9 @@
       "moreThis": "Meer acties voor dit vacaturebord",
       "watchBoards": "Vacatureborden met de naam ‘{{token}}’ volgen",
       "watchGeneric": "Het vacaturebord ‘{{label}}’ volgen",
-      "watchThis": "Dit vacaturebord volgen"
+      "watchThis": "Dit vacaturebord volgen",
+      "compare": "Vergelijken",
+      "compareWith": "{{company}} vergelijken met andere bedrijven"
     },
     "agency": {
       "banner": "Dit is het vacaturebord van een uitzend- of detacheringsbureau. De vacatures hier zijn meestal voor zijn klanten."
@@ -265,7 +267,19 @@
       "followLabel": "{{company}} volgen: nieuwe vacatures ontvangen",
       "compareBasisWeekFloorGroup": "Minstens zoveel: op een van zijn borden was elke gelezen vacature zo nieuw. Gelezen {{ago}}",
       "compareAdded": "{{company}} toegevoegd aan de vergelijking",
-      "compareRemoved": "{{company}} uit de vergelijking gehaald"
+      "compareRemoved": "{{company}} uit de vergelijking gehaald",
+      "compareCellLoading": "Wordt nog gelezen",
+      "compareKept": "U kunt tot {{max}} bedrijven vergelijken. {{company}} blijft bewaard: voeg het toe zodra u er een weghaalt.",
+      "compareAlready": "{{company}} staat al in de vergelijking",
+      "compareAddKept": "{{company}} toevoegen",
+      "compareDropKept": "{{company}} niet toevoegen",
+      "filteredBy": "Gefilterd op",
+      "filterChipQuery": "Naam: ‘{{q}}’",
+      "filterChipRemove": "Filter weghalen: {{filter}}",
+      "clearAll": "Alles wissen",
+      "noMatchTry": "Haal één filter weg:",
+      "noMatchWithout_one": "Zonder ‘{{filter}}’: {{n}} past",
+      "noMatchWithout_other": "Zonder ‘{{filter}}’: {{n}} passen"
     },
     "facts": {
       "countriesLabel": "De meeste vacatures in",
@@ -429,6 +443,12 @@
       "seeAll": "Alle {{figure}} bedrijven onder {{letter}}",
       "navLabel": "Bedrijven A–Z",
       "readFailed": "De lijst kon nu niet worden gelezen; elk bedrijf met een eigen pagina staat in de bedrijvenindex."
+    },
+    "railLoading": "We laden wat we over deze werkgever weten",
+    "hiringState": {
+      "noGrowth": "Geen stijging boven onze drempel: het vacaturebord bood niet tegelijk {{minNet}}+ vacatures meer en {{minRate}}%+ meer aan dan {{days}} dagen eerder, en we zagen geen patroon van vacatures die werden verwijderd en weg bleven.",
+      "unknown": "Nog geen wervingsmeting: {{reason}}. Een gat in onze gegevens, geen meting van hun werving.",
+      "closesUnread": "we kunnen nog geen patroon lezen van vacatures die worden verwijderd en weg blijven"
     }
   }
 }

@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+// WINDOW-90 W2 (2026-12-31): the fence may read the window from public.serving_window_days(),
+// which answers 30 (pinned by window-90-the-serving-window-is-one-number-everywhere).
+
 /**
  * THE PUBLISHED TOTAL MOVED ONLY WHEN A PASS ENDED, SO IT WAS AS STALE AS THE
  * PASS WAS LONG.
@@ -42,7 +45,7 @@ describe("the headline was a whole pass behind", () => {
     // Same two predicates the board serves under. A count of anything else
     // would publish a number no page can reach.
     expect(MIG_CODE).toMatch(/p\.missing_since IS NULL/);
-    expect(MIG_CODE).toMatch(/p\.effective_posted >= now\(\) - interval '30 days'/);
+    expect(MIG_CODE).toMatch(/p\.effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
   });
 
   it("PATCHES the meta row — it never becomes a second whole-row writer", () => {

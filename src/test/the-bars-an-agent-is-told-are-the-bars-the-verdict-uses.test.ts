@@ -255,7 +255,9 @@ describe("the hiring record says what it is and is not, in the site's own words"
     // Resolved by scanning, asserted by name: when a newer migration redefines
     // either RPC this line changes in the same commit, or the guard says so.
     expect(GROWTH_MIG).toBe("supabase/migrations/20260909227000_a_board_that_grew_is_a_rate_with_gates_not_a_count.sql");
-    expect(HEALTH_MIG).toBe("supabase/migrations/20260909201000_the_same_late_date_in_thirteen_more_places.sql");
+    // Re-anchored 2026-12-31: WINDOW-90 W2 re-issued get_company_hiring_health from 20260909201000
+    // with only its serving fences reading public.serving_window_days() (which answers 30).
+    expect(HEALTH_MIG).toBe("supabase/migrations/20261231212200_get_company_hiring_health_reads_the_serving_window.sql");
   });
 
   it("the window is the RPC's own, and the column names are built from it rather than typed", () => {

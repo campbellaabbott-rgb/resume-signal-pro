@@ -24,7 +24,9 @@ import { ERASERS, ERASER_STAND_INS, MIGRATIONS_DIR as DIR } from "./accounts-r3/
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 180_000 });
 
-const NEWEST = "20261229100000_a_deleted_account_takes_its_activity_record.sql";
+// The eraser this test's steps came in; a later one (20261231140000, debug D3:
+// the proven address's job alerts) re-issues it with every one of them.
+const ROUND2 = "20261229100000_a_deleted_account_takes_its_activity_record.sql";
 
 const A = "00000000-0000-4000-8000-0000000ac001";
 const B = "00000000-0000-4000-8000-0000000ac002";
@@ -157,8 +159,8 @@ describe("account_erase_personal_data takes the activity record", () => {
     expect(await erase("00000000-0000-4000-8000-0000000ac0ff")).toMatchObject({ analytics_events_deleted: 0 });
   });
 
-  it("is the newest eraser, still a definer with a fixed search_path, refused to both client roles", async () => {
-    expect(ERASERS[ERASERS.length - 1]).toBe(NEWEST);
+  it("the newest eraser keeps round 2's file in its line and is still a definer with a fixed search_path, refused to both client roles", async () => {
+    expect(ERASERS).toContain(ROUND2);
     const { rows } = await pg.query<{ d: boolean; a: boolean; u: boolean; s: boolean; cfg: string[] }>(
       `SELECT p.prosecdef AS d, has_function_privilege('anon', p.oid, 'EXECUTE') AS a,
               has_function_privilege('authenticated', p.oid, 'EXECUTE') AS u, has_function_privilege('service_role', p.oid, 'EXECUTE') AS s,

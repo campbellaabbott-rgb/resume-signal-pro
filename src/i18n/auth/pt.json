@@ -93,7 +93,8 @@
       "label": "Senha",
       "missing": "Digite uma senha.",
       "placeholder": "Pelo menos 8 caracteres",
-      "show": "Mostrar senha"
+      "show": "Mostrar senha",
+      "capsLock": "O Caps Lock está ativado."
     },
     "privacy": "Privacidade",
     "provider": {
@@ -125,7 +126,8 @@
       "toAccount": "Ir para sua conta",
       "tooShort": "Use pelo menos 8 caracteres.",
       "verify": "Continuar",
-      "wrongPassword": "Senha errada?"
+      "wrongPassword": "Senha errada?",
+      "unsure": "O servidor de início de sessão não respondeu, por isso não sabemos se a sua nova senha foi guardada. Verifique a sua ligação e prima novamente «Definir nova senha»."
     },
     "return": {
       "failed": "O login não foi concluído. Tente novamente."

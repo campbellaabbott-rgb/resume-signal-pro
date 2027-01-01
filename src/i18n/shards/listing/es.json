@@ -102,7 +102,11 @@
     "page": {
       "breadcrumb": "Ruta de navegación",
       "jobs": "Empleos",
-      "moreFieldJobs": "Más empleos en {{field}}"
+      "moreFieldJobs": "Más empleos en {{field}}",
+      "goneNextHeading": "Dónde buscar ahora",
+      "goneSearchRole": "Buscar «{{title}}» en el tablón en vivo",
+      "goneEmployerRoles": "Todos los puestos abiertos en {{employer}}",
+      "goneEmployerRolesPlain": "Todos los puestos abiertos de este empleador"
     },
     "more": {
       "heading": "Más puestos en {{employer}}",

@@ -9,8 +9,11 @@
  */
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Search } from "lucide-react";
-import { DIRECTORY_FIELDS, type DirectoryField, type DirectoryFilters, type DirectorySort, type WorkModeFilter } from "./directory-model";
+import type { TFunction } from "i18next";
+import { Search, X } from "lucide-react";
+import { count as fmtCount } from "@/lib/format";
+import { tPlural } from "@/lib/company/plural";
+import { DIRECTORY_FIELDS, type ActiveFilter, type ActiveFilterKey, type DirectoryField, type DirectoryFilters, type DirectorySort, type WorkModeFilter } from "./directory-model";
 import { countryName } from "./CompanyCard";
 
 const selectCls = "h-9 max-w-full coarse:min-h-11 rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -157,5 +160,140 @@ export function CompanySearch({ query, onQuery }: { query: string; onQuery: (q: 
         </span>
       </label>
     </div>
+  );
+}
+
+/** A filter's name as its toolbar control says it; each a literal key, so the shard test sees it. */
+export function filterLabel(t: TFunction, key: ActiveFilterKey, filters: DirectoryFilters, lang: string): string {
+  switch (key) {
+    case "query": return t("companyProfile.directory.filterChipQuery", "Name: “{{q}}”", { q: filters.query.trim() });
+    case "country": return countryName(filters.country, lang);
+    case "remote": return t("companyProfile.directory.filterRemote", "Have remote roles");
+    case "hybrid": return t("companyProfile.directory.filterHybrid", "Have hybrid roles");
+    case "pay": return t("companyProfile.directory.filterPay", "State pay on most roles");
+    case "entry": return t("companyProfile.directory.filterEntry", "Have early-career roles");
+    case "growing": return t("companyProfile.directory.filterGrowing", "Are growing");
+  }
+}
+
+const chipCls = "inline-flex max-w-full items-center gap-1 rounded-full border border-primary/50 bg-primary-tint py-0.5 pl-2.5 pr-0.5 text-sm text-foreground";
+const chipXCls = "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-8 coarse:w-8";
+
+/**
+ * THE FILTERS ON, AS CHIPS (round 13's UI upgrade). The toolbar's checked
+ * boxes wrap across two lines and a match line said "2 of 24 match" without
+ * saying by what; this row names every filter on (the field included), each
+ * removable on its own, with "Clear all" at its end. It is not drawn when no
+ * filter is on. Removing a chip hands focus to the next chip, else Clear all's
+ * Clear all hands it to the toolbar's first select (review L8: the comment
+ * said the search box).
+ */
+export function ActiveFilterChips({ filters, active, field, fieldName, onFilters, onField, onClear }: {
+  filters: DirectoryFilters;
+  active: ActiveFilter[];
+  field: DirectoryField | "";
+  fieldName: string;
+  onFilters: (f: DirectoryFilters) => void;
+  onField: (f: DirectoryField | "") => void;
+  onClear: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language || "en";
+  if (active.length === 0 && !field) return null;
+  const focusNext = (at: number) => setTimeout(() => {
+    const xs = document.querySelectorAll<HTMLElement>("[data-filter-chip] button");
+    (xs[at] ?? xs[at - 1] ?? document.querySelector<HTMLElement>("[data-directory-toolbar] select"))?.focus();
+  }, 0);
+  const chips: Array<{ id: string; label: string; remove: () => void }> = [
+    ...(field ? [{ id: "field", label: fieldName, remove: () => onField("") }] : []),
+    ...active.map((a) => ({ id: a.key, label: filterLabel(t, a.key, filters, lang), remove: () => onFilters(a.without) })),
+  ];
+  return (
+    <div className="-mt-1 mb-3 flex flex-wrap items-center gap-1.5" data-directory-active-filters="">
+      <span className="mr-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground" id="directory-filtered-by">
+        {t("companyProfile.directory.filteredBy", "Filtered by")}
+      </span>
+      <ul role="list" className="contents" aria-labelledby="directory-filtered-by">
+        {chips.map((c, i) => (
+          <li key={c.id} className={chipCls} data-filter-chip={c.id}>
+            <span className="truncate">{c.label}</span>
+            <button
+              type="button"
+              onClick={() => { c.remove(); focusNext(i); }}
+              aria-label={t("companyProfile.directory.filterChipRemove", "Remove filter: {{filter}}", { filter: c.label })}
+              className={chipXCls}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {chips.length > 1 ? (
+        <button
+          type="button"
+          onClick={() => { onClear(); focusNext(0); }}
+          className="ml-1 rounded-sm text-sm text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11"
+          data-filter-clear-all=""
+        >
+          {t("companyProfile.directory.clearAll", "Clear all")}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The empty card unmounts once the list has rows, taking the pressed button
+ * with it (review M1): focus moves to the first filter chip still on, else
+ * the list's heading, never to the page's body.
+ */
+export function focusAfterEmpty(): void {
+  setTimeout(() => {
+    const chip = document.querySelector<HTMLElement>("[data-filter-chip] button");
+    if (chip) { chip.focus(); return; }
+    const h = document.getElementById("directory-all");
+    if (h) { if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1"); h.focus(); }
+  }, 0);
+}
+
+/**
+ * NOTHING MATCHES: SAY WHICH FILTER IS IN THE WAY (round 13). For each
+ * filter on, how many of the companies read so far match without it, over
+ * the same rows and rules as the match line; a removal that brings back none
+ * is not offered. Each is a button that takes that one filter off.
+ */
+export function NoMatchSuggestions({ filters, suggestions, onFilters }: {
+  filters: DirectoryFilters;
+  suggestions: Array<{ filter: ActiveFilter; n: number }>;
+  onFilters: (f: DirectoryFilters) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language || "en";
+  const useful = suggestions.filter((s) => s.n > 0);
+  return (
+    <>
+      {useful.length > 0 ? (
+        <div className="mt-3" data-directory-no-match-try="">
+          <p className="text-sm text-muted-foreground">{t("companyProfile.directory.noMatchTry", "Take one filter off:")}</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {useful.map(({ filter, n }) => {
+              const label = filterLabel(t, filter.key, filters, lang);
+              return (
+                <li key={filter.key}>
+                  <button
+                    type="button"
+                    onClick={() => { onFilters(filter.without); focusAfterEmpty(); }}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-background px-2.5 py-1 text-sm text-foreground hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11"
+                    data-no-match-without={filter.key}
+                  >
+                    {tPlural(t, "companyProfile.directory.noMatchWithout", n, { filter: label, n: fmtCount(n, { lng: lang }) }, "Without “{{filter}}”: {{n}} match", "Without “{{filter}}”: {{n}} match")}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+    </>
   );
 }

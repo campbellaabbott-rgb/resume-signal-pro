@@ -21,7 +21,9 @@
       "moreThis": "Más acciones para este portal",
       "watchBoards": "Seguir los portales llamados «{{token}}»",
       "watchGeneric": "Seguir el portal «{{label}}»",
-      "watchThis": "Seguir este portal"
+      "watchThis": "Seguir este portal",
+      "compare": "Comparar",
+      "compareWith": "Comparar {{company}} con otras empresas"
     },
     "agency": {
       "banner": "Este es el portal de una agencia de empleo. Las vacantes de aquí suelen ser para sus clientes."
@@ -281,7 +283,20 @@
       "followLabel": "Seguir a {{company}}: recibir sus nuevas ofertas",
       "compareBasisWeekFloorGroup": "Al menos estas: en uno de sus tablones todas las ofertas leídas eran así de recientes. Leídas {{ago}}",
       "compareAdded": "{{company}} añadida a la comparación",
-      "compareRemoved": "{{company}} quitada de la comparación"
+      "compareRemoved": "{{company}} quitada de la comparación",
+      "compareCellLoading": "Todavía se está leyendo",
+      "compareKept": "Puede comparar hasta {{max}} empresas. {{company}} queda guardada: añádala cuando quite una.",
+      "compareAlready": "{{company}} ya está en la comparación",
+      "compareAddKept": "Añadir {{company}}",
+      "compareDropKept": "No añadir {{company}}",
+      "filteredBy": "Filtrado por",
+      "filterChipQuery": "Nombre: «{{q}}»",
+      "filterChipRemove": "Quitar filtro: {{filter}}",
+      "clearAll": "Quitar todos",
+      "noMatchTry": "Quite un filtro:",
+      "noMatchWithout_one": "Sin «{{filter}}»: {{n}} coincide",
+      "noMatchWithout_many": "Sin «{{filter}}»: {{n}} coinciden",
+      "noMatchWithout_other": "Sin «{{filter}}»: {{n}} coinciden"
     },
     "facts": {
       "countriesLabel": "La mayoría de las vacantes en",
@@ -459,6 +474,12 @@
       "seeAll": "Las {{figure}} empresas bajo la {{letter}}",
       "navLabel": "Empresas A–Z",
       "readFailed": "No se pudo leer la lista ahora; todas las empresas con página propia están en el índice de empresas."
+    },
+    "railLoading": "Cargando lo que sabemos de este empleador",
+    "hiringState": {
+      "noGrowth": "Sin subida por encima de nuestro umbral: su portal no publicó a la vez {{minNet}}+ vacantes más y un {{minRate}} %+ más que {{days}} días antes, y no vimos un patrón de vacantes retiradas que siguieran retiradas.",
+      "unknown": "Aún no hay lectura de contratación: {{reason}}. Es un hueco en nuestro registro, no una lectura de su contratación.",
+      "closesUnread": "aún no podemos leer un patrón de vacantes retiradas que sigan retiradas"
     }
   }
 }

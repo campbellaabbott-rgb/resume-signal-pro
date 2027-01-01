@@ -307,6 +307,13 @@ const DIR = resolve(__dirname, "../../supabase/migrations");
 const mig = readdirSync(DIR).filter((f) => f.endsWith(".sql"))
   .map((f) => readFileSync(resolve(DIR, f), "utf8"))
   .filter((t) => t.includes("'sourcesFacet', COALESCE((")).pop() ?? "";
+// The READER's cold-cache shape lives in the newest file defining get_job_board_facets: since
+// WINDOW-90 W2 the builder is re-issued alone, so the builder's newest file no longer carries it.
+const readerMig = readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort()
+  .map((f) => readFileSync(resolve(DIR, f), "utf8"))
+  .filter((t) => t.includes("CREATE OR REPLACE FUNCTION public.get_job_board_facets(")).pop() ?? "";
+// WINDOW-90 W2 (2026-12-31): the fence may read the window from public.serving_window_days(),
+// which answers 30 (pinned by window-90-the-serving-window-is-one-number-everywhere).
 
 /**
  * JUST THE sourcesFacet SUBQUERY — sliced, not regex-windowed.
@@ -349,14 +356,14 @@ describe("the facet is filtered by the board's real serving rule", () => {
   it("ALSO filters the 30-day window, which the first draft forgot", () => {
     // Half the rule over-reports every vendor. This is the assertion that would
     // have caught the draft, and the reason the file exists.
-    expect(facetBlock).toMatch(/effective_posted >= now\(\) - interval '30 days'/);
+    expect(facetBlock).toMatch(/effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/);
   });
 
   it("counts the denominator under the SAME two predicates", () => {
     // Parts and whole must be one measurement, or the vendor counts will not
     // sum to the total printed beside them.
     expect(mig).toMatch(
-      /'openTotal'[\s\S]{0,300}?missing_since IS NULL AND effective_posted >= now\(\) - interval '30 days'/,
+      /'openTotal'[\s\S]{0,300}?missing_since IS NULL AND effective_posted >= now\(\) - (?:interval '30 days'|public\.serving_window_days\(\) \* interval '1 day')/,
     );
   });
 
@@ -389,7 +396,7 @@ describe("the facet is filtered by the board's real serving rule", () => {
   it("declares the new keys in the COLD-cache shape too", () => {
     // Otherwise a consumer written against the warm shape sees undefined on a
     // cold cache and renders whatever its author assumed.
-    expect(mig).toMatch(/'sourcesFacet', '\{\}'::jsonb, 'openTotal', NULL/);
+    expect(readerMig).toMatch(/'sourcesFacet', '\{\}'::jsonb, 'openTotal', NULL/);
   });
 });
 

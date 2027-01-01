@@ -32,7 +32,7 @@
 // page says when that was. A reply that carries no such time prints no
 // counts at all: names only.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SEO } from "@/components/seo/SEO";
 import { ago as fmtAgo, count as fmtCount } from "@/lib/format";
@@ -46,11 +46,11 @@ import { COMPANY_SCOPE_MAX } from "@/lib/company-scope";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Info, LayoutGrid, Table2 } from "lucide-react";
+import { Info, LayoutGrid, SearchX, Table2 } from "lucide-react";
 import { isCollidedToken } from "@/lib/board-collisions";
 import { useEmployerLayoffFilings } from "@/components/jobs/LayoffFilingLine";
 import { CompanyCard } from "@/components/companies/CompanyCard";
-import { CompanySearch, DirectoryControls } from "@/components/companies/DirectoryControls";
+import { ActiveFilterChips, CompanySearch, DirectoryControls, NoMatchSuggestions, focusAfterEmpty } from "@/components/companies/DirectoryControls";
 import { DirectoryInsights } from "@/components/companies/DirectoryInsights";
 import { KnownEmployers } from "@/components/companies/KnownEmployers";
 import { CategoryRails } from "@/components/companies/CategoryRails";
@@ -61,11 +61,11 @@ import { DirectoryTable } from "@/components/companies/DirectoryTable";
 import { CompanyLetterNav } from "@/components/companies/CompanyLetterNav";
 import { CompareTray } from "@/components/companies/CompareTray";
 import { CompareContext, type CompareApi } from "@/components/companies/TileActions";
-import { COMPARE_MAX, compareKey, toggleCompare } from "@/components/companies/compare-model";
+import { COMPARE_MAX, COMPARE_NAME_PARAM, COMPARE_PARAM, compareKey, compareSubjectPending, planArrival, readStoredCompare, readStoredKept, toggleCompare, writeStoredCompare, writeStoredKept } from "@/components/companies/compare-model";
 import { useBoardCounts, useBoardGrowth, useDirectoryFacts, useFieldBoards } from "@/components/companies/use-directory-facts";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 import {
-  DIRECTORY_PAGE, GROWTH_WINDOW_DAYS, NO_FILTERS, OPEN_WINDOW_DAYS, countryOptions, factFiltersActive, filtersActive, fold, glanceOf, distinctViews, openCountTokens, resolveKnown, rowMatches, sortRows, sumCounts, sumFacts, type TileCount,
+  DIRECTORY_PAGE, GROWTH_WINDOW_DAYS, NO_FILTERS, OPEN_WINDOW_DAYS, activeFilters, countryOptions, matchesWithout, factFiltersActive, filtersActive, fold, glanceOf, distinctViews, openCountTokens, resolveKnown, rowMatches, sortRows, sumCounts, sumFacts, type TileCount,
   type DirectoryField, type DirectoryFilters, type DirectoryRow, type DirectorySort, type RowView,
 } from "@/components/companies/directory-model";
 
@@ -176,8 +176,24 @@ export default function Companies() {
   const [view, setView] = useState<"cards" | "table">("cards");
   // COMPARE (round 11): up to COMPARE_MAX rows, in the order chosen; their facts are read at render.
   const [compare, setCompare] = useState<DirectoryRow[]>([]);
-  // What the comparison just did, said once in an always-present status region (review L4).
-  const [compareSaid, setCompareSaid] = useState("");
+  // What the comparison just did, said once in a status region present from
+  // the first render (round 13, r12 review L5: it mounted with the list, so an
+  // arrival said in the same render could be missed). `n` gives each saying
+  // its own node, so the same sentence twice is heard twice.
+  const [said, setSaid] = useState<{ text: string; n: number }>({ text: "", n: 0 });
+  const setCompareSaid = (text: string) => setSaid((x) => ({ text, n: x.n + 1 }));
+  // A company that arrived from its own page while the comparison was full,
+  // kept for when a place frees (round 13, r12 review L4).
+  const keptEffectRan = useRef(false);
+  const [compareKept, setCompareKept] = useState<{ row: DirectoryRow; fromFacts: boolean } | null>(null);
+  // Round 12: companies brought in from their own page or this tab's last
+  // comparison that the list does not carry; their open figure is the facts
+  // reader's own count (compare-model seedCompare).
+  const [compareFromFacts, setCompareFromFacts] = useState<ReadonlySet<string>>(new Set());
+  const [searchParams, setSearchParams] = useSearchParams();
+  // The comparison is written back to this tab's storage only once it has
+  // been seeded from it: an empty first render must not erase it.
+  const compareSeeded = useRef(false);
   const compareApi: CompareApi = useMemo(() => ({
     has: (token) => compare.some((r) => compareKey(r) === token),
     toggle: (row) => {
@@ -249,6 +265,71 @@ export default function Companies() {
   }), [companies, counted]);
   const nameOf = useMemo(() => new Map(companies.map((c) => [c.token, c.name] as const)), [companies]);
 
+  // COMPARE ARRIVES WITH THE READER (round 12): this tab's last comparison,
+  // then the company whose page sent them here (?compare=<token>&name=),
+  // seeded once the list has answered so each is matched to its own row.
+  // The address loses the parameter at once, so a reload or Back does not
+  // add the company again after the reader removed it.
+  useEffect(() => {
+    if (compareSeeded.current || companies.length === 0) return;
+    compareSeeded.current = true;
+    const stored = readStoredCompare(typeof window !== "undefined" ? window.sessionStorage : null);
+    const asked = (searchParams.get(COMPARE_PARAM) ?? "").trim();
+    const askedName = (searchParams.get(COMPARE_NAME_PARAM) ?? "").trim();
+    // A board anywhere in a group belongs to the group's row, even past the cut scope (review M1).
+    const groupTokens = new Map<string, string>();
+    for (const c of companies) for (const tok of c.tokens ?? []) if (tok && !groupTokens.has(tok)) groupTokens.set(tok, c.token);
+    const storedKept = readStoredKept(typeof window !== "undefined" ? window.sessionStorage : null);
+    const plan = planArrival({ stored, asked, askedName, listRows, collided: isCollidedToken, groupOf: (tok) => groupTokens.get(tok) ?? null, storedKept });
+    if (asked) {
+      const next = new URLSearchParams(searchParams);
+      next.delete(COMPARE_PARAM);
+      next.delete(COMPARE_NAME_PARAM);
+      setSearchParams(next, { replace: true });
+    }
+    if (plan.rows.length > 0) {
+      setCompare(plan.rows);
+      setCompareFromFacts(plan.fromFacts);
+    }
+    setCompareKept(plan.kept);
+    // A kept company already compared, or no longer listed, waits no more.
+    writeStoredKept(typeof window !== "undefined" ? window.sessionStorage : null, plan.kept?.row ?? null);
+    if (plan.said === "kept") setCompareSaid(t("companyProfile.directory.compareKept", "You can compare up to {{max}} companies. {{company}} is kept: add it once you remove one.", { max: fmtCount(COMPARE_MAX, { lng: lang }), company: plan.name }));
+    else if (plan.said === "already") setCompareSaid(t("companyProfile.directory.compareAlready", "{{company}} is already in the comparison", { company: plan.name }));
+    else if (plan.said === "added") setCompareSaid(t("companyProfile.directory.compareAdded", "{{company}} added to the comparison", { company: plan.name }));
+    // Seeded once, when the list first answers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companies.length]);
+  useEffect(() => {
+    if (!compareSeeded.current) return;
+    writeStoredCompare(typeof window !== "undefined" ? window.sessionStorage : null, compare);
+    // A company taken out stops being counted by the facts reader: added back
+    // from a tile, it is the list's row with the list's own figure.
+    setCompareFromFacts((prev) => {
+      const keep = new Set(compare.map(compareKey));
+      return [...prev].every((k) => keep.has(k)) ? prev : new Set([...prev].filter((k) => keep.has(k)));
+    });
+    // The kept company was added some other way (its tile): nothing waits any more.
+    setCompareKept((k) => (k && compare.some((r) => compareKey(r) === compareKey(k.row)) ? null : k));
+  }, [compare]);
+  // The kept company is this tab's too (round 14, r13 review L3): a visit to a
+  // company page and back offers it again.
+  useEffect(() => {
+    // The first run holds the first render's null: the seeding effect wrote
+    // the plan's kept company itself, and this would erase it (review L5).
+    if (!keptEffectRan.current) { keptEffectRan.current = true; return; }
+    if (!compareSeeded.current) return;
+    writeStoredKept(typeof window !== "undefined" ? window.sessionStorage : null, compareKept?.row ?? null);
+  }, [compareKept]);
+  const addKept = () => {
+    const k = compareKept;
+    if (!k || compare.length >= COMPARE_MAX) return;
+    setCompare((list) => (list.some((r) => compareKey(r) === compareKey(k.row)) || list.length >= COMPARE_MAX ? list : [...list, k.row]));
+    if (k.fromFacts) setCompareFromFacts((prev) => new Set([...prev, compareKey(k.row)]));
+    setCompareKept(null);
+    setCompareSaid(t("companyProfile.directory.compareAdded", "{{company}} added to the comparison", { company: k.row.name }));
+  };
+
   // Field mode: the server's boards with the most open roles in one field.
   const fieldBoards = useFieldBoards(field, factsAttempt);
   const fieldRows: DirectoryRow[] = useMemo(() => (fieldBoards.rows ?? []).map((f) => ({
@@ -298,10 +379,14 @@ export default function Companies() {
   // fill the window whichever tiles end up shown (the window can only move
   // down the list by as many rows as there are tiles).
   const askRows = field ? [] : nameOnly ? listRows : listRows.slice(0, limit + knownLimit);
-  const openTokens = companies.length > 0 && !field ? openCountTokens([...knownCandidates, ...railAsk], listRows, COMPANY_SCOPE_MAX) : [];
+  // A compared company the list does not carry is counted by the facts reader (round 12).
+  const compareFactsTokens = compare.filter((r) => compareFromFacts.has(compareKey(r)) && !r.collided).flatMap((r) => r.scope);
+  const openTokens = companies.length > 0 && !field ? [...openCountTokens([...knownCandidates, ...railAsk], listRows, COMPANY_SCOPE_MAX), ...compareFactsTokens] : [];
   const facts = useDirectoryFacts(
     // The tiles first, then the list, then the rails: the top of the page answers first.
-    [...knownTokens, ...askRows.filter((r) => !r.collided).flatMap((r) => r.scope), ...railTokens],
+    // The compared companies too (round 12): one restored or brought from its
+    // own page may be on no tile and in no window, and its cells would wait forever.
+    [...knownTokens, ...askRows.filter((r) => !r.collided).flatMap((r) => r.scope), ...railTokens, ...compare.filter((r) => !r.collided).flatMap((r) => r.scope)],
     !field,
     factsAttempt,
     openTokens,
@@ -363,6 +448,24 @@ export default function Companies() {
   const views: RowView[] = windowRows.map((r) => ({ row: r, facts: factsOf(r) ?? null, growth: growth.byToken[r.token] ?? null }));
   const knownViews: RowView[] = knownRows.map((r) => ({ row: r, facts: factsFor(r.scope) ?? null, growth: growth.byToken[r.token] ?? null }));
   const shown = sortRows(distinctViews([...searchViews, ...views]).filter((v) => rowMatches(v, filters)), sort);
+  // The filters on, one by one (round 13): chips under the toolbar, and for an
+  // empty list how many of the same rows each removal would bring back.
+  const filtersOn = activeFilters(filters);
+  const clearAll = () => { setFilters(NO_FILTERS); setField(""); setLimit(DIRECTORY_PAGE); };
+  // Not the name search: without it the list reads another window of rows, so
+  // a count over this one would not be what the reader then sees.
+  // A removal that leaves a name search alone reads every row by name, as the list then does.
+  const viewOf = (r: DirectoryRow): RowView => ({ row: r, facts: factsFor(r.scope) ?? null, growth: growth.byToken[r.token] ?? null });
+  const nameOnlyViews = (): RowView[] => [...searchViews, ...listRows.map(viewOf)];
+  // A removal that leaves no filter at all shows the list without the tiles' rows (review L5).
+  const unfilteredViews = (): RowView[] => listRows.filter((r) => !r.scope.some((tok) => knownSet.has(tok))).slice(0, limit).map(viewOf);
+  const withoutOne = shown.length === 0 && !field
+    ? filtersOn.filter((a) => a.key !== "query").map((a) => {
+        const leavesNameOnly = a.without.query.trim() !== "" && !factFiltersActive(a.without) && !a.without.growing;
+        const leavesNone = !filtersActive(a.without);
+        return { filter: a, n: matchesWithout(leavesNone ? unfilteredViews() : leavesNameOnly ? nameOnlyViews() : [...searchViews, ...views], a) };
+      })
+    : [];
   const insightViews = field ? [] : distinctViews([...knownViews, ...views]);
   const glance = glanceOf(field ? views : insightViews);
   const countries = countryOptions(views);
@@ -578,6 +681,15 @@ export default function Companies() {
                     </div>
                   )}
                 />
+                <ActiveFilterChips
+                  filters={filters}
+                  active={filtersOn}
+                  field={field}
+                  fieldName={fieldName}
+                  onFilters={setFilters}
+                  onField={(f) => { setField(f); setLimit(DIRECTORY_PAGE); setFilters((x) => ({ ...x, country: "" })); }}
+                  onClear={clearAll}
+                />
                 {fieldFailed ? (
                   <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 text-sm text-foreground" data-directory-field-failed="">
                     <span>{t("companyProfile.directory.fieldFailed", "The boards hiring most in this field couldn't load.")}</span>
@@ -615,20 +727,23 @@ export default function Companies() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="rounded-lg border border-border bg-card p-4 text-sm text-foreground" data-directory-empty="">
-                    {t("companyProfile.directory.noMatch", "No company read so far matches these filters.")}{" "}
-                    <button type="button" className="text-primary underline underline-offset-2" onClick={() => { setFilters(NO_FILTERS); setField(""); setLimit(DIRECTORY_PAGE); }} data-directory-clear="">
-                      {t("companyProfile.directory.clearFilters", "Clear filters")}
-                    </button>
-                    {searching ? (
-                      <>
-                        {" "}
+                  // NOTHING MATCHES (round 13): a card that says so, which filter is in
+                  // the way and how many each removal brings back, then the ways out.
+                  <div className="rounded-xl border border-dashed border-border-strong bg-card px-5 py-6 text-sm text-foreground" data-directory-empty="">
+                    <SearchX className="mb-2 h-6 w-6 text-muted-foreground" aria-hidden="true" />
+                    <p className="font-medium">{t("companyProfile.directory.noMatch", "No company read so far matches these filters.")}</p>
+                    <NoMatchSuggestions filters={filters} suggestions={withoutOne} onFilters={setFilters} />
+                    <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1">
+                      <button type="button" className="text-primary underline underline-offset-2 coarse:min-h-11" onClick={() => { clearAll(); focusAfterEmpty(); }} data-directory-clear="">
+                        {t("companyProfile.directory.clearFilters", "Clear filters")}
+                      </button>
+                      {searching ? (
                         <Link to={`/jobs?q=${encodeURIComponent(query)}`} className="text-primary underline underline-offset-2" data-directory-search-all="">
                           {t("companyProfile.directory.searchAllJobs", "Search all jobs for “{{q}}”", { q: query })}
                         </Link>
-                      </>
-                    ) : null}
-                  </p>
+                      ) : null}
+                    </p>
+                  </div>
                 )}
                 {!nameOnly && rows.length > limit ? (
                   <div className="mt-6 flex justify-center">
@@ -642,17 +757,27 @@ export default function Companies() {
               </section>
               <CompareTray
                 // A field-mode answer is one board's: only a single-board row may take it (review M7).
-                subjects={compare.map((row) => ({ row, facts: field && row.scope.length === 1 ? fieldFacts.get(row.token) ?? factsFor(row.scope) : factsFor(row.scope), countedAt }))}
+                subjects={compare.map((row) => {
+                  const f = field && row.scope.length === 1 ? fieldFacts.get(row.token) ?? factsFor(row.scope) : factsFor(row.scope);
+                  // In flight: being asked now (a retry included: r12 review L6), or unanswered and neither failed nor missing.
+                  const pending = compareSubjectPending(row, f, facts, !!field);
+                  return { row, facts: f, countedAt, pending, openFromFacts: compareFromFacts.has(compareKey(row)) };
+                })}
                 onRemove={(token) => {
                   const gone = compare.find((r) => compareKey(r) === token);
                   setCompare((list) => list.filter((r) => compareKey(r) !== token));
                   if (gone) setCompareSaid(t("companyProfile.directory.compareRemoved", "{{company}} removed from the comparison", { company: gone.name }));
                 }}
-                onClear={() => setCompare([])}
+                // Clear means the whole comparison, a company kept for later included (review L2).
+                onClear={() => { setCompare([]); setCompareKept(null); }}
+                kept={compareKept && compare.length < COMPARE_MAX ? compareKept.row : null}
+                onAddKept={addKept}
+                onDropKept={() => setCompareKept(null)}
               />
-              <p role="status" className="sr-only" data-compare-said="">{compareSaid}</p>
             </CompareContext.Provider>
           )}
+          {/* Present from the first render, before the list answers (r12 review L5). */}
+          <p role="status" className="sr-only" data-compare-said="">{said.text ? <span key={said.n}>{said.text}</span> : null}</p>
         </div>
       </main>
       <Footer />

@@ -21,7 +21,9 @@
       "moreThis": "Mais ações para este portal",
       "watchBoards": "Acompanhar os portais chamados «{{token}}»",
       "watchGeneric": "Acompanhar o portal «{{label}}»",
-      "watchThis": "Acompanhar este portal"
+      "watchThis": "Acompanhar este portal",
+      "compare": "Comparar",
+      "compareWith": "Comparar {{company}} com outras empresas"
     },
     "agency": {
       "banner": "Este é o portal de uma agência de recrutamento. As vagas aqui são normalmente para os clientes dela."
@@ -281,7 +283,20 @@
       "followLabel": "Seguir {{company}}: receber as novas vagas",
       "compareBasisWeekFloorGroup": "Pelo menos estas: em um dos seus quadros todas as vagas lidas eram tão novas. Lidas {{ago}}",
       "compareAdded": "{{company}} adicionada à comparação",
-      "compareRemoved": "{{company}} retirada da comparação"
+      "compareRemoved": "{{company}} retirada da comparação",
+      "compareCellLoading": "Ainda lendo",
+      "compareKept": "Você pode comparar até {{max}} empresas. {{company}} fica guardada: adicione-a quando tirar uma.",
+      "compareAlready": "{{company}} já está na comparação",
+      "compareAddKept": "Adicionar {{company}}",
+      "compareDropKept": "Não adicionar {{company}}",
+      "filteredBy": "Filtrado por",
+      "filterChipQuery": "Nome: “{{q}}”",
+      "filterChipRemove": "Remover filtro: {{filter}}",
+      "clearAll": "Limpar tudo",
+      "noMatchTry": "Tire um filtro:",
+      "noMatchWithout_one": "Sem “{{filter}}”: {{n}} corresponde",
+      "noMatchWithout_many": "Sem “{{filter}}”: {{n}} correspondem",
+      "noMatchWithout_other": "Sem “{{filter}}”: {{n}} correspondem"
     },
     "facts": {
       "countriesLabel": "A maioria das vagas em",
@@ -459,6 +474,12 @@
       "seeAll": "Todas as {{figure}} empresas sob {{letter}}",
       "navLabel": "Empresas A–Z",
       "readFailed": "Não foi possível ler a lista agora; todas as empresas com página própria estão no índice de empresas."
+    },
+    "railLoading": "Carregando o que sabemos sobre este empregador",
+    "hiringState": {
+      "noGrowth": "Sem subida acima do nosso limiar: o portal não publicou ao mesmo tempo {{minNet}}+ vagas a mais e {{minRate}}%+ a mais do que {{days}} dias antes, e não vimos um padrão de vagas retiradas que ficaram retiradas.",
+      "unknown": "Ainda sem leitura de contratação: {{reason}}. Uma lacuna no nosso registro, não uma leitura da sua contratação.",
+      "closesUnread": "ainda não conseguimos ler um padrão de vagas retiradas que ficam retiradas"
     }
   }
 }
