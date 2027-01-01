@@ -77,6 +77,7 @@ describe("every rename rests on the postings' own words", () => {
   });
 
   it("the name-sync lane walks every board again, so the stored rows take the new names", () => {
-    expect(Number(/const NAME_SYNC_VERSION = (\d+);/.exec(INDEX)?.[1])).toBe(8);
+    // 8 shipped these renames; a later rename round moves it on (.123: 9), which walks every board again too.
+    expect(Number(/const NAME_SYNC_VERSION = (\d+);/.exec(INDEX)?.[1])).toBeGreaterThanOrEqual(8);
   });
 });

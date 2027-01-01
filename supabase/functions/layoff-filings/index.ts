@@ -105,7 +105,22 @@ import {
 // 2026-12-27.1 (board .119, jobs from searches): the catalogue copy appends 31 boards after .115's last. 44,623 boards.
 // 2026-12-29.1 (board .121, free jobs R2): the catalogue copy appends 4 boards after .119's last. 44,627 boards.
 // 2026-12-30.1 (board .122, free jobs R4): the catalogue copy appends Parkland Health (AppVault) after .121's last. 44,628 boards.
-export const BUILD_VERSION = "2026-12-30.1";
+// 2026-12-30.2 (board .123, startup + corporate R2): the catalogue copy repoints five boards in place, drops eleven dead
+// boards, renames three namesakes and appends 17 boards after Parkland Health. 44,634 boards. The aliases copy drops
+// aoncorporation and names idex "Idex (France)".
+// 2026-12-30.3 (board .124, startup + corporate R3): the catalogue copy repoints Squire Technologies (lever -> ashby
+// getsquire) in place and appends 141 boards after .123's last (EAB last). 44,775 boards.
+// 2026-12-30.4 (board .125, free jobs search R3): the catalogue copy appends 48 boards from the UK register of licensed
+// sponsors after .124's last (Metric Search with the agency label). 44,823 boards.
+// 2026-12-30.5 (board .126, room): the catalogue copy's packed literals are template literals with raw record and field
+// separators, 132 KB less source; the 44,823 boards it decodes to are .125's, byte for byte.
+// 2026-12-30.6 (board .127, free jobs search R6): the catalogue copy appends 356 boards of H-1B LCA / PERM filers after
+// .126's last (Metric Search; E-gineering and Techstra Solutions last, with the agency label). 45,179 boards.
+// 2026-12-30.7 (board .128, free jobs search R7): the catalogue copy gains `board` (a source-scoped company key's vendor
+// name) and appends 16 boards after .127's last (Techstra Solutions): 12 object rows with board, 4 spaced Ashby. 45,195 boards.
+// 2027-01-01.1 (board .135, room): the catalogue copy spells each field separator as the escape \v again (raw line breaks
+// kept), as job-board's sources.ts does; the 45,195 boards it decodes to are .128's, byte for byte.
+export const BUILD_VERSION = "2027-01-01.1";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────
 export const LAYOFF_LOOKBACK_DAYS = 90;

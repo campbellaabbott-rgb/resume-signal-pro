@@ -16,7 +16,7 @@ Every number on the owner dashboard (`/admin/analytics`) has one definition, the
 
 - **visitors**: Distinct people with any event in the range: a signed-in member counts once across devices, else one browser. Bot-flagged rows excluded when Humans only is on. From analytics_events.
 - **members**: Distinct signed-in members with any event in the range. From analytics_events.user_id.
-- **sign_ups**: Accounts created in the range (auth.users.created_at).
+- **sign_ups**: Accounts created in the range (auth.users.created_at). The sparkline's days are the owner's (America/New_York), as the server counts them (round 6, R6-02; an older server's are UTC).
 - **searches**: Job board searches people ran on the site: a board_search event whose kind is search (typed words, a place or a filter; first page and Load more each count). Board loads with nothing chosen (browse) and lists other pages fill by themselves (listing: similar jobs, more at this employer) are left out unless All searches is on. Company-name suggestions while typing are never board searches. From analytics_events.
 - **fits**: Check fits that returned a score (check_fit_scored).
 - **saves**: Jobs saved to the tracker (job_saved).
@@ -71,6 +71,7 @@ Every number on the owner dashboard (`/admin/analytics`) has one definition, the
 - **Events per hour (last 7 days of the range)**: analytics_events per hour; a gap is an hour nothing was recorded.
 - **Last row per source**: The newest row of every table this dashboard reads, against that source's normal gap.
 - **Daily totals against raw rows (yesterday, UTC)**: analytics_daily (the hourly rollup) summed for yesterday against a count of yesterday's raw events. The two must be equal.
+- **Outcomes checked against their own tables** (round 6): each outcome the dashboard shows beside a recount from its own table, the difference (dashboard − table, always shown) and what each side counts. Card rows (Sign-ups, its days, Checkouts started, Tracker rows added, Email alerts created, Saved searches created) are the card's number counted again by a separate query: any difference is a reader fault. Events rows (sign_up events against auth.users, purchases and Pro upgrades against paid Stripe sessions in webhook_events with test mode left out, purchase events in visits, apply clicks against job_board_search_clicks, saves and marked-Applied against tracker rows from a posting, alert sign-ups and confirmations against job_alerts, saved searches against user_job_searches) can differ for the reasons each basis names. Check fits have no table to recount (job-fit keeps no row per score). No filters; events Humans only; counts only.
 - **Raw events**: Every recorded row, newest first, with every field. Filter by event name; Load older pages back.
 
 ## Lifecycle (Retention)

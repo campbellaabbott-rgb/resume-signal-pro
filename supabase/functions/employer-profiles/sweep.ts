@@ -16,7 +16,7 @@
  * 3 ms in Deno: the prototype measured 0.54 ms mean on one machine and
  * 2.58 ms on another, against a 2-second CPU cap per request.
  */
-import { EXTRACTOR_VERSION, PERK_BIT, ptoDaysOf, readPosting } from "../_shared/perks-extract.ts";
+import { EXTRACTOR_VERSION, PERK_BIT, ptoDaysOf, readPosting } from "./perks-extract.ts";
 
 export const SWEEP_LEASE = "sweep";
 export const LEASE_SECONDS = 90;

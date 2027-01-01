@@ -26,7 +26,7 @@ const ROOT = resolve(__dirname, "../..");
 const read = (rel: string) => readFileSync(resolve(ROOT, rel), "utf8");
 
 /** The test-fixture token shapes, case-folded: the made-up employers src/test names. */
-const FIXTURE_TOKEN = /^(?:acme(?:\d+|corp\d*|widgets|-?sr|uk|-dev\d+|-gigs)?(?:~[\w~-]+)?|levertest)$/;
+const FIXTURE_TOKEN = /^(?:acme(?:\d+|corp\d*|widgets|health|-?sr|uk|-dev\d+|-gigs)?(?:~[\w~-]+)?|levertest)$/;
 const isFixtureToken = (token: string) => FIXTURE_TOKEN.test(token.toLowerCase());
 
 /** The employer token of a site path: /jobs/company/<t> or /jobs/posting/<vendor>/<t>/<id>. */
@@ -40,7 +40,7 @@ const isFixturePath = (path: string) => { const t = tokenOf(path); return t !== 
 const norm = (path: string) => path.replace(/^https?:\/\/[^/]+/, "").replace(/\/+$/, "") || "/";
 
 type LedgerEntry = { state?: string; seed?: boolean; token?: string } | null;
-type Ledger = { postings?: Record<string, LedgerEntry>; companies?: Record<string, LedgerEntry>; openings?: Record<string, unknown>; pages?: Record<string, unknown> };
+type Ledger = { postings?: Record<string, LedgerEntry>; companies?: Record<string, LedgerEntry>; openings?: Record<string, unknown>; openingsPacked?: Record<string, unknown>; pages?: Record<string, unknown>; fieldCities?: Record<string, { rows?: Array<{ id?: string; token?: string | null }> } | null>; cityPages?: Record<string, { rows?: Array<{ id?: string; token?: string | null }>; employers?: Array<{ token?: string | null }> } | null> };
 
 /** Every fixture address the files carry that is not a once-published, seeded, non-live stub. */
 function fixtureLeaks({ sitemapXml, ledger, oncePublished }: { sitemapXml: string; ledger: Ledger; oncePublished: Set<string> }): string[] {
@@ -56,7 +56,21 @@ function fixtureLeaks({ sitemapXml, ledger, oncePublished }: { sitemapXml: strin
       else if (e?.seed !== true || e?.state === "live") leaks.push(`ledger ${section} holds ${path} as ${e?.state ?? "no state"}${e?.seed === true ? "" : " without seed"}`);
     }
   }
-  for (const section of ["openings", "pages"] as const) {
+  // The "<field> jobs in <city>" counts (get-found round 5): a row a fixture board carries was never read from the live board.
+  for (const [path, e] of Object.entries(ledger.fieldCities ?? {})) {
+    for (const r of e?.rows ?? []) {
+      const token = r?.token ?? String(r?.id ?? "").split(":")[1] ?? "";
+      if (token && isFixtureToken(token)) leaks.push(`ledger fieldCities ${path} carries a row from ${token}`);
+    }
+  }
+  // The city pages' reads (get-found round 16): their rows and their employers, the same way.
+  for (const [path, e] of Object.entries(ledger.cityPages ?? {})) {
+    for (const r of [...(e?.rows ?? []), ...(e?.employers ?? [])]) {
+      const token = r?.token ?? String((r as { id?: string })?.id ?? "").split(":")[1] ?? "";
+      if (token && isFixtureToken(token)) leaks.push(`ledger cityPages ${path} carries a row from ${token}`);
+    }
+  }
+  for (const section of ["openings", "openingsPacked", "pages"] as const) {
     for (const path of Object.keys(ledger[section] ?? {})) {
       if (isFixturePath(path) && !oncePublished.has(norm(path))) leaks.push(`ledger ${section} names ${path}, which was never published`);
     }
@@ -89,6 +103,22 @@ describe("the committed sitemap and ledger carry no test fixture", () => {
 
   it("positive control: once-published fixture stubs, seeded and not live, pass", () => {
     expect(fixtureLeaks({ sitemapXml: "<urlset><url><loc>https://resumebooster.work/jobs</loc></url></urlset>", ledger: okLedger, oncePublished: once })).toEqual([]);
+  });
+
+  it("a field x city count carrying a fixture board's row fails (get-found round 5)", () => {
+    const ledger: Ledger = { fieldCities: { "/jobs/field/healthcare/chicago-il": { rows: [{ id: "greenhouse:acmehealth:1", token: "acmehealth" }, { id: "greenhouse:acme7:2" }] } } };
+    expect(fixtureLeaks({ sitemapXml: "", ledger, oncePublished: once })).toEqual([
+      "ledger fieldCities /jobs/field/healthcare/chicago-il carries a row from acmehealth",
+      "ledger fieldCities /jobs/field/healthcare/chicago-il carries a row from acme7",
+    ]);
+  });
+
+  it("a city page count carrying a fixture board's row or employer fails (get-found round 16)", () => {
+    const ledger: Ledger = { cityPages: { "/jobs/in/chicago-il": { rows: [{ id: "greenhouse:acme7:2" }, { id: "greenhouse:realco:3", token: "realco" }], employers: [{ token: "acmehealth" }] } } };
+    expect(fixtureLeaks({ sitemapXml: "", ledger, oncePublished: once })).toEqual([
+      "ledger cityPages /jobs/in/chicago-il carries a row from acme7",
+      "ledger cityPages /jobs/in/chicago-il carries a row from acmehealth",
+    ]);
   });
 
   it("a fixture address in the sitemap fails, even a once-published one", () => {

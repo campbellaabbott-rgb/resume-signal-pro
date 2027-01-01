@@ -13,6 +13,9 @@ import { JobSelector, type JobEntry } from "@/components/JobSelector";
 import { JobComparisonCTA } from "@/components/JobComparisonCTA";
 import { PRODUCTS } from "@/config/products";
 import { resilientCallers } from "@/lib/resilient-edge-function";
+import { resumeFileKind } from "@/lib/upload-file-kind";
+import { parseFailureCopy } from "@/lib/parse-failure-copy";
+import { SCAN_MIN_CHARS } from "@/lib/scan-refusal";
 import { useToast } from "@/hooks/use-toast";
 import { ScanGuideArrow } from "@/components/ScanGuideArrow";
 import { useScanPrefetch } from "@/hooks/use-scan-prefetch";
@@ -341,13 +344,16 @@ export function ResumeUploader({
     setDragOver(false);
   }, []);
 
-  const isValidFileType = (file: File) => {
-    const validTypes = [
-      "application/pdf",
-      "text/plain",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    ];
-    return validTypes.includes(file.type) || file.name.endsWith(".docx");
+  // One rule for the drop, the picker and the page (round 5, audit L18):
+  // the name in any case, the MIME type when there is no extension.
+  const isValidFileType = (file: File) => resumeFileKind(file) !== null;
+  const refuseFileType = () => {
+    // In the reader's language (S14X-253): the keys every locale has.
+    toast({
+      title: t('homepage.toast.unsupportedFileType'),
+      description: t('homepage.toast.unsupportedFileTypeDescription'),
+      variant: "destructive",
+    });
   };
 
   const handleDrop = useCallback((e: React.DragEvent) => {
@@ -361,22 +367,23 @@ export function ResumeUploader({
       setSelectedFile(file);
       onFileSelect(file);
     } else {
-      // In the reader's language (S14X-253): the keys every locale has.
-      toast({
-        title: t('homepage.toast.unsupportedFileType'),
-        description: t('homepage.toast.unsupportedFileTypeDescription'),
-        variant: "destructive",
-      });
+      refuseFileType();
     }
   }, [onFileSelect, toast, t]);
 
+  // The picker checks the kind too (audit L19): a refused file is never
+  // shown as picked, and the résumé on the page stays.
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      onFileSelect(file);
+    if (!file) return;
+    if (!isValidFileType(file)) {
+      refuseFileType();
+      e.target.value = "";
+      return;
     }
-  }, [onFileSelect]);
+    setSelectedFile(file);
+    onFileSelect(file);
+  }, [onFileSelect, toast, t]);
 
   // Removing the file removes the résumé it gave the page (S11-030): the scan
   // and the $5 button follow the page's text, which would otherwise stay.
@@ -385,8 +392,12 @@ export function ResumeUploader({
     onClearResume?.();
   };
 
+  // EVERY LINKEDIN FAILURE IS SAID (round 5, audit M17): a file that is
+  // not a PDF, a refused read and an answer with no text each toast, in the
+  // reader's language; the profile box is left as it was.
   const handleLinkedInFileUpload = async (file: File) => {
     if (!file.type.includes("pdf") && !file.name.toLowerCase().endsWith(".pdf")) {
+      toast({ title: t('freeScanPage.upload.linkedinNotPdfTitle'), description: t('freeScanPage.upload.linkedinNotPdfBody'), variant: "destructive" });
       return;
     }
     
@@ -400,26 +411,40 @@ export function ResumeUploader({
       const result = await resilientCallers.parsePdf(formData);
 
       if (result.error) {
-        toast({
-          title: result.error.title,
-          description: result.error.description,
-          variant: "destructive",
-        });
-        throw new Error(result.error.description);
+        // The parser's coded copy (its limits included), else the LinkedIn
+        // copy: the résumé-upload sentences do not fit a profile (review M1).
+        const copy = parseFailureCopy(t, result.errorBody)
+          ?? { title: t('freeScanPage.upload.linkedinFailedTitle'), description: t('freeScanPage.upload.linkedinFailedBody') };
+        toast({ title: copy.title, description: copy.description, variant: "destructive" });
+        setLinkedInFile(null);
+        return;
       }
 
       const data = result.data as { success?: boolean; text?: string; error?: string };
       if (data?.success && data?.text) {
         onLinkedInTextChange?.(data.text);
       } else {
-        throw new Error(data?.error || "Failed to parse LinkedIn PDF");
+        toast({ title: t('freeScanPage.upload.linkedinFailedTitle'), description: t('freeScanPage.upload.linkedinFailedBody'), variant: "destructive" });
+        setLinkedInFile(null);
       }
     } catch (error) {
       console.error("LinkedIn PDF parsing error:", error);
+      toast({ title: t('freeScanPage.upload.linkedinFailedTitle'), description: t('freeScanPage.upload.linkedinFailedBody'), variant: "destructive" });
       setLinkedInFile(null);
     } finally {
       setIsParsingLinkedIn(false);
     }
+  };
+
+  // A REFUSED SPREADSHEET IMPORT, said for a job-posting import (round 5
+  // review M1): its 429 is parse-spreadsheet's hourly limit, never "busy",
+  // and nothing here offers pasting a résumé.
+  const sheetFailureCopy = (httpStatus: number | undefined, body: Record<string, unknown> | null | undefined, otherwise?: string) => {
+    const code = typeof body?.code === "string" ? body.code : "";
+    if (httpStatus === 429 || code.startsWith("rate_limited")) {
+      return { title: t('freeScanPage.upload.sheetLimitTitle'), description: t('freeScanPage.upload.sheetLimitBody') };
+    }
+    return { title: t('freeScanPage.upload.sheetFailedTitle'), description: otherwise ?? t('freeScanPage.upload.sheetFailedBody') };
   };
 
   const handleJobDescriptionSpreadsheetUpload = async (file: File) => {
@@ -433,7 +458,10 @@ export function ResumeUploader({
                    file.name.endsWith(".xls") || 
                    file.name.endsWith(".csv");
     
-    if (!isValid) return;
+    if (!isValid) {
+      toast({ title: t('freeScanPage.upload.sheetWrongTypeTitle'), description: t('freeScanPage.upload.sheetWrongTypeBody'), variant: "destructive" });
+      return;
+    }
     
     setJobDescriptionFile(file);
     setIsParsingJobDescription(true);
@@ -448,11 +476,8 @@ export function ResumeUploader({
       const result = await resilientCallers.parseSpreadsheet(formData);
       
       if (result.error) {
-        toast({
-          title: result.error.title,
-          description: result.error.description,
-          variant: "destructive",
-        });
+        const copy = sheetFailureCopy(result.httpStatus, result.errorBody);
+        toast({ title: copy.title, description: copy.description, variant: "destructive" });
         setJobDescriptionFile(null);
         return;
       }
@@ -465,12 +490,19 @@ export function ResumeUploader({
         if (data.jobs.length === 1) {
           handleJobSelect(data.jobs[0]);
         }
-      } else if (data?.error) {
-        console.error("Spreadsheet parsing error:", data.error);
-        setLocalJobDescriptionText(`Error: ${data.error}\n\n${data.suggestion || ''}`);
+      } else {
+        // NOTHING IS PASTED INTO THE POSTING BOX (round 5, audit M16): the
+        // server's error used to be written there, and the next scan sent it
+        // as the job description. Said in a toast; the box keeps what it had.
+        if (data?.error) console.error("Spreadsheet parsing error:", data.error);
+        toast(data?.error
+          ? { title: t('freeScanPage.upload.sheetFailedTitle'), description: t('freeScanPage.upload.sheetFailedBody'), variant: "destructive" }
+          : { title: t('freeScanPage.upload.sheetNoJobsTitle'), description: t('freeScanPage.upload.sheetNoJobsBody'), variant: "destructive" });
+        setJobDescriptionFile(null);
       }
     } catch (error) {
       console.error("Spreadsheet parsing error:", error);
+      toast({ title: t('freeScanPage.upload.sheetFailedTitle'), description: t('freeScanPage.upload.sheetFailedBody'), variant: "destructive" });
       setJobDescriptionFile(null);
     } finally {
       setIsParsingJobDescription(false);
@@ -506,12 +538,9 @@ export function ResumeUploader({
       const result = await resilientCallers.parseSpreadsheet({ googleSheetsUrl: googleSheetsUrl.trim() });
       
       if (result.error) {
-        toast({
-          title: result.error.title,
-          description: result.error.description,
-          variant: "destructive",
-        });
-        setLocalJobDescriptionText(t('uploader.gsheetsImportFailed'));
+        // Said in a toast; the posting box is not written to (audit M16).
+        const copy = sheetFailureCopy(result.httpStatus, result.errorBody, t('uploader.gsheetsImportFailedShared'));
+        toast({ title: copy.title, description: copy.description, variant: "destructive" });
         return;
       }
       
@@ -522,13 +551,15 @@ export function ResumeUploader({
         if (data.jobs.length === 1) {
           handleJobSelect(data.jobs[0]);
         }
-      } else if (data?.error) {
-        console.error("Google Sheets parsing error:", data.error);
-        setLocalJobDescriptionText(`Error: ${data.error}\n\n${data.suggestion || ''}`);
+      } else {
+        if (data?.error) console.error("Google Sheets parsing error:", data.error);
+        toast(data?.error
+          ? { title: t('freeScanPage.upload.sheetFailedTitle'), description: t('uploader.gsheetsImportFailedShared'), variant: "destructive" }
+          : { title: t('freeScanPage.upload.sheetNoJobsTitle'), description: t('freeScanPage.upload.sheetNoJobsBody'), variant: "destructive" });
       }
     } catch (error) {
       console.error("Google Sheets import error:", error);
-      setLocalJobDescriptionText(t('uploader.gsheetsImportFailedShared'));
+      toast({ title: t('freeScanPage.upload.sheetFailedTitle'), description: t('uploader.gsheetsImportFailedShared'), variant: "destructive" });
     } finally {
       setIsLoadingGoogleSheet(false);
     }
@@ -672,7 +703,13 @@ export function ResumeUploader({
   // résumé (a parsed file, or one it restored on reload or from the board)
   // and is not still reading one.
   const pageHasResume = resumeText.trim().length >= 100;
-  const canProceed = resumeMode === "upload" ? pageHasResume && !isLoading : !!textInput.trim();
+  // A PASTE SHORTER THAN THE SCANNERS' FLOOR IS NOT "READY" (round 5, audit
+  // M23): the box said "ready" past 100 characters and the scanner refused
+  // anything under 120 with an English 400. The floor is the scanners' own
+  // (SCAN_MIN_CHARS), and the box says how far off it is.
+  const pastedLength = textInput.trim().length;
+  const pasteTooShort = pastedLength > 0 && pastedLength < SCAN_MIN_CHARS;
+  const canProceed = resumeMode === "upload" ? pageHasResume && !isLoading : pastedLength >= SCAN_MIN_CHARS;
   // "Uploaded" only over a file the page has finished reading into a résumé.
   const uploadReady = !!selectedFile && pageHasResume && !isLoading;
   const uploadReading = !!selectedFile && !!isLoading;
@@ -861,10 +898,11 @@ export function ResumeUploader({
                     value={textInput}
                     onChange={(e) => setTextInput(e.target.value)}
                     aria-label={t('freeScanPage.a11y.resumeText')}
+                    aria-describedby={pasteTooShort ? "resume-paste-too-short" : undefined}
                     placeholder={t('uploader.resume.pasteHere')}
                     className={cn(
                       "w-full h-48 p-4 rounded-2xl bg-card/50 backdrop-blur-sm border text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 resize-none text-sm leading-relaxed transition-all",
-                      textInput.length > 100 
+                      pastedLength >= SCAN_MIN_CHARS
                         ? "border-success/50 focus:ring-success/50 focus:border-success/50" 
                         : "border-border/50 focus:ring-primary/50 focus:border-primary/50"
                     )}
@@ -875,7 +913,12 @@ export function ResumeUploader({
                 </div>
                 
                 {/* Arrow guide when text is pasted - same as upload flow */}
-                {textInput.length > 100 && !tooLongToScan && (
+                {pasteTooShort && (
+                  <p id="resume-paste-too-short" data-paste-too-short className="text-sm text-muted-foreground">
+                    {t('freeScanPage.refusal.pasteShort', { min: SCAN_MIN_CHARS, count: pastedLength })}
+                  </p>
+                )}
+                {pastedLength >= SCAN_MIN_CHARS && !tooLongToScan && (
                   <div className="p-4 rounded-xl bg-success/10 border border-success/30 animate-fade-in">
                     <p className="text-sm font-semibold text-success flex items-center justify-center gap-2 mb-3">
                       <Zap className="w-4 h-4" />

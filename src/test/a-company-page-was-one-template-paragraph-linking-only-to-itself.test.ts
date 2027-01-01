@@ -90,7 +90,9 @@ describe("a company page carries what the board knows about that employer and no
 
   it("drops the catch-all bucket and empty rows from the facts", () => {
     const f = factsOf({ countries: [{ n: 0, country: "FR" }], categories: [{ n: 9, category: "other" }] });
-    expect(f).toEqual({ countries: [], fields: [], pay: null });
+    // get-found round 11: the read's own field total rides along ("other" counted, never named).
+    // get-found round 12: `board` is null when the read carries no board-own keys.
+    expect(f).toEqual({ countries: [], fields: [], fieldsMore: true, fieldsTotal: 9, pay: null, board: null });
     expect(landerHasOwnContent({ openings: [] })).toBe(false);
   });
 });
@@ -145,8 +147,9 @@ describe("a company page lists the employer's own openings, not just a place and
     // links on 488 indexable company pages. The listing is still printed in
     // full (the page keeps the ten openings that make it its own); only a
     // row whose posting page this bake wrote is a link.
-    const rows = openingsFromList(200, listing(12, "x"));
-    expect(rows).toHaveLength(10);
+    // get-found round 12: 30 rows a page (was 10), one read each as before.
+    const rows = openingsFromList(200, listing(40, "x"));
+    expect(rows).toHaveLength(30);
     const { openings, at, answered } = landerOpenings({ postings: [], cached: { at: "2026-10-08", rows }, today: TODAY });
     expect(answered).toBe(true);
     const p = page("dominos", "Domino's", 25792, DOMINOS, openings, at);
@@ -161,8 +164,10 @@ describe("a company page lists the employer's own openings, not just a place and
 
   it("a posting page of its own comes first and the board row for it is not listed twice", () => {
     const rows = openingsFromList(200, listing(3, "y"))!;
-    const { openings } = landerOpenings({ postings: [{ id: rows[0].id, path: "/jobs/posting/smartrecruiters/dominos/y0", title: rows[0].title, place: "" }], cached: { at: TODAY, rows }, today: TODAY });
+    const { openings } = landerOpenings({ postings: [{ id: rows[0].id, path: "/jobs/posting/smartrecruiters/dominos/y0", title: rows[0].title, place: "Ann Arbor, Michigan" }], cached: { at: TODAY, rows }, today: TODAY });
     // A board row with no posting page of its own carries no link (SEO-005).
+    // (get-found round 12: rows are grouped by place, so the posting row leads
+    // only inside its own place.)
     expect(openings.map((o: Opening) => o.href)).toEqual(["/jobs/posting/smartrecruiters/dominos/y0", null, null]);
     // One whose posting page this bake wrote is linked to that page.
     const baked = landerOpenings({ postings: [], cached: { at: TODAY, rows }, today: TODAY, pageFor: (id: string) => (id === rows[1].id ? "/jobs/posting/smartrecruiters/dominos/y1" : null) });
@@ -215,12 +220,17 @@ describe("a company page lists the employer's own openings, not just a place and
 
 describe("the bake reads the listings inside the build cap and keeps them for the next bake", () => {
   const bake = codeOf(readFileSync(resolve(__dirname, "../../scripts/prerender-seo.mjs"), "utf8"));
-  it("the listings have their own share of the 721 reads, so the posting pages cannot spend it", () => {
-    expect(bake).toMatch(/const BAKE_BOARD_CALL_BUDGET = 721;/);
-    expect(bake).toMatch(/callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS\)/);
+  it("the listings have their own share of the 750 reads, so the posting pages cannot spend it", () => {
+    // 721 plus the "<field> jobs in <city>" pages' own 29 (get-found round 5),
+    // 5 of which are the demand hubs' since round 6.
+    expect(bake).toMatch(/const BAKE_BOARD_CALL_BUDGET = 750;/);
+    expect(bake).toMatch(/callBudget\(BAKE_BOARD_CALL_BUDGET - LANDER_OPENINGS_READS - D\.FIELD_CITY_READS - D\.DEMAND_HUB_READS - D\.CITY_PAGE_READS - D\.TOWN_PAGE_READS - D\.CITY_HUB_READS\)/); // get-found rounds 19-20: the town and city x hub pages
     expect(bake).toMatch(/openingsBudget\.take\(\)/);
-    expect(bake).toMatch(/openingsToRead\(\{ tokens: listedTokens, cache: landerOpeningsCache, today: TODAY \}\)/);
-    expect(bake).toMatch(/openings: landerOpeningsCache,/);
+    // Get-found round 13: the chosen pages' order (openingsToRead's, inside
+    // listingReadOrder) with the growth candidates' share between.
+    expect(bake).toMatch(/listingReadOrder\(\{ chosen: listedTokens, candidates: GROWTH_CANDIDATES, cache: landerOpeningsCache, today: TODAY, candidateMax: GROWTH_LIVE \? LANDER_GROWTH_READS : Math\.floor\(LANDER_GROWTH_READS \/ 3\) \}\)/);
+    // Packed for the ledger since get-found round 15 (unpackOpeningsCache expands it on the next read).
+    expect(bake).toMatch(/openingsPacked: packOpeningsCache\(landerOpeningsCache\),/);
   });
 });
 

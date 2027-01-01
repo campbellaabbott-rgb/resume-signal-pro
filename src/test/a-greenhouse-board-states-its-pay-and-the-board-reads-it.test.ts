@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { transformSync } from "esbuild";
-import { greenhouseApi, greenhouseSalary, normalizeGreenhouse, type GreenhousePayRange } from "../../supabase/functions/job-board/normalize";
+import { greenhouseApi, greenhouseSalary, normalizeGreenhouse, vendorBoard, type GreenhousePayRange } from "../../supabase/functions/job-board/normalize";
 import { parseSalaryStructured } from "../../supabase/functions/_shared/salary-extract";
 import { SLIM_SPECS } from "../../supabase/functions/job-board/slim-stream";
 import { codeOf } from "./helpers/strip-comments";
@@ -69,7 +69,7 @@ describe("the list asks for the pay", () => {
   const i = RAW.indexOf("\nconst listUrl = ");
   const ts = RAW.slice(i + 1, RAW.indexOf(";\n", i) + 2);
   const make = (light: boolean) =>
-    new Function("isLight", "greenhouseApi", `${transformSync(ts, { loader: "ts" }).code}\nreturn listUrl;`)(() => light, greenhouseApi) as (s: { source: string; token: string }) => string;
+    new Function("isLight", "greenhouseApi", "vendorBoard", `${transformSync(ts, { loader: "ts" }).code}\nreturn listUrl;`)(() => light, greenhouseApi, vendorBoard) as (s: { source: string; token: string }) => string;
 
   it("on a content list and on a light list, US and EU", () => {
     expect(make(false)({ source: "greenhouse", token: "coinbase" })).toBe("https://boards-api.greenhouse.io/v1/boards/coinbase/jobs?content=true&pay_transparency=true");
@@ -97,9 +97,10 @@ describe("the streamed light read keeps the ranges and drops their prose", () =>
 describe("the first lap's new pay is our reading, not an employer's edit (n1602)", () => {
   const REMOVE_AFTER = "2026-12-31";
   const line = /const OUR_READING_CHANGED = new Set\(\[[\s\S]*?\]\);/.exec(RAW)?.[0] ?? "";
-  it("greenhouse:salary is in the set, with its removal date", () => {
-    expect(codeOf(line)).toContain('"greenhouse:salary"');
-    expect(line).toContain(`Remove after ${REMOVE_AFTER} (n1602)`);
+  it("the window closed: .135 dropped greenhouse:salary, so a greenhouse pay change logs as an employer edit again", () => {
+    expect(line, "the set is still there for future dated entries").toMatch(/new Set\(\[/);
+    expect(codeOf(line)).not.toContain('"greenhouse:salary"');
+    expect(line).not.toContain(`Remove after ${REMOVE_AFTER} (n1602)`);
   });
   // As n1426's guard: keeping the entry past the window only spares a few false
   // "employer edit" lines, dropping it early is the harmful direction, so the

@@ -147,3 +147,145 @@ Review (one independent reviewer, on c5115100d). Fixed in 004351ff7:
     (`row.collided ? null`).
 
 Not started: the round 6-10 category rails. This round used the time.
+
+## Round 10 (2026-12-30, feat/1230-companies-r10): category rails, startups and big employers first
+
+Why this slice. Plan item 6-10 (category rails). The owner had just asked for "more startup and corporate
+jobs", so "Startups hiring" and "Big employers hiring" are the two featured rails, placed above the
+well-known tiles. No migration and no new reader: every rail is built from data the page already reads
+(the hand-set sector, tier and startup mark in well-known.ts, the list's dated counts, and
+get_company_directory_facts).
+
+The rules. All of them are in `src/components/companies/category-rails.ts` (RAILS); `CategoryRails.tsx`
+states each one in a popover, using the same constants.
+- Startups hiring (featured, editorial). Entries marked `startup: true` by hand: privately held,
+  venture-backed, founded in 2010 or later, not part of another company, checked 2026-12-30. 19 are
+  marked. Left out on the day: SpaceX and Epic Games (founded before 2010); Waymo and Zoox (subsidiaries);
+  Scale AI (Meta holds about 49%); Brex (agreed to be acquired); Figma, Chime and Wise (listed); Discord
+  (a listing was reported but could not be confirmed). Shown in the list's order.
+- Big employers hiring (featured). At least 1,000 open roles at the last count, largest first. Employers
+  only: no collided name, no USAJOBS, and no board whose read roles carry the staffing flag. A list row
+  must be vouched for, by a well-known entry's board or by facts that answered `agency === false`; an
+  unread row is left out and the rule says so. While a facts read is in flight and could still fill the
+  rail, it shows placeholders.
+- AI companies, Health, Finance, Retail and consumer goods, Defense and government (editorial): the
+  hand-set sector. Big names in tech: sector tech, tier 1.
+- Mostly remote roles (fact): more than half of at least 20 roles read are remote, largest share first;
+  links to `&mode=remote` (the same `work_mode = 'remote'` the reader counts).
+- Hiring early-career (fact): at least 5 early-career roles over at least 10 read, most first; links to
+  `&experience=entry`.
+- Every rail: fewer than 3 members is not shown, and at most 8 tiles. Each tile is one link to its
+  /jobs search, tagged `data-company-click-section="rail"` plus `data-company-rail=<id>`. A fact rail's
+  tile prints its own figure, not the employer's whole count.
+- Rails are hidden during a search, in field mode and while any directory filter is on.
+
+Read cost. Each editorial rail asks about its first 10 entries. The featured rails ask at once; the
+other rails ask only when their place comes within 600 px of the screen (IntersectionObserver). Rail
+tokens are sent after the tiles' and the list's.
+
+Accessibility. Each rail is a section named by its heading (h2 for featured rails, h3 under "Browse by
+kind of employer" for the rest). The list has `role="list"`, is named by the heading and is described
+by the rule, held in a `hidden` span. The rule opens from a real button. The scroll buttons are real
+buttons with `aria-controls`; they are `aria-disabled` at the ends, so focus is never lost. The page
+does not handle the wheel or keys, and reduced motion makes scrolling instant. Each link's accessible
+name begins with its visible words. On phones the list scrolls sideways with snap points and the
+scroll buttons are hidden below sm. The rule popover is capped at the viewport width. Names wrap to
+two lines. All colours are theme tokens, for dark and light.
+
+23 new strings in 9 locales, in the company shard (its own chunk). Everything new is in the lazy
+/companies chunk, so the entry bundle does not grow. That was not measured with a build (builds are
+off-limits on this machine).
+
+Tests. `src/test/companies-insights-1227/category-rails-follow-one-stated-rule-and-a-short-rail-is-not-shown.test.tsx`
+is new. It covers:
+- every rule: membership, order, links, the 3-member floor, loading, failed and missing facts, and
+  vouching;
+- the component: naming, the rule button, the scroll buttons and focus, loading, and fact tiles;
+- the real list against the startup rule;
+- the 9 locales with their placeholders;
+- the page: featured rails before the tiles, behaviour when facts are missing, deferred reads, and
+  search hiding the rails.
+
+Owner steps.
+- None to deploy beyond the pending Lovable message for rounds 1-10. This round has no migration.
+- Re-check the startup marks now and then; a listing or acquisition removes a mark. Discord in
+  particular: mark it if it is still private.
+- The startup rail is limited to well-known names (19). To show more startup jobs, a later round
+  should add carried startup boards to the editorial list. The 2026-10-24 coverage list in
+  ~/.config/resumebooster/ai-startup-coverage-2026-10-24/ has 248, with their tokens.
+
+Review (one independent reviewer, given the diff of 994893cb2 only). No HIGH. Fixed in 4294d141b:
+- MEDIUM: the read cost was about 90 extra boards on every load. Now each rail draws 8 tiles and asks
+  about 10 entries, and only the featured rails ask on load.
+- MEDIUM: on the remote and early-career rails, the big "N open roles" did not match the narrowed link.
+  These tiles now print the rule's own figure instead.
+- MEDIUM: the Big employers sentence did not say that unread rows are left out. It now does, in 9
+  locales, and names USAJOBS.
+- MEDIUM: a `disabled` scroll button at the end of a rail dropped keyboard focus. It is now
+  `aria-disabled`, which keeps focus.
+- MEDIUM: the Big employers rail popped in late above the tiles. It now shows a loading state while
+  facts that could fill it are still in flight.
+- MEDIUM: doubtful startup marks. Scale AI was removed. The reason for leaving out Discord was
+  restated. OpenAI's inclusion is explained in a comment.
+- LOW (fixed): the early-career rule now states its 10-read floor. Also fixed: the French note's
+  gender, the German article and the US naming of USAJOBS. The rule is no longer read twice
+  (`hidden`). The list has `role="list"`, the popover width is capped, names wrap, the scroll buttons
+  use a ResizeObserver, and rails are hidden while a filter is on. Tests now check placeholder parity
+  and that reads wait until the rails are near. The test title was corrected.
+- LOW (left): an editorial rail can still go from loading to hidden after first paint, if fewer than
+  3 of its entries count above 0. With the real list (19 startups) this needs most boards dark. The
+  remote and early-career links use `rolesHref(row.scope)`, not `row.href`. For a list row whose
+  figure prints, the two scopes are the same: `companyRowScope` is complete. The page test does not
+  cover a collided well-known tile in the fact rails; the pure rule test covers collided rows.
+- Final runs: the whole companies-insights-1227 directory (13 files / 439 tests) and 12 related
+  guards (198 tests). All pass.
+
+## Round 11 (2026-12-31, feat/1231-companies-r11): tech companies, compare, follow
+
+Owner 2026-12-31: "the startups are actually big companies so lets say tech companies instead of
+startups", "do 20 more rounds", "including upgrading the UI/UX in each round", and on the board's
+ticker "say postings were taken down to maintain freshness".
+
+What changed.
+- The startup rail is titled "Tech companies hiring" in nine languages. Its rule now opens "Newer
+  tech companies from our well-known list" and keeps the real selection: privately held,
+  venture-backed, founded 2010 or later, not part of another company, marked by hand.
+- jobsPage.takedownsLast24h, in nine languages: the postings were taken down by their employers in
+  the last 24 hours, and the board cleared them to stay fresh. The Jobs.tsx English fallback is held
+  by PR #207 and waits as a patch.
+- Compare (compare-model.ts, CompareTray.tsx). A toggle on each tile and card. A bar at the foot of
+  the screen names up to three companies. A table has one column per company and one row per fact
+  the page already read. Every cell prints its own basis and its own reader's time under it. A cell
+  without a time prints nothing. The tiles' gates hold. A row no company fills is dropped. A blank
+  cell is empty. A fourth company is refused and the page says why.
+- Follow (FollowCompany.tsx, src/lib/follow-company.ts). Signed in, it saves the company page's own
+  watch: a saved search {company, companies?} with the daily digest. It is never a second watch over
+  boards a mailing watch already covers. A silent legacy watch is switched on instead. A name clash
+  widens the held watch. Signed out, it opens the no-account email alert, set to the employer's
+  boards (surface "companies"). There is no Follow for a collided board.
+- UI/UX. Tile lines that carry a figure wrap instead of being cut mid-figure. The places line keeps
+  two lines with an ellipsis. Stat labels take two lines. The counted time sits under the figure it
+  dates. The tile foot holds the roles link and two icon actions. Rail tiles keep their figures
+  level. On a phone the tray sits above the help button, and between sm and lg it keeps room for it.
+
+Review (one independent reviewer, given the diff only). No HIGH. MEDIUM M1, M4, M5, M6 and M7 were
+fixed. M2 and M3 need Jobs.tsx, which PR #207 holds, and wait as
+companies-1231/r11/jobs-follow-dedup.patch:
+- M2: the company page's Watch should check for a /companies watch saved under another name.
+- M3: its no-account alert should send the employer's whole scope.
+
+Until then, a reader who follows an employer here and then watches or alerts it on its company page
+can be mailed twice. This happens only for an employer whose names differ between the two pages, or
+one with several boards.
+
+LOW fixed: L3 ("Hires most for" became "Most often posts for") and L4 (a status region and a
+refusal message).
+
+LOW left:
+- L1: a tile count with no time of its own borrows the list's time, as the tiles already do.
+- L2: a company whose facts are still loading shows blank cells.
+- L5: "tech" is the owner's framing, not one of the hand-marked criteria. Monzo, Stripe, Plaid,
+  Ramp and Gusto are fintech; Anduril is defence tech.
+- L6: the takedown line says "taken down by their employers". For lap-detected rows, that is when
+  we saw the posting gone.
+- L7: there is one closed dialog per tile when signed out.

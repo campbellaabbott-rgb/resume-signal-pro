@@ -53,9 +53,15 @@ import { CompanyCard } from "@/components/companies/CompanyCard";
 import { CompanySearch, DirectoryControls } from "@/components/companies/DirectoryControls";
 import { DirectoryInsights } from "@/components/companies/DirectoryInsights";
 import { KnownEmployers } from "@/components/companies/KnownEmployers";
+import { CategoryRails } from "@/components/companies/CategoryRails";
+import { buildRails, railCandidates } from "@/components/companies/category-rails";
 import { WELL_KNOWN, type KnownCategory } from "@/components/companies/well-known";
 import { DirectoryGlance } from "@/components/companies/DirectoryGlance";
 import { DirectoryTable } from "@/components/companies/DirectoryTable";
+import { CompanyLetterNav } from "@/components/companies/CompanyLetterNav";
+import { CompareTray } from "@/components/companies/CompareTray";
+import { CompareContext, type CompareApi } from "@/components/companies/TileActions";
+import { COMPARE_MAX, compareKey, toggleCompare } from "@/components/companies/compare-model";
 import { useBoardCounts, useBoardGrowth, useDirectoryFacts, useFieldBoards } from "@/components/companies/use-directory-facts";
 import { getVisitorId, postTrackEvent } from "@/lib/track-transport";
 import {
@@ -126,6 +132,24 @@ function accentFigure(sentence: string, figure: string) {
   );
 }
 
+/**
+ * Where the other category rails will stand: tells the page when that place
+ * nears the screen (600 px ahead), so their reads wait until then. Without
+ * IntersectionObserver it says so at once.
+ */
+function RailsSentinel({ onNear }: { onNear: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const near = useRef(onNear);
+  near.current = onNear;
+  useEffect(() => {
+    if (typeof IntersectionObserver !== "function" || !ref.current) { near.current(); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); near.current(); } }, { rootMargin: "600px 0px" });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  return <div ref={ref} aria-hidden="true" data-rails-sentinel="" />;
+}
+
 export default function Companies() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "en";
@@ -150,6 +174,24 @@ export default function Companies() {
   const [knownCategory, setKnownCategory] = useState<KnownCategory | "">("");
   // The directory below as cards (default) or as a table for comparing.
   const [view, setView] = useState<"cards" | "table">("cards");
+  // COMPARE (round 11): up to COMPARE_MAX rows, in the order chosen; their facts are read at render.
+  const [compare, setCompare] = useState<DirectoryRow[]>([]);
+  // What the comparison just did, said once in an always-present status region (review L4).
+  const [compareSaid, setCompareSaid] = useState("");
+  const compareApi: CompareApi = useMemo(() => ({
+    has: (token) => compare.some((r) => compareKey(r) === token),
+    toggle: (row) => {
+      // From the list as it is now, so two quick presses in one render both count.
+      let next = toggleCompare(compare, row);
+      setCompare((list) => (next = toggleCompare(list, row)).list);
+      setCompareSaid(next.refused
+        ? t("companyProfile.directory.compareFull", "You can compare up to {{max}} companies. Remove one first.", { max: fmtCount(COMPARE_MAX, { lng: lang }) })
+        : next.added
+          ? t("companyProfile.directory.compareAdded", "{{company}} added to the comparison", { company: row.name })
+          : t("companyProfile.directory.compareRemoved", "{{company}} removed from the comparison", { company: row.name }));
+    },
+    full: compare.length >= COMPARE_MAX,
+  }), [compare, t, lang]);
 
   useEffect(() => {
     let cancelled = false;
@@ -228,7 +270,19 @@ export default function Companies() {
   const knownCandidates = searching
     ? WELL_KNOWN.filter((e) => fold(e.name).includes(fold(query)))
     : knownPool.slice(0, knownLimit + KNOWN_SPARE);
+  // THE CATEGORY RAILS (round 10, category-rails.ts) ask about each editorial
+  // rail's first entries too, only while the rails are shown.
+  // READ COST: the featured rails' entries are asked at once; the other
+  // rails' only once their place nears the screen (railsNear, below). The
+  // rails stand aside while any directory filter is on: they follow their
+  // own rules, not the filters.
+  const railsShown = showKnown && !filtersActive(filters);
+  const [railsNear, setRailsNear] = useState(false);
+  const railFeatured = useMemo(() => railCandidates(WELL_KNOWN, true), []);
+  const railMore = useMemo(() => railCandidates(WELL_KNOWN, false), []);
+  const railAsk = companies.length > 0 && railsShown ? (railsNear ? [...railFeatured, ...railMore.filter((e) => !railFeatured.includes(e))] : railFeatured) : [];
   const knownTokens = companies.length > 0 && !field ? knownCandidates.flatMap((e) => e.tokens.slice(0, COMPANY_SCOPE_MAX)) : [];
+  const railTokens = railAsk.flatMap((e) => e.tokens.slice(0, COMPANY_SCOPE_MAX));
 
   // Only a name search looks past the boards read so far: it needs no fact.
   const nameOnly = searching && !factFiltersActive(filters) && !filters.growing;
@@ -244,9 +298,10 @@ export default function Companies() {
   // fill the window whichever tiles end up shown (the window can only move
   // down the list by as many rows as there are tiles).
   const askRows = field ? [] : nameOnly ? listRows : listRows.slice(0, limit + knownLimit);
-  const openTokens = companies.length > 0 && !field ? openCountTokens(knownCandidates, listRows, COMPANY_SCOPE_MAX) : [];
+  const openTokens = companies.length > 0 && !field ? openCountTokens([...knownCandidates, ...railAsk], listRows, COMPANY_SCOPE_MAX) : [];
   const facts = useDirectoryFacts(
-    [...knownTokens, ...askRows.filter((r) => !r.collided).flatMap((r) => r.scope)],
+    // The tiles first, then the list, then the rails: the top of the page answers first.
+    [...knownTokens, ...askRows.filter((r) => !r.collided).flatMap((r) => r.scope), ...railTokens],
     !field,
     factsAttempt,
     openTokens,
@@ -277,6 +332,13 @@ export default function Companies() {
     }));
   };
   const knownAll = resolveKnown(knownCandidates, listRows, countFor, { scopeMax: COMPANY_SCOPE_MAX, collided: isCollidedToken });
+  // The rails' tiles: the same resolution (an entry counted 0, or that no
+  // reader counts, is skipped), over the rails' entries.
+  const railTiles = new Map(resolveKnown(railAsk, listRows, countFor, { scopeMax: COMPANY_SCOPE_MAX, collided: isCollidedToken }).map((k) => [k.name, k] as const));
+  for (const k of knownAll) if (!railTiles.has(k.name)) railTiles.set(k.name, k);
+  const rails = railsShown && companies.length > 0
+    ? buildRails({ entries: WELL_KNOWN, tileFor: (e) => railTiles.get(e.name), listRows, factsFor, factsPending: facts.pending })
+    : [];
   // WHAT IS SHOWN decides everything below it: the tiles on screen (a spare
   // promoted into a slot included, a placeholder included) leave the list,
   // and only they feed the insight lists and the glance.
@@ -383,6 +445,8 @@ export default function Companies() {
             <p className="mt-4 max-w-2xl text-base text-muted-foreground md:text-lg">
               {t("companyProfile.directory.heroLead", "Find an employer, see what its open roles say, and search them on our board. Every role is read from the employer's own hiring system.")}
             </p>
+            {/* The letter pages the bake wrote (get-found round 14). */}
+            <CompanyLetterNav />
             {companies.length > 0 ? (
               <div className="surface-featured mt-8 max-w-3xl rounded-2xl border border-primary/40 bg-card p-4 shadow-glow md:p-5" data-directory-search-card="">
                 <CompanySearch query={filters.query} onQuery={(q) => setFilters((x) => ({ ...x, query: q }))} />
@@ -436,7 +500,8 @@ export default function Companies() {
             </ul>
           ) : null}
           {companies.length > 0 && (
-            <>
+            <CompareContext.Provider value={compareApi}>
+              {railsShown ? <CategoryRails rails={rails} featured /> : null}
               {showKnown ? (
                 <KnownEmployers
                   tiles={knownTiles}
@@ -448,6 +513,7 @@ export default function Companies() {
                   onMore={() => { focusFrom.current = { list: "known", index: knownTiles.length }; setKnownLimit((n) => n + KNOWN_STEP); }}
                 />
               ) : null}
+              {railsShown ? (railsNear ? <CategoryRails rails={rails} featured={false} /> : <RailsSentinel onNear={() => setRailsNear(true)} />) : null}
               {showKnown ? <DirectoryInsights views={insightViews} growthDays={GROWTH_WINDOW_DAYS} /> : null}
               {showKnown ? <DirectoryGlance glance={glance} growthDays={GROWTH_WINDOW_DAYS} /> : null}
 
@@ -574,7 +640,18 @@ export default function Companies() {
                   </div>
                 ) : null}
               </section>
-            </>
+              <CompareTray
+                // A field-mode answer is one board's: only a single-board row may take it (review M7).
+                subjects={compare.map((row) => ({ row, facts: field && row.scope.length === 1 ? fieldFacts.get(row.token) ?? factsFor(row.scope) : factsFor(row.scope), countedAt }))}
+                onRemove={(token) => {
+                  const gone = compare.find((r) => compareKey(r) === token);
+                  setCompare((list) => list.filter((r) => compareKey(r) !== token));
+                  if (gone) setCompareSaid(t("companyProfile.directory.compareRemoved", "{{company}} removed from the comparison", { company: gone.name }));
+                }}
+                onClear={() => setCompare([])}
+              />
+              <p role="status" className="sr-only" data-compare-said="">{compareSaid}</p>
+            </CompareContext.Provider>
           )}
         </div>
       </main>

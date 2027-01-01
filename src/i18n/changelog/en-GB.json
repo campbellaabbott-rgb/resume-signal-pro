@@ -1879,6 +1879,70 @@
     "todayListsEveryFollowUpToSendAndGreetsTheRecruiterYourNotesName": {
       "title": "Today lists every follow-up to send, and greets the recruiter your notes name",
       "description": "Today now has a Follow-ups to send list: every application that has been quiet for a week or more, beyond the ones Do next already shows, each with its draft ready to copy into your own email, Read the draft and Mark followed up. When your notes on a job name the contact in a line such as Recruiter: Jane Doe, the draft greets that person by name instead of the team, in this list, in Do next and in the job's own follow-up draft. Nothing is sent for you. When you move a job to Interviewing, the question about the interview date now also asks for the time, and saves both when you press Save. The stage counts in your tracker and the Closed count now include every application, not only the first 100 on the page, and Closed says when some are among your older applications. A saved search we could not check for new jobs now says so, instead of looking like nothing new. Do next now points to a saved job that is ready to apply, and a ready job with no posting link offers I applied: mark it. Companies you follow tries once more by itself before saying it could not load, and each Unfollow button is now named Unfollow and the company, for screen readers and voice control."
+    },
+    "theSiteHasANewLookAndTheJobBoardShowsJobsSooner": {
+      "title": "A new look, and the job board shows jobs sooner",
+      "description": "The whole site has a new design, with its colours checked for readable contrast in both light and dark mode. On the job board the first job now sits much higher on the screen, so you see results without scrolling. If you are not signed in, Save search, Watch and Alert me now open the free email alert form instead of sending you to sign in, and jobs you saved on this device move into your account when you sign in."
+    },
+    "theCompaniesPageLeadsWithWellKnownEmployersAndShowsWhatEachIsHiring": {
+      "title": "The Companies page leads with well-known employers and shows what each is hiring",
+      "description": "The Companies page now starts with well-known employers such as LinkedIn, Disney and Duolingo, with their real logos where their own site has one. Each tile shows its open jobs, how many of its newest jobs are early-career, and whether its open jobs rose or fell over the last 30 days, or nothing when that count cannot be trusted. Rows group employers by kind, starting with Startups hiring and Big employers hiring, each saying the rule it uses, and you can search the list, filter it by sector or sort it as a table."
+    },
+    "oneHundredSixtyThreeMoreEmployersOwnJobBoardsAndElevenClosedOnesGone": {
+      "title": "163 more employers' own job boards, and 11 closed ones gone",
+      "description": "We added 163 employers that post jobs on their own careers sites, from startups and large companies to employers found in open public registers, such as Parkland Health in Dallas. Five employers that moved to a new hiring system are now read from the new one, 11 boards that had closed were removed, and three that shared a name with another company now carry their own name. As before, every job comes straight from the employer's own site, and recruitment agencies are labelled as agencies."
+    },
+    "downloadOrEraseYourDataSeeYourOwnActivityAndSetRemindersOnSavedJobs": {
+      "title": "Download or erase your data, see your own activity, and set reminders on saved jobs",
+      "description": "Your account now lets you download everything we hold about you, or erase your account and its data. A My activity card shows what you have done on the site, read only from your own records. You can set a reminder on a saved job and it shows in the app; no reminder email is sent. Today now reads up to 2,000 saved jobs and tells you when you have more, and a note or a delete you make just before closing the tab is still saved."
+    },
+    "theFreeScanSaysWhatStoppedItKeepsYourResumeAndDownloadsAsMarkdown": {
+      "title": "The free scan says what stopped it, keeps your CV, and downloads as Markdown",
+      "description": "When the free CV scan cannot run, it now tells you why: when it is busy it asks you to try again in a minute, and when you reach a limit it says when that limit resets and what stays free in the meantime. If a file cannot be read, the CV you already had stays in the box instead of being cleared. You can now download your report as a Markdown file or copy it as plain text, and both are made on your own device."
+    },
+    "newDocsShowHowToAddOurJobSearchToYourAiAssistant": {
+      "title": "New docs show how to add our job search to your AI assistant",
+      "description": "A new Docs section, with its own page for our connector, shows how to add our job search to the AI assistant you already use, step by step. It explains what the job search can do for you, the limits on how much it can be used, the message it gives when it cannot answer, and worked examples of real searches. Its list of tools is taken from the connector itself, so the page changes whenever the connector does."
+    },
+    "partnerSitesCanShowABoardOfSecondChanceEmployersJobs": {
+      "title": "Partner sites can show a board of second-chance employers' jobs",
+      "description": "Any website can now show a board of US jobs from members of the Second Chance Business Coalition, employers that have pledged to open more of their jobs to people with a criminal record, by adding two lines of code. The jobs come from each employer's own careers site, like everything else on our board. The board is about the employers, not a promise about any one job: a background check may still apply."
+    },
+    "aiAssistantSearchesNoLongerFailOnANearlyRightValue": {
+      "title": "Searches from your AI assistant no longer fail on a nearly right value",
+      "description": "When your AI assistant searches our job board with a value that is close to one we know, such as a US state given as the country, a region instead of a country, or a different word for an experience level or a type of job, the search now uses the nearest real value and says which one it used, instead of refusing. In one week before this change, 69 of 505 searches made this way were refused for a value like that."
+    },
+    "jobPagesForFiftyEightUsCitiesAndTwelveTownsNearThem": {
+      "title": "Job pages for 58 US cities and 12 towns near them",
+      "description": "New pages show the jobs in 58 large US cities, such as Chicago, Austin and Washington DC, and in 12 towns near them, such as Arlington, Scottsdale and Palo Alto. Each page says how many open jobs the place has and the day they were counted, lists its top fields and the employers with the most of its newest jobs, and shows those newest jobs, each from the employer's own site. A city or town page is listed only when it has at least 500 open jobs, and a new Jobs by city row in the footer of every page links the cities with the most."
+    },
+    "jobsByFieldInTwelveCitiesAndPagesForRemoteEntryLevelPartTimeAndSecondChanceJobs": {
+      "title": "Jobs by field in 12 cities, and pages for remote, entry-level, part-time and second-chance jobs",
+      "description": "New pages show up to six popular fields, such as healthcare, engineering and operations, in 12 large US cities, wherever a field has at least 50 open jobs, for example healthcare jobs in Chicago, with the number of open jobs, the newest jobs and a link to see them all on the job board. Four more pages gather remote, entry-level and part-time jobs in the US, and jobs at second-chance employers. Each says what its filter means: a job that does not say whether it is remote, entry-level or part-time is left out, never guessed. The second-chance page is about the employers, not a promise about any one job: a background check may still apply."
+    },
+    "browseCompaniesFromAToZWithAPageForEachLetter": {
+      "title": "Browse companies from A to Z, with a page for each letter",
+      "description": "The Companies page now has a Companies A to Z row. Each letter with at least 10 company pages gets its own page, which lists every company with a page under that letter, with its number of open roles, and links to each company's page, to the other letters and back to the Companies page. A letter with fewer has no page of its own, and its companies stay listed on the Companies page. As everywhere on the board, every role is read from the employer's own hiring system."
+    },
+    "thePayTransparencyIndexHasADatedStudyAndATableOfPayLaws": {
+      "title": "The Pay Transparency Index has a dated study and a table of pay laws",
+      "description": "The Pay Transparency Index now carries a December 2026 study: of the 794,783 postings it counted, 32.9% state pay, shown by field and by hiring system with charts and a table of every row. Below it, a table of 21 pay transparency laws in the US, Canada and the EU says in plain words what each asks employers to share about pay and whether it is in force, links the official page it was read from, and says it is not legal advice. Both come with a free CSV download and a ready-made citation, and when a newer edition is added the earlier ones stay listed with their own downloads."
+    },
+    "theGhostJobAndEntryLevelIndexesHaveDatedStudiesAndAFairerMedianAge": {
+      "title": "Dated studies on listing age and entry-level jobs, and a fairer median age",
+      "description": "The Ghost Job Index now carries a December 2026 study of the 773,631 listings it counted, showing what kind of date each hiring system gives, from the employer's own posting date to dates that move when a job is reposted, and saying plainly that an old listing is not proof of a fake job. Its median listing age now leaves out the hiring systems whose dates move when a job is edited, reposted or republished, and names them. The Entry-Level Index has its own study: 13.1% of postings are entry-level by our classification; among the larger fields, the share runs from 17.4% in science and research to 8.2% in hospitality and retail. Each study has a free CSV download and a ready-made citation."
+    },
+    "copyShareOrEmailAJobOrCompanyPageToAFriend": {
+      "title": "Copy, share or email a job or a company page to a friend",
+      "description": "Job pages, company pages and the ATS score benchmarks now have a Copy link button, an Email it button and, on phones and browsers that offer it, a Share button. Email it opens your own email app with the page's title, a short note and the link ready; nothing is sent from our side, and you choose who gets it. When you share a link to the home page, the job board, a field, a company or a job, or one of our data studies, it now shows a preview picture made for that kind of page instead of one general picture."
+    },
+    "partnerSitesCanCopyAReadyMadeCityJobBoardWithAVisibleCredit": {
+      "title": "Partner sites can copy a ready-made job board for a city, with a visible credit",
+      "description": "The job board widget page now offers ready-made boards for 12 large US cities: one with every field for the city, and one for each popular field with at least 50 openings there, such as healthcare jobs in Chicago, each with one Copy button and a preview. The code for every board now ends with a visible line, Jobs from Resume Booster, which a site may keep or remove, so visitors can see where the jobs come from; before, the only link was hidden once the board appeared. A board of second-chance employers' jobs points that line to our page of second-chance jobs, and boards added before keep working as they are."
+    },
+    "fortyEightMoreEmployersOwnJobBoardsFoundInTheUkRegisterOfLicensedSponsors": {
+      "title": "48 more employers' own job boards, found through the UK register of licensed sponsors",
+      "description": "We added 48 employers that post jobs on their own careers sites, found through the UK government's public register of employers licensed to sponsor workers, such as Virgin Active and Nesta. Between them they had 783 open roles on the day we added them, of which about 400 were recent enough to show on the board. One of them is a recruitment agency and is labelled as one. As with every employer on the board, each job comes straight from the employer's own site, and you apply there."
     }
   }
 }

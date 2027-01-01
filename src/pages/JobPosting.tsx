@@ -43,7 +43,6 @@
 
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
 import { VERIFY_ON_VIEW_AFTER_HOURS } from "@/lib/seo/source-copy";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, Loader2 } from "lucide-react";
@@ -73,9 +72,11 @@ import {
   postingPageDescription,
   postingPagePath,
   postingPageTitle,
+  postingTitleText,
   postingWithEmployerStatements,
   type PostingRow,
 } from "@/components/jobs/posting-page";
+import { POSTING_FIELD_CITY_ID, fieldCityPlace, parsePostingFieldCity } from "@/data/field-city-landers";
 import { possessive } from "@/lib/company-display";
 import { postingLiveness, shownPosting } from "@/lib/listing/liveness";
 import { listingEmployer } from "@/lib/listing/employer";
@@ -167,9 +168,6 @@ function clearJobMarkup(): void {
 
 export default function JobPosting() {
   const { t, i18n } = useTranslation();
-  // The employer's name opens its profile: the written page, or the profile
-  // address with rel="nofollow" when the bake wrote none (SEO-010).
-  const profileLink = useCompanyProfileLink();
   const navigate = useNavigate();
   const params = useParams<{ source?: string; token?: string; key?: string; id?: string }>();
 
@@ -320,6 +318,14 @@ export default function JobPosting() {
     return p ? bakedHeadFor(p) : null;
   }, [id]);
   const bakeRetired = !!bakedHere && !bakedHere.indexable;
+  // THE "<FIELD> JOBS IN <CITY>" LINK THE BAKE WROTE (get-found round 7): only
+  // the bake knows whether the pair cleared the bar, so the page prints the
+  // link its baked file carries, and none on a navigation inside the app.
+  const bakedCityPair = useMemo(() => {
+    const p = id ? postingPagePath(id) : null;
+    if (!p || typeof document === "undefined") return null;
+    return parsePostingFieldCity(document.getElementById(POSTING_FIELD_CITY_ID)?.textContent ?? null, p);
+  }, [id]);
   const closedAtEmployer = bakedHere?.postingClosed === "employer";
   const bakeLd = useMemo(
     () => (live && job && dated && !bakeRetired ? postingJsonLd(job, description, { site: SITE }) : null),
@@ -597,20 +603,24 @@ export default function JobPosting() {
       <Header />
       <main id="main-content" tabIndex={-1} className="min-h-screen pb-20 pt-24 focus:outline-none">
         <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-          {/* Jobs › {Employer} › {Title}: where this posting sits, each step a link but the last. */}
+          {/* Job board › {Field} jobs › {Title}: where this posting sits, each
+              step a link but the last; the trail the baked page prints and its
+              BreadcrumbList states (get-found round 7), and the one the field
+              and field x city pages print. No employer step: whether its
+              page stays indexable is decided by the bake after the postings. */}
           <nav aria-label={t("listing.page.breadcrumb", "Breadcrumb")} className="mb-6 text-sm">
             <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-muted-foreground">
               <li>
                 <Link to="/jobs" className="text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary">
-                  {t("listing.page.jobs", "Jobs")}
+                  {t("jobsPage.cityLanderCrumbBoard", "Job board")}
                 </Link>
               </li>
-              {live && shown && company && shown.token && (
+              {live && shown && isBoardCategory(shown.category ?? undefined) && (
                 <>
                   <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
                   <li className="min-w-0">
-                    <Link to={profileLink(shown.token).href} rel={profileLink(shown.token).rel} className="break-words text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary">
-                      {company}
+                    <Link to={`/jobs/field/${shown.category}`} className="break-words text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary">
+                      {t("jobsPage.cityLanderCrumbField", { defaultValue: "{{category}} jobs", category: t(`jobsPage.categories.${shown.category}`) })}
                     </Link>
                   </li>
                 </>
@@ -618,7 +628,7 @@ export default function JobPosting() {
               {live && shown?.title && (
                 <>
                   <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
-                  <li className="min-w-0 truncate text-foreground" aria-current="page">{shown.title}</li>
+                  <li className="min-w-0 truncate text-foreground" aria-current="page">{postingTitleText(shown.title)}</li>
                 </>
               )}
             </ol>
@@ -754,6 +764,22 @@ export default function JobPosting() {
                       field: t(`jobsPage.categories.${shown.category}`),
                     })}
                   </Link>
+                  {bakedCityPair && bakedCityPair.field === shown.category && (
+                    <>
+                      {" · "}
+                      <Link
+                        to={bakedCityPair.path}
+                        data-field-city-link=""
+                        className="text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary"
+                      >
+                        {t("jobsPage.cityLanderH1", {
+                          defaultValue: "{{category}} jobs in {{place}}",
+                          category: t(`jobsPage.categories.${shown.category}`),
+                          place: fieldCityPlace(bakedCityPair.metro),
+                        })}
+                      </Link>
+                    </>
+                  )}
                 </p>
               )}
 

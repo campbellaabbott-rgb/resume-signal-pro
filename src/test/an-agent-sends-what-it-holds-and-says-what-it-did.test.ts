@@ -23,7 +23,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildPacket, toDraftedAnswers, type PacketQuestion } from "../../supabase/functions/_shared/submission-packet.ts";
-import { validateCoverNote } from "../../supabase/functions/_shared/cover-note.ts";
+import { validateCoverNote } from "../../supabase/functions/generate-application-answers/cover-note.ts";
 import { searchRunRow } from "../../supabase/functions/_shared/mandate-reach.ts";
 import { SENDABLE_VENDORS } from "../../supabase/functions/_shared/apply-automation.ts";
 import { identityFields, MUST_FILL_IF_SHOWN } from "../../worker/src/packet-fields.ts";

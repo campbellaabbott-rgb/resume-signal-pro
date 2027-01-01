@@ -50,6 +50,11 @@ const ProductSuccess = lazy(() => import("./pages/ProductSuccess"));
 const PaymentFailed = lazy(() => import("./pages/PaymentFailed"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Jobs = lazy(() => import("./pages/Jobs"));
+const FieldCityJobs = lazy(() => import("./pages/FieldCityJobs"));
+const DemandHubJobs = lazy(() => import("./pages/DemandHubJobs"));
+const CityJobs = lazy(() => import("./pages/CityJobs"));
+const TownJobs = lazy(() => import("./pages/TownJobs"));
+const CityHubJobs = lazy(() => import("./pages/CityHubJobs"));
 const JobPosting = lazy(() => import("./pages/JobPosting"));
 const GhostJobIndex = lazy(() => import("./pages/GhostJobIndex"));
 const EntryLevelIndex = lazy(() => import("./pages/EntryLevelIndex"));
@@ -94,6 +99,7 @@ const GuideArticle = lazy(() => import("./pages/GuideArticle"));
 const ScoreStudy = lazy(() => import("./pages/ScoreStudy"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Companies = lazy(() => import("./pages/Companies"));
+const CompaniesLetter = lazy(() => import("./pages/CompaniesLetter"));
 const MarketPulseConfirm = lazy(() => import("./pages/MarketPulseConfirm"));
 const FixPlanConfirm = lazy(() => import("./pages/FixPlanConfirm"));
 const EmailUnsubscribe = lazy(() => import("./pages/EmailUnsubscribe"));
@@ -160,7 +166,21 @@ const App = () => (
           <Route path="/payment-failed" element={<PaymentFailed />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/jobs" element={<Jobs />} />
+          {/* Demand hubs (get-found round 6, src/data/demand-hubs.ts): one board filter each, proven applied. */}
+          <Route path="/jobs/remote" element={<DemandHubJobs slug="remote" />} />
+          <Route path="/jobs/entry-level" element={<DemandHubJobs slug="entry-level" />} />
+          <Route path="/jobs/part-time" element={<DemandHubJobs slug="part-time" />} />
+          <Route path="/jobs/second-chance" element={<DemandHubJobs slug="second-chance" />} />
+          <Route path="/jobs/no-degree" element={<DemandHubJobs slug="no-degree" />} />
+          {/* A demand hub on a city page's place (get-found round 20, src/data/city-hub-pages.ts): /jobs/<hub>/<city-st>. */}
+          <Route path="/jobs/remote/:city" element={<CityHubJobs hub="remote" />} />
+          <Route path="/jobs/entry-level/:city" element={<CityHubJobs hub="entry-level" />} />
+          <Route path="/jobs/part-time/:city" element={<CityHubJobs hub="part-time" />} />
+          <Route path="/jobs/second-chance/:city" element={<CityHubJobs hub="second-chance" />} />
           <Route path="/jobs/field/:category" element={<Jobs />} />
+          <Route path="/jobs/field/:category/:city" element={<FieldCityJobs />} />
+          <Route path="/jobs/in/:city" element={<CityJobs />} />
+          <Route path="/jobs/in/:city/:town" element={<TownJobs />} />
           <Route path="/jobs/company/:companyToken" element={<Jobs />} />
           {/* A POSTING FINALLY HAS AN ADDRESS. Until this route existed the
               board could only put a posting in a dialog over the list, so the
@@ -205,6 +225,8 @@ const App = () => (
             <Route path="*" element={<ApiAddress />} />
           </Route>
           <Route path="/companies" element={<Companies />} />
+          {/* /companies/a … /z and /0-9: every indexed company page under one letter (get-found round 14). */}
+          <Route path="/companies/:letter" element={<CompaniesLetter />} />
           <Route path="/affiliates" element={<Affiliates />} />
           <Route path="/market-pulse/confirm" element={<MarketPulseConfirm />} />
           <Route path="/fix-plan/confirm" element={<FixPlanConfirm />} />

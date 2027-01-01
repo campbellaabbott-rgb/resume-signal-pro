@@ -8,21 +8,32 @@
 // one row now, inside NotificationsPanel, with every control it had: open,
 // email on or off, rhythm, fit bar, delete. The read's loading, failed and
 // empty states moved here with it: a failed read is said, never an empty list.
+//
+// ROUND 4 (accounts-tools, 2026-12-30). Each row now says which filters it
+// carries (lib/saved-search-filters), can be renamed in place, and an email
+// that is on can be paused for a week, two or four and resumed
+// (digest_paused_until, 20261230130000; the digest's claim skips a paused
+// search). Before that migration the read finds no pause column and the page
+// offers no pause. A delete waiting out its Undo goes out when the tab closes
+// (pagehide; hidden on a phone), through lib/leave-write's keepalive (M5).
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-import { BellRing, Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { BellRing, Loader2, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { writeWithDigestLocale } from "@/lib/saved-search-locale";
 import { holdNewCounts, newSinceCounts, openSavedSearch } from "@/lib/saved-search-news";
 import type { JobSearchParams } from "@/lib/job-search-params";
-import { count as fmtCount } from "@/lib/format";
+import { count as fmtCount, date as fmtDate } from "@/lib/format";
 import { SEARCHES_CHANGED_EVENT as SAVED_SEARCHES_CHANGED } from "@/lib/account-job-actions";
 import { hideSavedSearch, unhideSavedSearch } from "@/lib/saved-search-hidden";
 import { failureOf, failureText, withTimeout, type CallFailure } from "@/lib/settings-call";
-import { readSavedSearches } from "@/lib/saved-searches-read";
+import { readSavedSearches, savedSearchPauseColumn } from "@/lib/saved-searches-read";
+import { searchFilterChips } from "@/lib/saved-search-filters";
+import { hiddenMeansLeaving, writeOnLeave } from "@/lib/leave-write";
+import { PauseChooser, PAUSE_DAY_CHOICES } from "./PauseChooser";
 
 /**
  * EVERY SAVED SEARCH IS LISTED (debug 2026-12-19). The read stopped at 20 while
@@ -35,6 +46,10 @@ export const SAVED_SEARCH_CAP = 100;
 
 /** How long a saved-search delete waits for its Undo before it is written (as the tracker's delete does). */
 export const SS_UNDO_MS = 6000;
+/** The pauses a saved search's email offers, in days. */
+export const SS_PAUSE_DAYS = PAUSE_DAY_CHOICES;
+/** The longest name a saved search takes from the rename box. */
+export const SS_NAME_MAX = 120;
 
 interface SavedSearch {
   id: string;
@@ -45,7 +60,13 @@ interface SavedSearch {
   fit_threshold?: number; // 0 = any new; 10 = possible+; 20 = strong-only
   /** 'daily' for the alert-flavoured saves (/jobs "Alert me", watch company), 'weekly' otherwise. */
   digest_cadence?: string | null;
+  /** The email is paused until then (round 4); absent before 20261230130000. */
+  digest_paused_until?: string | null;
 }
+
+/** The moment a paused search mails again, or null when it is not paused now. */
+export const pausedUntil = (s: { digest_paused_until?: string | null }, now = Date.now()): string | null =>
+  s.digest_paused_until && Date.parse(s.digest_paused_until) > now ? s.digest_paused_until : null;
 
 /**
  * THE RHYTHM THE ROW REALLY MAILS ON (S13-083). Every bell said "weekly", but
@@ -68,13 +89,32 @@ export function SavedSearchesCard() {
   const [attempt, setAttempt] = useState(0);
   // A row whose write is in flight is held: a second press waits for the answer.
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
+  // The pause shows only once a read found its column (20261230130000).
+  const [canPause, setCanPause] = useState(false);
+  // The row whose name is being edited, its draft and what was wrong with it.
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [renameError, setRenameError] = useState<string | null>(null);
 
   // A later read wins; an earlier one still in flight lands nowhere.
   const readSeq = useRef(0);
   const mounted = useRef(true);
   // Deletes waiting out their Undo (T9), each with the send that writes it now.
-  const pendingDeletes = useRef(new Map<string, () => void>());
+  const pendingDeletes = useRef(new Map<string, (leaving?: boolean) => void>());
   useEffect(() => () => { for (const send of [...pendingDeletes.current.values()]) send(); }, []);
+  /**
+   * A CLOSED TAB SENDS WHAT IS WAITING (round 4, M5; the tracker's rule from
+   * round 3). Unmount alone missed a closed tab and a phone putting the
+   * browser away, so a deleted search kept mailing. pagehide sends it, and
+   * hidden does on a touch-first device; a desktop tab switch keeps the Undo.
+   */
+  useEffect(() => {
+    const flush = () => { for (const send of [...pendingDeletes.current.values()]) send(true); };
+    const onVis = () => { if (document.visibilityState === "hidden" && hiddenMeansLeaving()) flush(); };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVis);
+    return () => { window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", onVis); };
+  }, []);
   useEffect(() => {
     mounted.current = true;
     const letGo = holdNewCounts();
@@ -96,6 +136,7 @@ export function SavedSearchesCard() {
       // A search waiting out its Undo is still in the table: it stays off the list.
       const rows: SavedSearch[] = (data as SavedSearch[]).filter((r) => !pendingDeletes.current.has(r.id));
       setSearches(rows);
+      setCanPause(savedSearchPauseColumn() === true);
       setLoaded(true);
       if (!withCounts) return;
       // New-since counts, best effort, in parallel.
@@ -147,13 +188,18 @@ export function SavedSearchesCard() {
       setSearches((prev) => (prev.some((s) => s.id === id) ? prev : [...prev.slice(0, at), was, ...prev.slice(at)]));
     };
     let settled = false;
+    let toastId: string | number | undefined;
     const settle = () => { settled = true; clearTimeout(timer); pendingDeletes.current.delete(id); };
-    const send = async () => {
+    const send = async (leaving = false, early = true) => {
       if (settled) return;
       settle();
+      // Sent before its timer (leaving, unmounting): its Undo can do nothing now.
+      if (early && toastId !== undefined) toast.dismiss(toastId);
       let ok = false;
       try {
-        const r = await table().delete().eq("id", id).select("id");
+        // Leaving: on the wire before the event returns (keepalive), else as before.
+        const onLeave = leaving ? writeOnLeave("user_job_searches", id, "DELETE") : null;
+        const r = onLeave ? await onLeave : await table().delete().eq("id", id).select("id");
         const res = r as { error?: unknown; data?: unknown } | null;
         ok = !res?.error && Array.isArray(res?.data) && res.data.length > 0;
       } catch { ok = false; }
@@ -161,9 +207,9 @@ export function SavedSearchesCard() {
       putBack();
       toast.error(t("accountView.ssDeleteFailed", "Couldn't delete that saved search. It is still saved."));
     };
-    const timer = setTimeout(() => { void send(); }, SS_UNDO_MS);
-    pendingDeletes.current.set(id, () => { void send(); });
-    toast(t("accountView.ssDeleted", "Deleted the saved search {{name}}.", { name: was.name }), {
+    const timer = setTimeout(() => { void send(false, false); }, SS_UNDO_MS);
+    pendingDeletes.current.set(id, (leaving) => { void send(leaving); });
+    toastId = toast(t("accountView.ssDeleted", "Deleted the saved search {{name}}.", { name: was.name }), {
       duration: SS_UNDO_MS,
       action: { label: t("accountView.undo", "Undo"), onClick: () => { if (settled) return; settle(); putBack(); } },
     });
@@ -206,6 +252,63 @@ export function SavedSearchesCard() {
   // weekly, the two values user_job_searches.digest_cadence admits.
   const setCadence = (s: SavedSearch, value: "daily" | "weekly") => settle(s.id, { digest_cadence: value }, { digest_cadence: s.digest_cadence ?? null });
 
+  /**
+   * PAUSE AND RESUME (round 4, F6). People who are busy for two weeks switch
+   * the email off and forget it; a pause ends by itself. The claim skips the
+   * search until then; Resume clears it at once.
+   */
+  /** Puts focus on a row's control after the one that had it went away. */
+  const focusIn = (id: string, selector: string) => requestAnimationFrame(() => {
+    (document.querySelector(`[data-notif-search="${id}"] ${selector}`) as HTMLElement | null)?.focus();
+  });
+  const pause = (s: SavedSearch, days: number) => {
+    const done = settle(s.id,
+      { digest_paused_until: new Date(Date.now() + days * 86_400_000).toISOString() },
+      { digest_paused_until: s.digest_paused_until ?? null });
+    focusIn(s.id, "[data-ss-resume]");
+    return done;
+  };
+  const resume = (s: SavedSearch) => settle(s.id, { digest_paused_until: null }, { digest_paused_until: s.digest_paused_until ?? null });
+
+  /**
+   * RENAME IN PLACE (round 4). The name is the board's summary of the
+   * filters; a person may call it what they like ("Weekend shifts"), and the
+   * filters stay listed under it. The table holds one name once per account
+   * (UNIQUE user_id, name), so a name already used is said before and after
+   * the write. A refused write puts the old name back and says so.
+   */
+  const startRename = (s: SavedSearch) => { setRenaming(s.id); setDraft(s.name); setRenameError(null); };
+  const cancelRename = () => {
+    if (renaming) focusIn(renaming, "[data-ss-rename-open]");
+    setRenaming(null); setRenameError(null);
+  };
+  const rename = async (s: SavedSearch) => {
+    if (pending.has(s.id)) return;
+    const name = draft.replace(/\s+/g, " ").trim().slice(0, SS_NAME_MAX);
+    if (!name) { setRenameError(t("accountView.ssRenameEmpty", "Give the search a name.")); return; }
+    if (name === s.name) { cancelRename(); return; }
+    const taken = () => t("accountView.ssRenameTaken", "You already have a saved search called {{name}}.", { name });
+    if (searches.some((x) => x.id !== s.id && x.name === name)) { setRenameError(taken()); return; }
+    const patch = (v: string) => setSearches((prev) => prev.map((x) => (x.id === s.id ? { ...x, name: v } : x)));
+    const hold = (on: boolean) => setPending((prev) => { const n = new Set(prev); if (on) n.add(s.id); else n.delete(s.id); return n; });
+    hold(true);
+    patch(name);
+    cancelRename();
+    try {
+      const res = await withTimeout(table().update({ name }).eq("id", s.id).select("id") as PromiseLike<{ data?: unknown; error?: { code?: string } | null } | null>);
+      const error = res?.error ?? null;
+      const wrote = !error && Array.isArray(res?.data) && (res!.data as unknown[]).length > 0;
+      if (wrote) { saidChanged(); return; }
+      if (!mounted.current) return;
+      patch(s.name);
+      toast.error(error?.code === "23505" ? taken() : t("accountView.ssRenameFailed", "Couldn't rename that search, so it keeps its old name. Try again."));
+    } catch (e) {
+      if (!mounted.current) return;
+      patch(s.name);
+      toast.error(`${t("accountView.ssRenameFailed", "Couldn't rename that search, so it keeps its old name. Try again.")} ${failureText(t, failureOf(e), "")}`.trim());
+    } finally { if (mounted.current) hold(false); }
+  };
+
   if (!loaded && failure) {
     return (
       <div className="text-xs text-muted-foreground mb-3" role="alert" data-notif-failed>
@@ -238,10 +341,40 @@ export function SavedSearchesCard() {
     <div className="mb-3" data-saved-searches>
       <div className="space-y-1.5">
         {searches.map((s) => (
-          <div key={s.id} className="flex flex-wrap items-center gap-2 border border-border/50 rounded-lg px-3 py-2" data-notif-search={s.id}>
-            <button onClick={() => open(s)} aria-label={t("accountPage.ssOpenAria", "Open search {{name}}", { name: s.name })} className="flex-1 min-w-[10rem] text-left text-sm font-medium text-foreground hover:text-primary truncate">
-              {s.name}
-            </button>
+          <div key={s.id} className="border border-border/50 rounded-lg px-3 py-2" data-notif-search={s.id}>
+          <div className="flex flex-wrap items-center gap-2">
+            {renaming === s.id ? (
+              <form
+                className="flex-1 min-w-[10rem] flex flex-wrap items-center gap-1.5"
+                onSubmit={(e) => { e.preventDefault(); void rename(s); }}
+                data-ss-rename={s.id}
+              >
+                <input
+                  autoFocus
+                  value={draft}
+                  maxLength={SS_NAME_MAX}
+                  onChange={(e) => { setDraft(e.target.value); setRenameError(null); }}
+                  onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); cancelRename(); } }}
+                  aria-label={t("accountView.ssRenameAria", "New name for {{name}}", { name: s.name })}
+                  aria-invalid={renameError ? true : undefined}
+                  aria-describedby={renameError ? `ss-rename-error-${s.id}` : undefined}
+                  className="flex-1 min-w-[8rem] text-sm rounded-md border border-border bg-background px-2 py-1 text-foreground coarse:text-base"
+                />
+                <button type="submit" aria-disabled={pending.has(s.id) || undefined} className="min-h-8 px-2.5 rounded-md border border-primary/40 text-xs font-semibold text-primary hover:bg-primary/10 aria-disabled:opacity-60">
+                  {t("accountView.ssRenameSave", "Save name")}
+                </button>
+                <button type="button" onClick={cancelRename} className="min-h-8 px-2.5 rounded-md border border-border text-xs text-muted-foreground hover:text-foreground">
+                  {t("accountView.ssRenameCancel", "Cancel")}
+                </button>
+                {renameError && (
+                  <p id={`ss-rename-error-${s.id}`} role="alert" className="basis-full text-[11px] text-destructive" data-ss-rename-error>{renameError}</p>
+                )}
+              </form>
+            ) : (
+              <button onClick={() => open(s)} aria-label={t("accountPage.ssOpenAria", "Open search {{name}}", { name: s.name })} className="flex-1 min-w-[10rem] text-left text-sm font-medium text-foreground hover:text-primary truncate">
+                {s.name}
+              </button>
+            )}
             {(newCounts[s.id]?.n ?? 0) > 0 && (
               <span className="shrink-0 text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
                 {t("accountPage.ssNewBadge", "{{n}} new", { n: `${fmtCount(newCounts[s.id].n)}${newCounts[s.id].capped ? "+" : ""}` })}
@@ -297,9 +430,58 @@ export function SavedSearchesCard() {
               <BellRing className="w-3.5 h-3.5" aria-hidden="true" />
               <span aria-hidden="true">{s.digest_opt_in ? t("accountMail.pulseOn", "On") : t("accountMail.pulseOff", "Off")}</span>
             </button>
-            <button type="button" onClick={() => remove(s.id)} aria-label={t("accountPage.ssDeleteAria", "Delete search {{name}}", { name: s.name })} className="text-muted-foreground/50 hover:text-destructive shrink-0">
-              <Trash2 className="w-3.5 h-3.5" />
+            {renaming !== s.id && (
+              <button
+                type="button"
+                onClick={() => startRename(s)}
+                disabled={pending.has(s.id)}
+                aria-label={t("accountView.ssRenameOpen", "Rename {{name}}", { name: s.name })}
+                title={t("accountView.ssRenameTitle", "Rename")}
+                className="shrink-0 inline-flex min-h-8 min-w-8 items-center justify-center text-muted-foreground/60 hover:text-foreground"
+                data-ss-rename-open
+              >
+                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
+            <button type="button" onClick={() => remove(s.id)} aria-label={t("accountPage.ssDeleteAria", "Delete search {{name}}", { name: s.name })} className="inline-flex min-h-8 min-w-8 items-center justify-center text-muted-foreground/50 hover:text-destructive shrink-0">
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
+          </div>
+          {/* WHAT IT CARRIES (round 4): every filter the mail asks the board for. */}
+          <ul className="mt-1.5 flex flex-wrap gap-1" aria-label={t("accountView.ssFiltersAria", "Filters of {{name}}", { name: s.name })} data-ss-filters={s.id}>
+            {searchFilterChips(s.params, t).map((c) => (
+              <li key={c.key} className="text-[11px] rounded-full border border-border/60 bg-secondary/30 px-2 py-0.5 text-muted-foreground" data-ss-filter={c.key}>{c.text}</li>
+            ))}
+          </ul>
+          {s.digest_opt_in && canPause && (
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]" data-ss-pause={s.id}>
+              {pausedUntil(s) ? (
+                <>
+                  <span className="text-warning" data-ss-paused>
+                    {t("accountView.ssPausedUntil", "Email paused until {{date}}", { date: fmtDate(pausedUntil(s)!) })}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={pending.has(s.id)}
+                    onClick={() => void resume(s)}
+                    aria-label={t("accountView.ssResumeAria", "Resume email for {{name}}", { name: s.name })}
+                    className="min-h-8 px-2.5 rounded-md border border-border font-semibold text-foreground hover:bg-secondary/40"
+                    data-ss-resume
+                  >
+                    {t("accountView.ssResume", "Resume now")}
+                  </button>
+                </>
+              ) : (
+                <PauseChooser
+                  name={s.name}
+                  busy={pending.has(s.id)}
+                  onPause={(d) => void pause(s, d)}
+                  buttonAria={t("accountView.ssPauseAria", "Pause email for {{name}}", { name: s.name })}
+                  data="ss"
+                />
+              )}
+            </div>
+          )}
           </div>
         ))}
       </div>

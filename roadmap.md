@@ -1,3 +1,12 @@
+# Deployment checklist 1cc38f146 — 2026-12-31
+- [x] Checkout started exactly at 1cc38f1461b2ee5a509fa0386f7058dcbb37a475; no ledger re-run needed.
+- [x] Applied all fifteen initial migrations individually in the requested order as drizzle 0308–0322. Applied the gated remote-title migration as 0323 only after verifying job-board.2026-09-09.126. All sixteen copies are byte-identical to their source files. Never-apply files untouched.
+- [x] Deployed all twenty-eight requested functions; each live OPTIONS returned the exact requested x-fn-build. Stripe webhook returned 405 with its correct marker; the other twenty-seven returned 200.
+- [x] Fresh security scan completed with five warnings, two informational findings, and no critical findings in that scan. Publishing separately reports the older critical paid pitch-writing finding, left unchanged.
+- [x] Frontend publishing requested for resumebooster.work.
+- [x] Published homepage answers HTTP 200 and data-commit-sha 1cc38f1461b2ee5a509fa0386f7058dcbb37a475. /build.json remains HTTP 200 with sha null. Private analytics tables deny anon/member reads; analytics-dashboard and get-account-data refuse unauthenticated requests with 401. Latest preview build OK.
+- [x] Selected existing regression checks passed: 237 tests across 22 files, covering analytics accuracy, landing paths and weekly comparisons, account activity privacy and deletion, degree requirements, employer outlook, and bundled catalogue parity.
+
 # Deployment checklist 98f6c2d29 — 2026-12-27
 - [x] Checkout is exactly 98f6c2d294f092258be9dd47918101508d0be64c and clean; no ledger re-run needed. No migrations applied; all never-apply files untouched.
 - [x] Fresh security scan completed at 18:59:08 UTC with five warnings and two informational findings, and no critical findings in that scan. Publishing still reports the older critical paid pitch-writing finding, left open and unchanged.
@@ -83,3 +92,10 @@
 - [x] Live homepage serves data-commit-sha 4fe7917403ff8e1ce4ec468fdf2d3114d7cee40c; no redundant frontend publish.
 - [x] Previous-turn preview test typing fix retained; current preview build OK. The previously refused give_back_scan_day function now exists, confirmed by live read-back this turn.
 - [x] Never-apply files excluded; preserve migration files and function sources.
+
+# Deployment checklist 28dfff716
+- [x] HEAD is exactly 28dfff716; five migrations applied unchanged in order as drizzle 0324–0328, each byte-identical to its source. 20261231081000 stopped three times with 55P03 while the hourly refresh-stats-cache job held job_board_closures, then applied on the retry its note allows.
+- [x] account-settings 2026-12-30.1, agent-mcp 2026-12-31.2, job-alerts 2026-12-30.1, layoff-filings 2026-12-30.7, nl-search 2026-12-31.1 deployed; live OPTIONS match.
+- [ ] job-board .130 NOT deployed: refused as too large (4.5 MB upload: job-board 3.02 MB incl. sources.ts 1.77 MB, plus _shared 1.30 MB). Live stays at .126. Waits on the owner trimming the source in the repository; function sources left untouched.
+- [x] Live homepage already serves data-commit-sha 28dfff716; no redundant frontend publish.
+- [x] Never-apply files excluded.

@@ -2198,6 +2198,8 @@ export function postingPageTitleAvoiding(job: PostingRow, taken: ReadonlySet<str
 
 /** A search result's snippet is cut at about this length. */
 const DESCRIPTION_BUDGET = 160;
+/** A location longer than this is an address, not a place, in a snippet. */
+const PLACE_SNIPPET_MAX = 48;
 
 /**
  * The length of the string AS SERVED. The bake puts this in an HTML attribute
@@ -2224,18 +2226,75 @@ function servedLength(s: string): number {
 export function postingPageDescription(job: PostingRow): string {
   const title = postingTitleText(job.title);
   const company = job.company ? postingEmployer(job) : "";
-  const place = postingText(job.location);
+  // A WHOLE ADDRESS IS NOT A PLACE A SEARCHER READS (get-found round 4): round
+  // 1's live sample carried "POL Katowice - Global Office Park, Building A2
+  // Flrs 10 thru 13" into a snippet. Past PLACE_SNIPPET_MAX characters the
+  // town and region the page's own address decomposes to stand in, or no
+  // place at all when it decomposes to none; the page body still prints the
+  // employer's whole location.
+  const fullPlace = postingText(job.location);
+  const place = fullPlace.length > PLACE_SNIPPET_MAX ? shortPlace(job) : fullPlace;
   // NO NAME, NO "at ,": a page whose employer name the bake will not print
   // (logo text kept under D7) says "the employer" instead.
   const at = company ? ` at ${company}` : "";
   let out = place ? `${title}${at}, ${place}.` : `${title}${at}.`;
   if (servedLength(out) > DESCRIPTION_BUDGET) out = `${title}${at}.`;
   if (servedLength(out) > DESCRIPTION_BUDGET) out = `${title}.`;
+  // A TITLE LONGER THAN THE WHOLE BUDGET (12-31 bake: Target's seasonal
+  // "Guest Advocate (Cashier), General Merchandise, Fulfillment, …" list) was
+  // left for the bake's clamp, which ends it with "…". It ends at the last
+  // whole item of its own list that fits, saying "and more", or else at the
+  // last whole word, never mid-word and never with an ellipsis.
+  if (servedLength(out) > DESCRIPTION_BUDGET) out = fitLongTitle(title);
   const add = (clause: string) => {
     if (servedLength(out + clause) <= DESCRIPTION_BUDGET) out += clause;
   };
   if (job.salary) add(` Pay as stated by the employer: ${String(job.salary).trim()}.`);
+  // The day the page prints, in the page's own words ("Posted 2026-12-28, as
+  // stated by the employer"): a searcher's first question is how fresh it is.
+  const day = statedDay(job);
+  if (day) add(` Posted ${day}, as stated by the employer.`);
   add(` Straight from ${company ? possessive(company) : "the employer's"} own job board.`);
   add(" Check your resume against it before you apply.");
   return out;
+}
+
+/** A title over the description budget, ended inside it at a list item or a word. */
+function fitLongTitle(title: string): string {
+  const more = ", and more.";
+  const parts = title.split(", ");
+  for (let n = parts.length - 1; n >= 1; n--) {
+    const s = `${parts.slice(0, n).join(", ")}${more}`;
+    if (servedLength(s) <= DESCRIPTION_BUDGET) return s;
+  }
+  const words = title.split(/\s+/);
+  for (let n = words.length - 1; n >= 1; n--) {
+    const s = `${words.slice(0, n).join(" ").replace(/[,:;(\s-]+$/, "")}.`;
+    if (servedLength(s) <= DESCRIPTION_BUDGET) return s;
+  }
+  return `${title}.`;
+}
+
+/**
+ * THE DESCRIPTION, DIFFERENT FROM EVERY ONE THE BAKE HAS ALREADY WRITTEN
+ * (get-found round 4 review). Two postings of one job at one employer in one
+ * town on one day (an Oracle sub-site pair, ~3%) render one description, and
+ * two long addresses can shrink to one town. A taken description gets the
+ * posting's short reference ("Ref #cfd7da23"), the mark its title takes,
+ * built inside the budget; React, which writes one page, calls the plain form.
+ */
+export function postingPageDescriptionAvoiding(job: PostingRow, taken: ReadonlySet<string>): string {
+  const first = postingPageDescription(job);
+  if (!taken.has(first)) return first;
+  const ref = shortReference(job) || readableKey(job);
+  if (!ref) return first;
+  const mark = ` Ref ${ref.startsWith("#") ? ref : `#${ref}`}.`;
+  // Drop the closing clauses until the mark fits.
+  let base = first;
+  while (servedLength(base + mark) > DESCRIPTION_BUDGET) {
+    const cut = base.replace(/ [^.]*\.$/, "");
+    if (cut === base || cut.length < 20) break;
+    base = cut;
+  }
+  return `${base}${mark}`;
 }

@@ -55,7 +55,7 @@ import { join, resolve } from "node:path";
 import { transformSync } from "esbuild";
 import { codeOf } from "./helpers/strip-comments";
 import { JOB_SOURCES } from "../../supabase/functions/job-board/sources";
-import { htmlToText, isDatedBefore, leverText, normalizeAshby, normalizeGreenhouse, normalizeLever, normalizePinpoint, normalizeRecruitee, sanePostedAt } from "../../supabase/functions/job-board/normalize";
+import { htmlToText, isDatedBefore, leverText, normalizeAshby, normalizeGreenhouse, normalizeLever, normalizePinpoint, normalizeRecruitee, sanePostedAt, vendorBoard } from "../../supabase/functions/job-board/normalize";
 import { beforeDeadline, jsonArrayElements, SLIM_SPECS, STREAM_HEAP_BUDGET_BYTES, streamSlim } from "../../supabase/functions/job-board/slim-stream";
 import { withWorkdayLanguage } from "../../supabase/functions/job-board/request-headers";
 import population from "./fixtures/oversize-light-population-2026-10-01.json";
@@ -682,12 +682,13 @@ describe("(f) readOversizeBoard and the worker's retry, executed — not spelled
     const warned: string[] = [];
     const urls: string[] = [];
     const listUrl = (s: Board) => { urls.push(`${s.source}:${s.token}`); return `https://feed.test/${s.source}/${s.token}`; };
-    const read = new Function("fetch", "listUrl", "beforeDeadline", "SLIM_SPECS", "streamSlim", "normalizeLever", "normalizeAshby", "normalizeGreenhouse", "normalizeRecruitee", "normalizePinpoint", "console", "withWorkdayLanguage", "hostSlot", "CHALLENGES", "isChallenge", `${toJs(ts)}\nreturn readOversizeBoard;`)(
+    const read = new Function("fetch", "listUrl", "beforeDeadline", "SLIM_SPECS", "streamSlim", "normalizeLever", "normalizeAshby", "normalizeGreenhouse", "normalizeRecruitee", "normalizePinpoint", "console", "withWorkdayLanguage", "hostSlot", "CHALLENGES", "isChallenge", "vendorBoard", `${toJs(ts)}\nreturn readOversizeBoard;`)(
       fetchStub, listUrl, beforeDeadline, SLIM_SPECS, streamSlim, normalizeLever, normalizeAshby, normalizeGreenhouse, normalizeRecruitee, normalizePinpoint,
       { warn: (...a: unknown[]) => warned.push(a.map(String).join(" ")), log: () => {}, error: () => {} },
       withWorkdayLanguage,
       async () => true, // item 18's host gate: its own test runs it
       new ChallengeLog(), isChallenge, // breaker-1219: noteChallenge's log
+      vendorBoard, // board .128: a source-scoped key's vendor name (n2069)
     ) as (s: Board, deadlineAt: number, freshCutoffMs: number) => Promise<Read>;
     return { read, warned, urls };
   };
@@ -924,10 +925,10 @@ describe("(f2) CAP-8: one streamed read a slice, in either phase, after a heap p
   const a = CODE.indexOf("r = await fetchBoard(s, (m) => { failReason = m; }, deepCursors.get(s.token) ?? 0, wdParts);");
   const block = CODE.slice(a, CODE.indexOf("if (r) fetchedInSlice += r.jobs.length;", a));
   const retry = block.slice(block.indexOf("if (!r && "));
-  const run = async (o: { source: string; hot?: boolean; streamedBefore?: number; heapMb?: number; light?: boolean }) => {
+  const run = async (o: { source: string; hot?: boolean; streamedBefore?: number; heapMb?: number; light?: boolean; pageMode?: boolean }) => {
     const calls: unknown[] = [];
     const fn = new Function(`${transformSync(`async function __retry(env) {
-      let r = null, failReason = "oversize 9.9MB", inFlightReserve = 0;
+      let r = null, failReason = env.pageMode ? "oversize 4.0MB (career page)" : "oversize 9.9MB", inFlightReserve = 0;
       const { s, reserve, sliceWallStart, freshCutoffMs, SLIM_SPECS, STREAM_READ_BUDGET_MS, SLICE_WALL_BUDGET_MS, HEAP_SOFT_LIMIT_MB, memStamp, isLight, lightOversize, inHotPhase, sliceReads, SLIM_ELEMENT_BYTES, SLIM_RETAINED_BYTES, WORKABLE_OVERSIZE_HELD, readWorkableBare, MAX_RESPONSE_BYTES } = env;
       let waits = false;
       const readOversizeBoard = async (...a) => { env.calls.push(a); return { jobs: [], raw: [] }; };
@@ -941,6 +942,7 @@ describe("(f2) CAP-8: one streamed read a slice, in either phase, after a heap p
       inHotPhase: o.hot === true, sliceReads: { streamed: o.streamedBefore ?? 0 },
       SLIM_ELEMENT_BYTES: num("SLIM_ELEMENT_BYTES"), SLIM_RETAINED_BYTES: num("SLIM_RETAINED_BYTES"),
       WORKABLE_OVERSIZE_HELD: new Set<string>(), readWorkableBare: async () => null, MAX_RESPONSE_BYTES: num("MAX_RESPONSE_BYTES"), calls,
+      pageMode: o.pageMode === true,
     });
     return { ...out, calls: calls.length };
   };
@@ -954,6 +956,14 @@ describe("(f2) CAP-8: one streamed read a slice, in either phase, after a heap p
     expect(second.streamed).toBe(1);
     expect(second.waits, "refused for want of the slice's stream, it waits for a cold slice's").toBe(true);
     expect(first.waits).toBe(false);
+  });
+
+  it("a Recruitee board read off its career page neither takes the slice's stream nor waits for one (round 9: no streamed page form)", async () => {
+    const page = await run({ source: "recruitee", pageMode: true });
+    expect(page.calls).toBe(0);
+    expect(page.streamed).toBe(0);
+    expect(page.waits, "a wait would hand it a later slice's stream for the same 4 MB failure").toBe(false);
+    expect((await run({ source: "recruitee" })).calls, "an API body over the bound still streams").toBe(1);
   });
 
   it("a hot-phase slice streams its one board too: a hot-tier board is visited only in the hot phase, so it has no other read", async () => {
@@ -1063,7 +1073,7 @@ describe("(f3) D12: the dark Recruitee and Pinpoint boards are read a posting at
   it("pinpoint's list URL is its postings.json, never the BambooHR fallback it fell through to", () => {
     const i = RAWI.indexOf("\nconst listUrl = ");
     const ts = RAWI.slice(i + 1, RAWI.indexOf(";\n", i) + 2);
-    const listUrl = new Function("isLight", `${transformSync(ts, { loader: "ts" }).code}\nreturn listUrl;`)(() => false) as (s: { source: string; token: string; host?: string }, o?: number, d?: boolean) => string;
+    const listUrl = new Function("isLight", "vendorBoard", `${transformSync(ts, { loader: "ts" }).code}\nreturn listUrl;`)(() => false, vendorBoard) as (s: { source: string; token: string; host?: string }, o?: number, d?: boolean) => string;
     expect(listUrl({ source: "pinpoint", token: "trilongroup" })).toBe("https://trilongroup.pinpointhq.com/postings.json");
     expect(listUrl({ source: "pinpoint", token: "careers.example.com" })).toBe("https://careers.example.com/postings.json");
     expect(listUrl({ source: "bamboohr", token: "acme" })).toBe("https://acme.bamboohr.com/careers/list");

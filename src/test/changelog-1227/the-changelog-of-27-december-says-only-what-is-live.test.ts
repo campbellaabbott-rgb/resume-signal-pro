@@ -77,9 +77,11 @@ function checkLanguages(key: string, get: (l: string) => Text) {
 describe("the round that went live on 27 December is applied, dated that day", () => {
   const ts = source("src/data/changelog.ts");
   const head = "export const changelog: ChangelogEntry[] = [\n";
-  const top = ts.slice(ts.indexOf(head) + head.length).split("\n").slice(0, APPLIED.length + 1);
+  const topAll = ts.slice(ts.indexOf(head) + head.length).split("\n").slice(0, APPLIED.length + 40);
 
   it("two lines at the top of changelog.ts, each dated 2026-12-27 with its tags, and 26 December right after", () => {
+    // Later days sit above them (31 December's sixteen); 27 December's two still lead what is older.
+    const top = topAll.filter((l) => !/date: "2026-12-(2[89]|3[01])"/.test(l));
     expect(top.slice(0, 2)).toEqual(APPLIED.map((k) => `  { id: "${k}", date: "2026-12-27", tags: ${TAGS[k]} },`));
     expect(top[2]).toMatch(/date: "2026-12-26"/);
     const ids = [...ts.matchAll(/id: "([A-Za-z0-9]+)"/g)].map((m) => m[1]);

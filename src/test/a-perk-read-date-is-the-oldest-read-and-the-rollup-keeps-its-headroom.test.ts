@@ -27,7 +27,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { boardsOf, encodeBoard, type TakenRow } from "../../supabase/functions/employer-profiles/sweep";
-import { EXTRACTOR_VERSION } from "../../supabase/functions/_shared/perks-extract";
+import { EXTRACTOR_VERSION } from "../../supabase/functions/employer-profiles/perks-extract";
 
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 180_000 });
 

@@ -13,7 +13,7 @@
  * weighted by its rows' totals.
  */
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import en from "../i18n/locales/en.json";
 import { BOARD_CATEGORY_SLUGS } from "@/lib/job-board-categories";
@@ -68,7 +68,8 @@ describe("/pay-transparency's By field table", () => {
       },
     }));
     render(<MemoryRouter><PayTransparencyIndex /></MemoryRouter>);
-    await waitFor(() => expect(screen.getByText("Security & Cybersecurity")).toBeTruthy());
+    // The By field table's own row (the dated study section below names the fields too).
+    await waitFor(() => expect(document.querySelector('[data-field="security"]')?.textContent).toContain("Security & Cybersecurity"));
     const fields = [...document.querySelectorAll("[data-field]")].map((el) => el.querySelector("span")?.textContent);
     expect(fields).toEqual(["Product", "Security & Cybersecurity", "HR & Recruiting", "Other"]);
     for (const raw of ["product", "security", "other", "creative", "Media & Creative", "People & HR"]) {

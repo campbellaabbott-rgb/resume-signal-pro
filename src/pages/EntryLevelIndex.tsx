@@ -16,6 +16,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { GraduationCap, ShieldCheck, Briefcase, MapPin } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
+import ShareLink from "@/components/share/ShareLink";
+import { ENTRY_SHARE_LATEST, entryShareAnchor } from "@/lib/studies/entry-share-study";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,6 +27,8 @@ import { employerName } from "@/lib/company-display";
 import { isBoardCategory } from "@/lib/job-board-categories";
 import { HBarList } from "@/components/DataViz";
 import { HowWeMeasure } from "@/components/HowWeMeasure";
+// The dated entry-level-share-by-field study (get found round 24): the same builder the bake prints.
+import { EntryShareStudy } from "@/components/studies/EntryShareStudy";
 // The sources line below named nineteen platforms plus one that serves no
 // rows, all typed by hand — the second time this line drifted. It reads the
 // one array now. See src/config/ats-vendors.ts.
@@ -125,7 +129,7 @@ export default function EntryLevelIndex() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="The Entry-Level Index — who's actually hiring entry-level right now?"
+        title="The Entry-Level Index: Who's Hiring Entry-Level Right Now"
         description={`A live ranking of companies with real entry-level openings — junior, graduate, and early-career roles counted from companies' official job boards, refreshed all day: ${t("boardSource.tailNoOld")}.`}
         path="/entry-level-index"
         preferBakedHead
@@ -136,6 +140,8 @@ export default function EntryLevelIndex() {
           <GraduationCap className="w-6 h-6 text-primary" />
           <h1 className="text-3xl md:text-4xl font-bold">The Entry-Level Index</h1>
         </div>
+        {/* The site's share control (get found round 30): the page's canonical with the study edition's anchor. */}
+        <ShareLink className="mb-3" hash={entryShareAnchor(ENTRY_SHARE_LATEST)} />
         <p className="text-muted-foreground mb-1">
           "Entry-level, 5 years' experience required" is a running joke for a reason. This page counts the real thing:
           openings whose own titles and requirements say early-career — internships, junior, graduate, and 0–2 year roles —
@@ -290,6 +296,7 @@ export default function EntryLevelIndex() {
             { term: "Counts", method: "Exact counts from the posting table, recounted every hour — the same rows the job board serves, under the same 30-day freshness cap. The hour of the last count is printed at the top of the page, and a figure the last refresh could not recompute is named there." },
           ]}
         />
+        <EntryShareStudy />
       </main>
       <Footer />
     </div>

@@ -5,6 +5,7 @@
 import { useParams, Link, Navigate } from "react-router-dom";
 import { ArrowRight, Camera, FileText, Ruler, User, Landmark } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
+import { HreflangLinks } from "@/components/seo/HreflangLinks";
 import { useDocumentLang } from "@/hooks/use-document-lang";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -84,10 +85,10 @@ export default function CvStandards({ locale }: CvStandardsProps) {
   return (
     <div className="min-h-screen bg-background">
       <SEO title={cvFill(t.title, { ...vars, name: titleName }, locale)} description={cvFill(t.metaDescription, vars, locale)} path={path} canonicalPath={canonicalPath} />
-      {!follows && Object.entries(cluster).map(([lang, href]) => (
-        <link key={lang} rel="alternate" hrefLang={lang} href={`${SITE}${href}`} />
-      ))}
-      {!follows && <link rel="alternate" hrefLang="x-default" href={`${SITE}${cluster.en}`} />}
+      {/* One cluster rule with the bake (get-found round 35): a page that
+          follows another's rules, or one with no translated twin, prints no
+          alternates; a single-language "cluster" declared a set it does not have. */}
+      <HreflangLinks cluster={follows ? null : cluster} />
       <Header />
       <main className="pt-20 pb-20">
         <div className="container max-w-3xl">
@@ -209,7 +210,7 @@ export function CvStandardsIndex() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="CV & Resume Standards by Country — Photo, Length, Format Rules"
+        title="CV & Resume Standards by Country: Photo, Length, Format"
         description={`What a resume or CV actually looks like in ${entries.length} countries: photo norms, expected length, personal-data rules, and formatting conventions — the live data our resume scanner applies per market.`}
         path="/cv-standards"
       />

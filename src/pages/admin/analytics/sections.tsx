@@ -18,6 +18,8 @@ import { ago, fmt, isUnknownView, num, obj, partOf, pct, per, rows, span, timeIn
 import { calloutsOf, delta, kpisOf, type Kpi, type Previous } from "./insights";
 import { fillBuckets, fillDays, sum } from "./series";
 import { CaptureHealth } from "./capture";
+import { OutcomesCheck } from "./outcomes";
+import { GetFound, GetFoundWeek, getFoundQuery, getFoundWeekQuery, type GetFoundWindow } from "./getfound";
 import { classLabel, jobsNowHref, missSplit, searchSplit } from "./searches";
 import {
   BarList, BasisChips, CHART, ChartOrTable, DataTable, DeltaBadge, Empty, Failed, Loading, Panel, Spark, StatValue, States, Unavailable, cellText, useDrill, type Column, type Patch,
@@ -155,7 +157,10 @@ function KpiTile({ k, loading, compare, tz }: { k: Kpi | null; loading: boolean;
     return <div className="rounded-xl border border-border bg-card p-3"><Loading rows={3} /></div>;
   }
   const d = delta(k.value, k.previous);
-  const chips = [!k.filtered ? BASIS.unfiltered : null, k.scope === "all time" ? BASIS.allTime : null, k.seriesBasis === "utc" && k.series.length ? BASIS.utc : null].filter(Boolean) as string[];
+  // R6-02: a series counted in another zone than the page's says whose days they are.
+  const otherZone = k.seriesBasis === "zone" && k.seriesZone && k.seriesZone !== tz ? k.seriesZone : null;
+  const chips = [!k.filtered ? BASIS.unfiltered : null, k.scope === "all time" ? BASIS.allTime : null, k.seriesBasis === "utc" && k.series.length ? BASIS.utc : null,
+    otherZone && k.series.length ? `${otherZone} days` : null].filter(Boolean) as string[];
   return (
     <div className="rounded-xl border border-border bg-card p-3 min-w-0 flex flex-col" data-kpi={k.key} data-kpi-state={k.state}>
       <div className="flex items-center justify-between gap-1">
@@ -175,7 +180,7 @@ function KpiTile({ k, loading, compare, tz }: { k: Kpi | null; loading: boolean;
           ) : k.compare === "n/a" ? null : k.compare === "absent" ? <span className="text-xs text-muted-foreground">no earlier data</span> : null
         ) : null}
       </div>
-      {k.state === "ok" ? <Spark values={k.series} label={`${k.label} per day${k.seriesBasis === "utc" ? " (UTC)" : ` (${tz})`}`} /> : <div className="h-8" aria-hidden />}
+      {k.state === "ok" ? <Spark values={k.series} label={`${k.label} per day${k.seriesBasis === "utc" ? " (UTC)" : ` (${otherZone ?? tz})`}`} /> : <div className="h-8" aria-hidden />}
       <div className="mt-auto pt-1 flex flex-wrap items-center gap-1">
         <BasisChips basis={chips} />
         <details className="w-full">
@@ -199,7 +204,7 @@ export function dayTotalsCheck(overview: Row, filled: Row[]): Array<{ key: strin
 }
 
 export function Overview({ all, loading, error, at, reload, compare, prev, days, utc, tz, q, invoke }: SectionProps) {
-  const kpis = useMemo(() => (all ? kpisOf(all, prev, { zone: days, utc }) : []), [all, prev, days, utc]);
+  const kpis = useMemo(() => (all ? kpisOf(all, prev, { zone: days, utc, tz, range: { from: q.from, to: q.to } }) : []), [all, prev, days, utc, tz, q.from, q.to]);
   const callouts = useMemo(() => (all ? calloutsOf(all, prev) : []), [all, prev]);
   const ov = partOf(all, "overview");
   const o = obj(all?.overview);
@@ -932,7 +937,21 @@ export function Members({ all, loading, at, q, invoke, tz, who }: SectionProps) 
 // ── Sources ─────────────────────────────────────────────────────────────────
 const topCols = (drill?: (r: Row) => Patch | null): Column[] => [{ key: "key", label: "Value", drill }, { key: "actors", label: "People", numeric: true }, { key: "events", label: "Events", numeric: true }];
 
-export function Sources({ all, loading, at }: SectionProps) {
+export function Sources({ all, loading, at, q, invoke, tz, now }: SectionProps) {
+  // Get found round 41: its own window (the last 7 or 28 days to the moment it was asked), asked for on its own.
+  // The window ends when it is asked: a new window, new filters or Try again ask up to now.
+  const [gfDays, setGfDays] = useState<GetFoundWindow>(7);
+  const [gfTo, setGfTo] = useState(() => now());
+  const gfMounted = useRef(false);
+  useEffect(() => { if (gfMounted.current) setGfTo(now()); else gfMounted.current = true; }, [q, now]);
+  const gfQ = useMemo(() => getFoundQuery(q, gfDays, gfTo), [q, gfDays, gfTo]);
+  const gfView = useView(invoke, "get_found", gfQ, {});
+  const gf = { ...gfView, reload: () => { setGfTo(now()); gfView.reload(); } };
+  const pickDays = (n: GetFoundWindow) => { setGfDays(n); setGfTo(now()); };
+  // Round 43: this week against the week before, to the same moment.
+  const gfwQ = useMemo(() => getFoundWeekQuery(q, gfTo), [q, gfTo]);
+  const gfwView = useView(invoke, "get_found_week", gfwQ, {});
+  const gfw = { ...gfwView, reload: () => { setGfTo(now()); gfwView.reload(); } };
   const conv = obj(obj(all?.insights).conversion);
   const visitors = partOf(all, "overview").state === "ok" ? num(obj(all?.overview).actors) : 0;
   const convCols = (drill: (r: Row) => Patch | null): Column[] => [{ key: "key", label: "Value", drill }, { key: "actors", label: "People", numeric: true }, { key: "searched", label: "Searched", numeric: true }, { key: "fitted", label: "Check fit", numeric: true }, { key: "saved", label: "Saved", numeric: true }, { key: "applied", label: "Applied", numeric: true }, { key: "rate", label: "Applied ÷ searched", numeric: true, render: (r: Row) => pct(r.applied, r.searched) }];
@@ -946,6 +965,8 @@ export function Sources({ all, loading, at }: SectionProps) {
   );
   return (
     <div className="space-y-4">
+      <GetFound v={gf} days={gfDays} onDays={pickDays} tz={tz} q={gfQ} />
+      <GetFoundWeek v={gfw} tz={tz} />
       <p className="text-xs text-muted-foreground">Choose a source, country or device to filter the whole dashboard by it; a landing page opens everything about that page.</p>
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
         {part("Source", "sources", "How each visit started: organic search, an AI assistant, social, email, a referral, paid, or direct (source_class), people per value.", (r) => drillTo.filter("source", r.key))}
@@ -1176,6 +1197,8 @@ export function DataQuality({ all, loading, at, q, invoke, tz, now }: SectionPro
   const [day, setDay] = useState(() => yesterdayUtc(now()));
   const check = useView(invoke, "rollup_check", q, { day });
   const c = obj(check.data);
+  // Round 6: asked for on its own (it reads the overview and existing readers again), so a slow or failed check never holds the page.
+  const outcomes = useView(invoke, "outcomes", q, {});
   const silent = rows(dq.silent);
   const end = Date.parse(q.to), start = Math.max(Date.parse(q.from), end - 7 * 86_400_000);
   const hours = useMemo(() => fillBuckets(rows(dq.hours), "hour", start, end, 3_600_000, ["events", "bots"]), [dq.hours, start, end]);
@@ -1188,6 +1211,7 @@ export function DataQuality({ all, loading, at, q, invoke, tz, now }: SectionPro
   return (
     <div className="space-y-4">
       <CaptureHealth all={all} loading={loading} at={at} tz={tz} now={now} />
+      <OutcomesCheck v={outcomes} tz={tz} />
       {silent.length ? (
         <div role="alert" className="rounded-xl border border-destructive bg-destructive/10 p-3 text-sm text-foreground" data-silent-banner>
           <strong className="font-semibold">Silent sources: </strong>

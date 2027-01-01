@@ -45,8 +45,10 @@ describe("the link labelled as the hiring profile", () => {
     expect(link.getAttribute("rel")).toBe("nofollow");
   });
 
+  // src/pages/JobPosting.tsx left the list in get-found round 7: its trail no longer names the
+  // employer, and the posting's employer link is PostingHeader's (still held here).
   it("is built from the profile link wherever a label promises the profile", () => {
-    for (const f of ["src/components/jobs/EmployerContext.tsx", "src/components/jobs/LayoffFilingLine.tsx", "src/components/jobs/listing/PostingHeader.tsx", "src/components/jobs/listing/JobCard.tsx", "src/components/jobs/SimilarCompanies.tsx", "src/pages/JobPosting.tsx"]) {
+    for (const f of ["src/components/jobs/EmployerContext.tsx", "src/components/jobs/LayoffFilingLine.tsx", "src/components/jobs/listing/PostingHeader.tsx", "src/components/jobs/listing/JobCard.tsx", "src/components/jobs/SimilarCompanies.tsx"]) {
       const code = readFileSync(resolve(ROOT, f), "utf8");
       expect(code, f).toMatch(/useCompanyProfileLink\(\)/);
       expect(code, f).not.toMatch(/useCompanyBoardHref\(\)/);

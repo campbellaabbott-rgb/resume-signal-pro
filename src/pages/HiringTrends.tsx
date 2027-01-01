@@ -18,6 +18,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { TrendingUp, ShieldCheck, CalendarDays, ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
+import ShareLink from "@/components/share/ShareLink";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -160,7 +161,7 @@ export default function HiringTrends() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Weekly Hiring Trends — how many jobs were really posted this week?"
+        title="Weekly Hiring Trends: Jobs Really Posted This Week"
         description="Live weekly hiring data from companies' official job boards: new postings per week, which fields are hiring, entry-level and remote counts, and how many postings came down — no estimates, no surveys."
         path="/hiring-trends"
         preferBakedHead
@@ -171,6 +172,8 @@ export default function HiringTrends() {
           <TrendingUp className="w-6 h-6 text-primary" />
           <h1 className="text-3xl md:text-4xl font-bold">Weekly Hiring Trends</h1>
         </div>
+        {/* The site's share control (get found round 30): this page's canonical, clean. */}
+        <ShareLink className="mb-3" />
         <p className="text-muted-foreground mb-1">
           Is hiring up or down this week? This page answers with counted postings, not vibes: every new role companies
           dated this week on their own boards, which fields they're in, and how many postings came down. A posting coming
