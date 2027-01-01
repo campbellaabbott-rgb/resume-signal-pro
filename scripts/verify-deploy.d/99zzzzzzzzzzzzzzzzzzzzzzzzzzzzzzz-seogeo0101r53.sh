@@ -12,7 +12,7 @@
 #           page counts equal the sitemap's, and the employer count the served
 #           /companies page's (driftProblems, the build's own guard).
 #
-# READ-ONLY: nine public GETs, 3 s apart, with the probe budget header.
+# READ-ONLY: eight public GETs, 3 s apart, with the probe budget header.
 echo "== 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-seogeo0101r53. llms.txt and llms-full.txt never drift from the pages =="
 
 VSG53_DIR=/tmp/vd_sg53
@@ -37,7 +37,7 @@ const st = F.sitemapStats(sm);
 const n = (x) => Number(x).toLocaleString("en-US");
 const heads = (t) => (t.match(/^## Read at bake/gm) || []).length;
 const want = st ? `lists ${n(st.total)} pages` : null;
-const parts = st ? `${n(st.companies)} company pages, ${n(st.postings)} posting pages` : null;
+const parts = st ? `${n(st.companies)} company pages (the A–Z index included), ${n(st.postings)} posting pages` : null;
 if (heads(llms) === 1 && heads(full) === 1 && want && llms.includes(want) && llms.includes(parts)) console.log(`PASS  SG53-1 both files carry one Read at bake block; llms.txt says the sitemap ${want} (${parts}), as sitemap.xml does`);
 else console.log(`FAIL  SG53-1 Read at bake blocks: llms.txt ${heads(llms)}, llms-full.txt ${heads(full)}; want "${want}" and "${parts}" in llms.txt`);
 const pages = {};
@@ -47,5 +47,8 @@ const named = new Set([...F.namedPaths(llms), ...F.namedPaths(full)]);
 const problems = F.driftProblems({ llms, llmsFull: full, pages, sitemapPaths: paths });
 if (!named.size || !Object.keys(pages).length) console.log(`INFO  SG53-2 nothing to judge (${named.size} named pages, ${Object.keys(pages).length} pages read)`);
 else if (problems.length) console.log(`FAIL  SG53-2 ${problems.length} drift(s): ${problems.slice(0, 6).join(" | ")}`);
-else console.log(`PASS  SG53-2 ${named.size} named pages all in the sitemap (${paths.length}); figure lines and counts equal ${Object.keys(pages).length} served pages`);
+else {
+  const figs = [...(llms + "\n" + full).matchAll(/^- [^\n(]+ \(https:\/\/resumebooster\.work\/[^)\s]*\)(?:, measured [\d: -]+ UTC)?: /gm)].length;
+  console.log(`PASS  SG53-2 ${named.size} named pages all in the sitemap (${paths.length}); page counts equal the sitemap counts; ${figs ? `${figs} figure lines equal their served pages` : "no figure lines served (INFO: nothing to hold to the pages)"}`);
+}
 '

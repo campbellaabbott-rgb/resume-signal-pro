@@ -88,7 +88,7 @@ for (const [label, get] of [["a bake that read the figures", () => READ], ["an o
       expect((get().result?.problems ?? []).filter((p) => /sitemap does not list|but the sitemap lists|page says|page counts/.test(p))).toEqual([]);
     });
 
-    it("carries one dated Read at bake block after Key facts, its sitemap line counted from the built sitemap", () => {
+    it("carries one dated Read at bake block after Key facts and the rules, its sitemap line counted from the built sitemap", () => {
       const { dist } = get();
       const lt = read(dist, "llms.txt");
       expect(lt.match(/^## Read at bake/gm)).toHaveLength(1);
@@ -96,11 +96,15 @@ for (const [label, get] of [["a bake that read the figures", () => READ], ["an o
       expect(block).toMatch(/^## Read at bake \(2027-01-01: /);
       const st = F.sitemapStats(read(dist, "sitemap.xml"))!;
       expect(block).toContain(`lists ${st.total.toLocaleString("en-US")} pages`);
-      expect(block).toContain(`${st.companies.toLocaleString("en-US")} company pages, ${st.postings.toLocaleString("en-US")} posting pages`);
+      expect(block).toContain(`${st.companies.toLocaleString("en-US")} company pages (the A–Z index included), ${st.postings.toLocaleString("en-US")} posting pages`);
       expect(block).toMatch(/the connector's setup for Claude, ChatGPT and Claude Code \(https:\/\/resumebooster\.work\/agents\)/);
       expect(block.match(F.OTHER_AI_TOOLS)).toBeNull();
       expect(block).not.toMatch(/USAJOBS/);
       expect(read(dist, "llms-full.txt").match(/^## Read at bake/gm)).toHaveLength(1);
+      // The rules for AI agents stay right after Key facts, above this block.
+      const heads = [...lt.matchAll(/^## (\S+)/gm)].map((m) => m[1]);
+      expect(heads.filter((h) => h !== "Key").slice(0, 2)).toEqual(["Rules", "Read"]);
+      if (heads.includes("Key")) expect(heads[0]).toBe("Key");
       // Run again: the same files.
       const before = [lt, read(dist, "llms-full.txt")];
       F.runOnDist(dist, { write: true, requireAnchor: false, builtOn: "2027-01-01" });

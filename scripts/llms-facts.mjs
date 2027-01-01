@@ -346,7 +346,7 @@ export function sitemapPathsOf(xml) {
 // ---------------------------------------------------------------------------
 
 /** Addresses the files name that are not pages: the files themselves, feeds, the API (relative to its own host), the OAuth consent step. */
-const NON_PAGES = /^\/(?:llms(?:-full)?\.txt|robots\.txt|sitemap[^/]*\.xml|v1(?:\/.*)?|oauth\/consent)$|\.(?:csv|json|txt|xml|pdf|zip)$/;
+const NON_PAGES = /^\/(?:llms(?:-full)?\.txt|robots\.txt|sitemap[^/]*\.xml|v1(?:\/.*)?|functions\/.*|oauth\/consent|\.well-known\/.*)$|\.(?:csv|json|txt|xml|pdf|zip|js|css|png|svg|ico|webp|md|webmanifest)$/;
 const PATH_CHARS = "[A-Za-z0-9._~%/-]";
 
 /** Every site page a fact file names: full links and bare paths ("/trust"), fragments dropped, templated families ("/roles/{slug}") and non-pages skipped. */
@@ -355,13 +355,14 @@ export function namedPaths(text) {
   const out = new Set();
   const take = (raw, end) => {
     const next = t[end] ?? "";
-    // A family of pages ("/roles/{slug}", "/agents#<host>", "/jobs/posting/..."), not the index above it.
-    if (next === "{" || next === "<" || /\/\.{2,}/.test(raw)) return;
+    // A family of pages ("/roles/{slug}", "/roles/:slug", "/roles/[slug]", "/roles/*", "/jobs/posting/..." or "…"), not the index above it.
+    const after = t.slice(end, end + 2);
+    if ((next !== "" && "{<[*…".includes(next)) || /^:[A-Za-z]/.test(after) || /\/\.{2,}/.test(raw)) return;
     const p = raw.replace(/[.,;:]+$/, "").replace(/\/+$/, "") || "/";
     if (!NON_PAGES.test(p)) out.add(p);
   };
   for (const m of t.matchAll(new RegExp(`https://resumebooster\\.work(/${PATH_CHARS}*)?`, "g"))) take(m[1] ?? "/", m.index + m[0].length);
-  for (const m of t.matchAll(new RegExp(`(?<=^|[\\s(])/[a-z]${PATH_CHARS}*`, "gm"))) take(m[0], m.index + m[0].length);
+  for (const m of t.matchAll(new RegExp(`(?<=^|[\\s(\`"'“‘])/[A-Za-z]${PATH_CHARS}*`, "gm"))) take(m[0], m.index + m[0].length);
   return [...out].sort();
 }
 
@@ -418,6 +419,7 @@ export function sitemapStats(xml) {
 }
 
 const BAKE_HEAD = "## Read at bake";
+const RULES_HEAD = "## Rules for AI agents";
 const FIGURE_LINE = /^- ([^\n(]+?) \((https:\/\/resumebooster\.work\/[^)\s]*)\)(?:, measured (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC)?: (.+)$/gm;
 
 /**
@@ -431,7 +433,7 @@ export function bakeReadBlock({ sitemapXml, pages = {}, hasSitemapIndex = false,
   const listed = new Set(sitemapPathsOf(sitemapXml));
   const f = (n) => fmt(n);
   const lines = [`${BAKE_HEAD} (${builtOn}: read from the pages and the sitemap this build wrote; each figure is its own page's, with the moment that page says it was measured)`, ""];
-  lines.push(`- Sitemap: ${SITE}/sitemap.xml lists ${f(s.total)} pages${s.newest ? ` (newest lastmod ${s.newest})` : ""}: ${f(s.companies)} company pages, ${f(s.postings)} posting pages, ${f(s.board)} job-board pages (/jobs, its fields and cities) and ${f(s.pages)} other pages${hasSitemapIndex ? `; the same pages by section: ${SITE}/sitemap-index.xml` : ""}.`);
+  lines.push(`- Sitemap: ${SITE}/sitemap.xml lists ${f(s.total)} pages${s.newest ? ` (newest lastmod ${s.newest})` : ""}: ${f(s.companies)} company pages (the A–Z index included), ${f(s.postings)} posting pages, ${f(s.board)} job-board pages (/jobs, its fields, cities and filtered views) and ${f(s.pages)} other pages${hasSitemapIndex ? `; the same pages by section: ${SITE}/sitemap-index.xml` : ""}.`);
   if (!full) {
     for (const [name, path] of INDEX_PAGES) {
       if (!listed.has(path)) continue;
@@ -461,7 +463,7 @@ export function bakeReadBlock({ sitemapXml, pages = {}, hasSitemapIndex = false,
   return `${lines.join("\n")}\n`;
 }
 
-/** Put (or replace) the block after Key facts, before the file's next "## " heading. */
+/** Put (or replace) the block after the Rules for AI agents section (else after Key facts), before the next "## " heading. */
 export function withBakeReadBlock(text, block) {
   const re = new RegExp(`^${BAKE_HEAD}(?: [^\\n]*)?\\n[\\s\\S]*?(?=\\n## |$(?![\\s\\S]))`, "m");
   let t = String(text ?? "");
@@ -472,8 +474,12 @@ export function withBakeReadBlock(text, block) {
     t = `${head}${tail}`;
   }
   if (!block) return t;
+  // After the rules for AI agents when the file has them: an agent that reads
+  // only the opening reads the rules first (ai-code-of-conduct requirement);
+  // otherwise after Key facts.
   const heads = [...t.matchAll(/^## .*$/gm)];
-  const next = heads.find((m) => !m[0].startsWith(KEY_FACTS_HEAD));
+  const rules = heads.findIndex((m) => m[0].startsWith(RULES_HEAD));
+  const next = rules > -1 ? heads[rules + 1] : heads.find((m) => !m[0].startsWith(KEY_FACTS_HEAD));
   if (!next) return `${t.replace(/\n*$/, "\n\n")}${block}`;
   return `${t.slice(0, next.index).replace(/\n+$/, "\n\n")}${block}\n${t.slice(next.index)}`;
 }

@@ -89,6 +89,8 @@ describe("the pages a fact file names", () => {
     expect(F.namedPaths(LLMS)).toEqual(["/agents", "/companies", "/industries", "/jobs", "/roles/registered-nurse", "/roles/software-engineer", "/trust"]);
     expect(F.namedPaths(`${S}/roles/{slug} and ${S}/jobs/field/{engineering,healthcare} and ${S}/agents#<host>`)).toEqual(["/agents"]);
     expect(F.namedPaths("a posting page (/jobs/posting/...) or a company page (/jobs/company/{company})")).toEqual([]);
+    expect(F.namedPaths(`/roles/:slug /roles/[slug] /roles/* ${S}/jobs/posting/… ${S}/embed.js ${S}/.well-known/mcp the /functions/v1/public-api path`)).toEqual([]);
+    expect(F.namedPaths("see `/trust` and “/pricing” and /About, then /pricing: prices")).toEqual(["/About", "/pricing", "/trust"]);
     expect(F.namedPaths(`GET /v1/jobs, /v1/jobs/{id} at ${S}/v1; ${S}/sitemap-index.xml ${S}/data/ghost-2026-12.csv`)).toEqual([]);
     expect(F.namedPaths(`the home page ${S} and ${S}/pricing.`)).toEqual(["/", "/pricing"]);
   });
@@ -144,7 +146,7 @@ describe("the Read at bake block", () => {
     const st = F.sitemapStats(XML)!;
     expect(st).toMatchObject({ total: SITEMAP_PATHS.length, companies: 3, postings: 1, board: 3, newest: "2026-12-28" });
     expect(block).toMatch(/^## Read at bake \(2027-01-01: /);
-    expect(block).toContain(`- Sitemap: ${S}/sitemap.xml lists ${SITEMAP_PATHS.length} pages (newest lastmod 2026-12-28): 3 company pages, 1 posting pages, 3 job-board pages (/jobs, its fields and cities) and ${SITEMAP_PATHS.length - 7} other pages; the same pages by section: ${S}/sitemap-index.xml.`);
+    expect(block).toContain(`- Sitemap: ${S}/sitemap.xml lists ${SITEMAP_PATHS.length} pages (newest lastmod 2026-12-28): 3 company pages (the A–Z index included), 1 posting pages, 3 job-board pages (/jobs, its fields, cities and filtered views) and ${SITEMAP_PATHS.length - 7} other pages; the same pages by section: ${S}/sitemap-index.xml.`);
   });
 
   it("copies each index page's own figure sentence and moment, and leaves out a page with no dated figure", () => {
@@ -167,7 +169,17 @@ describe("the Read at bake block", () => {
     expect(F.bakeReadBlock({ sitemapXml: "", pages: PAGES })).toBe("");
   });
 
-  it("goes after Key facts, replaces itself on a second run, and passes its own guard", () => {
+  it("goes after the rules for AI agents, so an agent reading only the opening reads the rules first", () => {
+    const withRules = LLMS.replace("## Data pages", "## Rules for AI agents\n\n- Use the connector.\n\n## Data pages");
+    const t = F.withBakeReadBlock(withRules, block);
+    expect(t.indexOf("## Rules for AI agents")).toBeGreaterThan(t.indexOf("## Key facts"));
+    expect(t.indexOf("## Read at bake")).toBeGreaterThan(t.indexOf("## Rules for AI agents"));
+    expect(t.indexOf("## Read at bake")).toBeLessThan(t.indexOf("## Data pages"));
+    expect(F.withBakeReadBlock(t, block)).toBe(t);
+    expect(F.withBakeReadBlock(t, "")).toBe(withRules);
+  });
+
+  it("goes after Key facts when there are no rules, replaces itself on a second run, and passes its own guard", () => {
     const once = F.withBakeReadBlock(LLMS, block);
     expect(once.indexOf("## Read at bake")).toBeGreaterThan(once.indexOf("## Key facts"));
     expect(once.indexOf("## Read at bake")).toBeLessThan(once.indexOf("## Data pages"));
