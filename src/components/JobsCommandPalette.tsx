@@ -41,7 +41,7 @@ export function JobsCommandPalette({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center pt-[15vh] bg-black/50" onClick={onClose} role="dialog" aria-modal="true" aria-label={t("jobsPage.paletteTitle", "Quick actions")}
+      className="fixed inset-0 z-[70] flex items-start justify-center pt-[15vh] bg-black/50" onClick={onClose} role="dialog" aria-modal="true" aria-label={t("jobsPage.paletteTitle", "Quick actions")} data-track="jobs-palette-backdrop"
       // THE PALETTE KEEPS THE KEYBOARD (NB-26): Tab stays in its box, which
       // is the search field (the arrows choose the action).
       onKeyDown={(e) => { if (e.key === "Tab") { e.preventDefault(); inputRef.current?.focus(); } }}
@@ -51,6 +51,7 @@ export function JobsCommandPalette({
           <Search className="w-4 h-4 text-muted-foreground shrink-0" />
           <input
             ref={inputRef}
+            data-track-value
             value={q}
             onChange={(e) => { setQ(e.target.value); setIdx(0); }}
             onKeyDown={(e) => {
@@ -127,7 +128,7 @@ export function ShortcutsOverlay({ open, onClose }: { open: boolean; onClose: ()
   ];
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50" onClick={onClose} role="dialog" aria-modal="true" aria-label={t("jobsPage.scTitle", "Keyboard shortcuts")}
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50" onClick={onClose} role="dialog" aria-modal="true" aria-label={t("jobsPage.scTitle", "Keyboard shortcuts")} data-track="jobs-shortcuts-backdrop"
       onKeyDown={(e) => {
         if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); onClose(); }
         else if (e.key === "Tab") { e.preventDefault(); boxRef.current?.focus(); }

@@ -1,0 +1,126 @@
+{
+ "source": "read-only from /Users/campbellaabbott/.config/resumebooster/datacircle-2026-11-21/round2/links-2026-11-21.json (measured 2026-11-21): every Workable row, its stored link (hops[0].url), its first hop's target (hops[1].url) and whether the walk ended there with a 200 (hops[1].status === 200)",
+ "measuredOn": "2026-11-21",
+ "rows": [
+  {
+   "id": "workable:fuseenergy:6F7294D1F9",
+   "storedLink": "https://apply.workable.com/j/6F7294D1F9",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/fuseenergy/j/6F7294D1F9",
+   "endsAtFirstHop": true,
+   "measuredFinalUrl": "https://apply.workable.com/fuseenergy/j/6F7294D1F9"
+  },
+  {
+   "id": "workable:aureol-global-connections:BB7EC1FB91",
+   "storedLink": "https://apply.workable.com/j/BB7EC1FB91",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/aureol-global-connections/j/BB7EC1FB91",
+   "endsAtFirstHop": true,
+   "measuredFinalUrl": "https://apply.workable.com/aureol-global-connections/j/BB7EC1FB91"
+  },
+  {
+   "id": "workable:greenvolt:F329A5959E",
+   "storedLink": "https://apply.workable.com/j/F329A5959E",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/greenvolt/j/F329A5959E",
+   "endsAtFirstHop": true,
+   "measuredFinalUrl": "https://apply.workable.com/greenvolt/j/F329A5959E"
+  },
+  {
+   "id": "workable:booksy-1:299C62D226",
+   "storedLink": "https://apply.workable.com/j/299C62D226",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/booksy-1/j/299C62D226",
+   "endsAtFirstHop": true,
+   "measuredFinalUrl": "https://apply.workable.com/booksy-1/j/299C62D226"
+  },
+  {
+   "id": "workable:bepark-izix:3A539D5034",
+   "storedLink": "https://apply.workable.com/j/3A539D5034",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/bepark-izix/j/3A539D5034",
+   "endsAtFirstHop": true,
+   "measuredFinalUrl": "https://apply.workable.com/bepark-izix/j/3A539D5034"
+  },
+  {
+   "id": "workable:creditorwatch:7A2DC76902",
+   "storedLink": "https://apply.workable.com/j/7A2DC76902",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/creditorwatch/j/7A2DC76902",
+   "endsAtFirstHop": true,
+   "measuredFinalUrl": "https://apply.workable.com/creditorwatch/j/7A2DC76902"
+  },
+  {
+   "id": "workable:owt-swiss:D853BE4F14",
+   "storedLink": "https://apply.workable.com/j/D853BE4F14",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/owt-swiss/j/D853BE4F14",
+   "endsAtFirstHop": true,
+   "measuredFinalUrl": "https://apply.workable.com/owt-swiss/j/D853BE4F14"
+  },
+  {
+   "id": "workable:owt-swiss:28002B38CB",
+   "storedLink": "https://apply.workable.com/j/28002B38CB",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/owt-swiss/j/28002B38CB",
+   "endsAtFirstHop": true,
+   "measuredFinalUrl": "https://apply.workable.com/owt-swiss/j/28002B38CB"
+  },
+  {
+   "id": "workable:pavago:48FE598E3F",
+   "storedLink": "https://apply.workable.com/j/48FE598E3F",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/pavago/j/48FE598E3F",
+   "endsAtFirstHop": true,
+   "measuredFinalUrl": "https://apply.workable.com/pavago/j/48FE598E3F"
+  },
+  {
+   "id": "workable:glassmoon-services:37C9B07B68",
+   "storedLink": "https://apply.workable.com/j/37C9B07B68",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/glassmoon-services/j/37C9B07B68",
+   "endsAtFirstHop": true,
+   "measuredFinalUrl": "https://apply.workable.com/glassmoon-services/j/37C9B07B68"
+  },
+  {
+   "id": "workable:glassmoon-services:6E2AA5672E",
+   "storedLink": "https://apply.workable.com/j/6E2AA5672E",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/glassmoon-services/j/6E2AA5672E",
+   "endsAtFirstHop": true,
+   "measuredFinalUrl": "https://apply.workable.com/glassmoon-services/j/6E2AA5672E"
+  },
+  {
+   "id": "workable:pavago:EE3E1F13EA",
+   "storedLink": "https://apply.workable.com/j/EE3E1F13EA",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/pavago/j/EE3E1F13EA",
+   "endsAtFirstHop": true,
+   "measuredFinalUrl": "https://apply.workable.com/pavago/j/EE3E1F13EA"
+  },
+  {
+   "id": "workable:hire-overseas:A17D2E8DDE",
+   "storedLink": "https://apply.workable.com/j/A17D2E8DDE",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/hire-overseas/j/A17D2E8DDE",
+   "endsAtFirstHop": false,
+   "measuredFinalUrl": "https://careers.hireoverseas.com/_/j/A17D2E8DDE"
+  },
+  {
+   "id": "workable:hire-overseas:CA0D579ED3",
+   "storedLink": "https://apply.workable.com/j/CA0D579ED3",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/hire-overseas/j/CA0D579ED3",
+   "endsAtFirstHop": false,
+   "measuredFinalUrl": "https://careers.hireoverseas.com/_/j/CA0D579ED3"
+  },
+  {
+   "id": "workable:onlogic-inc:78C8327423",
+   "storedLink": "https://apply.workable.com/j/78C8327423",
+   "firstHopStatus": 301,
+   "firstHopTarget": "https://apply.workable.com/onlogic-inc/j/78C8327423",
+   "endsAtFirstHop": true,
+   "measuredFinalUrl": "https://apply.workable.com/onlogic-inc/j/78C8327423"
+  }
+ ]
+}

@@ -52,7 +52,7 @@
         "engineering": "Engineering at IT",
         "sales": "Sales at partnership",
         "finance": "Pananalapi at accounting",
-        "education": "Edukasyon",
+        "operations": "Operasyon at logistics",
         "hospitality_retail": "Hospitality at retail"
       }
     },
@@ -153,7 +153,7 @@
       "once": "minsan",
       "perMonth": "bawat buwan",
       "faTitle": "Buong Pagsusuri",
-      "faBody": "Mas malalim na ulat sa résumé mo laban sa isang trabaho: breakdown ng score, mga kulang na keyword na may ayos para sa bawat isa, muling pagsulat bawat bullet, isang action plan at isang PDF.",
+      "faBody": "Mas malalim na ulat sa résumé mo, laban sa isang trabaho kung mag-paste ka nito: breakdown ng score, mga kulang na keyword na may ayos para sa bawat isa, muling pagsulat bawat bullet at isang action plan. Bubukas ito sa page na babalikan mo pagkatapos magbayad, puwedeng i-save bilang PDF, at ii-email namin sa iyo ang pribadong link nito.",
       "faGatedDelivery": "Hindi pa ibinebenta. Tinitingnan namin kung nakakarating ang ulat sa mga mamimili.",
       "proTitle": "Pro",
       "proBody": "Ang mga tool sa pagsulat para sa aktibong paghahanap: {{perDay}} ng bawat isa kada araw at {{perMonth}} ng bawat isa kada buwan (ang isang package ay tig-isa), at walang pang-araw-araw na limit sa mga scan.",

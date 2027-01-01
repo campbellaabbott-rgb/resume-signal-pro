@@ -21,6 +21,7 @@ vi.mock("@/hooks/use-scan-totals", () => ({ useScanTotals: () => null }));
 
 import { HeroStatsBar } from "@/components/Hero";
 import { DETECTED_INDUSTRY_COUNT } from "@/config/scan-coverage";
+import { SCAN_CHECK_COUNT } from "@/config/scan-checks";
 import { LANGUAGE_COUNT, languages } from "@/i18n/languages";
 import { INDUSTRY_KEYWORDS } from "../../supabase/functions/free-keyword-scan/industry-detection";
 
@@ -50,23 +51,25 @@ describe("the written-down counts are the product's own", () => {
 });
 
 describe("the stats row, rendered", () => {
-  it("prints the table's industry count and the interface language count", () => {
+  it("prints the table's industry count, the interface language count and the scanner page's count of its checks", () => {
     const { container } = render(<HeroStatsBar />);
     expect(container.querySelector('[data-stat="industries"]')?.textContent).toBe(String(TABLE));
     expect(container.querySelector('[data-stat="languages"]')?.textContent).toBe(String(LANGUAGE_COUNT));
+    expect(container.querySelector('[data-stat="checks"]')?.textContent).toBe(String(SCAN_CHECK_COUNT));
   });
 
   it("prints no other two-digit count beside those labels", () => {
     const { container } = render(<HeroStatsBar />);
     const numbers = [...container.querySelectorAll("p")].map((p) => p.textContent ?? "").filter((s) => /^\d+\+?$/.test(s.trim()));
     // The industry and language counts, and the checks-per-scan figure.
-    expect(numbers.filter((n) => n !== String(TABLE) && n !== String(LANGUAGE_COUNT))).toEqual(["24+"]);
+    expect(numbers.filter((n) => n !== String(TABLE) && n !== String(LANGUAGE_COUNT))).toEqual([String(SCAN_CHECK_COUNT)]);
   });
 
   it("the Hero's markup carries the derived constants, not numbers typed into the stats", () => {
     const hero = codeOf(read("src/components/Hero.tsx"));
     expect(hero).toMatch(/data-stat="industries">\{DETECTED_INDUSTRY_COUNT\}</);
     expect(hero).toMatch(/data-stat="languages">\{LANGUAGE_COUNT\}</);
+    expect(hero).toMatch(/data-stat="checks">\{SCAN_CHECK_COUNT\}</);
     expect(hero).not.toMatch(/>\s*(?:59|10)\s*</);
   });
 });

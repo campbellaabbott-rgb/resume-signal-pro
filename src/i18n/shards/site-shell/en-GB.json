@@ -1,5 +1,6 @@
 {
   "siteShell": {
+    "skipToMain": "Skip to main content",
     "crashHome": "Go to the homepage",
     "newVersion": {
       "loading": "Loading the new version…",
@@ -24,6 +25,28 @@
       "errors": "Error log",
       "healthCheck": "Health check",
       "scanMetrics": "Scan metrics"
+    },
+    "share": {
+      "group": "Share this page",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "copiedSaid": "Link copied",
+      "native": "Share…",
+      "failed": "Couldn't copy the link. It is selected in the box below: copy it from there.",
+      "manualLabel": "Link to this page",
+      "failedShort": "Couldn't copy the link",
+      "email": "Email it",
+      "emailHint": "(opens your email app)",
+      "emailBody": "I found this on Resume Booster and thought of you:",
+      "emailBodyPosting": "I found this job on Resume Booster and thought of you:"
+    },
+    "alert": {
+      "labelRemoteUs": "remote jobs in the US",
+      "labelRemote": "remote jobs",
+      "labelFieldIn": "{{field}} jobs in {{place}}",
+      "labelIn": "jobs in {{place}}",
+      "nameRole": "Get free email alerts for a role you name",
+      "poolCut": "This alert watches the first 12 of this employer's {{n}} boards."
     }
   }
 }

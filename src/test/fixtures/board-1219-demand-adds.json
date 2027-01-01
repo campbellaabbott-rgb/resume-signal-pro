@@ -1,0 +1,107 @@
+{
+ "build": "2026-09-09.111",
+ "base": {
+  "ref": "land/1219-all",
+  "commit": "a5a78b9aee7cd2320948403756c310fac460a6e7",
+  "catalogSize": 44190,
+  "appendedAfter": "ashby:genspark"
+ },
+ "why": "Owner 2026-12-19: fresh jobs where our own seekers search (30-day search record: Chicago IL 32, Colorado 17, Austin TX 12; nurse, warehouse, customer service). Every CLEAR-vendor board found for those places was read live 2026-12-19 ~23Z, robots first, one reader per host, >=1.3 s apart, no 429 or challenge on any CLEAR host.",
+ "catalogue": {
+  "before": 44190,
+  "after": 44191
+ },
+ "repointed": [
+  {
+   "from": "lever:arrivelogistics",
+   "to": "greenhouse:arrivelogistics",
+   "name": "Arrive Logistics",
+   "boardRowsBefore": 0,
+   "oldFeed": "api.lever.co/v0/postings/arrivelogistics answered [] (200, empty) 2026-12-19",
+   "total": 78,
+   "inWindow": 78,
+   "places": {
+    "Austin": 27,
+    "Chicago": 22
+   },
+   "nameEvidence": "Greenhouse company_name 'Arrive Logistics'; https://job-boards.greenhouse.io/arrivelogistics/jobs/4546874009",
+   "twinKey": true
+  },
+  {
+   "from": "workday:ibotta~wd1~Ibotta",
+   "to": "ashby:ibotta",
+   "name": "Ibotta",
+   "boardRowsBefore": 0,
+   "oldFeed": "not re-read (Workday; the board serves 0 rows from it on 2026-12-19)",
+   "total": 36,
+   "inWindow": 12,
+   "places": {
+    "Denver, CO": 35
+   },
+   "nameEvidence": "posting text names Ibotta; https://jobs.ashbyhq.com/ibotta/6ff05ee8-af17-410c-b8cc-ff7738162fd9",
+   "twinKey": false,
+   "why": "the token changes, so the orphan prune takes the old rows; the move is OFF Workday onto a CLEAR vendor"
+  }
+ ],
+ "appended": [
+  {
+   "key": "greenhouse:spothero",
+   "name": "SpotHero",
+   "total": 9,
+   "inWindow": 6,
+   "places": {
+    "Chicago, IL": 7
+   },
+   "nameEvidence": "Greenhouse company_name 'SpotHero'; https://spothero.com/careers/8414678/?gh_jid=8414678"
+  }
+ ],
+ "retiredTwinKeysAdded": [
+  "lever:arrivelogistics"
+ ],
+ "notAdded": [
+  {
+   "key": "ashby:sondermind",
+   "why": "129 of 132 postings are Contract evergreen provider-network listings (Licensed Mental Health Therapist x45 by state); owner rules on whether a contract-network board is a hiring board"
+  },
+  {
+   "key": "greenhouse:pluckers",
+   "why": "0 of 21 postings inside the 30-day window"
+  },
+  {
+   "key": "ashby:bumbleinc",
+   "why": "1 posting, outside the window"
+  },
+  {
+   "key": "greenhouse:forvismazars",
+   "why": "Forvis Mazars Germany (83 postings, none in a searched place); not demand-driven, left to the board-wide builder"
+  },
+  {
+   "key": "workday:aah~wd115~External",
+   "why": "Advocate Health moved from the carried aah~wd5~External (0 rows served) to wd115: 5,233 postings, 1,140 in Illinois, 2,040 nursing. Workday growth waits for counsel (OD17; D34 'adds none until counsel'). Owner decision."
+  },
+  {
+   "key": "oracle:fa-etnf-saasfaprod1~ocs~CX_1001",
+   "why": "UChicago Medicine, 567 postings (546 IL, 128 Chicago). Oracle: counsel (OD17). Owner decision."
+  },
+  {
+   "key": "oracle:ibpcjb~ocs~CX_1004",
+   "why": "Ascension, 4,431 postings (TX 539, IL 301). Oracle: counsel (OD17). Owner decision."
+  },
+  {
+   "key": "workday:sralab~wd1~SRAlabCareers",
+   "why": "Shirley Ryan AbilityLab (Chicago). Workday: counsel (OD17)."
+  },
+  {
+   "key": "icims:careers-commonspirit.icims.com",
+   "why": "CommonSpirit (Colorado, Texas). iCIMS is 504ing and pacing-conditional."
+  },
+  {
+   "key": "icims:communitycare-centralhealth.icims.com",
+   "why": "CommUnityCare / Central Health (Austin). iCIMS."
+  },
+  {
+   "key": "ukg:recruiting2~HOW1004HWBH",
+   "why": "Howard Brown Health (Chicago). UKG is AT RISK (letter drafted, unsent)."
+  }
+ ]
+}

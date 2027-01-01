@@ -13,8 +13,12 @@
  * had no landing_view row, and their campaign and referrer were lost with it.
  *
  * WHAT HOLDS NOW, with the real hooks, the real consent module and the real
- * transport, only fetch faked and development mode off:
- *   - before the choice nothing is sent and nothing is stored;
+ * transport, only fetch faked and development mode off (the region is not
+ * known here, so a yes is required: src/lib/consent.ts):
+ *   - before the choice the landing is held and nothing is stored. Other
+ *     events go cookieless (owner 2026-12-27: "log everything automatically,
+ *     globally"), under the page's memory id; the landing waits, so the
+ *     funnel's first stage and the stages after a yes share one id;
  *   - a yes sends exactly one landing_view, carrying the campaign, the
  *     referrer and the page the visit LANDED on (not the page the yes was
  *     given on), under the funnel session the page held, which is now in the
@@ -69,7 +73,8 @@ describe("a landing seen before the yes", () => {
     const { transport, funnel } = await freshPage();
     funnel.initFunnelTracking();
     await settle();
-    expect(bodies(), "something was sent before the visitor chose").toEqual([]);
+    expect(landings(), "the landing was sent before the visitor chose").toEqual([]);
+    expect(localStorage.getItem("rb_visitor_id"), "a visitor id was stored before the visitor chose").toBeNull();
     expect(sessionStorage.getItem("funnel_session_id"), "the funnel stored its session before the visitor chose").toBeNull();
 
     // The visitor moves on, then answers the banner on another page.
@@ -117,7 +122,7 @@ describe("a landing seen before the yes", () => {
     funnel.initFunnelTracking();
     transport.chooseAnalytics("denied");
     await settle();
-    expect(bodies()).toEqual([]);
+    expect(landings()).toEqual([]);
     transport.chooseAnalytics("granted");
     await settle();
     expect(landings(), "a landing the visitor said no to was sent after a later yes").toEqual([]);

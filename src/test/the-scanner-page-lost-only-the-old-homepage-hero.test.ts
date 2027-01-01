@@ -62,7 +62,7 @@ describe("the old hero's words and comments left with it", () => {
 describe("the scanner itself is untouched", () => {
   it("keeps the uploader, the landing hero and the platform strip", () => {
     expect(INDEX).toMatch(/<ResumeUploader\b/);
-    expect(INDEX).toMatch(/\{\(landing \|\| freeKeywordResult\) && <Hero onFileSelect=\{handleFileSelect\} \/>\}/);
+    expect(INDEX).toMatch(/\{\(landing \|\| freeKeywordResult\) && <Hero onFileSelect=\{handleFileSelect\} heading=\{landing \? [^\n]* : undefined\} \/>\}/);
     expect(INDEX).toMatch(/<AtsCoverage variant="strip" \/>/);
   });
 

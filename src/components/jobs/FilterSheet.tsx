@@ -81,7 +81,7 @@ export function useEmploymentLabel() {
 function Group({ legend, children, hint }: { legend: string; children: ReactNode; hint?: string }) {
   return (
     <fieldset className="border-b border-border py-4 first:pt-0 last:border-b-0">
-      <legend className="mb-2 text-sm font-semibold text-foreground">{legend}</legend>
+      <legend className="mb-2 text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">{legend}</legend>
       {hint ? <p className="-mt-1 mb-2 text-xs text-subtle-foreground">{hint}</p> : null}
       <div className="flex flex-wrap gap-2">{children}</div>
     </fieldset>

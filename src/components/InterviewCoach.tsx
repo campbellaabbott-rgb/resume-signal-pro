@@ -305,6 +305,7 @@ export function InterviewCoach({ resumeText, industry, currentRole, isPremium, s
                         value={answerFor(q.id)}
                         onChange={(e) => setAnswerFor(q.id, e.target.value)}
                         placeholder={t('interviewCoach.answerPlaceholder')}
+                        aria-label={t('interviewCoach.answerPlaceholder')}
                         className="w-full text-xs p-2 rounded-lg border border-border/50 bg-background min-h-[80px] resize-none focus:outline-none focus:ring-1 focus:ring-primary/30"
                       />
                       <div className="flex items-center gap-2">

@@ -1,17 +1,20 @@
 // The apply agent's screening-answer step, shared by the account co-pilot and the
 // live board. Drafts grounded answers to an application's questions — the REAL ones
-// when the ATS exposes them (Greenhouse, Ashby, Recruitee), else the likely questions
-// inferred from the JD (clearly labeled). Every answer is grounded strictly in the
-// resume; unsupported ones are flagged for the candidate, never fabricated. The human
-// reviews, edits, and pastes into the company's own form — we never auto-submit.
+// where job-board reads the vendor's form (REAL_QUESTION_PREFIXES, less any vendor
+// the owner stopped), else the likely questions inferred from the JD (clearly
+// labeled). Every answer is grounded strictly in the resume; unsupported ones are
+// flagged for the candidate, never fabricated. The human reviews, edits, and
+// pastes into the company's own form — we never auto-submit.
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Copy, AlertTriangle, MessageSquare, ShieldCheck, ClipboardList, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeJobBoard } from "@/lib/invoke-job-board";
+import { MCP_FORM_NOT_READ_HERE } from "@/config/mcp-tools";
 import { heldBoardPass } from "@/lib/board-pass";
 import { dateTime } from "@/lib/format";
 import { toast } from "sonner";
+import { resumeFingerprint } from "@/lib/gap-report";
 
 export interface DraftedAnswer { question: string; answer: string; supported: boolean; note: string; anticipated?: boolean; }
 
@@ -38,9 +41,30 @@ export interface DraftedAnswer { question: string; answer: string; supported: bo
 // teamtailor: left 2026-10-05 with the table's flag (L9-15): job-board's
 // application-questions has no Teamtailor branch, so the fetch always
 // answered unsupported and cost a round trip per kit.
-export const REAL_QUESTION_PREFIXES = [
-  "ashby:", "breezy:", "greenhouse:", "pinpoint:", "recruitee:",
+// Ashby left 2026-11-18 with the owner's stop (OD14-ASHBY): job-board reads an
+// Ashby form only by POSTing to a path Ashby's robots file disallows. The
+// table still flags it, so the mirror test holds this list to the table LESS
+// the stopped vendors (MCP_FORM_NOT_READ_HERE).
+export const REAL_QUESTION_PREFIXES: readonly string[] = [
+  "breezy:", "greenhouse:", "pinpoint:", "recruitee:",
 ];
+
+/**
+ * WHETHER THE KIT ASKS job-board FOR THIS POSTING'S REAL QUESTIONS: its id
+ * opens with a reader's prefix, and its vendor is not one the owner stopped.
+ *
+ * The stop is read from MCP_FORM_NOT_READ_HERE, the list the connector's
+ * mirror already holds equal to agent-mcp's, so the site, the connector and
+ * /agents stop the same vendors from one list. A stopped vendor's posting
+ * gets what every unread vendor's gets: no request for its form, and, where
+ * a kit is drafted, questions inferred from the posting and labelled so.
+ */
+export function asksForRealQuestions(jobId: string | null | undefined): boolean {
+  if (!jobId) return false;
+  const vendor = jobId.slice(0, Math.max(0, jobId.indexOf(":")));
+  if (!vendor || MCP_FORM_NOT_READ_HERE.includes(vendor)) return false;
+  return REAL_QUESTION_PREFIXES.some((p) => jobId.startsWith(p));
+}
 
 /**
  * Mirror of `cleanQuestionLabel` in
@@ -187,6 +211,57 @@ function keepDraft(key: string, draft: KeptDraft): void {
   while (keptDrafts.size > KEPT_DRAFTS_MAX) keptDrafts.delete(keptDrafts.keys().next().value as string);
 }
 
+/**
+ * ANSWERS KEPT WITH THE JOB (acct round 1, 2026-12-24, T2). The co-pilot
+ * drafts answers on a tracker row; they were memory only, so a reload lost
+ * them and a redraft spent the writing allowance again. The co-pilot now
+ * keeps them on the row's kit (user_applications.kit.answers), and they are
+ * shown again on the next visit, with "Draft again" for new ones.
+ */
+export type SavedAnswers = {
+  answers: DraftedAnswer[];
+  inferred: boolean;
+  skipped: Array<{ question: string; class: string }>;
+  undrafted: string[];
+  requirements: string[];
+  language: string;
+  savedAt: string;
+  /** The résumé they were drafted from, by fingerprint (acct round 2): absent on answers saved before. */
+  resumeFingerprint?: string;
+};
+
+/**
+ * True when saved answers name the résumé they were drafted from and it is not
+ * the one in use now: the panel says so beside Draft again (acct round 2).
+ */
+export function savedAnswersFromOlderResume(raw: unknown, resumeText: string | null | undefined): boolean {
+  const fp = raw && typeof raw === "object" ? (raw as Partial<SavedAnswers>).resumeFingerprint : undefined;
+  const text = (resumeText ?? "").trim();
+  return typeof fp === "string" && !!fp && !!text && fp !== resumeFingerprint(text);
+}
+
+/** Saved answers as the panel shows them, or null when they can't be read. */
+export function savedAnswersOf(raw: unknown): KeptDraft | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Partial<SavedAnswers>;
+  if (!Array.isArray(r.answers)) return null;
+  const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x.trim()) : []);
+  const answers = r.answers.filter((a): a is DraftedAnswer => !!a && typeof a.question === "string" && typeof a.answer === "string");
+  return {
+    resumeText: "", language: typeof r.language === "string" ? r.language : "", jobDescription: "",
+    answers,
+    inferred: !!r.inferred,
+    skipped: Array.isArray(r.skipped) ? r.skipped.filter((x) => x && typeof x.question === "string").map((x) => ({ question: x.question, class: String(x.class ?? "") })) : [],
+    undrafted: strings(r.undrafted),
+    retryable: [],
+    requirements: strings(r.requirements),
+  };
+}
+
+function toSavedAnswers(d: KeptDraft): SavedAnswers {
+  return { answers: d.answers, inferred: d.inferred, skipped: d.skipped, undrafted: d.undrafted, requirements: d.requirements, language: d.language, savedAt: new Date().toISOString(), ...(d.resumeText.trim() ? { resumeFingerprint: resumeFingerprint(d.resumeText.trim()) } : {}) };
+}
+
 /** Forgets every kept draft (tests start from none). */
 export function forgetKeptDrafts(): void {
   keptDrafts.clear();
@@ -202,13 +277,15 @@ export function ApplicationAnswers({
   jobCategory,
   experienceBand,
   autoStart = false,
+  saved,
+  onAnswers,
 }: {
   resumeText: string | null;
   jobTitle: string;
   jobCompany: string;
   jobDescription?: string | null;
-  /** Board posting id (e.g. "greenhouse:stripe:123"). Greenhouse/Ashby/Recruitee
-   *  ids unlock the posting's REAL questions; anything else falls back to
+  /** Board posting id (e.g. "greenhouse:stripe:123"). An id asksForRealQuestions
+   *  accepts unlocks the posting's REAL questions; anything else falls back to
    *  JD-inference. */
   jobId?: string | null;
   /** Board category slug — steers role-aware drafting emphasis server-side. */
@@ -217,10 +294,17 @@ export function ApplicationAnswers({
   experienceBand?: string | null;
   /** Kick off drafting on mount (e.g. a board modal that opens straight into it). */
   autoStart?: boolean;
+  /** Answers kept with this job (the tracker row's kit), shown until a new draft. */
+  saved?: unknown;
+  /** Told each new draft with answers in it, so the caller can keep it with the job. */
+  onAnswers?: (answers: SavedAnswers) => void;
 }) {
   const { t, i18n } = useTranslation();
   const draftKey = draftKeyOf(jobId, jobTitle, jobCompany);
-  const [kept] = useState(() => keptDraftFor(draftKey, resumeText, i18n.language, jobDescription ?? ""));
+  const [fromMemory] = useState(() => keptDraftFor(draftKey, resumeText, i18n.language, jobDescription ?? ""));
+  const [kept] = useState(() => fromMemory ?? savedAnswersOf(saved));
+  // Saved answers drafted from another résumé say so until a new draft (acct round 2).
+  const [olderResume, setOlderResume] = useState(() => !fromMemory && savedAnswersFromOlderResume(saved, resumeText));
   const [loading, setLoading] = useState(false);
   const [answers, setAnswers] = useState<DraftedAnswer[] | null>(kept?.answers ?? null);
   const [inferred, setInferred] = useState(kept?.inferred ?? false);
@@ -249,13 +333,13 @@ export function ApplicationAnswers({
   const requestDraft = async (askedWith: { resumeText: string; language: string; jobDescription: string }): Promise<KeptDraft | null> => {
     let formRequirements: string[] = requirements;
     try {
-      // For Greenhouse/Ashby/Recruitee postings we can fetch the posting's REAL
+      // Where job-board reads the vendor's form we fetch the posting's REAL
       // application form (question labels, required flags, document demands)
-      // and draft to those exact questions. Other vendors don't publish their
-      // forms, so we pass no questions and the function infers likely ones
-      // from the JD.
+      // and draft to those exact questions. Everywhere else, a stopped vendor
+      // included, we pass no questions and the function infers likely ones
+      // from the JD: job-board is asked nothing, so the vendor is sent nothing.
       let questions: Array<{ label: string; required?: boolean; type?: string }> | undefined;
-      if (jobId && REAL_QUESTION_PREFIXES.some((p) => jobId.startsWith(p))) {
+      if (jobId && asksForRealQuestions(jobId)) {
         try {
           const { data: q } = await invokeJobBoard({
             body: { action: "application-questions", id: jobId },
@@ -321,7 +405,8 @@ export function ApplicationAnswers({
     runningDrafts.set(draftKey, { ...askedWith, promise });
     try {
       const next = await promise;
-      if (next) show(next);
+      if (next) { show(next); setOlderResume(false); }
+      if (next && next.answers.length > 0) onAnswers?.(toSavedAnswers(next));
     } finally {
       if (runningDrafts.get(draftKey)?.promise === promise) runningDrafts.delete(draftKey);
       setLoading(false);
@@ -455,10 +540,15 @@ export function ApplicationAnswers({
               <AlertTriangle className="w-3 h-3 mt-0.5 shrink-0" /> {t("applyAnswers.someNeedInput", "{{gaps}} of {{total}} need your input — we flagged them instead of inventing anything.", { gaps, total: answers.length })}
             </p>
           )}
+          {olderResume && (
+            <p className="text-xs text-warning" data-answers-older-resume>
+              {t("accountView.answersOlderResume", "Drafted from an earlier version of your résumé. Draft again to use the one you match with now.")}
+            </p>
+          )}
           <div className="flex items-start justify-between gap-2">
             <p className="text-[11px] text-muted-foreground">
               {inferred
-                ? t("applyAnswers.inferredIntro", "Likely questions for this role (this ATS doesn't publish its form) — grounded in your résumé. Review before you paste.")
+                ? t("applyAnswers.inferredIntro", "Likely questions for this role (we did not read this employer's form) — grounded in your résumé. Review before you paste.")
                 : t("applyAnswers.realIntro", "This application's real questions, drafted from your résumé. Review before you paste.")}
             </p>
             <div className="shrink-0 flex flex-col items-end gap-1">

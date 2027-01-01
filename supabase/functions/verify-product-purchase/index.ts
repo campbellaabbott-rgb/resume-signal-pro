@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { resumeSessionForCheckout } from "../_shared/checkout-resume-ref.ts";
+import { resumeRefUnreadable, resumeSessionForCheckout } from "../_shared/checkout-resume-ref.ts";
 import { clientAddressOr } from "../_shared/client-address.ts";
 import { checkoutSessionSettled } from "../_shared/pass-settlement.ts";
 import { buyerEmailOf } from "../_shared/buyer-email.ts";
@@ -43,7 +43,8 @@ import { retrieveFailureAnswer } from "./retrieve-failure.ts";
 // search finds nothing, and gained the by-customer and by-account readers.
 // 2026-11-10.2 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, past-buyers lane, S14X-111, S14X-227; payments lane, S14X-078): a refused delivery lease says why, so a closed order with no copy is told so, the order row carries its currency, and a grant keeps its paid month.
-const FN_BUILD = "verify-product-purchase.2026-11-12.1";
+// 2026-11-21.1 (bug round of 2026-11-19, payments-webhook lane, S10-075): a résumé reference the database could not read is a retryable 503 before the claim, no longer "no résumé" for an order made from one.
+const FN_BUILD = "verify-product-purchase.2026-11-21.1";
 
 /** Why a sale of this product cannot be delivered while it is not sold, or null. */
 function retiredReasonOf(productType: string | null | undefined): string | null {
@@ -152,6 +153,13 @@ const GENERATION_IN_PROGRESS_MS = 5 * 60 * 1000;
 // whose lease is live is answered inProgress, an expired one is reclaimed,
 // and the finish carries the token so a maker that lost the row mails nobody.
 const LEASE_MINUTES = 10;
+
+/**
+ * The 503 body's English line when the résumé reference could not be read.
+ * The success page shows its own localized "busy" words for any retryable
+ * 503 (src/lib/purchase-verify-refusal.ts), never this sentence.
+ */
+const RESUME_REF_UNREADABLE_MESSAGE = "We couldn't read your order's details just now. Your purchase is safe: wait a moment and try again.";
 
 const GENERATED_PRODUCT_TYPES = [
   'apply_assistant', 'basic_keyword_fix', 'cover_letter', 'premium_package', 'graduate_gameplan',
@@ -450,7 +458,21 @@ serve(async (req) => {
     // temporary-store id is no longer written to Stripe (it is a bearer key to
     // the text). A Pro grant's synthetic session, and a session minted before
     // that change, still name it in metadata.
-    const resumeSessionId = await resumeSessionForCheckout(supabaseEarly, sessionId, session.metadata);
+    const resumeRef = await resumeSessionForCheckout(supabaseEarly, sessionId, session.metadata);
+    // A LOOKUP THAT FAILED IS NOT "NO RÉSUMÉ" (S10-075). For an order made
+    // from the résumé it was answered as one: the order closed as having no
+    // résumé, and the buyer who had just paid was told nothing could be made.
+    // Asking again can find it, so the page is told to (a retryable 503, the
+    // same answer a Stripe that did not answer gets), before anything is
+    // claimed or written.
+    if (resumeRefUnreadable(resumeRef) && GENERATED_PRODUCT_TYPES.includes(productType ?? '')) {
+      logStep("The résumé reference could not be read; answered retryable", { error: resumeRef.error });
+      return new Response(
+        JSON.stringify({ error: RESUME_REF_UNREADABLE_MESSAGE, retryable: true }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "5" } }
+      );
+    }
+    const resumeSessionId = resumeRefUnreadable(resumeRef) ? null : resumeRef;
     // The roles an ATS Defense buyer named at checkout (S11-074).
     const boughtRoles = targetRolesOf(session.metadata?.target_roles);
 

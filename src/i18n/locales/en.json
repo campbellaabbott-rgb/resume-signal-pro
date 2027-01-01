@@ -36,9 +36,12 @@
     "companies": "Companies",
     "forAiChats": "For AI chats",
     "more": "More",
-    "language": "Language"
+    "language": "Language",
+    "jobAlerts": "Job alerts",
+    "jobWidget": "Job board for your site"
   },
   "hero": {
+    "checkerHeadline": "A free resume checker that shows its work",
     "badge": "Live job board — every posting read from the employer's own hiring system",
     "freeScan": "Try Free Scan",
     "heading": "Stop guessing.",
@@ -52,13 +55,13 @@
     "problemBadge": "Most resumes are screened by software first",
     "mainHeading": "Is Your Resume",
     "mainHeadingHighlight": "Invisible to Recruiters?",
-    "atsTooltip": "ATS (Applicant Tracking Systems) parse your resume into a database recruiters search. They rarely auto-reject — but bad parsing or missing keywords means searches never surface you. Over 98% of Fortune 500 companies use them.",
+    "atsTooltip": "ATS (Applicant Tracking Systems) parse your resume into a database recruiters search. They rarely auto-reject — but bad parsing or missing keywords means searches never surface you.",
     "ctaButton": "Scan my resume free",
     "freeBadge": "FREE",
     "noSignup": "No sign-up required",
     "worksWithAny": "Works with any resume",
     "actionableFixes": "Actionable fixes included",
-    "private": "100% private",
+    "private": "Never sold · deleted within {{days}} days",
     "testimonial": "This is a very wonderful product. I have just gone through the freemium features & I can confidently say it's going to be a big success.",
     "testimonial2": "Service is super helpful and useful.",
     "testimonialAuthor": "Recent user",
@@ -73,7 +76,7 @@
     "description": "Upload your resume and get ATS-optimized rewrites, red-flag warnings, and keyword improvements — written the way hiring managers actually review resumes.",
     "benefits": {
       "seniorRoles": "Built for senior ICs, managers, and competitive roles",
-      "atsCompatible": "Works on all ATS systems (Workday, Greenhouse, Lever & 50+ more)",
+      "atsCompatible": "Formatting checked for {{vendors}}",
       "oneTime": "One-time payment (never auto-renews)",
       "private": "Free scan: your resume is deleted within 7 days and never sold"
     },
@@ -88,8 +91,8 @@
       "countries": "Countries"
     },
     "chips": {
-      "scan": "30-second scan",
-      "private": "100% private",
+      "scan": "Results within {{seconds}} seconds",
+      "private": "Never sold · deleted within {{days}} days",
       "fixes": "Instant fixes"
     },
     "reveal": {
@@ -118,22 +121,12 @@
       "recentActivityCount": "{{count}} people",
       "recentActivityText": "scanned their resume in the last hour"
     },
-    "benefitLed": {
-      "painBadge": "The #1 reason qualified candidates get rejected",
-      "painHeadingPrefix": "Most resumes are",
-      "painHeadingHighlight": "invisible to recruiter searches",
-      "painSubheading": "Before a human ever sees them. Is yours one of them?",
-      "solutionLabel": "The solution",
-      "solutionHeadingHighlight": "instant ATS-proof fixes",
-      "solutionHeadingSuffix": "within {{seconds}} seconds",
-      "solutionSubheading": "Our AI scanner finds exactly what's blocking your resume and shows you how to fix it."
-    },
     "ultraCompactDescription": "ATS-optimized rewrites • Red-flag warnings • Keyword improvements",
-    "worksOnAllAts": "Works on all ATS",
+    "worksOnAllAts": "Formatting checked for {{n}} ATS",
     "atsExplainerToggle": "Large employers screen resumes with ATS software before a human reads them",
     "atsExplainerBoldLead": "ATS (Applicant Tracking Systems)",
-    "atsExplainerRest": "parse your resume into a database recruiters search. They rarely auto-reject — the real risk is bad parsing or missing keywords making you unsearchable. Over 98% of Fortune 500 companies use them.",
-    "atsExplainerSystems": "We analyze against Workday, Greenhouse, Lever, Taleo, iCIMS & 50+ more.",
+    "atsExplainerRest": "parse your resume into a database recruiters search. They rarely auto-reject — the real risk is bad parsing or missing keywords making you unsearchable.",
+    "atsExplainerSystems": "We check formatting for {{vendors}}.",
     "seeMethodology": "See our methodology",
     "packagesTeaserPrefix": "Need more than a scan?",
     "packagesTeaserHighlight": "Explore Resume Packages",
@@ -164,6 +157,7 @@
     "navAriaLabel": "Footer navigation",
     "jobs": "Job board",
     "explore": "Explore by field",
+    "jobsByField": "Jobs by field",
     "resourcesAriaLabel": "Resources",
     "links": {
       "companies": "Companies hiring",
@@ -182,6 +176,7 @@
       "methodology": "Methodology",
       "dataApi": "Hiring Data & API",
       "agents": "Connect your agent",
+      "docs": "Developer docs",
       "payTransparency": "Pay Transparency Index",
       "ghostJobIndex": "Ghost Job Index",
       "hiringTrends": "Weekly Hiring Trends",
@@ -189,12 +184,19 @@
       "atsBenchmarks": "ATS score benchmarks",
       "cvStandards": "CV standards by country",
       "affiliates": "Affiliates",
-      "about": "About"
-    }
+      "about": "About",
+      "remoteJobs": "Remote jobs",
+      "entryLevelJobs": "Entry-level jobs",
+      "partTimeJobs": "Part-time jobs",
+      "secondChanceJobs": "Second-chance employers",
+      "esResumeChecker": "Revisar currículum gratis (en español)"
+    },
+    "jobsByType": "Jobs by type",
+    "jobsByCity": "Jobs by city"
   },
   "howItWorks": {
     "badge": "AI-Powered Analysis",
-    "title": "24-Point Deep Resume Scan",
+    "title": "{{checks}}-Point Deep Resume Scan",
     "subtitle": "Our AI simulates how modern AI-powered ATS systems scan your resume, analyzing every word against real recruiter standards.",
     "whatWeAnalyze": "What We Analyze",
     "dataNotStored": "Your resume is deleted within 7 days",
@@ -233,7 +235,6 @@
       "powerWords": "Power Words",
       "weakPhrases": "Weak Phrases",
       "timelineAnalysis": "Timeline Analysis",
-      "industryBenchmark": "Industry Benchmark",
       "quickWins": "Quick Wins",
       "sampleRewrite": "Sample Rewrite",
       "careerTrajectory": "Career Trajectory"
@@ -241,7 +242,7 @@
     "footer": {
       "realAi": "Real AI analysis",
       "results": "Results within {{seconds}} seconds",
-      "private": "100% private"
+      "private": "Never sold · deleted within {{days}} days"
     }
   },
   "tieredPricing": {
@@ -411,7 +412,9 @@
     "securePaymentStripe": "Secure payment via Stripe",
     "gsheetsImportFailed": "Failed to import from Google Sheets. Please try again.",
     "gsheetsImportFailedShared": "Failed to import from Google Sheets. Make sure the sheet is shared with 'Anyone with the link'.",
-    "scanFooterPro": "Results within {{seconds}} seconds • Pro: no daily cap on scans"
+    "scanFooterPro": "Results within {{seconds}} seconds • Pro: no daily cap on scans",
+    "handedResume": "Using the résumé you gave the job board.",
+    "handedResumeOther": "Use a different file"
   },
   "faq": {
     "title": "Frequently Asked Questions",
@@ -445,16 +448,12 @@
         "question": "Do you store my resume data?",
         "answer": "Only briefly, and on a clock. When you upload or paste a resume, its text is held for 24 hours so a checkout can use it, then deleted. Your free report, which quotes lines from your resume, is kept for 7 days so a rescan of the same file against the same posting gets the same report, then deleted. A paid analysis stays behind its private link for 90 days unless you delete it sooner. We keep a resume longer only when you ask us to: a version you save to your account, the resume you set for job matching, or a CV you gave our apply agent before it was switched off. We never sell it. Our Trust page lists every copy and its clock."
       },
-      "vsChatGPT": {
-        "question": "Why is this better than ChatGPT or resume templates?",
-        "answer": "Resume Booster uses AI to simulate how modern AI-powered ATS systems scan resumes, with a 5-category weighted scoring system, 14 industry-specific templates, and recruiter-calibrated feedback. Unlike ChatGPT, you get consistent 10-section structured output without prompt engineering. Unlike templates, we provide personalized rewrites, LinkedIn analysis, and job description alignment. Your resume is never used for training, and the free scan deletes it within 7 days."
-      },
       "bringYourAgent": {
         "question": "Can my own AI agent use this?",
         "answer": "Yes, for free. Connect Resume Booster to Claude, ChatGPT or Claude Code, and your AI can search the board, read postings in full and help you apply on the employer's own site; reading the board needs no key and no account. Your AI drafts and you decide: we never submit an application for you. Every posting and every search on the board has a control that copies a prompt for your AI, and the setup for each app is at /agents."
       },
       "howLongBound": {
-        "answer": "Usually a minute or two after payment, and a few minutes at most. It opens on the page Stripe returns you to, and the private link we email you keeps it for 90 days.",
+        "answer": "It opens on the page Stripe returns you to after payment, and the private link we email you keeps it for {{paidDays}} days.",
         "question": "How long does the analysis take?"
       },
       "subscriptionLine": {
@@ -464,7 +463,7 @@
         "answer": "Both options exist, and you choose. The ${{price}} Full Analysis is a one-time payment that never renews. Separately, there is one optional monthly plan, Pro at ${{proPrice}}/month: {{proSummary}}. It renews every month until you cancel. The resume scan, the job board and connecting your own AI stay free either way. Nothing else upgrades you automatically."
       },
       "vsChatGPTTrue": {
-        "answer": "{{name}} scores your résumé the way applicant tracking systems read it, with a 5-category weighted score, 14 industry-specific templates and recruiter-calibrated feedback. Unlike ChatGPT, you get the same structured report every time, with no prompt to write. Unlike templates, you get rewrites of your own bullets and alignment with the job description. We do not train AI models on your résumé, and the free scan deletes it within 7 days.",
+        "answer": "{{name}} scores your résumé the way applicant tracking systems read it, with a four-part score (keywords, format, impact and content), checks for {{industries}} industries and feedback written from a recruiter's point of view. Unlike ChatGPT, you get the same structured report every time, with no prompt to write. Unlike templates, you get rewrites of your own bullets and alignment with the job description. We do not train AI models on your résumé, and the free scan deletes it within {{days}} days.",
         "question": "Why is this better than ChatGPT or résumé templates?"
       },
       "whatDoIGetNamed": {
@@ -488,8 +487,8 @@
     "free": "Free",
     "ctaText": "Try It Now",
     "features": {
-      "atsScoring": "5-Category AI-ATS Scoring",
-      "industryTemplates": "14 Industry-Specific Templates",
+      "atsScoring": "Four-Part Score with an Audit Trail",
+      "industryTemplates": "Checks for {{n}} Industries",
       "consistentOutput": "Consistent Structured Output",
       "linkedinAnalysis": "LinkedIn Profile Analysis",
       "jobAlignment": "Job Description Alignment",
@@ -746,7 +745,8 @@
       "jurisdictionsCa": "16.2 California",
       "jurisdictionsNv": "16.3 Nevada",
       "contactUs": "17. Contact Us",
-      "mcp": "Using Resume Booster from your own AI"
+      "mcp": "Using Resume Booster from your own AI",
+      "jobAlerts": "Job alerts by email"
     },
     "changeConsent": "Change my analytics choice"
   },
@@ -798,7 +798,7 @@
   },
   "scanProgress": {
     "title": "AI Analysis in Progress",
-    "subtitle": "Using Gemini Pro for maximum accuracy",
+    "subtitle": "Reading your resume, step by step",
     "complete": "{{percent}}% complete",
     "live": "Live",
     "securityNote": "Your resume is deleted within 7 days and never sold",
@@ -813,7 +813,7 @@
       },
       "ats": {
         "label": "Running ATS Simulation",
-        "description": "Testing against 50+ ATS systems"
+        "description": "Checking how parsers read your file"
       },
       "keywords": {
         "label": "Analyzing Keywords",
@@ -821,7 +821,7 @@
       },
       "scoring": {
         "label": "Scoring & Benchmarking",
-        "description": "Comparing against top candidates"
+        "description": "Placing your score against real scans"
       },
       "ai": {
         "label": "AI Deep Analysis",
@@ -833,11 +833,9 @@
       }
     },
     "tips": {
-      "numbers": "💡 Tip: Resumes with numbers get 40% more callbacks",
+      "numbers": "💡 Tip: Recruiters look for numbers. Add them where they're true",
       "atsReject": "📊 Large employers screen resumes with ATS software before a human ever reads them",
-      "keywords": "🎯 Targeted keywords increase match rates by 3x",
-      "actionVerbs": "⚡ Action verbs like 'drove' and 'launched' outperform 'managed' and 'helped'",
-      "placement": "🔑 Most ATS systems rank keyword placement in your top third highest"
+      "actionVerbs": "⚡ Action verbs like 'drove' and 'launched' outperform 'managed' and 'helped'"
     }
   },
   "lockedInsight": {
@@ -1218,11 +1216,6 @@
         "title": "Improvement Potential",
         "description": "Estimated score increase possible with optimization.",
         "whyMatters": "Shows how much room you have to outcompete other candidates."
-      },
-      "industryBenchmark": {
-        "title": "Industry Benchmark",
-        "description": "Compares your score against others in your field.",
-        "whyMatters": "Know where you stand against your direct competition."
       },
       "timeline": {
         "title": "Career Timeline",
@@ -2327,7 +2320,7 @@
     "analysisCompleteWithLinkedIn": "Analysis Complete + LinkedIn",
     "fullProfileBreakdown": "Your Full Profile Breakdown",
     "resumeBreakdown": "Your Resume Breakdown",
-    "heroSubtitle": "Here is what we found and how to fix it. Apply these changes to increase your interview chances.",
+    "heroSubtitle": "Here is what we found and how to fix it.",
     "experienceLevel": "{{level}} level",
     "linkedInIncluded": "LinkedIn included",
     "jdMatchPercent": "{{score}}% JD Match",
@@ -2477,8 +2470,8 @@
     "actionPlanTip": "Tip: Complete these tasks in order. Each one builds on the previous to maximize your resume's impact.",
     "analysisProcessing": "Analysis Processing",
     "analysisProcessingDescription": "We could not extract detailed recommendations from your resume. This might happen if the resume format is unusual or if there was an issue during processing.",
-    "bottomCta": "Apply these changes to your resume and watch your interview rate improve!",
-    "bottomCtaWithLinkedIn": "Apply these changes to your resume and LinkedIn profile and watch your interview rate improve!",
+    "bottomCta": "Apply these changes to your resume, then rescan to check them.",
+    "bottomCtaWithLinkedIn": "Apply these changes to your resume and LinkedIn profile, then rescan to check them.",
     "analysisSaved": "This analysis is kept for {{analysisDays}} days, then deleted. Download it as a PDF to keep your own copy.",
     "enum": {
       "industry": {
@@ -2762,6 +2755,11 @@
           "where": "This browser's local storage, on your device",
           "howLong": "Until it is cleared: signing out on this device clears it (when a resume you built or your Freelance Boost details exist only here, you are asked first and can keep them), and so do the Clear Browser Data button on a paid results page and clearing this site's data in your browser"
         },
+        "boardKept": {
+          "what": "A resume you add to Check fit on the job board while signed out (kept without a press, so you add it once)",
+          "where": "This browser's local storage, on your device",
+          "howLong": "{{reportDays}} days, or until you press “Forget it”"
+        },
         "ai": {
           "what": "Your resume text, while a report is written",
           "where": "Our AI model provider",
@@ -2808,8 +2806,8 @@
     "transparentScoringTitle": "Transparent AI Scoring",
     "transparentScoringSubtitle": "We believe in complete transparency. See exactly how our AI analyzes resumes, what factors we consider, and how scores are calculated.",
     "viewMethodology": "View Our Methodology",
-    "realResultsTitle": "Real Results, Real Improvements",
-    "realResultsSubtitle": "See how our AI transforms vague bullet points into powerful, quantified achievements.",
+    "realResultsTitle": "What a rewrite looks like",
+    "realResultsSubtitle": "Three made-up examples of the kind of rewrite the analysis suggests. Their numbers are invented: put in only figures that are true for you.",
     "trustedByTitle": "Trusted by Job Seekers at Top Companies",
     "trustedBySubtitle": "Professionals from leading companies use Resume Booster to land their dream roles.",
     "ctaTitle": "Ready to Boost Your Resume?",
@@ -3070,7 +3068,7 @@
     },
     "atsIssues": {
       "tablesDetected": "Tables detected",
-      "tablesImpact": "May break parsing in 60% of ATS systems",
+      "tablesImpact": "Tables often break parsing",
       "graphicsUsed": "Graphics/icons used",
       "graphicsImpact": "Will be ignored or cause errors",
       "nonStandardHeaders": "Non-standard section headers",
@@ -3195,11 +3193,11 @@
     "crafting": "Crafting personalized feedback..."
   },
   "aiGenerationProgress": {
-    "title": "GPT-5 is Working",
+    "title": "AI is working",
     "generating": "Generating {{productName}}",
     "steps": {
       "analyzingTitle": "Analyzing Resume",
-      "analyzingDesc": "GPT-5 is reading your experience and skills",
+      "analyzingDesc": "Reading your experience and skills",
       "optimizingTitle": "Optimizing for ATS",
       "optimizingDesc": "Adding keywords and improving formatting",
       "generatingTitle": "Generating Content",
@@ -3208,7 +3206,7 @@
       "finalizingDesc": "Quality checks and formatting"
     },
     "complete": "{{progress}}% complete",
-    "quality": "Using GPT-5 for maximum quality",
+    "quality": "Written with AI",
     "secure": "Your data is processed securely"
   },
   "atsDefenseResults": {
@@ -3509,7 +3507,7 @@
     "copied": "Copied",
     "error": "Generation Error",
     "waiting": "Waiting for content...",
-    "gpt5Writing": "GPT-5 is writing..."
+    "gpt5Writing": "AI is writing..."
   },
   "notFound": {
     "code": "404",
@@ -3539,9 +3537,11 @@
     "dropHere": "Drop your resume here",
     "supported": "PDF, DOCX, or TXT files supported",
     "browseFiles": "Browse Files",
+    "removeFile": "Remove file",
     "extracting": "Extracting text...",
     "readyToAnalyze": "Ready to analyze!",
     "pastePlaceholder": "Paste your resume content here...\n\nInclude your work experience, skills, and education.",
+    "chars": "chars",
     "extractingBtn": "Extracting...",
     "generateAnalysis": "Generate Analysis",
     "readyInSeconds": "Your analysis will be ready in seconds",
@@ -3818,22 +3818,29 @@
       "product": "Product",
       "marketing": "Marketing & Comms",
       "sales": "Sales & Partnerships",
-      "customer": "Customer Success & Support",
+      "customer": "Customer Service & Support",
       "finance": "Finance & Accounting",
       "legal": "Legal & Compliance",
-      "people_hr": "People & Recruiting",
+      "people_hr": "HR & Recruiting",
       "operations": "Operations & Logistics",
       "healthcare": "Healthcare & Clinical",
       "science": "Science & Research",
       "education": "Education",
       "hospitality_retail": "Hospitality & Retail",
-      "security": "Security & Trust",
+      "security": "Security & Cybersecurity",
       "admin": "Administrative",
       "other": "Other"
     },
     "signInToSaveTitle": "Sign in to track jobs",
     "signInToSave": "Saved jobs and searches live in your free account.",
     "jobSaved": "Saved to your application tracker",
+    "jobSavedDevice": "Saved on this device",
+    "jobSavedDeviceDesc": "Sign in any time to keep it in your application tracker.",
+    "alertCannotCarry": "This alert can't include: {{filters}}. It may email you roles this page leaves out.",
+    "zeroAlertUncarried": "This search may be empty because of {{filters}}, which an email alert can't include, so the alert may send roles this page leaves out.",
+    "deviceSavesAsk": "Jobs saved on this device while signed out: {{n}}. Add them to your application tracker?",
+    "deviceSavesAdd": "Add",
+    "deviceSavesNotNow": "Not now",
     "saveAskTitle": "Save this posting to your tracker?",
     "saveAskBody": "Your free tracker keeps what you applied to, where and when. Nothing is saved until you choose to.",
     "saveAskSave": "Save to my tracker",
@@ -3852,7 +3859,7 @@
     "freshWeek": "This week",
     "fitRankingCta": "Rank by my fit",
     "fitRankingOn": "Ranked by your fit",
-    "fitRankingNote": "Deterministic keyword coverage vs your scanned resume — postings without stored descriptions show no score.",
+    "fitRankingNote": "Ordered by keyword fit score against your scanned résumé — postings without stored descriptions show no score.",
     "fitBadge": "fit {{pct}}%",
     "fitNeedsResumeTitle": "Scan your resume first",
     "fitNeedsResume": "Run the free scan (or save a resume version in your account) and the board can rank every posting against it.",
@@ -3961,7 +3968,7 @@
     "fitTermsSearched": "“{{role}}” came from your résumé — clear it to browse everything.",
     "fitTermsAvailable": "From your résumé:",
     "dropFailed": "Couldn't parse that file. The full free scan handles trickier formats.",
-    "dropRateLimited": "Too many scans from this network for now — try again in an hour, or sign in.",
+    "dropRateLimited": "Too many scans from this network for now — try again in an hour.",
     "dropTooShort": "We couldn't read enough text from that file — try the full scanner instead.",
     "dropTooLarge": "That file is over 10 MB — export a lighter copy and try again.",
     "nlHintTip": "Understands pay, remote, dates, fields, and 'companies that actually hire' — turns your sentence into real filters.",
@@ -3975,7 +3982,7 @@
     "verdictGo": "Worth applying now",
     "verdictCaution": "Apply with expectations",
     "verdictNeutral": "What the data says",
-    "takedownsLast24h": "{{n}} postings taken down in the last 24 hours",
+    "takedownsLast24h": "{{n}} postings taken down by their employers in the last 24 hours, cleared to keep the board fresh",
     "recheckLine": "median feed re-checked {{m}} min ago",
     "chipWeek": "Posted this week",
     "chipRemote": "Remote",
@@ -4165,9 +4172,9 @@
     "closeMatchChip": "close match",
     "zeroAlertHint": "New postings land here every day. Get an email when roles matching this search appear:",
     "zeroAlertCta": "Alert me when this exists",
-    "deadLinkKnown": "“{{title}}”{{at}} is no longer live — it was filled or taken down.",
+    "deadLinkKnown": "“{{title}}”{{at}} is no longer listed — the employer took it down or it closed.",
     "deadLinkAt": "at",
-    "deadLinkUnknown": "The posting in that link is no longer live — it was filled or taken down.",
+    "deadLinkUnknown": "The posting in that link is no longer listed — the employer took it down or it closed.",
     "unlistedLink": "The posting in that link is no longer listed on this board. That says nothing about the employer — it may still be open on their own site.",
     "unlistedLinkDesc": "Read the last description we held",
     "deepLinkFailed": "We couldn't load the posting in that link just now.",
@@ -4537,13 +4544,13 @@
     "fieldCurveCompare": "{{gone}}% of {{field}} roles are off the board within {{d}} days — {{fillPct}}% taken down for good, the rest re-listed. Measured over {{n}} roles in the last {{window}} days.",
     "fillCoverageQualifier": "Across the {{pct}}% of these roles that carry a posting date from the company itself.",
     "fieldMedianCensored": "We did not see half of them come down inside {{d}} days, so there is no typical figure to give.",
-    "fieldMedian": "Half of these roles are filled by day {{d}}.",
+    "fieldMedian": "Half of these roles were taken down for good by day {{d}}.",
     "employerOutlivedCurve": "That is longer than this employer usually leaves a role up: {{gone}}% of its roles are off the board within {{d}} days — {{fillPct}}% taken down for good ({{lo}}–{{hi}}%), the rest re-listed.",
     "employerOutlivedCurveBasis": "Measured over {{n}} of its roles across {{tracking}} days of tracking.",
     "fillCurveLine": "{{gone}}% of roles in this field are off the board within {{d}} days — {{fillPct}}% taken down for good ({{lo}}–{{hi}}%), the rest re-listed. Measured over {{n}} roles in the last {{window}} days.",
     "hhFillRate": "{{pct}}% of its roles come down within {{d}} days ({{lo}}–{{hi}}% either way), measured over {{n}} roles.",
     "hhMedianCensored": "We did not see half of them come down inside {{d}} days, so there is no typical figure to give.",
-    "hhMedian": "Half of these roles are filled by day {{d}}.",
+    "hhMedian": "Half of these roles were taken down for good by day {{d}}.",
     "hhPaceThin": "Not enough of this company's roles have finished yet to say how fast it moves — {{d}}d of tracking so far.",
     "hhPaceThinUntracked": "Not enough of this company's roles have finished yet to say how fast it moves.",
     "hhGate": {
@@ -4635,6 +4642,10 @@
     "companySeoTitleCountShort": "{{company}} jobs: {{n}} open roles",
     "companySeoTitleShort": "{{company}} jobs",
     "companySeoDescriptionCount": "{{n}} open roles at {{company}}, read from {{companyPossessive}} own hiring system. Check your resume's fit free before you apply.",
+    "companySeoTitleCountField": "{{company}} jobs: {{n}} open roles in {{field}}",
+    "companySeoTitleCountFieldMore": "{{company}} jobs: {{n}} open roles in {{field}} and more",
+    "companySeoDescriptionFacts": "{{n}} open roles at {{company}}, counted {{day}}. Top fields: {{fields}}. Read from {{companyPossessive}} own hiring system.",
+    "companySeoDescriptionFactsCountries": "{{n}} open roles at {{company}}, counted {{day}}. Top fields: {{fields}}. Top countries: {{countries}}. Read from {{companyPossessive}} own hiring system.",
     "agencySeoTitleCount": "{{company}} jobs: {{n}} roles listed by a staffing agency",
     "agencySeoTitleCountShort": "{{company}} jobs: {{n}} roles",
     "agencySeoTitle": "{{company}} jobs: roles listed by a staffing agency",
@@ -4646,6 +4657,13 @@
     "landerSeoDescriptionLeadCount": "{{exact}} live {{category}} openings, {{countsDay}}",
     "landerSeoDescriptionBoards": ", from {{boards}} company job boards",
     "landerSeoDescriptionTail": ", each read from the hiring system that published it.",
+    "landerSeoTitleCountRoles": "{{n}} {{category}} Jobs: {{roles}} & More",
+    "landerSeoTitleRoles": "{{category}} Jobs: {{roles}} & More",
+    "landerSeoTitleShort": "{{category}} Jobs — Live Openings",
+    "landerSeoDescriptionRoles": ", including {{roles}} roles",
+    "seoTitleCountBoards": "{{n}} Live Jobs From {{boards}} Company Job Boards",
+    "seoPhraseAsOf": "{{phrase}} ({{asOf}})",
+    "seoDescriptionShort": "Browse {{phrase}}, each read from the hiring system that published it.",
     "seoTitleCount": "Live Job Board — {{n}} Openings Direct From Company Career Pages",
     "seoPhrase": "live openings from companies' own job boards",
     "seoPhraseCount": "{{n}} live openings",
@@ -4656,7 +4674,173 @@
     "relatedUnavailable": "Postings that mention your search only in their description could not be searched just now, so they are not counted or listed here. Try again in a moment.",
     "watchNameBoards": "New roles on boards named “{{token}}”",
     "watchSavedBoards": "Watching boards named “{{token}}”",
-    "watchExistsBoards": "You're already watching boards named “{{token}}”."
+    "watchExistsBoards": "You're already watching boards named “{{token}}”.",
+    "cityLanderSeoTitleCount": "{{n}} {{category}} Jobs in {{place}}",
+    "cityLanderSeoTitleRoles": "{{category}} Jobs in {{place}}: {{roles}} & More",
+    "cityLanderSeoTitle": "{{category}} Jobs in {{place}}",
+    "cityLanderSeoDescriptionCount": "{{exact}} live {{category}} openings in {{place}}, {{countsDay}}, each read from the hiring system that published it.",
+    "cityLanderSeoDescription": "Live {{category}} openings in {{place}}, each read from the hiring system that published it. Check your resume's fit free before you apply.",
+    "cityLanderH1": "{{category}} jobs in {{place}}",
+    "cityLanderCountLine": "{{exact}} live {{category}} openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+    "cityLanderThin": "{{category}} openings matching {{place}} when this page was counted ({{day}}): {{exact}}. The field page and the live board have every opening.",
+    "cityLanderUncounted": "The openings here have not been counted recently. Search the live board for {{category}} jobs in {{place}}.",
+    "cityLanderTowns": "Matched on each posting's stated place: {{city}} and the nearby towns the board counts with it ({{towns}}).",
+    "cityLanderNewest": "The newest {{shown}}",
+    "cityLanderMatched": "Openings that matched",
+    "cityLanderPosted": "posted {{day}}",
+    "cityLanderSeeAll": "See all {{exact}} on the live board, with every filter",
+    "cityLanderSearch": "Search the live board for {{category}} jobs in {{place}}",
+    "cityLanderFieldLink": "All {{category}} jobs, every place",
+    "cityLanderOtherFields": "Other fields in {{place}}",
+    "cityLanderOtherCities": "{{category}} jobs in other cities",
+    "cityLanderByCity": "{{category}} jobs near you, by city",
+    "cityLanderCrumbBoard": "Job board",
+    "cityLanderCrumbField": "{{category}} jobs",
+    "cityLanderCounted": "counted {{day}}",
+    "cityLanderLoading": "Reading the openings…",
+    "hubs": {
+      "floor": "The board stopped counting at {{cap}}, so {{exact}} is a floor, not a count.",
+      "coverage": "{{share}} of the board's postings state this at all (measured {{day}}); the rest are left out, never guessed.",
+      "newest": "The newest {{shown}}, taking turns between employers",
+      "thin": "Openings that matched when this page was counted ({{day}}): {{exact}}. The live board has every opening.",
+      "uncounted": "The openings here have not been counted recently. The live board has every opening.",
+      "unfiltered": "The board does not apply this filter yet, so this page lists nothing: a list without the filter would not be what this page says it is.",
+      "search": "Search the live board",
+      "employers": "The members we carry: {{names}}.",
+      "other": "Other ways to search",
+      "entryIndex": "Who hires people early in their careers: the Entry-Level Index",
+      "widget": "Put this list on your own site with the job board widget",
+      "remote": {
+        "seoTitle": "Remote Jobs in the US, From Employers' Own Boards",
+        "seoTitleCount": "{{n}} Remote Jobs in the US",
+        "seoDescription": "Remote jobs at US employers, each a posting that says it is remote, read from the hiring system that published it. Apply on the employer's site.",
+        "seoDescriptionCount": "{{exact}} live remote openings at US employers, {{countsDay}}, each a posting that says it is remote, read from its own hiring system.",
+        "h1": "Remote jobs in the US",
+        "countLine": "{{exact}} live openings in the US say they are remote, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "means": "Remote here means the posting itself says so, in its work type or its stated place. A posting that says hybrid or on-site is not here, and neither is one that does not say: nothing is guessed."
+      },
+      "entryLevel": {
+        "seoTitle": "Entry-Level Jobs in the US, From Employers' Own Boards",
+        "seoTitleCount": "{{n}} Entry-Level Jobs in the US",
+        "seoDescription": "Entry-level jobs at US employers: postings that ask for two years' experience or less, or are titled entry level, junior, graduate or intern.",
+        "seoDescriptionCount": "{{exact}} live entry-level openings at US employers, {{countsDay}}: two years' experience or less, or titled junior, graduate or intern.",
+        "h1": "Entry-level jobs in the US",
+        "countLine": "{{exact}} live entry-level openings in the US, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "means": "Entry level here means the posting asks for two years' experience or less or, when it states no years, its title or the employer's hiring system calls it entry level, junior, graduate, trainee, intern or apprentice. A posting that does not say is not here."
+      },
+      "partTime": {
+        "seoTitle": "Part-Time Jobs in the US, From Employers' Own Boards",
+        "seoTitleCount": "{{n}} Part-Time Jobs in the US",
+        "seoDescription": "Part-time jobs at US employers, each a posting the employer's own hiring system lists as part-time. Apply on the employer's own site.",
+        "seoDescriptionCount": "{{exact}} live part-time openings at US employers, {{countsDay}}, each listed as part-time by the employer's own hiring system.",
+        "h1": "Part-time jobs in the US",
+        "countLine": "{{exact}} live part-time openings in the US, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "means": "Part-time here means the employer's own hiring system lists the job as part-time or casual. A job it lists as full-time, contract or temporary is not here, and neither is one with no type: nothing is guessed."
+      },
+      "secondChance": {
+        "seoTitle": "Jobs at Second Chance Business Coalition Members",
+        "seoTitleCount": "{{n}} Jobs at Second Chance Business Coalition Members",
+        "seoDescription": "Open US jobs at members of the Second Chance Business Coalition. A commitment by the company, not a promise about any one job.",
+        "seoDescriptionCount": "{{exact}} live US openings at Second Chance Business Coalition members, {{countsDay}}. A company commitment, not a promise about one job.",
+        "h1": "Jobs at Second Chance Business Coalition members",
+        "countLine": "{{exact}} live US openings at the coalition's members we carry, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "means": "Each employer here is a member of the Second Chance Business Coalition, whose members commit to expanding job opportunities for people with criminal records (member list checked {{checked}}). This is about the company, not any one job: a background check may still apply, and US federal law bars banks and insurers from employing people with certain convictions unless a regulator consents."
+      },
+      "noDegree": {
+        "seoTitle": "Jobs Where the Employer Says No Degree Is Needed",
+        "seoTitleCount": "{{n}} Jobs Where the Employer Says No Degree Is Needed",
+        "seoDescription": "US jobs whose employer says in the posting that no degree is needed, such as a high school diploma or equivalent experience instead.",
+        "seoDescriptionCount": "{{exact}} live US openings whose employer says no degree is needed, {{countsDay}}, from the posting's own words.",
+        "h1": "Jobs where the employer says no degree is needed",
+        "countLine": "{{exact}} live US openings whose employer says no degree is needed, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "means": "No degree here means the employer's own words say so: \"no degree required\", \"high school diploma or equivalent\", or experience in place of a degree. A posting that does not say is not here."
+      }
+    },
+    "cityPage": {
+      "seoTitle": "Jobs in {{place}}",
+      "seoTitleCount": "{{n}} Jobs in {{place}}",
+      "seoTitleFields": "{{n}} Jobs in {{place}}: {{fields}} & More",
+      "seoDescription": "Live openings in {{place}} from employers' own hiring systems: the newest postings, the top fields and who is hiring most. Apply on the employer's site.",
+      "seoDescriptionCount": "{{exact}} live openings in {{place}}, {{countsDay}}: the newest, the top fields and who is hiring most, from employers' own hiring systems.",
+      "h1": "Jobs in {{place}}",
+      "crumb": "{{place}}",
+      "counted": "counted {{day}}",
+      "countLine": "{{exact}} live openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+      "floor": "The board stopped counting at {{exact}}, so that is a floor, not a count.",
+      "towns": "Matched on each posting's stated place: {{city}} and the nearby towns the board counts with it ({{towns}}).",
+      "places": "Where the newest {{sampled}} openings are",
+      "placeItem": "{{town}}: {{n}}",
+      "fields": "Top fields in {{place}}",
+      "fieldsNote": "Openings in each field, counted {{day}} with the board's own field filter for {{place}}. A posting the board files under no field is in the total, not here.",
+      "fieldItem": "{{category}}: {{exact}}",
+      "fieldPage": "{{category}} jobs in {{place}}",
+      "fieldSearch": "{{category}} jobs in {{place}} on the live board",
+      "employers": "Employers with the most of the newest {{sampled}} openings",
+      "employerItem": "{{name}}: {{n}} of them",
+      "newest": "The newest {{shown}}, taking turns between employers",
+      "matched": "Openings that matched",
+      "posted": "posted {{day}}",
+      "seeAll": "See all {{exact}} on the live board, with every filter",
+      "search": "Search the live board for jobs in {{place}}",
+      "thin": "Openings matching {{place}} when this page was counted ({{day}}): {{exact}}. The live board has every opening.",
+      "uncounted": "The openings here have not been counted recently. Search the live board for jobs in {{place}}.",
+      "unfiltered": "The board did not confirm it searched {{place}} for this page's last count, so this page lists nothing: a list of anywhere else would not be what this page says it is.",
+      "otherCities": "Jobs in other cities",
+      "byCity": "Jobs by city",
+      "allInCity": "All jobs in {{place}}",
+      "loading": "Reading the openings…"
+    },
+    "townPage": {
+      "seoTitle": "Jobs in {{place}}",
+      "seoTitleCount": "{{n}} Jobs in {{place}}",
+      "seoTitleFields": "{{n}} Jobs in {{place}}: {{fields}} & More",
+      "seoDescription": "Live openings in {{place}}, near {{metro}}, from employers' own hiring systems: the newest postings, the top fields and who is hiring most. Apply on the employer's site.",
+      "seoDescriptionCount": "{{exact}} live openings in {{place}}, near {{metro}}, {{countsDay}}: the newest, the top fields and who is hiring most, from employers' own hiring systems.",
+      "nearbyTowns": "Towns near {{city}}",
+      "otherTowns": "Other towns near {{city}}",
+      "zipNote": "{{n}} of these state only a ZIP code: each is placed in {{place}} by the US Census Bureau's 2020 ZIP-to-place table."
+    },
+    "cityHubPage": {
+      "remote": {
+        "seoTitle": "Remote Jobs in {{place}}",
+        "seoTitleCount": "{{n}} Remote Jobs in {{place}}",
+        "seoDescription": "Remote jobs at employers in {{place}}, each a posting that says it is remote, read from the hiring system that published it. Apply on the employer's site.",
+        "seoDescriptionCount": "{{exact}} live remote openings at employers in {{place}}, {{countsDay}}, each a posting that says it is remote, from its own hiring system.",
+        "h1": "Remote jobs in {{place}}",
+        "countLine": "{{exact}} live openings in {{place}} say they are remote, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "byCity": "Remote jobs by city"
+      },
+      "entryLevel": {
+        "seoTitle": "Entry-Level Jobs in {{place}}",
+        "seoTitleCount": "{{n}} Entry-Level Jobs in {{place}}",
+        "seoDescription": "Entry-level jobs in {{place}}: postings that ask for two years' experience or less, or are titled entry level, junior, graduate or intern.",
+        "seoDescriptionCount": "{{exact}} live entry-level openings in {{place}}, {{countsDay}}: two years' experience or less, or titled junior, graduate or intern.",
+        "h1": "Entry-level jobs in {{place}}",
+        "countLine": "{{exact}} live entry-level openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "byCity": "Entry-level jobs by city"
+      },
+      "partTime": {
+        "seoTitle": "Part-Time Jobs in {{place}}",
+        "seoTitleCount": "{{n}} Part-Time Jobs in {{place}}",
+        "seoDescription": "Part-time jobs in {{place}}, each a posting the employer's own hiring system lists as part-time. Apply on the employer's own site.",
+        "seoDescriptionCount": "{{exact}} live part-time openings in {{place}}, {{countsDay}}, each listed as part-time by the employer's own hiring system.",
+        "h1": "Part-time jobs in {{place}}",
+        "countLine": "{{exact}} live part-time openings in {{place}}, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "byCity": "Part-time jobs by city"
+      },
+      "secondChance": {
+        "seoTitle": "Second Chance Coalition Member Jobs in {{place}}",
+        "seoTitleCount": "{{n}} Second Chance Coalition Member Jobs in {{place}}",
+        "seoDescription": "Open jobs in {{place}} at members of the Second Chance Business Coalition. A commitment by the company, not a promise about any one job.",
+        "seoDescriptionCount": "{{exact}} live openings in {{place}} at Second Chance Business Coalition members, {{countsDay}}. A company commitment, not a promise about one job.",
+        "h1": "Jobs at Second Chance Business Coalition members in {{place}}",
+        "countLine": "{{exact}} live openings in {{place}} at the coalition's members we carry, counted {{day}}. Each one is read from the hiring system that published it, and you apply on the employer's own site.",
+        "byCity": "Second Chance Business Coalition member jobs by city"
+      },
+      "waysIn": "More ways to search jobs in {{city}}",
+      "allHub": "All of them in the US: {{hub}}",
+      "thin": "Openings matching {{place}} and this page's filter when it was counted ({{day}}): {{exact}}. The live board has every opening."
+    }
   },
   "accountPage": {
     "statusSaveFailed": "Couldn't save that status — please try again.",
@@ -4681,7 +4865,6 @@
     "deleteAccount": "Delete account",
     "welcome": "Welcome! Let's get your first score 🎯",
     "trackerEmpty": "Track where you've applied — status, dates, and the score you applied with, all in one place.",
-    "trackerEmptyCta": "Browse live openings — saving one starts your tracker",
     "status": {
       "saved": "Saved",
       "applied": "Applied",
@@ -4699,7 +4882,6 @@
     "doApplyNow": "Apply now",
     "momentumTip": "Applications per week, last 8 weeks — {{total}} total",
     "quietChip": "quiet for {{n}} days",
-    "followedUpOn": "followed up {{date}}",
     "interviewOn": "Interview date:",
     "navLabel": "Account sections",
     "navOverview": "Overview",
@@ -4748,10 +4930,6 @@
     "ssFitAny": "Any new",
     "ssFitPossible": "Possible fit+",
     "ssFitStrong": "Strong fit only",
-    "ssBellOffAria": "Turn off weekly email for {{name}}",
-    "ssBellOffAriaDaily": "Turn off daily email for {{name}}",
-    "ssBellOnAria": "Email me weekly about {{name}}",
-    "ssBellOnAriaDaily": "Email me daily about {{name}}",
     "ssBellOnTitle": "Weekly email on — click to turn off",
     "ssBellOnTitleDaily": "Daily email on — click to turn off",
     "ssBellOffTitle": "Email me weekly when new jobs match",
@@ -4760,11 +4938,11 @@
     "ssDeleteAria": "Delete search {{name}}",
     "ssFootnoteACadence": "“New” counts postings published since you last opened each search. Tap the",
     "ssFootnoteBCadence": "to get an email when fresh jobs match: daily for alerts and company watches, weekly for other searches.",
-    "akButton": "Application kit — tailored resume for this job",
+    "akButton": "Application kit — tailored résumé for this job",
     "akGenFailed": "Generation failed — try again.",
-    "akGenerating": "Tailoring your resume… (~30s)",
+    "akGenerating": "Tailoring your résumé… (~30s)",
     "akGenerate": "Generate kit (included in Pro)",
-    "akBlurb": "Tailored resume + gap list + checklist, fact-checked against your real resume.",
+    "akBlurb": "Tailored résumé + gap list + checklist, fact-checked against your real résumé.",
     "acStrong": "Strong match",
     "acPossible": "Possible match",
     "acStretch": "Stretch",
@@ -4781,7 +4959,7 @@
     "acPrepAll_other": "Prep {{count}} tailored applications",
     "acGoPro_one": "Go Pro to batch-prep {{count}} saved job",
     "acGoPro_other": "Go Pro to batch-prep {{count}} saved jobs",
-    "acFitTitle": "Keyword fit score {{pct}} out of 100: how far this posting's recognized keywords and your resume overlap. It is not the share of the posting's keywords you already have.",
+    "acFitTitle": "Keyword fit score {{pct}} out of 100: how far this posting's recognized keywords and your résumé overlap. It is not the share of the posting's keywords you already have.",
     "acApply": "Apply",
     "acToggleKit": "Toggle kit",
     "acKitUnreadable": "This kit couldn't be read — regenerate it from the tracker row below.",
@@ -4792,13 +4970,13 @@
     "hqApplied": "Applied",
     "hqInterviewing": "Interviewing",
     "hqOffers": "Offers",
-    "rankedBoardCta": "Open your ranked board — new postings score themselves against your resume →",
+    "rankedBoardCta": "Open your ranked board — new postings score themselves against your résumé →",
     "topGapLabel": "Top gap across your applications:",
     "welcomeSteps": "Three steps and your dashboard comes alive:",
     "welcomeStep1": "Run a free scan — it saves here automatically",
     "welcomeStep2": "Set your target score (we've suggested 80)",
     "welcomeStep3": "Work the fix checklist, then rescan to watch your score climb",
-    "welcomeCta": "Scan my resume free →",
+    "welcomeCta": "Scan my résumé free →",
     "statLatest": "Latest score",
     "statBest": "Best score",
     "statCredits": "Scan credits",
@@ -4809,7 +4987,7 @@
     "phCompany": "Company",
     "phRole": "Role",
     "appIntelTitle": "Application intelligence",
-    "whichResumeTitle": "Which resume gets interviews",
+    "whichResumeTitle": "Which résumé gets interviews",
     "replyWindow": "applied {{d}}d ago — this employer typically fills in ~{{m}}d (from {{n}} fills tracked within 30 days of posting)",
     "replyWindowPast": "applied {{d}}d ago — past this employer's typical ~{{m}}d fill window (from {{n}} fills tracked within 30 days of posting); a follow-up is reasonable",
     "lifecycleRelisted": "⟳ Came down {{when}}{{stood}} — and the same role went back up since.",
@@ -4834,7 +5012,7 @@
     "deleteFailed": "Account deletion failed. Please contact support.",
     "lifecycleGoingDown": "Our last check did not find this posting on the employer's board. We'll date it once it is confirmed down.",
     "getMoreCredits": "Get more credits →",
-    "purchasesEmpty": "No purchases yet. Reports and tools bought with this email, and Agent Passes bought on this account, show up here.",
+    "purchasesEmpty": "No purchases yet. What you buy with this email shows up here.",
     "passRow": "Agent Pass",
     "passState": {
       "unactivated": "not started yet",
@@ -4843,7 +5021,7 @@
     },
     "withdraw": {
       "title": "Withdraw within {{days}} days",
-      "body": "Bought Pro or the Morning Queue in the last {{days}} days from the EU or the UK? You can withdraw: the plan is cancelled at once, and what you paid, less the days already provided, is refunded.",
+      "body": "Bought Pro in the last {{days}} days from the EU, the EEA or the UK? You can withdraw: the plan is cancelled at once, and what you paid is refunded in full, or, if you asked for Pro to start at once, less the days already provided.",
       "button": "Withdraw from my plan",
       "confirm": "Withdraw from your plan? It is cancelled now, and the refund for the days not yet provided goes back to your card.",
       "done": "Withdrawn. The plan is cancelled and {{amount}} is being refunded to your card. A confirmation is on its way by email.",
@@ -4869,7 +5047,6 @@
     "copyTitle": "You saved the document with this version: copy its text",
     "creditsProven": "Credits bought on this account or under its email address count here and never expire.",
     "creditsUnproven": "Credits bought in a browser where you're signed in follow your account and never expire. Credits bought under your email address count here once the address is proven.",
-    "deleteApplication": "Delete application",
     "fitCheck": "Check fit",
     "fitCheckFailed": "Fit check failed. Try again shortly.",
     "fitChecking": "Checking…",
@@ -4913,16 +5090,15 @@
     "navPrivacy": "Your data",
     "navSecurity": "Security",
     "noScans": "No scans saved yet. Run a free scan while signed in and it lands here automatically.",
-    "openPosting": "Open the job posting",
     "ordersMoreOnProof": "Purchases made under your email address are added once the address is proven.",
     "proveLive": "Sign out, then sign back in with that address using an option on the sign-in page that emails you or that your provider verifies: either one proves the address is yours.",
     "proveNotYet": "Until this page can check that the address is yours, open each purchase from the link in its email, or write to {{support}} from that address.",
     "purchasesUnproven": "Purchases made under your email address show here once the address is proven.",
     "scanCountMany": "{{count}} scans",
     "scanCountOne": "1 scan",
-    "scanCta": "Scan my resume",
+    "scanCta": "Scan my résumé",
     "shortlistBeta": "Beta",
-    "shortlistBody": "Paste a job description and the resumes you are allowed to have scored: get a ranked, explainable shortlist with an audit trail. Free during beta.",
+    "shortlistBody": "Paste a job description and the résumés you are allowed to have scored: get a ranked, explainable shortlist with an audit trail. Free during beta.",
     "shortlistOpen": "Open Shortlist →",
     "shortlistTitle": "Hiring? Screen candidates with Shortlist",
     "signedOutEverywhere": "Every session of this account was ended. Please sign in again.",
@@ -4943,10 +5119,10 @@
     "versionOffers_one": "{{count}} offer",
     "versionOffers_other": "{{count}} offers",
     "versionOption": "{{name}}, score {{score}}",
-    "versionSent": "Resume version sent:",
+    "versionSent": "Résumé version sent:",
     "versionSentCount": "{{n}} sent",
-    "versionSentLabel": "Resume version used for this application",
-    "whichResumeNote": "Update application statuses above: this table learns which version of your resume actually lands interviews.",
+    "versionSentLabel": "Résumé version used for this application",
+    "whichResumeNote": "Update application statuses above: this table learns which version of your résumé actually lands interviews.",
     "localScansOfferTitle": "Scans found in this browser: {{count}}",
     "localScansOfferBody": "They were run on this browser before you signed in. Add them to your account only if they are yours.",
     "localScansAdd": "Add them to my account",
@@ -4965,7 +5141,8 @@
     "acAiUnavailable": "The AI service can't take requests right now. What was prepped so far is saved; try the rest later.",
     "acSavedNoLetter": "Tailored résumés saved: {{count}}. Their cover letters couldn't be written this time; run prep again to add them.",
     "notifAgentEmail": "Apply Agent morning shortlist email",
-    "notifAgentPaused": "(mandate paused — no sends)"
+    "notifAgentPaused": "(mandate paused — no sends)",
+    "ssNewHeadlineMany": "New jobs for your saved searches since your last visit"
   },
   "applyAgent": {
     "badge": "Your AI apply agent",
@@ -4993,7 +5170,7 @@
     "repostWarn": "{{events}} takedowns here had another posting with the same title live, across {{roles}} titles in {{d}} days",
     "intentFields2": "Browse the whole board",
     "intentCheck": "Check an employer",
-    "seoTitle5": "Explore Every Field on the Board — An Exact Live Count and the Roles Inside Each One",
+    "seoTitle5": "Explore Every Field on the Board — Live Counts and Roles",
     "seoDescription5": "Every field on the board with a live count, the roles inside each, and remote, pay, experience and country filters that say how much of the field they can see.",
     "headline2": "Start with your field. Land on a list you can actually read.",
     "staleParts": "{{parts}} could not be recomputed in the last refresh and are shown from an earlier run.",
@@ -5540,7 +5717,7 @@
     "layoffReasonFills": "fewer than {{minFills}} of those roles were seen taken down for good, and the share this sentence would print is a taken-down share",
     "layoffReasonRelists": "more of those roles were seen re-listed than taken down for good, so the taken-down share would rest on the smaller half of what we saw",
     "layoffReasonPrecision": "the interval is more than {{maxRel}}% as wide as the share of roles it says came down, so it does not pin that share",
-    "seoTitle": "Resume Booster Ghost Job Index: how many postings are real?",
+    "seoTitle": "Resume Booster Ghost Job Index: how long postings stay up",
     "seoDescription": "Resume Booster's live measure of job-posting freshness: open roles, posting age by the employer's own date, and roles taken down and not re-listed.",
     "fillTerm": "How often roles are taken down and not re-listed",
     "fillCurveTitle": "How often roles are taken down and not re-listed, by field",
@@ -5614,6 +5791,28 @@
     "heroSubNoCount": "Connect Resume Booster to Claude or ChatGPT, free on our side. Search live postings from employers' own hiring systems, read them in full, and apply on the employer's own site with your AI's help. In ChatGPT, your plan must allow custom connectors.",
     "manualSteps": "Or add it by hand",
     "stepsChecked": "These steps were checked against the vendor's own page on {{date}}:",
+    "pickerHeading": "Which agent do you use?",
+    "pickerLead": "Pick one. You will see only the steps for that app.",
+    "verifyLabel": "How you know it worked:",
+    "troubleTitle": "If it does not work",
+    "troubleLead": "Each row quotes what the server or your app actually says.",
+    "troubleHidden": "Rows for the other sign-in state are hidden.",
+    "signInOn": "switched on — those apps show a Connect card when a tool needs your account.",
+    "signInOff": "not available yet, and not needed to search, read postings in full or apply yourself: from those apps {{tools}} answer with no sign-in, and a tool that needs your account says so in words instead of showing a card.",
+    "signInUnknown": "could not be checked just now; try again in a minute.",
+    "signInUnknownChecked": "could not be checked just now (the server's last check was {{checkedAt}}); try again in a minute.",
+    "testUnreached": "Could not reach the server from this browser: {{what}}. Your agent may still reach it — try step 1 for your app, or check the troubleshooting list below.",
+    "testNoResponse": "no response",
+    "testHead": "The server answered: {{name}}, version {{version}} — {{tools}} tools, {{prompts}} prompts.",
+    "testUnnamed": "unnamed",
+    "testUnknownVersion": "unknown",
+    "testSearchOk": "Search works with no key: asked for the {{asked}} results an unkeyed search allows for \"{{query}}\" and got {{got}}; {{left}} of {{cap}} free calls left today from your network address{{world}}.",
+    "testSearchOkLeftUnknown": "Search works with no key: asked for the {{asked}} results an unkeyed search allows for \"{{query}}\" and got {{got}}; an unknown number of free calls left today from your network address.",
+    "testWorld": "({{n}} across every unkeyed caller — that number binds first)",
+    "testRefused": "The search was refused: {{error}}{{fix}}",
+    "testDidNotRun": "The search did not run: {{error}}.",
+    "testNoAnswer": "The search did not answer.",
+    "testSignIn": "Sign-in for {{hosts}}: {{clause}}",
     "chatgptPlanRule": "<rule>OpenAI's pricing page</rule>, read {{date}}, says “{{quote}}”: adding this server creates a plugin, which ChatGPT Free cannot do. <claude>On ChatGPT Free? Use Claude's free plan</claude>, which can add one custom connector.",
     "phoneNote": "On a phone? Add it once in your phone's browser at {{site}}, not in the app; it then appears in the {{app}} app.",
     "claudeConnectorCarriesOver": "Already added {{name}} in Claude? If you sign in to Claude Code with the same claude.ai account, it is already here: type /mcp and look for it. The steps below are for any other sign-in.",
@@ -5728,7 +5927,7 @@
     "startNewPurchase": "Buying for a different role? Start a new purchase.",
     "boughtHereTitle": "3. Your experience section — already bought on this device",
     "openYourLink": "To see or generate it, open the link in your purchase email. You won't be charged again.",
-    "noLongerSoldBody": "Freelance Boost and Transition Pro are no longer sold, and they are not part of Pro. If you bought one, open the link in your purchase email: it keeps working for 90 days. A free account now writes a tailored résumé, cover letter and interview prep for a job each day.",
+    "noLongerSoldBody": "Freelance Boost and Transition Pro are no longer sold, and they are not part of Pro. If you bought one, open the link in your purchase email: it keeps working. A free account now writes a tailored résumé, cover letter and interview prep for a job each day.",
     "noLongerSoldMeta": "Freelance Boost and Transition Pro are no longer sold. If you bought one, the link in your purchase email keeps working.",
     "noLongerSoldTitle": "Freelance Boost is no longer sold",
     "regenerate": "Regenerate",
@@ -5739,7 +5938,10 @@
     "soldBy": "Sold by {{name}}, {{address}}.",
     "termsParty": "These Terms are an agreement between you and {{name}}, {{address}}.",
     "terms": "These Terms are an agreement between you and {{name}}, {{address}}.",
-    "controller": "The controller of your personal data is {{name}}, {{address}}."
+    "controller": "The controller of your personal data is {{name}}, {{address}}.",
+    "soldByName": "Sold by {{name}}.",
+    "termsContact": "These Terms are an agreement between you and {{name}}, whom you can reach at {{email}}.",
+    "controllerContact": "The controller of your personal data is {{name}}, whom you can reach at {{email}}."
   },
   "affiliates": {
     "commission": {
@@ -5818,8 +6020,7 @@
       "Format restructuring for ATS parsing",
       "Targets up to 3 roles you name before checkout",
       "LinkedIn profile alignment tips",
-      "Industry keyword bank",
-      "30-day re-optimize guarantee"
+      "Industry keyword bank"
     ]
   },
   "dataApiPage": {
@@ -5903,7 +6104,6 @@
     "pwWrong": "That isn't your current password.",
     "sessions": "Signed in as {{email}}",
     "signOutEverywhere": "Sign out everywhere",
-    "signOutHere": "Sign out of this device",
     "title": "Sign-in and security",
     "unproven": "Your address isn't proven yet, so purchases made under it without signing in don't show on this page.",
     "update": "Update"
@@ -5918,7 +6118,7 @@
     "draftButton": "Draft this application's questions",
     "draftAgain": "Draft again",
     "failed": "Couldn't draft answers right now.",
-    "inferredIntro": "Likely questions for this role (this ATS doesn't publish its form) — grounded in your résumé. Review before you paste.",
+    "inferredIntro": "Likely questions for this role (we did not read this employer's form) — grounded in your résumé. Review before you paste.",
     "limit": "You've used this allowance for now. Please try again later.",
     "limitHours": "You've reached the drafting limit for now. Please try again in about {{hours}} hours.",
     "limitMinutes": "You've reached the drafting limit for now. Please try again in about {{minutes}} minutes.",
@@ -5938,7 +6138,7 @@
     "autoRenewTitle": "Please tick the renewal box",
     "fairUseTitle": "You've reached Pro's fair-use limit",
     "planUnpaidTitle": "Your plan is not paid yet",
-    "retiredBody": "This product is no longer sold, and nothing was charged. If you bought it before, your link keeps working for 90 days.",
+    "retiredBody": "This product is no longer sold, and nothing was charged. If you bought it before, your link keeps working.",
     "retiredTitle": "No longer sold"
   },
   "consent": {
@@ -5980,12 +6180,20 @@
   "saveResume": {
     "boardFit": "Save this résumé and the job board scores each opening you look at against it",
     "boardFitWithCount": "Save this résumé and the job board scores each opening you look at against it — over {{n}} live openings to browse",
-    "versionExplainer": "Stored in your account until you delete it — this is the only time we keep résumé content, and only because you asked. It powers fit scores on the openings you browse on the job board, automatic fit scores on tracked applications, and the which-version-lands-interviews view.",
+    "versionExplainer": "Stored in your account until you delete it, because you asked. It powers fit scores on the openings you browse on the job board, automatic fit scores on tracked applications, and the which-version-lands-interviews view. Every other copy of a résumé we keep, and for how long, is listed on our Trust page.",
     "signedOutTitle": "Keep this scan working for you",
     "signedOutSearches": "Save searches (\"remote healthcare\") and see how many new postings match since you last looked",
     "signedOutTracker": "Bookmark jobs and your application tracker fills itself — fit scores included",
     "signedOutKeeps": "After you sign in, your account page offers to save this résumé",
-    "signedOutCta": "Create a free account"
+    "signedOutCta": "Create a free account",
+    "defaultLabelScored": "{{date}} — scored {{score}}",
+    "untitled": "Untitled version",
+    "savedTitle": "Version saved",
+    "savedBody": "Find it under <account>your account</account> — tag your applications with it to track which version gets interviews. Delete it any time.",
+    "saveTitle": "Save this résumé version",
+    "saving": "Saving…",
+    "saveButton": "Save version",
+    "saveFailed": "Couldn't save this version. Please try again."
   },
   "writingRefusal": {
     "daily": "You've used today's writing allowance. You can make more after {{when}}; what you made so far is saved.",
@@ -6068,7 +6276,7 @@
     "sentence": "Every posting is read from the hiring system that published it — an employer's own, a staffing agency's (labeled as one) or the federal government's listing site — never copied from another job board."
   },
   "entryLevelIndex": {
-    "leadersHeading": "Where a beginner has the best chance right now — ranked by share",
+    "leadersHeading": "Boards with the largest early-career share right now",
     "totalCaption": "live entry-level openings right now"
   },
   "aboutPage": {
@@ -6409,5 +6617,68 @@
   "morningQueue": {
     "qPlaceholder": "Product Manager, Programme Manager",
     "locPlaceholder": "London, Manchester, Remote"
+  },
+  "fitCheck": {
+    "title": "Your fit for this job",
+    "subtitle": "{{title}} at {{company}}",
+    "finding": "Finding your résumé…",
+    "reading": "Reading your résumé…",
+    "scoring": "Scoring your résumé against this posting…",
+    "have": "You already have",
+    "missing": "Add to compete, if you have them",
+    "noneMatched": "None of this posting's keywords are in your résumé yet.",
+    "unscoredResume": "The scorer recognised no skill or tool in your résumé (it reads English keywords only), so there was nothing to compare. Try another file, or the full report.",
+    "unscoredTerms": "We hold this posting's description, but the scorer recognised no skill or tool in it (it reads English keywords only). That is no score, not a low one.",
+    "unscoredNoDescription": "We couldn't get this job's description. Open the posting, copy its description and paste it below.",
+    "stillAsking": "Still getting this job's description…",
+    "limitedHour": "You've used this hour's free fit checks. They come back within the hour; the full report still works now.",
+    "limitedDay": "You've used today's free fit checks. They come back within a day; the full report still works now.",
+    "limitedHourAt": "You've used this hour's free fit checks. They come back by {{time}}; the full report still works now.",
+    "limitedDayAt": "You've used today's free fit checks. They come back by {{time}}; the full report still works now.",
+    "failed": "We couldn't score this just now. That's on our side, not your résumé.",
+    "failedOffline": "You're offline. We'll score it when you're back online.",
+    "failedSlow": "That took too long, likely a slow connection. Try again.",
+    "retry": "Try again",
+    "tailor": "Tailor my résumé for this",
+    "tailorNote": "Never invents experience.",
+    "tailorNoteSignedOut": "Free with an account. Never invents experience.",
+    "fullReport": "Full report",
+    "fullReportFailed": "We couldn't load this posting's description for the full report. Open it on the employer's site and paste it into the scanner.",
+    "otherResume": "Use a different résumé",
+    "needTitle": "Add your résumé once",
+    "needBody": "We'll score this job now, and every job on the board after it.",
+    "chooseFile": "Choose your résumé file",
+    "dropHint": "or drop a PDF, Word (.docx) or text file here",
+    "linkedin": "Have a LinkedIn profile? On LinkedIn open your profile → More → Save to PDF, then drop that PDF here.",
+    "pasteToggle": "Or paste your résumé text",
+    "pasteLabel": "Your résumé text",
+    "pastePlaceholder": "Paste your résumé here",
+    "pasteUse": "Score this job",
+    "privacy": "Used only to score jobs, and kept in this tab unless you choose to keep it.",
+    "privacyKept": "Used only to score jobs. Kept in this browser for {{days}} days so you add it once; Forget it any time.",
+    "tooShortTitle": "Not enough text",
+    "tooShort": "We need more of your résumé to score against. Paste the whole thing, or choose the file.",
+    "signInTitle": "Sign in to tailor your résumé",
+    "signInBody": "It's free. You'll come straight back to this posting and the tailoring starts.",
+    "addedBoard": "Your résumé is in: every job on the board now shows your fit, and Check fit is one click.",
+    "addedPage": "Check fit is now one click on every job.",
+    "reportLoadedTitle": "Your résumé and this posting are loaded",
+    "reportLoaded": "{{title}} at {{company}}: run the scan for the full report against this posting.",
+    "keep": "Keep it for next time",
+    "keepDeviceNote": "Stays in this browser for {{days}} days. Forget it any time.",
+    "keepAccountNote": "Saves it as your account's matching résumé.",
+    "forgetResume": "Forget my résumé",
+    "keptAccount": "Saved to your account. Every device scores with it.",
+    "keepFailed": "That didn't save. Your résumé is still here for this tab; try again.",
+    "keepFailedTitle": "Your résumé didn't save to your account",
+    "addedBoardLater": "Close this: every job now shows your fit.",
+    "openPosting": "Open the posting",
+    "newTab": "(opens in a new tab)",
+    "pasteDescLabel": "Paste its description",
+    "pasteDescPlaceholder": "Paste the job description here",
+    "pasteDescShort": "That's too short for a job description. Paste all of it.",
+    "pasteDescScore": "Score it",
+    "captionNoDescription": "We don't hold this posting's description: paste it from the employer's page and it's scored at once.",
+    "paneLimit": "The list's free scoring is used up for now. Check fit still scores this one."
   }
 }

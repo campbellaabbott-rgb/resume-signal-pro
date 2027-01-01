@@ -1,4 +1,4 @@
-import { Clock, AlertCircle, UserPlus, Crown } from "lucide-react";
+import { Clock, AlertCircle, UserPlus, Crown, Search, Bell } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -81,6 +81,24 @@ export function RateLimitUpsell({ onClose, resetHours = null, signedIn = false }
                 {t('rateLimitUpsell.proCta', 'See Pro')}
               </Link>
             </Button>
+          </div>
+
+          {/* WHAT STAYS FREE WHILE THE SCANS ARE SPENT (round 5): the board
+              and job alerts never count against the scan limit. */}
+          <div className="rounded-xl border border-border p-4" data-offer="still-free">
+            <p className="font-semibold text-sm">{t('freeScanPage.limitDialog.stillFreeTitle')}</p>
+            <ul className="mt-2 space-y-1.5 text-sm">
+              <li>
+                <Link to="/jobs" onClick={() => { trackButtonClick('jobs', 'rate_limit_upsell'); onClose(); }} className="inline-flex items-center gap-2 text-primary underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <Search className="w-4 h-4" aria-hidden="true" />{t('freeScanPage.limitDialog.jobs')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/job-alerts" onClick={() => { trackButtonClick('job_alerts', 'rate_limit_upsell'); onClose(); }} className="inline-flex items-center gap-2 text-primary underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <Bell className="w-4 h-4" aria-hidden="true" />{t('freeScanPage.limitDialog.alerts')}
+                </Link>
+              </li>
+            </ul>
           </div>
 
           <div className="text-center pt-2 border-t border-border/50">

@@ -27,6 +27,10 @@ const FILTERS_RAW = readFileSync(resolve(ROOT, "supabase/functions/job-board/fil
 const BOARD_RAW = readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8");
 const FILTERS = strip(FILTERS_RAW);
 const BOARD = strip(BOARD_RAW);
+// The prose moved to docs/job-board-index-notes.md with the comment trim of
+// 2026-12-13 (job-board's upload sits under Lovable's 4.44 MB trigger); the
+// source keeps a "Rationale:" pointer to it.
+const NOTES = readFileSync(resolve(ROOT, "docs/job-board-index-notes.md"), "utf8");
 // CODE is asserted against the stripped source, PROSE against the raw source.
 // Asserting a comment's words against stripped source is this repo's oldest
 // guard bug — six occurrences now, and it always passes for the wrong reason
@@ -57,12 +61,12 @@ describe("a page that could never be scored", () => {
   it("emits NO disclosure flag: the only caller that sets it already knows it asked", () => {
     expect(BOARD, "an emitter with no reader is the defect a-disclosure-nobody-renders-is-not-a-disclosure guards")
       .not.toMatch(/out\.describedOnly/);
-    expect(BOARD_RAW, "the reason must stay written down, or someone re-adds the flag").toMatch(/NO describedOnly DISCLOSURE FLAG/);
+    expect(NOTES, "the reason must stay written down, or someone re-adds the flag").toMatch(/NO describedOnly DISCLOSURE FLAG/);
   });
 
   it("takes NO per-row self-check: the list route does not carry description", () => {
     expect(FILTERS, "a check against a column rowToJob never emits flags every row — the companyToken mistake")
       .not.toMatch(/a\.hasDescription && r\.description/);
-    expect(FILTERS_RAW, "the reason must stay written down, or someone re-adds the check").toMatch(/NO SELF-CHECK FOR hasDescription/);
+    expect(NOTES, "the reason must stay written down, or someone re-adds the check").toMatch(/NO SELF-CHECK FOR hasDescription/);
   });
 });

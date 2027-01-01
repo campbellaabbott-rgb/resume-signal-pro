@@ -215,7 +215,10 @@ describe("the name-sync lane at version 7 needs no version 5 or 6", () => {
   const index = codeOf(readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8"));
 
   it("version 7, and the lane runs whenever the stored version is any other", () => {
-    expect(index).toMatch(/const NAME_SYNC_VERSION = 7;/);
+    // 7 or later: a later lane bumps the version to walk its own renames (8 since a237bdabd), and still needs no 5 or 6.
+    const v = /const NAME_SYNC_VERSION = (\d+);/.exec(index);
+    expect(v, "job-board declares NAME_SYNC_VERSION").not.toBeNull();
+    expect(Number(v![1])).toBeGreaterThanOrEqual(7);
     expect(index).toMatch(/\?\.version !== NAME_SYNC_VERSION\)/);
   });
 

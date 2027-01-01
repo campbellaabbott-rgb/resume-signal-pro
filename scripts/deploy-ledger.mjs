@@ -18,6 +18,10 @@
 //   node scripts/deploy-ledger.mjs --overlap <git-ref> [<git-ref> ...] [--main <git-ref>]
 //                                             # parallel branches' shared files and functions, no network
 //                                             # (exit 4 when one is not declared in sharedFiles)
+//   node scripts/deploy-ledger.mjs --push-verdict <git-ref>
+//                                             # the Deploy workflow's verify job: every function the commits
+//                                             # from <git-ref> to HEAD changed must answer HEAD's build or later
+//                                             # (OPTIONS preflights only; GitHub annotations; exit 1 when one does not)
 //
 // Read-only: OPTIONS preflights (no function logic runs), `git fetch origin
 // main` and git/file reads; --against makes no network call at all. Policy
@@ -38,7 +42,7 @@
 // network (src/test/an-integration-reused-a-build-string-on-different-code.test.ts).
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // fileURLToPath, never URL.pathname: the repo path has spaces (%20 breaks fs).
@@ -46,6 +50,7 @@ const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const FN_DIR = join(ROOT, "supabase/functions");
 const MIG_DIR = join(ROOT, "supabase/migrations");
 const DRIZZLE_DIR = join(ROOT, "drizzle/migrations");
+const SITE_URL = "https://resumebooster.work";
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 }).trim();
 
 // ── functions ───────────────────────────────────────────────────────────────
@@ -192,37 +197,113 @@ export function sharedReservation(policy, { ref, head, mainJobBoard = null }) {
   return new Set([build]);
 }
 
-function sharedImports(fn) {
-  const dir = join(FN_DIR, fn);
-  const files = readdirSync(dir).filter((f) => f.endsWith(".ts"));
+/**
+ * THE _shared MODULES A FUNCTION REACHES, CLOSED OVER _shared'S OWN IMPORTS
+ * (S11-126). This used to be the `../_shared/x` specifiers in the function's
+ * own files and nothing further, so a change to a module reached THROUGH
+ * another (create-product-checkout imports pro.ts, and pro.ts imports
+ * agent.ts) was never in the MUST BUMP diff, the --against diff or the
+ * functions a push must answer for: the function shipped the new code under
+ * its old build stamp. Each relative specifier is resolved against the file
+ * that names it; one that lands inside _shared joins the set and is read in
+ * turn. Pure: `seeds` are [path, text] pairs of the function's own files and
+ * `read(path)` gives a _shared file's text, or null for one it cannot read
+ * (still listed, as a direct import always was, but not followed).
+ */
+const SHARED_DIR = "supabase/functions/_shared/";
+const RELATIVE_FROM = /from\s+["'](\.{1,2}\/[^"']+)["']/g;
+export function sharedClosure(seeds, read) {
   const out = new Set();
-  for (const f of files) {
-    const src = readFileSync(join(dir, f), "utf8");
-    for (const m of src.matchAll(/from\s+["']\.\.\/_shared\/([^"']+)["']/g)) out.add(`supabase/functions/_shared/${m[1]}`);
-  }
-  return [...out];
+  const queue = [];
+  const visit = (from, text) => {
+    for (const m of String(text ?? "").matchAll(RELATIVE_FROM)) {
+      const p = posix.normalize(posix.join(posix.dirname(from), m[1]));
+      if (!p.startsWith(SHARED_DIR) || out.has(p)) continue;
+      out.add(p);
+      const t = read(p);
+      if (t !== null && t !== undefined) queue.push([p, t]);
+    }
+  };
+  for (const [path, text] of seeds) visit(path, text);
+  while (queue.length) visit(...queue.shift());
+  return [...out].sort();
 }
 
-function changedSinceStamp(fn, build, policy) {
-  // The commit that introduced the current build string; anything in the
-  // function's own folder or its _shared imports changed after it is code the
-  // stamp does not prove deployed.
+function sharedImports(fn, root = ROOT) {
+  const dir = join(root, "supabase/functions", fn);
+  const files = readdirSync(dir).filter((f) => f.endsWith(".ts"));
+  const seeds = files.map((f) => [`supabase/functions/${fn}/${f}`, readFileSync(join(dir, f), "utf8")]);
+  return sharedClosure(seeds, (p) => { try { return readFileSync(join(root, p), "utf8"); } catch { return null; } });
+}
+
+/**
+ * The line of a function's index.ts that declares `build` (S14X-137): the
+ * first line holding its YYYY-MM-DD.N that is not a comment line, which is
+ * the line buildOf reads its marker from. 1-based; 0 when no line does. A
+ * history note naming the build ("// 2026-11-08.1: ...") is a comment line
+ * and never the declaration. Pure.
+ */
+export function declarationLine(fn, build, src) {
+  const tail = BUILD_TAIL.exec(String(build ?? ""));
+  if (!tail || !String(build).startsWith(`${fn}.`)) return 0;
+  const seq = new RegExp(`(?<![0-9])${`${tail[1]}.${tail[2]}`.replace(/\./g, "\\.")}(?![0-9])`);
+  const lines = String(src ?? "").split("\n");
+  return lines.findIndex((l) => seq.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l)) + 1;
+}
+
+/**
+ * The commit the live stamp proves deployed, and what changed in the
+ * function's own folder or its _shared imports since (the MUST BUMP input).
+ *
+ * THE ANCHOR IS THE DECLARATION (S14X-137). It was `git log -1 -S<build>`:
+ * the newest commit that changed how many times the build string appears in
+ * index.ts. A comment that names the build (a history note, "kept from
+ * 2026-11-08.1") changes that count, so the anchor jumped to the comment's
+ * commit and every unbumped code change before it went unseen: on main of
+ * 2026-11-15 six functions were anchored that way (agent-mcp on af016311,
+ * where its declaration was written in b2ef3f25). Now it is the commit that
+ * last wrote the declaration line (git blame of declarationLine at HEAD),
+ * moved to the newest verified deploy of this very build when that deploy
+ * came later. `root` is the checkout (a test points it at a throwaway repo).
+ */
+export function changedSinceStamp(fn, build, policy, { root = ROOT } = {}) {
+  const run = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] });
+  const index = `supabase/functions/${fn}/index.ts`;
   let c = "";
-  try { c = git("log", "-1", "--format=%H", `-S${build.slice(fn.length + 1)}`, "--", `supabase/functions/${fn}/index.ts`); } catch { /* none */ }
-  if (!c) return { since: null, changed: [] };
+  try {
+    const n = declarationLine(fn, build, run("show", `HEAD:${index}`));
+    if (n) c = run("blame", "-L", `${n},${n}`, "--porcelain", "HEAD", "--", index).split(/\s/)[0];
+  } catch { /* no such file at HEAD, or no history */ }
+  if (!/^[0-9a-f]{40,64}$/.test(c) || /^0+$/.test(c)) return { since: null, changed: [] };
   // A verified deploy that shipped this very build from a later commit proves
   // everything up to that commit is live: Lovable deploys the function as main
   // holds it, not as it was when the stamp was written. Only changes after the
   // newest such deploy are unproven (docs/deploy-ledger.json verifiedDeploys).
   for (const d of [...(policy?.verifiedDeploys ?? [])].reverse()) {
     if (d.functions?.[fn] !== build) continue;
-    if (isAncestor(c, d.commit)) c = git("rev-parse", d.commit);
+    if (isAncestor(c, d.commit, root)) c = run("rev-parse", d.commit).trim();
     break;
   }
-  const paths = [`supabase/functions/${fn}`, ...sharedImports(fn)];
+  const paths = [`supabase/functions/${fn}`, ...sharedImports(fn, root)];
   let changed = [];
-  try { changed = git("diff", "--name-only", `${c}..HEAD`, "--", ...paths).split("\n").filter(Boolean); } catch { /* none */ }
+  try { changed = run("diff", "--name-only", `${c}..HEAD`, "--", ...paths).split("\n").filter(Boolean); } catch { /* none */ }
   return { since: c.slice(0, 8), changed };
+}
+
+/**
+ * The text of each function's code: its own .ts files (not the Deno or vitest
+ * tests beside them) and the _shared modules it imports, the reach the rest
+ * of the ledger uses. For callsAheadOfMigrations.
+ */
+function functionSources(fns, root = ROOT) {
+  const out = new Map();
+  for (const fn of fns) {
+    const dir = join(root, "supabase/functions", fn);
+    const own = readdirSync(dir).filter((f) => f.endsWith(".ts") && !/(_test|\.test)\.ts$/.test(f)).map((f) => join(dir, f));
+    const shared = sharedImports(fn, root).map((p) => join(root, p)).filter((p) => existsSync(p));
+    out.set(fn, [...own, ...shared].map((p) => readFileSync(p, "utf8")));
+  }
+  return out;
 }
 
 /**
@@ -241,12 +322,10 @@ function sendsBuildHeader(fn) {
 // A path absent at the ref (a new function) is null, quietly.
 const showAt = (ref, p) => { try { return execFileSync("git", ["show", `${ref}:${p}`], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }); } catch { return null; } };
 const filesAt = (ref, dir) => { try { return git("ls-tree", "-r", "--name-only", ref, "--", dir).split("\n").filter(Boolean); } catch { return []; } };
+/** sharedClosure at a git ref: what fn's files there reach inside _shared there. */
 function importsAt(ref, fn) {
-  const out = new Set();
-  for (const f of filesAt(ref, `supabase/functions/${fn}`).filter((x) => x.endsWith(".ts"))) {
-    for (const m of (showAt(ref, f) ?? "").matchAll(/from\s+["']\.\.\/_shared\/([^"']+)["']/g)) out.add(`supabase/functions/_shared/${m[1]}`);
-  }
-  return out;
+  const own = filesAt(ref, `supabase/functions/${fn}`).filter((x) => x.endsWith(".ts"));
+  return new Set(sharedClosure(own.map((f) => [f, showAt(ref, f) ?? ""]), (p) => showAt(ref, p)));
 }
 /** Does fn's code (its folder, or a _shared module it imports at either end) differ between ref and HEAD, its own marker line aside? */
 function codeChanged(ref, fn, headRef = "HEAD") {
@@ -257,8 +336,8 @@ function codeChanged(ref, fn, headRef = "HEAD") {
   if (names.some((n) => n !== index)) return true;
   return !onlyMarkerLines(fn, git("diff", "-U0", ref, headRef, "--", index).split("\n"));
 }
-function isAncestor(a, b) {
-  try { execFileSync("git", ["merge-base", "--is-ancestor", a, b], { cwd: ROOT, stdio: "ignore" }); return true; } catch { return false; }
+function isAncestor(a, b, root = ROOT) {
+  try { execFileSync("git", ["merge-base", "--is-ancestor", a, b], { cwd: root, stdio: "ignore" }); return true; } catch { return false; }
 }
 export function runAgainst(refs, mainRef, policy, headRef = "HEAD") {
   const fns = filesAt(headRef, "supabase/functions")
@@ -341,9 +420,34 @@ export function overlapReport(changes, policy = {}) {
 }
 
 /**
+ * The changed _shared modules at `ref` and every _shared module there that
+ * reaches one of them through _shared's own imports (S11-126): a function
+ * importing pro.ts runs a changed agent.ts. Read from _shared's small files
+ * only, then handed to the one `git grep` below.
+ */
+function sharedReachingAt(ref, changed) {
+  if (!changed.length) return [];
+  const importers = new Map();
+  for (const f of filesAt(ref, SHARED_DIR.slice(0, -1)).filter((x) => x.endsWith(".ts"))) {
+    // A reader that follows nothing gives the file's direct imports alone.
+    for (const p of sharedClosure([[f, showAt(ref, f) ?? ""]], () => null)) {
+      if (!importers.has(p)) importers.set(p, new Set());
+      importers.get(p).add(f);
+    }
+  }
+  const out = new Set(changed);
+  const queue = [...changed];
+  while (queue.length) {
+    for (const f of importers.get(queue.shift()) ?? []) if (!out.has(f)) { out.add(f); queue.push(f); }
+  }
+  return [...out].sort();
+}
+
+/**
  * The functions a set of changed paths reaches at `ref`: every function whose
  * own folder changed, and every function that imports a changed _shared
- * module there (the same reach the ledger's MUST BUMP and --against use).
+ * module there, directly or through another _shared module (the same reach
+ * the ledger's MUST BUMP and --against use).
  */
 function functionsTouched(ref, files) {
   const out = new Set();
@@ -351,7 +455,7 @@ function functionsTouched(ref, files) {
     const m = /^supabase\/functions\/([^/]+)\//.exec(f);
     if (m && m[1] !== "_shared") out.add(m[1]);
   }
-  const shared = files.filter((f) => f.startsWith("supabase/functions/_shared/"));
+  const shared = sharedReachingAt(ref, files.filter((f) => f.startsWith(SHARED_DIR)));
   if (shared.length) {
     // One `git grep` at the ref for the import specifiers, not a read of every
     // function's files (that took minutes on job-board's 4 MB catalogue).
@@ -465,6 +569,48 @@ export async function liveBuild(base, fn, { tries = 2, timeoutMs = 20_000, pause
   return undefined;
 }
 
+/**
+ * WHICH COMMIT THE SITE SERVES (S11-124). Every production build writes
+ * /build.json naming the commit it was built from (vite.config.ts
+ * buildStamp). Until it did, the message could only say "publish again only
+ * if the site does not serve this commit", which nobody could check, so the
+ * frontend could be ahead of or behind its functions unseen. One GET, with a
+ * fresh copy asked for. Returns { sha, source } or { error }: an answer that
+ * is not JSON is the host's app page standing in for a missing file.
+ */
+export async function servedBuild(site, { timeoutMs = 20_000, fetchImpl = fetch } = {}) {
+  let r;
+  try {
+    r = await fetchImpl(`${site}/build.json`, { cache: "no-store", headers: { "cache-control": "no-cache" }, signal: AbortSignal.timeout(timeoutMs) });
+  } catch (e) {
+    return { error: `it did not answer (${String(e?.name ?? e).slice(0, 60)})` };
+  }
+  if (!r.ok) return { error: `it answered HTTP ${r.status}` };
+  let j;
+  try { j = JSON.parse(await r.text()); } catch { return { error: "it is not JSON: the host served its app page, so this build wrote no build.json" }; }
+  const sha = typeof j?.sha === "string" ? j.sha.trim().toLowerCase() : "";
+  if (!/^[0-9a-f]{7,64}$/.test(sha)) return { error: `it names no commit (${JSON.stringify(j?.sha ?? null).slice(0, 40)}${j?.source ? `, ${String(j.source).slice(0, 40)}` : ""})` };
+  return { sha, source: typeof j?.source === "string" ? j.source : null };
+}
+
+/**
+ * The frontend step's verdict: FRONTEND LIVE when the site serves this
+ * commit or one that contains it, PUBLISH otherwise, with the reason. Pure:
+ * `contains(a, b)` answers whether commit a has commit b in its history
+ * (git merge-base --is-ancestor b a), and is false for a commit it cannot
+ * read. `served` null means it was not read, and the message keeps its
+ * unchecked line.
+ */
+export function frontendVerdict(head, served, contains = () => false) {
+  if (!served) return null;
+  const short = (x) => String(x).slice(0, 12);
+  if (served.error) return { live: false, sha: null, line: `PUBLISH the frontend: the site's /build.json could not be read (${served.error}), so the ledger cannot tell which commit it serves.` };
+  const a = served.sha, b = String(head).toLowerCase();
+  if (a.startsWith(b) || b.startsWith(a)) return { live: true, sha: a, line: `FRONTEND LIVE at ${short(a)}, this commit (the site's /build.json): publish nothing.` };
+  if (contains(a, b)) return { live: true, sha: a, line: `FRONTEND LIVE at ${short(a)}, which contains this commit (the site's /build.json): publish nothing.` };
+  return { live: false, sha: a, line: `PUBLISH the frontend: the site serves ${short(a)} (its /build.json), not this commit.` };
+}
+
 /** The publishable key this checkout's site ships (.env), or the environment's. */
 function anonKey() {
   if (process.env.VITE_SUPABASE_PUBLISHABLE_KEY) return process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -519,6 +665,73 @@ async function pool(items, n, f) {
   return out;
 }
 
+// ── --push-verdict: the Deploy workflow's verify job ───────────────────────
+/**
+ * THE DEPLOY CHECK VERIFIED ONE FUNCTION (S14X-139). .github/workflows/
+ * deploy.yml announced "Deploy verified" after comparing job-board's
+ * BUILD_VERSION with this commit's, whatever the push changed: a push that
+ * changed mail-watch went green on job-board's build while mail-watch served
+ * an older one, and a push that changed no function went red whenever
+ * job-board lagged main.
+ *
+ * Now the verify job judges the functions the push changed (their own
+ * folders, and every function importing a _shared module it changed), each
+ * by the same rule as the ledger's rows: the build its preflight answers must
+ * be this commit's or later. `rows` are { fn, want, have, state } as rowState
+ * names them. Pure. Returns { ok, notice: { title, text } | null, errors:
+ * [{ title, text }] }; the texts are GitHub annotations, one line each.
+ */
+export function pushVerdict(rows) {
+  if (!rows.length) return { ok: true, warnings: [], notice: { title: "No function changed", text: "this push changed no edge function, so no live build was compared" }, errors: [] };
+  const behind = rows.filter((r) => r.state === "deploy" || r.state === "deploy (no live header)");
+  const unread = rows.filter((r) => r.state === "unreachable" || r.state === "no-marker");
+  const errors = [];
+  // BEHIND IS A WARNING, NOT A RED RUN (2026-12-20). Every function deploy is
+  // the owner's Lovable step, so between a merge and that deploy production
+  // lags main by design, and a red Deploy run on every such merge was noise
+  // that hid the red worth reading. The warning still names each function and
+  // both builds, and the verify battery's sections 78 and S14X-139b read it by
+  // its title. A function that does not answer or names no build stays red:
+  // that is a run that compared nothing.
+  const warnings = [];
+  if (behind.length) {
+    warnings.push({ title: "Deployed code is not this commit", text: `${behind.map((r) => `${r.fn} serves '${r.have || "no build header"}' and this commit is '${r.want}'`).join("; ")}. Either the Lovable deploy has not run yet (re-run this job after it does) or it shipped stale code, which happened twice on 2026-08-07.` });
+  }
+  if (unread.length) {
+    errors.push({ title: "Deploy not verified", text: `${unread.map((r) => (r.state === "no-marker" ? `${r.fn} names no build its preflight sends` : `${r.fn} did not answer its preflight`)).join("; ")}, so nothing was compared for ${unread.length === 1 ? "it" : "them"}.` });
+  }
+  if (errors.length) return { ok: false, notice: null, errors, warnings };
+  if (warnings.length) return { ok: true, notice: null, errors, warnings };
+  return { ok: true, warnings, notice: { title: "Deploy verified", text: `${rows.length} function(s) this push changed serve this commit's builds or later: ${rows.map((r) => r.have).join(", ")}` }, errors: [] };
+}
+
+/** --push-verdict: the rows for the functions changed from `from` to HEAD, judged by pushVerdict. Returns the exit code. */
+async function runPushVerdict(from, policy) {
+  const say = (kind, a) => console.log(`::${kind} title=${a.title}::${a.text}`);
+  let files;
+  try {
+    if (!from) throw new Error("no ref was given");
+    files = execFileSync("git", ["diff", "--name-only", from, "HEAD"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] }).split("\n").filter(Boolean);
+  } catch (e) {
+    say("error", { title: "Deploy not verified", text: `what this push changed could not be listed from ${from ?? "(none)"} (${String(e?.stderr || e?.message || e).split("\n")[0].slice(0, 160)}), so nothing was compared.` });
+    return 1;
+  }
+  const fns = functionsTouched("HEAD", files).filter((fn) => existsSync(join(FN_DIR, fn, "index.ts")));
+  const rows = await pool(fns, 8, async (fn) => {
+    const stamp = buildOf(fn, readFileSync(join(FN_DIR, fn, "index.ts"), "utf8"));
+    const want = stamp && sendsBuildHeader(fn) ? stamp : null;
+    const have = await liveBuild(policy.supabaseUrl, fn);
+    return { fn, want, have: have ?? null, state: rowState(want, have) };
+  });
+  console.log(`this push: ${files.length} file(s) changed from ${from}, ${rows.length} function(s) to compare`);
+  for (const r of rows) console.log(`  ${r.fn.padEnd(32)} this commit ${r.want ?? "(names no build)"}  live ${r.have ?? "(none)"}  ${r.state}`);
+  const v = pushVerdict(rows);
+  if (v.notice) say("notice", v.notice);
+  for (const w of v.warnings ?? []) say("warning", w);
+  for (const e of v.errors) say("error", e);
+  return v.ok ? 0 : 1;
+}
+
 // ── migrations ──────────────────────────────────────────────────────────────
 /** The staged-runner record Lovable writes (drizzle/migrations): how many stubs, and the newest. */
 // ── late stamps (spec 2026-10-11 §3.3) ──────────────────────────────────────
@@ -536,14 +749,24 @@ export function objectsOf(sql) {
   const code = String(sql ?? "").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/--[^\n]*/g, " ");
   const defines = new Set([...code.matchAll(DEFINES)].map((m) => m[1].toLowerCase()));
   const touches = new Set([...defines, ...[...code.matchAll(ALTERS)].map((m) => m[1].toLowerCase())]);
-  return { defines, touches };
+  // What this file could put back over a later definition (2026-12-14): a
+  // CREATE ... IF NOT EXISTS does nothing to an object that exists, so it
+  // reverts nothing; pg_temp is the session's scratch schema, never a stored
+  // object (DROP TABLE IF EXISTS pg_temp.x read as an object named pg_temp).
+  const reverts = new Set([
+    ...[...code.matchAll(DEFINES)].filter((m) => !/\bIF\s+NOT\s+EXISTS\b/i.test(m[0])).map((m) => m[1].toLowerCase()),
+    ...[...code.matchAll(ALTERS)].map((m) => m[1].toLowerCase()),
+  ].filter((o) => o !== "pg_temp"));
+  return { defines, touches, reverts };
 }
 
 /**
  * THE LATE-STAMP RULE (spec 2026-10-11 §3.3). A migration stamp need not sort
  * in deploy order: wave 4's 20261011* deploys after profiles' 20261012*. An
  * unapplied migration that defines or alters an object an APPLIED migration
- * with a later stamp defines would put the older definition back. `pending`
+ * with a later stamp defines would put the older definition back. Only what it
+ * could revert counts (objectsOf's reverts): CREATE ... IF NOT EXISTS of an
+ * object that exists changes nothing. `pending`
  * and `applied` are file names; `sqlOf(file)` reads one. Returns every such
  * pair with the objects they share, in file order. Pure apart from sqlOf.
  */
@@ -555,11 +778,138 @@ export function lateStampViolations(pending, applied, sqlOf) {
   for (const p of [...pending].sort()) {
     for (const a of [...applied].sort()) {
       if (stamp(a) <= stamp(p)) continue;
-      const shared = [...objs(p).touches].filter((o) => objs(a).defines.has(o)).sort();
+      const shared = [...objs(p).reverts].filter((o) => objs(a).defines.has(o)).sort();
       if (shared.length) out.push({ pending: p, applied: a, objects: shared });
     }
   }
   return out;
+}
+
+// ── calls ahead of their migration (NB-33) ─────────────────────────────────
+/** What a function's code calls by name: `.rpc("x")`, `.from("x")`, and the REST paths /rest/v1/rpc/x and /rest/v1/x. */
+const CALLS = [
+  /\.rpc\(\s*["'`]([A-Za-z_][A-Za-z0-9_]*)["'`]/g,
+  /\.from\(\s*["'`]([A-Za-z_][A-Za-z0-9_]*)["'`]/g,
+  /\/rest\/v1\/rpc\/([A-Za-z_][A-Za-z0-9_]*)/g,
+  /\/rest\/v1\/(?!rpc\/)([A-Za-z_][A-Za-z0-9_]*)(?=[?"'`/])/g,
+];
+
+/**
+ * A FUNCTION THAT CALLS WHAT ONLY A PENDING MIGRATION CREATES (NB-33). The
+ * message's order says migrations before the functions, and Lovable Cloud
+ * does not keep it: on 2026-11-15 it deployed every function and the
+ * frontend while twelve of the cost wave's fourteen migrations stayed
+ * unapplied. So a function that calls an RPC or a table that only a pending
+ * (or held, or never-applied) migration creates is live without it, and it
+ * must work while it is absent. The ledger cannot read a fallback, so each
+ * such call is an error that stops the message until a person has checked
+ * the function and written how it copes under `absentTolerant` in
+ * docs/deploy-ledger.json:
+ *
+ *   "absentTolerant": { "<fn>:<object>": "what the function does while <object> is absent" }
+ *
+ * `sources` maps each function to the text of its code (its own files and
+ * the _shared modules it imports); `pending` are the files not applied
+ * (pending, held and never applied); `applied` the rest; `sqlOf(file)` reads
+ * one. An object an applied file also creates is not ahead of anything.
+ * Names only: a new column, or a new signature of an existing function, is
+ * not seen here. Pure apart from sqlOf.
+ *
+ *   returns { calls: [{ fn, object, files, tolerated }], errors: [sentence] }
+ */
+export function callsAheadOfMigrations({ sources, pending, applied, sqlOf, policy }) {
+  const made = new Set();
+  for (const f of applied ?? []) for (const o of objectsOf(sqlOf(f)).defines) made.add(o);
+  const onlyPending = new Map();
+  for (const f of [...(pending ?? [])].sort()) {
+    for (const o of objectsOf(sqlOf(f)).defines) if (!made.has(o)) onlyPending.set(o, [...(onlyPending.get(o) ?? []), f]);
+  }
+  const ack = policy?.absentTolerant && typeof policy.absentTolerant === "object" ? policy.absentTolerant : {};
+  const out = { calls: [], errors: [] };
+  const fns = sources instanceof Map ? [...sources.keys()].sort() : Object.keys(sources ?? {}).sort();
+  for (const fn of fns) {
+    const texts = sources instanceof Map ? sources.get(fn) : sources[fn];
+    const seen = new Set();
+    for (const text of Array.isArray(texts) ? texts : [texts]) {
+      for (const re of CALLS) for (const m of String(text ?? "").matchAll(re)) seen.add(m[1].toLowerCase());
+    }
+    for (const object of [...seen].sort()) {
+      const files = onlyPending.get(object);
+      if (!files) continue;
+      const why = ack[`${fn}:${object}`];
+      const tolerated = typeof why === "string" && why.trim() ? why.trim() : null;
+      out.calls.push({ fn, object, files, tolerated });
+      if (!tolerated) {
+        out.errors.push(`${fn} calls ${object}, which only ${files.join(" and ")} create${files.length === 1 ? "s" : ""}, and Lovable deploys functions ahead of their migrations (2026-11-15): make ${fn} work while ${object} is absent, then record how under absentTolerant "${fn}:${object}" in docs/deploy-ledger.json`);
+      }
+    }
+  }
+  return out;
+}
+
+// ── owner steps (OI-47b) ────────────────────────────────────────────────────
+/** A migration that reads the vault, in its code or its comments (Lovable's agent refuses on the words). */
+const VAULT_READ = /\bvault\s*\.|decrypted_secrets/i;
+
+/**
+ * A MIGRATION LOVABLE'S AGENT WILL REFUSE IS THE OWNER'S STEP (OI-47b). On
+ * 2026-11-06 the agent refused 20261103120000 and 20261103221000 ("Agent
+ * access to secrets is not allowed") and the deploy stopped part-way; both
+ * were listed as ordinary Lovable steps, and only a hand-written neverApply
+ * entry took them out. Every pending or held file whose text reads the vault
+ * (comments count) is selected here. Pure apart from sqlOf.
+ */
+export function ownerStepMigrations(files, sqlOf) {
+  return [...(files ?? [])].sort().filter((f) => VAULT_READ.test(String(sqlOf(f) ?? "")));
+}
+
+/**
+ * Where each owner step goes. It is taken out of the Lovable steps and run
+ * by the owner in the SQL editor BEFORE the message is sent, so it must have
+ * a migrationOrder entry (the order is a decision, never a guess), and that
+ * entry may name the functions it must precede (`before`) but no later step:
+ * no `after`, and no afterMigrations naming a file Lovable applies in this
+ * message. A held one stays held (the message's hold line says so) and is
+ * listed with `held`. Pure.
+ *
+ *   returns { steps: [{ file, note, held }], errors }
+ */
+export function ownerStepPlan(ownerFiles, policy, { hold = [], pending = [], rows = [] } = {}) {
+  const order = policy?.migrationOrder ?? {};
+  const byFn = new Map((rows ?? []).map((r) => [r.fn, r]));
+  const owner = new Set(ownerFiles ?? []);
+  const out = { steps: [], errors: [] };
+  for (const file of [...owner].sort()) {
+    const stamp = file.slice(0, 14);
+    const held = (hold ?? []).includes(file);
+    const e = Object.prototype.hasOwnProperty.call(order, stamp) ? order[stamp] : null;
+    const why = `${file} reads the vault, which Lovable's agent refuses, so it is an owner step (the SQL editor, before the message)`;
+    if (!e || typeof e !== "object") { out.errors.push(`${why}, and it has no migrationOrder entry to place it: add one naming the functions it must precede (before: ["fn:<name>"], or an empty list)`); continue; }
+    if (e.after !== undefined) out.errors.push(`${why}, yet its migrationOrder entry waits for ${e.after}, a step that comes after the owner's`);
+    const lovableFirst = (Array.isArray(e.afterMigrations) ? e.afterMigrations.map(String) : [])
+      .map((x) => (pending ?? []).find((f) => f.startsWith(`${x}_`)))
+      .filter((f) => f && !owner.has(f));
+    if (lovableFirst.length) out.errors.push(`${why}, yet it must apply after ${lovableFirst.join(" and ")}, which Lovable applies in this message`);
+    const before = (Array.isArray(e.before) ? e.before : []).map((b) => BEFORE_FN.exec(String(b))?.[1]).filter(Boolean);
+    const deploying = before.filter((fn) => { const r = byFn.get(fn); return !r || !(r.state === "live" || r.state === "live-ahead"); });
+    const note = [deploying.length ? `before ${deploying.join(" and ")}` : "", typeof e.note === "string" ? e.note : ""].filter(Boolean).join("; ");
+    out.steps.push({ file, note, held });
+  }
+  return out;
+}
+
+/**
+ * THE MESSAGE'S PLAN, from what is pending (OI-47b, NB-33): the owner steps
+ * (ownerStepPlan) and the Lovable steps (migrationPhases over every pending
+ * file that is not an owner step), with every error from both. The report
+ * builds its message from this. Pure apart from sqlOf.
+ */
+export function messagePlan({ pending = [], hold = [], policy, rows = [], onDisk = null, sqlOf }) {
+  const ownerFiles = ownerStepMigrations([...pending, ...hold], sqlOf);
+  const owner = ownerStepPlan(ownerFiles, policy, { hold, pending, rows });
+  const phases = migrationPhases(pending.filter((f) => !ownerFiles.includes(f)), policy, rows, onDisk);
+  phases.errors.push(...owner.errors);
+  return { phases, ownerSteps: owner.steps };
 }
 
 /** Rows whose live build is LATER than the one main carries: main is behind production (exit 8). Pure. */
@@ -1117,8 +1467,18 @@ export function checkoutRefusal({ head, originMain, fetched = true, behind = 0, 
  * under other names, 20260909212000, and the ledger's title matching would
  * count such a copy as applied). `dated` is datedAtDeploy's checks: a draft
  * names each one still due.
+ *
+ * OWNER FIRST (OI-47b). `ownerSteps` (messagePlan) are migrations Lovable's
+ * agent refuses because they read the vault: they are in no step below, and
+ * one line before step 1 tells the owner to run them in the SQL editor
+ * before sending, and tells Lovable they are not its steps. A held one is
+ * left to the hold line.
+ *
+ * THE FRONTEND STEP READS THE SITE (S11-124). `frontend` is frontendVerdict's
+ * answer: FRONTEND LIVE at the commit /build.json names, or PUBLISH with the
+ * reason. Without it the step keeps the instruction nobody could check.
  */
-export function lovableMessage({ head, draftOf = null, phases, hold = [], holds = null, neverApply = [], neverApplyWhy = {}, toDeploy = [], unreachable = [], liveAhead = [], dated = [] }) {
+export function lovableMessage({ head, draftOf = null, phases, hold = [], holds = null, neverApply = [], neverApplyWhy = {}, toDeploy = [], unreachable = [], liveAhead = [], dated = [], ownerSteps = [], frontend = null }) {
   const L = [];
   const holdsAny = hold.length || (holds && holds.length) || neverApply.length;
   const backendSteps = (phases.pre.length || holdsAny ? 1 : 0) + (toDeploy.length ? 1 : 0) + (phases.afterFunctions.length ? 1 : 0);
@@ -1140,6 +1500,10 @@ export function lovableMessage({ head, draftOf = null, phases, hold = [], holds 
   }
   L.push("Merging into main publishes the frontend by itself, so this commit's pages may already be serving in front of the old edge functions: work the steps below straight through, without a pause.");
   L.push("If a migration fails, stop and send its error (only a file whose own note below says to wait and apply it again may be retried, unedited): never edit, rename or re-stage a migration file.", "");
+  const owners = (ownerSteps ?? []).filter((s) => !s.held);
+  if (owners.length) {
+    L.push(`OWNER FIRST, before this message is sent (not a step for Lovable, whose agent refuses a migration that reads a stored key): run ${owners.length === 1 ? "this migration" : `these ${owners.length} migrations, in this order,`} yourself in the SQL editor, then record ${owners.length === 1 ? "it" : "each"} under appliedOutsideDrizzle in docs/deploy-ledger.json: ${owners.map((s, i) => `${i + 1}. ${s.file}${s.note ? ` (${s.note})` : ""}`).join("; ")}.`, "");
+  }
   let step = 0;
   const migs = (list, lead) => {
     L.push(`${++step}. ${lead}`);
@@ -1184,7 +1548,9 @@ export function lovableMessage({ head, draftOf = null, phases, hold = [], holds 
       : `Only once the function each one names answers its build (check with an OPTIONS request), apply ${these(phases.afterFunctions.length)}:`;
     migs(phases.afterFunctions, lead);
   }
-  L.push(`${++step}. Publish the frontend. The merge into main has usually published it already: publish again only if the site does not serve this commit.`);
+  // The site's own answer when the ledger read it (frontendVerdict); the
+  // unchecked instruction only when it did not.
+  L.push(`${++step}. ${frontend?.line ?? "Publish the frontend. The merge into main has usually published it already: publish again only if the site does not serve this commit."}`);
   if (phases.afterFrontend.length) {
     migs(phases.afterFrontend.map((m) => ({ file: m.file })), `Only once the frontend is published, apply ${these(phases.afterFrontend.length)}:`);
   }
@@ -1260,6 +1626,12 @@ async function main(argv) {
     process.exit(bad ? 3 : 0);
   }
 
+  if (argv.includes("--push-verdict")) {
+    const at = argv.indexOf("--push-verdict");
+    const from = argv[at + 1] && !argv[at + 1].startsWith("--") ? argv[at + 1] : null;
+    process.exit(await runPushVerdict(from, POLICY));
+  }
+
   const BASE = POLICY.supabaseUrl;
   const head = git("rev-parse", "--short", "HEAD");
   const fns = readdirSync(FN_DIR).filter((d) => d !== "_shared" && existsSync(join(FN_DIR, d, "index.ts"))).sort();
@@ -1296,11 +1668,15 @@ async function main(argv) {
   const noMarker = rows.filter((r) => r.state === "no-marker");
   // Every migration file on disk, so an afterMigrations stamp that names none is an error.
   const onDisk = [...mig.applied, ...mig.pending, ...mig.hold, ...mig.neverApplyPresent];
-  const phases = migrationPhases(mig.pending, POLICY, rows, onDisk);
+  const sqlOf = (f) => readFileSync(join(MIG_DIR, f), "utf8");
+  // A file that reads the vault is the owner's step, in no Lovable step (OI-47b).
+  const { phases, ownerSteps } = messagePlan({ pending: mig.pending, hold: mig.hold, policy: POLICY, rows, onDisk, sqlOf });
   // A hold the ledger cannot check stops the message like an order rule (S12-032).
   const holds = holdStates(mig.hold, POLICY, rows);
   phases.errors.push(...holds.errors);
-  const late = lateStampViolations([...mig.pending, ...mig.hold], mig.applied, (f) => readFileSync(join(MIG_DIR, f), "utf8"));
+  const late = lateStampViolations([...mig.pending, ...mig.hold], mig.applied, sqlOf);
+  // A function that calls what only an unapplied migration creates must work without it (NB-33).
+  const callsAhead = callsAheadOfMigrations({ sources: functionSources(fns), pending: [...mig.pending, ...mig.hold, ...mig.neverApplyPresent], applied: mig.applied, sqlOf, policy: POLICY });
   const liveAhead = liveAheadRows(rows);
   // Text that names the deploy day must read today while its change is not live (datedAtDeploy).
   const dated = datedAtDeploy(POLICY, rows, (f) => { try { return readFileSync(join(ROOT, f), "utf8"); } catch { return null; } }, new Date().toISOString().slice(0, 10));
@@ -1328,11 +1704,15 @@ async function main(argv) {
   } catch { dirty = ["(git status failed)"]; }
   const refusal = checkoutRefusal({ head: headFull, originMain, fetched, behind, ahead, dirty });
   const checkout = { head: headFull, originMain, behind, ahead, refusal };
+  // Which commit the site serves (S11-124): one GET of its /build.json.
+  const served = await servedBuild(POLICY.siteUrl ?? SITE_URL);
+  const frontend = { ...served, ...frontendVerdict(headFull, served, (a, b) => isAncestor(b, a)) };
 
-  // Exit: 5 refused (not main), 6 an order rule cannot be met, 7 a late-stamped
-  // migration would revert a later one, 8 main is behind a live build, 4 a
-  // function could not be checked, 2 MUST BUMP. (3 is --against's.)
-  const exitFor = (withMessage) => (withMessage && refusal ? 5 : phases.errors.length ? 6 : late.length ? 7 : liveAhead.length ? 8
+  // Exit: 5 refused (not main), 6 a function calls ahead of its migration or an
+  // order rule cannot be met, 7 a late-stamped migration would revert a later
+  // one, 8 main is behind a live build, 4 a function could not be checked,
+  // 2 MUST BUMP. (3 is --against's.)
+  const exitFor = (withMessage) => (withMessage && refusal ? 5 : callsAhead.errors.length ? 6 : phases.errors.length ? 6 : late.length ? 7 : liveAhead.length ? 8
     : unreachable.length ? 4 : unbumped.length ? 2 : 0);
   // 9: a constant dated at the deploy does not read today (datedAtDeploy), with
   // --message only, after every refusal that stops the message before it.
@@ -1343,7 +1723,7 @@ async function main(argv) {
     // names would push the JSON past the 64 KB a pipe takes before exit cuts it
     // off (section 49 reads it through one), so only its length is printed.
     const { applied, ...migOut } = mig;
-    console.log(JSON.stringify({ head, checkout, stubs, toDeploy, unreachable, unbumped, sharedOnly, noMarker, migrations: { ...migOut, appliedCount: applied.length }, phases, holds: holds.holds, staleHolds: holds.stale, staleRollbacks: rb.stale, late, liveAhead, dated, rows }, null, 2));
+    console.log(JSON.stringify({ head, checkout, frontend, stubs, toDeploy, unreachable, unbumped, sharedOnly, noMarker, migrations: { ...migOut, appliedCount: applied.length }, phases, ownerSteps, aheadOfMigration: callsAhead, holds: holds.holds, staleHolds: holds.stale, staleRollbacks: rb.stale, late, liveAhead, dated, rows }, null, 2));
     process.exit(exitFor(false));
   }
   if (args.has("--record-deploy")) {
@@ -1357,6 +1737,7 @@ async function main(argv) {
   }
   console.log(`DEPLOY LEDGER at ${head} (${new Date().toISOString()})\n`);
   console.log(refusal ? `Checkout: NOT GitHub main (${refusal}).` : `Checkout: HEAD is origin/main.`);
+  console.log(`Frontend: ${frontend.line}`);
   console.log(`Staged-runner record: ${stubs.count} stubs, newest ${stubs.newest ?? "none"}.\n`);
   console.log(`Functions: ${rows.length} (${rows.filter((r) => r.state === "live").length} live at the repo build, ${toDeploy.length} to deploy, ${unreachable.length} could not be checked, ${noMarker.length} without a build marker)`);
   for (const r of toDeploy) console.log(`  DEPLOY  ${r.fn.padEnd(32)} live ${r.have ?? "-"}  ->  ${r.want}${r.rollbackFrom ? "  (a declared rollback)" : ""}`);
@@ -1405,6 +1786,14 @@ async function main(argv) {
     console.log(`\nORDER RULES THAT CANNOT BE MET (docs/deploy-ledger.json migrationOrder): no message until they are fixed:`);
     for (const e of phases.errors) console.log(`  ${e}`);
   }
+  if (ownerSteps.length) {
+    console.log(`\nOWNER STEPS (each reads the vault, which Lovable's agent refuses: the owner runs it in the SQL editor before the message, then records it under appliedOutsideDrizzle):`);
+    for (const s of ownerSteps) console.log(`  ${s.held ? "HELD  " : ""}${s.file}${s.note ? ` (${s.note})` : ""}`);
+  }
+  if (callsAhead.calls.length) {
+    console.log(`\nCALLS AHEAD OF THEIR MIGRATION (Lovable deploys functions before migrations, so each function must work while the object is absent; docs/deploy-ledger.json absentTolerant):`);
+    for (const c of callsAhead.calls) console.log(`  ${c.tolerated ? "TOLERATED" : "UNCHECKED"}  ${c.fn} calls ${c.object}, which only ${c.files.join(" and ")} create${c.files.length === 1 ? "s" : ""}${c.tolerated ? `: ${c.tolerated}` : ""}`);
+  }
   if (late.length) {
     console.log(`\nLATE STAMPS: an unapplied migration defines or alters what an applied migration with a later stamp defines; applying it would put the older definition back (no message until each is resolved):`);
     for (const v of late) console.log(`  ${v.pending}  touches  ${v.objects.join(", ")}  defined by the later ${v.applied}`);
@@ -1419,6 +1808,8 @@ async function main(argv) {
     console.log(`\n──────── Lovable message ────────\n`);
     if (phases.errors.length) {
       console.log(`REFUSED: the order rules above cannot be met, so no order can be printed.`);
+    } else if (callsAhead.errors.length) {
+      console.log(`REFUSED: a function above calls what only an unapplied migration creates, and Lovable deploys functions ahead of their migrations; record how each copes under absentTolerant first.`);
     } else if (late.length) {
       console.log(`REFUSED: a late-stamped migration above would revert a later one; resolve it before any message is printed.`);
     } else if (args.has("--message") && refusal) {
@@ -1429,7 +1820,7 @@ async function main(argv) {
       let branch = "";
       try { branch = git("rev-parse", "--abbrev-ref", "HEAD"); } catch { /* detached */ }
       const draftOf = args.has("--message") ? null : (branch && branch !== "HEAD" ? branch : head);
-      for (const l of lovableMessage({ head, draftOf, phases, hold: mig.hold, holds: holds.holds, neverApply: mig.neverApplyPresent, neverApplyWhy: mig.neverApplyWhy, toDeploy, unreachable, liveAhead, dated: dated.checks })) console.log(l);
+      for (const l of lovableMessage({ head, draftOf, phases, hold: mig.hold, holds: holds.holds, neverApply: mig.neverApplyPresent, neverApplyWhy: mig.neverApplyWhy, toDeploy, unreachable, liveAhead, dated: dated.checks, frontend, ownerSteps })) console.log(l);
     }
   }
   process.exitCode = exitWithDated(args.has("--message"));

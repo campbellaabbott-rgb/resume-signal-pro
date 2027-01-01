@@ -16,6 +16,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { setLanderManifestForTests } from "@/lib/seo/lander-manifest";
+import { setPostingManifestForTests } from "@/lib/seo/posting-manifest";
+import { postingPagePath } from "@/components/jobs/posting-page";
 
 const invoke = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({
@@ -66,7 +68,7 @@ beforeEach(() => {
   });
   document.head.innerHTML = '<link rel="canonical" href="https://resumebooster.work/jobs">';
 });
-afterEach(() => { cleanup(); window.matchMedia = matchMedia; document.head.innerHTML = ""; });
+afterEach(() => { cleanup(); setPostingManifestForTests(null); window.matchMedia = matchMedia; document.head.innerHTML = ""; });
 
 const canonical = () => document.head.querySelector('link[rel="canonical"]')?.getAttribute("href");
 const openedFirst = () => invoke.mock.calls.some(([, o]) => {
@@ -89,12 +91,14 @@ describe("the board at desktop width", () => {
   });
 
   it("positive control: a posting the reader opens does take over the head", async () => {
+    // CRAWL-1 (2026-12-05): only a posting whose page the bake wrote takes it over, at that page's address.
+    setPostingManifestForTests([postingPagePath(JOBS[1].id)!]);
     window.history.replaceState({}, "", "/jobs");
     render(<HelmetProvider><MemoryRouter initialEntries={["/jobs"]}><Routes><Route path="/jobs" element={<Jobs />} /></Routes></MemoryRouter></HelmetProvider>);
     await waitFor(() => expect(openedFirst()).toBe(true), SLOW);
     const second = (await screen.findAllByText("Nurse 2", undefined, SLOW))[0];
     fireEvent.click(second);
-    await waitFor(() => expect(canonical()).toBe(`https://resumebooster.work/jobs?job=${encodeURIComponent(JOBS[1].id)}`), SLOW);
+    await waitFor(() => expect(canonical()).toBe(`https://resumebooster.work${postingPagePath(JOBS[1].id)}`), SLOW);
     await waitFor(() => expect(jobPostings().length).toBe(1), SLOW);
   });
 });

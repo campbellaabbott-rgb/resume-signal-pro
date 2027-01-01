@@ -43,11 +43,18 @@
 
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
 import { VERIFY_ON_VIEW_AFTER_HOURS } from "@/lib/seo/source-copy";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, Loader2 } from "lucide-react";
 import { canHandOff, writeJdHandoff } from "@/lib/jd-handoff";
+import { useAuth } from "@/contexts/AuthContext";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { FitCheckPanel } from "@/components/jobs/fit/FitCheckPanel";
+import { FIT_DESC_RETRY_MS, heldBoardResume, keepBoardResume, lookupFitResume, saveMatchingResume, stashTailorHere, tailorResume, takeFitReturn, takeTailorHere, type FitOutcome } from "@/components/jobs/fit/fit-check";
+import type { TailoredResumeContent } from "@/components/TailoredResumeModal";
+import { heldBoardPass } from "@/lib/board-pass";
+import { writingToolToast } from "@/lib/writing-refusal";
+import { toast } from "@/hooks/use-toast";
 import { postTrackEvent } from "@/lib/track-transport";
 import { SEO } from "@/components/seo/SEO";
 import { bakedHeadFor } from "@/components/seo/baked-head";
@@ -65,17 +72,32 @@ import {
   postingPageDescription,
   postingPagePath,
   postingPageTitle,
+  postingTitleText,
   postingWithEmployerStatements,
   type PostingRow,
 } from "@/components/jobs/posting-page";
+import { POSTING_FIELD_CITY_ID, fieldCityPlace, parsePostingFieldCity } from "@/data/field-city-landers";
 import { possessive } from "@/lib/company-display";
 import { postingLiveness, shownPosting } from "@/lib/listing/liveness";
 import { listingEmployer } from "@/lib/listing/employer";
+import { cleanApplyUrl } from "@/lib/listing/apply-url";
+import { postingSource } from "@/lib/employer-key";
 import { PostingDetail } from "@/components/jobs/listing/PostingDetail";
 import { moreRolesAllowed } from "@/lib/listing/more-roles";
+import { isBoardCategory } from "@/lib/job-board-categories";
+import { ROUTE_PENDING_ATTRIBUTE, prerenderedPageShowing } from "@/lib/keep-prerendered-page";
 
 // BELOW THE FOLD, SO NOT IN THE FIRST LOAD. The section and the card it
 // prints are fetched only when their place nears the viewport (MoreRolesSlot).
+// USE THIS JOB IN YOUR OWN AI (2026-12-08): the board pane's hand-off, loaded
+// after first paint (it reads the connector's tool table).
+const TailoredResumeModal = lazy(() => import("@/components/TailoredResumeModal").then((m) => ({ default: m.TailoredResumeModal })));
+const PostingAgentHandoff = lazy(() => import("@/components/jobs/listing/PostingAgentHandoff"));
+// Lazy for the same reason: it copies through agent-handoff, which the first paint does not need.
+const PostingShare = lazy(() => import("@/components/jobs/listing/PostingShare"));
+// The job alert for roles like this one (PostingAlert): below the fold, so lazy.
+const PostingAlert = lazy(() => import("@/components/jobs/listing/PostingAlert"));
+
 const MoreRolesAtEmployer = lazy(() =>
   import("@/components/jobs/listing/MoreRolesAtEmployer").then((m) => ({ default: m.MoreRolesAtEmployer })),
 );
@@ -145,10 +167,7 @@ function clearJobMarkup(): void {
 }
 
 export default function JobPosting() {
-  const { t } = useTranslation();
-  // The employer's name opens its profile: the written page, or the profile
-  // address with rel="nofollow" when the bake wrote none (SEO-010).
-  const profileLink = useCompanyProfileLink();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const params = useParams<{ source?: string; token?: string; key?: string; id?: string }>();
 
@@ -166,6 +185,13 @@ export default function JobPosting() {
   const [attempt, setAttempt] = useState(0);
   const [budget, setBudget] = useState<BoardBudgetRefusal | null>(null);
   const seq = useRef(0);
+  // CHECK FIT, IN PLACE (2026-12-22): the board's fit panel, on this page.
+  const { session } = useAuth();
+  const phone = useIsMobile();
+  const [fitOpen, setFitOpen] = useState(false);
+  // The answer a Google sign-in brought back for this posting (fit-check FIT_RETURN_KEY).
+  const [fitKnown, setFitKnown] = useState<FitOutcome | null>(null);
+  const [tailor, setTailor] = useState<{ open: boolean; loading: boolean; content: TailoredResumeContent | null }>({ open: false, loading: false, content: null });
 
   useEffect(() => {
     if (!id) return;
@@ -292,6 +318,14 @@ export default function JobPosting() {
     return p ? bakedHeadFor(p) : null;
   }, [id]);
   const bakeRetired = !!bakedHere && !bakedHere.indexable;
+  // THE "<FIELD> JOBS IN <CITY>" LINK THE BAKE WROTE (get-found round 7): only
+  // the bake knows whether the pair cleared the bar, so the page prints the
+  // link its baked file carries, and none on a navigation inside the app.
+  const bakedCityPair = useMemo(() => {
+    const p = id ? postingPagePath(id) : null;
+    if (!p || typeof document === "undefined") return null;
+    return parsePostingFieldCity(document.getElementById(POSTING_FIELD_CITY_ID)?.textContent ?? null, p);
+  }, [id]);
   const closedAtEmployer = bakedHere?.postingClosed === "employer";
   const bakeLd = useMemo(
     () => (live && job && dated && !bakeRetired ? postingJsonLd(job, description, { site: SITE }) : null),
@@ -362,6 +396,56 @@ export default function JobPosting() {
     postTrackEvent({ testName: "job_page", variant: "posting_view", eventType: "view", metadata: { page: viewedPath } });
   }, [viewedPath]);
 
+  // A tailor press kept across a sign-in runs once the reader is back with the posting loaded (tailorHere, below).
+  const tailorHereRef = useRef<(() => void) | null>(null);
+  const backForTailor = !!(id && session && shown && description);
+  useEffect(() => {
+    if (backForTailor && id && takeTailorHere(id)) tailorHereRef.current?.();
+  }, [backForTailor, id]);
+
+  // BACK FROM "SIGN IN WITH GOOGLE TO KEEP IT ON EVERY DEVICE" (round 3), as
+  // the board does: the résumé this tab held becomes the account's matching
+  // résumé, and the panel reopens on the answer it showed.
+  useEffect(() => {
+    if (!session || !id || !job) return;
+    const back = takeFitReturn();
+    if (!back || back.jobId !== id) return;
+    const text = heldBoardResume();
+    void (async () => {
+      if (text && !(await saveMatchingResume(session.user.id, text))) {
+        toast({ title: t("fitCheck.keepFailedTitle", "Your résumé didn't save to your account"), description: t("fitCheck.keepFailed", "That didn't save. Your résumé is still here for this tab; try again.") });
+      }
+      setFitKnown(back.outcome);
+      setFitOpen(true);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once the session and the posting are both here
+  }, [session, id, job]);
+
+  // THE PAGE ASKS AGAIN ON ITS OWN (Check fit round 9). Walked 2026-12-23: an
+  // HPE posting (Workday) opened from search with no description, and under
+  // Check fit "We don't hold this posting's description: paste it…"; the
+  // description came on the next ask, five seconds later, but only once the
+  // reader pressed Check fit. Now an empty first read is asked again at the
+  // fit panel's moments, the description section says it is loading while
+  // it does, and "paste it" is said only after the last ask came back empty.
+  const [descAsking, setDescAsking] = useState(false);
+  const descAskedFor = useRef<string | null>(null);
+  // Set below, once askDescriptionAgain is defined (after the legacy redirect's early return).
+  const askAgainNow = useRef<() => Promise<string | null>>(async () => null);
+  useEffect(() => {
+    if (!live || described || !id || descAskedFor.current === id) return;
+    descAskedFor.current = id;
+    const forId = id;
+    setDescAsking(true);
+    let done = false;
+    const timers = FIT_DESC_RETRY_MS.map((ms, i) => setTimeout(async () => {
+      if (done) return;
+      const text = await askAgainNow.current();
+      if (done || descAskedFor.current !== forId) return;
+      if (text || i === FIT_DESC_RETRY_MS.length - 1) { done = true; timers.forEach(clearTimeout); setDescAsking(false); }
+    }, ms));
+    return () => { done = true; timers.forEach(clearTimeout); setDescAsking(false); descAskedFor.current = null; };
+  }, [live, described, id]);
   if (legacyId) {
     return legacyTarget
       ? <Navigate to={legacyTarget} replace />
@@ -376,12 +460,89 @@ export default function JobPosting() {
   const companyPossessive = company ? possessive(company) : "";
   // THE SCANNER ALREADY READS A HAND-OFF (Index.tsx, the board's "Check my
   // fit"): this page holds the description, so it hands it over directly.
-  const canScore = live && canHandOff(description);
+  //
+  // CHECK FIT SCORES HERE (2026-12-22). The button opens the fit panel, which
+  // scores this posting against the résumé this browser already holds for the
+  // board (or asks for it once); the scanner hand-off is its "Full report",
+  // and now carries that résumé too.
+  //
+  // A POSTING WITH NO DESCRIPTION GETS CHECK FIT TOO (round 3): the panel
+  // opens on "Open the posting" and a box to paste its description into.
+  const canScore = live && !!job;
+  // ASKED AGAIN, AS THE BOARD DOES (round 8): the employer's system sometimes
+  // answers a detail read with no description and gives it seconds later.
+  // While the fit panel shows its paste box it asks here again
+  // (FIT_DESC_RETRY_MS); a description that comes back is this page's too, and
+  // the panel scores it with no paste.
+  const askDescriptionAgain = async (): Promise<string | null> => {
+    if (!id || boardBudgetRefusal()) return null;
+    const mine = seq.current;
+    try {
+      const res = await invokeJobBoard({ body: { action: "detail", id } });
+      const text = (res.data as { description?: string | null } | null)?.description;
+      if (res.error || typeof text !== "string" || !text.trim()) return null;
+      if (seq.current === mine) setDescription(text);
+      return text;
+    } catch { return null; }
+  };
+  askAgainNow.current = askDescriptionAgain;
   const scoreAgainstThisJob = () => {
-    if (!job || !description) return;
-    if (!writeJdHandoff({ jd: description, title: shown?.title ?? undefined, company: company || undefined, applyUrl: job.applyUrl ?? undefined })) return;
+    if (!job) return;
     postTrackEvent({ testName: "job_page", variant: "score_against_job", eventType: "view", metadata: { page: path } });
+    setFitOpen(true);
+  };
+  const fullReport = (resume: string | null, pasted?: string): boolean => {
+    const jd = pasted || description;
+    if (!job || !jd) return false;
+    if (!writeJdHandoff({ jd, title: shown?.title ?? undefined, company: company || undefined, applyUrl: job.applyUrl ?? undefined, ...(resume ? { resumeText: resume } : {}) })) return false;
     navigate("/resume-checker#upload");
+    return true;
+  };
+  // "Tailor my résumé for this" HERE (round 2): the tailored résumé alone, not
+  // the board's Prepare, which also starts an answers draft. Signed out, the
+  // press waits in this tab through the sign-in and runs when they are back.
+  const tailorHere = async (pasted?: string) => {
+    if (!id || !shown || tailor.loading) return;
+    setFitOpen(false);
+    if (!session) {
+      stashTailorHere(id);
+      navigate(`/auth?next=${encodeURIComponent(path)}`);
+      return;
+    }
+    const resume = await lookupFitResume(session.user.id);
+    if (!resume) {
+      setFitOpen(true);
+      return;
+    }
+    setTailor({ open: true, loading: true, content: null });
+    const r = await tailorResume({ resumeText: resume, title: shown.title, company, description: pasted || description, language: i18n.language, boardPass: heldBoardPass() ?? undefined });
+    if ("error" in r) {
+      toast(await writingToolToast("tailor", r.error, (k, f, v) => t(k, f, v), i18n.language));
+      setTailor({ open: false, loading: false, content: null });
+      return;
+    }
+    setTailor({ open: true, loading: false, content: r.content as unknown as TailoredResumeContent });
+  };
+  tailorHereRef.current = () => void tailorHere();
+  // AN APPLY CLICK ON THIS PAGE IS RECORDED (behaviour plan 2026-12-08). The
+  // page never passed onApply, so the outbound click on the pages search
+  // engines send people to -- the nearest thing we see to helping someone
+  // get a job -- was recorded nowhere. Two records, as the board makes them:
+  // the job-board click beacon (job_board_search_clicks, no search id, since
+  // no search on this site produced the click), and an analytics row. The
+  // row is job_board/posting_apply, a variant the writer admits today; the
+  // plan's job_page/apply_click needs the allowlist change of its step 2.
+  // Fire-and-forget: the link opens the employer's page whatever happens.
+  const recordApply = () => {
+    if (!id) return;
+    void invokeJobBoard({ body: { action: "click", postingId: id, q: "", kind: "apply" } })
+      .catch((e) => console.warn("[JobPosting] click beacon failed:", e));
+    postTrackEvent({
+      testName: "job_board",
+      variant: "posting_apply",
+      eventType: "view",
+      metadata: { page: path, company: company || null, title: (shown?.title ?? "").slice(0, 120) || null },
+    });
   };
   // THE GONE COPY IS FOR "GONE" ONLY. It used to cover every state that was
   // not ready, so a renderer that snapshotted while loading, after a transient
@@ -406,6 +567,20 @@ export default function JobPosting() {
           "This opening is no longer served by the employer's own job board. Search the live board for openings like it.",
         );
 
+  // THE BAKED POSTING STAYS UNTIL THE READ LANDS (PERFORMANCE-5). The first
+  // commit used to be the header, the breadcrumb and a spinner, and that
+  // commit took the baked posting off the screen for the length of the detail
+  // read. While a baked page is still on screen and the read is in flight,
+  // the page draws only an empty, hidden, marked <main> (no header, no footer:
+  // either would be drawn above the baked page; no id: the skip link's target
+  // stays the baked main), so main.tsx keeps the baked nodes; the commit that
+  // brings the answer drops the mark, and they leave in the same task. After
+  // a client-side navigation nothing baked is left and the spinner shows as
+  // before. The head is untouched either way.
+  if (state === "loading" && prerenderedPageShowing()) {
+    return <main hidden {...{ [ROUTE_PENDING_ATTRIBUTE]: "" }} className="min-h-screen" />;
+  }
+
   return (
     <>
       {/* The crawl directive for a gone posting is set on the tag the bake
@@ -428,20 +603,24 @@ export default function JobPosting() {
       <Header />
       <main id="main-content" tabIndex={-1} className="min-h-screen pb-20 pt-24 focus:outline-none">
         <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-          {/* Jobs › {Employer} › {Title}: where this posting sits, each step a link but the last. */}
+          {/* Job board › {Field} jobs › {Title}: where this posting sits, each
+              step a link but the last; the trail the baked page prints and its
+              BreadcrumbList states (get-found round 7), and the one the field
+              and field x city pages print. No employer step: whether its
+              page stays indexable is decided by the bake after the postings. */}
           <nav aria-label={t("listing.page.breadcrumb", "Breadcrumb")} className="mb-6 text-sm">
             <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-muted-foreground">
               <li>
                 <Link to="/jobs" className="text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary">
-                  {t("listing.page.jobs", "Jobs")}
+                  {t("jobsPage.cityLanderCrumbBoard", "Job board")}
                 </Link>
               </li>
-              {live && shown && company && shown.token && (
+              {live && shown && isBoardCategory(shown.category ?? undefined) && (
                 <>
                   <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
                   <li className="min-w-0">
-                    <Link to={profileLink(shown.token).href} rel={profileLink(shown.token).rel} className="break-words text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary">
-                      {company}
+                    <Link to={`/jobs/field/${shown.category}`} className="break-words text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary">
+                      {t("jobsPage.cityLanderCrumbField", { defaultValue: "{{category}} jobs", category: t(`jobsPage.categories.${shown.category}`) })}
                     </Link>
                   </li>
                 </>
@@ -449,7 +628,7 @@ export default function JobPosting() {
               {live && shown?.title && (
                 <>
                   <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
-                  <li className="min-w-0 truncate text-foreground" aria-current="page">{shown.title}</li>
+                  <li className="min-w-0 truncate text-foreground" aria-current="page">{postingTitleText(shown.title)}</li>
                 </>
               )}
             </ol>
@@ -494,6 +673,9 @@ export default function JobPosting() {
               <Button asChild size="sm">
                 <Link to="/jobs">{t("jobPostingPage.goneCta", "Search the live board")}</Link>
               </Button>
+              <Suspense fallback={null}>
+                <PostingAlert job={null} gone page={path} />
+              </Suspense>
             </div>
           )}
 
@@ -509,9 +691,23 @@ export default function JobPosting() {
                 <PostingDetail
                   job={shown}
                   surface="page"
-                  description={{ text: description, state: description ? "loaded" : "unavailable" }}
+                  description={{ text: description, state: description ? "loaded" : descAsking ? "loading" : "unavailable" }}
                   showPayAbsence
+                  onApply={recordApply}
                   onCheckFit={canScore ? scoreAgainstThisJob : undefined}
+                  slots={{
+                    agentHandoff: (
+                      <Suspense fallback={null}>
+                        <PostingAgentHandoff
+                          job={{ id: shown.id, applyUrl: cleanApplyUrl(shown.applyUrl), title: shown.title, company: listingEmployer(shown) }}
+                          source={postingSource(shown)}
+                        />
+                        <div className="mt-3">
+                          <PostingShare id={shown.id} title={seoTitle} />
+                        </div>
+                      </Suspense>
+                    ),
+                  }}
                   sectionsOpen={99}
                   descriptionHeading={
                     <h2 className="mb-3 text-lg font-semibold text-foreground">
@@ -550,6 +746,47 @@ export default function JobPosting() {
                 </p>
               )}
 
+              {/* "MORE <FIELD> JOBS" (CONTENT-N2, SEO audit 2026-11-18b). The
+                  seventeen field pages were linked from about 20 of 1,370
+                  pages, and from no posting page. A live posting whose field
+                  has a field page links it, under the board's own name for
+                  the field; "other" and an unknown field have none, and
+                  link nothing. The page the bake writes gets the same link
+                  from the bake's own half of CONTENT-N2. */}
+              {isBoardCategory(shown.category ?? undefined) && (
+                <p className="mt-4 text-sm" data-field-lander-link="">
+                  <Link
+                    to={`/jobs/field/${shown.category}`}
+                    className="text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary"
+                  >
+                    {t("listing.page.moreFieldJobs", {
+                      defaultValue: "More {{field}} jobs",
+                      field: t(`jobsPage.categories.${shown.category}`),
+                    })}
+                  </Link>
+                  {bakedCityPair && bakedCityPair.field === shown.category && (
+                    <>
+                      {" · "}
+                      <Link
+                        to={bakedCityPair.path}
+                        data-field-city-link=""
+                        className="text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary"
+                      >
+                        {t("jobsPage.cityLanderH1", {
+                          defaultValue: "{{category}} jobs in {{place}}",
+                          category: t(`jobsPage.categories.${shown.category}`),
+                          place: fieldCityPlace(bakedCityPair.metro),
+                        })}
+                      </Link>
+                    </>
+                  )}
+                </p>
+              )}
+
+              <Suspense fallback={null}>
+                <PostingAlert job={shown} page={path} />
+              </Suspense>
+
               {/* ONE LAZY READ, on scroll, of four more roles at this employer —
                   never on a token two hiring systems share or on USAJOBS,
                   where a token-wide list is not one employer's roles. */}
@@ -560,6 +797,29 @@ export default function JobPosting() {
           )}
         </div>
       </main>
+      {canScore && shown && (
+        <FitCheckPanel
+          job={fitOpen ? { id: shown.id, title: shown.title, company } : null}
+          onClose={() => { setFitOpen(false); setFitKnown(null); }}
+          phone={phone}
+          findResume={() => lookupFitResume(session?.user.id ?? null)}
+          onResumeAdded={keepBoardResume}
+          description={(fresh) => (fresh && !canHandOff(description) ? askDescriptionAgain() : description)}
+          noDescription={!canHandOff(description)}
+          postingUrl={cleanApplyUrl(shown.applyUrl)}
+          known={fitKnown}
+          onTailor={(_j, pasted) => void tailorHere(pasted)}
+          signedIn={!!session}
+          onFullReport={(_j, resume, pasted) => fullReport(resume, pasted)}
+          userId={session?.user.id ?? null}
+          addedNote={t("fitCheck.addedPage", "Check fit is now one click on every job.")}
+        />
+      )}
+      {(tailor.open || tailor.content) && (
+        <Suspense fallback={null}>
+          <TailoredResumeModal isOpen={tailor.open} onClose={() => setTailor((s) => ({ ...s, open: false }))} content={tailor.content} isLoading={tailor.loading} />
+        </Suspense>
+      )}
       <Footer />
     </>
   );

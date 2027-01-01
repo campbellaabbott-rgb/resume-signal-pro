@@ -50,6 +50,8 @@ export default function EmailUnsubscribe() {
     ? t("emailUnsubscribe.searchDigest", "Stop the digest emails for this saved search. Your other saved searches are not affected.")
     : target?.list === "market-pulse"
       ? t("emailUnsubscribe.marketPulse", "Stop the monthly market pulse emails to this address.")
+      : target?.list === "job-alert"
+        ? t("jobAlerts.unsubscribe", "Stop this job alert. Any other alerts to this address are not affected.")
       : target?.list === "agent-digest"
         ? t("emailUnsubscribe.agentDigest", "Stop the morning shortlist emails. The apply agent has been retired and applies nowhere; this stops any of its emails still scheduled to this address.")
         : t("emailUnsubscribe.scanReport", "Stop all emails from Resume Booster to this address, including any fix-plan emails still to come.");
@@ -96,6 +98,17 @@ export default function EmailUnsubscribe() {
         )}
         {state === "error" && (
           <p className="text-sm text-destructive">{t("emailUnsubscribe.error", "Could not turn them off right now. Try the button again shortly.")}</p>
+        )}
+
+        {target?.list === "job-alert" && state !== "invalid" && (
+          <p className="mt-5 text-sm text-muted-foreground" data-alert-switch="">
+            {state === "done"
+              ? t("jobAlerts.unsubscribeSwitchDone", "Still looking? You can ask for alerts for a different role.")
+              : t("jobAlerts.unsubscribeSwitch", "Getting the wrong jobs? You can ask for a different role instead.")}{" "}
+            <Link to="/job-alerts" className="text-primary underline underline-offset-2">
+              {t("jobAlerts.unsubscribeSwitchLink", "Choose a role")}
+            </Link>
+          </p>
         )}
 
         <p className="mt-6">

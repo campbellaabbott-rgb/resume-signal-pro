@@ -318,7 +318,7 @@ describe("the owner gates", () => {
 describe("the marks the section reads are the ones the lane ships", () => {
   const src = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
   it("each Account, confirm-page and shard mark is in the source the round publishes", () => {
-    const cards = src("src/components/account/ConnectedAIsCard.tsx") + src("src/components/account/SavedSearchesCard.tsx") + src("src/components/account/NotificationsPanel.tsx");
+    const cards = src("src/components/account/ConnectedAIsCard.tsx") + src("src/components/account/SavedSearchesCard.tsx") + src("src/components/account/SavedSearchNews.tsx") + src("src/components/account/NotificationsPanel.tsx");
     for (const m of ["data-mail-card", "mailStopped", "digest_cadence:", "data-cadence-select", "data-mail-stopped", "mailPrefs.newHeadlineCapped"]) expect(cards, m).toContain(m);
     const page = src("src/pages/MarketPulseConfirm.tsx");
     for (const m of ["pulseConfirm.", "data-next-pulse"]) expect(page, m).toContain(m);

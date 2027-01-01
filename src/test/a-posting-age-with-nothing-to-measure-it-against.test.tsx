@@ -65,11 +65,12 @@
 //     is a live censored observation at t=30 and counts toward the day-14 risk
 //     set. A ten-day-deep record can pass every term of `sufficient` and then
 //     publish a fourteen-day rate "across 10 days of tracking".
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { forgetSessionCurves } from "@/lib/board-curve-memo";
 
 const invoke = vi.fn();
 const rpc = vi.fn();
@@ -107,6 +108,20 @@ const JOBS = RAW.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
 const EXPLORE_RAW = readFileSync(resolve(ROOT, "src/pages/Explore.tsx"), "utf8");
 const EXPLORE = EXPLORE_RAW.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
 const SLOW = { timeout: 4000 } as const;
+
+// THE CLOCK IS PINNED (2026-11-22). The pane counts a posting's age in the
+// reader's own calendar days (listingAge with readerTimeZone(), NB-22; the
+// pane joined the card in fix/1119-account, d07469e1b), and these fixtures
+// date a posting 24 x 24 hours before now. When those hours cross a
+// daylight-saving change, the local calendar holds 23 days for one hour a
+// night: the pre-push suite failed "Posted 24 days ago" at 04:40Z on 22 Nov
+// 2026 (Eastern), with the 1 Nov change inside the 24 days. The page was
+// right; the fixture was not. Noon UTC on 1 Dec 2026: no zone in the US,
+// Europe or the southern hemisphere changes its clock in the 24 days before
+// it, and it is after every fixed date the fixtures carry. The clock still
+// ticks from there (shouldAdvanceTime), so the page's waits run as before.
+const PINNED_NOW = new Date("2026-12-01T12:00:00Z");
+const pinClock = () => vi.useFakeTimers({ toFake: ["Date"], now: PINNED_NOW, shouldAdvanceTime: true });
 
 const daysAgoIso = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
 
@@ -247,7 +262,9 @@ const line = (sentinel: string) =>
     .find((tx) => tx.includes(sentinel)) ?? "";
 
 describe("a posting age with nothing to measure it against", () => {
+  afterEach(() => { vi.useRealTimers(); });
   beforeEach(() => {
+    pinClock();
     invoke.mockReset();
     rpc.mockReset();
     try { sessionStorage.clear(); localStorage.clear(); } catch { /* blocked */ }
@@ -325,7 +342,7 @@ describe("a posting age with nothing to measure it against", () => {
     mount([row({ postedAt: null })]);
     // The panel is genuinely open (this string exists nowhere else on the page)
     // and both lookups have answered, so "absent" is a refusal.
-    await waitFor(() => expect(panelText()).toContain("Check my fit, free"), SLOW);
+    await waitFor(() => expect(panelText()).toContain("Check fit"), SLOW);
     await waitFor(() => expect(rpc.mock.calls.some((c) => c[0] === "get_company_fill_curve")).toBe(true), SLOW);
     const text = panelText();
     expect(text, "an age was invented from something the employer did not state")
@@ -344,8 +361,9 @@ describe("a posting age with nothing to measure it against", () => {
     //     how a rate over four dated closures reached the screen.
     const { unmount } = mount([row()], { company: [curve({ sufficient: false })] });
     await waitFor(() => expect(panelText()).toContain(COMPANY_ANSWERED), SLOW);
-    expect(panelText()).toContain("Posted 24 days ago");
-    expect(panelText(), "the field line is a different statistic and must survive").toContain(FIELD_LINE);
+    // The field curve answers on its own; wait for it before judging the panel.
+    await waitFor(() => expect(panelText()).toContain("Posted 24 days ago"), SLOW);
+    await waitFor(() => expect(panelText(), "the field line is a different statistic and must survive").toContain(FIELD_LINE), SLOW);
     expect(panelText(), "a rate the estimator will not stand behind reached the screen")
       .not.toContain(EMPLOYER_LINE);
     unmount();
@@ -357,7 +375,7 @@ describe("a posting age with nothing to measure it against", () => {
     invoke.mockReset(); rpc.mockReset();
     mount([row()], { company: [curve({ dated_coverage: 0.12 })] });
     await waitFor(() => expect(panelText()).toContain(COMPANY_ANSWERED), SLOW);
-    expect(panelText()).toContain(FIELD_LINE);
+    await waitFor(() => expect(panelText()).toContain(FIELD_LINE), SLOW);
     expect(panelText(), "a duration was published over a record that mostly carries our dates, not theirs")
       .not.toContain(EMPLOYER_LINE);
   });
@@ -383,6 +401,9 @@ describe("a posting age with nothing to measure it against", () => {
     // THE CONVERSE, so a floor set high enough to refuse everything fails here
     // rather than passing as caution.
     invoke.mockReset(); rpc.mockReset();
+    // A fresh tab: the board's hiring-badge memo is the tab's since
+    // 2026-12-24, so the same employer would be drawn from the first answer.
+    forgetSessionCurves();
     mount([row()], { company: [curve({ tracking_days: 63 })] });
     await waitFor(() => expect(panelText()).toContain(EMPLOYER_LINE), SLOW);
   });
@@ -390,7 +411,7 @@ describe("a posting age with nothing to measure it against", () => {
   it("behaviour: a posting that has NOT outlived the employer's pace is not accused of it", async () => {
     const { unmount } = mount([row({ postedAt: daysAgoIso(3) })]);
     await waitFor(() => expect(panelText()).toContain(COMPANY_ANSWERED), SLOW);
-    expect(panelText()).toContain("Posted 3 days ago");
+    await waitFor(() => expect(panelText()).toContain("Posted 3 days ago"), SLOW);
     expect(panelText()).not.toContain(EMPLOYER_LINE);
     unmount();
 
@@ -400,7 +421,7 @@ describe("a posting age with nothing to measure it against", () => {
     invoke.mockReset(); rpc.mockReset();
     mount([row({ postedAt: daysAgoIso(14) })]);
     await waitFor(() => expect(panelText()).toContain(COMPANY_ANSWERED), SLOW);
-    expect(panelText()).toContain("Posted 14 days ago");
+    await waitFor(() => expect(panelText()).toContain("Posted 14 days ago"), SLOW);
     expect(panelText(), "a posting AT the horizon has not outlived it").not.toContain(EMPLOYER_LINE);
   });
 
@@ -529,7 +550,7 @@ describe("a posting age with nothing to measure it against", () => {
     // over dead code because the spelling it pinned lived in prose, so the
     // property is pinned in CODE as well: the cohort is what reaches the copy.
     expect(JOBS, "the basis sentence must interpolate the cohort, not the survivors")
-      .toMatch(/n: employer!\.dated_n/);
+      .toMatch(/n: fmtCount\(employer!\.dated_n\)/);
     const offenders = JOBS.split("\n").filter((l) => l.includes("n_at_risk_14") && l.includes('t("jobsPage'));
     expect(offenders, `n_at_risk_14 reached copy: ${offenders.join(" | ")}`).toEqual([]);
   });

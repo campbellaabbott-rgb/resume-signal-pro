@@ -50,7 +50,8 @@ beforeAll(async () => {
 const RESUME = "Registered nurse with eight years in acute care, ICU and emergency triage. ".repeat(3);
 const fitBatch = (headers: Record<string, string>) => jobFit(new Request("https://h.supabase.co/functions/v1/job-fit", {
   method: "POST", headers: { "content-type": "application/json", ...headers },
-  body: JSON.stringify({ action: "fit-batch", resumeText: RESUME, ids: ["j1"] }),
+  // The board's ranking (`rank: true`): a reader's own one-posting click has its own row since Check fit round 6 (fit-1223-r6).
+  body: JSON.stringify({ action: "fit-batch", resumeText: RESUME, ids: ["j1"], rank: true }),
 }));
 const appCheck = (headers: Record<string, string>) => appFit(new Request("https://h.supabase.co/functions/v1/application-fit", {
   method: "POST", headers: { "content-type": "application/json", ...headers },

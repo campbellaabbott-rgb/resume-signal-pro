@@ -3,7 +3,15 @@
  * the address on mount, so the hero's form and its try chips are plain /jobs
  * links. "Remote" typed as the place, in English or in the reader's own word
  * for it, is the work mode, not a town called Remote.
+ *
+ * THE CHIPS ARE NOT FOLLOWED (SEO audit 2026-12-06, upgrade 5): every
+ * /jobs?q= and /jobs?mode= address serves /jobs with canonical /jobs, so the
+ * homepage, the site's strongest page, spent its chip links on copies of one
+ * page. They keep taking a person to the search they clicked, and carry
+ * TRY_CHIP_REL so a crawler spends nothing on them; the field pages are
+ * linked from the footer instead.
  */
+export const TRY_CHIP_REL = "nofollow";
 export const TRY_CHIPS: ReadonlyArray<{ key: string; to: string; optional?: boolean }> = [
   { key: "nurse", to: "/jobs?q=nurse" },
   { key: "dataAnalyst", to: "/jobs?q=data+analyst" },

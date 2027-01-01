@@ -37,6 +37,8 @@
  */
 
 /** The tracker row's shape, as much of it as this needs. */
+import { interviewDayMs } from "@/lib/interview-time";
+
 export type TrackedApplication = {
   id: string;
   company: string;
@@ -72,6 +74,9 @@ export type InterviewSignal = {
 
 const DAY = 86_400_000;
 
+/** Stages where a saved interview date is history: the date stays on the row for its record, and is never announced as coming up. */
+export const INTERVIEW_OFF: ReadonlySet<string> = new Set(["rejected", "no_response"]);
+
 /**
  * A date, or null. Rejects anything unparseable rather than yielding NaN into
  * arithmetic, where it would silently become 0 days and read as "today".
@@ -89,7 +94,8 @@ const at = (iso: string | null | undefined): number | null => {
  * rounding absorbs a daylight-saving hour. NaN for an unreadable date.
  */
 export function calendarDaysUntil(iso: string, now: number | Date = Date.now()): number {
-  const day = Date.parse(String(iso).slice(0, 10) + "T00:00:00");
+  // A value with a time of day (round 11) is read on its day in the viewer's zone.
+  const day = interviewDayMs(iso);
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
   return Math.round((day - today.getTime()) / DAY);

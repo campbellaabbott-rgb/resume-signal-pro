@@ -39,7 +39,8 @@ const ROUND_KEYS = [
   "oauthConsent.grant",
   // account
   "accountPage.notifSummaryEmails", "accountPage.notifBlurbCadence", "accountPage.notifToggleDaily", "accountPage.notifDaily",
-  "accountPage.ssBellOffAriaDaily", "accountPage.ssBellOnAriaDaily", "accountPage.ssBellOnTitleDaily", "accountPage.ssBellOffTitleDaily",
+  // ssBellOffAriaDaily / ssBellOnAriaDaily were pruned in account round 12: the switch has one fixed name since round 11.
+  "accountPage.ssBellOnTitleDaily", "accountPage.ssBellOffTitleDaily",
   "accountPage.ssFootnoteACadence", "accountPage.ssFootnoteBCadence", "accountPage.acAiUnavailable", "accountPage.acSavedNoLetter",
   "proPlan.linkPendingNoSecondPlan", "proPlan.toast.linkPendingTitle", "proPlan.toast.linkPendingBody", "pulseConfirm.bodyCurated",
   // pages

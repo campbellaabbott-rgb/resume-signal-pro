@@ -112,5 +112,7 @@ check("U8","S13-117 a shared board name is watched as boards named it",[
   ["English: the saved toast",/"watchSavedBoards":"Watching boards named “\{\{token\}\}”"/,N]]);
 check("U9","S12-016 the hiring badges are asked for a screen at a time and kept across the board pages it remounts for",[
   ["the curve is read one chunk at a time",R("for\\(const (@) of @\\(@\\)\\)\\{const\\{data:@,error:@\\}=await @\\.rpc\\(\"get_company_fill_curve\",\\{p_tokens:\\1\\}\\)")],
-  ["the route wrapper hands each board instance its memo",R("\\{boardId:@\\.current\\.id,curveMemo:@\\.current\\}")]]);
+  // Since the load-time round (2026-12-24) the memo is the tab memo (a module
+  // constant), not a ref on the route wrapper: either outlives each board.
+  ["the route wrapper hands each board instance a memo that outlives it",R("\\{boardId:@\\.current\\.id,curveMemo:@(?:\\.current)?\\}")]]);
 ' /tmp/vd_99zzzz_jobs.js /tmp/vd_99zzzz_ns.js "$VDZ4_JOBS" "$VDZ4_NS"

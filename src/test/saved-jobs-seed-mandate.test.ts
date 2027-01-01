@@ -21,25 +21,11 @@ const account = readFileSync(resolve(__dirname, "../pages/Account.tsx"), "utf8")
 const panel = readFileSync(resolve(__dirname, "../components/account/MorningQueuePanel.tsx"), "utf8");
 
 describe("the link on the saved list", () => {
-  it("is built from SAVED rows only", () => {
-    // An applied row is done; offering the agent for it is an offer to repeat
-    // work, and the duplicate guard would refuse the result anyway.
-    expect(account).toMatch(/a\.status === "saved" && a\.role\?\.trim\(\)/);
-  });
-
-  it("needs at least two roles — one row cannot support 'jobs like these'", () => {
-    expect(account).toMatch(/savedRoles\.length >= 2/);
-  });
-
-  it("sanitises each title through toMandateField before it touches a URL", () => {
-    // Titles flow into a PostgREST or() downstream, where a comma is a
-    // separator. The same character rule the CV proposal enforces.
-    expect(account).toMatch(/\.map\(\(a\) => toMandateField\(\[a\.role as string\]\)\)/);
-    expect(account).toMatch(/encodeURIComponent\(savedRoles\.join\("\|"\)\)/);
-  });
-
-  it("routes to the agent page", () => {
-    expect(account).toMatch(/to=\{`\/agent\?seedTitles=/);
+  // Acct round 8 (U9): the link only ever rendered while the agent was on, and
+  // it left /account with the rest of the retired agent. The panel's side of
+  // the handshake (below) still guards a ?seedTitles link anyone follows.
+  it("is gone from the account", () => {
+    expect(account).not.toContain("seedTitles");
   });
 });
 

@@ -43,7 +43,7 @@
       "newTab": "(bubukas sa bagong tab)",
       "applyCaption": "Bubukas sa {{system}}, sa bagong tab.",
       "applyCaptionPlain": "Bubuksan ang sariling site ng employer, sa bagong tab.",
-      "checkFit": "I-check ang fit ko, libre",
+      "checkFit": "I-check ang fit",
       "checkFitCaption": "Ikinukumpara ang iyong résumé sa sariling paglalarawan ng posting na ito."
     },
     "facts": {
@@ -98,12 +98,19 @@
     },
     "page": {
       "breadcrumb": "Breadcrumb",
-      "jobs": "Mga trabaho"
+      "jobs": "Mga trabaho",
+      "moreFieldJobs": "Iba pang trabaho sa {{field}}"
     },
     "more": {
       "heading": "Iba pang trabaho sa {{employer}}",
       "seeAll": "Tingnan ang bawat bukas na trabaho sa {{employer}}",
       "loading": "Nilo-load ang iba pang trabaho…"
-    }
+    },
+    "otherFields": "Iba pang larangan",
+    "bakedPostings": {
+      "title": "Mga trabahong may sariling pahina"
+    },
+    "fitNoDescriptionSite": "Hindi ibinabahagi ng site ng {{company}} ang buong paglalarawan. I-paste ito mula sa posting para maiskor, o mag-apply doon.",
+    "fitTheEmployer": "employer"
   }
 }

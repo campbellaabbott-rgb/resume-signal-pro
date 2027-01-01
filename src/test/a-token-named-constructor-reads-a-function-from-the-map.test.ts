@@ -246,7 +246,7 @@ describe("the deep cursor round-trips a token named 'constructor' through the me
   it("index.ts reads the cursor through the bridge and writes it back through the bridge", () => {
     const idx = stripped(readFileSync(resolve(DIR, "index.ts"), "utf8"));
     expect(idx).toMatch(/const deepCursors: Map<string, number> = tokenMapFromRecord\(deepCursorRow\);/);
-    expect(idx).toMatch(/deepCursors\.get\(s\.token\) \?\? 0\)/);
+    expect(idx).toMatch(/deepCursors\.get\(s\.token\) \?\? 0[,)]/);
     expect(idx).toMatch(/deepCursors\.set\(s\.token, r\.nextOffset\); deepCursorsDirty = true;/);
     expect(idx).toMatch(/deepCursors\.delete\(s\.token\); deepCursorsDirty = true;/);
     expect(idx).toMatch(/k: "deep_cursor", v: \{ \.\.\.tokenMapToRecord\(deepCursors\),/);

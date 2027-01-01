@@ -1,5 +1,6 @@
 {
   "siteShell": {
+    "skipToMain": "Lumaktaw sa pangunahing nilalaman",
     "crashHome": "Pumunta sa homepage",
     "newVersion": {
       "loading": "Nilo-load ang bagong bersyon…",
@@ -24,6 +25,28 @@
       "errors": "Log ng mga error",
       "healthCheck": "Pagsusuri ng sistema",
       "scanMetrics": "Mga sukatan ng scan"
+    },
+    "share": {
+      "group": "Ibahagi ang pahinang ito",
+      "copy": "Kopyahin ang link",
+      "copied": "Nakopya",
+      "copiedSaid": "Nakopya ang link",
+      "native": "Ibahagi…",
+      "failed": "Hindi makopya ang link. Naka-select ito sa kahon sa ibaba: kopyahin ito mula roon.",
+      "manualLabel": "Link sa pahinang ito",
+      "failedShort": "Hindi makopya ang link",
+      "email": "I-email",
+      "emailHint": "(bubuksan ang iyong email app)",
+      "emailBody": "Nakita ko ito sa Resume Booster at naisip kita:",
+      "emailBodyPosting": "Nakita ko ang trabahong ito sa Resume Booster at naisip kita:"
+    },
+    "alert": {
+      "labelRemoteUs": "mga remote na trabaho sa US",
+      "labelRemote": "mga remote na trabaho",
+      "labelFieldIn": "mga trabaho sa {{field}} sa {{place}}",
+      "labelIn": "mga trabaho sa {{place}}",
+      "nameRole": "Kumuha ng libreng email alert para sa trabahong pipiliin mo",
+      "poolCut": "Binabantayan ng alert na ito ang unang 12 sa {{n}} job board ng employer na ito."
     }
   }
 }

@@ -28,8 +28,8 @@
  *   - every POST is job-board status or list with the probe header, or the
  *     anon get_company_fill_curve read, and the publishable key is never
  *     printed;
- *   - the section's keys are the catalogue's: 44,499 is JOB_SOURCES.length,
- *     its retired keys are absent and their tokens carried by no vendor, its
+ *   - the section's keys are the catalogue's: 44,499 is the size .102
+ *     shipped (board .103's prune shrank JOB_SOURCES after it), its retired keys are absent and their tokens carried by no vendor, its
  *     kept, labelled and repointed keys present.
  */
 import { afterAll, describe, expect, it, vi } from "vitest";
@@ -38,7 +38,19 @@ import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { JOB_SOURCES } from "../../supabase/functions/job-board/sources";
+import { LEFT_104, M104 } from "./helpers/board-104-manifest";
+import { M112 } from "./helpers/board-112-more";
+import { M115 } from "./helpers/board-115-more";
+import { M119 } from "./helpers/board-116-more";
+import { M121 } from "./helpers/board-1229-free";
+import { M111 } from "./helpers/board-111-demand";
 import { NAMES_PER_CALL } from "../../supabase/functions/job-board/company-names";
+import { APPENDED_122 } from "./board-1230/as121";
+import { APPENDED_123, PRUNED_123 } from "./board-1230/as122";
+import { APPENDED_124 } from "./board-1230/as123";
+import { APPENDED_125 } from "./board-1230/as124";
+import { APPENDED_127 } from "./board-1230/as126";
+import { APPENDED_128 } from "./board-1230/as127";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -250,8 +262,12 @@ describe("the section's keys are the catalogue's", () => {
     expect(SERVED.filter((k) => !keys.has(k))).toEqual([]);
   });
 
-  it("its high-water is the catalogue's size", () => {
-    expect(/const CATALOGUE=(\d+),/.exec(SECTION)?.[1]).toBe(String(JOB_SOURCES.length));
+  it("its high-water is the size .102 shipped, which board .103's prune shrank and row A grew, and board .104's manifest moved: a build after .102 is section 49's to judge", () => {
+    const f103 = JSON.parse(readFileSync(resolve(ROOT, "src/test/fixtures/board-103-catalogue-2026-11-17.json"), "utf8")) as { catalogue: { before: number; after: number } };
+    const rowA = JSON.parse(readFileSync(resolve(ROOT, "src/test/fixtures/board-103-row-a-2026-11-17.json"), "utf8")) as { added: unknown[] };
+    expect(/const CATALOGUE=(\d+),/.exec(SECTION)?.[1]).toBe(String(f103.catalogue.before));
+    expect(f103.catalogue.after + rowA.added.length).toBe(M104.base.catalogSize);
+    expect(M104.base.catalogSize + M104.appended.length - LEFT_104.length + M111.appended.length + M112.appended.length + M115.appended.length + M119.appended.length + M121.appended.length + APPENDED_122.length + APPENDED_123.length - PRUNED_123.length + APPENDED_124.length + APPENDED_125.length + APPENDED_127.length + APPENDED_128.length).toBe(JOB_SOURCES.length); // .111, .113, .115, .119, .121, .122, .123, .124, .125 and .127 append after .104 (helpers/board-111-demand.ts, board-112-more.ts); .123 also prunes eleven
   });
 });
 

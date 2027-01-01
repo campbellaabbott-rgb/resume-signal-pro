@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1493-export-function-overridefor-token-string
+// Rationale: docs/job-board-index-notes.md#n1493
 
 /** The override the trigger would write for this token, or null. */
 export function overrideFor(token: string, table: ReadonlyMap<string, string>): string | null {
@@ -27,12 +27,7 @@ export function overrideTable(rows: ReadonlyArray<{ slug?: unknown; display_name
   return out;
 }
 
-/**
- * S12-015, S12-084: WHERE THE LANE RESUMES. name_sync_progress holds the last
- * token a hop finished (`after`, in sorted order) and the tokens whose rename
- * failed (`retry`). A hop of the same NAME_SYNC_VERSION takes the retries
- * first, then every token after `after`; any other version starts over.
- */
+// Rationale: docs/job-board-index-notes.md#n2068
 export type NameSyncProgress = { version: number; after: string; retry: string[]; at?: string };
 export function nameSyncQueue(tokens: readonly string[], prior: NameSyncProgress | null | undefined, version: number): { tokens: string[]; retry: Set<string>; resumeAfter: string } {
   const sorted = [...new Set(tokens)].sort();

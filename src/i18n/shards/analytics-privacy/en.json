@@ -1,0 +1,20 @@
+{
+  "analyticsPrivacy": {
+    "banner": {
+      "title": "May we keep an analytics id in this browser?",
+      "body": "We count which pages, buttons and searches are used without storing anything in your browser. If you allow it, we also keep an anonymous visitor id here so we can tell when you come back. The site works the same either way."
+    },
+    "section": {
+      "heading": "What we record when you use the site",
+      "what": "We record how the site is used: the pages you open and how long you stay, what you click or tap, the searches you run on the job board (the words, the place, every filter, and which results you see and open), the Check fits you run and their scores, the jobs you save and apply to, the stages you set in your tracker, errors and slow pages, and where your visit came from (the site that linked you, a campaign tag or the email you clicked). For a form field we record only its name and whether it was filled in, never what you typed, except in search and filter boxes, where we record the words you searched.",
+      "never": "We never record passwords, payment details, work authorisation answers, or the text you type into any other field.",
+      "device": "With each event we record your device type, browser, operating system and an approximate country, and, where an identifier may be stored, your language, time zone and screen size.",
+      "ids": "Outside the EU/EEA, the UK and Switzerland, we keep an anonymous visitor id in this browser from your first visit, so we can tell when you come back. In the EU/EEA, the UK and Switzerland, we store nothing in your browser for this unless you choose Allow in the banner; until then each tab is counted on its own, with an id held only in that tab's memory and forgotten when you close it. We work out which applies from your network address and your browser's time zone; if we cannot tell, we treat you as being in the EU.",
+      "signin": "When you sign in, your events are joined to your account, including signed-out events from earlier in the same visit, never from an earlier visit. A visit is one browser tab, and it ends after 30 minutes without activity or when the tab is closed. On a shared computer: if someone used a tab without signing in and you sign in on that same tab within 30 minutes, their events from that visit are joined to your account too. Closing the tab ends the visit.",
+      "why": "Why: to understand which parts of the site help people find and get jobs, to fix what breaks, and to improve search and matching. In the EU/EEA, the UK and Switzerland, counting without a stored identifier rests on our legitimate interest in running and improving the service; you can object at any time by writing to us (see Contact), and we will stop recording your visits. Storing an identifier there rests on your consent, which you can withdraw with the analytics choice below.",
+      "sell": "We do not sell or share this data, and we do not use it for advertising. It is kept in our own database, hosted by Supabase, and is never sent to an analytics company.",
+      "who": "Who can see it: only the site's owner, through a password-protected dashboard.",
+      "keep": "How long: event records are kept until you delete your account or ask us to erase them. The per-network counter we use to limit abuse is deleted after two days."
+    }
+  }
+}

@@ -62,7 +62,21 @@ describe("a deploy that strips the reasoning", () => {
       `job-board/index.ts carries ${commentLines} comment lines. A tool that rewrites ` +
         `this file without them takes the contracts the guard suite pins with it — ` +
         `restore from the last commit that has them rather than re-deriving the rules.`,
-    ).toBeGreaterThan(2_000);
+    ).toBeGreaterThan(1_500);
+  });
+
+  it("keeps the reasoning the size trim moved out, one resolvable note per pointer", () => {
+    // 2026-12-12: the upload-cap trim (scripts/trim-job-board-comments.mjs)
+    // moves long comments to docs/job-board-index-notes.md and leaves a
+    // "Rationale:" pointer behind. That is a move, not a strip: every pointer
+    // must land on a note heading, and the moved prose must still be there.
+    const NOTES = readFileSync(resolve(__dirname, "../../docs/job-board-index-notes.md"), "utf8");
+    const heads = new Set([...NOTES.matchAll(/^## (n\d+)-/gm)].map((m) => m[1]));
+    const ptrs = [...FN.matchAll(/Rationale: docs\/job-board-index-notes\.md#(n\d+)/g)].map((m) => m[1]);
+    expect(ptrs.length, "the trim leaves a pointer for each moved comment").toBeGreaterThan(900);
+    const dangling = ptrs.filter((p) => !heads.has(p));
+    expect(dangling, "a pointer whose note is gone is reasoning stripped by another name").toEqual([]);
+    expect(commentLinesPlusNotes(FN, NOTES)).toBeGreaterThan(2_000);
   });
 
   it("keeps the file readable as source, not as a minified artifact", () => {
@@ -72,3 +86,9 @@ describe("a deploy that strips the reasoning", () => {
     expect(blankLines, "no blank lines at all is a machine's formatting, not a person's").toBeGreaterThan(20);
   });
 });
+
+function commentLinesPlusNotes(fn: string, notes: string): number {
+  const inFn = fn.split("\n").filter((l) => /^\s*(\/\/|\/\*|\*)/.test(l)).length;
+  const inNotes = notes.split("\n").filter((l) => l.trim() !== "" && !l.startsWith("#")).length;
+  return inFn + inNotes;
+}

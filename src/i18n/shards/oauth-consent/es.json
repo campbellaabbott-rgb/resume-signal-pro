@@ -1,0 +1,8 @@
+{
+  "oauthConsentPage": {
+    "readNoReason": "puede que la solicitud haya caducado. Vuelve a empezar desde el botón Conectar del chat.",
+    "decideRefused": "El servidor de inicio de sesión no aceptó tu respuesta, así que no se conectó nada. Puede que la solicitud haya caducado: vuelve a empezar desde el botón Conectar del chat.",
+    "decideNoWayBack": "Tu respuesta se envió, pero el servidor de inicio de sesión no indicó cómo volver al chat. Vuelve al chat e inicia la conexión de nuevo.",
+    "decideUnreached": "Tu respuesta no llegó al servidor de inicio de sesión, así que no se conectó nada. Revisa tu conexión y pulsa Permitir o Denegar otra vez."
+  }
+}

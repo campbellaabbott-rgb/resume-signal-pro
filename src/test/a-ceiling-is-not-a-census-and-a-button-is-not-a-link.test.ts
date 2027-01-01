@@ -157,7 +157,9 @@ describe("every job on the board has an address", () => {
   const BOARD_CARD = JOBS_CODE.slice(JOBS_CODE.indexOf("<JobCard"), JOBS_CODE.indexOf("/>", JOBS_CODE.indexOf("liProps={{", JOBS_CODE.indexOf("<JobCard"))));
 
   it("the card title is an anchor to that href, not a bare button", () => {
-    expect(BOARD_CARD, "the board hands the card its posting address").toMatch(/href=\{jobDetailHref\(job\.id\)\}/);
+    // CRAWL-1 (2026-12-05): the address is the written page when the bake wrote one, else ?job= with nofollow.
+    expect(BOARD_CARD, "the board hands the card its posting address").toMatch(/href=\{boardCardLink\(job\.id, bakedPath\)\.href\}/);
+    expect(BOARD_CARD, "and says nofollow when that address is not a page").toMatch(/hrefRel=\{boardCardLink\(job\.id, bakedPath\)\.rel\}/);
     expect(BOARD_CARD, "and its open handler").toMatch(/onOpen=\{\(\) => \{ void openDetail\(job\); \}\}/);
     expect(CARD_CODE).toMatch(/<Link\s+to=\{href\}\s+onClick=\{open\}/);
     // No second control opens the posting, or the card grows a second tab stop.

@@ -74,7 +74,11 @@ describe("the account's purchases", () => {
   it("names what does show up when there is nothing yet", () => {
     mount({ credits: 0, purchases: [], passes: [], mailboxProven: true });
     expect(screen.getByText(en.accountPage.purchasesEmpty)).toBeTruthy();
-    expect(en.accountPage.purchasesEmpty).toMatch(/Agent Pass/);
+    // The Agent Pass is no longer sold, so the empty state names only what a
+    // purchase today is (copy audit 2026-12-27); a pass bought earlier still
+    // lists as its own row above.
+    expect(en.accountPage.purchasesEmpty).not.toMatch(/Agent Pass/);
+    expect(en.accountPage.purchasesEmpty).toMatch(/with this email/);
   });
 });
 

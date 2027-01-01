@@ -1,0 +1,663 @@
+{
+  "search_jobs": {
+    "arguments": {
+      "query": "machine learning engineer",
+      "remote": true,
+      "maxAgeDays": 7
+    },
+    "withKey": false,
+    "isError": false,
+    "answer": {
+      "jobs": [
+        {
+          "id": "greenhouse:examplelabs:7012345",
+          "title": "Machine Learning Engineer",
+          "company": "Example Labs",
+          "location": "Remote (US)",
+          "country": "US",
+          "workMode": "remote",
+          "employmentType": "full_time",
+          "salary": "$150,000 - $185,000 per year",
+          "postedAt": "2026-12-22T09:00:00Z",
+          "applyUrl": "https://job-boards.greenhouse.io/examplelabs/jobs/7012345",
+          "salaryMinAnnual": 150000,
+          "salaryMaxAnnual": 185000,
+          "salaryPeriod": "year",
+          "salaryCurrency": "USD",
+          "experienceBand": "mid",
+          "minYears": 3,
+          "department": "Applied ML",
+          "applyForm": true,
+          "siteUrl": "https://resumebooster.work/jobs?job=greenhouse%3Aexamplelabs%3A7012345&utm_source=mcp&utm_medium=connector&utm_content=other"
+        }
+      ],
+      "unkeyed": {
+        "callsLeftToday": 88,
+        "ipCap": 100,
+        "allowance": "connection",
+        "partition": "other",
+        "partitionLeftToday": 3160,
+        "partitionCap": 4000,
+        "globalLeftToday": 14880,
+        "globalCap": 20000,
+        "resetsInSeconds": 43200,
+        "note": "keyless: 88 of 100 lookups left today for this connection; resets at midnight UTC; a free key gives 1,000 (https://resumebooster.work/data-api)"
+      }
+    }
+  },
+  "get_job": {
+    "arguments": {
+      "id": "greenhouse:examplelabs:7012345"
+    },
+    "withKey": false,
+    "isError": false,
+    "answer": {
+      "id": "greenhouse:examplelabs:7012345",
+      "title": "Machine Learning Engineer",
+      "company": "Example Labs",
+      "location": "Remote (US)",
+      "country": "US",
+      "workMode": "remote",
+      "employmentType": "full_time",
+      "salary": "$150,000 - $185,000 per year",
+      "postedAt": "2026-12-22T09:00:00Z",
+      "applyUrl": "https://job-boards.greenhouse.io/examplelabs/jobs/7012345",
+      "salaryMinAnnual": 150000,
+      "salaryMaxAnnual": 185000,
+      "salaryPeriod": "year",
+      "salaryCurrency": "USD",
+      "experienceBand": "mid",
+      "minYears": 3,
+      "department": "Applied ML",
+      "recheckedAt": "2026-12-27T11:30:00Z",
+      "applyForm": true,
+      "siteUrl": "https://resumebooster.work/jobs?job=greenhouse%3Aexamplelabs%3A7012345&utm_source=mcp&utm_medium=connector&utm_content=other",
+      "description": "Example Labs is hiring a Machine Learning Engineer to build and run ranking models.\n\nWhat you will do: train and evaluate models in Python and PyTorch, ship them behind an API, and monitor them in production.\n\nWhat we look for: 3+ years of machine learning engineering, Python, PyTorch, SQL, experience with AWS or GCP, and clear writing.\n\nHow to apply: apply on our careers page with your CV; there is no cover letter.",
+      "unkeyed": {
+        "callsLeftToday": 88,
+        "ipCap": 100,
+        "allowance": "connection",
+        "partition": "other",
+        "partitionLeftToday": 3160,
+        "partitionCap": 4000,
+        "globalLeftToday": 14880,
+        "globalCap": 20000,
+        "resetsInSeconds": 43200,
+        "note": "keyless: 88 of 100 lookups left today for this connection; resets at midnight UTC; a free key gives 1,000 (https://resumebooster.work/data-api)"
+      }
+    }
+  },
+  "get_jobs": {
+    "arguments": {
+      "ids": [
+        "greenhouse:examplelabs:7012345",
+        "lever:examplehealth:3f0c2a91-7d1e-4b5a-9c31-0a2b4c6d8e10"
+      ]
+    },
+    "withKey": false,
+    "isError": false,
+    "answer": {
+      "requested": 2,
+      "returned": 2,
+      "jobs": [
+        {
+          "id": "greenhouse:examplelabs:7012345",
+          "title": "Machine Learning Engineer",
+          "company": "Example Labs",
+          "location": "Remote (US)",
+          "country": "US",
+          "workMode": "remote",
+          "employmentType": "full_time",
+          "salary": "$150,000 - $185,000 per year",
+          "postedAt": "2026-12-22T09:00:00Z",
+          "applyUrl": "https://job-boards.greenhouse.io/examplelabs/jobs/7012345",
+          "salaryMinAnnual": 150000,
+          "salaryMaxAnnual": 185000,
+          "salaryPeriod": "year",
+          "salaryCurrency": "USD",
+          "experienceBand": "mid",
+          "minYears": 3,
+          "department": "Applied ML",
+          "recheckedAt": "2026-12-27T11:30:00Z",
+          "applyForm": true,
+          "siteUrl": "https://resumebooster.work/jobs?job=greenhouse%3Aexamplelabs%3A7012345&utm_source=mcp&utm_medium=connector&utm_content=other",
+          "description": "Example Labs is hiring a Machine Learning Engineer to build and run ranking models.\n\nWhat you will do: train and evaluate models in Python and PyTorch, ship them behind an API, and monitor them in production.\n\nWhat we look for: 3+ years of machine learning engineering, Python, PyTorch, SQL, experience with AWS or GCP, and clear writing.\n\nHow to apply: apply on our careers page with your CV; there is no cover letter."
+        },
+        {
+          "id": "lever:examplehealth:3f0c2a91-7d1e-4b5a-9c31-0a2b4c6d8e10",
+          "title": "Senior Machine Learning Engineer, Clinical NLP",
+          "company": "Example Health",
+          "location": "Remote (US or Canada)",
+          "country": "US",
+          "workMode": "remote",
+          "employmentType": "full_time",
+          "postedAt": "2026-12-24T15:00:00Z",
+          "applyUrl": "https://jobs.lever.co/examplehealth/3f0c2a91-7d1e-4b5a-9c31-0a2b4c6d8e10",
+          "experienceBand": "senior",
+          "minYears": 5,
+          "department": "Data Science",
+          "recheckedAt": "2026-12-27T11:30:00Z",
+          "applyForm": true,
+          "siteUrl": "https://resumebooster.work/jobs?job=lever%3Aexamplehealth%3A3f0c2a91-7d1e-4b5a-9c31-0a2b4c6d8e10&utm_source=mcp&utm_medium=connector&utm_content=other",
+          "description": "Example Labs is hiring a Machine Learning Engineer to build and run ranking models.\n\nWhat you will do: train and evaluate models in Python and PyTorch, ship them behind an API, and monitor them in production.\n\nWhat we look for: 3+ years of machine learning engineering, Python, PyTorch, SQL, experience with AWS or GCP, and clear writing.\n\nHow to apply: apply on our careers page with your CV; there is no cover letter."
+        }
+      ],
+      "unavailable": [],
+      "unkeyed": {
+        "callsLeftToday": 88,
+        "ipCap": 100,
+        "allowance": "connection",
+        "partition": "other",
+        "partitionLeftToday": 3160,
+        "partitionCap": 4000,
+        "globalLeftToday": 14880,
+        "globalCap": 20000,
+        "resetsInSeconds": 43200,
+        "note": "keyless: 88 of 100 lookups left today for this connection; resets at midnight UTC; a free key gives 1,000 (https://resumebooster.work/data-api)"
+      }
+    }
+  },
+  "check_jobs_open": {
+    "arguments": {
+      "ids": [
+        "greenhouse:examplelabs:7012345",
+        "lever:examplehealth:3f0c2a91-7d1e-4b5a-9c31-0a2b4c6d8e10",
+        "ashby:exampleworks:5b9e1c02-0000-4000-8000-000000000001"
+      ]
+    },
+    "withKey": false,
+    "isError": false,
+    "answer": {
+      "open": {
+        "greenhouse:examplelabs:7012345": true,
+        "lever:examplehealth:3f0c2a91-7d1e-4b5a-9c31-0a2b4c6d8e10": true,
+        "ashby:exampleworks:5b9e1c02-0000-4000-8000-000000000001": false
+      },
+      "closed": [
+        "ashby:exampleworks:5b9e1c02-0000-4000-8000-000000000001"
+      ],
+      "checked": 3,
+      "openCount": 2,
+      "closedCount": 1,
+      "closedNote": "Not open on the board now: closed, past the board's 30-day window, or never carried.",
+      "basis": "Open means the board still holds a row for this posting and it passes the test get_job applies to a row: its employer's feed listed it at the last refresh and it is inside the board's 30-day freshness cap. A posting inside the removal grace window (the feed stopped listing it and the board has not yet removed it) or past the cap reads closed here, as get_job declines it. It is not a live probe of the employer's site at this instant; get_job on a single id is the closer look.",
+      "unkeyed": {
+        "callsLeftToday": 88,
+        "ipCap": 100,
+        "allowance": "connection",
+        "partition": "other",
+        "partitionLeftToday": 3160,
+        "partitionCap": 4000,
+        "globalLeftToday": 14880,
+        "globalCap": 20000,
+        "resetsInSeconds": 43200,
+        "note": "keyless: 88 of 100 lookups left today for this connection; resets at midnight UTC; a free key gives 1,000 (https://resumebooster.work/data-api)"
+      }
+    }
+  },
+  "apply_myself": {
+    "arguments": {
+      "id": "greenhouse:examplelabs:7012345"
+    },
+    "withKey": false,
+    "isError": false,
+    "answer": {
+      "title": "Machine Learning Engineer",
+      "company": "Example Labs",
+      "location": "Remote (US)",
+      "pay": "$150,000 - $185,000 per year",
+      "postedAt": "2026-12-22T09:00:00Z",
+      "applyUrl": "https://job-boards.greenhouse.io/examplelabs/jobs/7012345",
+      "siteUrl": "https://resumebooster.work/jobs?job=greenhouse%3Aexamplelabs%3A7012345&utm_source=mcp&utm_medium=connector&utm_content=other&utm_campaign=apply",
+      "jobId": "greenhouse:examplelabs:7012345",
+      "state": "open",
+      "form": {
+        "source": "employer-published",
+        "vendor": "greenhouse",
+        "readAt": "2026-12-27T12:00:00.000Z",
+        "questions": [
+          {
+            "n": 1,
+            "label": "First Name",
+            "required": true,
+            "type": "input_text",
+            "answeredBy": "your_details"
+          },
+          {
+            "n": 2,
+            "label": "Last Name",
+            "required": true,
+            "type": "input_text",
+            "answeredBy": "your_details"
+          },
+          {
+            "n": 3,
+            "label": "Email",
+            "required": true,
+            "type": "input_text",
+            "answeredBy": "your_details"
+          },
+          {
+            "n": 4,
+            "label": "Resume/CV",
+            "required": true,
+            "type": "input_file",
+            "answeredBy": "your_documents"
+          },
+          {
+            "n": 5,
+            "label": "Are you legally authorized to work in the United States?",
+            "required": true,
+            "type": "multi_value_single_select",
+            "options": [
+              "Yes",
+              "No"
+            ],
+            "answeredBy": "you",
+            "topic": "work_authorisation",
+            "aboutCountry": [
+              "US"
+            ]
+          },
+          {
+            "n": 6,
+            "label": "Tell us about a model you shipped to production and how you monitored it.",
+            "required": false,
+            "type": "textarea",
+            "answeredBy": "you",
+            "cvMayHelp": true
+          }
+        ],
+        "documents": [
+          {
+            "name": "Resume/CV",
+            "required": true
+          }
+        ],
+        "alsoOnForm": [
+          "Voluntary self-identification (EEO) questions"
+        ]
+      },
+      "route": {
+        "submitter": "you",
+        "needsEmployerAccount": false,
+        "captchaLikely": true,
+        "captcha": "invisible",
+        "attachFilesYourself": true
+      },
+      "postingTerms": [
+        "machine learning engineer",
+        "engineering",
+        "production",
+        "pytorch",
+        "python",
+        "hiring",
+        "ship",
+        "api",
+        "aws",
+        "gcp",
+        "sql"
+      ],
+      "postingExcerpt": [
+        "How to apply: apply on our careers page with your CV; there is no cover letter."
+      ],
+      "unkeyed": {
+        "callsLeftToday": 88,
+        "ipCap": 100,
+        "allowance": "connection",
+        "pool": "forms",
+        "partition": "other",
+        "partitionLeftToday": 790,
+        "partitionCap": 1000,
+        "globalLeftToday": 3720,
+        "globalCap": 5000,
+        "resetsInSeconds": 43200,
+        "note": "keyless: 88 of 100 application-form reads left today for this connection; resets at midnight UTC; a free key gives 1,000 (https://resumebooster.work/data-api)"
+      }
+    }
+  },
+  "fit_resume": {
+    "arguments": {
+      "resumeText": "Machine learning engineer with four years of experience training and deploying ranking and recommendation models in Python and PyTorch. Built feature pipelines in SQL and Spark on AWS, served models behind REST APIs, and ran A/B tests. BSc in Computer Science.",
+      "query": "machine learning engineer",
+      "remote": true,
+      "limit": 2
+    },
+    "withKey": true,
+    "isError": false,
+    "answer": {
+      "terms": [
+        "machine learning engineer"
+      ],
+      "query": "machine learning engineer",
+      "jobs": [
+        {
+          "id": "greenhouse:examplelabs:7012345",
+          "title": "Machine Learning Engineer",
+          "company": "Example Labs",
+          "location": "Remote (US)",
+          "country": "US",
+          "workMode": "remote",
+          "employmentType": "full_time",
+          "salary": "$150,000 - $185,000 per year",
+          "postedAt": "2026-12-22T09:00:00Z",
+          "applyUrl": "https://job-boards.greenhouse.io/examplelabs/jobs/7012345",
+          "salaryMinAnnual": 150000,
+          "salaryMaxAnnual": 185000,
+          "salaryPeriod": "year",
+          "salaryCurrency": "USD",
+          "experienceBand": "mid",
+          "minYears": 3,
+          "department": "Applied ML",
+          "applyForm": true,
+          "siteUrl": "https://resumebooster.work/jobs?job=greenhouse%3Aexamplelabs%3A7012345&utm_source=mcp&utm_medium=connector&utm_content=other",
+          "fit": 78,
+          "matched": [
+            "machine learning",
+            "python",
+            "pytorch",
+            "sql"
+          ],
+          "missing": [
+            "gcp"
+          ]
+        }
+      ],
+      "fitFreeLeftToday": 22
+    }
+  },
+  "board_stats": {
+    "arguments": {},
+    "withKey": false,
+    "isError": false,
+    "answer": {
+      "servablePostings": 1000,
+      "trackedPostings": 1200,
+      "openCompanyBoards": 40,
+      "openCompanyBoardsBasis": "Distinct company job boards with at least one open posting, under the same two rules as servablePostings (not withdrawn, dated within the last 30 days). A count of BOARDS, not of employers: an employer running several boards is counted once per board, so this is a floor on the number of employers.",
+      "categories": [
+        "engineering",
+        "data",
+        "healthcare"
+      ],
+      "freshnessWindowDays": 30,
+      "refreshedAt": "2026-12-27T11:55:00Z",
+      "cachedAt": "2026-12-27T12:00:00.000Z",
+      "excludedSources": {
+        "sources": [
+          "smartrecruiters"
+        ],
+        "reason": "One hiring system is shown on resumebooster.work but not handed on by this connector: SmartRecruiters, withheld until SmartRecruiters (SAP) permits it. No tool here returns its rows; open the posting on the site instead."
+      },
+      "note": "Postings come from employers' own hiring-system feeds; nothing is scraped from aggregators.",
+      "unkeyed": {
+        "counted": false,
+        "note": "board_stats is never counted against the keyless allowance.",
+        "resetsInSeconds": 43200
+      }
+    }
+  },
+  "employer_hiring_record": {
+    "arguments": {
+      "companyTokens": [
+        "examplelabs"
+      ]
+    },
+    "withKey": false,
+    "isError": false,
+    "answer": {
+      "employers": [
+        {
+          "company_token": "examplelabs",
+          "record": "unknown",
+          "unknown_reason": "no_closures_observed",
+          "open_roles": 14,
+          "tracking_days": 120,
+          "feed_total": 14,
+          "gate": {
+            "counts": "no row",
+            "median": "no row",
+            "sentence": null
+          },
+          "basis": "One board, never summed across an employer's boards. A takedown is not a hire. Role counts exclude re-lists, and the re-list count is a floor. The median uses the employer's stated dates only and is a lower bound.",
+          "note": "Not one closure-ledger entry for this board in the window. On a board we do read in full, it means nothing came down while we watched; on a board bigger than one visit can read, no closure is observable to us until we complete a provable full pass and then watch a role go after it. The two cannot be told apart from here — so this is unknown, not a verdict about the employer.",
+          "layoff_filing": null
+        }
+      ],
+      "asked": 1,
+      "window_days": 90,
+      "basis": "A record of one BOARD (a vendor tenant), never summed across an employer's boards, and never a headcount, printed as the site's company page prints it. open_roles is what this board serves now; tracking_days is how long we have watched it (capped at 90); feed_total is what the employer's feed advertised at our last check. filled_roles_90d counts ROLES taken down in the last 90 days and not re-listed, and relisted_roles_90d the roles that came back, a floor (one logged per title per day). median_days_to_fill is the day by which half of the dated roles came down, from the employer's own stated posting dates only, in whole days, and a lower bound. A takedown is not a hire — a filled role, a cancelled one and a withdrawn one look identical from here. Each figure is printed only where the site's own gate admits it for this board (a board we read to its end, watched long enough, whose re-list test works); otherwise gate names the reason and gate.sentence says it in the site's words. A token two hiring systems carry gets no record (unknown_reason shared_token).",
+      "layoff_basis": "A filing is a fact about the employer on one date, read from the named source at read_at; it is printed beside the record and is no part of record, unknown_reason, or any verdict. state_warn is a US state notice (workers counted at one site); sec_8k_205 is an Item 2.05 disclosure that names no roles or sites. An 8-K amendment never appears; a filing without a curated or exact multi-token employer match never appears. Only a filing whose event_date is within the last 90 days is carried, and a state notice only when it states at least 50 workers (an unstated count is not zero and is not carried). Filings are read hourly from SEC EDGAR and nightly from state notices as consolidated by Big Local News; read_at is our read, event_date and public_date are the filing's own, each with its basis named. workforce is the reader's answer to whether an 8-K's Item 2.05 section describes a workforce event: false or null is an exit-or-disposal filing that describes none, and it is null on a state notice. more_n counts further qualifying filings the employer page lists; null means nothing qualified, never that nothing happened -- except when layoff_read on the response is not \"ok\": then the filing read failed on this call, every layoff_filing is null for that reason alone, and the record beside it is untouched.",
+      "layoff_read": "unread: filing reader unavailable",
+      "unkeyed": {
+        "callsLeftToday": 88,
+        "ipCap": 100,
+        "allowance": "connection",
+        "partition": "other",
+        "partitionLeftToday": 3160,
+        "partitionCap": 4000,
+        "globalLeftToday": 14880,
+        "globalCap": 20000,
+        "resetsInSeconds": 43200,
+        "note": "keyless: 88 of 100 lookups left today for this connection; resets at midnight UTC; a free key gives 1,000 (https://resumebooster.work/data-api)"
+      }
+    }
+  },
+  "employer_growth": {
+    "arguments": {
+      "companyTokens": [
+        "examplelabs"
+      ]
+    },
+    "withKey": false,
+    "isError": false,
+    "answer": {
+      "employers": [
+        {
+          "company_token": "examplelabs",
+          "verdict": "no-growth",
+          "unknown_reason": null,
+          "window_days": 7,
+          "baseline_day": "2026-12-20",
+          "baseline_served": 14,
+          "latest_day": "2026-12-27",
+          "latest_served": 14,
+          "net": 0,
+          "rate": 0,
+          "days_observed": 8,
+          "days_expected": 8
+        }
+      ],
+      "asked": 1,
+      "bars": {
+        "window_days": 7,
+        "min_baseline_served": 10,
+        "min_net_add": 4,
+        "min_rate": 0.25,
+        "min_tenure_days": 21
+      },
+      "basis": "Per BOARD (a vendor tenant), from our own daily observation of roles served, latest day against the window's start, on days we read the board in full — never summed across an employer's boards. More roles served is roles opened net of roles that came down: not a headcount, not a hire. unknown carries its reason and is a reading we could not take, never a no. The verdict is the board's own and is passed through untouched; the bars beside it are what it measured against, for reading a row and never for re-judging one. Employers are never ranked by this.",
+      "unkeyed": {
+        "callsLeftToday": 88,
+        "ipCap": 100,
+        "allowance": "connection",
+        "partition": "other",
+        "partitionLeftToday": 3160,
+        "partitionCap": 4000,
+        "globalLeftToday": 14880,
+        "globalCap": 20000,
+        "resetsInSeconds": 43200,
+        "note": "keyless: 88 of 100 lookups left today for this connection; resets at midnight UTC; a free key gives 1,000 (https://resumebooster.work/data-api)"
+      }
+    }
+  },
+  "create_job_alert": {
+    "arguments": {
+      "email": "you@example.com",
+      "query": "machine learning engineer",
+      "remote": true
+    },
+    "withKey": false,
+    "isError": false,
+    "answer": {
+      "alert": "remote “machine learning engineer” jobs",
+      "check": "inbox",
+      "tellThePerson": "Check your inbox (and your spam folder) for an email from Resume Booster with a confirmation link for remote “machine learning engineer” jobs. Nothing is sent until you click it; after that you get an email on any day new matching roles are added, none on days with none, and every email has a one-click stop link.",
+      "requested": true,
+      "search": {
+        "q": "machine learning engineer",
+        "workMode": "remote"
+      },
+      "note": "If the person does not see the confirmation email within a few minutes, they can set the same alert up themselves at https://resumebooster.work/job-alerts?q=machine+learning+engineer&remote=1 (already filled in).",
+      "manage": "https://resumebooster.work/job-alerts?q=machine+learning+engineer&remote=1",
+      "unkeyed": {
+        "callsLeftToday": 88,
+        "ipCap": 100,
+        "allowance": "connection",
+        "partition": "other",
+        "partitionLeftToday": 3160,
+        "partitionCap": 4000,
+        "globalLeftToday": 14880,
+        "globalCap": 20000,
+        "resetsInSeconds": 43200,
+        "note": "keyless: 88 of 100 lookups left today for this connection; resets at midnight UTC; a free key gives 1,000 (https://resumebooster.work/data-api)"
+      }
+    }
+  },
+  "make_job_board_widget": {
+    "arguments": {
+      "query": "nurse",
+      "location": "Texas",
+      "limit": 5
+    },
+    "withKey": false,
+    "isError": false,
+    "answer": {
+      "code": "<div class=\"resumebooster-jobs\" data-q=\"nurse\" data-location=\"Texas\" data-limit=\"5\">\n  <a href=\"https://resumebooster.work/jobs?q=nurse&amp;location=Texas&amp;utm_source=widget&amp;utm_medium=widget&amp;utm_campaign=job_board_widget\" rel=\"nofollow\">Jobs on Resume Booster</a>\n</div>\n\n<p class=\"resumebooster-credit\" data-rb-credit=\"\">Jobs from <a href=\"https://resumebooster.work/jobs?utm_source=widget&amp;utm_medium=widget&amp;utm_campaign=credit\" rel=\"nofollow\">Resume Booster</a></p>\n\n<script src=\"https://resumebooster.work/embed.js\" async referrerpolicy=\"no-referrer\"></script>",
+      "boards": [
+        {
+          "name": "nurse jobs",
+          "preview": "https://resumebooster.work/embed/jobs?q=nurse&location=Texas&limit=5"
+        }
+      ],
+      "howToInstall": "Paste the code where the jobs should appear: in WordPress a Custom HTML block, in Squarespace a Code block, in Wix an Embed HTML element, in Webflow an Embed element, or straight into the page's HTML. The <script> line is needed once per page however many boards it carries. The code ends with one plain credit line, \"Jobs from Resume Booster\" (rel=\"nofollow\"); they may keep it or delete it, and the board works either way. Its link carries a tag (utm_campaign=credit) so the visits it sends are counted; the tag never holds their site's address. Each board shows the newest matching roles from employers' own job boards, sizes itself, and updates on its own; every role opens on resumebooster.work in a new tab, where the person applies on the employer's site.",
+      "tellThePerson": "Show them the code in a code block to copy, and the preview link to see the board first.",
+      "builder": "https://resumebooster.work/job-board-widget"
+    }
+  },
+  "key_status": {
+    "arguments": {},
+    "withKey": true,
+    "isError": false,
+    "answer": {
+      "key": {
+        "tier": "free",
+        "paid": false,
+        "accountLinked": false,
+        "id": "key-docs-example"
+      },
+      "rate": {
+        "limit": 60,
+        "used": 3,
+        "remaining": 57,
+        "window": "the current UTC clock minute",
+        "resetsInSeconds": 60
+      },
+      "quota": {
+        "limit": 1000,
+        "used": 41,
+        "remaining": 959,
+        "window": "one UTC day",
+        "resetsInSeconds": 43200
+      },
+      "features": {
+        "fit_resume": true,
+        "fitDailyLimit": 25,
+        "fitFreeLeftToday": 22,
+        "rankedEngine": false
+      },
+      "counted": "These figures include this call — key_status is metered like every other tool.",
+      "docs": "https://resumebooster.work/agents"
+    }
+  },
+  "search": {
+    "arguments": {
+      "query": "machine learning engineer remote"
+    },
+    "withKey": false,
+    "isError": false,
+    "answer": {
+      "results": [
+        {
+          "id": "greenhouse:examplelabs:7012345",
+          "title": "Machine Learning Engineer — Example Labs — Remote (US) — posted Dec 22",
+          "url": "https://resumebooster.work/jobs?job=greenhouse%3Aexamplelabs%3A7012345&utm_source=mcp&utm_medium=connector&utm_content=other&utm_campaign=research"
+        }
+      ],
+      "locationInterpreted": {
+        "query": "machine learning engineer",
+        "remote": true,
+        "from": "remote"
+      },
+      "unkeyed": {
+        "callsLeftToday": 88,
+        "ipCap": 100,
+        "allowance": "connection",
+        "partition": "other",
+        "partitionLeftToday": 3160,
+        "partitionCap": 4000,
+        "globalLeftToday": 14880,
+        "globalCap": 20000,
+        "resetsInSeconds": 43200,
+        "note": "keyless: 88 of 100 lookups left today for this connection; resets at midnight UTC; a free key gives 1,000 (https://resumebooster.work/data-api)"
+      }
+    }
+  },
+  "fetch": {
+    "arguments": {
+      "id": "greenhouse:examplelabs:7012345"
+    },
+    "withKey": false,
+    "isError": false,
+    "answer": {
+      "id": "greenhouse:examplelabs:7012345",
+      "title": "Machine Learning Engineer",
+      "text": "Example Labs is hiring a Machine Learning Engineer to build and run ranking models.\n\nWhat you will do: train and evaluate models in Python and PyTorch, ship them behind an API, and monitor them in production.\n\nWhat we look for: 3+ years of machine learning engineering, Python, PyTorch, SQL, experience with AWS or GCP, and clear writing.\n\nHow to apply: apply on our careers page with your CV; there is no cover letter.",
+      "url": "https://resumebooster.work/jobs?job=greenhouse%3Aexamplelabs%3A7012345&utm_source=mcp&utm_medium=connector&utm_content=other&utm_campaign=research",
+      "metadata": {
+        "id": "greenhouse:examplelabs:7012345",
+        "title": "Machine Learning Engineer",
+        "company": "Example Labs",
+        "location": "Remote (US)",
+        "country": "US",
+        "workMode": "remote",
+        "employmentType": "full_time",
+        "salary": "$150,000 - $185,000 per year",
+        "postedAt": "2026-12-22T09:00:00Z",
+        "applyUrl": "https://job-boards.greenhouse.io/examplelabs/jobs/7012345",
+        "salaryMinAnnual": 150000,
+        "salaryMaxAnnual": 185000,
+        "salaryPeriod": "year",
+        "salaryCurrency": "USD",
+        "experienceBand": "mid",
+        "minYears": 3,
+        "department": "Applied ML",
+        "recheckedAt": "2026-12-27T11:30:00Z",
+        "applyForm": true,
+        "siteUrl": "https://resumebooster.work/jobs?job=greenhouse%3Aexamplelabs%3A7012345&utm_source=mcp&utm_medium=connector&utm_content=other"
+      },
+      "unkeyed": {
+        "callsLeftToday": 88,
+        "ipCap": 100,
+        "allowance": "connection",
+        "partition": "other",
+        "partitionLeftToday": 3160,
+        "partitionCap": 4000,
+        "globalLeftToday": 14880,
+        "globalCap": 20000,
+        "resetsInSeconds": 43200,
+        "note": "keyless: 88 of 100 lookups left today for this connection; resets at midnight UTC; a free key gives 1,000 (https://resumebooster.work/data-api)"
+      }
+    }
+  }
+}

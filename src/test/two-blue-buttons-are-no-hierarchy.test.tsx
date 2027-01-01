@@ -177,7 +177,7 @@ describe("two blue buttons are no hierarchy", () => {
     expect(apply.getAttribute("href")).toBe("https://acme.example/apply");
     expect(apply.getAttribute("target")).toBe("_blank");
     expect(apply.textContent).toContain("Acme");
-    const fit = within(row).getByRole("button", { name: /Check my fit, free/ });
+    const fit = within(row).getByRole("button", { name: /^Check fit$/ });
     expect(isFilled(fit), "two filled blues competing for one click").toBe(false);
     expect(filledIn(row)).toHaveLength(1);
     // Every loud control anywhere in the posting is an Apply link (the row's,
@@ -198,7 +198,7 @@ describe("two blue buttons are no hierarchy", () => {
     expect(isFilled(barApply)).toBe(true);
     expect(barApply.textContent).toContain("Apply on employer site");
     expect(barApply.getAttribute("href")).toBe("https://acme.example/apply");
-    const barFit = within(bar).getByRole("button", { name: /Check my fit, free/ });
+    const barFit = within(bar).getByRole("button", { name: /^Check fit$/ });
     expect(isFilled(barFit)).toBe(false);
     expect(filledIn(bar)).toHaveLength(1);
     // And Save is still in thumb reach.
@@ -231,8 +231,8 @@ describe("two blue buttons are no hierarchy", () => {
       .map((el) => (el.getAttribute("aria-label") || el.textContent || "").trim());
     const at = (re: RegExp) => order.findIndex((x) => re.test(x));
     expect(at(/^Apply on/), "Apply opens the row").toBe(0);
-    expect(at(/^Apply on/)).toBeLessThan(at(/Check my fit, free/));
-    expect(at(/Check my fit, free/), "Save sits among the decisions").toBeLessThan(at(/^Save Backend Engineer$/));
+    expect(at(/^Apply on/)).toBeLessThan(at(/^Check fit$/));
+    expect(at(/^Check fit$/), "Save sits among the decisions").toBeLessThan(at(/^Save Backend Engineer$/));
   });
 
   it("behaviour: a selected compare toggle is a checked menu item, not a third call to action", async () => {

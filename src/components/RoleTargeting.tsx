@@ -134,6 +134,7 @@ export function CheckAgainstPostingCard({ onScanWithPosting, isScanning }: Check
         value={jd}
         onChange={(e) => setJd(e.target.value)}
         placeholder={t('freeResults.posting.placeholder', 'Paste the full job posting here…')}
+        aria-label={t('freeResults.posting.placeholder', 'Paste the full job posting here…')}
         rows={4}
         className="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 mb-2"
         disabled={isScanning}

@@ -22,7 +22,7 @@ import { buildLanguageInstruction } from "../_shared/language-instruction.ts";
 import { checkInputLimits } from "../_shared/input-limits.ts";
 import { clipField, clipText, modelSpendGate } from "../_shared/model-spend-gate.ts";
 import { classifyQuestion, selectDraftable, roleGuidance, shapeModelAnswers, type AppQuestion, type QuestionClass } from "../_shared/application-questions.ts";
-import { coverNotePrompt, validateCoverNote, gateCanCheck, COVER_NOTE_VERSION } from "../_shared/cover-note.ts";
+import { coverNotePrompt, validateCoverNote, gateCanCheck, COVER_NOTE_VERSION } from "./cover-note.ts";
 import { toAskedLabels } from "../_shared/draft-reply.ts";
 import { groundAnswers, ANSWER_CAP, ANSWER_CHUNK, answersTokenCap, asksForWriting, chunked, clipAnswer } from "./answers.ts";
 import { aiUnavailable } from "../_shared/ai-gateway-response.ts";
@@ -110,7 +110,9 @@ import { websiteSessionOf, type WebsiteAuth } from "../_shared/website-session.t
 // answers first, behind the same sign-in check and spend gate. Every reply's
 // usage is logged (numbers only), and browsers keep the preflight two hours.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, writing-tools lane, S14X-090, S14X-119, S14X-205, S14X-268, S14X-109): a letter or essay is left to the reader before any model call, each answer is capped, a failed chunk comes back retryable, a shared ceiling is not worded as the reader's own, a free account's scoring runs on flash, and a gateway out of credits is a retryable 503.
-const FN_BUILD = "generate-application-answers.2026-11-12.1";
+// generate-application-answers.2027-01-01.1 (job-board .135 upload room): cover-note.ts moved from _shared into this folder, the only function
+// importing it; code unchanged. Lovable uploads job-board with the whole of _shared.
+const FN_BUILD = "generate-application-answers.2027-01-01.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

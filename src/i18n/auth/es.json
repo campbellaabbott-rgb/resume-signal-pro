@@ -35,14 +35,24 @@
       "retry": "Intentar de nuevo",
       "title": "Termina de iniciar sesión",
       "unreachable": "No pudimos conectar con el servidor de inicio de sesión. Comprueba tu conexión e inténtalo de nuevo; el enlace sigue siendo válido.",
-      "working": "Iniciando sesión…"
+      "working": "Iniciando sesión…",
+      "signupBody": "Pulsa Continuar para confirmar tu dirección y abrir tu cuenta. El enlace solo funciona una vez.",
+      "signupExpired": "Este enlace de confirmación ha caducado o ya se usó. Si ya confirmaste tu dirección, simplemente inicia sesión. Si no, inicia sesión con tu correo y contraseña y te ofreceremos enviar un enlace nuevo.",
+      "signupTitle": "Confirma tu correo"
     },
     "confirmationOnItsWay": "Si esta dirección puede iniciar sesión, un correo de confirmación va en camino. Suele llegar en menos de un minuto.",
     "continue": "Continuar",
     "create": {
       "button": "Crear una cuenta nueva",
+      "existing": {
+        "body": "Escribe su contraseña e inicia sesión, o restablece la contraseña si no la recuerdas.",
+        "reset": "Restablecer mi contraseña",
+        "signIn": "Iniciar sesión de nuevo",
+        "title": "{{email}} ya tiene una cuenta."
+      },
       "offer": "¿Eres nuevo? Puedes crear una cuenta para {{email}} con esta contraseña.",
-      "refused": "No pudimos crear una cuenta con ese correo y esa contraseña.",
+      "retrySignIn": "Prefiero intentar iniciar sesión de nuevo",
+      "rule": "Una contraseña nueva necesita al menos 8 caracteres y no puede ser una común.",
       "tooShort": "Una cuenta nueva necesita una contraseña de al menos 8 caracteres."
     },
     "email": {
@@ -53,7 +63,7 @@
       "rememberedMismatch": "No pudimos iniciar tu sesión como {{email}}. Escribe tu dirección para intentarlo de nuevo.",
       "useDifferent": "Usar otra dirección"
     },
-    "footnote": "Una cuenta guarda tus puntuaciones, créditos y compras, y un currículum solo si guardas uno.",
+    "footnote": "Una cuenta guarda tu seguimiento de candidaturas y tus búsquedas guardadas, y un currículum solo si guardas uno.",
     "forgot": "¿Olvidaste tu contraseña?",
     "genericError": "Algo salió mal. Inténtalo de nuevo.",
     "google": {
@@ -148,10 +158,13 @@
       "signInAgain": "No pudimos cerrar la sesión de tus otros dispositivos desde aquí. Vuelve a iniciar sesión y elige «Cerrar sesión en todas partes».",
       "title": "Antes de cerrar sesión"
     },
-    "subtitle": "Sigue la evolución de las puntuaciones de tu currículum, guarda tu historial de análisis y consulta tus créditos y compras en un solo lugar. Gratis para siempre.",
+    "subtitle": "Ve empleos abiertos que encajan con tu currículum, sigue cada candidatura y recibe nuevas coincidencias por correo. Gratis para siempre.",
     "title": "Inicia sesión o crea tu cuenta gratuita",
     "usePassword": "Usar una contraseña",
     "weakPassword": "Esa contraseña es demasiado débil o común. Usa al menos 8 caracteres difíciles de adivinar.",
-    "whatWeKeep": "Qué guardamos"
+    "whatWeKeep": "Qué guardamos",
+    "confirmAnyDevice": "Su enlace funciona en cualquier dispositivo y abre tu cuenta, donde tu primer paso es añadir tu currículum.",
+    "network": "No pudimos conectar con el servidor de inicio de sesión. Revisa tu conexión e inténtalo de nuevo.",
+    "timeout": "El servidor de inicio de sesión tardó demasiado en responder. Revisa tu conexión e inténtalo de nuevo."
   }
 }

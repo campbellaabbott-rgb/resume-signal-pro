@@ -1,0 +1,63 @@
+{
+  "about": "The status fields job-board .104 adds, as verify section 99zzzzzzzz-board-104 reads them (AGE1, UJ1, WMA1, DK), and HA1's list. The section's harness builds its good world from the examples here and pins the section's own constants to these lists, so the hot lane's status test can pin the same shape from this one file.",
+  "decidedBy": {
+    "bands": "more-good-jobs-2026-11-18 report.md section 2 item 2: four dated bands (31-60, 61-90, 91-180, over 180 days) and one undated / 30+ band for Workday, UKG and Paylocity, which drop or re-stamp dates; that band never sizes them",
+    "usajobs": "the same report: one USAJOBS DatePosted=30 count a lap, and WhoMayApply/HiringPath stored on every federal row read",
+    "disk": "owner 2026-11-19, diskNoGate_2026_11_19: disk space never gates adding permission-free jobs; the database size is reported near ~36 GB, never blocked on",
+    "ha1": "the permission-free reads of 2026-11-19 (more-good-jobs-2026-11-18/permission-free-reads-2026-11-19/analysis.json): teamtailor:radfieldhomecare 94, teamtailor:varomtanke-1636017729 48, teamtailor:lyzr (careers.lyzr.ai) 32 listed; ashby:8090 and teamtailor:lindy answered 404"
+  },
+  "agedInFeed": {
+    "bandKeys": ["31-60", "61-90", "91-180", ">180", "undated"],
+    "undatedBand": "undated",
+    "undatedVendors": ["workday", "ukg", "paylocity"],
+    "coverageBar": 0.9,
+    "fields": {
+      "visited": "boards visited since the deploy",
+      "boards": "of those, boards whose row states all five bands (none null)",
+      "total": "the four dated bands summed: roles listed but dated past our window, in what we read",
+      "bands": "roles per band over every board visited since the deploy, all five keys, numbers",
+      "byVendor": "the same per vendor (source), all five keys",
+      "top10": "the ten boards with the most dated roles past the window"
+    },
+    "example": {
+      "visited": 43120,
+      "boards": 43000,
+      "total": 9514,
+      "bands": { "31-60": 4200, "61-90": 1900, "91-180": 2300, ">180": 1114, "undated": 3100 },
+      "byVendor": {
+        "greenhouse": { "31-60": 2600, "61-90": 1200, "91-180": 1500, ">180": 800, "undated": 0 },
+        "ashby": { "31-60": 1300, "61-90": 600, "91-180": 700, ">180": 300, "undated": 0 },
+        "teamtailor": { "31-60": 300, "61-90": 100, "91-180": 100, ">180": 14, "undated": 0 },
+        "workday": { "31-60": 0, "61-90": 0, "91-180": 0, ">180": 0, "undated": 3000 },
+        "paylocity": { "31-60": 0, "61-90": 0, "91-180": 0, ">180": 0, "undated": 100 }
+      },
+      "top10": [{ "key": "greenhouse:palantir", "source": "greenhouse", "aged": 400 }]
+    }
+  },
+  "usajobs": {
+    "readThisLapCap": 10000,
+    "labelledBar": 0.95,
+    "labelledJudgedFrom": 200,
+    "fields": {
+      "feedTotal": "the feed's own whole count, from one DatePosted=30 count request a lap",
+      "readThisLap": "federal postings this lap read (the search API pages to 10,000)",
+      "labelled": "federal rows read since the deploy that carry who may apply (WhoMayApply / HiringPath)",
+      "readSinceDeploy": "federal rows read since the deploy"
+    },
+    "example": { "feedTotal": 18505, "readThisLap": 10000, "labelled": 9842, "readSinceDeploy": 10000 }
+  },
+  "dbBand": {
+    "nearBillGb": 36,
+    "flaggedFrom": { "band": "≥34", "gb": 34 },
+    "example": { "band": "<28", "at": "2026-11-19T03:00:00Z" }
+  },
+  "ha1": {
+    "itemsJudged": ["C2", "C4", "C5", "C6", "B1"],
+    "add": [
+      { "key": "teamtailor:radfieldhomecare", "name": "Radfield Home Care", "host": "careers.radfieldhomecare.co.uk" },
+      { "key": "teamtailor:varomtanke-1636017729", "name": "Vår Omtanke", "host": null },
+      { "key": "teamtailor:lyzr", "name": "Lyzr", "host": "careers.lyzr.ai" }
+    ],
+    "drop": ["ashby:8090", "teamtailor:lindy"]
+  }
+}

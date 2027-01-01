@@ -70,6 +70,9 @@ const COUNT_NEUTRAL: Record<string, string> = {
   "methodologyPage.atsPlatformsSubtitle": "the count is the named scan systems, a constant of many",
   "streamingContent.characters": "StreamingContentDisplay is imported by nothing",
   "writingTools.lettersStillOwed": "label form: 'Cover letters still to write: N.'",
+  "freeScanPage.refusal.pasteShort": "'this has N' after the unit is named on the minimum: the count carries no noun of its own",
+  "freeScanPage.refusal.tooShortBody": "'this has N' after the unit is named on the minimum: the count carries no noun of its own",
+  "freeScanPage.download.md.more": "'and N more' reads at one in every language",
 };
 const COUNT_NEUTRAL_CAP = 30;
 

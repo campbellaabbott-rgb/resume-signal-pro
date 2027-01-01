@@ -52,7 +52,7 @@ function CheckItem({ children, note }: { children: ReactNode; note?: ReactNode }
 
 function Amount({ value, unit }: { value: string; unit?: string }) {
   return (
-    <p className="mt-1 text-4xl font-semibold tracking-tight text-foreground">
+    <p className="mt-1 text-4xl font-semibold tracking-[-0.03em] text-foreground">
       {value}
       {unit ? <small className="ml-2 text-base font-normal tracking-normal text-muted-foreground">{unit}</small> : null}
     </p>
@@ -60,7 +60,7 @@ function Amount({ value, unit }: { value: string; unit?: string }) {
 }
 
 const CARD = "flex min-w-0 flex-col p-5";
-const GROUP = "mt-4 text-xs font-semibold tracking-wide text-subtle-foreground";
+const GROUP = "mt-4 text-xs font-semibold uppercase tracking-[0.08em] text-subtle-foreground";
 
 export function FreeCard({ postings, alertsStatable }: { postings: OpenPostings; alertsStatable: boolean }) {
   const { t, i18n } = useTranslation();
@@ -154,7 +154,7 @@ export function ProCard({ gates, preview, onPreviewPress }: { gates: SaleGates; 
   };
   const perks = visibleProPerks({ fullAnalysisOnSale: gates.fullAnalysis.onSale });
   return (
-    <Surface as="section" id="pro" aria-labelledby="plan-pro" className={CARD} data-plan="pro">
+    <Surface as="section" id="pro" aria-labelledby="plan-pro" className={`${CARD} surface-featured border-primary/50 shadow-glow`} data-plan="pro">
       <h2 id="plan-pro" className="text-lg font-semibold">{t("pricingPlans.pro.name")}</h2>
       <Amount value={money(PRO_PRICE_USD, "USD", { lng })} unit={t("pricingPlans.pro.unit")} />
       <p className="mt-1.5 text-base text-muted-foreground">{t("pricingPlans.pro.what")}</p>

@@ -21,8 +21,10 @@
  * floor both do, at the pages' floor only engineering does. Snapshots are
  * sized so the feed-dark proxy never censors a batch.
  */
+import { SUPABASE_DEFAULTS } from "./supabase-defaults";
+
 export const SCHEMA = `
-  CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+  ${SUPABASE_DEFAULTS}
   CREATE TABLE public.job_board_postings (
     id text PRIMARY KEY, source text, company_token text, category text NOT NULL DEFAULT 'other',
     posted_at timestamptz, effective_posted timestamptz, first_seen timestamptz NOT NULL DEFAULT now(),

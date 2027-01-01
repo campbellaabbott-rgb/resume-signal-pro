@@ -11,7 +11,7 @@
 //  nothing in these tests touches sec.gov or a state site.)
 
 import { assert, assertEquals, assertStringIncludes } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import * as XLSX from "https://esm.sh/xlsx@0.18.5";
+import * as XLSX from "npm:xlsx@0.18.5";
 import { buildWarnRows, extractFailuresFrom, feedVerdict, isStale, latestRunJobsUrl, mapTable, tableFromCsv } from "./warn.ts";
 import { tableFromGrid, tableFromTwcXlsx } from "./tx-xlsx.ts";
 import { cellLines, pagerPages, tableFromFlHtml } from "./fl-html.ts";

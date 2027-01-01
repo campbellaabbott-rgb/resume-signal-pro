@@ -50,8 +50,9 @@ function hookFetch(...answers: Answer[]) {
   return spy;
 }
 const settle = () => new Promise((r) => setTimeout(r, 0));
+// track-ab-event's requests only: the owner's analytics (track-event) sends its own batches.
 const sentVariants = (spy: ReturnType<typeof vi.fn>) =>
-  spy.mock.calls.map(([, init]) => (JSON.parse(String((init as RequestInit).body)) as { variant?: string }).variant);
+  spy.mock.calls.filter(([u]) => String(u).includes("/functions/v1/track-ab-event")).map(([, init]) => (JSON.parse(String((init as RequestInit).body)) as { variant?: string }).variant);
 
 const ev = (variant: string, eventType = "view", testName = "job_board") => ({ testName, variant, eventType, metadata: { title: variant } });
 
