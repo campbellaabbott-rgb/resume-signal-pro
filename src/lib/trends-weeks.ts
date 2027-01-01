@@ -22,6 +22,7 @@
  * postdates it. A ratio against a partly observed week once read +19,000%.
  */
 import { FRESH_FENCE_DAYS, weekSettled } from "@/lib/hiring-trends-trust";
+import { trendsUtcDay } from "@/lib/trends-copy";
 
 export type WeekState = "settled" | "filling_in" | "so_far" | "unknown";
 
@@ -76,14 +77,14 @@ export const settlesAtMs = (weekStart: unknown, admitDays: number): number =>
 /** A week's Monday and Sunday, UTC: "Dec 21 – Dec 27". The year is added to
  *  both ends when the week crosses into a new one ("Dec 28, 2026 – Jan 3, 2027"),
  *  so a week near New Year is never ambiguous in a screenshot or a citation. */
-export function weekSpanLabel(weekStart: string): string {
+export function weekSpanLabel(weekStart: string, locale = "en-US"): string {
   const start = mondayMs(weekStart);
   if (!Number.isFinite(start)) return String(weekStart);
-  const a = new Date(start);
-  const b = new Date(start + 6 * DAY);
-  const crosses = a.getUTCFullYear() !== b.getUTCFullYear();
-  const opt: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", timeZone: "UTC", ...(crosses ? { year: "numeric" } : {}) };
-  return `${a.toLocaleDateString("en-US", opt)} – ${b.toLocaleDateString("en-US", opt)}`;
+  const end = start + 6 * DAY;
+  const crosses = new Date(start).getUTCFullYear() !== new Date(end).getUTCFullYear();
+  // In the reader's locale since indexes round 4 ("21. Dez. – 27. Dez."); the
+  // days are still UTC days.
+  return `${trendsUtcDay(start, locale, crosses)} – ${trendsUtcDay(end, locale, crosses)}`;
 }
 
 /** The field table prints a change only where the EARLIER week held at least

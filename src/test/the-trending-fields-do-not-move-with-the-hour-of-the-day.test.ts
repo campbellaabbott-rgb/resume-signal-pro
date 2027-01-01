@@ -218,7 +218,8 @@ describe("the page", () => {
     expect(caption?.getAttribute("data-field-weeks")).toBe("2026-11-16T00:00:00.000Z");
     expect(caption?.textContent).toMatch(/dated Nov 9 – Nov 15 vs Nov 2 – Nov 8 \(UTC\)/);
     expect(body()).toContain("+10%");
-    expect(body()).toContain("-10%");
+    // A true minus since indexes round 4, as the week table prints it.
+    expect(body()).toContain("\u221210%");
     unmount();
   });
 

@@ -13,6 +13,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as seo from "../../scripts/prerender-seo.mjs";
+import { withTrendsCopy } from "./indexes-r04-0101/trends-copy";
 
 const SCRIPT = resolve(__dirname, "../../scripts/prerender-seo.mjs");
 const src = readFileSync(SCRIPT, "utf8");
@@ -20,7 +21,9 @@ function loadBuilder(): (p: unknown) => Record<"trends" | "pay", { html: string 
   const a = src.indexOf("// >>> DATA-PAGE FIGURE BUILDER START");
   const b = src.indexOf("// <<< DATA-PAGE FIGURE BUILDER END");
   // eslint-disable-next-line no-new-func
-  return new Function(`${src.slice(a, b)}; return dataPageFigures;`)();
+  // The real caller hands /hiring-trends its copy (indexes round 4).
+  const raw = new Function(`${src.slice(a, b)}; return dataPageFigures;`)();
+  return (p: unknown) => raw(withTrendsCopy(p));
 }
 const PAYLOAD = {
   stats: {

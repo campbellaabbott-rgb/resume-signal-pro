@@ -92,7 +92,7 @@ describe("the field table's caption", () => {
     render(<MemoryRouter><HiringTrends /></MemoryRouter>);
     await waitFor(() => expect(document.querySelector("[data-field-weeks]")).not.toBeNull());
     // 25 -> 5 prints its change; 10 -> 30 does not (10 is under the minimum).
-    expect(body()).toContain("-80%");
+    expect(body()).toContain("\u221280%");
     expect(body()).not.toContain("+200%");
     const caption = document.querySelector("[data-field-weeks]")!.textContent ?? "";
     expect(caption).not.toMatch(/minimum 20 in the later week/);

@@ -31,17 +31,20 @@ export interface FieldWeeks {
 }
 
 const DAY_MS = 86_400_000;
-const utcDay = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+// In the reader's locale since indexes round 4 (the same call as
+// src/lib/trends-copy.ts trendsUtcDay, written out: this file imports nothing);
+// still UTC days.
+const utcDay = (ms: number, locale: string) => new Date(ms).toLocaleDateString(locale, { month: "short", day: "numeric", timeZone: "UTC" });
 
-export function fieldWeeks(cats: readonly FieldWindowRow[]): FieldWeeks | null {
+export function fieldWeeks(cats: readonly FieldWindowRow[], locale = "en-US"): FieldWeeks | null {
   if (cats.length === 0) return null;
   const edges = new Set(cats.map((c) => (typeof c?.window_end === "string" ? Date.parse(c.window_end) : NaN)));
   if (edges.size !== 1) return null;
   const e = [...edges][0];
   if (!Number.isFinite(e)) return null;
   return {
-    last: `${utcDay(e - 7 * DAY_MS)} – ${utcDay(e - DAY_MS)}`,
-    prior: `${utcDay(e - 14 * DAY_MS)} – ${utcDay(e - 8 * DAY_MS)}`,
+    last: `${utcDay(e - 7 * DAY_MS, locale)} – ${utcDay(e - DAY_MS, locale)}`,
+    prior: `${utcDay(e - 14 * DAY_MS, locale)} – ${utcDay(e - 8 * DAY_MS, locale)}`,
     edge: new Date(e).toISOString(),
   };
 }
