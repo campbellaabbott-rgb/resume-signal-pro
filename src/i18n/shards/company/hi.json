@@ -279,17 +279,20 @@
       "clearAll": "सब हटाएँ",
       "noMatchTry": "एक फ़िल्टर हटाएँ:",
       "noMatchWithout_one": "“{{filter}}” के बिना: {{n}} मेल खाती है",
-      "noMatchWithout_other": "“{{filter}}” के बिना: {{n}} मेल खाती हैं"
+      "noMatchWithout_other": "“{{filter}}” के बिना: {{n}} मेल खाती हैं",
+      "arrowSpoken": "से"
     },
     "facts": {
       "countriesLabel": "ज़्यादातर रोल यहाँ",
       "countriesLabelPooled": "{{company}} के पूरे भर्ती सिस्टम में ज़्यादातर रोल यहाँ",
       "payLabel": "वेतन बताया गया",
-      "payValue": "{{n}} में से {{k}}",
       "systemLabel": "भर्ती सिस्टम",
       "workMode": "{{remote}} रिमोट · {{hybrid}} हाइब्रिड · {{onsite}} ऑन-साइट · {{unstated}} नहीं बताया",
       "workModeLabel": "काम का तरीका",
-      "headcountLabel": "कर्मचारी संख्या"
+      "headcountLabel": "कर्मचारी संख्या",
+      "bandSmall": "छोटी कंपनी",
+      "payValueNewest": "उसकी {{n}} सबसे नई भूमिकाओं में से {{k}}",
+      "payValueNewestBoards": "उसके {{boards}} बोर्ड पर {{n}} सबसे नई भूमिकाओं में से {{k}}"
     },
     "factsLabel": "इस बोर्ड के बारे में",
     "h1Generic": "“{{label}}” बोर्ड पर रोल",

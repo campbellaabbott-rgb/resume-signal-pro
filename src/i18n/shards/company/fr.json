@@ -296,17 +296,20 @@
       "noMatchTry": "Retirez un filtre :",
       "noMatchWithout_one": "Sans « {{filter}} » : {{n}} correspond",
       "noMatchWithout_many": "Sans « {{filter}} » : {{n}} correspondent",
-      "noMatchWithout_other": "Sans « {{filter}} » : {{n}} correspondent"
+      "noMatchWithout_other": "Sans « {{filter}} » : {{n}} correspondent",
+      "arrowSpoken": "à"
     },
     "facts": {
       "countriesLabel": "La plupart des postes en",
       "countriesLabelPooled": "La plupart des postes de tout le système de recrutement de {{company}} en",
       "payLabel": "Salaire indiqué dans",
-      "payValue": "{{k}} sur {{n}}",
       "systemLabel": "Système de recrutement",
       "workMode": "{{remote}} en télétravail · {{hybrid}} en hybride · {{onsite}} sur site · {{unstated}} non précisés",
       "workModeLabel": "Mode de travail",
-      "headcountLabel": "Effectif"
+      "headcountLabel": "Effectif",
+      "bandSmall": "petite entreprise",
+      "payValueNewest": "{{k}} sur ses {{n}} postes les plus récents",
+      "payValueNewestBoards": "{{k}} des {{n}} postes les plus récents de ses {{boards}} sites d'offres"
     },
     "factsLabel": "À propos de ce site carrières",
     "h1Generic": "Postes sur le site « {{label}} »",

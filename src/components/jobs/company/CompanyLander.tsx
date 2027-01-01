@@ -61,8 +61,8 @@ export function useCompanyProfile(token: string | null | undefined, model: Lande
   const financials = useCompanyFinancials(token, employer && s.sec);
   const lca = useLcaFiledWages(token, null, null, employer && s.publicRecords && !s.hiringRecordFloorOnly);
   const similar = useSimilarCompanies(token, employer && s.similar, 6);
-  const payRead = useBoardPayRead(token, scope, employer && s.pay);
-  return { intel, perks, financials, lca, similar, payRead };
+  const pay = useBoardPayRead(token, scope, employer && s.pay);
+  return { intel, perks, financials, lca, similar, payRead: pay.read, payPending: pay.pending, boards: pay.boards };
 }
 
 /**
@@ -72,18 +72,28 @@ export function useCompanyProfile(token: string | null | undefined, model: Lande
  * answered; a failed or missing reader leaves the section to the intel
  * reader's line, never a guess.
  */
-function useBoardPayRead(token: string | null | undefined, scope: readonly string[] | null | undefined, enabled: boolean): PayStated | null {
-  const boards = useMemo(() => (!token ? [] : scope && scope.length > 0 ? [...new Set(scope.filter(Boolean))] : [token]), [token, scope]);
+function useBoardPayRead(token: string | null | undefined, scope: readonly string[] | null | undefined, enabled: boolean): { read: PayStated | null; pending: boolean; boards: readonly string[] } {
+  // The page's own board first (the header's logo reads them in order).
+  const boards = useMemo(() => {
+    if (!token) return [];
+    if (!scope || scope.length === 0) return [token];
+    const uniq = [...new Set(scope.filter(Boolean))];
+    return uniq.includes(token) ? [token, ...uniq.filter((x) => x !== token)] : uniq;
+  }, [token, scope]);
   // A group page's scope comes with the landers manifest: until it settles the
   // page knows only its route board, and one board's figure must not stand for
   // the employer's (round 15 review L6).
   const on = enabled && boards.length > 0 && landerManifestSettled();
   const facts = useDirectoryFacts(on ? boards : NO_BOARDS, on);
-  return useMemo(() => {
+  const read = useMemo(() => {
     if (!on) return null;
-    const read = payStatedFromFacts(sumFacts(boards.map((b) => facts.byToken[b] ?? undefined)));
-    return read && boards.length > 1 ? { ...read, boards: boards.length } : read;
+    const r = payStatedFromFacts(sumFacts(boards.map((b) => facts.byToken[b] ?? undefined)));
+    return r && boards.length > 1 ? { ...r, boards: boards.length } : r;
   }, [on, boards, facts.byToken]);
+  // Still being read: the manifest has not settled, or a board is being asked
+  // (round 16 review M1: the header holds the fact's place meanwhile).
+  const pending = enabled && boards.length > 0 && !read && (!on || facts.pending || boards.some((b) => facts.asking.has(b)));
+  return { read, pending, boards };
 }
 const NO_BOARDS: readonly string[] = [];
 
@@ -166,7 +176,11 @@ function CompanyLanderHeaderOf(p: CompanyLanderHeaderProps) {
       countriesScope={intelScope(p.profile?.intel.intel, p.model)}
       workMode={p.workMode}
       workModeAsOf={p.workModeAsOf}
-      payStated={p.payStated}
+      // The page's own reading when it hands one, else the one the profile
+      // read from the directory's facts reader (round 15); Jobs hands none.
+      payStated={p.payStated ?? p.profile?.payRead ?? null}
+      payPending={!p.payStated && !!p.profile?.payPending}
+      logoTokens={p.profile?.boards}
       employerChipTip={p.employerChipTip}
       hiringState={p.hiringState}
       boardReadAt={p.boardReadAt}
