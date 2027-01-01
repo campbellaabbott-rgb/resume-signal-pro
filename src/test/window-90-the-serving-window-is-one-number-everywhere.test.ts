@@ -26,7 +26,14 @@
  * definition of each function (effective-definition-wins.test.ts is the
  * precedent), with SQL comments stripped.
  *
- * Inventory and design: ~/.config/resumebooster/window-90-1231/w1.md.
+ * W2 (2026-12-31) gave the window one source in each runtime: the SQL readers
+ * read public.serving_window_days() (20261231210000) instead of typing a number
+ * of days, and the edge functions have _shared/serving-window.ts. The database
+ * half now requires every serving reader to read the helper and the helper to
+ * answer the posting page's window; three readers whose live body a DO block
+ * rewrote from the catalogue are checked against the file that rewrote them.
+ *
+ * Inventory and design: ~/.config/resumebooster/window-90-1231/w1.md and w2.md.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
@@ -52,6 +59,7 @@ const CODE_SITES: Site[] = [
   { file: "supabase/functions/_shared/mandate-reach.ts", what: "the serving fences the apply agent counts under", shape: /\.gte\("effective_posted", new Date\(now - (\d+) \* 86_400_000\)/g, times: 1 },
   { file: "supabase/functions/scan-heartbeat/index.ts", what: "the heartbeat's freshness-cap monitor", shape: /const cutoff = new Date\(Date\.now\(\) - (\d+) \* 86_400_000\)\.toISOString\(\);\s*const \{ count: staleCount/g, times: 1 },
   { file: "src/lib/home/posting-href.ts", what: "the homepage's copy of the window", shape: /export const HOME_BOARD_FRESH_WINDOW_DAYS = (\d+);/g, times: 1 },
+  { file: "supabase/functions/_shared/serving-window.ts", what: "the edge functions' shared window", shape: /^export const SERVING_WINDOW_DAYS = (\d+);/gm, times: 1 },
 ];
 
 function numbersAt(src: string, shape: RegExp): number[] {
@@ -110,17 +118,84 @@ function latestFunctionBodies(): Map<string, { file: string; body: string }> {
  *  cohorts are written on it. */
 const SQL_WINDOW = /(?:effective_posted|posted_at(?=\s*>=\s*now\(\)\s*-\s*interval\s*'{1,2}\d+ days'{1,2}\s+AND\s+(?:\w+\.)?effective_posted\s*>=))\s*>=\s*(?:now\(\)|v_now)\s*-\s*interval\s*'{1,2}(\d+) days'{1,2}/gi;
 
+/** The serving rule read from the helper (W2): the same fence, with the days from public.serving_window_days(). */
+const SQL_HELPER_WINDOW = /(?:effective_posted|posted_at)\s*>=\s*(?:now\(\)|v_now)\s*-\s*public\.serving_window_days\(\)\s*\*\s*interval\s*'{1,2}1 day'{1,2}/gi;
+
+/**
+ * Readers whose live body a DO block rewrote from the catalogue after their last CREATE, so
+ * no CREATE in the folder holds what the database runs: W2 moved each the same way, and the
+ * census reads the rewriting file instead (it must sort after the last CREATE, name the
+ * reader and replace the typed fence with the helper's).
+ */
+const CATALOGUE_REWRITTEN: Record<string, { sig: string; by: string }> = {
+  get_company_intel: { sig: "public.get_company_intel(text)", by: "20261231212700_get_company_intel_reads_the_serving_window.sql" },
+  get_similar_companies: { sig: "public.get_similar_companies(text, integer)", by: "20261231212800_get_similar_companies_reads_the_serving_window.sql" },
+  refresh_layoff_partition: { sig: "public.refresh_layoff_partition()", by: "20261231214200_refresh_layoff_partition_reads_the_serving_window.sql" },
+};
+
+/**
+ * Readers W2 left typed ON PURPOSE, with why. feat/1230-cost-r2 (PR #212) and feat/1230-cost-r3
+ * rewrite both fill curves; a W2 re-issue from the older body would be refused by its own drift
+ * pre-check once either merged, so W3 moves them from the body live then. Each must STILL type the
+ * window here, so moving one is a visible diff to this list.
+ */
+const DEFERRED_TO_W3: Record<string, string> = {
+  get_category_fill_curve: "rewritten by feat/1230-cost-r2 and -r3; W3 moves it after they merge",
+  get_company_fill_curve: "rewritten by feat/1230-cost-r2 and -r3; W3 moves it after they merge",
+};
+
 describe("the serving window: the database's latest function definitions", () => {
   const fns = latestFunctionBodies();
-  const carrying = [...fns].filter(([, v]) => numbersAt(sqlCodeOf(v.body), SQL_WINDOW).length > 0);
+  const typed = (b: string) => numbersAt(sqlCodeOf(b), SQL_WINDOW).length > 0;
+  const helper = (b: string) => (sqlCodeOf(b).match(SQL_HELPER_WINDOW) ?? []).length > 0;
+  const carrying = [...fns].filter(([, v]) => typed(v.body) || helper(v.body));
 
   it("the census still finds the functions that state the serving rule", () => {
     // 35 on 2026-12-31. Fewer means the walk broke or a function left the rule: either way, look.
     expect(carrying.length).toBeGreaterThanOrEqual(35);
   });
 
+  it("the database's window is one function, and it answers the posting page's window", () => {
+    const h = fns.get("serving_window_days");
+    expect(h, "serving_window_days has no definition").toBeDefined();
+    expect(numbersAt(sqlCodeOf(h!.body), /^\s*SELECT\s+(\d+)\s*$/g)).toEqual([WINDOW]);
+  });
+
+  it("every serving reader reads the window from that function, not a typed number of days", () => {
+    const stillTyped = carrying
+      .filter(([name, v]) => typed(v.body) && !CATALOGUE_REWRITTEN[name] && !DEFERRED_TO_W3[name])
+      .map(([name, v]) => `${name} (${v.file})`);
+    expect(stillTyped, "readers whose latest definition still types the serving window in days").toEqual([]);
+  });
+
+  it("the readers left for W3 are still the ones that type it (moving one shortens that list)", () => {
+    for (const name of Object.keys(DEFERRED_TO_W3)) {
+      const v = fns.get(name);
+      expect(v, `${name} has no definition`).toBeDefined();
+      expect(typed(v!.body), `${name} no longer types the window: take it off DEFERRED_TO_W3`).toBe(true);
+      expect(helper(v!.body), `${name} reads the helper already: take it off DEFERRED_TO_W3`).toBe(false);
+    }
+  });
+
+  for (const [name, c] of Object.entries(CATALOGUE_REWRITTEN)) {
+    it(`${name}: its catalogue rewrite moves the typed fence onto the helper`, () => {
+      const last = fns.get(name);
+      expect(last, `${name} has no definition`).toBeDefined();
+      expect(c.by > last!.file, `${c.by} must sort after ${name}'s last CREATE (${last!.file})`).toBe(true);
+      const sql = sqlCodeOf(readFileSync(resolve(ROOT, "supabase/migrations", c.by), "utf8"));
+      expect(sql).toContain(`'${c.sig}'`);
+      expect(sql).toMatch(/v_old text := \$s\$effective_posted >= now\(\) - interval '\d+ days'\$s\$;/);
+      expect(sql).toMatch(/v_new text := \$s\$effective_posted >= now\(\) - public\.serving_window_days\(\) \* interval '1 day'\$s\$;/);
+      expect(sql).toMatch(/EXECUTE replace\(v_def, v_old, v_new\);/);
+      // The fence it replaces is the one the reader's last CREATE typed (the live body carries the same).
+      const was = [...new Set(numbersAt(sqlCodeOf(last!.body), SQL_WINDOW))];
+      expect(numbersAt(sql, /v_old text := \$s\$effective_posted >= now\(\) - interval '(\d+) days'\$s\$;/g)).toEqual(was);
+    });
+  }
+
   it("every function that states the serving rule uses the window", () => {
     const off = carrying
+      .filter(([name]) => !CATALOGUE_REWRITTEN[name])
       .map(([name, v]) => ({ name, file: v.file, days: numbersAt(sqlCodeOf(v.body), SQL_WINDOW).filter((n) => n !== WINDOW) }))
       .filter((x) => x.days.length > 0)
       .map((x) => `${x.name} (${x.file}): ${[...new Set(x.days)].join(", ")} days`);
@@ -130,8 +205,10 @@ describe("the serving window: the database's latest function definitions", () =>
   it("the Ghost Job Index states the window it counted over", () => {
     const g = fns.get("refresh_ghost_stats");
     expect(g, "refresh_ghost_stats has no definition").toBeDefined();
-    const n = numbersAt(sqlCodeOf(g!.body), /'open_window_days',\s*(\d+)/g);
-    expect(n).toEqual([WINDOW]);
+    const code = sqlCodeOf(g!.body);
+    // It states the window it counted over by reading the helper, never a typed figure.
+    expect(numbersAt(code, /'open_window_days',\s*(\d+)/g)).toEqual([]);
+    expect(code.match(/'open_window_days',\s*public\.serving_window_days\(\)/g)?.length).toBe(1);
   });
 });
 
