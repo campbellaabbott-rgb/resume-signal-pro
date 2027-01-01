@@ -601,6 +601,15 @@ const CALLERS: Record<string, string> = {
   "track-event/index.ts": "websiteClaimsRefusal before getUser: a connector token or another audience records the event with no user (analytics-1227 track-event test)",
   "free-keyword-scan-stream/index.ts": "through websiteSessionOf (r1-server-website-session)",
   "generate-apply-package/index.ts": "through websiteSessionOf (r1-server-website-session)",
+  "self-post/index.ts": "hands getUser to core/handler.ts, whose websiteSessionOf runs before any action (self-post-function: a connector token is refused even when open)",
+};
+
+// An index that only hands the auth server's getUser to its handler, which
+// gates every request with websiteSessionOf before anything else runs. The
+// ordering check below reads the handler instead, and proves the handed
+// client is used nowhere but that gate.
+const HANDED_TO: Record<string, string> = {
+  "self-post/index.ts": "self-post/core/handler.ts",
 };
 
 function sources(dir: string): string[] {
@@ -634,6 +643,14 @@ describe("5. no function outside the connector asks the auth server about a bear
   it("in each function file, a website-session check comes before the first call", () => {
     const gate = /\b(websiteClaimsRefusal|websiteTokenRefusal|websiteSessionOf|requireWebsiteSession|checkoutCaller|signedInUser)\s*\(/;
     for (const rel of askers.filter((f) => f.endsWith("/index.ts"))) {
+      if (HANDED_TO[rel]) {
+        const handler = codeOf(readFileSync(join(FN_DIR, HANDED_TO[rel]), "utf8"));
+        expect(handler, `${HANDED_TO[rel]}: gates with websiteSessionOf(…, deps.auth)`).toMatch(/\bwebsiteSessionOf\s*\(\s*req\.headers\s*,\s*deps\.auth\b/);
+        const dir = join(FN_DIR, rel.split("/")[0]);
+        const uses = sources(dir).flatMap((p) => codeOf(readFileSync(p, "utf8")).match(/\bdeps\.auth\b/g) ?? []);
+        expect(uses.length, `${rel}: the handed auth client is read only by the gate`).toBe(1);
+        continue;
+      }
       const code = codeOf(readFileSync(join(FN_DIR, rel), "utf8"));
       const first = code.search(/\bgetUser\s*\(/);
       const checked = code.search(gate);
