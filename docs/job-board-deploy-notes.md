@@ -8,6 +8,34 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.138
+
+Free jobs search, round 13, 2027-01-01 (feat/0101-free-jobs-search-r13), on .137 (r12). No migration. Owner 2026-12-30: add
+every board readable without permission.
+- 72 boards appended after Cloudywing Technologies (.137's last), so no board's place moves (45,399 -> 45,471;
+  src/test/fixtures/board-1230-free-jobs-search-r13.json):
+  - 70 Teamtailor / Personio / Recruitee boards that employers' own sites showed in rounds 2 (UK sponsor register),
+    5 and 12 (US DOL H-1B LCA / PERM filers) and that those rounds recorded but did not read: Teamtailor 62 (1,239
+    open / 454 in the 30-day window), Personio 5 (34 / 7), Recruitee 3 (9 / 6). 88 of the 146 employers named no token,
+    so their careers page was read once (robots first) for the board's host. 55 Teamtailor boards are served on the
+    employer's own domain (careers.oatly.com) or a North America tenant host and carry `host` (object rows); 15 are
+    packed in .135's `\v` form. International Recruiting, an executive-search firm, is last with the agency label.
+  - round 12's two different-employer token collisions under source-scoped keys (job-board .128's rule):
+    jazzhr:aristotle-jazzhr (Aristotle Capital Management, beside workable:aristotle) and bamboohr:polar-bamboohr
+    (Polar IT Services, beside ashby:polar), each with `board`; _shared/vendor-boards.ts lists both, so public-api and
+    agent-mcp ship 2027-01-01.1.
+- Reads 2027-01-01T03:20Z-03:34Z: employer pages one reader per host 3 s apart (173 x 200, 1 x 404); board feeds one reader
+  per vendor (Teamtailor custom hosts share Teamtailor's queue) 3 s apart; no 429 or challenge. Left out for the owner:
+  8 bulk re-publishes (Civil Science 20 of 38 on one day, Kvadrat, Rhino.ai, Swish Analytics, Your Studio, IDDI, Student
+  Medicover, QTAS). Same employer already carried, left out: Seedtag, USG, Hirsch, Keyrus, MDPI Poland, Columbus
+  Global, Editorialist, One Mobility. Nothing repointed, renamed or removed; RETIRED_TWIN_KEYS unchanged.
+- layoff-filings ships the byte-identical copy as 2027-01-01.3. board-collisions and the Workday multi-site list
+  regenerate unchanged.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs0101r13.sh (FJ13-0..FJ13-6, FJ13-x); set
+  VDFJ13_DEPLOYED_AT to the paste time. FJ13-4 checks status's catalogDigest is .138's (c69ac3f0aac1887d).
+- Upload (scripts/job-board-upload-size.mjs), .137 -> .138: raw 4,268,955 -> 4,275,758 (66,581 under the 4,342,339
+  trigger); escaped 4,488,111 -> 4,495,485 (203,658 under 4,699,143).
+
 ## 2026-09-09.137
 
 Free jobs search, round 12, 2027-01-01 (feat/1231-free-jobs-search-r12), first stamped .133 on r11's first tip and

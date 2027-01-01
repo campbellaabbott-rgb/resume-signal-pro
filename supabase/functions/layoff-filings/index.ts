@@ -123,7 +123,10 @@ import {
 // 2027-01-01.2 (board .137, free jobs search R12; was 2026-12-30.8 before .135): the catalogue copy appends 204 boards of
 // H-1B LCA / PERM filers (the single-filing tail and the staffing-signal list) after .128's last (Verto Education; seven
 // agencies last, labelled), in .135's \v form. 45,399 boards.
-export const BUILD_VERSION = "2027-01-01.2";
+// 2027-01-01.3 (board .138, free jobs search R13): the catalogue copy appends 72 boards after .137's last (Cloudywing
+// Technologies): 70 Teamtailor / Personio / Recruitee boards employers' own sites named (55 with `host`, the agency
+// International Recruiting last) and round 12's two different-employer collisions under source-scoped keys. 45,471 boards.
+export const BUILD_VERSION = "2027-01-01.3";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────
 export const LAYOFF_LOOKBACK_DAYS = 90;

@@ -1,0 +1,1775 @@
+{
+ "build": "2026-09-09.138",
+ "readOn": "2027-01-01",
+ "base": {
+  "ref": "feat/1231-free-jobs-search-r12",
+  "commit": "ef0677e2c",
+  "catalogSize": 45399,
+  "appendedAfter": "bamboohr:cloudywing"
+ },
+ "why": "Owner, 2026-12-30: add every board readable without permission (\"I want jobs added assume you have space\"). Free jobs search round 13 (~/.config/resumebooster/free-jobs-search-1230/round13/round13.md) read the Teamtailor, Personio and Recruitee boards that employers' own sites showed in rounds 2 (UK sponsor register), 5 and 12 (US DOL H-1B LCA / PERM filers) and that those rounds recorded but did not read, and re-read round 12's two token collisions of different employers to carry them under source-scoped keys. Each board was read once live on its vendor's public feed (one reader per vendor, 3 s apart, no 429 or challenge), gated as round 12 did, and 72 are appended after Cloudywing Technologies.",
+ "requests": {
+  "applytojob.com 200": 1,
+  "bamboohr.com 200": 1,
+  "personio 200": 9,
+  "personio 404": 12,
+  "recruitee 200": 8,
+  "recruitee 404": 3,
+  "teamtailor 200": 89,
+  "teamtailor 404": 2
+ },
+ "readAt": {
+  "from": "2027-01-01T03:26:27.180Z",
+  "to": "2027-01-01T03:33:25.867Z"
+ },
+ "discovery": {
+  "employers": 146,
+  "fromRounds": {
+   "round2": 27,
+   "round5": 65,
+   "round12": 54
+  },
+  "pagesRead": 88,
+  "robotsRead": 86,
+  "employerRequests": 174,
+  "hostsStopped429": 0,
+  "hostsStoppedChallenge": 0,
+  "note": "88 employers whose page showed a vendor marker but no token: robots.txt first, then the careers page (or homepage) once, for the board's host; the other 58 had named the vendor token on their own site in the earlier round (no employer read)"
+ },
+ "inWindowBasis": "The date in the feed, as the readers store it: Teamtailor RSS pubDate, Personio createdAt, Recruitee published_at, within the 30 days before the read. JazzHR and BambooHR lists carry no date (inWindow null); the board serves each of their rows on its first-seen date.",
+ "checksApplied": {
+  "sameDayShare": "a dated board of 3 or more postings where more than half share one day is a bulk re-publish and is held for the owner (8 are).",
+  "noRealRoles": "a board of 3 or fewer postings, all general or open applications, is left out (2 were).",
+  "dark": "a board that answered other than 200 (or not an RSS channel) or listed 0 open roles is left out (12 dead, 13 empty).",
+  "stale": "a dated board whose newest posting is older than 2025-12-31 is left out (3 were).",
+  "identity": "a board joins when its host is on the employer's own domain, its feed's website or name matches the employer, or (hand check, named per board) the employer's own page linked it as its parent's, brand's or portfolio company's board; the name it joins under is the feed's.",
+  "sameEmployer": "every add's name compared with every catalogued board (suffixes stripped); hits on the same employer left out (Seedtag, USG, Hirsch, Keyrus, MDPI Poland, Columbus Global, Editorialist, One Mobility); two namesakes judged by hand (APCO Technologies is not the Oracle APCO board; International Recruiting is not a UKG board).",
+  "agency": "International Recruiting is an executive-search firm (its roles are client searches): agency label. Consultancies that hire their own staff (Fortil, Western Computer, Devote, LSC) carry none.",
+  "host": "a Teamtailor board served on the employer's own domain (careers.oatly.com) or on a North America tenant host carries `host`; its token is the domain's name, checked against every carried token of every vendor."
+ },
+ "catalogue": {
+  "before": 45399,
+  "appended": 72,
+  "after": 45471
+ },
+ "bytes": {
+  "sourcesBefore": 1865512,
+  "sourcesAfter": 1872141,
+  "uploadBefore": 4268955,
+  "uploadAfter": 4275758,
+  "trigger": 4342339,
+  "escapedUploadBefore": 4488111,
+  "escapedUploadAfter": 4495485,
+  "escapedTrigger": 4699143,
+  "note": "scripts/job-board-upload-size.mjs on r12 (HEAD before this round) and on this round; the upload also carries _shared/vendor-boards.ts's two new entries"
+ },
+ "repointed": [],
+ "retiredTwinKeysAdded": [],
+ "appended": [
+  {
+   "key": "teamtailor:smartestenergy",
+   "name": "SmartestEnergy",
+   "total": 36,
+   "inWindow": 12,
+   "more": false,
+   "applyHosts": [
+    "smartestenergy.teamtailor.com"
+   ],
+   "employers": [
+    {
+     "name": "SmartestEnergy US LLC",
+     "domain": "smartestenergy.com",
+     "round": "round5",
+     "how": "token seen on the employer site in round5"
+    }
+   ],
+   "nameEvidence": "feed name 'SmartestEnergy'; feed website https://smartestenergy.teamtailor.com/jobs",
+   "sameDayShare": "5/36 on 2026-12-01"
+  },
+  {
+   "key": "teamtailor:unitedpetfoodgroup",
+   "name": "United Petfood Group",
+   "total": 41,
+   "inWindow": 10,
+   "more": false,
+   "applyHosts": [
+    "jobs.unitedpetfood.eu"
+   ],
+   "employers": [
+    {
+     "name": "UNITED PETFOOD",
+     "domain": "unitedpetfood.eu",
+     "round": "round2",
+     "how": "token seen on the employer site in round2"
+    }
+   ],
+   "nameEvidence": "feed name 'United Petfood Group'; feed website https://unitedpetfoodgroup.teamtailor.com/jobs",
+   "sameDayShare": "3/41 on 2026-09-23"
+  },
+  {
+   "key": "personio:soltec",
+   "name": "Soltec",
+   "total": 16,
+   "inWindow": 4,
+   "more": false,
+   "applyHosts": [
+    "soltec.jobs.personio.de"
+   ],
+   "employers": [
+    {
+     "name": "SOLTEC Trackers Inc.",
+     "domain": "soltec.com",
+     "round": "round5",
+     "how": "token seen on the employer site in round5"
+    }
+   ],
+   "nameEvidence": "identity (hand check): the token was on soltec.com's own site; subcompanies SOL-ESP and SOL-USA",
+   "sameDayShare": "3/16 on 2026-10-28"
+  },
+  {
+   "key": "recruitee:isdglobal",
+   "name": "Institute for Strategic Dialogue (ISD)",
+   "total": 5,
+   "inWindow": 4,
+   "more": false,
+   "applyHosts": [
+    "isdglobal.recruitee.com"
+   ],
+   "employers": [
+    {
+     "name": "Institute for Strategic Dialogue – U.S.",
+     "domain": "isdglobal.org",
+     "round": "round5",
+     "how": "token seen on the employer site in round5"
+    }
+   ],
+   "nameEvidence": "feed name 'Institute for Strategic Dialogue (ISD)'",
+   "sameDayShare": "1/5 on 2026-12-22"
+  },
+  {
+   "key": "personio:nanotemper",
+   "name": "NanoTemper Technologies",
+   "total": 5,
+   "inWindow": 2,
+   "more": false,
+   "applyHosts": [
+    "nanotemper.jobs.personio.de"
+   ],
+   "employers": [
+    {
+     "name": "NanoTemper Technologies, Inc.",
+     "domain": "nanotempertech.com",
+     "round": "round5",
+     "how": "token seen on the employer site in round5"
+    }
+   ],
+   "nameEvidence": "identity (hand check): the token was on nanotempertech.com's own site; subcompanies 'GmbH' and 'NTT Inc.' (NanoTemper Technologies)",
+   "sameDayShare": "1/5 on 2023-01-10"
+  },
+  {
+   "key": "recruitee:taroko",
+   "name": "Taroko Software",
+   "total": 3,
+   "inWindow": 2,
+   "more": false,
+   "applyHosts": [
+    "taroko.recruitee.com"
+   ],
+   "employers": [
+    {
+     "name": "Legal Templates LLC",
+     "domain": "taroko.io",
+     "round": "round12",
+     "how": "token seen on the employer site in round12"
+    }
+   ],
+   "nameEvidence": "feed name 'Taroko Software'",
+   "sameDayShare": "1/3 on 2026-12-09"
+  },
+  {
+   "key": "teamtailor:northway",
+   "name": "Northway Biotech",
+   "total": 13,
+   "inWindow": 1,
+   "more": false,
+   "applyHosts": [
+    "northway.teamtailor.com"
+   ],
+   "employers": [
+    {
+     "name": "Northway Biotech Inc",
+     "domain": "northwaybiotech.com",
+     "round": "round5",
+     "how": "token seen on the employer site in round5"
+    }
+   ],
+   "nameEvidence": "feed name 'Northway Biotech'; feed website https://northway.teamtailor.com/jobs",
+   "sameDayShare": "3/13 on 2026-11-02"
+  },
+  {
+   "key": "personio:native-design",
+   "name": "Native Design",
+   "total": 4,
+   "inWindow": 1,
+   "more": false,
+   "applyHosts": [
+    "native-design.jobs.personio.de"
+   ],
+   "employers": [
+    {
+     "name": "Native Design",
+     "domain": "native.com",
+     "round": "round2",
+     "how": "token seen on the employer site in round2"
+    }
+   ],
+   "nameEvidence": "identity (hand check): the token was on native.com's careers page (Native Design, London)",
+   "sameDayShare": "2/4 on 2026-08-20"
+  },
+  {
+   "key": "teamtailor:axposystemsag",
+   "name": "Axpo Systems AG",
+   "total": 4,
+   "inWindow": 1,
+   "more": false,
+   "applyHosts": [
+    "axposystemsag.teamtailor.com"
+   ],
+   "employers": [
+    {
+     "name": "Axpo US LLC",
+     "domain": "axpo.com",
+     "round": "round12",
+     "how": "token seen on the employer site in round12"
+    }
+   ],
+   "nameEvidence": "feed name 'Axpo Systems AG'; feed website https://axposystemsag.teamtailor.com/jobs",
+   "sameDayShare": "1/4 on 2026-12-07"
+  },
+  {
+   "key": "teamtailor:loomisnorge",
+   "name": "Loomis Norge",
+   "total": 2,
+   "inWindow": 1,
+   "more": false,
+   "applyHosts": [
+    "loomisnorge.teamtailor.com"
+   ],
+   "employers": [
+    {
+     "name": "Loomis Armored US LLC",
+     "domain": "loomis.com",
+     "round": "round5",
+     "how": "token seen on the employer site in round5"
+    }
+   ],
+   "nameEvidence": "feed name 'Loomis Norge'; feed website https://loomisnorge.teamtailor.com/jobs",
+   "sameDayShare": "1/2 on 2026-12-22"
+  },
+  {
+   "key": "personio:efeso-consulting-ab",
+   "name": "EFESO Management Consultants",
+   "total": 7,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "efeso-consulting-ab.jobs.personio.de"
+   ],
+   "employers": [
+    {
+     "name": "EFESO Management Consultants",
+     "domain": "efeso.com",
+     "round": "round12",
+     "how": "token seen on the employer site in round12"
+    }
+   ],
+   "nameEvidence": "identity (hand check): the token was on efeso.com's own careers page; Stockholm roles of EFESO Management Consultants",
+   "sameDayShare": "3/7 on 2026-11-09"
+  },
+  {
+   "key": "teamtailor:buttermilk",
+   "name": "Buttermilk",
+   "total": 6,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "buttermilk.teamtailor.com"
+   ],
+   "employers": [
+    {
+     "name": "Buttermilk USA Inc.",
+     "domain": "buttermilk.com",
+     "round": "round12",
+     "how": "token seen on the employer site in round12"
+    }
+   ],
+   "nameEvidence": "feed name 'Buttermilk'; feed website https://buttermilk.teamtailor.com/jobs",
+   "sameDayShare": "2/6 on 2026-11-09"
+  },
+  {
+   "key": "teamtailor:clunetech-sprintax",
+   "name": "Sprintax",
+   "total": 3,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "clunetech-sprintax.teamtailor.com"
+   ],
+   "employers": [
+    {
+     "name": "Sprintax, Inc.",
+     "domain": "sprintax.com",
+     "round": "round12",
+     "how": "token seen on the employer site in round12"
+    }
+   ],
+   "nameEvidence": "feed name 'CluneTech'; feed website https://clunetech-sprintax.teamtailor.com/jobs; identity (hand check): linked from sprintax.com's own careers page; the tenant is Sprintax's inside CluneTech's account (clunetech and clunetech-fintua are carried, a different board each)",
+   "sameDayShare": "1/3 on 2026-11-26"
+  },
+  {
+   "key": "personio:tupl",
+   "name": "Tupl",
+   "total": 2,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "tupl.jobs.personio.de"
+   ],
+   "employers": [
+    {
+     "name": "Tupl, Inc.",
+     "domain": "tupl.com",
+     "round": "round5",
+     "how": "token seen on the employer site in round5"
+    }
+   ],
+   "nameEvidence": "identity (hand check): the token was on tupl.com's own site (Tupl, Dallas)",
+   "sameDayShare": "1/2 on 2026-10-30"
+  },
+  {
+   "key": "recruitee:ziaconsulting",
+   "name": "Zia Consulting",
+   "total": 1,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "ziaconsulting.recruitee.com"
+   ],
+   "employers": [
+    {
+     "name": "Zia Consulting, Inc.",
+     "domain": "ziaconsulting.com",
+     "round": "round12",
+     "how": "token seen on the employer site in round12"
+    }
+   ],
+   "nameEvidence": "feed name 'Zia Consulting'",
+   "sameDayShare": "1/1 on 2026-10-07"
+  },
+  {
+   "key": "teamtailor:lovisa",
+   "name": "Lovisa",
+   "total": 100,
+   "inWindow": 100,
+   "more": true,
+   "applyHosts": [
+    "careers.lovisa.com"
+   ],
+   "employers": [
+    {
+     "name": "Lovisa",
+     "domain": "lovisa.co.uk",
+     "round": "round2",
+     "how": "resolved from https://careers.lovisa.com/pages/languages"
+    }
+   ],
+   "nameEvidence": "feed name 'Lovisa'; feed website https://careers.lovisa.com/jobs",
+   "host": "careers.lovisa.com",
+   "sameDayShare": "46/100 on 2026-12-29"
+  },
+  {
+   "key": "teamtailor:fortil",
+   "name": "Fortil",
+   "total": 100,
+   "inWindow": 61,
+   "more": true,
+   "applyHosts": [
+    "jobs.fortil.group"
+   ],
+   "employers": [
+    {
+     "name": "Fortil Inc.",
+     "domain": "fortil.group",
+     "round": "round12",
+     "how": "resolved from https://jobs.fortil.group/"
+    }
+   ],
+   "nameEvidence": "feed name 'fortil'; feed website https://jobs.fortil.group/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "jobs.fortil.group",
+   "sameDayShare": "16/100 on 2026-12-24"
+  },
+  {
+   "key": "teamtailor:nefab",
+   "name": "Nefab",
+   "total": 31,
+   "inWindow": 31,
+   "more": false,
+   "applyHosts": [
+    "careers.nefab.com"
+   ],
+   "employers": [
+    {
+     "name": "Nefab Packaging",
+     "domain": "nefab.com",
+     "round": "round5",
+     "how": "resolved from https://careers.nefab.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Nefab'; feed website https://careers.nefab.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.nefab.com",
+   "sameDayShare": "7/31 on 2026-12-22"
+  },
+  {
+   "key": "teamtailor:sofka",
+   "name": "Sofka",
+   "total": 28,
+   "inWindow": 18,
+   "more": false,
+   "applyHosts": [
+    "oportunidades.sofka.com.co"
+   ],
+   "employers": [
+    {
+     "name": "Sofka USA Corp.",
+     "domain": "sofka.us",
+     "round": "round12",
+     "how": "resolved from https://oportunidades.sofka.com.co/jobs"
+    }
+   ],
+   "nameEvidence": "feed name 'Sofka'; feed website https://oportunidades.sofka.com.co/jobs",
+   "host": "oportunidades.sofka.com.co",
+   "sameDayShare": "5/28 on 2026-12-30"
+  },
+  {
+   "key": "teamtailor:elevate-dental",
+   "name": "Elevate Dental Partners",
+   "total": 37,
+   "inWindow": 13,
+   "more": false,
+   "applyHosts": [
+    "careers.elevate-dental.com"
+   ],
+   "employers": [
+    {
+     "name": "Mountain Smiles PLLC",
+     "domain": "elevate-dental.com",
+     "round": "round5",
+     "how": "resolved from https://careers.elevate-dental.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Elevate Dental Partners, LLC'; feed website https://careers.elevate-dental.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.elevate-dental.com",
+   "sameDayShare": "5/37 on 2026-11-09"
+  },
+  {
+   "key": "teamtailor:oatly",
+   "name": "Oatly",
+   "total": 27,
+   "inWindow": 13,
+   "more": false,
+   "applyHosts": [
+    "careers.oatly.com"
+   ],
+   "employers": [
+    {
+     "name": "Oatly",
+     "domain": "oatly.com",
+     "round": "round2",
+     "how": "resolved from https://careers.oatly.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Oatly AB'; feed website https://careers.oatly.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.oatly.com",
+   "sameDayShare": "4/27 on 2026-12-15"
+  },
+  {
+   "key": "teamtailor:apco-technologies",
+   "name": "APCO Technologies",
+   "total": 22,
+   "inWindow": 13,
+   "more": false,
+   "applyHosts": [
+    "career.apco-technologies.eu"
+   ],
+   "employers": [
+    {
+     "name": "APCO Technologies Engineering Inc.",
+     "domain": "apco-technologies.eu",
+     "round": "round12",
+     "how": "resolved from https://career.apco-technologies.eu/"
+    }
+   ],
+   "nameEvidence": "feed name 'Apco Technologies'; feed website https://career.apco-technologies.eu/jobs; host on the employer's own domain; feed website on the employer's domain; name: the feed's own name; the catalogue's oracle 'APCO' board is another firm (the name check strips 'Technologies')",
+   "host": "career.apco-technologies.eu",
+   "sameDayShare": "3/22 on 2026-12-22"
+  },
+  {
+   "key": "teamtailor:mcsaatchi",
+   "name": "M+C Saatchi Group",
+   "total": 40,
+   "inWindow": 12,
+   "more": false,
+   "applyHosts": [
+    "careers.mcsaatchi.com"
+   ],
+   "employers": [
+    {
+     "name": "SHEPARDSON, STERN  KAMINSKY",
+     "domain": "ssk.com",
+     "round": "round12",
+     "how": "resolved from https://careers.mcsaatchi.com/jobs"
+    }
+   ],
+   "nameEvidence": "feed name 'M+C Saatchi Group'; feed website https://careers.mcsaatchi.com/jobs; identity (hand check): linked from ssk.com's careers page: SSK is part of M+C Saatchi",
+   "host": "careers.mcsaatchi.com",
+   "sameDayShare": "4/40 on 2026-12-23"
+  },
+  {
+   "key": "teamtailor:sprintray",
+   "name": "SprintRay",
+   "total": 33,
+   "inWindow": 12,
+   "more": false,
+   "applyHosts": [
+    "careers.sprintray.com"
+   ],
+   "employers": [
+    {
+     "name": "SPRINTRAY, INC.",
+     "domain": "sprintray.com",
+     "round": "round5",
+     "how": "resolved from https://careers.sprintray.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'SprintRay'; feed website https://careers.sprintray.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.sprintray.com",
+   "sameDayShare": "6/33 on 2026-12-16"
+  },
+  {
+   "key": "teamtailor:mdpi",
+   "name": "MDPI",
+   "total": 68,
+   "inWindow": 10,
+   "more": false,
+   "applyHosts": [
+    "careers.es.mdpi.com",
+    "careers.pl.mdpi.com",
+    "careers.sg.mdpi.com",
+    "careers.th.mdpi.com"
+   ],
+   "employers": [
+    {
+     "name": "MDPI",
+     "domain": "mdpi.com",
+     "round": "round2",
+     "how": "resolved from https://careers.mdpi.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'MDPI'; feed website https://careers.mdpi.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.mdpi.com",
+   "sameDayShare": "4/68 on 2026-12-21"
+  },
+  {
+   "key": "teamtailor:clinisys",
+   "name": "Clinisys",
+   "total": 39,
+   "inWindow": 10,
+   "more": false,
+   "applyHosts": [
+    "careers.clinisys.com"
+   ],
+   "employers": [
+    {
+     "name": "Clinsys Inc",
+     "domain": "clinisys.com",
+     "round": "round12",
+     "how": "resolved from https://careers.clinisys.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Clinisys'; feed website https://careers.clinisys.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.clinisys.com",
+   "sameDayShare": "3/39 on 2026-12-11"
+  },
+  {
+   "key": "teamtailor:stemilt",
+   "name": "Stemilt Growers",
+   "total": 22,
+   "inWindow": 10,
+   "more": false,
+   "applyHosts": [
+    "careers.stemilt.com"
+   ],
+   "employers": [
+    {
+     "name": "Stemilt Growers LLC",
+     "domain": "stemilt.com",
+     "round": "round5",
+     "how": "resolved from https://careers.stemilt.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Stemilt Growers LLC'; feed website https://careers.stemilt.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.stemilt.com",
+   "sameDayShare": "4/22 on 2026-12-31"
+  },
+  {
+   "key": "teamtailor:proserv",
+   "name": "Proserv",
+   "total": 17,
+   "inWindow": 10,
+   "more": false,
+   "applyHosts": [
+    "careers.proserv.com"
+   ],
+   "employers": [
+    {
+     "name": "Proserv",
+     "domain": "proserv.com",
+     "round": "round2",
+     "how": "resolved from https://careers.proserv.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Proserv'; feed website https://careers.proserv.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.proserv.com",
+   "sameDayShare": "3/17 on 2026-12-17"
+  },
+  {
+   "key": "teamtailor:consiliumsafety",
+   "name": "Consilium Safety",
+   "total": 35,
+   "inWindow": 8,
+   "more": false,
+   "applyHosts": [
+    "careers.consiliumsafety.com"
+   ],
+   "employers": [
+    {
+     "name": "Consilium Marine US, Inc",
+     "domain": "consiliumsafety.com",
+     "round": "round5",
+     "how": "resolved from https://careers.consiliumsafety.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Consilium Safety'; feed website https://careers.consiliumsafety.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.consiliumsafety.com",
+   "sameDayShare": "3/35 on 2026-11-27"
+  },
+  {
+   "key": "teamtailor:tecumseh",
+   "name": "Tecumseh Products",
+   "total": 35,
+   "inWindow": 8,
+   "more": false,
+   "applyHosts": [
+    "careers.tecumseh.com"
+   ],
+   "employers": [
+    {
+     "name": "Tecumseh Products Company LLC",
+     "domain": "tecumseh.com",
+     "round": "round5",
+     "how": "resolved from https://careers.tecumseh.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Tecumseh Products Company'; feed website https://careers.tecumseh.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.tecumseh.com",
+   "sameDayShare": "4/35 on 2026-11-17"
+  },
+  {
+   "key": "teamtailor:ardena",
+   "name": "Ardena",
+   "total": 24,
+   "inWindow": 8,
+   "more": false,
+   "applyHosts": [
+    "careers.ardena.com"
+   ],
+   "employers": [
+    {
+     "name": "Ardena",
+     "domain": "ardena.com",
+     "round": "round5",
+     "how": "resolved from https://careers.ardena.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Ardena'; feed website https://careers.ardena.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.ardena.com",
+   "sameDayShare": "2/24 on 2026-12-28"
+  },
+  {
+   "key": "teamtailor:croud",
+   "name": "Croud",
+   "total": 25,
+   "inWindow": 7,
+   "more": false,
+   "applyHosts": [
+    "careers.croud.com"
+   ],
+   "employers": [
+    {
+     "name": "Croud Inc.",
+     "domain": "croud.com",
+     "round": "round5",
+     "how": "resolved from https://croud.com/en-us/careers/"
+    }
+   ],
+   "nameEvidence": "feed name 'Croud'; feed website https://careers.croud.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.croud.com",
+   "sameDayShare": "4/25 on 2026-12-02"
+  },
+  {
+   "key": "teamtailor:traderinteractive",
+   "name": "Trader Interactive",
+   "total": 21,
+   "inWindow": 7,
+   "more": false,
+   "applyHosts": [
+    "careers.traderinteractive.com"
+   ],
+   "employers": [
+    {
+     "name": "Trader Interactive LLC",
+     "domain": "traderinteractive.com",
+     "round": "round5",
+     "how": "resolved from https://www.traderinteractive.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Trader Interactive'; feed website https://traderinteractive.na.teamtailor.com/jobs",
+   "host": "traderinteractive.na.teamtailor.com",
+   "sameDayShare": "2/21 on 2026-12-09"
+  },
+  {
+   "key": "teamtailor:guestready",
+   "name": "GuestReady",
+   "total": 13,
+   "inWindow": 6,
+   "more": false,
+   "applyHosts": [
+    "careers.guestready.com"
+   ],
+   "employers": [
+    {
+     "name": "Guestready",
+     "domain": "guestready.com",
+     "round": "round2",
+     "how": "resolved from https://careers.guestready.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'GuestReady'; feed website https://careers.guestready.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.guestready.com",
+   "sameDayShare": "1/13 on 2026-02-25"
+  },
+  {
+   "key": "teamtailor:wirelesscar",
+   "name": "WirelessCar",
+   "total": 10,
+   "inWindow": 5,
+   "more": false,
+   "applyHosts": [
+    "career.wirelesscar.com"
+   ],
+   "employers": [
+    {
+     "name": "WirelessCar North America Inc.",
+     "domain": "wirelesscar.com",
+     "round": "round5",
+     "how": "resolved from https://www.wirelesscar.com/career/"
+    }
+   ],
+   "nameEvidence": "feed name 'WirelessCar'; feed website https://career.wirelesscar.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "career.wirelesscar.com",
+   "sameDayShare": "3/10 on 2026-12-07"
+  },
+  {
+   "key": "teamtailor:positivelypartners",
+   "name": "Positively Partners",
+   "total": 9,
+   "inWindow": 5,
+   "more": false,
+   "applyHosts": [
+    "careers.positivelypartners.org"
+   ],
+   "employers": [
+    {
+     "name": "Positively Partners, LLC",
+     "domain": "positivelypartners.org",
+     "round": "round12",
+     "how": "resolved from https://careers.positivelypartners.org/jobs"
+    }
+   ],
+   "nameEvidence": "feed name 'Positively Partners'; feed website https://careers.positivelypartners.org/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.positivelypartners.org",
+   "sameDayShare": "2/9 on 2026-12-14"
+  },
+  {
+   "key": "teamtailor:pexapark",
+   "name": "Pexapark",
+   "total": 6,
+   "inWindow": 5,
+   "more": false,
+   "applyHosts": [
+    "jobs.pexapark.com"
+   ],
+   "employers": [
+    {
+     "name": "Pexapark",
+     "domain": "pexapark.com",
+     "round": "round2",
+     "how": "resolved from https://jobs.pexapark.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Pexapark'; feed website https://jobs.pexapark.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "jobs.pexapark.com",
+   "sameDayShare": "1/6 on 2026-12-23"
+  },
+  {
+   "key": "teamtailor:roadwaymoving",
+   "name": "Roadway Moving",
+   "total": 14,
+   "inWindow": 4,
+   "more": false,
+   "applyHosts": [
+    "careers.roadwaymoving.com"
+   ],
+   "employers": [
+    {
+     "name": "Roadway Movers, Inc.",
+     "domain": "roadwaymoving.com",
+     "round": "round5",
+     "how": "resolved from https://careers.roadwaymoving.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Roadway Moving'; feed website https://careers.roadwaymoving.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.roadwaymoving.com",
+   "sameDayShare": "2/14 on 2026-11-16"
+  },
+  {
+   "key": "teamtailor:ssid",
+   "name": "SSI Diagnostica Group",
+   "total": 9,
+   "inWindow": 4,
+   "more": false,
+   "applyHosts": [
+    "career.ssid.com"
+   ],
+   "employers": [
+    {
+     "name": "TechLab Inc.",
+     "domain": "techlab.com",
+     "round": "round12",
+     "how": "resolved from https://career.ssid.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'SSI Diagnostica Group'; feed website https://career.ssid.com/jobs; identity (hand check): linked from techlab.com's careers page: TechLab is an SSI Diagnostica Group company",
+   "host": "career.ssid.com",
+   "sameDayShare": "2/9 on 2026-12-22"
+  },
+  {
+   "key": "teamtailor:viaplaygroup",
+   "name": "Viaplay Group",
+   "total": 9,
+   "inWindow": 4,
+   "more": false,
+   "applyHosts": [
+    "careers.viaplaygroup.com"
+   ],
+   "employers": [
+    {
+     "name": "Viaplay",
+     "domain": "viaplaygroup.com",
+     "round": "round2",
+     "how": "resolved from https://careers.viaplaygroup.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Viaplay Group'; feed website https://careers.viaplaygroup.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.viaplaygroup.com",
+   "sameDayShare": "1/9 on 2026-04-27"
+  },
+  {
+   "key": "teamtailor:mdpiswitzerland",
+   "name": "MDPI Switzerland",
+   "total": 8,
+   "inWindow": 4,
+   "more": false,
+   "applyHosts": [
+    "careers.ch.mdpi.com"
+   ],
+   "employers": [
+    {
+     "name": "MDPI",
+     "domain": "mdpi.com",
+     "round": "round2",
+     "how": "resolved from https://careers.mdpi.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'MDPI Switzerland'; feed website https://careers.ch.mdpi.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.ch.mdpi.com",
+   "sameDayShare": "3/8 on 2026-12-15"
+  },
+  {
+   "key": "teamtailor:oled",
+   "name": "Universal Display Corporation",
+   "total": 24,
+   "inWindow": 3,
+   "more": false,
+   "applyHosts": [
+    "careers.oled.com",
+    "careers.adesisinc.com",
+    "careers.uvjc.com"
+   ],
+   "employers": [
+    {
+     "name": "Adesis, Inc.",
+     "domain": "adesisinc.com",
+     "round": "round5",
+     "how": "resolved from https://careers.adesisinc.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Universal Display Corporation'; feed website https://careers.oled.com/jobs; identity (hand check): linked from Adesis's own careers page: Universal Display Corporation (oled.com) is Adesis's parent; a different set of roles (Ewing NJ, Korea, Ireland) from Adesis's board",
+   "host": "careers.oled.com",
+   "sameDayShare": "4/24 on 2026-09-15"
+  },
+  {
+   "key": "teamtailor:mutares",
+   "name": "Mutares",
+   "total": 23,
+   "inWindow": 3,
+   "more": false,
+   "applyHosts": [
+    "career.mutares.com"
+   ],
+   "employers": [
+    {
+     "name": "MUTARES",
+     "domain": "mutares.com",
+     "round": "round2",
+     "how": "resolved from https://career.mutares.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Mutares'; feed website https://career.mutares.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "career.mutares.com",
+   "sameDayShare": "4/23 on 2026-03-24"
+  },
+  {
+   "key": "teamtailor:zenobe",
+   "name": "Zenobē",
+   "total": 16,
+   "inWindow": 3,
+   "more": false,
+   "applyHosts": [
+    "careers.zenobe.com"
+   ],
+   "employers": [
+    {
+     "name": "Zenobe Americas, Inc.",
+     "domain": "zenobe.com",
+     "round": "round5",
+     "how": "resolved from https://careers.zenobe.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Zenobē'; feed website https://careers.zenobe.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.zenobe.com",
+   "sameDayShare": "3/16 on 2026-11-24"
+  },
+  {
+   "key": "teamtailor:spendesk",
+   "name": "Spendesk",
+   "total": 11,
+   "inWindow": 3,
+   "more": false,
+   "applyHosts": [
+    "career.spendesk.com"
+   ],
+   "employers": [
+    {
+     "name": "Spendesk",
+     "domain": "spendesk.com",
+     "round": "round2",
+     "how": "resolved from https://career.spendesk.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Spendesk'; feed website https://career.spendesk.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "career.spendesk.com",
+   "sameDayShare": "2/11 on 2026-12-09"
+  },
+  {
+   "key": "teamtailor:westerncomputer",
+   "name": "Western Computer",
+   "total": 7,
+   "inWindow": 3,
+   "more": false,
+   "applyHosts": [
+    "careers.westerncomputer.com"
+   ],
+   "employers": [
+    {
+     "name": "Western Computer, LLC",
+     "domain": "westerncomputer.com",
+     "round": "round12",
+     "how": "resolved from https://careers.westerncomputer.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Western Computer'; feed website https://careers.westerncomputer.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.westerncomputer.com",
+   "sameDayShare": "2/7 on 2026-12-11"
+  },
+  {
+   "key": "teamtailor:hayppgroup",
+   "name": "Haypp Group",
+   "total": 6,
+   "inWindow": 3,
+   "more": false,
+   "applyHosts": [
+    "career.hayppgroup.com"
+   ],
+   "employers": [
+    {
+     "name": "Northerner Scandinavia, Inc.",
+     "domain": "hayppgroup.com",
+     "round": "round12",
+     "how": "resolved from https://career.hayppgroup.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Haypp Group'; feed website https://career.hayppgroup.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "career.hayppgroup.com",
+   "sameDayShare": "2/6 on 2026-11-27"
+  },
+  {
+   "key": "teamtailor:technia",
+   "name": "TECHNIA",
+   "total": 6,
+   "inWindow": 3,
+   "more": false,
+   "applyHosts": [
+    "careers.technia.com"
+   ],
+   "employers": [
+    {
+     "name": "Technia",
+     "domain": "technia.com",
+     "round": "round2",
+     "how": "resolved from https://careers.technia.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'TECHNIA'; feed website https://careers.technia.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.technia.com",
+   "sameDayShare": "2/6 on 2026-12-11"
+  },
+  {
+   "key": "teamtailor:arcwide",
+   "name": "Arcwide",
+   "total": 26,
+   "inWindow": 2,
+   "more": false,
+   "applyHosts": [
+    "career.arcwide.com"
+   ],
+   "employers": [
+    {
+     "name": "Arcwide Inc.",
+     "domain": "arcwide.com",
+     "round": "round12",
+     "how": "resolved from https://career.arcwide.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Arcwide'; feed website https://career.arcwide.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "career.arcwide.com",
+   "sameDayShare": "10/26 on 2026-09-22"
+  },
+  {
+   "key": "teamtailor:betches",
+   "name": "Betches Media",
+   "total": 10,
+   "inWindow": 2,
+   "more": false,
+   "applyHosts": [
+    "careers.betches.com"
+   ],
+   "employers": [
+    {
+     "name": "Betches Media, LLC",
+     "domain": "betches.com",
+     "round": "round5",
+     "how": "resolved from https://careers.betches.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Betches Media'; feed website https://careers.betches.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.betches.com",
+   "sameDayShare": "2/10 on 2026-10-28"
+  },
+  {
+   "key": "teamtailor:theramex",
+   "name": "Theramex",
+   "total": 10,
+   "inWindow": 2,
+   "more": false,
+   "applyHosts": [
+    "careers.theramex.com"
+   ],
+   "employers": [
+    {
+     "name": "THERAMEX HQ",
+     "domain": "theramex.com",
+     "round": "round2",
+     "how": "resolved from https://careers.theramex.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Theramex'; feed website https://careers.theramex.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.theramex.com",
+   "sameDayShare": "2/10 on 2026-08-04"
+  },
+  {
+   "key": "teamtailor:usmedia",
+   "name": "US Media",
+   "total": 9,
+   "inWindow": 2,
+   "more": false,
+   "applyHosts": [
+    "usmedia.na.teamtailor.com"
+   ],
+   "employers": [
+    {
+     "name": "US Media Consulting LLC",
+     "domain": "usmediaconsulting.com",
+     "round": "round12",
+     "how": "resolved from https://usmediaconsulting.com/en/work-with-us/"
+    }
+   ],
+   "nameEvidence": "feed name 'US Media'; feed website https://usmedia.na.teamtailor.com/jobs",
+   "host": "usmedia.na.teamtailor.com",
+   "sameDayShare": "3/9 on 2026-11-19"
+  },
+  {
+   "key": "teamtailor:automata",
+   "name": "Automata",
+   "total": 8,
+   "inWindow": 2,
+   "more": false,
+   "applyHosts": [
+    "careers.automata.tech"
+   ],
+   "employers": [
+    {
+     "name": "Automata Technologies Inc.",
+     "domain": "automata.tech",
+     "round": "round12",
+     "how": "resolved from https://careers.automata.tech/"
+    }
+   ],
+   "nameEvidence": "feed name 'Automata'; feed website https://careers.automata.tech/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.automata.tech",
+   "sameDayShare": "2/8 on 2026-07-27"
+  },
+  {
+   "key": "teamtailor:pactum",
+   "name": "Pactum AI",
+   "total": 5,
+   "inWindow": 2,
+   "more": false,
+   "applyHosts": [
+    "careers.pactum.com"
+   ],
+   "employers": [
+    {
+     "name": "Pactum AI, Inc.",
+     "domain": "pactum.com",
+     "round": "round12",
+     "how": "resolved from https://careers.pactum.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Pactum AI'; feed website https://careers.pactum.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.pactum.com",
+   "sameDayShare": "1/5 on 2026-12-15"
+  },
+  {
+   "key": "teamtailor:wearecoolr",
+   "name": "Coolr",
+   "total": 3,
+   "inWindow": 2,
+   "more": false,
+   "applyHosts": [
+    "joinus.wearecoolr.com"
+   ],
+   "employers": [
+    {
+     "name": "Coolr, Inc.",
+     "domain": "wearecoolr.com",
+     "round": "round12",
+     "how": "resolved from https://joinus.wearecoolr.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Coolr'; feed website https://joinus.wearecoolr.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "joinus.wearecoolr.com",
+   "sameDayShare": "1/3 on 2026-12-11"
+  },
+  {
+   "key": "teamtailor:cvegroup",
+   "name": "CVE Group",
+   "total": 18,
+   "inWindow": 1,
+   "more": false,
+   "applyHosts": [
+    "jobs.cvegroup.com"
+   ],
+   "employers": [
+    {
+     "name": "CVE North America Inc.",
+     "domain": "cvegroup.com",
+     "round": "round5",
+     "how": "resolved from https://jobs.cvegroup.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'CVE Group'; feed website https://jobs.cvegroup.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "jobs.cvegroup.com",
+   "sameDayShare": "2/18 on 2026-11-06"
+  },
+  {
+   "key": "teamtailor:consultingls",
+   "name": "LSC Lifesciences Consultants",
+   "total": 14,
+   "inWindow": 1,
+   "more": false,
+   "applyHosts": [
+    "careers.consultingls.com"
+   ],
+   "employers": [
+    {
+     "name": "LSC Lifesciences Consultants Brookline LLC",
+     "domain": "consultingls.com",
+     "round": "round12",
+     "how": "resolved from https://careers.consultingls.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'LSC Lifesciences Consultants'; feed website https://careers.consultingls.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.consultingls.com",
+   "sameDayShare": "4/14 on 2025-06-17"
+  },
+  {
+   "key": "teamtailor:adesisinc",
+   "name": "Adesis",
+   "total": 6,
+   "inWindow": 1,
+   "more": false,
+   "applyHosts": [
+    "careers.adesisinc.com"
+   ],
+   "employers": [
+    {
+     "name": "Adesis, Inc.",
+     "domain": "adesisinc.com",
+     "round": "round5",
+     "how": "resolved from https://careers.adesisinc.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Universal Display Corporation'; feed website https://careers.adesisinc.com/jobs; host on the employer's own domain; feed website on the employer's domain; name: the board is on adesisinc.com; its feed carries the parent's name (Universal Display Corporation)",
+   "host": "careers.adesisinc.com",
+   "sameDayShare": "1/6 on 2026-12-07"
+  },
+  {
+   "key": "teamtailor:getyooz",
+   "name": "Yooz",
+   "total": 6,
+   "inWindow": 1,
+   "more": false,
+   "applyHosts": [
+    "careers.getyooz.com"
+   ],
+   "employers": [
+    {
+     "name": "Yooz, Inc.",
+     "domain": "getyooz.com",
+     "round": "round5",
+     "how": "resolved from https://careers.getyooz.com/en"
+    }
+   ],
+   "nameEvidence": "feed name 'Yooz'; feed website https://careers.getyooz.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.getyooz.com",
+   "sameDayShare": "1/6 on 2026-12-23"
+  },
+  {
+   "key": "teamtailor:medacuity",
+   "name": "MedAcuity",
+   "total": 2,
+   "inWindow": 1,
+   "more": false,
+   "applyHosts": [
+    "careers.medacuity.com"
+   ],
+   "employers": [
+    {
+     "name": "MedAcuity, LLC",
+     "domain": "medacuity.com",
+     "round": "round5",
+     "how": "resolved from https://careers.medacuity.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'MedAcuity'; feed website https://careers.medacuity.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.medacuity.com",
+   "sameDayShare": "1/2 on 2026-12-22"
+  },
+  {
+   "key": "teamtailor:next15",
+   "name": "Next 15 Group",
+   "total": 1,
+   "inWindow": 1,
+   "more": false,
+   "applyHosts": [
+    "careers.next15.com"
+   ],
+   "employers": [
+    {
+     "name": "Next 15",
+     "domain": "next15.com",
+     "round": "round2",
+     "how": "resolved from https://careers.next15.com/"
+    },
+    {
+     "name": "Portfolio T LLC",
+     "domain": "mach49.com",
+     "round": "round12",
+     "how": "resolved from https://careers.next15.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Next 15 Group plc'; feed website https://careers.next15.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.next15.com",
+   "sameDayShare": "1/1 on 2026-12-08"
+  },
+  {
+   "key": "teamtailor:grupointerenergy",
+   "name": "Grupo InterEnergy",
+   "total": 26,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "grupointerenergy.na.teamtailor.com"
+   ],
+   "employers": [
+    {
+     "name": "SPANISH TOWN ESTATE SOLAR 1 LLC",
+     "domain": "interenergy.com",
+     "round": "round5",
+     "how": "resolved from https://interenergy.com/work-with-us/"
+    }
+   ],
+   "nameEvidence": "feed name 'Grupo InterEnergy'; feed website https://grupointerenergy.na.teamtailor.com/jobs",
+   "host": "grupointerenergy.na.teamtailor.com",
+   "sameDayShare": "2/26 on 2026-10-22"
+  },
+  {
+   "key": "teamtailor:iteriaus",
+   "name": "iteria",
+   "total": 26,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "iteriaus.na.teamtailor.com"
+   ],
+   "employers": [
+    {
+     "name": "iteria -  US",
+     "domain": "iteria.us",
+     "round": "round12",
+     "how": "resolved from https://www.iteria.us/careers/careers-home"
+    }
+   ],
+   "nameEvidence": "feed name 'iteria.us'; feed website https://iteriaus.na.teamtailor.com/jobs",
+   "host": "iteriaus.na.teamtailor.com",
+   "sameDayShare": "5/26 on 2025-08-04"
+  },
+  {
+   "key": "teamtailor:robot",
+   "name": "Robot.com",
+   "total": 11,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "careers.robot.com"
+   ],
+   "employers": [
+    {
+     "name": "Kiwi Campus Inc.",
+     "domain": "kiwibot.com",
+     "round": "round12",
+     "how": "resolved from https://www.robot.com/careers"
+    }
+   ],
+   "nameEvidence": "feed name 'Robot.com'; feed website https://robot.na.teamtailor.com/jobs; identity (hand check): linked from robot.com's own careers page (the filer Kiwi Campus's site is robot.com)",
+   "host": "robot.na.teamtailor.com",
+   "sameDayShare": "4/11 on 2026-10-26"
+  },
+  {
+   "key": "teamtailor:everlastroofing",
+   "name": "Everlast Roofing",
+   "total": 5,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "careers.everlastroofing.com"
+   ],
+   "employers": [
+    {
+     "name": "Everlast Roofing, Inc.",
+     "domain": "everlastroofing.com",
+     "round": "round5",
+     "how": "resolved from https://careers.everlastroofing.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Everlast Roofing'; feed website https://careers.everlastroofing.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.everlastroofing.com",
+   "sameDayShare": "1/5 on 2026-11-20"
+  },
+  {
+   "key": "teamtailor:ortecfinance",
+   "name": "Ortec Finance",
+   "total": 5,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "careers.ortecfinance.com"
+   ],
+   "employers": [
+    {
+     "name": "ORTEC FINANCE",
+     "domain": "ortecfinance.com",
+     "round": "round2",
+     "how": "resolved from https://careers.ortecfinance.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Ortec Finance'; feed website https://careers.ortecfinance.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.ortecfinance.com",
+   "sameDayShare": "1/5 on 2026-11-23"
+  },
+  {
+   "key": "teamtailor:crossmint",
+   "name": "Crossmint",
+   "total": 3,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "crossmint.na.teamtailor.com"
+   ],
+   "employers": [
+    {
+     "name": "CROSSMINT INC.",
+     "domain": "paella.dev",
+     "round": "round5",
+     "how": "resolved from https://www.crossmint.com/careers"
+    }
+   ],
+   "nameEvidence": "feed name 'Crossmint'; feed website https://crossmint.na.teamtailor.com/jobs",
+   "host": "crossmint.na.teamtailor.com",
+   "sameDayShare": "1/3 on 2026-09-29"
+  },
+  {
+   "key": "teamtailor:arbolus",
+   "name": "Arbolus Technologies",
+   "total": 2,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "careers.arbolus.com"
+   ],
+   "employers": [
+    {
+     "name": "Collective IQ",
+     "domain": "arbolus.com",
+     "round": "round2",
+     "how": "resolved from https://careers.arbolus.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Arbolus Technologies'; feed website https://careers.arbolus.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.arbolus.com",
+   "sameDayShare": "1/2 on 2026-10-08"
+  },
+  {
+   "key": "teamtailor:devote-consulting",
+   "name": "Devote Consulting",
+   "total": 2,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "careers.devote-consulting.com"
+   ],
+   "employers": [
+    {
+     "name": "Devote Consulting Inc.",
+     "domain": "devote-consulting.com",
+     "round": "round12",
+     "how": "resolved from https://careers.devote-consulting.com/"
+    }
+   ],
+   "nameEvidence": "feed name 'Devote Consulting'; feed website https://careers.devote-consulting.com/jobs; host on the employer's own domain; feed website on the employer's domain",
+   "host": "careers.devote-consulting.com",
+   "sameDayShare": "1/2 on 2026-11-23"
+  },
+  {
+   "key": "jazzhr:aristotle-jazzhr",
+   "board": "aristotle",
+   "name": "Aristotle Capital Management",
+   "total": 5,
+   "inWindow": null,
+   "applyHosts": [
+    "aristotle.applytojob.com"
+   ],
+   "employers": [
+    {
+     "name": "Aristotle Pacific Capital, LLC",
+     "domain": "aristotlecap.com",
+     "round": "round12",
+     "how": "round 12's LCA/PERM scan: the filer's site linked aristotle.applytojob.com"
+    }
+   ],
+   "nameEvidence": "feed title 'Aristotle Capital Management - Career Page'; the token aristotle is carried as workable:aristotle (Aristotle, another employer), so this board joins under the source-scoped key with board 'aristotle' (job-board .128's rule)",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried JazzHR board does"
+  },
+  {
+   "key": "bamboohr:polar-bamboohr",
+   "board": "polar",
+   "name": "Polar IT Services",
+   "total": 7,
+   "inWindow": null,
+   "applyHosts": [
+    "polar.bamboohr.com"
+   ],
+   "employers": [
+    {
+     "name": "Polar IT Services Inc",
+     "domain": "polarits.com",
+     "round": "round12",
+     "how": "round 12's LCA/PERM scan: the filer's site linked polar.bamboohr.com"
+    }
+   ],
+   "nameEvidence": "feed name 'Polar IT Services' (round 12's read); the token polar is carried as ashby:polar (Polar, another employer), so this board joins under the source-scoped key with board 'polar'",
+   "inWindowBasis": "undated list: the board serves each row on its first-seen date, as every carried BambooHR board does"
+  },
+  {
+   "key": "teamtailor:internationalrecruit",
+   "name": "International Recruiting",
+   "total": 61,
+   "inWindow": 0,
+   "more": false,
+   "applyHosts": [
+    "jobs.internationalrecruit.net"
+   ],
+   "employers": [
+    {
+     "name": "International Recruiting LLC",
+     "domain": "internationalrecruit.net",
+     "round": "round12",
+     "how": "resolved from https://jobs.internationalrecruit.net/jobs"
+    }
+   ],
+   "nameEvidence": "feed name 'International Recruiting LLC'; feed website https://jobs.internationalrecruit.net/jobs; host on the employer's own domain; feed website on the employer's domain; name: an executive-search firm: its roles are searches for client companies (VP Systems Engineering, ASIC design, clinical data), so it carries the agency label; the name check's hit (a UKG board named 'US - LLC R...') is a suffix artefact, not this firm",
+   "host": "jobs.internationalrecruit.net",
+   "sameDayShare": "7/61 on 2026-08-21",
+   "agency": true
+  }
+ ],
+ "notAdded": [
+  {
+   "key": "personio:qtas",
+   "why": "bulk re-publish (same-day share 2/3 on 2026-12-23, 3 open / 2 in window)",
+   "ownerDecides": true
+  },
+  {
+   "key": "recruitee:iddi",
+   "why": "bulk re-publish (same-day share 3/5 on 2026-12-22, 5 open / 3 in window)",
+   "ownerDecides": true
+  },
+  {
+   "key": "recruitee:studentmedicover",
+   "why": "bulk re-publish (same-day share 2/3 on 2025-09-11, 3 open / 0 in window)",
+   "ownerDecides": true
+  },
+  {
+   "key": "teamtailor:careers.civilscience.com",
+   "why": "bulk re-publish (same-day share 20/38 on 2026-12-23, 38 open / 34 in window)",
+   "ownerDecides": true
+  },
+  {
+   "key": "teamtailor:careers.weareyourstudio.com",
+   "why": "bulk re-publish (same-day share 3/5 on 2026-12-23, 5 open / 5 in window)",
+   "ownerDecides": true
+  },
+  {
+   "key": "teamtailor:jobs.rhino.ai",
+   "why": "bulk re-publish (same-day share 3/4 on 2026-02-20, 4 open / 0 in window)",
+   "ownerDecides": true
+  },
+  {
+   "key": "teamtailor:kvadrat.teamtailor.com",
+   "why": "bulk re-publish (same-day share 6/11 on 2019-11-26, 11 open / 0 in window)",
+   "ownerDecides": true
+  },
+  {
+   "key": "teamtailor:swishanalytics.na.teamtailor.com",
+   "why": "bulk re-publish (same-day share 2/3 on 2026-02-18, 3 open / 0 in window)",
+   "ownerDecides": true
+  },
+  {
+   "key": "personio:cleantechgroup",
+   "why": "empty board (0 open)"
+  },
+  {
+   "key": "personio:crealytics",
+   "why": "empty board (0 open)"
+  },
+  {
+   "key": "personio:efeso-professional-services",
+   "why": "dead: 404"
+  },
+  {
+   "key": "personio:factworks-gmbh",
+   "why": "dead: 404"
+  },
+  {
+   "key": "personio:hq-capital-deutschland-gmbh",
+   "why": "empty board (0 open)"
+  },
+  {
+   "key": "personio:jamestowneu",
+   "why": "dead: 404"
+  },
+  {
+   "key": "personio:naturemetrics",
+   "why": "dead: 404"
+  },
+  {
+   "key": "personio:remyrobotics",
+   "why": "dead: 404"
+  },
+  {
+   "key": "personio:worksome",
+   "why": "dead: 404"
+  },
+  {
+   "key": "recruitee:gpr",
+   "why": "dead: 404"
+  },
+  {
+   "key": "recruitee:intento",
+   "why": "empty board (0 open)"
+  },
+  {
+   "key": "recruitee:ipro",
+   "why": "empty board (0 open)"
+  },
+  {
+   "key": "recruitee:tumultlabs",
+   "why": "dead: 404"
+  },
+  {
+   "key": "recruitee:universalpurellc",
+   "why": "dead: 404"
+  },
+  {
+   "key": "recruitee:voltaira",
+   "why": "same employer carried: One Mobility is carried as recruitee:onemobility; this is a second board of the same group (left for the owner)"
+  },
+  {
+   "key": "teamtailor:antininfrastructurepartners-1655458195.teamtailor.com",
+   "why": "empty board (0 open)"
+  },
+  {
+   "key": "teamtailor:awaceb.teamtailor.com",
+   "why": "stale: newest posting 2023-12-18"
+  },
+  {
+   "key": "teamtailor:career.columbusglobal.com",
+   "why": "same employer carried: Columbus Global is carried as bamboohr:columbusglobal"
+  },
+  {
+   "key": "teamtailor:career.swedishclub.com",
+   "why": "empty board (0 open)"
+  },
+  {
+   "key": "teamtailor:careers.arrive.com",
+   "why": "dead: not rss"
+  },
+  {
+   "key": "teamtailor:careers.columbusglobal.com",
+   "why": "same employer carried: Columbus Global is carried as bamboohr:columbusglobal"
+  },
+  {
+   "key": "teamtailor:careers.editorialist.com",
+   "why": "same employer carried: Editorialist is carried as lever:editorialist"
+  },
+  {
+   "key": "teamtailor:careers.eleclink.co.uk",
+   "why": "empty board (0 open)"
+  },
+  {
+   "key": "teamtailor:careers.ethospetbrands.com",
+   "why": "stale: newest posting 2025-07-30"
+  },
+  {
+   "key": "teamtailor:careers.fresho.com",
+   "why": "empty board (0 open)"
+  },
+  {
+   "key": "teamtailor:careers.irradiant.tech",
+   "why": "no real roles: General Applications"
+  },
+  {
+   "key": "teamtailor:careers.pl.mdpi.com",
+   "why": "name carried elsewhere: teamtailor:mdpipoland (MDPI Poland)"
+  },
+  {
+   "key": "teamtailor:careers.ro.mdpi.com",
+   "why": "stale: newest posting 2025-01-20"
+  },
+  {
+   "key": "teamtailor:careers.teleste.com",
+   "why": "no real roles: Open Application to Teleste"
+  },
+  {
+   "key": "teamtailor:careers.thinkjuice.com",
+   "why": "empty board (0 open)"
+  },
+  {
+   "key": "teamtailor:careers.uneeq.com",
+   "why": "empty board (0 open)"
+  },
+  {
+   "key": "teamtailor:careers.usg.com",
+   "why": "name carried elsewhere: teamtailor:usgnorthamerica (USG Corporation)"
+  },
+  {
+   "key": "teamtailor:edge.teamtailor.com",
+   "why": "dead: 404"
+  },
+  {
+   "key": "teamtailor:hirschgroup-hirsch-usa.teamtailor.com",
+   "why": "name carried elsewhere: teamtailor:hirschgroup (Hirsch Group)"
+  },
+  {
+   "key": "teamtailor:jobs.keyrus.com",
+   "why": "name carried elsewhere: teamtailor:keyrusuk (Keyrus UK)"
+  },
+  {
+   "key": "teamtailor:jobs.seedtag.com",
+   "why": "same employer carried: teamtailor:seedtag (Seedtag) is this tenant"
+  },
+  {
+   "key": "teamtailor:jobs.simpleshow.com",
+   "why": "empty board (0 open)"
+  },
+  {
+   "key": "teamtailor:momentum.teamtailor.com",
+   "why": "dead: 404"
+  },
+  {
+   "key": "teamtailor:plasmancareerseurope.teamtailor.com",
+   "why": "empty board (0 open)"
+  }
+ ]
+}

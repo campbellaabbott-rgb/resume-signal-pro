@@ -23,11 +23,12 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
-import { JOB_SOURCES } from "../../../supabase/functions/job-board/sources";
-import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/board-sources";
+import { JOB_SOURCES as LIVE } from "../../../supabase/functions/job-board/sources";
+import { JOB_SOURCES as COPY_LIVE } from "../../../supabase/functions/layoff-filings/board-sources";
 import { APPENDED_133, as128 } from "./as128";
 import { as127 } from "./as127";
-import { CATALOG } from "../helpers/catalog";
+import { CATALOG as CATALOG_LIVE } from "../helpers/catalog";
+import { as137 } from "./as137";
 import { ashbyGate } from "../helpers/ashby-gate";
 import { EMPLOYER_ALIASES } from "../../../supabase/functions/job-board/employer-aliases";
 
@@ -51,6 +52,10 @@ type Fx = {
   notAdded: Array<{ key: string; why: string }>;
   ownerDecides: string[];
 };
+/** .137's catalogue: .138 (free jobs search R13) appends 72 boards after it, undone here (as137.ts). */
+const JOB_SOURCES = as137(LIVE);
+const COPY = as137(COPY_LIVE);
+const CATALOG = as137(CATALOG_LIVE);
 const ROOT = resolve(__dirname, "../../..");
 const FX = JSON.parse(readFileSync(resolve(__dirname, "../fixtures/board-1230-free-jobs-search-r12.json"), "utf8")) as Fx;
 const INDEX = readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8");
@@ -58,7 +63,7 @@ const LAYOFF_INDEX = readFileSync(resolve(ROOT, "supabase/functions/layoff-filin
 const listOf = (name: string) => [...(new RegExp(`const ${name}: readonly string\\[\\] = \\[([\\s\\S]*?)\\];`).exec(INDEX)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const BY_KEY = new Map(JOB_SOURCES.map((s) => [key(s), s]));
-const AT128 = as128(JOB_SOURCES);
+const AT128 = as128(LIVE);
 const vendorOf = (k: string) => k.slice(0, k.indexOf(":"));
 const tokenOf = (k: string) => k.slice(k.indexOf(":") + 1);
 const bare = (t: string) => t.toLowerCase().replace(/^eu~/, "");
