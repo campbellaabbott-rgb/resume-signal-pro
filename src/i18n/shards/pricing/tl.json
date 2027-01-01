@@ -168,6 +168,12 @@
       "applyA": "Sa site ng employer, mano-mano o sa tulong ng Claude, ChatGPT o Claude Code. Gumagawa ang Pro ng mga draft para sa mga trabahong pipiliin mo, at sinusuri mo ang bawat draft bago mo ito ipadala.",
       "interviewsQ": "Makakakuha ba ako ng interview kung magbabayad ako?",
       "interviewsA": "Hindi namin iyon maipapangako, at hindi namin tinatantya ang tsansa ng sinuman. Pinapaganda ng mga tool ang ipinapadala mo; ang mga employer ang nagpapasya."
+    },
+    "checkoutClosed": {
+      "title": "Isinara mo ang checkout ng Pro.",
+      "body": "Walang siningil at walang plan na sinimulan.",
+      "toPro": "Bumalik sa Pro",
+      "dismiss": "Isara ang paalalang ito"
     }
   }
 }

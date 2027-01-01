@@ -20,7 +20,9 @@
       "moreThis": "Weitere Aktionen für dieses Jobboard",
       "watchBoards": "Jobboards namens „{{token}}“ beobachten",
       "watchGeneric": "Das Jobboard „{{label}}“ beobachten",
-      "watchThis": "Dieses Jobboard beobachten"
+      "watchThis": "Dieses Jobboard beobachten",
+      "compare": "Vergleichen",
+      "compareWith": "{{company}} mit anderen Unternehmen vergleichen"
     },
     "agency": {
       "banner": "Dies ist das Jobboard einer Personalvermittlung. Die Stellen hier sind meist für deren Kunden."
@@ -265,7 +267,8 @@
       "followLabel": "{{company}} folgen: neue Stellen erhalten",
       "compareBasisWeekFloorGroup": "Mindestens so viele: Auf einer seiner Jobbörsen war jede gelesene Stelle so neu. Gelesen {{ago}}",
       "compareAdded": "{{company}} zum Vergleich hinzugefügt",
-      "compareRemoved": "{{company}} aus dem Vergleich entfernt"
+      "compareRemoved": "{{company}} aus dem Vergleich entfernt",
+      "compareCellLoading": "Wird noch gelesen"
     },
     "facts": {
       "countriesLabel": "Die meisten Stellen in",
@@ -429,6 +432,7 @@
       "seeAll": "Alle {{figure}} Unternehmen unter {{letter}}",
       "navLabel": "Unternehmen A–Z",
       "readFailed": "Die Liste konnte gerade nicht gelesen werden; jedes Unternehmen mit eigener Seite steht im Unternehmensverzeichnis."
-    }
+    },
+    "railLoading": "Wir laden, was wir über diesen Arbeitgeber wissen"
   }
 }

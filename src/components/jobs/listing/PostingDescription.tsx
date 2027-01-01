@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { possessive } from "@/lib/company-display";
 import { cleanApplyUrl } from "@/lib/listing/apply-url";
 import { prepareDescription, STORED_DESC_CAP } from "@/lib/listing/description";
+import { postingLanguage } from "@/components/jobs/posting-page";
 
 export interface ListingDescription {
   text: string | null;
@@ -93,6 +94,17 @@ export function PostingDescription({ description, employer, applyUrl, highlight,
     [description.state, description.text],
   );
   const mark = useMemo(() => highlighter(highlight?.have ?? [], highlight?.missing ?? []), [highlight?.have, highlight?.missing]);
+  // THE EMPLOYER'S TEXT SAYS ITS OWN LANGUAGE (full debug D2, WCAG 3.1.2): a
+  // Spanish description on an English page was read out by a screen reader
+  // with English sounds. The language is the bake's own reading of the text
+  // (posting-page.ts postingLanguage, which sets the baked page's lang); none
+  // is stated when it reads as the page's language or cannot be told.
+  const uiLang = (i18n.language || "en").split("-")[0].toLowerCase();
+  const textLang = useMemo(
+    () => (description.state === "loaded" && description.text ? postingLanguage(description.text) : null),
+    [description.state, description.text],
+  );
+  const ownLang = textLang && textLang !== uiLang ? textLang : undefined;
 
   if (description.state === "loading") {
     return (
@@ -132,7 +144,7 @@ export function PostingDescription({ description, employer, applyUrl, highlight,
           <mark className="rounded bg-warning/20 px-1 text-foreground">{t("jobsPage.hlMissing", "missing from it")}</mark>
         </p>
       )}
-      <div className="prose-posting">
+      <div className="prose-posting" lang={ownLang}>
         {prepared.sections ? (
           <div className="space-y-1">
             {prepared.sections.map((sec, i) => sec.title ? (

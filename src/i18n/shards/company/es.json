@@ -21,7 +21,9 @@
       "moreThis": "Más acciones para este portal",
       "watchBoards": "Seguir los portales llamados «{{token}}»",
       "watchGeneric": "Seguir el portal «{{label}}»",
-      "watchThis": "Seguir este portal"
+      "watchThis": "Seguir este portal",
+      "compare": "Comparar",
+      "compareWith": "Comparar {{company}} con otras empresas"
     },
     "agency": {
       "banner": "Este es el portal de una agencia de empleo. Las vacantes de aquí suelen ser para sus clientes."
@@ -281,7 +283,8 @@
       "followLabel": "Seguir a {{company}}: recibir sus nuevas ofertas",
       "compareBasisWeekFloorGroup": "Al menos estas: en uno de sus tablones todas las ofertas leídas eran así de recientes. Leídas {{ago}}",
       "compareAdded": "{{company}} añadida a la comparación",
-      "compareRemoved": "{{company}} quitada de la comparación"
+      "compareRemoved": "{{company}} quitada de la comparación",
+      "compareCellLoading": "Todavía se está leyendo"
     },
     "facts": {
       "countriesLabel": "La mayoría de las vacantes en",
@@ -459,6 +462,7 @@
       "seeAll": "Las {{figure}} empresas bajo la {{letter}}",
       "navLabel": "Empresas A–Z",
       "readFailed": "No se pudo leer la lista ahora; todas las empresas con página propia están en el índice de empresas."
-    }
+    },
+    "railLoading": "Cargando lo que sabemos de este empleador"
   }
 }

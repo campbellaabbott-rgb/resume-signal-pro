@@ -10,8 +10,14 @@
  * prints only from at least TILE_MIN_READ roles read, as on the tiles; a
  * figure nobody answered prints a dash, never a 0. On a phone the table
  * scrolls sideways inside a focusable, labelled region.
+ *
+ * COMPARE FROM THE TABLE (round 12): each row ends with the same Compare
+ * toggle the cards carry (TileActions' CompareToggle), in a column of its
+ * own headed "Compare" for a screen reader, so the view built for comparing
+ * can feed the comparison; outside the page's CompareProvider the column is
+ * not drawn.
  */
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
@@ -21,6 +27,7 @@ import { TILE_MIN_READ, hasEntryRoles, rolesHref, type BoardFacts, type Director
 import { tPlural } from "@/lib/company/plural";
 import { CompanyLogo } from "./CompanyLogo";
 import { clickAttrs } from "./RoleLinks";
+import { CompareContext, CompareToggle } from "./TileActions";
 
 export interface TableRow { row: DirectoryRow; facts: BoardFacts | null | undefined }
 type Col = "name" | "open" | "remote" | "pay" | "entry" | "week";
@@ -70,6 +77,9 @@ export function DirectoryTable({ rows, pageSort, factsReady, entryReady = false 
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "en";
   const profile = useCompanyProfileLink();
+  // The Compare toggles get a column of their own, outside the row header,
+  // so a screen reader's row name stays the company's (review L3).
+  const comparing = useContext(CompareContext) !== null;
   // No column pressed: the page's own order (its sort control).
   const [sort, setSort] = useState<{ col: Col; dir: Dir } | null>(null);
   // A COLUMN SORT NEVER OUTLIVES ITS CONTEXT: a change of the page's Sort, or
@@ -147,6 +157,7 @@ export function DirectoryTable({ rows, pageSort, factsReady, entryReady = false 
                 </th>
               );
             })}
+            {comparing ? <th scope="col" className="w-10 px-1 py-2" data-table-col="compare"><span className="sr-only">{t("companyProfile.directory.compareOpen", "Compare")}</span></th> : null}
           </tr>
         </thead>
         <tbody>
@@ -162,7 +173,7 @@ export function DirectoryTable({ rows, pageSort, factsReady, entryReady = false 
                 <th scope="row" className="px-3 py-2 text-left font-medium">
                   <span className="flex items-center gap-2.5">
                     <CompanyLogo name={r.row.name} tokens={r.row.scope} size="sm" />
-                    <Link to={page.href} rel={page.rel} className="truncate text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" {...clickAttrs(r.row.token, "profile", "all")}>
+                    <Link to={page.href} rel={page.rel} className="min-w-0 truncate text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" {...clickAttrs(r.row.token, "profile", "all")}>
                       {r.row.name}
                     </Link>
                   </span>
@@ -186,6 +197,7 @@ export function DirectoryTable({ rows, pageSort, factsReady, entryReady = false 
                     {week !== null ? fmtCount(week, { lng: lang, floor: f?.posted7dCapped }) : dash}
                   </td>
                 ) : null}
+                {comparing ? <td className="w-10 px-1 py-2 text-center" data-table-cell="compare"><CompareToggle row={r.row} /></td> : null}
               </tr>
             );
           })}

@@ -32,6 +32,8 @@ import { titleFromCapitals } from "../../lib/seo/display-case";
 import { applyEmployerStatements } from "../../../scripts/employer-statements.mjs";
 // The board's own labels for a job type, which the posting page prints (STRUCTURED-B18).
 import { EMPLOYMENT_TYPE_FALLBACK } from "../../lib/listing/types";
+// The systems that move their feed date (the baked Posted sentence hedges theirs).
+import { isRedatingSource, listingSource } from "../../lib/listing/redating";
 
 /**
  * THE BOARD'S OWN SERVING WINDOW, MIRRORED — and the mirror is the point.
@@ -690,6 +692,23 @@ export function postingDatePosted(postedAt: string, now: Date = new Date()): str
   const stated = day(postedAt);
   const today = now.toISOString().slice(0, 10);
   return stated > today ? today : stated;
+}
+
+/**
+ * THE BAKED PAGE'S POSTED SENTENCE (full debug D2, 2026-12-31). The bake
+ * printed the raw stated day, "as stated by the employer", for every row: a
+ * vendor's "tomorrow" showed as a future day beside markup that clamps it, and
+ * a Breezy, Paylocity or UKG date, which their systems move when a posting is
+ * edited, was printed as the employer's posting date while the board's own
+ * pane hedges it. The day is postingDatePosted's; the words are the pane's
+ * (listing-text.ts postedFactText, English, as the bake writes).
+ */
+export function postingPostedSentence(job: { id?: unknown; source?: unknown; postedAt?: unknown }, now: Date = new Date()): string | null {
+  if (typeof job.postedAt !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(job.postedAt)) return null;
+  const shown = postingDatePosted(job.postedAt, now);
+  return isRedatingSource(listingSource(job))
+    ? `Feed date ${shown}; this hiring system can move this date when a posting is edited, so it may be older.`
+    : `Posted ${shown}, as stated by the employer.`;
 }
 
 /**
@@ -2088,7 +2107,10 @@ function shortPlace(job: PostingRow): string {
 /** The day the employer states it posted the job ("2026-10-31"), or "". */
 function statedDay(job: PostingRow): string {
   const m = /^\d{4}-\d{2}-\d{2}/.exec(String(job.postedAt ?? ""));
-  return m ? m[0] : "";
+  // The day the page prints (postingPostedSentence): clamped to today, and none
+  // for a system that moves its date, whose day is no posting day (D2-01).
+  if (!m || isRedatingSource(listingSource(job))) return "";
+  return postingDatePosted(m[0]);
 }
 
 /** `title` cut to the room `tail` leaves, or null when that leaves the job title under TITLE_MIN_ROOM. */

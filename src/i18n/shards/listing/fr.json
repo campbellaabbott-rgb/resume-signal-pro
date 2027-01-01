@@ -102,7 +102,11 @@
     "page": {
       "breadcrumb": "Fil d'Ariane",
       "jobs": "Offres",
-      "moreFieldJobs": "Autres offres en {{field}}"
+      "moreFieldJobs": "Autres offres en {{field}}",
+      "goneNextHeading": "Où chercher ensuite",
+      "goneSearchRole": "Rechercher « {{title}} » sur le tableau en direct",
+      "goneEmployerRoles": "Tous les postes ouverts chez {{employer}}",
+      "goneEmployerRolesPlain": "Tous les postes ouverts chez cet employeur"
     },
     "more": {
       "heading": "Autres postes chez {{employer}}",

@@ -136,7 +136,8 @@ import { networkBucket } from "../_shared/network-bucket.ts";
 // 2026-11-21.1 (bug round of 2026-11-19, lane payments-delivery, S9-030, S11-069): a Pro grant that was taken back no longer hands back its stored analysis, and a core reply with no real ATS score is not delivered as 0/100: the next model is asked, and when none gives one the answer is a retryable 503 with nothing redeemed.
 // 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
 // accepted beside 2026-07-10; seller named, mail footer with the contact address).
-const FN_BUILD = "analyze-resume.2026-12-27.1";
+// 2026-12-31.1 (full debug D4-01, S14X-101): the owner's slow or failed paid-analysis alert says what happened, never who asked: it no longer carries the buyer's address (the parsers' rule).
+const FN_BUILD = "analyze-resume.2026-12-31.1";
 
 // Declare EdgeRuntime for background tasks
 declare const EdgeRuntime: { waitUntil: (promise: Promise<unknown>) => void };
@@ -209,7 +210,8 @@ async function sendAlert(alertType: string, subject: string, details: Record<str
 }
 
 // Performance tracking helper with alerting
-const trackPerformance = (startTime: number, operation: string, success: boolean, details?: Record<string, unknown>, clientIp?: string) => {
+// The owner's alert says what happened, never who asked: no buyer address (S14X-101, full debug D4-01).
+const trackPerformance = (startTime: number, operation: string, success: boolean, details?: Record<string, unknown>) => {
   const duration = Date.now() - startTime;
   const level = duration > VERY_SLOW_THRESHOLD ? 'CRITICAL' : duration > SLOW_REQUEST_THRESHOLD ? 'SLOW' : 'OK';
   console.log(`[PERF] ${operation} | ${duration}ms | ${level} | success=${success}${details ? ` | ${JSON.stringify(details)}` : ''}`);
@@ -220,7 +222,7 @@ const trackPerformance = (startTime: number, operation: string, success: boolean
       sendAlert(
         success ? `${operation}_slow` : `${operation}_error`,
         success ? `${operation} CRITICAL Performance (${duration}ms)` : `${operation} Error`,
-        { operation, duration, level, success, ip: clientIp || 'unknown', ...details }
+        { operation, duration, level, success, ...details }
       )
     );
   }
@@ -296,14 +298,6 @@ const stripeOutage = (failure: unknown): boolean => {
 /** How long deliver() waits for the analysis mail, and when a refused one is tried again (S14X-220). */
 const ANALYSIS_MAIL_WAIT_MS = 8_000;
 const ANALYSIS_MAIL_RETRY_MINUTES = 15;
-
-// Helper to get client IP from request (prioritize Cloudflare's trusted header)
-const getClientIp = (req: Request): string => {
-  return req.headers.get('cf-connecting-ip') ||
-         req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 
-         req.headers.get('x-real-ip') || 
-         'unknown';
-};
 
 // Escape XML special characters to prevent prompt injection attacks
 const escapeXml = (str: string): string => {
@@ -580,8 +574,6 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
-
-  const clientIp = getClientIp(req);
 
   try {
     const {
@@ -1402,7 +1394,7 @@ Use their actual resume content in examples. Prioritize highest-impact fixes fir
         console.error("[ANALYZE-RESUME] The delivery record could not be written:", recordError);
       }
 
-      trackPerformance(requestStartTime, 'analyze-resume', true, { hasLinkedIn: !!linkedInText, hasJobDesc: !!jobDescriptionText, emailSent: mailSent }, clientIp);
+      trackPerformance(requestStartTime, 'analyze-resume', true, { hasLinkedIn: !!linkedInText, hasJobDesc: !!jobDescriptionText, emailSent: mailSent });
       return new Response(
         JSON.stringify({ ...analysis, shareId, emailSent: mailSent }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -1474,7 +1466,7 @@ Use their actual resume content in examples. Prioritize highest-impact fixes fir
       // to fall to the catch below: a 500 with no retryable flag, for a
       // purchase that was never redeemed and that a retry delivers.
       if (isChainTimeout(failure)) {
-        trackPerformance(requestStartTime, 'analyze-resume', false, { error: 'timed out', hasLinkedIn: !!linkedInText, hasJobDesc: !!jobDescriptionText }, clientIp);
+        trackPerformance(requestStartTime, 'analyze-resume', false, { error: 'timed out', hasLinkedIn: !!linkedInText, hasJobDesc: !!jobDescriptionText });
         console.error("[ANALYZE-RESUME] The model chain ran out of time; nothing was redeemed:", failure);
         return new Response(
           JSON.stringify({ error: ERROR_MESSAGES.TIMED_OUT, code: 'analysis_timed_out', retryable: true }),
@@ -1533,7 +1525,7 @@ Use their actual resume content in examples. Prioritize highest-impact fixes fir
     }
 
   } catch (error) {
-    trackPerformance(requestStartTime, 'analyze-resume', false, { error: error instanceof Error ? error.message : 'Unknown' }, clientIp);
+    trackPerformance(requestStartTime, 'analyze-resume', false, { error: error instanceof Error ? error.message : 'Unknown' });
     console.error("[ANALYZE-RESUME] Error:", error);
     return new Response(
       JSON.stringify({ error: ERROR_MESSAGES.INTERNAL }),
