@@ -317,7 +317,7 @@ export function HeaderActions({ watchLabel, menuLabel, onWatch, onClaim, onCopyL
     } catch { /* no clipboard */ }
   });
   return (
-    <div className="flex items-center gap-2" data-company-actions="">
+    <div className="flex shrink-0 items-center gap-2" data-company-actions="">
       {/* Watch wraps its own label instead of pushing the ⋯ menu to a row of its own (CP11). */}
       <button
         type="button"
@@ -554,10 +554,12 @@ export function CompanyHeader({ model, token, system, countries = [], countriesS
       </div>
       {status}
       {/* At sm and up the facts and the actions share one row, so the first
-          card stays inside the desktop fold budget. */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:gap-y-2">
+          card stays inside the desktop fold budget. The facts wrap inside
+          their own column (round 16: the pay fact pushed the actions onto a
+          second row), the actions never shrink. */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-nowrap sm:items-center sm:justify-between sm:gap-x-6 sm:gap-y-2">
         {facts.length > 0 && (
-          <dl className="hidden sm:flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted-foreground" aria-label={t("companyProfile.factsLabel", "About this board")}>
+          <dl className="hidden sm:flex min-w-0 flex-1 flex-wrap gap-x-4 gap-y-1 text-meta text-muted-foreground" aria-label={t("companyProfile.factsLabel", "About this board")}>
             {facts.map(([k, label, value, held]) => (
               <div key={k} data-fact={k} aria-hidden={held ? "true" : undefined} className={`flex flex-wrap gap-x-1${held ? " invisible" : ""}`}>
                 <dt className="font-medium text-foreground">{label}</dt>
