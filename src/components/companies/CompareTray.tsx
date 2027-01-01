@@ -41,6 +41,7 @@ import { CompanyLogo } from "./CompanyLogo";
 import { FollowCompany } from "./FollowCompany";
 import { TREND_SPAN_DAYS, rolesHref } from "./directory-model";
 import { clickAttrs } from "./RoleLinks";
+import { spokenArrow } from "./TileInsights";
 
 /** The daily count's clock time (02:30 UTC, the snapshot cron), in the reader's own digits. */
 function snapshotTime(lang: string): string {
@@ -69,7 +70,7 @@ export function compareRowLabel(t: TFunction, id: CompareRowId, lang: string): s
 }
 
 /** A cell's value and its basis line, both in the reader's language. */
-export function compareCellText(t: TFunction, c: CompareCell, lang: string): { value: string; basis: string } {
+export function compareCellText(t: TFunction, c: CompareCell, lang: string): { value: string; basis: string; spoken?: string } {
   const n = (x: number) => fmtCount(x, { lng: lang });
   const read = (k: { n: number; at: string }) =>
     t("companyProfile.directory.compareBasisRead", "Of its {{n}} newest dated open roles, read {{ago}}", { n: n(k.n), ago: fmtAgo(k.at, { lng: lang }) });
@@ -108,12 +109,15 @@ export function compareCellText(t: TFunction, c: CompareCell, lang: string): { v
       return { value: c.places.join(" · "), basis: read(c) };
     case "trend": {
       const opts = { from: n(c.from), to: n(c.to), change: n(c.change) };
+      const value = c.direction === "up"
+        ? t("companyProfile.directory.compareTrendUp", "{{from}} → {{to}}, up {{change}}", opts)
+        : c.direction === "down"
+        ? t("companyProfile.directory.compareTrendDown", "{{from}} → {{to}}, down {{change}}", opts)
+        : t("companyProfile.directory.compareTrendFlat", "{{from}} → {{to}}, no change", opts);
       return {
-        value: c.direction === "up"
-          ? t("companyProfile.directory.compareTrendUp", "{{from}} → {{to}}, up {{change}}", opts)
-          : c.direction === "down"
-          ? t("companyProfile.directory.compareTrendDown", "{{from}} → {{to}}, down {{change}}", opts)
-          : t("companyProfile.directory.compareTrendFlat", "{{from}} → {{to}}, no change", opts),
+        value,
+        // Read as words, never "right arrow" (round 16).
+        spoken: spokenArrow(value, t),
         basis: t("companyProfile.directory.compareBasisTrend", "Roles we listed, {{start}} to {{end}} ({{time}} UTC)", { start: fmtDate(c.start, { lng: lang }), end: fmtDate(c.end, { lng: lang }), time: snapshotTime(lang) }),
       };
     }
@@ -273,7 +277,9 @@ export function CompareTray({ subjects, onRemove, onClear, kept = null, onAddKep
                         <td key={compareKey(subjects[i].row)} className="border-b border-border px-3 py-3 align-top" data-compare-cell={rid} data-compare-pending={pending ? "" : undefined}>
                           {text ? (
                             <>
-                              <span className={`block text-foreground ${rid === "open" ? "text-xl font-semibold tabular-nums" : "font-medium"}`}>{text.value}</span>
+                              <span className={`block text-foreground ${rid === "open" ? "text-xl font-semibold tabular-nums" : "font-medium"}`}>
+                                {text.spoken ? <><span aria-hidden="true">{text.value}</span><span className="sr-only">{text.spoken}</span></> : text.value}
+                              </span>
                               <span className="mt-0.5 block text-xs text-subtle-foreground" data-compare-basis="">{text.basis}</span>
                             </>
                           ) : pending ? (

@@ -279,17 +279,20 @@
       "clearAll": "Alle zurücksetzen",
       "noMatchTry": "Nehmen Sie einen Filter heraus:",
       "noMatchWithout_one": "Ohne „{{filter}}“: {{n}} Treffer",
-      "noMatchWithout_other": "Ohne „{{filter}}“: {{n}} Treffer"
+      "noMatchWithout_other": "Ohne „{{filter}}“: {{n}} Treffer",
+      "arrowSpoken": "auf"
     },
     "facts": {
       "countriesLabel": "Die meisten Stellen in",
       "countriesLabelPooled": "Die meisten Stellen im gesamten Bewerbungssystem von {{company}} in",
       "payLabel": "Gehalt angegeben in",
-      "payValue": "{{k}} von {{n}}",
       "systemLabel": "Bewerbungssystem",
       "workMode": "{{remote}} remote · {{hybrid}} hybrid · {{onsite}} vor Ort · {{unstated}} ohne Angabe",
       "workModeLabel": "Arbeitsmodell",
-      "headcountLabel": "Mitarbeitende"
+      "headcountLabel": "Mitarbeitende",
+      "bandSmall": "kleines Unternehmen",
+      "payValueNewest": "{{k}} seiner {{n}} neuesten Stellen",
+      "payValueNewestBoards": "{{k}} der {{n}} neuesten Stellen auf seinen {{boards}} Boards"
     },
     "factsLabel": "Über dieses Jobboard",
     "h1Generic": "Stellen auf dem Jobboard „{{label}}“",

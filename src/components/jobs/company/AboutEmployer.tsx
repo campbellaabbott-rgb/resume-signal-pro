@@ -46,6 +46,10 @@ export interface CompanyProfileData {
   similar: SimilarRow[];
   /** Pay stated on k of the newest dated open roles, from the directory's facts reader (round 15). */
   payRead?: PayStated | null;
+  /** The pay reading is still being read (round 16): the header holds its place. */
+  payPending?: boolean;
+  /** The boards the page counts, its own first (round 16: the header's logo looks across them). */
+  boards?: readonly string[];
 }
 
 export interface AboutEmployerProps {
