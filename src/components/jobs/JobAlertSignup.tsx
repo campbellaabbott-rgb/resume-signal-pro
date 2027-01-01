@@ -143,6 +143,13 @@ export function JobAlertSignup({ params, label, page, className, surface = "boar
                   {t("jobAlerts.wrongAddress", "Wrong address?")}
                 </button>
               </p>
+              {/* AN ALERT ALREADY ON SENDS NOTHING NEW (audit M9). The answer is the
+                  same whatever the address's state, so it cannot be used to learn
+                  who gets which alert; a reader re-asking for an alert they have
+                  waited here for a mail that never came. Said to everyone. */}
+              <p className="mt-1 text-muted-foreground" data-alert-already-on="">
+                {t("jobAlerts.alreadyOn", "If this address already gets this alert, no new email is sent: the alert keeps coming as before.")}
+              </p>
             </div>
           ) : (
             <form onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row" noValidate>
