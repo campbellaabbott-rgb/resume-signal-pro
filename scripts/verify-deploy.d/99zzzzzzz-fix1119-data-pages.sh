@@ -169,10 +169,13 @@ const staged = (k, good, m, why) => say(good ? "PASS" : applied[k] ? "FAIL" : "I
     const heads = [...sec.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((x) => strip(x[1]));
     const cells = [...sec.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((x) => strip(x[1]));
     const rolling = /last 7 days|7 days before/i.test(strip(sec));
+    // Since indexes round 4 the bake prints the field table of the browser: no
+    // column heads, and the caption under it names the two weeks.
+    const caption = strip((/<p[^>]*data-field-caption[^>]*>([\s\S]*?)<\/p>/.exec(sec) || [])[1] || "");
     if (!mark) staged("trend", false, "B1 DS-1.29 the served /hiring-trends field table carries no data-field-weeks, so it was baked before this lane: it prints " + JSON.stringify(h2) + " under the columns " + JSON.stringify(heads.join(" | ")), "the trending weeks still end now, so its heading is still true; " + FILES.trend + " has not applied yet");
     else if (mark[1] === "") {
-      if (heads.length === 2 && !cells.some((c) => /%$/.test(c))) say("PASS", "B1 DS-1.29 the served /hiring-trends field table was baked from rows that name no settled edge and prints no change column (" + JSON.stringify(heads.join(" | ")) + "); the next build after the hourly cache carries window_end dates it");
-      else say("FAIL", "B1 DS-1.29 the served /hiring-trends field table names no settled weeks but prints a comparison: " + JSON.stringify(heads.join(" | ")));
+      if (!cells.some((c) => /%$/.test(c))) say("PASS", "B1 DS-1.29 the served /hiring-trends field table was baked from rows that name no settled edge and prints no change, only dashes (" + JSON.stringify(caption.slice(0, 80)) + "); the next build after the hourly cache carries window_end dates it");
+      else say("FAIL", "B1 DS-1.29 the served /hiring-trends field table names no settled weeks but prints a comparison: " + JSON.stringify(cells.filter((c) => /%$/.test(c)).slice(0, 4).join(" | ")));
     } else {
       const e = Date.parse(mark[1]);
       const DAY = 86400000;
@@ -183,11 +186,10 @@ const staged = (k, good, m, why) => say(good ? "PASS" : applied[k] ? "FAIL" : "I
       else {
         const last = day(e - 7 * DAY) + " – " + day(e - DAY);
         const prior = day(e - 14 * DAY) + " – " + day(e - 8 * DAY);
-        const want = ["Field", "New postings, " + last, "vs " + prior];
-        const ok = h2.includes(last + " vs " + prior) && JSON.stringify(heads) === JSON.stringify(want) && !rolling;
+        const ok = caption.includes("New postings dated " + last + " vs " + prior + " (UTC)") && !rolling;
         if (e > settledEdge) say("FAIL", "B1 DS-1.29 the served /hiring-trends field table ends its weeks at " + mark[1] + ", later than the start of today (UTC) less three days");
-        else if (ok) say("PASS", "B1 DS-1.29 the served /hiring-trends field table names the weeks its rows count, " + last + " vs " + prior + " (UTC, edge " + mark[1] + "), in its heading and both columns, and never the last seven days");
-        else say("FAIL", "B1 DS-1.29 the served /hiring-trends field table is marked with the edge " + mark[1] + " (" + last + " vs " + prior + ") but prints " + JSON.stringify(h2) + " under the columns " + JSON.stringify(heads.join(" | ")));
+        else if (ok) say("PASS", "B1 DS-1.29 the served /hiring-trends field table names the weeks its rows count, " + last + " vs " + prior + " (UTC, edge " + mark[1] + "), in the caption under it, and never the last seven days");
+        else say("FAIL", "B1 DS-1.29 the served /hiring-trends field table is marked with the edge " + mark[1] + " (" + last + " vs " + prior + ") but its caption reads " + JSON.stringify(caption));
       }
     }
   }

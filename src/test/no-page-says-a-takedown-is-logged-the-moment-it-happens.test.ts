@@ -54,12 +54,26 @@ describe("the claim sweeps", () => {
 });
 
 describe("/hiring-trends' crawler copy", () => {
+  // Since indexes round 4 the crawler page prints the browser's hiringTrends.*
+  // keys, so the sentence lives in the locale files (every language), and the
+  // bake turns its <ghost> mark into the Ghost Job Index link.
   const code = codeOf(readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8"));
-  const block = code.slice(code.indexOf('path: "/hiring-trends"'), code.indexOf('path: "/hiring-trends"') + 6000);
+  const en = JSON.parse(readFileSync(resolve(ROOT, "src/i18n/locales/en.json"), "utf8")).hiringTrends as Record<string, string>;
 
   it("says a takedown is recorded on the next read, and points at the lag the Ghost Job Index prints", () => {
-    expect(block).toContain("We record a takedown when the next read of that company's feed finds the posting gone");
-    expect(block).toMatch(/<a href="\/ghost-job-index"[^>]*>Ghost Job Index<\/a> prints how far behind those re-reads run/);
-    expect(bakeRefuses(block)).toBe(false);
+    expect(en.methodRecheck).toContain("We record a takedown when the next read of that company's feed finds the posting gone");
+    expect(en.methodRecheck).toMatch(/<ghost>Ghost Job Index<\/ghost> prints how far behind those re-reads run/);
+    expect(code).toMatch(/T\("methodRecheck"\)\.replace\([^\n]*<a href="\/ghost-job-index"/);
+    expect(code).toMatch(/<li>· \$\{recheck\}<\/li>/);
+    expect(code).toMatch(/data-trends-recheck="">\$\{recheck\}/);
+    expect(bakeRefuses(en.methodRecheck)).toBe(false);
+    expect(appRefuses(en.methodRecheck)).toBe(false);
+  });
+
+  it("in every language", () => {
+    for (const l of ["en-GB", "es", "hi", "tl", "de", "fr", "nl", "pt"]) {
+      const v = JSON.parse(readFileSync(resolve(ROOT, `src/i18n/locales/${l}.json`), "utf8")).hiringTrends.methodRecheck as string;
+      expect(v, l).toMatch(/<ghost>[^<]+<\/ghost>/);
+    }
   });
 });

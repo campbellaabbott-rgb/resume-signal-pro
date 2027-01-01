@@ -59,6 +59,7 @@ export function WeeklyBars({
   seriesB,
   height = 180,
   decorative = false,
+  locale = EN,
 }: {
   data: WeekPoint[];
   seriesA: string;
@@ -67,6 +68,8 @@ export function WeeklyBars({
   /** The same figures are on the page as a table: hide the drawing from
    *  assistive technology rather than offer it a picture with no numbers. */
   decorative?: boolean;
+  /** The reader's locale for the axis and value labels (indexes round 4); en-US by default. */
+  locale?: string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const [boxRef, W] = useDrawWidth(640, data.length > 0);
@@ -136,7 +139,7 @@ export function WeeklyBars({
           <g key={tv}>
             <line x1={PAD_L} x2={W - 8} y1={y(tv)} y2={y(tv)} stroke="currentColor" strokeWidth="1" className="text-border" opacity={tv === 0 ? 0.9 : 0.4} />
             <text x={PAD_L - 6} y={y(tv) + 3} textAnchor="end" fontSize="10" className="fill-current text-muted-foreground">
-              {tv >= 1000 ? `${(tv / 1000).toLocaleString(EN)}k` : tv.toLocaleString(EN)}
+              {locale === EN ? (tv >= 1000 ? `${(tv / 1000).toLocaleString(EN)}k` : tv.toLocaleString(EN)) : new Intl.NumberFormat(locale, { notation: "compact" }).format(tv)}
             </text>
           </g>
         ))}
@@ -154,7 +157,7 @@ export function WeeklyBars({
               {hasB && bar(x0 + barW + 2, d.b ?? 0, VIZ_SERIES_B, !!d.muted)}
               {i === maxIdx && !d.muted && (
                 <text x={x0 + barW / 2} y={y(d.a) - 4} textAnchor="middle" fontSize="10" fontWeight="600" className="fill-current text-foreground">
-                  {d.a.toLocaleString(EN)}
+                  {d.a.toLocaleString(locale)}
                 </text>
               )}
               {labelled(i) && (
@@ -174,8 +177,8 @@ export function WeeklyBars({
       {hover !== null && data[hover] && (
         <div className="absolute -top-1 left-1/2 -translate-x-1/2 pointer-events-none rounded-lg border border-border bg-background/95 backdrop-blur px-3 py-1.5 text-[11px] shadow-lg whitespace-nowrap">
           <span className="font-semibold text-foreground">{data[hover].label}{data[hover].sublabel ? ` (${data[hover].sublabel})` : ""}</span>
-          <span className="text-muted-foreground"> · {data[hover].aDetail ?? data[hover].a.toLocaleString(EN)}</span>
-          {hasB && <span className="text-muted-foreground"> · {data[hover].bDetail ?? (data[hover].b ?? 0).toLocaleString(EN)}</span>}
+          <span className="text-muted-foreground"> · {data[hover].aDetail ?? data[hover].a.toLocaleString(locale)}</span>
+          {hasB && <span className="text-muted-foreground"> · {data[hover].bDetail ?? (data[hover].b ?? 0).toLocaleString(locale)}</span>}
         </div>
       )}
     </div>
