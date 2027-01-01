@@ -45,6 +45,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { codeOf } from "./helpers/strip-comments";
+import { RAW_GUARD } from "../../scripts/job-board-upload-size.mjs";
 
 const ROOT = resolve(__dirname, "../..");
 const JOB_BOARD = resolve(ROOT, "supabase/functions/job-board");
@@ -52,10 +53,14 @@ const SHARED = resolve(ROOT, "supabase/functions/_shared");
 const NOTES = resolve(ROOT, "docs/job-board-index-notes.md");
 const SHARED_NOTES = resolve(ROOT, "docs/shared-notes.md");
 
-/** The size past which the deploy keeps serving the previous bundle. */
+/** The size past which the deploy keeps serving the previous bundle, as the raw tally was thought to measure it. */
 const DEPLOY_LINE_BYTES = 4_500_000;
-/** The room the S12-083 fix asked to keep under it. */
-const HEADROOM_BYTES = 50_000;
+/**
+ * The room kept under it. Since job-board .135 the raw ceiling is the largest raw upload Lovable has accepted (.119,
+ * 4,442,339; RAW_GUARD), and the guard that decides is the ESCAPED tally in scripts/job-board-upload-size.mjs (.130 was
+ * refused at 4,313,117 raw bytes, under this line: src/test/the-upload-fits-under-the-trigger-before-it-merges.test.ts).
+ */
+const HEADROOM_BYTES = DEPLOY_LINE_BYTES - RAW_GUARD;
 /**
  * _shared files another round has written or grown and not merged here yet,
  * with their size on that round's branch: the profiles round's two files as
@@ -71,9 +76,10 @@ const HEADROOM_BYTES = 50_000;
  * board-stream merged it, so its growth is on disk and no round is in flight.
  */
 const PENDING_SHARED: Record<string, number> = {
-  // profiles, as design/integration holds them
+  // profiles, as design/integration holds them (perks-extract.ts left _shared for employer-profiles' folder in job-board
+  // .135, as w4b's customer-ownership.ts, planted-instructions.ts and shortlist-attestation.ts left for theirs: a file not
+  // in _shared is not in job-board's upload, so it is no longer listed)
   "hiring-record-gate.ts": 23_563,
-  "perks-extract.ts": 49_255,
   // w4b/agents-api
   "application-form.ts": 17_557,
   "application-questions.ts": 43_288,
@@ -82,7 +88,6 @@ const PENDING_SHARED: Record<string, number> = {
   "affiliate-commission.ts": 5_276,
   "checkout-buyer.ts": 8_959,
   "consumable-paid.ts": 4_180,
-  "customer-ownership.ts": 2_372,
   "pro-cancel.ts": 4_157,
   "product-cuts.ts": 10_139,
   // sales-territory.ts and sales-territory-zones.ts left _shared on land/all
@@ -98,8 +103,6 @@ const PENDING_SHARED: Record<string, number> = {
   // w4b/account-compliance
   "account-billing.ts": 6_605,
   "account-proof.ts": 1_632,
-  "planted-instructions.ts": 3_317,
-  "shortlist-attestation.ts": 935,
   "subscription-notice.ts": 17_344,
 };
 /** The entries above whose round had not merged when the board-stream merge measured them. */
@@ -266,7 +269,7 @@ describe("the job-board upload, tallied the deploy's way", () => {
     // files arrived with main (merged into this branch on 2026-10-25): each is
     // on disk at least at its measured size, so the folder tally counts it and
     // the pending list adds nothing for it.
-    for (const f of ["hiring-record-gate.ts", "perks-extract.ts"]) {
+    for (const f of ["hiring-record-gate.ts"]) {
       expect(files.get(join(SHARED, f)) ?? 0, `${f} is counted on disk`).toBeGreaterThanOrEqual(PENDING_SHARED[f]);
     }
     // Only the rounds still in flight add anything, and each adds exactly its growth over the disk.

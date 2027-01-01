@@ -10,7 +10,7 @@
 // autoRenewConsent is a 400 before Stripe is asked anything, and the consent
 // is recorded (wording version, Terms version, time) in
 // pro_auto_renew_consents and on the session and the subscription
-// (_shared/auto-renew-consent.ts).
+// (create-subscription-checkout/auto-renew-consent.ts).
 //
 // SIGNED-IN CALLERS ONLY, for their own address (2026-10-04 completeness
 // review). It used to take any address from the body and answer
@@ -45,10 +45,10 @@ import { signedInUser } from "../_shared/signed-in-email.ts";
 import { clientAddressOr } from "../_shared/client-address.ts";
 import { checkoutContextOf, recordCheckoutStart } from "../_shared/checkout-start.ts";
 import { checkoutLanguageOf, checkoutOrigin, euConsentAnswer, euConsentRefusal, policyMetadata, renewalTerms, sessionPolicy } from "../_shared/checkout-policy.ts";
-import { reusableCustomer } from "../_shared/customer-ownership.ts";
+import { reusableCustomer } from "./customer-ownership.ts";
 import { recordCheckoutBuyer, refusedCallerBody, websiteTokenRefusal } from "../_shared/checkout-buyer.ts";
 import { PRO_FIRST_MONTH_MARKER, withReferralCommission } from "../_shared/affiliate-commission.ts";
-import { autoRenewConsentOf, autoRenewMetadata, autoRenewRefusal, recordAutoRenewConsent } from "../_shared/auto-renew-consent.ts";
+import { autoRenewConsentOf, autoRenewMetadata, autoRenewRefusal, recordAutoRenewConsent } from "./auto-renew-consent.ts";
 import { proStripeDescription } from "../_shared/pro-perks.ts";
 
 // Provable from outside without a purchase: every response, the CORS
@@ -89,7 +89,9 @@ import { proStripeDescription } from "../_shared/pro-perks.ts";
 // 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, S14X-076, S14X-079, RC-S13-063): a Pro checkout page lasts thirty minutes and closes the account's older open one, the Stripe description names the Full Analysis cap, and the buyer's network key is recorded.
 // 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
 // accepted beside 2026-07-10; seller named, mail footer with the contact address).
-const FN_BUILD = "create-subscription-checkout.2026-12-27.1";
+// create-subscription-checkout.2027-01-01.1 (job-board .135 upload room): auto-renew-consent.ts and customer-ownership.ts moved from _shared into this folder, the only function
+// importing them; code unchanged. Lovable uploads job-board with the whole of _shared.
+const FN_BUILD = "create-subscription-checkout.2027-01-01.1";
 
 /** What Stripe's page and receipts say Pro is: the Pro card's own items (_shared/pro-perks.ts), as sentences. */
 export const PRO_STRIPE_DESCRIPTION = proStripeDescription();

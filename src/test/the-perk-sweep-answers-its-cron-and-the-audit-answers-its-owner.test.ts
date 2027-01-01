@@ -26,7 +26,7 @@ import { resolve } from "node:path";
 import { FakeDb, loadEdgeHandler, type EdgeHandler } from "./helpers/edge-harness";
 import { buildIsAtLeast } from "./helpers/fn-build";
 import { boardsOf, type TakenRow } from "../../supabase/functions/employer-profiles/sweep";
-import { EXTRACTOR_VERSION } from "../../supabase/functions/_shared/perks-extract";
+import { EXTRACTOR_VERSION } from "../../supabase/functions/employer-profiles/perks-extract";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 120_000 });
 
