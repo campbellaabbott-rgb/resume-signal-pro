@@ -1867,7 +1867,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
       };
       const intro = `<p data-trends-intro="">${T("intro")}</p><p data-trends-counted="" class="text-xs text-muted-foreground mb-8">${T("countedNote")}</p>`;
       // The key marks the Ghost Job Index link as <ghost>…</ghost>, as the React page's Trans reads it.
-      const recheck = T("methodRecheck").replace(/&lt;ghost&gt;([\s\S]*?)&lt;\/ghost&gt;/, '<a href="/ghost-job-index" class="text-primary underline">$1</a>');
+      const recheck = T("methodRecheck").replace(/&lt;ghost&gt;([\s\S]*?)&lt;\/ghost&gt;/, (_m, inner) => `<a href="/ghost-job-index" class="text-primary underline">${inner}</a>`);
       if (weeks.length === 0 && cats.length === 0) {
         // No figure, and no digit (the unread guard): the intro, the reason, and
         // when a takedown is recorded, which a crawler always got.
