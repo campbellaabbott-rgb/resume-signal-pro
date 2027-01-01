@@ -64,6 +64,11 @@
 //
 // Guards read COMMENT-STRIPPED source and COMMENT-STRIPPED SQL. Nothing any
 // assertion below requires is spelled inside a comment in the file it reads.
+// The served English copy the caller hands the builder (indexes rounds 4-5).
+import { withTrendsCopy } from "./indexes-r04-0101/trends-copy";
+import enLocale from "@/i18n/locales/en.json";
+/** Field names print as the board's own labels since indexes round 5, not as slugs. */
+const CUSTOMER = (enLocale as unknown as { jobsPage: { categories: Record<string, string> } }).jobsPage.categories.customer;
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MOUNT_TEST_BUDGET, SLOW } from "./helpers/mount-budget";
 import { render, waitFor } from "@testing-library/react";
@@ -421,7 +426,7 @@ describe("a refused share must not reach the page — what a reader actually see
 
   it("against the function deployed on 2026-09-25, not one of the eighteen fields prints a day-30 share", async () => {
     mount(liveCurve);
-    await waitFor(() => expect(body()).toContain("customer"), SLOW);
+    await waitFor(() => expect(body()).toContain(CUSTOMER), SLOW);
     const text = body();
     expect(text, "the sentence itself").not.toContain("were still advertised when they reached our 30-day cap");
     for (const [cat, s] of LIVE_2026_09_25) {
@@ -433,11 +438,11 @@ describe("a refused share must not reach the page — what a reader actually see
 
   it("and it says so, naming the reason and counting the fields it covers", async () => {
     mount(liveCurve);
-    await waitFor(() => expect(body()).toContain("customer"), SLOW);
+    await waitFor(() => expect(body()).toContain(CUSTOMER), SLOW);
     const text = body();
     expect(text).toContain("18 of the 18 fields listed here have no reading of the share still advertised at our 30-day cap");
     expect(text, "the reason is the one that actually refused them").toContain("this share has not been recomputed since we found that our day-30 test could pass on roles we had never once seen come down");
-    expect(text, "and every field it covers is named").toContain("customer");
+    expect(text, "and every field it covers is named").toContain(CUSTOMER);
     expect(text, "the tile may not point at a line that is not there").toContain("hard freshness cap — older postings auto-dropped");
     expect(text).not.toContain("day-30 line in the field table below");
   });
@@ -611,7 +616,9 @@ function loadBuilder(): (p: unknown) => Record<"ghost" | "entry" | "trends" | "p
   const b = src.indexOf(END);
   expect(a, "the builder's start marker moved — re-anchor this guard").toBeGreaterThan(-1);
   expect(b, "the builder's end marker moved — re-anchor this guard").toBeGreaterThan(a);
-  return new Function(`${src.slice(a, b)}; return dataPageFigures;`)() as (p: unknown) => Record<"ghost" | "entry" | "trends" | "pay", PageFigures>;
+  const raw = new Function(`${src.slice(a, b)}; return dataPageFigures;`)() as (p: unknown) => Record<"ghost" | "entry" | "trends" | "pay", PageFigures>;
+  // The served English copy the caller hands the builder (indexes rounds 4-5).
+  return (p: unknown) => raw(withTrendsCopy(p));
 }
 /** A payload of the shape the board returns, carrying a day-30 arm in every
  *  form a future author might hand it: the field curve, and a naked share. If
@@ -661,7 +668,10 @@ describe("a refused share must not reach the page — the prerendered HTML", () 
     // ...and the three groups the real bake has, so the fixture exercises what
     // it claims to: the stock counts, the closure record, and the rotation.
     const baked = asText(built.ghost.html);
-    expect(baked, "the stock group").toContain("open roles — postings the employer");
+    // Since indexes round 5 the bake prints the browser's tiles (the "open
+    // roles" caption) under the heading the llms files name.
+    expect(baked, "the stock group").toContain("What the board holds right now");
+    expect(baked, "the stock group").toContain("employers with an open posting");
     expect(baked, "the board reads employers' feeds; it does not verify each role").not.toMatch(/verified open/i);
     expect(baked, "the closure group").toContain("the board");
     expect(baked, "the re-check-rotation group, which a mis-keyed fixture dropped entirely")
