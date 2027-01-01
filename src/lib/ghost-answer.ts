@@ -19,7 +19,8 @@
  *     the row's computed_at is new while its stale_parts are from an earlier
  *     run, so a carried median drops out of the sentence and carried counts
  *     withhold it (the "Carried forward" note under the tiles says which);
- *   - numbers print as the tiles and the bake print them: en-US, unrounded.
+ *   - numbers print as the tiles and the bake print them: unrounded, in the
+ *     reader's locale (indexes round 5; en-US for English, as before).
  */
 import { FRESH_FENCE_DAYS } from "@/lib/hiring-trends-trust";
 
@@ -48,11 +49,12 @@ export function ghostAnswer(
   stats: GhostAnswerInput | null | undefined,
   computedAt: string | null | undefined,
   carriedParts: readonly string[] = [],
+  locale = "en-US",
 ): GhostAnswer | null {
   const when = utcMinute(computedAt);
   if (!stats || !when || !isNum(stats.total_open) || stats.total_open <= 0) return null;
   if (carriedParts.includes("counts")) return null;
-  const n = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 20 });
+  const n = (v: number) => v.toLocaleString(locale, { maximumFractionDigits: 20 });
   const base = { when, open: n(stats.total_open), fence: FRESH_FENCE_DAYS };
   if (!isNum(stats.median_days_open) || carriedParts.includes("median_days_open")) return { key: "ghostIndex.answerNoMedian", vars: base };
   const median = n(stats.median_days_open);

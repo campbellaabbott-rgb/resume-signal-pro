@@ -158,8 +158,28 @@ describe("a vendor list typed by hand is a list that drifts", () => {
     }
   });
 
+  // THE TWO INDEX PAGES' SENTENCES MOVED INTO THE LOCALE FILES (indexes
+  // round 5): each locale's ghostIndex.counted and entryLevelIndex.counted
+  // introduce the sources, and must interpolate {{sources}}, which the pages
+  // fill from SERVING_SOURCE_LIST.
+  const INDEX_LOCALES = ["en", "en-GB", "es", "hi", "tl", "de", "fr", "nl", "pt"];
+  const indexIntroductions = (l: string) => {
+    const b = JSON.parse(read(`src/i18n/locales/${l}.json`)) as Record<string, Record<string, string>>;
+    return [b.ghostIndex.counted, b.entryLevelIndex.counted];
+  };
+  /** The same introduction rule over locale text (no code to strip). */
+  const textIntroductions = (x: string) => [...x.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").matchAll(/official job boards? \(([^)]*)\)/g)].map((m) => m[1]);
+  it.each(INDEX_LOCALES)("%s: the index pages' sources sentences interpolate the list", (l) => {
+    for (const x of indexIntroductions(l)) {
+      expect(x).toContain("({{sources}})");
+      expect(handTypedRuns(x)).toEqual([]);
+    }
+    expect(textIntroductions(indexIntroductions("en").join(" "))).toEqual(["{{sources}}", "{{sources}}"]);
+  });
+
   it("the lane really does introduce the sources somewhere (the guard is not vacuous)", () => {
-    const total = LANE.reduce((n, f) => n + sourceIntroductions(read(f)).length, 0);
+    const total = LANE.reduce((n, f) => n + sourceIntroductions(read(f)).length, 0) 
+      + ["en", "en-GB"].reduce((n, l) => n + textIntroductions(indexIntroductions(l).join(" ")).length, 0);
     expect(total, "no source-introducing sentence found at all -- re-anchor this guard").toBeGreaterThanOrEqual(3);
   });
 

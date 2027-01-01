@@ -396,6 +396,9 @@ describe("we could not observe it is not they are not hiring", () => {
    *  family: both halves, minted 2026-09-14. */
   const BASIS_KEYS = ["hiringFilterTip3", "hiringBadgeTip3", "hiringBasis3", "hiringSetAside3", "savedWithoutHiringFilter3"] as const;
   const FAMILY: readonly string[] = [...LABEL_KEYS, ...BASIS_KEYS];
+  /** The Ghost Job Index leaderboard's heading and paragraph (indexes round 5),
+   *  held to the leaderboard test below: the label, its measurement, its exclusion. */
+  const LEADERBOARD_KEYS: readonly string[] = ["ghostIndex.leadersTitle", "ghostIndex.leadersCaption"];
   /** Retired with each rename. A locale VALUE beats an inline default, so a
    *  survivor would put a retired claim back on the badge for one language. */
   const RETIRED_JOBS_KEYS = [
@@ -565,7 +568,7 @@ describe("we could not observe it is not they are not hiring", () => {
       };
       walk(doc, "");
       const outside = Object.entries(flat)
-        .filter(([k, v]) => LABEL.test(v) && !FAMILY.some((f) => k === `jobsPage.${f}`))
+        .filter(([k, v]) => LABEL.test(v) && !FAMILY.some((f) => k === `jobsPage.${f}`) && !LEADERBOARD_KEYS.includes(k))
         .map(([k]) => k);
       expect(outside, `${loc}: "Actively hiring" outside jobsPage's basis-bearing family: ${outside.join(", ")}`).toEqual([]);
       assertLabelCarriesItsBasis(doc.jobsPage ?? {}, loc === "en" || loc === "en-GB", `${loc}.json`, BASIS_PENDING_LOCALES.includes(loc));
@@ -956,6 +959,10 @@ describe("we could not observe it is not they are not hiring", () => {
   });
 
   it("the public leaderboard carries the label with its measurement and its exclusion, and no promise the product will not keep", () => {
+    // SINCE INDEXES ROUND 5 the heading and the paragraph are locale keys
+    // (LEADERBOARD_KEYS, the only label-bearing keys outside jobsPage's
+    // family), so the page is read for the keys inside its heading and the
+    // English is read from en and en-GB, where every check below still runs.
     // /ghost-job-index ranks employers on observed closures under the heading
     // "Actively hiring". The same condition applies to it as to the chip: the
     // measurement in the heading itself, the exclusion in the paragraph, and
@@ -968,11 +975,17 @@ describe("we could not observe it is not they are not hiring", () => {
     const GJI = read("src/pages/GhostJobIndex.tsx");
     const h2Start = GJI.indexOf("<h2 className=\"text-lg font-semibold flex items-center gap-2 mb-3\">");
     expect(h2Start, "the leaderboard heading moved — RE-ANCHOR this guard").toBeGreaterThan(-1);
-    const heading = GJI.slice(h2Start, GJI.indexOf("</h2>", h2Start));
+    const headingCode = GJI.slice(h2Start, GJI.indexOf("</h2>", h2Start));
+    expect(headingCode).toContain('t("ghostIndex.leadersTitle")');
+    expect(headingCode).toContain('t("ghostIndex.leadersSub")');
+    expect(GJI.slice(h2Start, GJI.indexOf("</p>", GJI.indexOf('t("ghostIndex.leadersCaption"', h2Start)))).toContain('t("ghostIndex.leadersCaption"');
+    for (const loc of ["en", "en-GB"]) {
+    const g = localeDoc(loc).ghostIndex;
+    const heading = `${g.leadersTitle} ${g.leadersSub}`;
     expect(heading).toMatch(/Actively hiring/);
     expect(heading, "the heading may not claim a present tense the ranking cannot support").not.toMatch(/right now/i);
     expect(heading, "the heading must state what it ranks beside the label").toMatch(/taken down and not re-listed/);
-    const para = GJI.slice(h2Start, GJI.indexOf("</p>", GJI.indexOf("absent from this ranking by construction")));
+    const para = g.leadersCaption;
     expect(para, "the leaderboard must state the exclusion that made the old heading false")
       .toMatch(/absent from this ranking by construction\s+rather than by\s+inactivity/);
     expect(para).toMatch(NOT_A_HIRE);
@@ -983,6 +996,7 @@ describe("we could not observe it is not they are not hiring", () => {
         "It joined the /jobs label in migration 20260909227000 as a per-board rate with gates, and a growth leaderboard was decided against. " +
         "Say the ranking counts takedowns only, that the posting rate is read per board on /jobs, and make no promise — this file is edited by the build that owns GhostJobIndex.tsx.",
     ).not.toMatch(RETIRED_PROMISE);
+    }
   });
 
   it("the parser's prompt carries the same words and the same honesty as the chip it maps to", () => {

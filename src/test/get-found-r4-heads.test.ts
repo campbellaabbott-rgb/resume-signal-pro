@@ -176,9 +176,19 @@ describe("the bake builds those heads with the same builders, and prints the sam
     expect(bake).toMatch(/<h1>Live job board<\/h1>\s*<p>\$\{jobsPhrase\[0\]\.toUpperCase\(\)\}\$\{jobsPhrase\.slice\(1\)\} \(\$\{esc\(BOARD_AS_OF\)\}\)/);
   });
   it("gives the data pages and the guides index the titles React gives them", () => {
+    // The Entry-Level Index's title is entryLevelIndex.seoTitle since indexes
+    // round 5 (translated): the same key in React and in the bake.
+    const entryTitle = "The Entry-Level Index: Who's Hiring Entry-Level Right Now";
+    expect((EN as unknown as { entryLevelIndex: Record<string, string> }).entryLevelIndex.seoTitle).toBe(entryTitle);
+    expect(read("src/pages/EntryLevelIndex.tsx")).toContain('title={t("entryLevelIndex.seoTitle")}');
+    expect(bake).toContain("title: D.EN_LOCALE.entryLevelIndex.seoTitle,");
+    expect(entryTitle.length).toBeLessThanOrEqual(SERP_TITLE_MAX);
+    // /hiring-trends the same way since indexes round 4 (hiringTrends.seoTitle).
+    const trendsTitle = "Weekly Hiring Trends: Jobs Really Posted This Week";
+    expect((EN as unknown as { hiringTrends: Record<string, string> }).hiringTrends.seoTitle).toBe(trendsTitle);
+    expect(read("src/pages/HiringTrends.tsx")).toContain('title={t("hiringTrends.seoTitle")}');
+    expect(bake).toContain("title: TRENDS_COPY.seoTitle,");
     for (const [page, title] of [
-      ["src/pages/EntryLevelIndex.tsx", "The Entry-Level Index: Who's Hiring Entry-Level Right Now"],
-      ["src/pages/HiringTrends.tsx", "Weekly Hiring Trends: Jobs Really Posted This Week"],
       ["src/pages/CvStandards.tsx", "CV & Resume Standards by Country: Photo, Length, Format"],
     ] as const) {
       expect(read(page), page).toContain(`title="${title}"`);

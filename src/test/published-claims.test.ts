@@ -305,6 +305,9 @@ describe("windows, denominators and units are never asserted by hand", () => {
 // workday — 303,098 postings, 52.1% of the corpus — while still publishing
 // "98.8% confirmed live" as the board's accuracy. Cause: the per-vendor draw
 // used a deep OFFSET that fails on a 303k slice, and discarded the error.
+/** The Ghost Job Index / Entry-Level Index English, which the pages print by key since indexes round 5. */
+const EN_INDEX = JSON.parse(readFileSync(resolve(__dirname, "../i18n/locales/en.json"), "utf8")) as Record<"ghostIndex" | "entryLevelIndex", Record<string, string>>;
+
 describe("the self-audit cannot silently drop a hiring system", () => {
   // Plus clusters.ts — interleaveByCompany moved there 2026-08-23.
   const fn = readFileSync(
@@ -348,7 +351,8 @@ describe("the self-audit cannot silently drop a hiring system", () => {
   it("the page discloses a gap instead of leaving a hole in the table", () => {
     const page = readFileSync(resolve(root, "src/pages/GhostJobIndex.tsx"), "utf8");
     expect(page).toMatch(/missingSources\.length > 0/);
-    expect(page).toMatch(/Read this number narrowly/);
+    expect(page).toContain('i18nKey="ghostIndex.auditNarrow"');
+    expect(EN_INDEX.ghostIndex.auditNarrow).toMatch(/Read this number narrowly/);
   });
 });
 
@@ -446,7 +450,9 @@ describe("published source lists name every system the board actually serves", (
     // line-start idiom these guards used does not.
     const page = codeOf(readFileSync(resolve(root, "src/pages/EntryLevelIndex.tsx"), "utf8"));
     expect(page).toMatch(/import \{ SERVING_SOURCE_LIST \} from "@\/config\/ats-vendors"/);
-    expect(page).toContain("{SERVING_SOURCE_LIST}");
+    // Since indexes round 5 the sentence is entryLevelIndex.counted, handed the list.
+    expect(page).toContain('i18nKey="entryLevelIndex.counted" values={{ sources: SERVING_SOURCE_LIST');
+    expect(EN_INDEX.entryLevelIndex.counted).toContain("({{sources}})");
     const missing = expected().filter((s) => !SERVING_SOURCE_LIST.includes(DISPLAY[s] ?? s));
     expect(missing).toEqual([]);
   });
@@ -1088,11 +1094,12 @@ describe("Ghost Job Index age stats use the company's date, not our discovery ti
     //     we can observe. The horizon in the copy is the pinned constant, not a
     //     re-typed literal that can drift away from the number the table uses.
     expect(page).toMatch(/const FILL_HORIZON_DAYS = 14/);
-    const caption = page.slice(page.indexOf("Share of a field's roles"));
-    expect(caption, "the field-table caption moved — re-anchor, do not delete").not.toBe("");
-    const head = caption.slice(0, 2000);
+    // Since indexes round 5 the caption is ghostIndex.fillCaption, handed the
+    // pinned horizon; its English lives in en.json with {{horizon}} in place.
+    expect(page, "the field-table caption moved — re-anchor, do not delete").toMatch(/i18nKey="ghostIndex\.fillCaption"\s+values=\{\{ horizon: FILL_HORIZON_DAYS,/);
+    const head = `${EN_INDEX.ghostIndex.fillCaption} ${EN_INDEX.ghostIndex.fillCaptionCensored}`;
     expect(head, "the caption must interpolate the pinned horizon, not a literal")
-      .toMatch(/\{FILL_HORIZON_DAYS\} days/);
+      .toMatch(/\{\{horizon\}\} days/);
     expect(head, "the caption must say what happens to roles that outlive the cap")
       .toMatch(/roles that passed our 30-day cap,\s+are\s+counted as unfinished rather than left out/);
     // 2026-09-10: THE CENSORED-MEDIAN SENTENCE SAID THE WRONG SHARE. It read
@@ -1112,7 +1119,7 @@ describe("Ghost Job Index age stats use the company's date, not our discovery ti
     //     board. The term was renamed with the statistic it describes.
     //     Since GEO-1107-04 the entry is the main locale's words (a takedown
     //     is never called a fill), so the page holds its keys and en.json its text.
-    expect(page, "the methodology term was renamed again — re-anchor it").toContain('term: t("ghostIndex.fillTerm"), method: t("ghostIndex.fillMethod")');
+    expect(page, "the methodology term was renamed again — re-anchor it").toContain('["ghostIndex.fillTerm", "ghostIndex.fillMethod"');
     const method = (JSON.parse(readFileSync(resolve(__dirname, "../i18n/locales/en.json"), "utf8")) as { ghostIndex: { fillMethod: string } }).ghostIndex.fillMethod;
     expect(method.slice(0, 1800)).toMatch(/drops any posting older than 30 days|structural/);
     const methodEntry = method;
@@ -1122,9 +1129,9 @@ describe("Ghost Job Index age stats use the company's date, not our discovery ti
     // (4) The cap's own methodology entry says what the cap is AND that the
     //     share still advertised at the cap is a reading of its own, counted
     //     only on boards read to the end, and not proof about the employer.
-    const capEntry = page.slice(page.indexOf('term: "30-day freshness cap"'));
-    expect(capEntry, "the cap term was renamed — re-anchor it").not.toBe("");
-    const capMethod = capEntry.slice(0, capEntry.indexOf("\n"));
+    expect(page, "the cap term was renamed — re-anchor it").toContain('["ghostIndex.howCapTerm", "ghostIndex.howCapMethod"');
+    expect(EN_INDEX.ghostIndex.howCapTerm).toBe("30-day freshness cap");
+    const capMethod = EN_INDEX.ghostIndex.howCapMethod;
     expect(capMethod).toMatch(/dropped at ingestion AND filtered at read time/);
     expect(capMethod).toMatch(/still advertised when they reached day 30/);
     expect(capMethod).toMatch(/only on boards we read to the end/);
@@ -1204,7 +1211,7 @@ describe("Ghost Job Index age stats use the company's date, not our discovery ti
     }
     expect(accountCODE, "the reply-window copy must be handed the constant, not a number")
       .toMatch(/h: FILL_HORIZON_DAYS/);
-    expect(ghostCODE).toMatch(/\{FILL_HORIZON_DAYS\} days/);
+    expect(ghostCODE).toMatch(/horizon: FILL_HORIZON_DAYS/);
     // EXPLORE PUBLISHES NO HORIZON AT ALL ANY MORE, so it is asked for the
     // absence rather than for the name. Its field-grain lifecycle line — the
     // only sentence on that page that ever quoted the 14-day incidence — was
@@ -1643,7 +1650,7 @@ describe("published nouns match what was counted", () => {
     // instead, so a page that quietly went back to a hand-typed run fails.
     const ghostCode = codeOf(ghost);
     expect(ghostCode).toMatch(/import \{ SERVING_SOURCE_LIST, servingSourceSummary \} from "@\/config\/ats-vendors"/);
-    expect(ghostCode).toContain("{SERVING_SOURCE_LIST}");
+    expect(ghostCode).toContain('i18nKey="ghostIndex.counted" values={{ sources: SERVING_SOURCE_LIST');
     for (const v of ["iCIMS", "Oracle", "Pinpoint"]) expect(SERVING_SOURCE_LIST).toContain(v);
   });
 
@@ -1651,7 +1658,9 @@ describe("published nouns match what was counted", () => {
     // Contradicted this page's own glossary, which says undated postings are
     // kept and show no age.
     expect(ghost).not.toMatch(/Any role whose posting date passes 30 days is automatically dropped, so ghost\/pipeline postings other boards leave up for months never appear\./);
-    expect(ghost).toMatch(/cannot be judged old/);
+    expect(ghost).toContain('i18nKey="ghostIndex.methodCap"');
+    expect(EN_INDEX.ghostIndex.methodCap).toMatch(/cannot be judged old/);
+    expect(EN_INDEX.ghostIndex.methodCap).not.toMatch(/Any role whose posting date passes 30 days is automatically dropped, so ghost\/pipeline postings other boards leave up for months never appear\./);
   });
 
   it("only one freshness number is published, and it is the measured one", () => {

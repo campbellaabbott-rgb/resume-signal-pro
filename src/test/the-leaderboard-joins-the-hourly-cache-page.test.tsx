@@ -40,7 +40,10 @@ vi.mock("@/integrations/supabase/client", () => ({
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, session: null }) }));
 
 import GhostJobIndex, { readCachedLeaderboard } from "../pages/GhostJobIndex";
+// The stamp the page prints since indexes round 5: the UTC minute the bake prints.
+import { utcMinute } from "../lib/ghost-answer";
 
+const UNAVAILABLE = "This ranking is not available just now";
 const body = () => document.body.textContent ?? "";
 const NEVER = new Promise<never>(() => {});
 const ROWS = [
@@ -123,8 +126,8 @@ describe("2. the date printed is the leaderboard's own", () => {
     const boardAt = iso(30 * 60_000);
     mount(cacheRow({ rowAt, board: { computed_at: boardAt, rows: ROWS } }), () => NEVER);
     await waitFor(() => expect(body()).toContain("Acme Corp"));
-    expect(body()).toContain(`Ranking as of ${new Date(boardAt).toLocaleString()}`);
-    expect(body(), "the leaderboard borrowed the row's stamp").not.toContain(`Ranking as of ${new Date(rowAt).toLocaleString()}`);
+    expect(body()).toContain(`Ranking as of ${utcMinute(boardAt)}`);
+    expect(body(), "the leaderboard borrowed the row's stamp").not.toContain(`Ranking as of ${utcMinute(rowAt)}`);
     expect(body()).toContain("open roles right now");
     expect(body(), "the tile calls feed reads verified").not.toContain("verified open roles");
     expect(body()).toContain("recomputed hourly");
@@ -145,7 +148,7 @@ describe("3. a carried leaderboard says so beside its date", () => {
     const boardAt = iso(26 * HOUR);
     mount(cacheRow({ rowAt: iso(0), board: { computed_at: boardAt, rows: ROWS }, stale: ["actively_hiring"] }), () => NEVER);
     await waitFor(() => expect(body()).toContain("Acme Corp"));
-    expect(body()).toContain(`Ranking as of ${new Date(boardAt).toLocaleString()} — carried forward`);
+    expect(body()).toContain(`Ranking as of ${utcMinute(boardAt)} — carried forward`);
     expect(body()).toContain("did not finish");
     expect(body()).toContain("120 open then");
     expect(body()).not.toContain("120 open now");
@@ -171,7 +174,7 @@ describe("4. the fallback is off the critical path", () => {
     mount(cacheRow({ rowAt: iso(0) }), () => pending);
     await waitFor(() => expect(body()).toContain("794,317"), { timeout: 2000 });
     expect(body()).not.toContain("Acme Corp");
-    expect(body()).not.toContain("unavailable at the moment");
+    expect(body()).not.toContain(UNAVAILABLE);
     answer({ data: ROWS });
     await waitFor(() => expect(body()).toContain("Acme Corp"));
   });
@@ -180,28 +183,28 @@ describe("4. the fallback is off the critical path", () => {
 describe("5. a failed fallback renders the unavailable state, not nothing", () => {
   it("when the RPC rejects", async () => {
     mount(cacheRow({ rowAt: iso(0) }), () => Promise.reject(new Error("57014")));
-    await waitFor(() => expect(body()).toContain("This ranking is unavailable at the moment"));
+    await waitFor(() => expect(body()).toContain(UNAVAILABLE));
     expect(body()).toContain("an unreadable list is not an empty one");
     expect(body()).not.toContain("Acme Corp");
   });
 
   it("when the RPC answers with no data (PostgREST's shape for an error)", async () => {
     mount(cacheRow({ rowAt: iso(0) }), () => Promise.resolve({ data: null }));
-    await waitFor(() => expect(body()).toContain("This ranking is unavailable at the moment"));
+    await waitFor(() => expect(body()).toContain(UNAVAILABLE));
   });
 
   it("but an EMPTY live answer is an answer: neither list nor unavailable state", async () => {
     mount(cacheRow({ rowAt: iso(0) }), () => Promise.resolve({ data: [] }));
     await waitFor(() => expect(body()).toContain("794,317"));
     await new Promise((r) => setTimeout(r, 50));
-    expect(body()).not.toContain("unavailable at the moment");
+    expect(body()).not.toContain(UNAVAILABLE);
     expect(body()).not.toContain("Ranking as of");
   });
 
   it("and a cached list is never displaced by the unavailable state", async () => {
     mount(cacheRow({ rowAt: iso(0), board: { computed_at: iso(0), rows: ROWS } }), () => Promise.reject(new Error("never called anyway")));
     await waitFor(() => expect(body()).toContain("Acme Corp"));
-    expect(body()).not.toContain("unavailable at the moment");
+    expect(body()).not.toContain(UNAVAILABLE);
   });
 });
 
@@ -212,6 +215,8 @@ const RAW = readFileSync(resolve(__dirname, "../pages/GhostJobIndex.tsx"), "utf8
  *  are block comments and fall to the second pass. */
 const strip = (s: string) => s.replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
 const CODE = strip(RAW);
+/** The leaderboard's words, in en.json since indexes round 5. */
+const EN_G = (JSON.parse(readFileSync(resolve(__dirname, "../i18n/locales/en.json"), "utf8")) as { ghostIndex: Record<string, string> }).ghostIndex;
 
 /** The properties as a function of the code, so the same checks run on the
  *  shipped page and on the pre-fix copy. Returns the violations. */
@@ -235,14 +240,14 @@ function violations(code: string): string[] {
     out.push("a failed fallback does not mark the section unavailable");
   }
   // The printed date is the part's own stamp, and only that.
-  const h2 = code.indexOf("Actively hiring");
-  const section = code.slice(h2, code.indexOf("absent from this ranking by construction", h2));
-  // In en-US, as the bake prints it (S14X-255, data-pages lane): a bare toLocaleString followed the browser.
-  if (!section.includes("`Ranking as of ${new Date(leaderboardComputedAt).toLocaleString(EN)}`")) out.push("the section does not print the leaderboard's own computed_at");
+  // Since indexes round 5 the words are keys (en.json) and the stamp the UTC minute.
+  const h2 = code.indexOf('t("ghostIndex.leadersTitle")');
+  const section = code.slice(h2, code.indexOf('t("ghostIndex.leadersCaption"', h2));
+  if (!section.includes('{ when: stamp(leaderboardComputedAt) }') || !EN_G.leadersAsOf.startsWith("Ranking as of {{when}}")) out.push("the section does not print the leaderboard's own computed_at");
   if (/statsComputedAt|cachedAt|cache\??\.computed_at/.test(section)) out.push("the section borrows another stamp");
-  if (!/leaderboardCarried\s*\?\s*" — carried forward/.test(section)) out.push("a carried part is not disclosed beside its date");
+  if (!/leaderboardCarried\s*\?\s*"ghostIndex\.leadersAsOfCarried"/.test(section) || !EN_G.leadersAsOfCarried.includes("{{when}} — carried forward")) out.push("a carried part is not disclosed beside its date");
   if (!/\{shownLeaders\.length === 0 && leadersUnavailable && \(/.test(code)) out.push("no unavailable state");
-  if (!/This ranking is unavailable at the moment/.test(code)) out.push("the unavailable state says nothing");
+  if (!code.includes('t("ghostIndex.leadersUnavailable")') || !EN_G.leadersUnavailable.startsWith(UNAVAILABLE)) out.push("the unavailable state says nothing");
   return out;
 }
 
@@ -277,7 +282,7 @@ describe("the source carries every property, comment-stripped", () => {
   });
 
   it("teeth: a copy that dates the list with the tiles' stamp fails", () => {
-    const mutant = CODE.replace("`Ranking as of ${new Date(leaderboardComputedAt).toLocaleString(EN)}`", "`Ranking as of ${new Date(statsComputedAt as string).toLocaleString(EN)}`");
+    const mutant = CODE.replace("{ when: stamp(leaderboardComputedAt) }", "{ when: stamp(statsComputedAt) }");
     expect(mutant).not.toBe(CODE);
     expect(violations(mutant)).toContain("the section borrows another stamp");
   });

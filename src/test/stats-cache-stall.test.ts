@@ -75,16 +75,21 @@ describe("the public page dates its own figures", () => {
     expect(pageCode).toMatch(/const statsStaleHours = statsComputedAt/);
   });
 
+  const GHOST_EN = (JSON.parse(readFileSync(resolve(__dirname, "../i18n/locales/en.json"), "utf8")) as { ghostIndex: Record<string, string> }).ghostIndex;
   it("stops claiming 'right now' once the figures are hours old", () => {
     // The caption was an unconditional claim, and for four days a false one.
     expect(pageCode).toMatch(/statsStaleHours !== null && statsStaleHours >= 3/);
-    expect(pageCode).toMatch(/as of \$\{new Date\(statsComputedAt as string\)/);
+    // Since indexes round 5 the words are ghostIndex.tileOpenAsOf, dated by the same stamp.
+    expect(pageCode).toMatch(/t\("ghostIndex\.tileOpenAsOf", \{ when: stamp\(statsComputedAt\) \}\)/);
+    expect(GHOST_EN.tileOpenAsOf).toBe("open roles, as of {{when}}");
   });
 
   it("still says 'right now' when the cache is current", () => {
     // The wording is true on a healthy hourly refresh; dating everything
     // unconditionally would trade one inaccuracy for a worse-looking product.
-    expect(pageCode).toMatch(/: "open roles right now"/);
+    expect(pageCode).toMatch(/: t\("ghostIndex\.tileOpenNow"\)/);
+    expect(GHOST_EN.tileOpenNow).toBe("open roles right now");
+    expect(GHOST_EN.tileOpenAsOf).not.toMatch(/verified/i);
     // We read employers' feeds; we do not verify each role, so neither the
     // current caption nor the dated one may call the count verified.
     expect(pageCode).not.toMatch(/verified open roles/i);

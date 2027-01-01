@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { codeOf } from "./helpers/strip-comments";
+import { withTrendsCopy } from "./indexes-r04-0101/trends-copy";
 
 /**
  * WHAT WAS WRONG, measured 2026-10-08 with a Googlebot UA (SEO report S2 and
@@ -29,7 +30,8 @@ function build(p: unknown): Record<"ghost" | "entry" | "trends" | "pay", Figures
   const src = readFileSync(SCRIPT, "utf8");
   const slice = src.slice(src.indexOf(START), src.indexOf(END));
   // eslint-disable-next-line no-new-func
-  return new Function(`${slice}; return dataPageFigures;`)()(p);
+  // The served English copy the caller hands the builder (indexes rounds 4-5).
+  return new Function(`${slice}; return dataPageFigures;`)()(withTrendsCopy(p));
 }
 const text = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
@@ -59,7 +61,8 @@ describe("the Ghost Job Index prints its dated daily re-check", () => {
     // SEO-009: the sample size, its 95% (Wilson) interval and the weighting
     // rule stand beside the share, dated.
     expect(text(g.html)).toContain("Daily re-check: 99.1% of 113 decided sample postings still live at the source (n = 113, 95% interval 95.1–99.9%, 2026-10-07), drawn evenly across hiring systems, so the largest boards, where most takedowns happen, are under-sampled");
-    expect(text(g.html)).toContain("114 sampled on 2026-10-07");
+    // The browser's audit lead since indexes round 5.
+    expect(text(g.html)).toContain("On Oct 7, 2026, we sampled 114 listings from this board");
   });
 
   it("prints no re-check at all when the audit could not be read", () => {

@@ -36,6 +36,8 @@ import { MemoryRouter } from "react-router-dom";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { codeOf } from "./helpers/strip-comments";
+// The stamp the page prints since indexes round 5: the UTC minute the bake prints.
+import { utcMinute } from "../lib/ghost-answer";
 
 const rpc = vi.fn();
 const invoke = vi.fn();
@@ -97,7 +99,8 @@ const CACHE_FN = "get_stats_cache";
 const READER = "readCachedFillCurve";
 // The heading is the main locale's words since the page stopped calling a
 // takedown a fill (GEO-1107-04); the source holds its key.
-const HEADING = (JSON.parse(read("src/i18n/locales/en.json")) as { ghostIndex: { fillCurveTitle: string } }).ghostIndex.fillCurveTitle;
+const EN_GHOST = (JSON.parse(read("src/i18n/locales/en.json")) as { ghostIndex: Record<string, string> }).ghostIndex;
+const HEADING = EN_GHOST.fillCurveTitle;
 const HEADING_IN_CODE = 't("ghostIndex.fillCurveTitle")';
 const AS_OF = "Field figures as of ";
 const NOT_YET = "have not been computed yet";
@@ -250,8 +253,8 @@ describe("the Ghost Job Index reads the curve off the cache and dates it with th
     mountGhost(cacheRow({ rowAt, curve: { computed_at: curveAt, rows: [fieldRow("alpha_field")] } }));
     await waitFor(() => expect(body()).toContain("alpha field"), SLOW);
     expect(body()).toContain(HEADING);
-    expect(body()).toContain(`${AS_OF}${new Date(curveAt).toLocaleString()}`);
-    expect(body(), "the curve borrowed the row's stamp").not.toContain(`${AS_OF}${new Date(rowAt).toLocaleString()}`);
+    expect(body()).toContain(`${AS_OF}${utcMinute(curveAt)}`);
+    expect(body(), "the curve borrowed the row's stamp").not.toContain(`${AS_OF}${utcMinute(rowAt)}`);
     expect(body()).toContain("recomputed hourly");
     expect(body()).not.toContain("carried forward");
     expect(body()).not.toContain(NOT_YET);
@@ -263,7 +266,7 @@ describe("the Ghost Job Index reads the curve off the cache and dates it with th
     const curveAt = iso(26 * HOUR);
     mountGhost(cacheRow({ rowAt: iso(0), curve: { computed_at: curveAt, rows: [fieldRow("alpha_field")] }, stale: [FILL_CURVE_CACHE_KEY] }));
     await waitFor(() => expect(body()).toContain("alpha field"), SLOW);
-    expect(body()).toContain(`${AS_OF}${new Date(curveAt).toLocaleString()} — carried forward`);
+    expect(body()).toContain(`${AS_OF}${utcMinute(curveAt)} — carried forward`);
     expect(body()).toContain("did not finish");
     expect(calls(LIVE_FN)).toBe(0);
   });
@@ -272,7 +275,7 @@ describe("the Ghost Job Index reads the curve off the cache and dates it with th
     const sibling = iso(3 * HOUR);
     mountGhost(cacheRow({ rowAt: iso(0), curve: [fieldRow("alpha_field")], extra: { [FILL_CURVE_STAMP_KEY]: sibling } }));
     await waitFor(() => expect(body()).toContain("alpha field"), SLOW);
-    expect(body()).toContain(`${AS_OF}${new Date(sibling).toLocaleString()}`);
+    expect(body()).toContain(`${AS_OF}${utcMinute(sibling)}`);
     expect(calls(LIVE_FN)).toBe(0);
   });
 
@@ -399,17 +402,18 @@ function ghostViolations(code: string): string[] {
   if (!/setFillCurve\(cachedCurve\.rows\);[\s\S]{0,200}setFillCurveComputedAt\(cachedCurve\.computedAt\);[\s\S]{0,200}setFillCurveCarried\(cachedCurve\.carried\);/.test(code)) {
     out.push("the rows, the stamp and the carry flag are not taken from the same reading");
   }
-  // In en-US, as the bake prints it (S14X-255, data-pages lane): a bare toLocaleString followed the browser.
-  const stamp = "`" + AS_OF + "${new Date(fillCurveComputedAt).toLocaleString(EN)}`";
-  if (!code.includes(stamp)) out.push("the section does not print the curve's own computed_at");
+  // The UTC minute, as the bake prints it (indexes round 5; was en-US local
+  // time, S14X-255): the words live in en.json, the stamp in the code.
+  const stamp = '"ghostIndex.fillAsOf", { when: stamp(fillCurveComputedAt) })';
+  if (!code.includes(stamp) || !EN_GHOST.fillAsOf.startsWith(`${AS_OF}{{when}}`)) out.push("the section does not print the curve's own computed_at");
   const h2 = code.indexOf(HEADING_IN_CODE);
-  const end = code.indexOf("Measured from our own lifecycle log over the last", h2);
+  const end = code.indexOf('"ghostIndex.fillCaptionWindow"', h2);
   const section = h2 === -1 || end === -1 ? "" : code.slice(h2, end);
   if (!section) out.push("the section is gone");
   if (/statsComputedAt|cachedAt|leaderboardComputedAt|cache\??\.computed_at/.test(section)) out.push("the section borrows another stamp");
-  if (!/fillCurveCarried\s*\?\s*" — carried forward/.test(section)) out.push("a carried part is not disclosed beside its date");
-  if (!/fillCurveStatus === "absent"/.test(code) || !code.includes(NOT_YET)) out.push("no not-yet-computed state");
-  if (!/fillCurveStatus === "unreadable"/.test(code) || !code.includes(UNREADABLE)) out.push("no unreadable state");
+  if (!/fillCurveCarried\s*\?\s*"ghostIndex\.fillAsOfCarried"/.test(section) || !EN_GHOST.fillAsOfCarried.includes("{{when}} — carried forward")) out.push("a carried part is not disclosed beside its date");
+  if (!/fillCurveStatus === "absent" \? "ghostIndex\.fillAbsent"/.test(code) || !EN_GHOST.fillAbsent.includes(NOT_YET)) out.push("no not-yet-computed state");
+  if (!/"ghostIndex\.fillUnreadable"/.test(code) || !EN_GHOST.fillUnreadable.includes(UNREADABLE)) out.push("no unreadable state");
   return out;
 }
 
@@ -419,7 +423,7 @@ describe("the Ghost Job Index source carries every property, comment-stripped", 
   });
 
   it("teeth: a copy that dates the table with the tiles' stamp fails", () => {
-    const mutant = GHOST_PAGE.replace("new Date(fillCurveComputedAt).toLocaleString(EN)", "new Date(statsComputedAt as string).toLocaleString(EN)");
+    const mutant = GHOST_PAGE.replace("{ when: stamp(fillCurveComputedAt) }", "{ when: stamp(statsComputedAt) }");
     expect(mutant).not.toBe(GHOST_PAGE);
     const v = ghostViolations(mutant);
     expect(v).toContain("the section borrows another stamp");
@@ -433,7 +437,7 @@ describe("the Ghost Job Index source carries every property, comment-stripped", 
   });
 
   it("teeth: a copy with the empty state cut out fails", () => {
-    const mutant = GHOST_PAGE.replace(NOT_YET, "are on their way");
+    const mutant = GHOST_PAGE.replace('"ghostIndex.fillAbsent"', '"ghostIndex.fillOnTheWay"');
     expect(mutant).not.toBe(GHOST_PAGE);
     expect(ghostViolations(mutant)).toContain("no not-yet-computed state");
   });

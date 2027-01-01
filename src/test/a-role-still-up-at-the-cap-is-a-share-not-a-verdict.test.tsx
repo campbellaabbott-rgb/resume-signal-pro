@@ -382,9 +382,11 @@ describe("a role still up at the cap is a share, not a verdict — the page's co
   });
 
   it("the cap's methodology names both bounds and says the identity holds before rounding, not after", () => {
-    const i = PAGE.indexOf('term: "30-day freshness cap"');
-    expect(i).toBeGreaterThan(-1);
-    const entry = PAGE.slice(i, PAGE.indexOf("},", i));
+    // The method is ghostIndex.howCapMethod since indexes round 5, printed under ghostIndex.howCapTerm.
+    expect(PAGE).toContain('["ghostIndex.howCapTerm", "ghostIndex.howCapMethod"');
+    const en = JSON.parse(readFileSync(resolve(__dirname, "../i18n/locales/en.json"), "utf8")).ghostIndex as Record<string, string>;
+    expect(en.howCapTerm).toBe("30-day freshness cap");
+    const entry = en.howCapMethod;
     expect(entry).toMatch(/taken down for good \(a ceiling/);
     expect(entry).toMatch(/re-listed \(a floor\)/);
     expect(entry).toMatch(/sum to one before each is rounded to the nearest point/);

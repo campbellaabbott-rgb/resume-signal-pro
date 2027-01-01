@@ -768,7 +768,8 @@ export function boardTotalsWarning({ ghostTotal, ghostAt, boardTotal, boardAt, m
  */
 export const GHOST_LLMS_SECTIONS = Object.freeze([
   { clause: "how many roles are open and how old they are by the employer's own date", h2: "What the board holds right now" },
-  { clause: "the closure events its log recorded over 90 days", h2: "What the closure record says" },
+  // The React page's own heading since indexes round 5: the bake prints the browser's closure section.
+  { clause: "the closure events its log recorded over 90 days", h2: "Do these companies take their roles down?" },
   { clause: "how far behind the re-check of each company's feed runs", h2: "How far behind the re-check rotation is" },
 ]);
 export const GHOST_LLMS_CLAUSE = `${GHOST_LLMS_SECTIONS.slice(0, -1).map((x) => x.clause).join(", ")}, and ${GHOST_LLMS_SECTIONS[GHOST_LLMS_SECTIONS.length - 1].clause}`;
@@ -964,6 +965,7 @@ export { SCAN_ATS_SYSTEMS, SCORE_AI_BAND, SCORE_AUDIT_PARTS, VENDOR_CHECK_SYSTEM
 export { SCAN_CHECK_COUNT } from "../src/config/scan-checks";
 export { PRIVACY_LAST_UPDATED, SELLER, SELLER_CONTACT_EMAIL, TERMS_LAST_UPDATED, sellerIdentity, sellerParty } from "../src/config/seller";
 export { default as EN_LOCALE } from "../src/i18n/locales/en.json";
+export { VERIFY_ON_VIEW_AFTER_HOURS } from "../src/lib/seo/source-copy";
 export { default as EN_CHANGELOG } from "../src/i18n/changelog/en.json";
 export { TEMP_RESUME_HOURS, REPORT_CACHE_DAYS, AI_CACHE_MAX_HOURS, SHARED_ANALYSIS_DAYS, PRIVACY_EMAIL } from "../src/lib/resume-retention";
 export { MCP_PRIVACY_ROWS } from "../src/config/mcp-privacy";
@@ -1620,85 +1622,140 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
       codeNamedRows.push(`${page}: ${printed} (${c.company_token})`);
       return true;
     };
-    // THE CACHE PUBLISHES WHICH OF ITS OWN PARTS IT COULD NOT RECOMPUTE, and a
-    // figure standing on a previous run's value under a fresh "measured at"
-    // stamp is a stale claim wearing a current date. When the row says a part
-    // fell back, the basis sentence says so too.
-    const staleNote = Array.isArray(P.stats?.stale_parts) && P.stats.stale_parts.length
-      ? ` This refresh could not recompute every part; these carry the previous run's value: ${P.stats.stale_parts.map((x) => esc(String(x))).join(", ")}.`
-      : "";
+    // ---- /ghost-job-index and /entry-level-index: the browser's words ----
+    //
+    // THE CRAWLER'S PAGES SAY WHAT THE BROWSER'S SAY, IN THE BROWSER'S WORDS
+    // (indexes round 5, 2027-01-01; owner 01-01, "Yes translate now"), as
+    // round 4 did for /hiring-trends. Until this round both builders printed
+    // their own English figure lists beside React pages with other sentences.
+    // Every sentence here is now a ghostIndex.* / entryLevelIndex.* key handed
+    // in by the caller (P.indexCopy, one locale's bundle) in the order the
+    // React page prints it, and every number is written in P.indexLocale. The
+    // served pages are built from en.json; the test
+    // indexes-r05-0101/the-baked-indexes-say-what-the-browser-says builds all
+    // nine locales and holds each to the React page in that language. The
+    // measured-at lines (with the live cron's cadence), the two section
+    // headings the llms files name, and the re-check's interval are the
+    // bake's own, marked data-bake-only.
+    const IL = typeof P.indexLocale === "string" && P.indexLocale ? P.indexLocale : "en-US";
+    const ICOPY = isObj(P.indexCopy) ? P.indexCopy : {};
+    // i18next's {{name}} interpolation over one namespaced key; the result is
+    // escaped as a whole, then the key's own tags (<b>, <g>, <em>, <browse>)
+    // are turned back into markup, as the React page's Trans reads them.
+    const IT = (key, vars) => {
+      const [ns, k] = key.split(".");
+      const raw = isObj(ICOPY[ns]) && typeof ICOPY[ns][k] === "string" ? ICOPY[ns][k] : key;
+      return esc(String(raw).replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, n) => (vars && vars[n] !== undefined && vars[n] !== null ? String(vars[n]) : "")))
+        .replace(/&lt;(\/?)(b|em)&gt;/g, (_m, close, tag) => `<${close}${tag}>`)
+        .replace(/&lt;g&gt;/g, '<b class="text-success">').replace(/&lt;\/g&gt;/g, "</b>")
+        .replace(/&lt;browse&gt;/g, '<a href="/jobs?experience=entry">').replace(/&lt;\/browse&gt;/g, "</a>");
+    };
+    // The plain text of a key (for a value handed into another key).
+    const IP = (key, vars) => IT(key, vars).replace(/<[^>]+>/g, "");
+    // src/lib/trends-copy.ts, mirrored (this builder imports nothing).
+    const IN = (v) => (num(v) === null ? "—" : Number(v).toLocaleString(IL));
+    const IPCT = (n) => new Intl.NumberFormat(IL, { style: "percent", maximumFractionDigits: 0 }).format(n / 100).replace(/-/g, "\u2212");
+    const IDATE = (at) => new Date(at).toLocaleDateString(IL, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+    // The cadence phrase in the served language (the hiringTrends.cadence* keys round 4 added).
+    const cadenceWords = (c) => {
+      const T2 = isObj(ICOPY.hiringTrends) ? ICOPY.hiringTrends : {};
+      const sub = (s, n) => String(s).replace(/\{\{\s*n\s*\}\}/g, n);
+      const every = /^recomputed every (\d+) minutes$/.exec(c);
+      const times = /^recomputed (\d+) times an hour$/.exec(c);
+      if (c === "recomputed once an hour" && T2.cadenceOnceAnHour) return T2.cadenceOnceAnHour;
+      if (c === "recomputed twice an hour" && T2.cadenceTwiceAnHour) return T2.cadenceTwiceAnHour;
+      if (every && T2.cadenceEveryMinutes) return sub(T2.cadenceEveryMinutes, IN(Number(every[1])));
+      if (times && T2.cadenceTimesAnHour) return sub(T2.cadenceTimesAnHour, IN(Number(times[1])));
+      return c;
+    };
+    const sources = typeof P.sourceList === "string" ? P.sourceList : "";
+    const tail = isObj(ICOPY.boardSource) && typeof ICOPY.boardSource.tailNoOld === "string" ? ICOPY.boardSource.tailNoOld : "";
+    const indexFieldLabel = (slug) => {
+      const cats = isObj(ICOPY.jobsPage) && isObj(ICOPY.jobsPage.categories) ? ICOPY.jobsPage.categories : null;
+      if (slug === "other" && isObj(ICOPY.hiringTrends) && ICOPY.hiringTrends.fieldOther) return ICOPY.hiringTrends.fieldOther;
+      return cats && typeof cats[slug] === "string" ? cats[slug] : fieldLabel(slug);
+    };
+    const recheckHours = num(P.recheckHours) ?? 6;
+    const unreadIndex = (ns) => ({ html: `<p class="text-sm text-muted-foreground mb-8">${IT(`${ns}.bakeUnread`)}</p>`, desc: null, read: false });
 
     // ---- /ghost-job-index ----
     const ghost = (() => {
       const g = isObj(P.stats?.ghost_stats) ? P.stats.ghost_stats : null;
       const f = isObj(P.freshness) ? P.freshness : null;
-      if (!g && !f) return unread();
-      const openN = g ? fmt(g.total_open) : null;
+      const intro = `<p data-ghost-intro="">${IT("ghostIndex.intro")}</p><p data-ghost-counted="" class="text-xs text-muted-foreground mb-8">${IT("ghostIndex.counted", { sources, tail })}</p>`;
+      // The method box, How we measure and the links are the page's own words and hold no figure.
+      const a = isObj(P.audit) ? P.audit : null;
+      const aAt = a && typeof a.at === "string" && Number.isFinite(new Date(a.at).getTime()) ? a.at : null;
+      // THE RUN'S AGE WHEN IT IS NO LONGER DAILY (SEO-F07): P.now is the build's clock; with none, no age.
+      const aAgeH = aAt && num(P.now) !== null ? (P.now - new Date(aAt).getTime()) / 3_600_000 : null;
+      const aStale = aAgeH !== null && aAgeH > 36;
+      const howLead = !aAt || aAgeH === null ? IP("ghostIndex.howAccuracyLeadUnknown")
+        : aStale ? IP("ghostIndex.howAccuracyLeadStale", { latest: IDATE(aAt) }) : IP("ghostIndex.howAccuracyLeadDaily");
+      const how = `<section data-ghost-how="" class="mb-8"><h2 class="text-xl font-bold mb-3">${IT("ghostIndex.howSummary")}</h2><dl>`
+        + [["howOpenTerm", "howOpenMethod", { systems: typeof P.sourceSummary === "string" ? P.sourceSummary : sources, notCopied: isObj(ICOPY.boardSource) ? ICOPY.boardSource.notCopied : "" }],
+          ["howCapTerm", "howCapMethod", {}], ["howMedianTerm", "howMedianMethod", {}], ["fillTerm", "fillMethod", {}],
+          ["howAccuracyTerm", "howAccuracyMethod", { lead: howLead }], ["howFreshTerm", "howFreshMethod", {}]]
+          .map(([x, y, v]) => `<dt class="font-semibold">${IT(`ghostIndex.${x}`)}</dt><dd class="text-sm text-muted-foreground">${IT(`ghostIndex.${y}`, v)}</dd>`).join("")
+        + `</dl></section>`;
+      const sentence = isObj(ICOPY.boardSource) && typeof ICOPY.boardSource.sentence === "string" ? esc(ICOPY.boardSource.sentence) : "";
+      const method = `<section class="mb-8"><h2 data-ghost-method-title="" class="text-xl font-bold mb-3">${IT("ghostIndex.methodLink")}</h2>`
+        + `<ul data-ghost-method="">${[sentence, IT("ghostIndex.methodCap"), IT("ghostIndex.methodRemoval"), IT("ghostIndex.methodRecheck", { hours: recheckHours })].map((x) => `<li>· ${x}</li>`).join("")}</ul>`
+        + `<p data-ghost-links=""><a href="/jobs">${IT("ghostIndex.linkBoard")}</a> · <a href="/entry-level-index">${IT("ghostIndex.linkEntry")}</a> · <a href="/hiring-trends">${IT("ghostIndex.linkTrends")}</a></p></section>`;
+      // The page's own prose rides beside the figures as lead (the intro)
+      // and tail (How we measure, the method, the links): it holds no figure,
+      // and an unread build prints it around the UNREAD sentence alone.
+      if (!g && !f) return { ...unreadIndex("ghostIndex"), lead: intro, tail: how + method };
       const gAt = g ? asOf(g.computed_at) : null;
       // THE GHOST FIGURES ARE DATED BY THEIR OWN PART, AND SAY WHEN THEY WERE
       // CARRIED (S14X-160): the cache names 'ghost_stats' when it copied the
       // part from an earlier run, and the part itself (from 20261112194000)
-      // names the pieces its writer could not recompute.
+      // names the pieces its writer could not recompute -- the React page's
+      // ghostStatsStamp, mirrored.
       const gParts = g && Array.isArray(g.stale_parts) ? g.stale_parts.map((x) => String(x)) : [];
       const gCarried = Boolean(g) && ((Array.isArray(P.stats?.stale_parts) && P.stats.stale_parts.includes("ghost_stats")) || gParts.length > 0);
-      const PART_WORDS = { counts: "the open-role counts", median_days_open: "the median age", closures: "the closure figures" };
-      const gCarriedNote = gCarried
-        ? ` Carried forward: the latest recomputation could not finish ${gParts.length ? gParts.map((x) => esc(PART_WORDS[x] ?? x)).join(", ") : "these figures"}, so ${gParts.length ? "those are" : "they are"} from an earlier run${gAt ? `, no newer than ${gAt}` : ""}.`
-        : "";
+      const PART_KEYS = { counts: "ghostIndex.partCounts", median_days_open: "ghostIndex.partMedian", closures: "ghostIndex.partClosures" };
       const span = g ? num(g.observed_days) : null;
       const coverage = g ? num(g.posted_coverage_pct) : null;
-      const stock = group("What the board holds right now", [
-        { value: openN, label: "open roles — postings the employer's own feed still serves, whose company-stated date falls inside the last 30 days" },
-        { value: g ? fmt(g.total_company_names) : null, label: "employers with at least one of them, sub-boards merged by employer name" },
-        // THE COVERAGE FIGURE IS PRINTED AS MEASURED, NOT ROUNDED. It is 99.5
-        // today, and rounding it prints 100% — an absolute, about the one
-        // thing this page exists to be careful about, off the back of a
-        // decimal.
-        { value: g && num(g.median_days_open) !== null ? `${g.median_days_open} days` : null,
-          label: `median age of an open posting, by the date the employer itself put on it${coverage !== null ? ` — ${coverage}% of postings state one and the rest are excluded from this median, never estimated` : ""}. Systems that rewrite or move that date when a posting is edited, reposted or republished are left out of the median too` },
-      ], `Counted over the postings the board serves. ${gAt ? `Measured ${gAt}` : "Measured when this page was last built"}, ${C["refresh-ghost-stats"]}; the live page re-reads it when it opens in a browser.${gCarriedNote}`);
-      // THE CLOSURE COUNT CARRIES THE DEPTH OF THE RECORD BESIDE IT, always.
-      // A closure total from a young log reads as a rate to anyone who does
-      // not know how long the log is -- the right-censoring trap that put a
-      // 2.8-day median on this very page. The span is the payload's own
-      // observed_days, so the two cannot come apart.
-      const lifecycle = group("What the closure record says", [
-        // EVENTS, AND THE WORD SAYS SO. The count is rows in the closure log,
-        // not distinct postings — re-listings are excluded from it, but one
-        // posting that genuinely came down twice is two rows. "Postings" over
-        // an event count is the noun error this repo keeps paying for.
-        // THE FILTER IS PART OF THE LABEL, and it used to be stated wrong
-        // here. refresh_ghost_stats drops re-listings, batches later flagged
-        // as collection faults (a dark feed logging 400 removals in one second
-        // is not 400 employers taking a posting down) AND the takedowns a big
-        // board's first lap backfilled — this label said that last group was
-        // included, and the SQL has excluded it since 20260909201000. The
-        // weekly figure on /hiring-trends now applies all three exclusions
-        // (20261002113617) and one more -- it also drops the boards in
-        // showcase_excluded, which this total keeps -- so each of its weeks is
-        // a part of this total, drawn on a narrower filter, not the same one.
-        { value: g ? fmt(g.closed_90d) : null, label: `closure events logged in the last 90 days${span !== null ? `, from a record ${span} days deep` : ""} — takedowns, with re-listings, batches later flagged as collection faults and the takedowns a big board's first lap backfilled all excluded. A posting coming down is never called a hire: a hire, a withdrawal, a cancelled requisition and a retitle are indistinguishable from a feed` },
-      ], `${gAt ? `Measured ${gAt}` : "Measured when this page was last built"}, ${C["refresh-ghost-stats"]}.${gCarriedNote}`);
-      const fresh = group("How far behind the re-check rotation is", [
-        { value: f && num(f.p50_min) !== null ? `${Math.round(f.p50_min)} minutes` : null, label: "since the median company feed was last re-read" },
-        { value: f && num(f.p95_min) !== null ? `${(f.p95_min / 60).toFixed(1)} hours` : null, label: "covers 95% of feeds — the rest are older, and this is a measurement rather than a promise" },
-        // WHAT THE DENOMINATOR COUNTS (S14X-194): the rollup's boards are the
-        // ones holding a live posting, the home rail's words, not every feed.
-        { value: f ? fmt(f.boards) : null, label: "job boards we read that hold a live posting" },
-      ], `Measured from each feed's own last verification stamp${f && asOf(f.computed_at) ? ` ${asOf(f.computed_at)}` : ""}, ${C["job-board-stats-rollup"]}.`);
-      // THE DAILY RE-CHECK, DATED, from the audit blob and nowhere else
-      // (S2: llms.txt sent answer engines here for this number and the page
-      // never printed it). The percentage is over the probes that decided,
-      // and both counts stand beside it.
-      const a = isObj(P.audit) ? P.audit : null;
+      const gAgeH = g && typeof g.computed_at === "string" && num(P.now) !== null ? (P.now - new Date(g.computed_at).getTime()) / 3_600_000 : null;
+      // THE FOUR TILES, as the React page draws them: "right now" only off a
+      // figure under three hours old and not carried; the window value as it
+      // stands ("30 days", re-pointed by window-90 W3); the coverage share with
+      // one decimal, floored, so 99.5 never prints as an absolute.
+      const tile = (v, l) => `<div><div data-v="" class="text-2xl font-bold">${v}</div><div data-l="" class="text-xs text-muted-foreground">${l}</div></div>`;
+      const pct1 = (n) => new Intl.NumberFormat(IL, { style: "percent", maximumFractionDigits: 1 }).format(Math.floor(n * 10) / 1000);
+      const stock = g
+        ? `<section data-bake-stock="" class="mb-8"><h2 data-bake-only="" class="text-xl font-bold mb-3">${IT("ghostIndex.bakeStockTitle")}</h2>`
+          + `<div data-ghost-tiles="" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">`
+          + tile(IN(g.total_open), (gAgeH !== null && gAgeH >= 3) || (gCarried && gAt) ? IT("ghostIndex.tileOpenAsOf", { when: gAt }) : IT("ghostIndex.tileOpenNow"))
+          + tile(IN(g.total_company_names), IT("ghostIndex.tileEmployers"))
+          + tile(IT("ghostIndex.tileCapValue"), IT("ghostIndex.capTileHard"))
+          + tile(num(g.median_days_open) !== null ? IT("ghostIndex.tileMedianValue", { n: IN(g.median_days_open) }) : "—",
+              coverage !== null ? IT("ghostIndex.tileMedianCoverage", { pct: pct1(coverage) }) : IT("ghostIndex.tileMedianNoCoverage"))
+          + `</div>`
+          + (gCarried ? `<p data-ghost-stats-carried="" class="text-xs text-muted-foreground">${IT(`ghostIndex.${gParts.length ? "carriedParts" : "carriedAll"}${gAt ? "When" : ""}`, {
+              parts: gParts.map((x) => (PART_KEYS[x] ? IP(PART_KEYS[x]) : x)).join(", "), when: gAt,
+            })}</p>` : "")
+          + `<p data-bake-only="" class="text-xs text-muted-foreground">${IT("ghostIndex.bakeBasis", { when: gAt ?? "—", cadence: cadenceWords(C["refresh-ghost-stats"]) })}</p></section>`
+        : "";
+      // HOW FAR BEHIND THE RE-CHECK ROTATION IS: the React page's sentence,
+      // under the heading the llms files name. WHAT THE DENOMINATOR COUNTS
+      // (S14X-194): boards holding a live posting, at the rollup's own stamp.
+      const fAt = f ? asOf(f.computed_at) : null;
+      const fresh = f && num(f.p50_min) !== null
+        ? `<section class="mb-8"><h2 data-bake-only="" class="text-xl font-bold mb-3">${IT("ghostIndex.bakeFreshTitle")}</h2>`
+          + `<p data-ghost-freshness="">${IT(`ghostIndex.freshness${fAt ? "" : "AtLoad"}${num(f.p95_min) !== null ? "P95" : ""}`, {
+              when: fAt, boards: IN(f.boards), p50: IN(Math.round(f.p50_min)),
+              p95: num(f.p95_min) !== null ? (f.p95_min / 60).toLocaleString(IL, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "",
+            })}</p>`
+          + `<p data-bake-only="" class="text-xs text-muted-foreground">${IT("ghostIndex.bakeBasis", { when: fAt ?? "—", cadence: cadenceWords(C["job-board-stats-rollup"]) })}</p></section>`
+        : "";
+      // THE DAILY RE-CHECK, DATED, from the audit blob and nowhere else (S2),
+      // in the React page's sentences (GhostJobIndex.tsx auditLeadParts,
+      // mirrored). The percentage is over the probes that decided. THE SAMPLE
+      // SIZE, ITS 95% INTERVAL AND THE WEIGHTING RULE (SEO-009) are the bake's
+      // own line: the Wilson score interval is computed here (this region runs
+      // alone in its guard, so it imports nothing).
       const aDecided = a ? (num(a.decided) ?? (num(a.live) !== null && num(a.gone) !== null ? a.live + a.gone : null)) : null;
-      const aAt = a && typeof a.at === "string" && Number.isFinite(new Date(a.at).getTime()) ? new Date(a.at).toISOString().slice(0, 10) : null;
-      // THE SAMPLE SIZE, ITS 95% INTERVAL AND THE WEIGHTING RULE, BESIDE THE
-      // SHARE (SEO-009). "100% of 117" read as a measured certainty, and
-      // nothing said the draw is even across hiring systems, which
-      // under-samples the largest boards, where most takedowns happen. The
-      // Wilson score interval is computed here (this region runs alone in its
-      // guard, so it imports nothing).
       const wilson = (k, n) => {
         if (!(n > 0 && k >= 0 && k <= n)) return null;
         const z = 1.96;
@@ -1710,44 +1767,110 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
       };
       const aLive = a ? (num(a.live) ?? (num(a.accuracyPct) !== null && aDecided !== null ? Math.round((a.accuracyPct * aDecided) / 100) : null)) : null;
       const aCi = aLive !== null && aDecided !== null ? wilson(aLive, aDecided) : null;
-      const ciText = aCi ? `95% interval ${aCi[0]}–${aCi[1]}%` : null;
-      const weighting = "drawn evenly across hiring systems, so the largest boards, where most takedowns happen, are under-sampled";
-      // THE RUN'S AGE WHEN IT IS NO LONGER DAILY (SEO-F07): the re-check is
-      // scheduled once a day, and when the newest run on record is more than
-      // 36 hours older than this build the page says how old it is instead of
-      // saying it runs daily. P.now is the build's clock; with none, no age.
-      const aAgeH = a && aAt && num(P.now) !== null ? (P.now - new Date(a.at).getTime()) / 3_600_000 : null;
-      const aStale = aAgeH !== null && aAgeH > 36;
-      const aAge = aStale ? (aAgeH >= 48 ? `${Math.floor(aAgeH / 24)} days` : `${Math.round(aAgeH)} hours`) : null;
-      const audit = a && num(a.accuracyPct) !== null && num(a.sampled) !== null && aDecided !== null && aAt
-        ? group("The re-check", [
-            { value: `${a.accuracyPct}%`, label: `of ${fmt(aDecided)} sampled postings that could be decided were still live at the employer's own source${ciText ? ` (${ciText})` : ""} — ${fmt(a.sampled)} sampled on ${aAt}, ${weighting}` },
-          ], `${aStale ? "Re-check" : "Daily re-check"}: ${a.accuracyPct}% of ${fmt(aDecided)} decided sample postings still live at the source (n = ${fmt(aDecided)}${ciText ? `, ${ciText}` : ""}, ${aAt}), ${weighting}. A probe that could not be decided leaves the denominator rather than counting as a pass. ${aStale ? `The re-check is scheduled once a day, but this is the latest run on record, ${aAge} older than this page's build.` : "Run once a day; the live page shows the latest run."}`)
+      const P1 = (n) => new Intl.NumberFormat(IL, { style: "percent", maximumFractionDigits: 1 }).format(n / 100);
+      // The interval's low end carries no sign of its own ("95.1–99.9%"), and
+      // the run's day is the ISO date verify section 76's S2 line reads.
+      const P1N = (n) => new Intl.NumberFormat(IL, { maximumFractionDigits: 1 }).format(n);
+      const aDay = aAt ? new Date(aAt).toISOString().slice(0, 10) : null;
+      const weighting = IP("ghostIndex.bakeAuditWeighting");
+      const auditOk = a && aAt && num(a.accuracyPct) !== null && num(a.sampled) !== null && aDecided !== null;
+      const audit = auditOk ? (() => {
+        const undecided = [];
+        const unknown = num(a.unknown) ?? 0;
+        if (unknown > 0) {
+          const w = num(a.pageCapped) ?? 0;
+          const u = num(a.unreachable) ?? (unknown - w);
+          if (u > 0) undecided.push(IP("ghostIndex.auditUnreachable", { n: IN(u) }));
+          if (w > 0) undecided.push(IP("ghostIndex.auditPageCapped", { n: IN(w) }));
+          if (undecided.length === 0) undecided.push(IP("ghostIndex.auditUndecidedN", { n: IN(unknown) }));
+        }
+        const counts = IP(undecided.length ? "ghostIndex.auditCountsUndecided" : "ghostIndex.auditCounts", { live: IN(a.live), gone: IN(a.gone), undecided: undecided.join(", ") });
+        const lead = [
+          IT("ghostIndex.auditLead", { date: IDATE(aAt), sampled: IN(a.sampled), pct: IPCT(a.accuracyPct), counts }),
+          num(a.decided) !== null
+            ? (num(a.decidedPct) !== null
+                ? IT("ghostIndex.auditDecidedPct", { decided: IN(a.decided), sampled: IN(a.sampled), decidedPct: IPCT(a.decidedPct) })
+                : IT("ghostIndex.auditDecidedCount", { decided: IN(a.decided), sampled: IN(a.sampled) }))
+            : IT("ghostIndex.auditDecidedNone"),
+          IT("ghostIndex.auditPruned"),
+          aStale
+            // Dated against the build, not a reader's clock (SEO-F07): the
+            // browser's auditStale is relative to the moment it is read.
+            ? IT("ghostIndex.bakeAuditStale", { age: IP(aAgeH >= 48 ? "ghostIndex.ageDays" : "ghostIndex.ageHours", { n: IN(aAgeH >= 48 ? Math.floor(aAgeH / 24) : Math.round(aAgeH)) }) })
+            : IT("ghostIndex.auditDaily"),
+        ].join(" ");
+        const cov = isObj(a.coverage) ? a.coverage : null;
+        const missing = cov && Array.isArray(cov.missingSources) ? cov.missingSources.filter(isObj) : [];
+        const narrow = cov && missing.length > 0
+          ? `<p data-ghost-audit-narrow="" class="text-sm">${IT("ghostIndex.auditNarrow", {
+              share: num(cov.coveredSharePct) !== null ? IPCT(cov.coveredSharePct) : "—", sampled: IN(cov.sourcesSampled), total: IN(cov.sourcesWithRows),
+              missing: missing.map((m) => IP(num(m.sharePct) !== null ? "ghostIndex.auditMissingItem" : "ghostIndex.auditMissingItemUnknown", { name: systemName(m.source), share: num(m.sharePct) !== null ? IPCT(m.sharePct) : "" })).join(", "),
+            })}</p>`
+          : cov ? `<p data-ghost-audit-covered="" class="text-xs text-muted-foreground">${IT("ghostIndex.auditAllCovered", { sampled: IN(cov.sourcesSampled), total: IN(cov.sourcesWithRows) })}</p>` : "";
+        const vendors = isObj(a.byVendor) && Object.keys(a.byVendor).length > 1
+          ? `<p data-ghost-audit-vendors="" class="text-xs text-muted-foreground">${IT("ghostIndex.auditByVendor")} ${Object.entries(a.byVendor)
+              .filter(([, b]) => isObj(b) && num(b.sampled) >= 4 && num(b.accuracyPct) !== null)
+              .map(([v, b]) => [systemName(v), b])
+              .sort(([x], [y]) => x.localeCompare(y))
+              .map(([v, b]) => IT("ghostIndex.auditVendorItem", { name: v, pct: IPCT(b.accuracyPct) })).join(" · ")}</p>`
+          : "";
+        const deep = Array.isArray(a.deepened) ? a.deepened.filter(isObj) : [];
+        const deepened = deep.length
+          ? `<p data-ghost-audit-deepened="" class="text-xs text-muted-foreground">${IT("ghostIndex.auditDeepenedList", {
+              list: deep.map((d) => IP("ghostIndex.auditDeepened", { name: systemName(d.source), pct: IPCT(d.firstPassPct), n: IN(d.added) })).join("; "),
+            })}</p>`
+          : "";
+        const ci = aCi
+          ? `<p data-bake-only="" class="text-xs text-muted-foreground">${IT(aStale ? "ghostIndex.bakeAuditIntervalStale" : "ghostIndex.bakeAuditInterval", { pct: P1(a.accuracyPct), decided: IN(aDecided), lo: P1N(aCi[0]), hi: P1(aCi[1]), date: aDay, weighting })}</p>`
+          : "";
+        return `<section data-ghost-audit="" class="mb-8"><h2 class="text-xl font-bold mb-3">${IT("ghostIndex.auditTitle")}</h2><p data-ghost-audit-lead="">${lead}</p>${narrow}${vendors}${deepened}${ci}</section>`;
+      })() : "";
+      // THE CLOSURE RECORD, in the React page's sentence: the span printed is
+      // the one the count covers (closureCountSpanDays, mirrored), and the
+      // record's depth beside it once it outruns the window. The count is
+      // closure EVENTS, and the sentence beside it says so.
+      const closed = g ? num(g.closed_90d) : null;
+      const cSpan = span !== null && span > 0 ? Math.min(span, CLOSURE_RECORD_WINDOW_DAYS) : null;
+      const closureText = closed !== null && closed > 0
+        ? `${IT(cSpan === null ? "ghostIndex.closureLoggedWindow" : span > cSpan ? "ghostIndex.closureLoggedDeep" : "ghostIndex.closureLoggedKept", {
+            days: cSpan === null ? CLOSURE_RECORD_WINDOW_DAYS : cSpan, depth: IN(span), n: IN(closed),
+          })} ${IT("ghostIndex.closureCountIs")}`
+        : IT("ghostIndex.closureRecordYoung");
+      const lifecycle = g
+        ? `<section data-ghost-closure="" class="mb-8"><h2 class="text-xl font-bold mb-3">${IT("ghostIndex.closureTitle")}</h2><p data-ghost-closure-text="">${closureText}</p>`
+          + `<p data-bake-only="" class="text-xs text-muted-foreground">${IT("ghostIndex.bakeBasis", { when: gAt ?? "—", cadence: cadenceWords(C["refresh-ghost-stats"]) })}</p></section>`
         : "";
-      const html = stock + audit + lifecycle + fresh;
-      if (!html) return unread();
+      const figures = stock + fresh + audit + lifecycle;
+      if (!figures) return { ...unreadIndex("ghostIndex"), lead: intro, tail: how + method };
+      const html = figures;
       // THE TITLE'S QUESTION, ANSWERED IN THE PAGE'S FIRST SENTENCE
-      // (GEO-1107-05): only figures this page already prints, each with its
-      // date basis, and the re-check's share only beside its sample size and
-      // interval. No figure read, no sentence: the page never answers with a
-      // number it could not source.
-      // Indexes round 2 (review): a part the row names as carried is not dated
-      // by the row's fresh stamp -- a carried median leaves the sentence and
-      // carried counts withhold it, as the React page does (src/lib/ghost-answer.ts).
-      // The window is the caller's FRESH_FENCE_DAYS (P.fenceDays), not a typed number.
+      // (GEO-1107-05): the React page's sentence (src/lib/ghost-answer.ts,
+      // mirrored: no stamp, no sentence; a carried median leaves it and
+      // carried counts withhold it; the window is the caller's fenceDays),
+      // then the re-check's share beside its sample size and interval.
       const median = g && !gParts.includes("median_days_open") ? num(g.median_days_open) : null;
       const fenceDays = num(P.fenceDays);
-      const answerStock = openN && gAt && !gParts.includes("counts")
-        ? `Measured ${gAt}, this board holds ${openN} open roles, postings the employer's feed served at our last read of it${fenceDays !== null ? `, and no dated posting older than ${fenceDays} days` : ""}${median !== null ? `; their median age is ${median} days by the date the employer itself put on them${coverage !== null ? ` (${coverage}% state one)` : ""}` : ""}.`
+      const AN = (v) => Number(v).toLocaleString(IL, { maximumFractionDigits: 20 });
+      const answerStock = g && gAt && num(g.total_open) > 0 && !gParts.includes("counts") && fenceDays !== null
+        ? IP(median === null ? "ghostIndex.answerNoMedian" : coverage === null ? "ghostIndex.answerMedian" : "ghostIndex.answerMedianCoverage", {
+            when: gAt, open: AN(g.total_open), fence: fenceDays, median: median === null ? "" : AN(median), coverage: coverage === null ? "" : AN(coverage),
+          })
         : "";
-      const answerAudit = audit
-        ? ` In ${aStale ? `the latest re-check on record, ${aAt}` : `the daily re-check on ${aAt}`}, ${a.accuracyPct}% of ${fmt(aDecided)} sampled postings that could be decided were still live at the employer's own source${ciText ? ` (${ciText}; ${weighting})` : ` (${weighting})`}.`
+      const answerAudit = auditOk
+        ? ` ${IP(aStale ? "ghostIndex.bakeAnswerAuditStale" : "ghostIndex.bakeAnswerAudit", {
+            date: aDay, pct: P1(a.accuracyPct), decided: IN(aDecided),
+            interval: aCi ? IP("ghostIndex.bakeAnswerInterval", { lo: P1N(aCi[0]), hi: P1(aCi[1]), weighting }) : weighting,
+          })}`
         : "";
       const answer = answerStock ? `${answerStock}${answerAudit}` : null;
+      const openN = g ? fmt(g.total_open) : null;
       return {
         html,
+        lead: intro,
+        tail: how + method,
         answer,
         modified: isoOf(g?.computed_at) ?? isoOf(f?.computed_at),
+        // The meta description and Dataset stay English: the site's, not a locale's.
         desc: openN && g ? `${openN} open roles from employers' own job boards, ${g.median_days_open != null ? `median age ${g.median_days_open} days by the employer's stated date` : "each dated by the employer"}, and ${fmt(g.closed_90d)} closure events logged in 90 days.` : null,
         read: true,
       };
@@ -1757,68 +1880,79 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
     const entry = (() => {
       const e = isObj(P.stats?.entry_stats) ? P.stats.entry_stats : null;
       const leaders = Array.isArray(P.stats?.entry_companies) ? P.stats.entry_companies : [];
-      if (!e && leaders.length === 0) return unread();
+      const intro = `<p data-entry-intro="">${IT("entryLevelIndex.intro")}</p><p data-entry-counted="" class="text-xs text-muted-foreground mb-8">${IT("entryLevelIndex.counted", { sources, tail })}</p>`;
+      const method = `<section class="mb-8"><h2 data-entry-method-title="" class="text-xl font-bold mb-3">${IT("entryLevelIndex.methodTitle")}</h2>`
+        + `<ul data-entry-method="">${[IT("entryLevelIndex.method1"), IT("entryLevelIndex.method2", { days: num(P.fenceDays) ?? 30 }), IT("ghostIndex.methodRecheck", { hours: recheckHours }), IT("entryLevelIndex.method4")].map((x) => `<li>· ${x}</li>`).join("")}</ul>`
+        + `<p data-entry-links=""><a href="/jobs?experience=entry">${IT("entryLevelIndex.linkBoard")}</a> · <a href="/hiring-trends">${IT("entryLevelIndex.linkTrends")}</a> · <a href="/ghost-job-index">${IT("entryLevelIndex.linkGhost")}</a></p></section>`
+        + `<section data-entry-how="" class="mb-8"><h2 class="text-xl font-bold mb-3">${IT("entryLevelIndex.howSummary")}</h2><dl>`
+        + [["howClassTerm", "howClassMethod"], ["howAuditTerm", "howAuditMethod"], ["howCountsTerm", "howCountsMethod"]]
+            .map(([x, y]) => `<dt class="font-semibold">${IT(`entryLevelIndex.${x}`)}</dt><dd class="text-sm text-muted-foreground">${IT(`entryLevelIndex.${y}`)}</dd>`).join("")
+        + `</dl></section>`;
+      if (!e && leaders.length === 0) return { ...unreadIndex("entryLevelIndex"), lead: intro, tail: method };
       const at = asOf(P.stats?.computed_at);
-      const share = e ? pct(e.total_entry, e.total_open) : null;
-      const entryN = e ? fmt(e.total_entry) : null;
-      // "EARLY-CAREER" IS OUR CLASSIFICATION, NOT THE EMPLOYER'S WORD, and
-      // the RPC's own comment requires every surface rendering these numbers
-      // to say so: a stated years requirement in the posting text decides it
-      // where there is one, and title keywords alone decide it where there is
-      // not. A posting with neither signal is counted in the denominator and
-      // never in the numerator, so the share understates rather than
-      // overstates — which is the direction a claim like this has to err in.
-      const basis = `Early-career is OUR classification of the posting's own words, not a label the employer applied: a stated requirement of two years or fewer decides it where the posting states one, and otherwise the title alone does (intern, trainee, apprentice, entry-level, junior, graduate, new grad, early career). A posting carrying neither signal is counted in the total and never as early-career, so these figures understate rather than overstate. Counted over the postings the board serves — still live in the employer's feed, dated inside 30 days. ${at ? `Measured ${at}` : "Measured when this page was last built"}, ${C["refresh-stats-cache"]}.${staleNote}`;
-      const head = group("Early-career openings on the board right now", [
-        { value: entryN, label: "openings our classification puts at early-career" },
-        { value: share !== null ? `${share}%` : null, label: `of the ${e ? fmt(e.total_open) : "open"} postings the board serves` },
-        // FEEDS, NOT EMPLOYERS. The figure is count(DISTINCT company_token) —
-        // one per feed token — and one employer runs several (PwC ships five
-        // Workday sub-sites). It was published under the word "companies" on
-        // the Ghost Job Index until a guard caught it there; the same figure
-        // must not arrive here under the same wrong noun.
-        { value: e ? fmt(e.companies_with_entry) : null, label: "company job boards carrying at least one — feed tokens, so an employer running several sub-boards counts once per board" },
-        { value: e ? fmt(e.remote_entry) : null, label: "of those same early-career openings state a remote work mode — the rest either state otherwise or state nothing, and a posting that states nothing is never counted as remote" },
-      ], basis);
-      const byCat = isObj(e?.by_category)
-        ? Object.entries(e.by_category).filter(([, n]) => num(n) !== null).sort((a, b) => b[1] - a[1]).slice(0, 8)
-        : [];
-      const fields = byCat.length
-        ? table("Where the early-career openings are", ["Field", "Openings"],
-            // CONTENT-N2: the field's name links its lander; the count keeps
-            // the board's entry-level facet for that field.
-            byCat.map(([slug, n]) => [fieldCell(slug), `<a href="/jobs?category=${encodeURIComponent(slug)}&amp;experience=entry">${fmt(n)}</a>`]),
-            basis)
+      // THE HOUR IT COUNTED, AND ANY PART THE LAST REFRESH COULD NOT RECOMPUTE
+      // (register L2-11), in the React page's sentence.
+      const ENTRY_PART_KEYS = { entry_stats: "entryLevelIndex.partStats", entry_companies: "entryLevelIndex.partCompanies" };
+      const stale = (Array.isArray(P.stats?.stale_parts) ? P.stats.stale_parts : []).filter((x) => typeof x === "string" && x in ENTRY_PART_KEYS).map((x) => IP(ENTRY_PART_KEYS[x]));
+      const basis = at
+        ? `<p data-entry-basis="" class="text-xs text-muted-foreground mb-8">${stale.length === 0
+            ? IT("entryLevelIndex.countedAt", { when: at })
+            : IT(stale.length > 1 ? "entryLevelIndex.countedAtStaleMany" : "entryLevelIndex.countedAtStaleOne", {
+                when: at, parts: stale.length > 1 ? IP("entryLevelIndex.partsOr", { a: stale[0], b: stale[1] }) : stale[0],
+              })}</p>`
         : "";
-      // THE COLUMN IT IS RANKED ON IS A COLUMN ON THE TABLE. The RPC orders
-      // by the SHARE of a board's served roles we classify early-career, with
-      // the raw count as the tie-break — it was changed off the raw count on
-      // 20260908134000 because "who posts the most" is a list of the largest
-      // boards, not an answer to where a beginner has a chance. Printing the
-      // counts alone under a heading about ranking would show a reader 219
-      // above 106 above 139 and leave them to guess the rule.
+      const share = e ? pct(e.total_entry, e.total_open) : null;
+      // FEEDS, NOT EMPLOYERS: companies_with_entry is count(DISTINCT
+      // company_token), and its caption says so. "EARLY-CAREER" IS OUR
+      // CLASSIFICATION of the posting's own words; the method list below says
+      // so, and a posting with neither signal is never counted early-career.
+      const tile = (v, l) => `<div><div data-v="" class="text-2xl font-bold">${v}</div><div data-l="" class="text-xs text-muted-foreground">${l}</div></div>`;
+      const tiles = e
+        ? `<section class="mb-8"><div data-entry-tiles="" class="grid grid-cols-2 md:grid-cols-4 gap-3">`
+          + tile(IN(e.total_entry), IT("entryLevelIndex.totalCaption"))
+          + tile(IN(e.companies_with_entry), IT("entryLevelIndex.tileBoards"))
+          + tile(IN(e.remote_entry), IT("entryLevelIndex.tileRemote"))
+          + tile(share !== null ? IPCT(share) : "—", IT("entryLevelIndex.tileShare"))
+          + `</div></section>`
+        : "";
+      // THE COLUMN IT IS RANKED ON IS PRINTED ON EVERY ROW: the RPC orders by
+      // the SHARE of a board's served roles we classify early-career, with the
+      // raw count as the tie-break (20260908134000). GEO-11: no row is ranked
+      // under its board's system code.
       const rows = leaders
         .filter((c) => c && typeof c.company === "string" && num(c.entry_roles) !== null && num(c.open_roles) > 0)
-        // GEO-11: no row is ranked under its board's system code.
         .filter((c) => !codeNamedRow(c, "/entry-level-index"))
-        .slice(0, 15)
-        .map((c) => [
-          `<a href="${esc(companyHref(c.company_token, "experience=entry"))}">${esc(companyName(c.company_token, c.company))}</a>`,
-          `${Math.round((100 * c.entry_roles) / c.open_roles)}%`,
-          fmt(c.entry_roles),
-          fmt(c.open_roles) ?? "—",
-        ]);
+        .slice(0, 15);
       const board = rows.length
-        ? table("Boards with the largest early-career share right now", ["Board", "Share early-career", "Early-career openings", "All open roles"], rows,
-            `Ranked by the SHARE of a board's open roles our classification puts at early-career, with the raw count as the tie-break — not by who posts the most, which only ever ranks the largest boards. A board is listed only with at least 10 early-career openings and at least 50 open roles, because a share over a handful of postings reads as 100% and means nothing. One row per board, not per employer. ${at ? `Measured ${at}` : "Measured when this page was last built"}, ${C["refresh-stats-cache"]}. Placement cannot be bought.`)
+        ? `<section data-entry-leaders="" class="mb-8"><h2 class="text-xl font-bold mb-3">${IT("entryLevelIndex.leadersHeading")}</h2><ol>`
+          + rows.map((c) => `<li data-entry-row=""><span data-c=""><a href="${esc(companyHref(c.company_token, "experience=entry"))}">${esc(companyName(c.company_token, c.company))}</a></span> · <span data-c="">${IT("entryLevelIndex.rowShare", { pct: IPCT(Math.round((100 * c.entry_roles) / c.open_roles)) })}</span> · <span data-c="">${IT("entryLevelIndex.rowCount", { entry: IN(c.entry_roles), open: IN(c.open_roles) })}</span></li>`).join("")
+          + `</ol><p data-entry-leaders-caption="" class="text-xs text-muted-foreground">${IT("entryLevelIndex.leadersCaption", { minEntry: 10, minOpen: 50 })} Placement cannot be bought.</p></section>`
         : "";
-      const html = head + fields + board;
-      if (!html) return unread();
+      const byCat = isObj(e?.by_category)
+        ? Object.entries(e.by_category).filter(([, n]) => num(n) !== null).sort((x, y) => y[1] - x[1]).slice(0, 8)
+        : [];
+      // CONTENT-N2: the field's name links its lander; the count keeps the
+      // board's entry-level facet for that field.
+      const fields = byCat.length
+        ? `<section data-entry-fields="" class="mb-8"><h2 class="text-xl font-bold mb-3">${IT("entryLevelIndex.fieldsTitle")}</h2><table class="w-full text-sm"><tbody>`
+          + byCat.map(([slug, n]) => {
+              const href = fieldHref(slug);
+              const label = esc(indexFieldLabel(slug));
+              return `<tr><td class="py-1 pr-3">${href ? `<a href="${esc(href)}">${label}</a>` : label}</td><td class="py-1 pr-3"><a href="/jobs?category=${encodeURIComponent(slug)}&amp;experience=entry">${IN(n)}</a></td></tr>`;
+            }).join("")
+          + `</tbody></table></section>`
+        : "";
+      const measured = `<p data-bake-only="" class="text-xs text-muted-foreground mb-8">${IT("entryLevelIndex.bakeBasis", { when: at ?? "—", cadence: cadenceWords(C["refresh-stats-cache"]) })}</p>`;
+      const html = basis + tiles + board + fields + measured;
+      const entryN = e ? fmt(e.total_entry) : null;
       return {
         html,
+        lead: intro,
+        tail: method,
         modified: isoOf(P.stats?.computed_at),
         // get-found round 4: the day the figure was measured, and what the page
         // ranks, inside the snippet budget (the dated form only when it fits).
+        // The meta description stays English: the site's, not a locale's.
         desc: entryN && share !== null
           ? [
               `${entryN} early-career openings (${share}% of the board${isoOf(P.stats?.computed_at) ? `, measured ${String(isoOf(P.stats?.computed_at)).slice(0, 10)}` : ""}), counted only where the posting's own title or requirements say so, boards ranked by share.`,
@@ -1867,7 +2001,7 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
       };
       const intro = `<p data-trends-intro="">${T("intro")}</p><p data-trends-counted="" class="text-xs text-muted-foreground mb-8">${T("countedNote")}</p>`;
       // The key marks the Ghost Job Index link as <ghost>…</ghost>, as the React page's Trans reads it.
-      const recheck = T("methodRecheck").replace(/&lt;ghost&gt;([\s\S]*?)&lt;\/ghost&gt;/, '<a href="/ghost-job-index" class="text-primary underline">$1</a>');
+      const recheck = T("methodRecheck").replace(/&lt;ghost&gt;([\s\S]*?)&lt;\/ghost&gt;/, (_m, inner) => `<a href="/ghost-job-index" class="text-primary underline">${inner}</a>`);
       if (weeks.length === 0 && cats.length === 0) {
         // No figure, and no digit (the unread guard): the intro, the reason, and
         // when a takedown is recorded, which a crawler always got.
@@ -5028,6 +5162,14 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
     // round 4): the same hiringTrends.* keys the React page prints.
     trendsCopy: D.EN_LOCALE.hiringTrends,
     trendsLocale: "en-US",
+    // /ghost-job-index and /entry-level-index in the served language's words
+    // and numbers (indexes round 5): the keys the React pages print, with the
+    // sources line, the systems summary and the re-check hours they read.
+    indexCopy: D.EN_LOCALE,
+    indexLocale: "en-US",
+    sourceList: D.SERVING_SOURCE_LIST,
+    sourceSummary: D.servingSourceSummary(),
+    recheckHours: D.VERIFY_ON_VIEW_AFTER_HOURS,
   });
   for (const [k, v] of Object.entries(DATA_FIGURES)) {
     if (!v.read) console.warn(`[prerender-seo] /${k} data page: figures UNREAD — it ships its prose and says so`);
@@ -6396,11 +6538,11 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
           : `How many roles are open, how long postings stay up, how often they come down, and a re-check against employers' own systems, ${RECHECK_SCHEDULE}.`),
         content: `
           ${dataPageCrumbs("Ghost Job Index")}
-          <h1>Resume Booster Ghost Job Index</h1>
-          ${DATA_FIGURES.ghost.answer ? `<p class="text-lg mb-3" data-answer="">${DATA_FIGURES.ghost.answer}</p>` : ""}
-          <p>Ghost jobs — postings that are stale, already filled, or never real — waste job seekers' time everywhere. This page is our live, honest measure of the opposite: how fresh the postings on this board are, read from companies' own hiring systems, and how often they come down.</p>
-          <p>Every figure is computed from the full lifecycle of postings on companies' official job boards (${D.SERVING_SOURCE_LIST}), each ${SOURCE_SENTENCE}. Any posting whose company-stated date passes 30 days is dropped automatically, we log every takedown we see (a takedown is never called a hire: a hire, a withdrawal and a cancelled requisition look the same from a feed), and ${RECHECK_FRESH ? "we sample listings daily and re-check them against the companies' own systems" : `we sample listings and re-check them against the companies' own systems, ${RECHECK_SCHEDULE}`}. Where a company states no date at all we can't judge the posting old, so we keep it and show no age rather than guess one.</p>
+          <h1>${esc(D.EN_LOCALE.ghostIndex.h1)}</h1>
+          ${DATA_FIGURES.ghost.answer ? `<p class="text-lg mb-3" data-answer="" data-ghost-answer="">${DATA_FIGURES.ghost.answer}</p>` : ""}
+          ${DATA_FIGURES.ghost.lead ?? ""}
           ${DATA_FIGURES.ghost.html}
+          ${DATA_FIGURES.ghost.tail ?? ""}
           ${howToCite("Ghost Job Index", "/ghost-job-index", DATA_FIGURES.ghost.modified)}
           <p><a href="/jobs">Browse the live board</a> — or check any posting against your resume with the <a href="/resume-checker">free resume scan</a> first.</p>
           ${D.listingAgeHtml(D.LISTING_AGE_LATEST, D.DATA_STUDY_EN.dataStudy, { site: SITE })}
@@ -6436,14 +6578,14 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
         path: "/entry-level-index",
         // B09 (DATE-09): the sitemap dates this page by the day its figures were measured, the Dataset's dateModified.
         ...(DATA_FIGURES.entry.modified ? { lastmod: DATA_FIGURES.entry.modified, lastmodExact: true } : {}),
-        title: "The Entry-Level Index: Who's Hiring Entry-Level Right Now",
+        title: D.EN_LOCALE.entryLevelIndex.seoTitle,
         description: DATA_FIGURES.entry.desc ?? "Job boards ranked by the share of their open roles that are early-career, counted from the postings' own titles and stated requirements.",
         content: `
           ${dataPageCrumbs("Entry-Level Index")}
-          <h1>The Entry-Level Index</h1>
-          <p>"Entry-level, 5 years' experience required" is a running joke for a reason. This page counts the real thing: openings whose own titles and requirements say early-career — internships, junior, graduate, and 0–2 year roles — and ranks each job board by the SHARE of its open roles that are early-career, with the raw count as the tie-break. Not by who posts the most, which only ever ranks the largest boards. One row per board, so an employer running several counts once per board.</p>
-          <p>Every count comes live from companies' official job boards (${D.SERVING_SOURCE_LIST}), each posting ${SOURCE_SENTENCE}, and no dated posting older than 30 days (undated ones show no age rather than a guessed one). A role counts as entry-level when its own title or stated requirements say so; we never guess.</p>
+          <h1>${esc(D.EN_LOCALE.entryLevelIndex.h1)}</h1>
+          ${DATA_FIGURES.entry.lead ?? ""}
           ${DATA_FIGURES.entry.html}
+          ${DATA_FIGURES.entry.tail ?? ""}
           ${howToCite("Entry-Level Index", "/entry-level-index", DATA_FIGURES.entry.modified)}
           <p><a href="/jobs?experience=entry">Browse all entry-level openings</a>, check the <a href="/hiring-trends">weekly hiring trends</a>, or scan your resume against any posting with the <a href="/resume-checker">free resume scan</a>.</p>
           ${D.entryShareHtml(D.ENTRY_SHARE_LATEST, D.DATA_STUDY_EN.dataStudy, { site: SITE })}

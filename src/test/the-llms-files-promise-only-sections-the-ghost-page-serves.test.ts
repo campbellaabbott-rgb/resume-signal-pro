@@ -15,6 +15,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as seo from "../../scripts/prerender-seo.mjs";
 import { codeOf } from "./helpers/strip-comments";
+import { withTrendsCopy } from "./indexes-r04-0101/trends-copy";
 
 const S = seo as unknown as {
   GHOST_LLMS_SECTIONS?: ReadonlyArray<{ clause: string; h2: string }>;
@@ -28,7 +29,15 @@ const builder = src.slice(src.indexOf("// >>> DATA-PAGE FIGURE BUILDER START"), 
 describe("what the llms files say the Ghost Job Index shows", () => {
   it("names only sections whose H2 the baked page's builder prints", () => {
     expect(S.GHOST_LLMS_SECTIONS?.length).toBeGreaterThanOrEqual(2);
-    for (const x of S.GHOST_LLMS_SECTIONS!) expect(builder, x.h2).toContain(`group("${x.h2}"`);
+    // Since indexes round 5 the H2s are locale keys, so the builder is run on
+    // the served English copy (as the caller hands it) and its HTML is read.
+    // eslint-disable-next-line no-new-func
+    const figures = new Function(`${builder}; return dataPageFigures;`)()(withTrendsCopy({
+      stats: { computed_at: "2026-11-15T03:27:00Z", stale_parts: [], ghost_stats: { total_open: 770989, total_company_names: 31482, closed_90d: 1543884, observed_days: 71, median_days_open: 13.7, posted_coverage_pct: 99.5, computed_at: "2026-11-15T03:05:00Z" } },
+      freshness: { boards: 31304, p50_min: 40, p95_min: 300, computed_at: "2026-11-15T04:15:00Z" },
+    })) as { ghost: { html: string } };
+    expect(S.ghostSectionsMissing!(figures.ghost.html)).toEqual([]);
+    for (const x of S.GHOST_LLMS_SECTIONS!) expect(figures.ghost.html, x.h2).toContain(`>${x.h2}</h2>`);
   });
 
   it("says nothing of how long postings stay up or who is actively hiring", () => {

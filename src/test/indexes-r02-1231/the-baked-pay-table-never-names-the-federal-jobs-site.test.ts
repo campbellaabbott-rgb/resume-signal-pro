@@ -6,6 +6,8 @@
 // spells the federal feed's key as the site's name, while the browser table
 // prints publicSourceLabel. And the bake's answer sentence dated a carried
 // median by the row's fresh stamp and typed its window.
+// The served English copy the caller hands the builder (indexes rounds 4-5).
+import { withTrendsCopy } from "../indexes-r04-0101/trends-copy";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -19,7 +21,7 @@ function build(payload: unknown) {
   const b = BAKE.indexOf("// <<< DATA-PAGE FIGURE BUILDER END");
   // eslint-disable-next-line no-new-func
   const [fn] = new Function(`${BAKE.slice(a, b)}; return [dataPageFigures];`)();
-  return fn(payload);
+  return fn(withTrendsCopy(payload));
 }
 const at = "2026-12-31T23:00:00Z";
 const GHOST = { total_open: 771681, closed_90d: 1, median_days_open: 16, posted_coverage_pct: 98.5, computed_at: at };
