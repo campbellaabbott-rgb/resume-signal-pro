@@ -498,9 +498,9 @@ function WeekTable({ reads, ghost, stateWords, weekSpan }: {
           <thead>
             <tr className="border-b border-border text-muted-foreground">
               <th scope="col" className="text-left font-medium py-1.5 pr-2">{t("hiringTrends.colWeek")}</th>
-              <th scope="col" className="text-right font-medium py-1.5 px-2">{t("hiringTrends.colNew")}</th>
-              <th scope="col" className="text-right font-medium py-1.5 px-2">{t("hiringTrends.colChange")}</th>
-              <th scope="col" className="text-right font-medium py-1.5 pl-2">{t("hiringTrends.colClosed")}</th>
+              <th scope="col" className="text-right font-medium py-1.5 px-1.5 sm:px-2">{t("hiringTrends.colNew")}</th>
+              <th scope="col" className="text-right font-medium py-1.5 px-1.5 sm:px-2">{t("hiringTrends.colChange")}</th>
+              <th scope="col" className="text-right font-medium py-1.5 pl-1.5 sm:pl-2">{t("hiringTrends.colClosed")}</th>
             </tr>
           </thead>
           <tbody>
@@ -510,14 +510,14 @@ function WeekTable({ reads, ghost, stateWords, weekSpan }: {
               return (
                 <tr key={r.week.week_start} data-week={String(r.week.week_start).slice(0, 10)} data-week-state={r.state} className="border-b border-border/60 last:border-0">
                   <th scope="row" className="text-left font-medium py-2 pr-2 align-top">
-                    <span className="block text-foreground whitespace-nowrap">{weekSpan(r.week.week_start)}</span>
+                    <span className="block text-foreground">{weekSpan(r.week.week_start)}</span>
                     <span className={`block text-[11px] font-normal ${muted ? "italic text-muted-foreground" : "text-muted-foreground"}`}>{stateWords(r)}</span>
                   </th>
-                  <td className={`text-right py-2 px-2 align-top font-semibold ${muted ? "text-muted-foreground" : "text-foreground"}`}>{fmt(r.week.new_postings)}</td>
-                  <td className={`text-right py-2 px-2 align-top ${r.change == null ? "text-muted-foreground" : r.change > 0 ? "text-success" : r.change < 0 ? "text-destructive" : "text-foreground"}`}>
+                  <td className={`text-right py-2 px-1.5 sm:px-2 align-top font-semibold ${muted ? "text-muted-foreground" : "text-foreground"}`}>{fmt(r.week.new_postings)}</td>
+                  <td className={`text-right py-2 px-1.5 sm:px-2 align-top ${r.change == null ? "text-muted-foreground" : r.change > 0 ? "text-success" : r.change < 0 ? "text-destructive" : "text-foreground"}`}>
                     {r.change == null ? "—" : signed(r.change)}
                   </td>
-                  <td className="text-right py-2 pl-2 align-top text-muted-foreground">
+                  <td className="text-right py-2 pl-1.5 sm:pl-2 align-top text-muted-foreground">
                     {v.state === "published"
                       ? fmt(v.closed)
                       : t("hiringTrends.withheld")}
