@@ -102,7 +102,11 @@
     "page": {
       "breadcrumb": "Trilha de navegação",
       "jobs": "Vagas",
-      "moreFieldJobs": "Mais vagas em {{field}}"
+      "moreFieldJobs": "Mais vagas em {{field}}",
+      "goneNextHeading": "Onde procurar a seguir",
+      "goneSearchRole": "Pesquisar “{{title}}” no quadro ao vivo",
+      "goneEmployerRoles": "Todas as vagas abertas em {{employer}}",
+      "goneEmployerRolesPlain": "Todas as vagas abertas deste empregador"
     },
     "more": {
       "heading": "Mais vagas na {{employer}}",

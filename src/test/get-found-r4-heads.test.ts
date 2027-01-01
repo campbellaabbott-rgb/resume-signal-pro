@@ -19,7 +19,7 @@ import { resolve } from "node:path";
 import { fieldBoardHead, jobsBoardHead, jobsBoardPhrase, roleProse, roleTitleCase, SERP_TITLE_MAX, type HeadT } from "@/lib/seo/board-heads";
 import { FIELD_ROLES } from "@/data/field-roles";
 import { FIELD_SEARCHED_FIRST, fieldHeadRoles } from "@/data/field-search-roles";
-import { postingPageDescription, postingPageDescriptionAvoiding, type PostingRow } from "@/components/jobs/posting-page";
+import { postingPageDescription, postingPageDescriptionAvoiding, postingPostedSentence, type PostingRow } from "@/components/jobs/posting-page";
 import EN from "@/i18n/locales/en.json";
 import {
   figuresIn, h1Count, headOf, headProblems, sharedHeads, textOf, unbackedFigures,
@@ -226,7 +226,9 @@ describe("a posting's snippet: a place a searcher reads, and the day the employe
     expect(d).toBe("Customer Service Specialist at Acme Health, Leeds. Posted 2026-12-28, as stated by the employer. Straight from Acme Health's own job board.");
     expect(d).toContain("Posted 2026-12-28, as stated by the employer.");
     // The bake's body sentence (scripts/prerender-seo.mjs) is the same words.
-    expect(read("scripts/prerender-seo.mjs")).toContain("<p>Posted ${esc(String(job.postedAt).slice(0, 10))}, as stated by the employer.");
+    // (full debug D2: through postingPostedSentence, which says the same words.)
+    expect(read("scripts/prerender-seo.mjs")).toContain("D.postingPostedSentence(job,");
+    expect(postingPostedSentence(row(), new Date("2026-12-31T12:00:00Z"))).toBe("Posted 2026-12-28, as stated by the employer.");
   });
   it("prints no day when the employer states none", () => {
     expect(postingPageDescription(row({ postedAt: null }))).not.toMatch(/Posted/);
