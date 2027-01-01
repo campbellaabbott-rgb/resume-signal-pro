@@ -23,8 +23,13 @@ import { runtimeMx } from "./core/dns.ts";
  * self-post.2026-12-31.1: first build (R2). Actions: status, me, accept-terms,
  * verify-request, verify-confirm, draft-save, submit, my-posts, get-post,
  * renew, close, withdraw; owner: admin-test-submit, admin-expire-sweep.
+ * self-post.2026-12-31.2 (R7, the owner queue): owner actions admin-list,
+ * admin-decide (one transaction through self_post_owner_decide), admin-remove,
+ * admin-suspend, admin-ban, admin-employer, admin-report, admin-rules,
+ * admin-recheck, admin-audit; a flagged submission notes the owner through
+ * notify-owner.
  */
-export const FN_BUILD = "self-post.2026-12-31.1";
+export const FN_BUILD = "self-post.2026-12-31.2";
 
 const env = (k: string) => Deno.env.get(k);
 
@@ -43,6 +48,10 @@ function handler(): (req: Request) => Promise<Response> {
     resolve: runtimeResolver((u, init) => fetch(u, init)),
     mx: runtimeMx((u, init) => fetch(u, init)),
     auth: { getUser: (jwt: string) => anon.auth.getUser(jwt) as never },
+    userEmail: async (id: string) => {
+      const { data, error } = await admin.auth.admin.getUserById(id);
+      return error ? null : ((data?.user?.email as string | undefined) ?? null);
+    },
   });
   return served;
 }
