@@ -8,7 +8,8 @@
  * deployed (JS-0), its respelled catalogue decodes to .128's boards (JS-1), the catalogue copy ships (JS-2) and the
  * nine functions that took a file out of _shared answer their new builds (JS-3). A PASS is worth something only if a
  * regression could have turned it into a FAIL, so the section runs here against a fake curl that answers from routes.
- * Also pinned: the digest it expects is the sha256 of JSON.stringify(JOB_SOURCES) in this checkout.
+ * Also pinned: the digest it expects is the sha256 of JSON.stringify(JOB_SOURCES) in this checkout, with the boards
+ * later builds appended undone (.137's, board-1230/as128.ts), so this stays a statement about .135.
  */
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
@@ -16,7 +17,11 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { JOB_SOURCES } from "../../../supabase/functions/job-board/sources";
+import { JOB_SOURCES as LIVE } from "../../../supabase/functions/job-board/sources";
+import { as128 } from "../board-1230/as128";
+
+/** .135's catalogue: .137 (free jobs search R12) appends 204 boards after it, undone here (board-1230/as128.ts). */
+const JOB_SOURCES = as128(LIVE);
 
 vi.setConfig({ testTimeout: 300_000 });
 

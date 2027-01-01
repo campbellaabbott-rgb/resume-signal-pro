@@ -17,7 +17,7 @@
 // Pure: no DOM, no network, no import.meta.
 import { PAY_TRANSPARENCY_FILES } from "@/data/studies/editions";
 import { foldToBoardCategories } from "@/lib/board-category-labels";
-import { systemLabel } from "@/lib/listing/apply-url";
+import { publicSourceLabel } from "@/lib/public-source-label";
 import { editionsBlockHtml, fieldMoves, olderEditions, pointsDelta, sameBasis, signedFormat, type EditionChanges } from "@/lib/studies/study-editions";
 
 export interface PayStudyEdition {
@@ -97,7 +97,7 @@ export function payStudySystems(e: PayStudyEdition): StudyRow[] {
   return e.reading.coverage.by_source
     .filter((r) => typeof r.source === "string" && isNum(r.total) && isNum(r.pay_pct))
     .map((r) => ({
-      key: r.source, label: systemLabel(r.source) ?? r.source, total: r.total, payPct: r.pay_pct,
+      key: r.source, label: publicSourceLabel(r.source) ?? r.source, total: r.total, payPct: r.pay_pct,
       payN: isNum(r.pay_n) ? r.pay_n : null, modePct: isNum(r.mode_pct) ? r.mode_pct : null, modeN: isNum(r.mode_n) ? r.mode_n : null,
     }))
     .sort((a, b) => b.payPct - a.payPct || b.total - a.total);

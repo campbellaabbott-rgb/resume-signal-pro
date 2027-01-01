@@ -33,15 +33,18 @@ import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/
 import { CATALOG, CODE_SOURCE, RAW_SOURCE } from "../helpers/catalog";
 import { APPENDED_127, as126 } from "./as126";
 import { as127 } from "./as127";
+import { as128 } from "./as128";
 
 /** sha256 of JSON.stringify(JOB_SOURCES) for .125 (f34d2b73b), taken under Deno from the escaped form. */
 const DUMP_125 = { boards: 44_823, jsonBytes: 3_435_713, sha256: "4560086d65660b51fefad813e7895ab274f927ff37106c929c66f8b3b225c89b" };
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 /** .127 (free jobs search R6) appends 356 boards in the packed form (354 packed, 2 agency object rows): judged through as126. */
-const AT126 = as126(as127(JOB_SOURCES));
+const AT126 = as126(as127(as128(JOB_SOURCES)));
 const PACKED_APPENDED_127 = 354;
 /** .128 (free jobs search R7) appends 16: 4 spaced Ashby boards in a new packed literal, 12 object rows with `board`. */
 const PACKED_APPENDED_128 = 4;
+/** .133 (free jobs search R12) appends 204: 197 in one packed literal, 7 agency object rows. */
+const PACKED_APPENDED_133 = 197;
 
 /** Every packed literal in the comment-stripped source: [quote, body] (body raw, as written). */
 function packedLiterals(code: string): Array<{ quote: string; body: string; at: number }> {
@@ -66,7 +69,7 @@ describe(".126 decodes to .125's catalogue, byte for byte", () => {
   });
 
   it("layoff-filings' copy decodes to the same", () => {
-    expect(sha(JSON.stringify(as126(as127(COPY))))).toBe(DUMP_125.sha256);
+    expect(sha(JSON.stringify(as126(as127(as128(COPY)))))).toBe(DUMP_125.sha256);
   });
 
   it("TEETH: one changed character in one board changes the hash", () => {
@@ -103,7 +106,7 @@ describe("the shared text reader sees what the module builds", () => {
   it("reads the packed boards as packed and the flagged ones as objects, as the module does", () => {
     const packed = CATALOG.filter((e) => e.form === "packed").length;
     const objects = CATALOG.filter((e) => e.form === "object").length;
-    expect(packed).toBe(44_272 + PACKED_APPENDED_127 + PACKED_APPENDED_128);
+    expect(packed).toBe(44_272 + PACKED_APPENDED_127 + PACKED_APPENDED_128 + PACKED_APPENDED_133);
     expect(APPENDED_127.length - PACKED_APPENDED_127, ".127's two agencies are object rows").toBe(2);
     expect(packed + objects).toBe(JOB_SOURCES.length);
   });

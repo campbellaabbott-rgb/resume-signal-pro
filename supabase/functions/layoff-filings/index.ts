@@ -120,7 +120,10 @@ import {
 // name) and appends 16 boards after .127's last (Techstra Solutions): 12 object rows with board, 4 spaced Ashby. 45,195 boards.
 // 2027-01-01.1 (board .135, room): the catalogue copy spells each field separator as the escape \v again (raw line breaks
 // kept), as job-board's sources.ts does; the 45,195 boards it decodes to are .128's, byte for byte.
-export const BUILD_VERSION = "2027-01-01.1";
+// 2027-01-01.2 (board .137, free jobs search R12; was 2026-12-30.8 before .135): the catalogue copy appends 204 boards of
+// H-1B LCA / PERM filers (the single-filing tail and the staffing-signal list) after .128's last (Verto Education; seven
+// agencies last, labelled), in .135's \v form. 45,399 boards.
+export const BUILD_VERSION = "2027-01-01.2";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────
 export const LAYOFF_LOOKBACK_DAYS = 90;

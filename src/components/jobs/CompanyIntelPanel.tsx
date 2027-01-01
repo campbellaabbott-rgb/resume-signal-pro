@@ -121,7 +121,7 @@ export function CompanyIntelPanel({ companyToken }: { companyToken: string }) {
   const band = head == null ? null
     : head.n >= 1000 ? t("jobsPage.intel.bandEnterprise", "enterprise")
     : head.n >= 100 ? t("jobsPage.intel.bandMid", "mid-market")
-    : t("jobsPage.intel.bandSmall", "startup-size");
+    : t("companyProfile.facts.bandSmall", "small company");
 
   const items: Array<{ icon: typeof Users; text: string }> = [];
   if (head) {

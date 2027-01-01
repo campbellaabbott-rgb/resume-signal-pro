@@ -350,7 +350,9 @@ const PINNED = {
   // (scripts/catalogue-respell.mjs): Lovable refused .130's upload, whose raw U+000B separators cost its escaped
   // measure six bytes each (scripts/job-board-upload-size.mjs). catalogSize and catalogHash UNCHANGED from .128's
   // (07bde8138d93e80d was .128/.130's sourcesHash), the proof no board moved.
-  sourcesHash: "cd95720188de24a5",
+  // 2026-09-09.137: 204 boards appended in .135's \v form (free jobs search R12, was .133 on .128; cd95720188de24a5
+  // was .135/.136's sourcesHash).
+  sourcesHash: "9091273c791dffa3",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -437,8 +439,11 @@ const PINNED = {
   // `board` as an object row) and 4 spaced Ashby boards as a new packed literal, all after Techstra Solutions; no board's
   // place, token or field moves (b49f9f81d1022129 was .127's catalogHash; this fingerprint does not read `board`, which
   // src/test/board-1230/a-board-another-system-names-joins-under-its-own-company-key.test.ts pins).
-  catalogSize: 45_195,
-  catalogHash: "0a7831ed750db61d",
+  // 45,399 since 2026-09-09.133, UP 204: free jobs search R12 (src/test/fixtures/board-1230-free-jobs-search-r12.json).
+  // 204 boards of the rest of the H-1B LCA / PERM filers on cleared vendors are appended after Verto Education (seven
+  // agencies last, with the label); no board's place moves (0a7831ed750db61d was .128-.132's catalogHash).
+  catalogSize: 45_399,
+  catalogHash: "bbccef0924d9af9c",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1738,7 +1743,9 @@ const PINNED = {
   // 2026-09-09.136 (free jobs search R11, feat/1231-free-jobs-search-r11): the application-questions action reads a
   // Recruitee offer's own page first (_shared/recruitee-offer.ts). sources.ts and the catalog unchanged. .131 is the
   // parked JOIN reader (feat/1231-free-jobs-search-r10). Was .132; re-stamped .136 on top of .135.
-  buildVersion: "2026-09-09.136",
+  // 2026-09-09.137 (free jobs search R12, feat/1231-free-jobs-search-r12; was .133 before .135): catalogue only
+  // (sources.ts CHANGED, catalogSize 45,399, above); index.ts changes only this constant.
+  buildVersion: "2026-09-09.137",
 };
 
 /**

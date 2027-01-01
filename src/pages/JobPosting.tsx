@@ -88,6 +88,7 @@ import { PostingDetail } from "@/components/jobs/listing/PostingDetail";
 import { moreRolesAllowed } from "@/lib/listing/more-roles";
 import { isBoardCategory } from "@/lib/job-board-categories";
 import { ROUTE_PENDING_ATTRIBUTE, prerenderedPageShowing } from "@/lib/keep-prerendered-page";
+import { PostingAnswer } from "@/components/answers/PostingAnswer";
 
 // BELOW THE FOLD, SO NOT IN THE FIRST LOAD. The section and the card it
 // prints are fetched only when their place nears the viewport (MoreRolesSlot).
@@ -746,6 +747,8 @@ export default function JobPosting() {
 
           {live && shown && (
             <>
+              {/* The baked page's opening answer (SEO + GEO round 52). */}
+              <PostingAnswer job={shown} />
               {/* THE BOARD'S OWN VOCABULARY. Title, place, the decision row,
                   the facts (each with its basis: the employer's stated date or
                   the sentence that it states none; pay from the employer's feed
