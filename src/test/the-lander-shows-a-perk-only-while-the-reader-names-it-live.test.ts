@@ -25,7 +25,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { CANDIDATE_KEYS, PERK_THRESHOLDS, PUBLISH_EXPIRY_DAYS } from "../../supabase/functions/_shared/perks-extract";
+import { CANDIDATE_KEYS, PERK_THRESHOLDS, PUBLISH_EXPIRY_DAYS } from "../../supabase/functions/employer-profiles/perks-extract";
 import {
   PERK_PUBLISHABLE_KEYS,
   PERK_ROW_THRESHOLDS,
