@@ -45624,6 +45624,77 @@ Disability Community Resource Center\v6\vdcrc`),
   { name: "CrackaJack Digital Solutions", source: "jazzhr", token: "crackajackdigitalsolutionsllc", agency: true },
   { name: "Unified Tech Group", source: "bamboohr", token: "utg", agency: true },
   { name: "Cloudywing Technologies", source: "bamboohr", token: "cloudywing", agency: true },
+  // Board .138 (2027-01-01): free jobs search R13, Teamtailor / Personio / Recruitee boards that employers' own sites showed in rounds 2, 5 and 12
+  // (src/test/fixtures/board-1230-free-jobs-search-r13.json); boards on the employer's own host, then round 12's two scoped collisions, then the agency.
+  ...u(`SmartestEnergy\v8\vsmartestenergy
+United Petfood Group\v8\vunitedpetfoodgroup
+Soltec\v10\vsoltec
+Institute for Strategic Dialogue (ISD)\v7\visdglobal
+NanoTemper Technologies\v10\vnanotemper
+Taroko Software\v7\vtaroko
+Northway Biotech\v8\vnorthway
+Native Design\v10\vnative-design
+Axpo Systems AG\v8\vaxposystemsag
+Loomis Norge\v8\vloomisnorge
+EFESO Management Consultants Sweden\v10\vefeso-consulting-ab
+Buttermilk\v8\vbuttermilk
+Tupl\v10\vtupl
+Zia Consulting\v7\vziaconsulting`),
+  { name: "Lovisa", source: "teamtailor", token: "lovisa", host: "careers.lovisa.com" },
+  { name: "Fortil", source: "teamtailor", token: "fortil", host: "jobs.fortil.group" },
+  { name: "Nefab", source: "teamtailor", token: "nefab", host: "careers.nefab.com" },
+  { name: "Sofka", source: "teamtailor", token: "sofka", host: "oportunidades.sofka.com.co" },
+  { name: "Elevate Dental Partners", source: "teamtailor", token: "elevate-dental", host: "careers.elevate-dental.com" },
+  { name: "Oatly", source: "teamtailor", token: "oatly", host: "careers.oatly.com" },
+  { name: "APCO Technologies", source: "teamtailor", token: "apco-technologies", host: "career.apco-technologies.eu" },
+  { name: "M+C Saatchi Group", source: "teamtailor", token: "mcsaatchi", host: "careers.mcsaatchi.com" },
+  { name: "SprintRay", source: "teamtailor", token: "sprintray", host: "careers.sprintray.com" },
+  { name: "Clinisys", source: "teamtailor", token: "clinisys", host: "careers.clinisys.com" },
+  { name: "Stemilt Growers", source: "teamtailor", token: "stemilt", host: "careers.stemilt.com" },
+  { name: "Proserv", source: "teamtailor", token: "proserv", host: "careers.proserv.com" },
+  { name: "Consilium Safety", source: "teamtailor", token: "consiliumsafety", host: "careers.consiliumsafety.com" },
+  { name: "Tecumseh Products", source: "teamtailor", token: "tecumseh", host: "careers.tecumseh.com" },
+  { name: "Ardena", source: "teamtailor", token: "ardena", host: "careers.ardena.com" },
+  { name: "Croud", source: "teamtailor", token: "croud", host: "careers.croud.com" },
+  { name: "Trader Interactive", source: "teamtailor", token: "traderinteractive", host: "traderinteractive.na.teamtailor.com" },
+  { name: "GuestReady", source: "teamtailor", token: "guestready", host: "careers.guestready.com" },
+  { name: "WirelessCar", source: "teamtailor", token: "wirelesscar", host: "career.wirelesscar.com" },
+  { name: "Positively Partners", source: "teamtailor", token: "positivelypartners", host: "careers.positivelypartners.org" },
+  { name: "Pexapark", source: "teamtailor", token: "pexapark", host: "jobs.pexapark.com" },
+  { name: "Roadway Moving", source: "teamtailor", token: "roadwaymoving", host: "careers.roadwaymoving.com" },
+  { name: "SSI Diagnostica Group", source: "teamtailor", token: "ssid", host: "career.ssid.com" },
+  { name: "Viaplay Group", source: "teamtailor", token: "viaplaygroup", host: "careers.viaplaygroup.com" },
+  { name: "MDPI Switzerland", source: "teamtailor", token: "mdpiswitzerland", host: "careers.ch.mdpi.com" },
+  { name: "Universal Display Corporation", source: "teamtailor", token: "oled", host: "careers.oled.com" },
+  { name: "Mutares", source: "teamtailor", token: "mutares", host: "career.mutares.com" },
+  { name: "Zenobē", source: "teamtailor", token: "zenobe", host: "careers.zenobe.com" },
+  { name: "Spendesk", source: "teamtailor", token: "spendesk", host: "career.spendesk.com" },
+  { name: "Western Computer", source: "teamtailor", token: "westerncomputer", host: "careers.westerncomputer.com" },
+  { name: "Haypp Group", source: "teamtailor", token: "hayppgroup", host: "career.hayppgroup.com" },
+  { name: "TECHNIA", source: "teamtailor", token: "technia", host: "careers.technia.com" },
+  { name: "Arcwide", source: "teamtailor", token: "arcwide", host: "career.arcwide.com" },
+  { name: "Betches Media", source: "teamtailor", token: "betches", host: "careers.betches.com" },
+  { name: "Theramex", source: "teamtailor", token: "theramex", host: "careers.theramex.com" },
+  { name: "US Media", source: "teamtailor", token: "usmedia", host: "usmedia.na.teamtailor.com" },
+  { name: "Automata", source: "teamtailor", token: "automata", host: "careers.automata.tech" },
+  { name: "Pactum AI", source: "teamtailor", token: "pactum", host: "careers.pactum.com" },
+  { name: "Coolr", source: "teamtailor", token: "wearecoolr", host: "joinus.wearecoolr.com" },
+  { name: "CVE Group", source: "teamtailor", token: "cvegroup", host: "jobs.cvegroup.com" },
+  { name: "LSC Lifesciences Consultants", source: "teamtailor", token: "consultingls", host: "careers.consultingls.com" },
+  { name: "Yooz", source: "teamtailor", token: "getyooz", host: "careers.getyooz.com" },
+  { name: "MedAcuity", source: "teamtailor", token: "medacuity", host: "careers.medacuity.com" },
+  { name: "Next 15 Group", source: "teamtailor", token: "next15", host: "careers.next15.com" },
+  { name: "Grupo InterEnergy", source: "teamtailor", token: "grupointerenergy", host: "grupointerenergy.na.teamtailor.com" },
+  { name: "iteria", source: "teamtailor", token: "iteriaus", host: "iteriaus.na.teamtailor.com" },
+  { name: "Robot.com", source: "teamtailor", token: "robot", host: "robot.na.teamtailor.com" },
+  { name: "Everlast Roofing", source: "teamtailor", token: "everlastroofing", host: "careers.everlastroofing.com" },
+  { name: "Ortec Finance", source: "teamtailor", token: "ortecfinance", host: "careers.ortecfinance.com" },
+  { name: "Crossmint", source: "teamtailor", token: "crossmint", host: "crossmint.na.teamtailor.com" },
+  { name: "Arbolus Technologies", source: "teamtailor", token: "arbolus", host: "careers.arbolus.com" },
+  { name: "Devote Consulting", source: "teamtailor", token: "devote-consulting", host: "careers.devote-consulting.com" },
+  { name: "Aristotle Capital Management", source: "jazzhr", token: "aristotle-jazzhr", board: "aristotle" },
+  { name: "Polar IT Services", source: "bamboohr", token: "polar-bamboohr", board: "polar" },
+  { name: "International Recruiting", source: "teamtailor", token: "internationalrecruit", host: "jobs.internationalrecruit.net", agency: true },
 ];
 
 // Rationale: docs/job-board-index-notes.md#n1955-export-const-oracle_canonical_sites-read
