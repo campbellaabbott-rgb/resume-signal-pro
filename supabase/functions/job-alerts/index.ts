@@ -1,4 +1,4 @@
-// deploy-stamp: 2026-12-12T10:00Z
+// deploy-stamp: 2026-12-31T22:00Z
 // EMAIL-ONLY JOB ALERTS (owner, 2026-12-06: "a really good plg motion").
 //
 // A visitor on /jobs, a field page or a company page leaves an address and
@@ -56,7 +56,8 @@ import { ACCOUNT_COPY, CONFIRM_COPY, alertLanguage } from "./copy.ts";
 // 2026-12-25.1 (owner 12-25, "more jobs in each email", feat/1225-digest-more-jobs): the alert mail lists up to 10 postings, as the saved-search digest now does: the new ones (the count, 10 shown, was 5), then "still open and matching your search" (the alert's own filters, not new, never mailed to it, newest first, 30 days), then "similar roles" (digest-more-jobs.ts widenTitleQuery), each recorded in job_alert_sent; still sent only when something is new; a plain-text part beside the HTML.
 // 2026-12-27.1 (copy audit round 2, owner 12-27): the footer's seller line names "Resume Booster" and the support address (_shared/seller.ts; no postal address exists to print). The Terms and Privacy pages published with it date themselves by this build (docs/deploy-ledger.json datedAtDeploy).
 // 2026-12-30.1 (accounts-tools round 4): a resent confirmation keeps the first mail's link working (confirm_token_hash_prev, 20261230130000; audit M8); a second tab's sign-up of the same search answers "check your inbox", not 503 (L17); the send asks the board for every filter alert.ts keeps (more than six only while JOB_ALERT_ALL_FILTERS_ON, all-filters-switch.ts, which is off). Every write of the new column falls back without it while 20261230130000 is not applied.
-const FN_BUILD = "job-alerts.2026-12-30.1";
+// 2026-12-31.1 (full debug D5, mail): every send run is stamped (job_board_meta mail_run:job_alerts = {at, due, sent, givenBack, refused, everyHours: 1}), so mail-watch R11 sees the alerts stop running or send nothing; before, it watched the digest, the pulse and the agent digest only, and a job-alerts run whose every send was refused still answered 200.
+const FN_BUILD = "job-alerts.2026-12-31.1";
 const SITE_URL = "https://resumebooster.work";
 const FROM = "Resume Booster <reports@resumebooster.work>";
 const corsHeaders = {
@@ -101,6 +102,19 @@ const RUN_MAX = 400;
 const RUN_BUDGET_MS = 100_000;
 const BOARD_CALL_MS = 20_000;
 const CANDIDATES = 60;
+/**
+ * THE RUN IS STAMPED (full debug D5, as the digest's NB-37). mail-watch R11
+ * reads job_board_meta mail_run:<class> and rings when a class has not run
+ * within its cadence plus 2 hours, or composed mail and sent none on two runs
+ * in a row. The alerts wrote no stamp and no send-log row, so a cron switched
+ * off, or a run whose every send the provider refused (the answer is still
+ * 200), rang nothing. due is the mails composed, refused the ones the provider
+ * would not take, givenBack every claim handed back; everyHours is 1 because
+ * the job runs every hour. Counts and a time only; a stamp that cannot be
+ * written never fails the run.
+ */
+const RUN_STAMP_KEY = "mail_run:job_alerts";
+const RUN_EVERY_HOURS = 1;
 
 const escapeHtml = (t: unknown) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
@@ -132,6 +146,18 @@ function windowAnswer(j: unknown, since: string): unknown {
   const echoed = (j as { newSince?: unknown }).newSince;
   if (typeof echoed !== "string" || Date.parse(echoed) !== Date.parse(since)) return null;
   return j;
+}
+
+/** The run stamp (RUN_STAMP_KEY above). Never throws. */
+// deno-lint-ignore no-explicit-any
+async function stampRun(db: any, counts: { due: number; sent: number; givenBack: number; refused: number }) {
+  const at = new Date().toISOString();
+  try {
+    const { error } = await db.from("job_board_meta").upsert({ k: RUN_STAMP_KEY, v: { at, ...counts, everyHours: RUN_EVERY_HOURS }, updated_at: at }, { onConflict: "k" });
+    if (error) console.warn("[JOB-ALERTS] run stamp not written:", String(error.message ?? "").slice(0, 120));
+  } catch (e) {
+    console.warn("[JOB-ALERTS] run stamp not written:", String((e as Error)?.message ?? e).slice(0, 120));
+  }
 }
 
 /**
@@ -306,7 +332,7 @@ Deno.serve(async (req) => {
     const readerProof = await boardReaderHeader(serviceKey);
     const startedAt = Date.now();
     const overBudget = () => Date.now() - startedAt >= RUN_BUDGET_MS;
-    let sent = 0, skipped = 0, considered = 0, givenBack = 0, suppressed = 0;
+    let sent = 0, skipped = 0, considered = 0, givenBack = 0, suppressed = 0, due = 0, refused = 0;
     type Claimed = { ja_id: string; ja_email: string; ja_params: unknown; ja_label: string; ja_locale: string | null; ja_prev_sent_at: string | null; ja_confirmed_at: string | null };
     // One this run never reached (`untouched`) also loses the claim's attempt stamp: the claim passes over an alert
     // tried in the last 6 hours, and the hourly runs exist to pick up what one run's budget left (20261208100100).
@@ -319,6 +345,7 @@ Deno.serve(async (req) => {
 
     claiming: while (considered < RUN_MAX && !overBudget()) {
       const { data: claimed, error } = await db.rpc("job_alert_claim_batch", { p_limit: Math.min(CLAIM_BATCH, RUN_MAX - considered) });
+      // A claim that fails at once writes no stamp: the run did not happen, and R11 says so once it is late.
       if (error) { if (considered === 0) return json({ error: "claim failed" }, 500); break; }
       const batch = (claimed ?? []) as Claimed[];
       if (!batch.length) break;
@@ -479,11 +506,12 @@ Deno.serve(async (req) => {
           plainText(c.tip((t) => `${t} (${SITE_URL}/resume-checker)`)),
           plainText(acct.stop((t) => `${t}: ${unsubUrl}`)),
         ].join("\n");
+        due++;
         const { error: sendErr } = await sendMail(resend, {
           from: FROM, to: a.ja_email, reply_to: CUSTOMER_REPLY_TO, subject: c.subjectPlain(shown, newCount, what, name), html, text,
           headers: oneClickHeaders(oneClickUrl(Deno.env.get("SUPABASE_URL") ?? "", "job-alerts", unsubParams)),
         });
-        if (sendErr) { console.error("[JOB-ALERTS] send refused:", String((sendErr as { message?: string }).message ?? "")); await giveBack(a); skipped++; continue; }
+        if (sendErr) { console.error("[JOB-ALERTS] send refused:", String((sendErr as { message?: string }).message ?? "")); refused++; await giveBack(a); skipped++; continue; }
         sent++;
         const mailed = [...fresh, ...stillOpen, ...similar].map((j) => j.id).filter((x): x is string => !!x).map((posting_id) => ({ alert_id: a.ja_id, posting_id }));
         if (mailed.length) {
@@ -492,6 +520,7 @@ Deno.serve(async (req) => {
         }
       }
     }
+    await stampRun(db, { due, sent, givenBack, refused });
     return json({ ok: true, sent, skipped, considered, givenBack, suppressed });
   }
 

@@ -60,6 +60,7 @@
       "goneLink": "Kumuha ng libreng email alert para sa mga trabahong tulad nito"
     },
     "sentTo": "Ipinadala sa {{email}}.",
-    "wrongAddress": "Maling address?"
+    "wrongAddress": "Maling address?",
+    "alreadyOn": "Kung natatanggap na ng address na ito ang alert na ito, walang bagong email na ipapadala: patuloy na darating ang alert gaya ng dati."
   }
 }
