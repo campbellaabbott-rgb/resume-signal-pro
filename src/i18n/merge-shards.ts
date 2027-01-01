@@ -72,6 +72,9 @@ export const SHARD_ROOT_KEYS: Readonly<Record<string, string>> = {
   // The dated data studies on the data pages, their charts, methodology and
   // "Cite this" (get found round 21, feat/1230-get-found-r21).
   "data-study": "dataStudy",
+  // Self-posting's poster pages: /post-a-job, /employer and the post editor
+  // (feat/1231-self-post-r5, design 2026-12-31).
+  "self-post": "selfPost",
 };
 
 export interface Shard {

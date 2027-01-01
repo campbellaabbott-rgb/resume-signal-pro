@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 
 /**
  * A FUNCTION DEPLOYS FROM ITS OWN FOLDER AND _shared ONLY.
@@ -26,12 +26,23 @@ describe("a function deploys from its own folder and _shared only", () => {
       if (fn.startsWith("_") || fn.startsWith(".") || !statSync(join(FNS, fn)).isDirectory()) continue;
       for (const f of files(join(FNS, fn))) {
         const src = readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-        for (const m of src.matchAll(/(?:from|import)\s*\(?\s*["'](\.\.\/(?:\.\.\/)?([^/"']+)\/[^"']*)["']/g)) {
-          if (m[2] !== "_shared") bad.push(`${f.slice(FNS.length + 1)} -> ${m[1]}`);
+        for (const m of src.matchAll(/(?:from|import)\s*\(?\s*["'](\.\.\/[^"']*)["']/g)) {
+          // Where the import lands, resolved from the importing file: inside the function's own
+          // folder (self-post/core -> ../checks) or _shared is packaged; anything else is not.
+          const top = relative(FNS, resolve(dirname(f), m[1])).split(sep)[0];
+          if (top !== fn && top !== "_shared") bad.push(`${f.slice(FNS.length + 1)} -> ${m[1]}`);
         }
       }
     }
     expect(bad, "Lovable cannot package these: copy the file into the function's folder or move it to _shared").toEqual([]);
+  });
+
+  it("the rule's landing test tells a sibling's folder from the function's own subfolder", () => {
+    const lands = (from: string, spec: string) => relative(FNS, resolve(dirname(join(FNS, from)), spec)).split(sep)[0];
+    expect(lands("job-alerts/index.ts", "../send-search-digest/copy.ts")).toBe("send-search-digest");
+    expect(lands("self-post/core/posts.ts", "../checks/index.ts")).toBe("self-post");
+    expect(lands("self-post/core/posts.ts", "../../_shared/fn-build.ts")).toBe("_shared");
+    expect(lands("self-post/core/posts.ts", "../../job-board/index.ts")).toBe("job-board");
   });
 
   it("job-alerts' copies of send-search-digest's copy.ts, posted.ts and more-jobs.ts are byte-identical", () => {

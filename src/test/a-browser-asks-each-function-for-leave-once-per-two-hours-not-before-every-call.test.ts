@@ -40,6 +40,8 @@ const CACHED = [
   "parse-resume-structured", "parse-spreadsheet", "recover-purchase", "save-lead", "scan-credits",
   "send-agent-digest", "send-market-pulse", "send-scan-report", "send-search-digest", "shortlist-evaluate",
   "test-ai-fallback", "track-ab-event", "verify-product-purchase", "verify-scan-pack-purchase", "withdraw-subscription",
+  // self-post R2 (2026-12-31): born with Max-Age 7200 in core/handler.ts corsHeaders.
+  "self-post",
 ];
 
 /** Named by the site's code, and handled somewhere other than this set. */

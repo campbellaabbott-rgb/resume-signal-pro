@@ -48,6 +48,12 @@ project_id = "bwhdazbotpblihdxcmho"
     verify_jwt = false
   [functions.delete-account]
     verify_jwt = false
+  # Self-posting (self-post R2): the function checks the website session itself
+  # with the auth server (websiteSessionOf refuses connector tokens), answers
+  # status without one, and refuses every poster action 403 while the
+  # job_board_meta switch self_post_open is off.
+  [functions.self-post]
+    verify_jwt = false
   [functions.get-account-data]
     verify_jwt = false
   [functions.withdraw-subscription]
