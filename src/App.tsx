@@ -80,6 +80,7 @@ const AnalyticsDashboard = lazy(() => import("./pages/AnalyticsDashboard"));
 const UserAnalytics = lazy(() => import("./pages/admin/UserAnalytics"));
 const ErrorDashboard = lazy(() => import("./pages/ErrorDashboard"));
 const AdminClaims = lazy(() => import("./pages/AdminClaims"));
+const AdminSelfPosts = lazy(() => import("./pages/admin/SelfPosts"));
 const HealthCheck = lazy(() => import("./pages/HealthCheck"));
 const ScanMetrics = lazy(() => import("./pages/ScanMetrics"));
 const Trust = lazy(() => import("./pages/Trust"));
@@ -248,6 +249,7 @@ const App = () => (
           <Route path="/analytics" element={<ForceDark><OwnerOnly><AnalyticsDashboard /></OwnerOnly></ForceDark>} />
           <Route path="/errors" element={<ForceDark><OwnerOnly><ErrorDashboard /></OwnerOnly></ForceDark>} />
           <Route path="/admin/claims" element={<ForceDark><OwnerOnly><AdminClaims /></OwnerOnly></ForceDark>} />
+          <Route path="/admin/self-posts" element={<ForceDark><OwnerOnly><AdminSelfPosts /></OwnerOnly></ForceDark>} />
           <Route path="/admin/analytics" element={<ForceDark><OwnerOnly><UserAnalytics /></OwnerOnly></ForceDark>} />
           <Route path="/health-check" element={<ForceDark><OwnerOnly><HealthCheck /></OwnerOnly></ForceDark>} />
           <Route path="/scan-metrics" element={<ForceDark><OwnerOnly><ScanMetrics /></OwnerOnly></ForceDark>} />

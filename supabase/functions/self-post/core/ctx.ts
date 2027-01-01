@@ -21,6 +21,8 @@ export interface Deps {
   mx: MxLookup;
   /** The auth server's getUser (anon-key client); without it websiteSessionOf asks over fetch. */
   auth?: { getUser: (jwt: string) => Promise<{ data: { user: unknown } | null; error: unknown }> };
+  /** An account's own address, read by the owner's queue (self-post R7) through the auth admin API; absent in tests that need none. */
+  userEmail?: (userId: string) => Promise<string | null>;
 }
 
 export interface User {
