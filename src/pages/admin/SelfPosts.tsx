@@ -41,7 +41,13 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
-const when = (iso: unknown) => (typeof iso === "string" && iso ? new Date(iso).toLocaleString() : "—");
+// The owner's queue reads one clock and one number format, never the browser's:
+// the UTC minute, as every other owner dashboard prints it.
+const when = (iso: unknown) => {
+  if (typeof iso !== "string" || !iso) return "—";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "—" : `${d.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+};
 const ageHours = (iso: unknown) => (typeof iso === "string" ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 3_600_000)) : null);
 
 /** Text with every evidence match marked, as text nodes only (no HTML from the poster ever reaches the DOM as markup). */
@@ -84,7 +90,7 @@ function ReasonSelect({ value, onChange, id }: { value: DecisionReason | ""; onC
 function payText(p: Row | null | undefined): string {
   if (!p) return "no pay stated";
   const per = p.period === "fixed" ? "fixed" : `per ${p.period}`;
-  return `${p.currency} ${Number(p.min).toLocaleString()}–${Number(p.max).toLocaleString()} ${per}`;
+  return `${p.currency} ${Number(p.min).toLocaleString("en-US")}–${Number(p.max).toLocaleString("en-US")} ${per}`;
 }
 
 function placeText(f: Row): string {
