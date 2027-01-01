@@ -2,9 +2,10 @@
 /**
  * JOB-FIT: A BODY THAT IS NO OBJECT IS A 400 THE PAGE CAN READ (D7-05).
  *
- * JSON null, a number or an array parse without error, and the next line read
- * body.action OUTSIDE the handler's try: a TypeError, so Deno answered its own
- * bare 500 with no CORS headers and the caller could not even read why.
+ * JSON null parses without error, and the next line read body.action OUTSIDE
+ * the handler's try: a TypeError, so Deno answered its own bare 500 with no
+ * CORS headers and the caller could not even read why. null is the regression
+ * case; a number, an array and a string already answered 400 and are guards.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadEdgeHandler, type EdgeHandler } from "../helpers/edge-harness";

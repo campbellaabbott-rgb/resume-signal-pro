@@ -123,8 +123,9 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST { action: \"fit-terms\" | \"fit-batch\", ... }" }, 405);
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json({ error: "invalid JSON" }, 400); }
-  // JSON null, a number or an array parse fine and then threw on body.action
-  // OUTSIDE the try below: a bare 500 with no CORS the page could not read (D7-05).
+  // JSON null parsed fine and then threw on body.action OUTSIDE the try below:
+  // a bare 500 with no CORS the page could not read (D7-05). A number or an
+  // array did not throw, but is no request either.
   if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "body must be a JSON object" }, 400);
   const action = String(body.action ?? "");
   const resumeText = typeof body.resumeText === "string" ? body.resumeText.slice(0, 50000) : "";

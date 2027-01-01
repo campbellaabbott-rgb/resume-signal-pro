@@ -238,9 +238,12 @@ describe("the ingest-parsers section", () => {
     }
   });
 
-  it("the refusal codes it looks for are the copy module's own, less the two the page already knew", () => {
+  it("the refusal codes it looks for are the copy module's own, less the two the page already knew and those later rounds added", () => {
     const listed = /^VDIP_CODES="([^"]*)"$/m.exec(SECTION)?.[1].split(" ") ?? [];
-    expect(listed).toEqual(PARSE_FAILURE_CODES.filter((c) => c !== "damaged_file" && c !== "garbled_text"));
+    // too_large came with D7 (2027-01-01), after this round; this section
+    // judges only what the round shipped.
+    const later = new Set(["damaged_file", "garbled_text", "too_large"]);
+    expect(listed).toEqual(PARSE_FAILURE_CODES.filter((c) => !later.has(c)));
   });
 });
 
