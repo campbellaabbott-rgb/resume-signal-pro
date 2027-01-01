@@ -22,7 +22,7 @@ import { resolve } from "node:path";
 import type { EdgeHandler } from "./helpers/edge-harness";
 import { freshWorld, installDeno, loadCheckouts, post, type W4bWorld } from "./helpers/w4b-checkout-harness";
 import { buildIsAtLeast } from "./helpers/fn-build";
-import { reusableCustomer } from "../../supabase/functions/_shared/customer-ownership";
+import { reusableCustomer } from "../../supabase/functions/create-subscription-checkout/customer-ownership";
 
 const SQUATTER = { id: "00000000-0000-4000-8000-0000000a9001", email: "former@example.com" };
 let h: Record<string, EdgeHandler>;

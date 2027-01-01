@@ -27,7 +27,7 @@
 // is typed. Pure: no DOM, no network, no import.meta.
 import { LISTING_AGE_BANDS_FILES, LISTING_AGE_FILES } from "@/data/studies/editions";
 import { REDATING_SOURCES } from "@/lib/listing/age";
-import { systemLabel } from "@/lib/listing/apply-url";
+import { publicSourceLabel } from "@/lib/public-source-label";
 import { PAY_STUDY_LICENCE, payStudyChartSvg, studyFormat, type StudyRow, type StudyStrings } from "@/lib/studies/pay-transparency-study";
 import { editionsBlockHtml, olderEditions, pointsDelta, sameBasis, type EditionChanges } from "@/lib/studies/study-editions";
 
@@ -163,7 +163,7 @@ export interface AgeClassRow { key: DateClass; total: number; pct: number; syste
 export function listingAgeSystems(e: ListingAgeEdition): AgeSystemRow[] {
   return e.reading.date_coverage
     .filter((r) => typeof r.source === "string" && isNum(r.total) && isNum(r.dated) && r.total > 0 && r.dated >= 0 && r.dated <= r.total)
-    .map((r) => ({ key: r.source, label: systemLabel(r.source) ?? r.source, total: r.total, dated: r.dated, datedPct: share1(r.dated, r.total), dateClass: r.dated > 0 ? editionDateClass(e, r.source) : ("none" as const) }))
+    .map((r) => ({ key: r.source, label: publicSourceLabel(r.source) ?? r.source, total: r.total, dated: r.dated, datedPct: share1(r.dated, r.total), dateClass: r.dated > 0 ? editionDateClass(e, r.source) : ("none" as const) }))
     .sort((a, b) => b.total - a.total || a.key.localeCompare(b.key));
 }
 
@@ -223,7 +223,7 @@ export function listingAgeBands(r: ListingAgeBandReading | null | undefined): Ag
     .filter((s) => typeof s.source === "string" && [s.dated, s.d0_30, s.d31_60, s.d61_90].every((n) => isNum(n) && n >= 0) && s.dated === s.d0_30 + s.d31_60 + s.d61_90 && s.dated >= floor && wellRead(s.source))
     .map((s) => {
       const older = s.d31_60 + s.d61_90;
-      return { key: s.source, label: systemLabel(s.source) ?? s.source, dated: s.dated, d0_30: s.d0_30, d31_60: s.d31_60, d61_90: s.d61_90, older, olderPct: share1(older, s.dated), dateClass: systemDateClass(s.source) };
+      return { key: s.source, label: publicSourceLabel(s.source) ?? s.source, dated: s.dated, d0_30: s.d0_30, d31_60: s.d31_60, d61_90: s.d61_90, older, olderPct: share1(older, s.dated), dateClass: systemDateClass(s.source) };
     })
     .sort((a, b) => b.olderPct - a.olderPct || b.dated - a.dated);
   const datedAll = rows.reduce((s, b) => s + b.dated, 0);

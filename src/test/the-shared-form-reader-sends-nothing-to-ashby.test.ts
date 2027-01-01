@@ -184,7 +184,7 @@ describe("no file in _shared names Ashby's form API path in its code", () => {
     const files = sharedFiles();
     expect(files.map((x) => x.name)).toContain("supabase/functions/_shared/application-form.ts");
     expect(files.length).toBeGreaterThan(50);
-    expect(filesNaming(files, ".recruitee.com/api/offers/")).toContain("supabase/functions/_shared/application-form.ts");
+    expect(filesNaming(files, ".recruitee.com/api/offers/")).toContain("supabase/functions/_shared/recruitee-offer.ts");
   });
 
   it("TEETH: code naming the path is flagged, even on a line that opens with a block comment; comments naming it are not", () => {

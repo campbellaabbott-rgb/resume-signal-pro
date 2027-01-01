@@ -93,7 +93,8 @@
       "label": "Contraseña",
       "missing": "Escribe una contraseña.",
       "placeholder": "Al menos 8 caracteres",
-      "show": "Mostrar contraseña"
+      "show": "Mostrar contraseña",
+      "capsLock": "Bloq Mayús está activado."
     },
     "privacy": "Privacidad",
     "provider": {
@@ -125,7 +126,8 @@
       "toAccount": "Ir a tu cuenta",
       "tooShort": "Usa al menos 8 caracteres.",
       "verify": "Continuar",
-      "wrongPassword": "¿Contraseña incorrecta?"
+      "wrongPassword": "¿Contraseña incorrecta?",
+      "unsure": "El servidor de inicio de sesión no respondió, así que no sabemos si se guardó tu nueva contraseña. Revisa tu conexión y pulsa otra vez «Guardar la nueva contraseña»."
     },
     "return": {
       "failed": "El inicio de sesión no se completó. Inténtalo de nuevo."

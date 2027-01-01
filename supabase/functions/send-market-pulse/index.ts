@@ -32,7 +32,7 @@
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { KEYWORD_FREQUENCY } from "../_shared/market-intelligence.ts";
+import { KEYWORD_FREQUENCY } from "./market-intelligence.ts";
 import { sameSecret } from "../_shared/service-caller.ts";
 import { networkBucket } from "../_shared/network-bucket.ts";
 import { isScheduledCaller } from "../_shared/email-cron.ts";
@@ -66,7 +66,9 @@ import { PULSE_COPY, industryLabel, mailLanguageOf, storedLanguage, type MailLan
 // 2026-12-20.1 (debug round, 2026-12-20): a mail call that throws is a refused send (the claim or the sign-up taken back), never the end of the batch.
 // 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
 // accepted beside 2026-07-10; seller named, mail footer with the contact address).
-const FN_BUILD = "send-market-pulse.2026-12-27.1";
+// send-market-pulse.2027-01-01.1 (job-board .135 upload room): market-intelligence.ts moved from _shared into this folder, the only function
+// importing it; code unchanged. Lovable uploads job-board with the whole of _shared.
+const FN_BUILD = "send-market-pulse.2027-01-01.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

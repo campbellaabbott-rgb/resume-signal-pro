@@ -53,7 +53,7 @@ import { ACCOUNT_SUBSCRIPTION_RPC, entitledAccounts } from "../_shared/agent-ent
 import { isScheduledCaller } from "../_shared/email-cron.ts";
 import { sameSecret } from "../_shared/service-caller.ts";
 import { CUSTOMER_REPLY_TO } from "../_shared/customer-mail.ts";
-import { sellerFooterHtml } from "../_shared/seller-footer.ts";
+import { sellerFooterHtml } from "./seller-footer.ts";
 import { oneClickHeaders, oneClickUrl, redirectToConfirm, unsubscribeParams, unsubscribePageUrl } from "../_shared/unsubscribe-link.ts";
 
 // Provable from outside without sending anything: every response, the CORS
@@ -68,7 +68,9 @@ import { oneClickHeaders, oneClickUrl, redirectToConfirm, unsubscribeParams, uns
 // 2026-11-12.1 (bug round of 2026-11-08, part A, mail lane): each recipient is checked against the do-not-mail list, fit is scored only against the owner's own scan, postings are dated by the calendar day, and every run is stamped.
 // 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
 // accepted beside 2026-07-10; seller named, mail footer with the contact address).
-const FN_BUILD = "send-agent-digest.2026-12-27.1";
+// send-agent-digest.2027-01-01.1 (job-board .135 upload room): seller-footer.ts moved from _shared into this folder, the only function
+// importing it; code unchanged. Lovable uploads job-board with the whole of _shared.
+const FN_BUILD = "send-agent-digest.2027-01-01.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

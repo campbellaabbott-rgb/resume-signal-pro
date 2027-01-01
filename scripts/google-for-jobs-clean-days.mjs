@@ -138,7 +138,9 @@ export function spreadSample(paths, n) {
 /** What one sampled page prints: its employer-stated day, its apply link, its robots and JobPosting count. */
 export function pageFacts(html, robotsHeader = null) {
   const text = String(html ?? "");
-  const printed = /Posted (\d{4}-\d{2}-\d{2}), as stated by the employer/.exec(text)?.[1] ?? null;
+  // A system that moves its date prints it as a feed date (full debug D2): the same day, hedged.
+  const said = /Posted (\d{4}-\d{2}-\d{2}), as stated by the employer|Feed date (\d{4}-\d{2}-\d{2});/.exec(text);
+  const printed = said ? said[1] ?? said[2] ?? null : null;
   const metas = [...text.matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]).filter((m) => /name=["']robots["']/i.test(m));
   const noindex = metas.some((m) => /content=["'][^"']*noindex/i.test(m)) || /noindex/i.test(String(robotsHeader ?? ""));
   // Every JobPosting among the ld+json blocks, an array type or an @graph member included.

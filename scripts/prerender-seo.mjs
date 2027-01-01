@@ -54,6 +54,7 @@ import { routeChunkPrefix, preloadCapFor, preloadClosure, fallbackPreloadHtml, s
 import { EMPLOYER_READ_BUDGET_MS, applyEmployerStatements, distrustImplausibleClosures, employerReadAlarms, employerReadLine, readEmployers, summarizeEmployerReads, withoutObligedRemote } from "./employer-reads.mjs";
 import { EMPLOYER_STATED_META, POSTING_CLOSED_META, OPEN_READ_FRESH_HOURS, carriedStatementsOf, checkReadOpenWithin, checkReadsFreshness, earlierCarried, employerStatedList, employerStatedOf, postingClosedOf, statedEndPassed, withCarriedStatements } from "./employer-statements.mjs";
 import { shareCardFor } from "./share-cards.mjs";
+import { splitSitemap } from "./sitemap-sections.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // A BAKE CAN BE POINTED AWAY FROM THE CHECKOUT. PRERENDER_OUT names a
@@ -975,7 +976,7 @@ export { MCP_FORMS_ALLOWANCE, MCP_CONNECTOR_NAME, MCP_ADD_TO_CLAUDE_LIVE, claude
 export { formVendorPhrase, MCP_FORM_VENDORS_ON_CHATGPT } from "../src/config/mcp-tools";
 export { applyYourselfBakeHtml } from "../src/components/agents/apply-yourself-copy";
 export { FREE_KEY_RATE_PER_MIN } from "../src/config/free-key-limits";
-export { BOARD_FRESH_WINDOW_DAYS, POSTING_LD_TAG_ID, POSTING_PATH_PREFIX, isPostingLive, jdParagraphs, postingEmployer, postingIdFromPath, postingIdentity, postingJsonLd, postingPageDescription, postingPageDescriptionAvoiding, postingPagePath, postingPageTitle, postingPageTitleAvoiding, postingPathParts } from "../src/components/jobs/posting-page";
+export { BOARD_FRESH_WINDOW_DAYS, POSTING_LD_TAG_ID, POSTING_PATH_PREFIX, isPostingLive, jdParagraphs, postingEmployer, postingIdFromPath, postingIdentity, postingJsonLd, postingPageDescription, postingPageDescriptionAvoiding, postingPagePath, postingPageTitle, postingPageTitleAvoiding, postingPathParts, postingPostedSentence } from "../src/components/jobs/posting-page";
 export { ldEmploymentType, postingJsonLdShape, postingEmploymentTypeLine } from "../src/components/jobs/posting-page";
 export { jdTextOnce, openApplicationTitle, postingMarkupTitle, postingSameJob, postingTitleText } from "../src/components/jobs/posting-page";
 export { JOB_POSTING_MARKUP } from "../src/config/seo-switches";
@@ -4688,6 +4689,15 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
         // THE JOB TYPE THE MARKUP STATES IS PRINTED (STRUCTURED-B18), read
         // from the markup itself so the two never disagree.
         const typeLine = D.postingEmploymentTypeLine(ld);
+        // OUR OWN SENTENCES SAY THEY ARE ENGLISH ON A PAGE IN THE EMPLOYER'S
+        // LANGUAGE (full debug D2, WCAG 3.1.2): the page is lang="es" for a
+        // Spanish description, and the board's English lines inside it were
+        // read out by a screen reader in Spanish. The employer's own text (the
+        // title, the place, the description) keeps the page's language.
+        const enAttr = lang && lang !== "en" ? ' lang="en"' : "";
+        // THE DAY IS THE CLAMPED ONE, AND A DATE THE SYSTEM MOVES IS HEDGED
+        // (full debug D2): postingPostedSentence, the pane's words.
+        const postedSentence = D.postingPostedSentence(job, new Date(`${TODAY}T12:00:00Z`));
         if (page.unread) unreadWithheld++;
         const ownSentence = `${postingSourceSentence(possessive(nm))} A dated posting is served for at most ${D.BOARD_FRESH_WINDOW_DAYS} days from the date the employer states, and ${postingCheckedClause(possessive(nm), read, TODAY)}; the board itself ${RECHECK_CLAUSE}.`;
         write({
@@ -4710,27 +4720,27 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
           })(),
           ...(cityLinked && fieldLabel ? { headData: D.postingFieldCityScript(path, cityLinked.path) } : {}),
           content: `
-            ${breadcrumbNav(trail)}
+            ${enAttr ? `<div${enAttr}>${breadcrumbNav(trail)}</div>` : breadcrumbNav(trail)}
             <h1>${esc(title)}</h1>
             <p>${esc(nameRefused ? "The employer" : nm)}${place ? ` — ${esc(place)}` : ""}${remoteShown ? " — Remote" : ""}</p>
-            ${typeLine ? `<p>${esc(typeLine)}</p>` : ""}
-            <p>Posted ${esc(String(job.postedAt).slice(0, 10))}, as stated by the employer. ${job.salary
-              ? `Pay, in the employer's own words and neither converted nor estimated: ${esc(String(job.salary))}.`
+            ${typeLine ? `<p${enAttr}>${esc(typeLine)}</p>` : ""}
+            <p${enAttr}>${postedSentence ? `${esc(postedSentence)} ` : ""}${job.salary
+              ? `Pay, in the employer's own words and neither converted nor estimated: ${enAttr ? `<span lang="${lang}">${esc(String(job.salary))}</span>` : esc(String(job.salary))}.`
               : "We found no pay figure on this posting. That is our reading, not a statement by the employer — the description may still name one."}</p>
-            ${job.applyUrl ? `<p><a href="${esc(String(job.applyUrl))}" rel="noopener noreferrer nofollow">Apply on ${esc(possessive(nm))} own site</a> — the application happens on ${esc(possessive(nm))} own hiring system; this board only links to it.</p>` : ""}
-            <h2>The employer's own description</h2>
+            ${job.applyUrl ? `<p${enAttr}><a href="${esc(String(job.applyUrl))}" rel="noopener noreferrer nofollow">Apply on ${esc(possessive(nm))} own site</a> — the application happens on ${esc(possessive(nm))} own hiring system; this board only links to it.</p>` : ""}
+            <h2${enAttr}>The employer's own description</h2>
             ${paras.map((p) => `<p>${esc(p)}</p>`).join("\n            ")}
-            <p>${companyLinkHtml(job.token, nm)} · ${(() => {
+            <p${enAttr}>${companyLinkHtml(job.token, nm)} · ${(() => {
               // CONTENT-N2: the posting's field lander, where the board has one.
               const f = typeof job.category === "string" ? CATEGORY_LANDERS.find(([s]) => s === job.category) : null;
               return f ? `<a href="/jobs/field/${f[0]}">More ${esc(f[1])} jobs</a> · ` : "";
             })()}${cityLinked && fieldLabel ? `<a href="${cityLinked.path}">${esc(enT("jobsPage.cityLanderH1", "{{category}} jobs in {{place}}", { category: fieldLabel, place: D.fieldCityPlace(cityLinked.metro) }))}</a> · ` : ""}<a href="/jobs">Search the live board</a> · <a href="/resume-checker">Check your resume against this posting free</a></p>
             ${(() => {
               const more = relatedPostingLinks({ path, token: job.token ?? null, category: typeof job.category === "string" ? job.category : null }, liveBaked);
-              return more.length ? `<h2>Other openings with a page of their own</h2>
+              return more.length ? `<h2${enAttr}>Other openings with a page of their own</h2>
             <ul>${more.map((p) => `<li><a href="${p.path}">${esc(p.title)}</a>${p.company ? ` — ${esc(p.company)}` : ""}</li>`).join("")}</ul>` : "";
             })()}
-            <p>${esc(ownSentence)}</p>
+            <p${enAttr}>${esc(ownSentence)}</p>
           `,
           jsonLd: [...(ld ? [ld] : []), breadcrumbLd(trail)],
         });
@@ -7935,6 +7945,25 @@ export { withStudyLlmsLines } from "../src/lib/studies/study-llms";
     ].join("\n");
     writeFileSync(join(publicOut, "sitemap.xml"), xml);
     writeFileSync(join(dist, "sitemap.xml"), xml);
+    // THE SAME URLS BY SECTION, UNDER ONE INDEX (SEO + GEO round 51): Search
+    // Console and Bing report indexing per submitted sitemap, so the owner
+    // submits /sitemap-index.xml and reads which family is left out. Every
+    // <url> block is sitemap.xml's own (scripts/sitemap-sections.mjs), so
+    // nothing here can name a URL sitemap.xml does not. The files sit at the
+    // root (/sitemap-<section>.xml): a sitemap may list only URLs under its
+    // own directory. Not declared in robots.txt (its guard allows only
+    // sitemap.xml); the owner submits the index. Its own try: a throw here
+    // must not skip the posting manifest and the checks below.
+    try {
+      const split = splitSitemap(xml, SITE);
+      for (const out of [publicOut, dist]) {
+        for (const s of split.sections) writeFileSync(join(out, s.path.slice(1)), s.xml);
+        writeFileSync(join(out, "sitemap-index.xml"), split.index);
+      }
+      console.log(`[prerender-seo] sitemap-index.xml written: ${split.sections.map((s) => `${s.name} ${s.count}`).join(", ")}`);
+    } catch (e) {
+      console.warn(`[prerender-seo] WARN sitemap sections not written: ${e?.message ?? e}`);
+    }
     // CRAWL-M1: the live posting pages, as the sitemap names them, beside /landers.json.
     {
       const about = postingManifestAbout(postingsByToken, postingLedger, (field) => CATEGORY_LANDERS.some(([s]) => s === field));
