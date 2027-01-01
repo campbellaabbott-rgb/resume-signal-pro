@@ -102,7 +102,7 @@ const ENDPOINTS: Array<{ path: string; body: string; params?: string; notes?: st
   {
     path: "GET /v1/jobs",
     body: "Live postings, newest first. Every result is still open in the employer's own feed and posted within the last 30 days. Page with cursor= — each response carries page.nextCursor.",
-    params: "q, country, category, company_token, work_mode, source, experience_band, department, location, remote, employment_type, pay_basis, has_stated_pay, max_years, max_age_days, agent_ready_only, exclude_agencies, salary_min, salary_max, include_unstated_pay, posted_after, posted_before, limit (max 100), offset (max 10,000), cursor, include, explain, engine, sort (engine=ranked only)",
+    params: "q, country, category, company_token, work_mode, source, experience_band, department, location, remote, employment_type, pay_basis, has_stated_pay, max_years, max_age_days, agent_ready_only, exclude_agencies, salary_min, salary_max, include_unstated_pay, include_long_open (with company_token), posted_after, posted_before, limit (max 100), offset (max 10,000), cursor, include, explain, engine, sort (engine=ranked only)",
     notes: [
       "country, category, company_token, work_mode, source and experience_band take a comma list — country=US,GB — capped at 5, 3, 12, 3, 8 and 4 values, the same caps the board applies. Over the cap is a 400, never a silent slice.",
       "A value outside a closed set (an unknown source, category, work mode or experience band) is a 400 naming the valid values. It is never an empty page, which would read as a statement about the market in answer to a typo.",
