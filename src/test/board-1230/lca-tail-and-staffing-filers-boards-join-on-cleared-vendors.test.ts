@@ -1,14 +1,15 @@
 // @vitest-environment node
 /**
- * THE REST OF THE H-1B LCA / PERM FILERS' OWN BOARDS JOIN ON CLEARED VENDORS (job-board 2026-09-09.133, layoff-filings
- * 2026-12-30.8; src/test/fixtures/board-1230-free-jobs-search-r12.json).
+ * THE REST OF THE H-1B LCA / PERM FILERS' OWN BOARDS JOIN ON CLEARED VENDORS (job-board 2026-09-09.137, layoff-filings
+ * 2027-01-01.2; src/test/fixtures/board-1230-free-jobs-search-r12.json). First built as .133 / 2026-12-30.8 on r11's
+ * first tip; re-stamped on top of .135 (the size fix) and .136 (r11), in .135's \v form.
  *
  * Owner, 2026-12-30: add every board readable without permission, "I want jobs added assume you have space"; 12-31:
  * seekers' searches must return plenty of listings. Round 5 scanned 27,700 of the Department of Labor's H-1B LCA and
  * PERM filers (public domain) and left two tranches: 16,732 single-filing employers and 9,403 staffing-signal filers.
  * Free jobs search round 12 scanned both (each filer's own site, at its filing's contact-email domain), read every
  * cleared-vendor board they named once on its vendor's public list, and ships 204:
- *  - appended after .128's last (Verto Education), in the fixture's order, packed in .126's raw-separator form; the
+ *  - appended after .128's last (Verto Education), in the fixture's order, packed in .135's \v form (first written raw, respelled by scripts/catalogue-respell.mjs); the
  *    seven firms that place staff with clients last as object rows with the agency label;
  *  - the staffing-signal list is a signal, not a label: consultancies and engineering firms that hire their own staff
  *    carry no agency label;
@@ -38,7 +39,10 @@ type Fx = {
   build: string; readOn: string;
   base: { catalogSize: number; appendedAfter: string };
   catalogue: { before: number; appended: number; after: number };
-  bytes: { sourcesBefore: number; sourcesAfter: number; uploadBefore: number; uploadAfter: number; trigger: number };
+  bytes: {
+    sourcesBefore: number; sourcesAfter: number; uploadBefore: number; uploadAfter: number; trigger: number;
+    escapedUploadBefore?: number; escapedUploadAfter?: number; escapedTrigger?: number; note?: string;
+  };
   requests: Record<string, number>;
   discovery: { employersScanned: number; employerSiteRequests: number };
   repointed: unknown[];
@@ -84,16 +88,16 @@ describe(".133 is .128 with the fixture's appends and nothing else", () => {
     expect(JOB_SOURCES.length).toBe(DUMP_133.boards);
     expect(sha(JSON.stringify(JOB_SOURCES))).toBe(DUMP_133.sha256);
     const vd = readFileSync(resolve(ROOT, "scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1231r12.sh"), "utf8");
-    expect(vd).toContain(`VDFJ12_DIGEST_133=${DUMP_133.sha256.slice(0, 16)}`);
+    expect(vd).toContain(`VDFJ12_DIGEST=${DUMP_133.sha256.slice(0, 16)}`);
     expect(vd).toContain("board-1230-free-jobs-search-r12.json");
   });
 
   it("the sizes add up, the catalogue grows, and no key is carried twice", () => {
-    expect(FX.build).toBe("2026-09-09.133");
+    expect(FX.build).toBe("2026-09-09.137");
     const built = /const BUILD_VERSION = "([^"]+)"/.exec(INDEX)?.[1] ?? "";
     expect(built.startsWith("2026-09-09.") && seq(built) >= seq(FX.build), built).toBe(true);
     const layoff = /export const BUILD_VERSION = "([^"]+)"/.exec(LAYOFF_INDEX)?.[1] ?? "";
-    expect(layoff.startsWith("2026-12-30.") && seq(layoff) >= 8, `layoff-filings ships the copy as ${layoff}`).toBe(true);
+    expect(layoff.startsWith("2027-01-01.") && seq(layoff) >= 2, `layoff-filings ships the copy as ${layoff}`).toBe(true);
     expect(JOB_SOURCES.length).toBe(FX.catalogue.after);
     expect(FX.catalogue.before).toBe(FX.base.catalogSize);
     expect(FX.catalogue.before + FX.catalogue.appended).toBe(FX.catalogue.after);
@@ -116,7 +120,7 @@ describe(".133 is .128 with the fixture's appends and nothing else", () => {
     expect(FX.discovery.employersScanned).toBe(26_135);
   });
 
-  it("the bytes: about 30 a board, recorded before and after, and the upload stays under the trigger", () => {
+  it("the bytes: about 35 a board, recorded before and after, and the upload stays under both triggers", () => {
     const now = statSync(resolve(ROOT, "supabase/functions/job-board/sources.ts")).size;
     expect(now, "sources.ts is at least the size the fixture recorded").toBeGreaterThanOrEqual(FX.bytes.sourcesAfter);
     const grew = FX.bytes.sourcesAfter - FX.bytes.sourcesBefore;
@@ -124,7 +128,10 @@ describe(".133 is .128 with the fixture's appends and nothing else", () => {
     expect(grew / FX.appended.length, "a packed board costs name + token + 4 bytes").toBeLessThan(40);
     expect(FX.bytes.uploadAfter - FX.bytes.uploadBefore, "nothing but sources.ts grew in job-board/** + _shared/**").toBe(grew);
     expect(FX.bytes.uploadAfter).toBeLessThan(FX.bytes.trigger);
-    expect(FX.bytes.trigger).toBe(4_440_000);
+    // .135's guard (scripts/job-board-upload-size.mjs): the raw trigger, and the escaped one Lovable's refusal of .130 set.
+    expect(FX.bytes.trigger).toBe(4_342_339);
+    expect(FX.bytes.escapedUploadAfter!).toBeLessThan(FX.bytes.escapedTrigger!);
+    expect(FX.bytes.escapedTrigger).toBe(4_699_143);
   });
 });
 

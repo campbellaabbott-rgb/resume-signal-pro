@@ -42,7 +42,7 @@ import { clickAttrs } from "./RoleLinks";
 /** A rail's heading; each a literal key, so the shard test sees every one called. */
 export function railTitle(t: TFunction, def: RailDef): string {
   switch (def.id) {
-    case "startups": return t("companyProfile.directory.railStartupsTitle", "Startups hiring");
+    case "startups": return t("companyProfile.directory.railStartupsTitle", "Tech companies hiring");
     case "big": return t("companyProfile.directory.railBigTitle", "Big employers hiring");
     case "ai": return t("companyProfile.directory.railAiTitle", "AI companies");
     case "bigtech": return t("companyProfile.directory.railBigTechTitle", "Big names in tech");
@@ -60,7 +60,7 @@ export function railRule(t: TFunction, def: RailDef, lang: string): string {
   const n = (x: number) => fmtCount(x, { lng: lang });
   switch (def.id) {
     case "startups":
-      return t("companyProfile.directory.railStartupsRule", "Companies from our well-known list that are privately held, venture-backed, founded in {{year}} or later and not part of another company, marked by hand (checked {{date}}). In our list's order; a way to browse, not a ranking.", {
+      return t("companyProfile.directory.railStartupsRule", "Newer tech companies from our well-known list: privately held, venture-backed, founded in {{year}} or later and not part of another company, marked by hand (checked {{date}}). In our list's order; a way to browse, not a ranking.", {
         // The year is a year, not a count: no thousands separator.
         year: String(STARTUP_FOUNDED_FROM), date: fmtDate(STARTUP_CHECKED, { lng: lang }),
       });
@@ -236,7 +236,8 @@ function RailTile({ member, rail, lang, featured }: { member: RailMember; rail: 
       className={`relative flex w-60 shrink-0 snap-start flex-col rounded-xl border bg-card p-4 transition-colors hover:border-border-strong focus-within:border-primary ${featured ? "border-primary/30" : "border-border"}`}
       data-rail-tile={row.token}
     >
-      <div className="flex min-w-0 items-center gap-3">
+      {/* Two lines tall whatever the name (round 11), so every tile's figure sits at one height. */}
+      <div className="flex min-h-11 min-w-0 items-center gap-3">
         <CompanyLogo name={row.name} tokens={row.scope} size="sm" />
         <p className="line-clamp-2 min-w-0 break-words text-base font-semibold leading-snug text-foreground" title={row.name} data-rail-name="">{row.name}</p>
       </div>

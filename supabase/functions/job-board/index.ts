@@ -160,7 +160,7 @@ const json = (body: unknown, status = 200) =>
 // a-stripper-that-loses-real-code-passes-every-guard-that-reads-it.test.ts.
 const SITEMAP_DAYS = 30;
 // Rationale: docs/job-board-index-notes.md#n002
-const BUILD_VERSION = "2026-09-09.133"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
+const BUILD_VERSION = "2026-09-09.137"; // per-version deploy notes: docs/job-board-deploy-notes.md (kept out of the bundle; see the 4.5MB cap note there)
 // Rationale: docs/job-board-index-notes.md#n003
 
 // Rationale: docs/job-board-index-notes.md#n483
@@ -4109,9 +4109,8 @@ async function runRefresh(client: SupabaseClient, force = false, chainHop = 0, b
         const DERIVED_NOT_EMPLOYER_EDITS = new Set(["region_code", "country"]);
         // Rationale: docs/job-board-index-notes.md#n108
         const VENDOR_FIELD_FIRST_READ = new Set(["personio:salary"]);
-        const OUR_READING_CHANGED = new Set([
-          // Remove after 2026-12-31 (n1602): a greenhouse board's own stated pay replaces our mined reading on its first lap.
-          "greenhouse:salary"]);
+        // Dated "our reading changed" entries (vendor:field), each with its removal date; n1602's greenhouse pay entry left in .135.
+        const OUR_READING_CHANGED = new Set([] as string[]);
         const FIELD_CHANGES_PER_VISIT = 500;
         const VALUE_CAP = 1_000; // salary strings and titles both fit generously
         const changeLog: Array<Record<string, unknown>> = [];

@@ -36,13 +36,13 @@ export type PerkCheckKey = (typeof PERK_CHECK_KEYS)[number];
 export const PERK_LIMIT_KEYS = ["visa_not_offered"] as const;
 export type PerkLimitKey = (typeof PERK_LIMIT_KEYS)[number];
 
-/** Every key that can ever publish. Mirrors CANDIDATE_KEYS in supabase/functions/_shared/perks-extract.ts. */
+/** Every key that can ever publish. Mirrors CANDIDATE_KEYS in supabase/functions/employer-profiles/perks-extract.ts. */
 export const PERK_PUBLISHABLE_KEYS: readonly string[] = [...PERK_CHECK_KEYS, ...PERK_LIMIT_KEYS];
 
 /**
  * The claim threshold: at least minReadable postings we could read in the
  * country, the perk stated in at least minStated of them and in at least
- * minShare of them. Mirrors PERK_THRESHOLDS in _shared/perks-extract.ts, the
+ * minShare of them. Mirrors PERK_THRESHOLDS in employer-profiles/perks-extract.ts, the
  * rollup's CHECK and the reader's re-check in 20261012110000.
  */
 export const PERK_ROW_THRESHOLDS = { minReadable: 5, minStated: 2, minShare: 0.1 } as const;

@@ -88,8 +88,9 @@ describe("a copy of the catalogue drifts the day the catalogue moves", () => {
     const version = /export const BUILD_VERSION = "([^"]+)"/.exec(readFileSync(resolve(FN, "layoff-filings/index.ts"), "utf8"))?.[1];
     // 2026-12-30.6: board .127 (free jobs search R6) appends 356 boards to the copy.
     // 2026-12-30.7: board .128 (free jobs search R7): the copy gains `board` and appends 16 boards.
-    // 2026-12-30.8: board .133 (free jobs search R12) appends 204 boards to the copy.
-    const PINNED = { copyHash: "0cea8d88c0262364", version: "2026-12-30.8" };
+    // 2027-01-01.1: board .135 (room): the copy spells its field separators as the escape \v again; same boards.
+    // 2027-01-01.2: board .137 (free jobs search R12; was 2026-12-30.8 on .133) appends 204 boards to the copy in the \v form.
+    const PINNED = { copyHash: "63b5f304d259348a", version: "2027-01-01.2" };
     expect(
       { copyHash, version },
       copyHash !== PINNED.copyHash && version === PINNED.version
@@ -128,8 +129,9 @@ describe("a copy of the catalogue drifts the day the catalogue moves", () => {
     expect(files.length, "the walk found the function's files").toBeGreaterThan(10);
     // 2026-12-30.6: board .127 (free jobs search R6): the catalogue copy and index.ts's BUILD_VERSION note.
     // 2026-12-30.7: board .128 (free jobs search R7): the catalogue copy and index.ts's BUILD_VERSION note.
-    // 2026-12-30.8: board .133 (free jobs search R12): the catalogue copy and index.ts's BUILD_VERSION note.
-    const PINNED = { folderHash: "2b44f6242c1d2c72", version: "2026-12-30.8" };
+    // 2027-01-01.1: board .135 (room): the catalogue copy and index.ts's BUILD_VERSION note.
+    // 2027-01-01.2: board .137 (free jobs search R12): the catalogue copy and index.ts's BUILD_VERSION note.
+    const PINNED = { folderHash: "99b9ef4198d2bb8b", version: "2027-01-01.2" };
     expect(
       { folderHash, version },
       folderHash !== PINNED.folderHash && version === PINNED.version

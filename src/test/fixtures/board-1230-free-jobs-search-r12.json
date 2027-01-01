@@ -1,11 +1,12 @@
 {
- "build": "2026-09-09.133",
+ "build": "2026-09-09.137",
  "readOn": "2027-01-01",
  "base": {
   "ref": "feat/1231-free-jobs-search-r11",
-  "commit": "f948de2f5",
+  "commit": "4b2475123",
   "catalogSize": 45195,
-  "appendedAfter": "bamboohr:verto-bamboohr"
+  "appendedAfter": "bamboohr:verto-bamboohr",
+  "note": "First built as .133 on r11 f948de2f5 (raw separators); re-stamped .137 on r11 4b2475123, which carries .135's \\v respelling (scripts/catalogue-respell.mjs). The 204 boards and their order are unchanged."
  },
  "why": "Owner, 2026-12-30: add every board readable without permission (\"I want jobs added assume you have space\"); 12-31: searches must return plenty of listings. Free jobs search round 12 (~/.config/resumebooster/free-jobs-search-1230/round12/round12.md) worked the rest of round 5's US Department of Labor H-1B LCA (FY2024-FY2025) and PERM disclosure filers (US public domain): the 16,732 single-filing employers round 5 did not scan and the 9,403 staffing-signal filers. Each filer's own site (at the domain of its filing's point-of-contact email; robots first, homepage, at most one careers page) named its board on a cleared vendor; each board was then read once live on its vendor's public list (one reader per vendor host, 3 s apart, no 429 or challenge), gated (dark, no real roles, same-day share, stale, same employer carried) and 204 are appended after Verto Education, the seven staffing firms last with the agency label.",
  "requests": {
@@ -48,11 +49,15 @@
   "after": 45399
  },
  "bytes": {
-  "sourcesBefore": 1769076,
-  "sourcesAfter": 1775848,
-  "uploadBefore": 4328487,
-  "uploadAfter": 4335259,
-  "trigger": 4440000
+  "sourcesBefore": 1858346,
+  "sourcesAfter": 1865512,
+  "uploadBefore": 4261789,
+  "uploadAfter": 4268955,
+  "trigger": 4342339,
+  "escapedUploadBefore": 4480304,
+  "escapedUploadAfter": 4488111,
+  "escapedTrigger": 4699143,
+  "note": "scripts/job-board-upload-size.mjs on r11 4b2475123 and on this branch after the merge (raw and escaped tallies of job-board/** + _shared/**). At .133 (raw separators, before .135) the raw figures were sources 1,769,076 -> 1,775,848 and upload 4,328,487 -> 4,335,259."
  },
  "repointed": [],
  "retiredTwinKeysAdded": [],

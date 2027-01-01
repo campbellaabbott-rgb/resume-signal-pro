@@ -6,9 +6,9 @@
 # FAILs FJ12-2..FJ12-3 as unjudgeable).
 #
 # THE CLAIMS, one line each:
-#   FJ12-0  job-board serves 2026-09-09.133 or later. Until it does, every line below prints INFO and no further call
-#           is made;
-#   FJ12-1  its catalogue holds at least the boards .133 shipped (45,399) and the orphan prune is not blocked;
+#   FJ12-0  job-board serves 2026-09-09.137 or later (first stamped .133, re-stamped on top of .135 and .136). Until
+#           it does, every line below prints INFO and no further call is made;
+#   FJ12-1  its catalogue holds at least the boards .137 ships (45,399) and the orphan prune is not blocked;
 #   FJ12-x  VDFJ12_DEPLOYED_AT (the paste time, ISO) is set: without it the 48 h deadline below cannot fire;
 #   FJ12-2  per added board (204), by its own vendor: the open rows served are about what the vendor itself had in the
 #           30-day window at the fixture's read (within 3 or 35%), each under the fixture's name. JazzHR and BambooHR
@@ -18,11 +18,11 @@
 #   FJ12-3  every served row of those boards carries an https apply link on its vendor's own host (Greenhouse's EU
 #           host included: NcodiN is an eu~ board), or on a host the fixture's read saw for that board, never a
 #           sandbox or staging host;
-#   FJ12-4  on .133 exactly, status's catalogDigest (sha256 of JSON.stringify(JOB_SOURCES), 16 hex) is .133's: the
+#   FJ12-4  on .137 exactly, status's catalogDigest (sha256 of JSON.stringify(JOB_SOURCES), 16 hex) is .137's: the
 #           deployed bundle decodes the 45,399 boards byte for byte (a later build may move the catalogue: INFO);
-#   FJ12-5  layoff-filings serves 2026-12-30.8 or later (the copy with the same 204 appends); older is INFO until the
+#   FJ12-5  layoff-filings serves 2027-01-01.2 or later (the copy with the same 204 appends); older is INFO until the
 #           owner deploys it.
-# .133 repoints nothing, so there is no old-twin line.
+# .137 repoints nothing, so there is no old-twin line.
 #
 # READ-ONLY. Two OPTIONS preflights, two status reads, one list read per board (204). No refresh, no write; every
 # job-board call sends x-rb-budget: probe.
@@ -31,9 +31,9 @@ echo "== 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzz. 2027-01-01: free jobs search R12, the 
 VDFJ12_FX="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/src/test/fixtures/board-1230-free-jobs-search-r12.json"
 VDFJ12_BUILD=$(curl -s -m 30 -D - -o /dev/null -X OPTIONS "$B/functions/v1/job-board" -H "x-rb-budget: probe" -H "apikey: $K" \
   -H "Origin: https://resumebooster.work" -H "Access-Control-Request-Method: POST" | tr -d '\r' | grep -i '^x-fn-build:' | head -1 | sed -E 's/^[^:]+: *//; s/[[:space:]]+//g')
-if ! build_ge job-board "${VDFJ12_BUILD:-none}" 2026-09-09 133; then
-  echo "INFO  FJ12-0 job-board ${VDFJ12_BUILD:-none}: this lane needs job-board.2026-09-09.133 or later"
-  echo "INFO  FJ12-1..FJ12-4 wait for job-board.2026-09-09.133 (no list call is made before it)"
+if ! build_ge job-board "${VDFJ12_BUILD:-none}" 2026-09-09 137; then
+  echo "INFO  FJ12-0 job-board ${VDFJ12_BUILD:-none}: this lane needs job-board.2026-09-09.137 or later"
+  echo "INFO  FJ12-1..FJ12-4 wait for job-board.2026-09-09.137 (no list call is made before it)"
 elif [ ! -f "$VDFJ12_FX" ]; then
   echo "PASS  FJ12-0 job-board $VDFJ12_BUILD: this lane is serving"
   echo "FAIL  FJ12-2..FJ12-3 unjudgeable: $VDFJ12_FX is not in this checkout"
@@ -56,7 +56,7 @@ const dep=Date.parse(E.VDFJ12_DEPLOYED_AT||"");const due=Number.isFinite(dep)&&n
 if(!Number.isFinite(dep))out("FAIL","FJ12-x VDFJ12_DEPLOYED_AT is unset: FJ12-2 can only print INFO without it; set it to the paste time (ISO) and run again");
 const st=rd("/tmp/vd_fj12_status.json");
 if(!st||typeof st.catalogSize!=="number")out("FAIL","FJ12-1 status unreadable: "+JSON.stringify(st).slice(0,160));
-else out(st.catalogSize>=F.catalogue.after&&st.orphanPruneBlocked!==true?"PASS":"FAIL","FJ12-1 catalogSize "+st.catalogSize+" (at least "+F.catalogue.after+", the catalogue .133 shipped), orphanPruneBlocked "+st.orphanPruneBlocked);
+else out(st.catalogSize>=F.catalogue.after&&st.orphanPruneBlocked!==true?"PASS":"FAIL","FJ12-1 catalogSize "+st.catalogSize+" (at least "+F.catalogue.after+", the catalogue .137 ships), orphanPruneBlocked "+st.orphanPruneBlocked);
 const SERVE=words(E.VDFJ12_SERVE);const want=new Map();
 for(const a of F.appended)want.set(a.key,a);for(const r of F.repointed)want.set(r.to,r);
 let badApply=[],checked=0,passN=0,quiet=0;
@@ -81,21 +81,23 @@ if(!checked)out("INFO","FJ12-3 no served row of the new or moved boards to check
 else out(badApply.length?"FAIL":"PASS","FJ12-3 "+(checked-badApply.length)+" of "+checked+" apply links are https on their vendor\x27s host or a host the read saw for their board"+(badApply.length?"; e.g. "+badApply.slice(0,3).join(" | "):""));
 ' "$VDFJ12_FX"
 fi
-VDFJ12_DIGEST_133=fe531881af3a053a
-if build_ge job-board "${VDFJ12_BUILD:-none}" 2026-09-09 133; then
+# sha256 of JSON.stringify(JOB_SOURCES) on .137, recomputed after the respell: the same boards decode to the same string,
+# so it equals .133's (fe531881...9f98f97).
+VDFJ12_DIGEST=fe531881af3a053a
+if build_ge job-board "${VDFJ12_BUILD:-none}" 2026-09-09 137; then
   rm -f /tmp/vd_fj12_digest.json
   J '{"action":"status"}' > /tmp/vd_fj12_digest.json
-  VDFJ12_DIGEST_133=$VDFJ12_DIGEST_133 node -e '
+  VDFJ12_DIGEST=$VDFJ12_DIGEST node -e '
 const fs=require("fs");const out=(s,m)=>console.log(s+"  "+m);let st=null;try{st=JSON.parse(fs.readFileSync("/tmp/vd_fj12_digest.json","utf8"))}catch{}
-const want=process.env.VDFJ12_DIGEST_133;
+const want=process.env.VDFJ12_DIGEST;
 if(!st||typeof st.version!=="string")out("FAIL","FJ12-4 status unreadable, so the catalogue digest cannot be read");
-else if(!/^2026-09-09\.(13[3-9]|1[4-9][0-9]|[2-9][0-9]{2}|[0-9]{4,})$/.test(st.version))out("INFO","FJ12-4 this status read was answered by "+st.version+" (an isolate still on the old build): run again");
-else if(st.version!=="2026-09-09.133")out("INFO","FJ12-4 catalogDigest "+JSON.stringify(st.catalogDigest??null)+": a build after .133 may move the catalogue, so the digest is not judged here");
-else out(st.catalogDigest===want?"PASS":"FAIL","FJ12-4 catalogDigest "+JSON.stringify(st.catalogDigest??null)+(st.catalogDigest===want?" is .133\x27s: the bundle decodes the same 45,399 boards":" is not .133\x27s "+want+": the deployed bundle decoded a different catalogue (or status degraded)"));
+else if(!/^2026-09-09\.(13[7-9]|1[4-9][0-9]|[2-9][0-9]{2}|[0-9]{4,})$/.test(st.version))out("INFO","FJ12-4 this status read was answered by "+st.version+" (an isolate still on the old build): run again");
+else if(st.version!=="2026-09-09.137")out("INFO","FJ12-4 catalogDigest "+JSON.stringify(st.catalogDigest??null)+": a build after .137 may move the catalogue, so the digest is not judged here");
+else out(st.catalogDigest===want?"PASS":"FAIL","FJ12-4 catalogDigest "+JSON.stringify(st.catalogDigest??null)+(st.catalogDigest===want?" is .137\x27s: the bundle decodes the same 45,399 boards":" is not .137\x27s "+want+": the deployed bundle decoded a different catalogue (or status degraded)"));
 '
 else
-  echo "INFO  FJ12-4 waits for job-board.2026-09-09.133 (no status call is made before it)"
+  echo "INFO  FJ12-4 waits for job-board.2026-09-09.137 (no status call is made before it)"
 fi
 VDFJ12_LF=$(curl -s -m 30 -D - -o /dev/null -X OPTIONS "$B/functions/v1/layoff-filings" -H "apikey: $K" -H "Authorization: Bearer $K" | tr -d '\r' | grep -i '^x-fn-build:' | head -1 | sed -E 's/^[^:]+: *//; s/[[:space:]]+//g')
-if build_ge layoff-filings "${VDFJ12_LF:-none}" 2026-12-30 8; then echo "PASS  FJ12-5 layoff-filings $VDFJ12_LF: the catalogue copy carries .133's appends (2026-12-30.8 or later)"
-else echo "INFO  FJ12-5 layoff-filings ${VDFJ12_LF:-none}: the copy with .133's appends ships as layoff-filings.2026-12-30.8"; fi
+if build_ge layoff-filings "${VDFJ12_LF:-none}" 2027-01-01 2; then echo "PASS  FJ12-5 layoff-filings $VDFJ12_LF: the catalogue copy carries .137's appends (2027-01-01.2 or later)"
+else echo "INFO  FJ12-5 layoff-filings ${VDFJ12_LF:-none}: the copy with .137's appends ships as layoff-filings.2027-01-01.2"; fi

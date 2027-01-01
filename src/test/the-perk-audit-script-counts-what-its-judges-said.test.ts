@@ -25,7 +25,7 @@ import { resolve } from "node:path";
 import {
   CANDIDATE_KEYS, DRAW_MAX_AGE_DAYS, LAUNCH_ROWS, OWNER_CHECKS_PER_KEY, keyState, passesLaunch, planRecord, reauditKeys, reviewRow, rowVerdict, tally,
 } from "../../scripts/perk-audit.mjs";
-import { CANDIDATE_KEYS as EXTRACTOR_CANDIDATES } from "../../supabase/functions/_shared/perks-extract";
+import { CANDIDATE_KEYS as EXTRACTOR_CANDIDATES } from "../../supabase/functions/employer-profiles/perks-extract";
 
 type Row = { perk: string; judges?: Array<{ by?: string; correct: boolean }>; owner?: boolean | null; verdict?: boolean };
 const judged = (perk: string, right: boolean, owner?: boolean): Row =>

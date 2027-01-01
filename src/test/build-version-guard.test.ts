@@ -346,8 +346,13 @@ const PINNED = {
   // (c30d951302ced3b2 was .125's sourcesHash), the proof no board moved.
   // 2026-09-09.127: 356 boards appended in that form (free jobs search R6; 4211cc34c797066e was .126's sourcesHash).
   // 2026-09-09.128: JobSource gains `board` and 16 boards are appended (free jobs search R7; 654a550bb68b43fd was .127's).
-  // 2026-09-09.133: 204 boards appended in the packed form (free jobs search R12; 07bde8138d93e80d was .128-.132's).
-  sourcesHash: "7739770e27282aa1",
+  // 2026-09-09.135: FORM ONLY again. Every field separator is the escape \v, record line breaks stay raw
+  // (scripts/catalogue-respell.mjs): Lovable refused .130's upload, whose raw U+000B separators cost its escaped
+  // measure six bytes each (scripts/job-board-upload-size.mjs). catalogSize and catalogHash UNCHANGED from .128's
+  // (07bde8138d93e80d was .128/.130's sourcesHash), the proof no board moved.
+  // 2026-09-09.137: 204 boards appended in .135's \v form (free jobs search R12, was .133 on .128; cd95720188de24a5
+  // was .135/.136's sourcesHash).
+  sourcesHash: "9091273c791dffa3",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -1730,12 +1735,17 @@ const PINNED = {
   // 2026-09-09.130 (free jobs search R9-A, feat/1231-free-jobs-search-r9): Recruitee's career-site path (recruitee-page.ts),
   // the keyless API kept until 2027-02-03 or its first 401/410. sources.ts and the catalog unchanged. .129 is held by the
   // full-debug D1 patch (fix/1231-debug-d1-search); whichever lands second takes the next free number.
-  // 2026-09-09.132 (free jobs search R11, feat/1231-free-jobs-search-r11): the application-questions action reads a
+  // 2026-09-09.135 (fix/0101-job-board-size): Lovable refused .130 as too large (roadmap.md, ef0e22f50), so .130 never
+  // deployed; .131-.134 are held (.131 parked JOIN, .132 free jobs R11, .133 R12, .134 window-90 W2). This build drops
+  // n1602's dated greenhouse pay entry from OUR_READING_CHANGED (its window closed 2026-12-31) and frees upload room.
+  // First commit: sources.ts and the catalog unchanged. Second: sources.ts respelled (\v field separators, sourcesHash
+  // above, catalogHash and catalogSize held) and eleven single-user files leave _shared for their function's folder.
+  // 2026-09-09.136 (free jobs search R11, feat/1231-free-jobs-search-r11): the application-questions action reads a
   // Recruitee offer's own page first (_shared/recruitee-offer.ts). sources.ts and the catalog unchanged. .131 is the
-  // parked JOIN reader (feat/1231-free-jobs-search-r10).
-  // 2026-09-09.133 (free jobs search R12, feat/1231-free-jobs-search-r12): catalogue only (sources.ts CHANGED,
-  // catalogSize 45,399, above); index.ts changes only this constant.
-  buildVersion: "2026-09-09.133",
+  // parked JOIN reader (feat/1231-free-jobs-search-r10). Was .132; re-stamped .136 on top of .135.
+  // 2026-09-09.137 (free jobs search R12, feat/1231-free-jobs-search-r12; was .133 before .135): catalogue only
+  // (sources.ts CHANGED, catalogSize 45,399, above); index.ts changes only this constant.
+  buildVersion: "2026-09-09.137",
 };
 
 /**

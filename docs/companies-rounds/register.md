@@ -239,3 +239,53 @@ Review (one independent reviewer, given the diff of 994893cb2 only). No HIGH. Fi
   cover a collided well-known tile in the fact rails; the pure rule test covers collided rows.
 - Final runs: the whole companies-insights-1227 directory (13 files / 439 tests) and 12 related
   guards (198 tests). All pass.
+
+## Round 11 (2026-12-31, feat/1231-companies-r11): tech companies, compare, follow
+
+Owner 2026-12-31: "the startups are actually big companies so lets say tech companies instead of
+startups", "do 20 more rounds", "including upgrading the UI/UX in each round", and on the board's
+ticker "say postings were taken down to maintain freshness".
+
+What changed.
+- The startup rail is titled "Tech companies hiring" in nine languages. Its rule now opens "Newer
+  tech companies from our well-known list" and keeps the real selection: privately held,
+  venture-backed, founded 2010 or later, not part of another company, marked by hand.
+- jobsPage.takedownsLast24h, in nine languages: the postings were taken down by their employers in
+  the last 24 hours, and the board cleared them to stay fresh. The Jobs.tsx English fallback is held
+  by PR #207 and waits as a patch.
+- Compare (compare-model.ts, CompareTray.tsx). A toggle on each tile and card. A bar at the foot of
+  the screen names up to three companies. A table has one column per company and one row per fact
+  the page already read. Every cell prints its own basis and its own reader's time under it. A cell
+  without a time prints nothing. The tiles' gates hold. A row no company fills is dropped. A blank
+  cell is empty. A fourth company is refused and the page says why.
+- Follow (FollowCompany.tsx, src/lib/follow-company.ts). Signed in, it saves the company page's own
+  watch: a saved search {company, companies?} with the daily digest. It is never a second watch over
+  boards a mailing watch already covers. A silent legacy watch is switched on instead. A name clash
+  widens the held watch. Signed out, it opens the no-account email alert, set to the employer's
+  boards (surface "companies"). There is no Follow for a collided board.
+- UI/UX. Tile lines that carry a figure wrap instead of being cut mid-figure. The places line keeps
+  two lines with an ellipsis. Stat labels take two lines. The counted time sits under the figure it
+  dates. The tile foot holds the roles link and two icon actions. Rail tiles keep their figures
+  level. On a phone the tray sits above the help button, and between sm and lg it keeps room for it.
+
+Review (one independent reviewer, given the diff only). No HIGH. MEDIUM M1, M4, M5, M6 and M7 were
+fixed. M2 and M3 need Jobs.tsx, which PR #207 holds, and wait as
+companies-1231/r11/jobs-follow-dedup.patch:
+- M2: the company page's Watch should check for a /companies watch saved under another name.
+- M3: its no-account alert should send the employer's whole scope.
+
+Until then, a reader who follows an employer here and then watches or alerts it on its company page
+can be mailed twice. This happens only for an employer whose names differ between the two pages, or
+one with several boards.
+
+LOW fixed: L3 ("Hires most for" became "Most often posts for") and L4 (a status region and a
+refusal message).
+
+LOW left:
+- L1: a tile count with no time of its own borrows the list's time, as the tiles already do.
+- L2: a company whose facts are still loading shows blank cells.
+- L5: "tech" is the owner's framing, not one of the hand-marked criteria. Monzo, Stripe, Plaid,
+  Ramp and Gusto are fintech; Anduril is defence tech.
+- L6: the takedown line says "taken down by their employers". For lap-detected rows, that is when
+  we saw the posting gone.
+- L7: there is one closed dialog per tile when signed out.
