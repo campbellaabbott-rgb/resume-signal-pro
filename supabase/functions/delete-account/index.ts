@@ -46,6 +46,7 @@ import { classifyPlans, plansOfAccount, type BillingStripe } from "../_shared/ac
 import { accountProvenEmail } from "../_shared/account-proof.ts";
 import type { MailboxEnv } from "../_shared/mailbox-proof.ts";
 import { requireWebsiteSession } from "../_shared/website-session.ts";
+import { anonymiseSelfPosting } from "./self-post-anonymise.ts";
 
 // Provable from outside without deleting anything: every response, the CORS
 // preflight included, carries this in x-fn-build. It imports
@@ -55,7 +56,8 @@ import { requireWebsiteSession } from "../_shared/website-session.ts";
 // plan accepted, keys and lists erased, a website session only.
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, payments lane, S14X-076): every checkout the account started in the last day is expired before the account goes.
-const FN_BUILD = "delete-account.2026-11-12.1";
+// 2026-12-31.1 (self-post R2): the account's self-posting rows are anonymised, never deleted (step 6, self-post-anonymise.ts): its live posts close, its claims and reports lose their addresses, its revisions are redacted once.
+const FN_BUILD = "delete-account.2026-12-31.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -201,6 +203,20 @@ Deno.serve(async (req) => {
       return json({
         error: "We couldn't revoke your API keys and remove your mailing-list entries, so the account was not deleted. Please try again in a minute.",
         code: "keys_not_revoked",
+        agentStopped: true,
+        cvRemoved: true,
+        ...sofar(),
+      }, 503);
+    }
+
+    // 6. Self-posting (self-post R2): posts close, addresses go, revisions are redacted once. Never deleted:
+    //    the audit trail is kept (R1's triggers refuse a DELETE). A failure stops the delete.
+    const anon = await anonymiseSelfPosting(admin, user.id);
+    if (!anon.ok) {
+      console.error("[DELETE-ACCOUNT] Self-post anonymise:", String(anon.error ?? "").slice(0, 160));
+      return json({
+        error: "We couldn't close your job posts and remove your work addresses, so the account was not deleted. Please try again in a minute.",
+        code: "posts_not_anonymised",
         agentStopped: true,
         cvRemoved: true,
         ...sofar(),

@@ -103,6 +103,14 @@ const PRIVATE_ROUTES = [
   // The unsubscribe page: opened only from the link in one of our mails
   // (#list=...&token=...), noindex, nothing to bake for a crawler.
   "/email/unsubscribe",
+  // Self-posting (2026-12-31, R5). The poster's dashboard and editor are
+  // signed-in only and always noindex: a poster's own posts, nothing to bake.
+  "/employer", "/employer/post",
+  // The explainer is noindex while SELF_POST_OPEN (src/config/self-post.ts) is
+  // false: baking it now would submit a "Posting opens soon" page to the
+  // sitemap. Flip day writes its prerender entry and it leaves this list, as
+  // /job-alerts.
+  "/post-a-job",
 ];
 /** Route families whose every member is private (dev tooling, admin, affiliate redirects). */
 const PRIVATE_PREFIXES = ["/dev/", "/admin/", "/r/"];

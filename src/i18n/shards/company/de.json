@@ -381,7 +381,13 @@
     "similar": {
       "openRolesAsOf_one": "{{n}} offene Stelle · Stand {{date}}",
       "openRolesAsOf_other": "{{n}} offene Stellen · Stand {{date}}",
-      "title": "Stellen auch in {{field}} (beliebiges Land)"
+      "title": "Stellen auch in {{field}} (beliebiges Land)",
+      "fieldLink": "Alle Stellen in {{field}} ansehen",
+      "sectorTitle": "Ähnliche Arbeitgeber in {{sector}}",
+      "sectorBasis": "Ähnlich heißt hier: bekannte Arbeitgeber, die wir wie diesen unter {{sector}} führen, danach geordnet, wie genau die Bereiche ihrer neuesten offenen Stellen denen dieses Arbeitgebers entsprechen.",
+      "sectorBasisOn": "Ähnlich heißt hier: bekannte Arbeitgeber, die wir wie diesen unter {{sector}} führen, danach geordnet, wie genau die Bereiche ihrer neuesten offenen Stellen denen dieses Arbeitgebers entsprechen (gelesen am {{date}}).",
+      "fieldBasis": "Ähnlich heißt hier: die Arbeitgeber mit den meisten offenen Stellen in {{field}}, dem größten Bereich dieses Arbeitgebers, jeweils aus dem eigenen Bewerbungssystem gelesen.",
+      "sectorLink": "Alle bekannten Arbeitgeber in {{sector}} ansehen"
     },
     "subtitle": "Live-Jobs direkt aus dem eigenen Bewerbungssystem von {{company}}.",
     "subtitleGeneric": "Live-Jobs direkt aus dem eigenen Bewerbungssystem dieses Jobboards.",

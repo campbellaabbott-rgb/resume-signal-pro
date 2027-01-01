@@ -9,7 +9,7 @@
  */
 import { Helmet } from "react-helmet-async";
 
-export const OWNER_ROUTES = ["/analytics", "/errors", "/health-check", "/scan-metrics", "/admin/claims", "/admin/analytics"] as const;
+export const OWNER_ROUTES = ["/analytics", "/errors", "/health-check", "/scan-metrics", "/admin/claims", "/admin/self-posts", "/admin/analytics"] as const;
 
 export function OwnerOnly({ children }: { children: React.ReactNode }) {
   return (

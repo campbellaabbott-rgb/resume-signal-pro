@@ -402,3 +402,59 @@ row, fixed), 6 LOW: L2 (spoken word de/nl/tl), L4 (group logo), L7 (focus return
 patch; L5 (initials then logo on first view: the box does not move) and L6 (group "newest" wording,
 same as the Pay section's) left.
 No new route: no ROUTE_EVENTS / analytics_landing_path / worker change, no worker redeploy.
+
+## Round 17 (2027-01-01, feat/0101-companies-r17, on origin/main after r16 merged)
+
+Plan 11-20: SEO (company pages linking each other) + the company page's similar employers.
+- The company page drew the same six "Also hiring in <field> (any country)" employers twice: in the
+  desktop rail (or after page one on a phone) and again full width at the foot. The foot now draws
+  them only where the lander shows none (similarFootPlacement): a desktop with a posting open (the
+  posting takes the rail's place), or a phone with no results list (a filter matching nothing, an
+  error). Never on an uncarried token, a zero board (its empty state lists them) or while loading.
+- Each row shows the employer's own logo or its tinted initials in one 32 px box (the directory's
+  lazy chunk; a failed chunk leaves the initials). The list ends with "See all <field> jobs"
+  (/jobs/field/<slug>, new key companyProfile.similar.fieldLink, nine shards). Two names side by side
+  on a phone from 420 px.
+- scripts/prerender-company-peers.mjs: the baked company page's list under the same heading and link:
+  the page's neighbours (three above, three below by the field's roles) among the INDEXABLE employer
+  pages naming that field among their largest, at least three. Offline bake: 484 of 486 indexable
+  pages carry it, 484 distinct lists, 0 links to a page outside the sitemap, no noindex page carries
+  it, most inbound links to one page 18. Not fingerprinted (page.tail), so a neighbour's move does
+  not re-date the page. Wiring = companies-1231/r17/company-pages-bake-similar-employers.patch, after
+  feat/0101-indexes-r04 (claim on scripts/prerender-seo.mjs).
+
+Review (one independent reviewer): 0 HIGH, 2 MEDIUM (M1 phone zero-results lost the list, M2 one
+identical bake block per field: both fixed), 8 LOW: L1 L2 L3 L4 L6 fixed/checked; L5 (no committed
+test of the wiring: checked by a one-off offline bake), L7 (Jobs.tsx mount held by a source check),
+L8 (nit) left.
+No new route: no ROUTE_EVENTS / analytics_landing_path / worker change, no worker redeploy.
+
+## Round 18 (2027-01-01, feat/0101-companies-r18, on origin/main after r17 merged)
+
+Plan 11-20: similar employers that a seeker would call similar.
+- Live read (2027-01-01, anon GET): Anthropic's "Also hiring in Engineering & IT" list was Accenture,
+  AECOM, Leidos, Bosch Group, Northrop Grumman, BJAK: the boards with the most roles in its largest
+  field (get_similar_companies).
+- A board on the directory's well-known list now lists the other well-known employers the directory
+  files under the same sector (well-known.ts `category`; no peer list typed), each by its largest
+  board, with at least one dated open role read, ranked by how closely its field mix matches the
+  page's (sum over shared fields of the smaller share, get_company_directory_facts, one read of at
+  most 60 boards), ties and unranked in the list's order; a mix from fewer than 10 roles is listed
+  last with no field; fewer than 3 keeps the field list, as do other boards and a failed or late
+  (6 s) read. src/components/companies/sector-peers.ts, loaded with import(). Anthropic now: ElevenLabs,
+  Databricks, Cohere, OpenAI, Scale AI, Glean.
+- One line says what "similar" means, for both lists (companyProfile.similar.sectorBasis(On) /
+  fieldBasis). Each sector row names its largest field: "Mostly" only over half of the roles read,
+  else "Most often" (the tiles' rule). The list links /companies?sector=<sector>, which opens that
+  sector's rail, scrolls to it once it mounts and drops the parameter.
+- Bake: sectorPeers / sectorPeersHtml in scripts/prerender-company-peers.mjs (indexable employer pages
+  only, the page's field counts); wiring = companies-1231/r18/company-pages-bake-sector-peers.patch,
+  after r17's patch, after feat/0101-indexes-r04.
+- jobsPage.similar.blurb is unused now: companies-1231/r18/main-locales-drop-similar-blurb.patch (main
+  locales held by indexes r04/r05).
+
+Review (one independent reviewer): 1 HIGH (H1 "Mostly" under half), 2 MEDIUM (M1 sector link did not
+scroll, M2 copy said "most fields" for a weighted overlap): all fixed. LOW L1 L2 L3 L4 L6 L7 L8 fixed;
+L5 (the field read still runs on well-known pages, as the fallback) and L9 (no test of the 6 s timeout
+or a failed import()) left.
+No new route (a query parameter on /companies): no ROUTE_EVENTS / analytics_landing_path / worker change.
