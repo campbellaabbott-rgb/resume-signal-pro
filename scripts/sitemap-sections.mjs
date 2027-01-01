@@ -11,9 +11,11 @@
 // changefreq, priority) and files each in exactly one section; each index
 // entry's lastmod is the newest its section holds, and a section with no URL
 // is left out. /sitemap.xml itself is untouched: the sections are an extra
-// view of the same URLs, submitted through /sitemap-index.xml.
+// view of the same URLs, submitted through /sitemap-index.xml. Each section
+// sits at the site root (/sitemap-<name>.xml): a sitemap may list only URLs
+// under its own directory, so /sitemaps/pages.xml could not list "/".
 
-const BOARD = /^\/jobs(?:$|\/(?:field|in|remote|entry-level|part-time|second-chance|no-degree)(?:\/|$))/;
+const BOARD = /^\/jobs(?:\/?$|\/(?:field|in|remote|entry-level|part-time|second-chance|no-degree)(?:\/|$))/;
 
 /** In index order. A path belongs to the first section whose test it passes. */
 export const SITEMAP_SECTIONS = [
@@ -52,9 +54,10 @@ export function splitSitemap(urlsetXml, site) {
   for (const { name } of SITEMAP_SECTIONS) {
     const list = by.get(name);
     if (!list.length) continue;
-    const lastmod = list.map((b) => (b.match(/<lastmod>([^<]+)<\/lastmod>/) ?? [])[1]).filter(Boolean).sort().at(-1) ?? null;
+    // W3C dates of one form (YYYY-MM-DD, as the bake writes) sort as strings.
+    const lastmod = list.map((b) => (b.match(/<lastmod>([^<]+)<\/lastmod>/) ?? [])[1]).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? "")).sort().at(-1) ?? null;
     const xml = `${HEAD}\n  ${list.join("\n  ")}\n</urlset>\n`;
-    sections.push({ name, path: `/sitemaps/${name}.xml`, xml, count: list.length, lastmod });
+    sections.push({ name, path: `/sitemap-${name}.xml`, xml, count: list.length, lastmod });
   }
   const index = [
     '<?xml version="1.0" encoding="UTF-8"?>',

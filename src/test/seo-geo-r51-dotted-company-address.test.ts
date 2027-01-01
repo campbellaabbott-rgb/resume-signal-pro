@@ -38,6 +38,9 @@ describe("which 404 is a dotted address missing its slash", () => {
     expect(dottedSlashTarget("/nope.html")).toBeNull();
     expect(dottedSlashTarget("/wp-config.php")).toBeNull();
     expect(dottedSlashTarget("/jobs/company/a.b/extra")).toBeNull();
+    expect(dottedSlashTarget("/guides/x.md"), "a dotted slug outside the host-name families keeps its 404").toBeNull();
+    expect(dottedSlashTarget("/r/a.png")).toBeNull();
+    expect(dottedSlashTarget("/v1/jobs.json")).toBeNull();
   });
 });
 
@@ -61,6 +64,24 @@ describe("the fetch handler", () => {
     const bot = await call(`${SITE}/jobs/company/jobs.sprouts.com`, { headers: { "user-agent": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)" } });
     const person = await call(`${SITE}/jobs/company/jobs.sprouts.com`, { headers: { "user-agent": "Mozilla/5.0 (Macintosh) Chrome/131" } });
     expect([bot.status, bot.headers.get("location")]).toEqual([person.status, person.headers.get("location")]);
+  });
+
+  it("never loops: a 404 at the slash form passes through", async () => {
+    const r = await call(`${SITE}/jobs/company/careers.akima.com/`);
+    expect(r.status).toBe(404);
+    expect(r.headers.get("location")).toBeNull();
+  });
+
+  it("keeps an encoded segment as it came, so the target is the same page", async () => {
+    const r = await call(`${SITE}/jobs/company/careers.foo.com%2Fus`);
+    expect(r.headers.get("location")).toBe(`${SITE}/jobs/company/careers.foo.com%2Fus/`);
+  });
+
+  it("redirects only the host's bare text/plain 404, never an HTML or JSON one", async () => {
+    const htmlNotFound = () => new Response("<!doctype html><title>x</title>", { status: 404, headers: { "content-type": "text/html" } });
+    expect((await call(`${SITE}/jobs/company/careers.akima.com`, {}, htmlNotFound)).status).toBe(404);
+    const jsonNotFound = () => new Response("{}", { status: 404, headers: { "content-type": "application/json" } });
+    expect((await call(`${SITE}/jobs/company/careers.akima.com`, {}, jsonNotFound)).status).toBe(404);
   });
 
   it("passes every other 404, a POST, and an origin 200 at a dotted address through", async () => {

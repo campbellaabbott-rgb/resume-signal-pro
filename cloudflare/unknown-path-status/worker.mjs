@@ -216,12 +216,16 @@ export const rewriteFallback = (html) => {
  * only the slash form (publicHref), but the slash-less forms were submitted
  * before that fix and Bingbot still asks for them (11-16 404s a day,
  * 2026-12-25..31). Returns the slash form for a path the router has a route
- * for whose last segment carries a dot and that has no trailing slash, else
- * null. The fetch handler answers the origin's 404 there with a 301.
+ * for, under /jobs/company/ or /jobs/posting/, whose last segment carries a
+ * dot and that has no trailing slash, else null. The fetch handler answers
+ * the origin's text/plain 404 there with a 301.
  */
 export const dottedSlashTarget = (pathname) => {
   const p = String(pathname || "");
   if (p.endsWith("/")) return null;
+  // Only the families whose tokens are host names: a dotted slug elsewhere
+  // (/guides/x.md, /r/a.png, /v1/x.json) keeps its clean 404.
+  if (!/^\/jobs\/(?:company|posting)\//i.test(p)) return null;
   const last = p.slice(p.lastIndexOf("/") + 1);
   if (!last.includes(".")) return null;
   return hasRoute(p) ? `${p}/` : null;
@@ -233,7 +237,9 @@ export default {
     const origin = await fetch(request);
     try {
       if (request.method !== "GET" && request.method !== "HEAD") return origin;
-      if (origin.status === 404) {
+      // Only the host's own bare 404 (text/plain, a few bytes): an HTML or
+      // JSON 404 is some other answer and passes through.
+      if (origin.status === 404 && /text\/plain/i.test(origin.headers.get("content-type") || "")) {
         const url = new URL(request.url);
         const target = dottedSlashTarget(url.pathname);
         if (!target) return origin;

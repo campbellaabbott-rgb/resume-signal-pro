@@ -10,7 +10,7 @@
  * first thing the owner's GSC read must answer.
  *
  * scripts/sitemap-sections.mjs splits the urlset the bake already writes into
- * /sitemaps/<section>.xml files plus /sitemap-index.xml, each <url> block kept
+ * /sitemap-<section>.xml files at the site root plus /sitemap-index.xml, each <url> block kept
  * byte for byte (same loc, same lastmod), every URL in exactly one section,
  * and each index entry's lastmod the newest of its section. /sitemap.xml stays
  * as it is, so nothing that reads it changes.
@@ -33,6 +33,7 @@ describe("which section a path belongs to", () => {
     expect(sectionOf("/companies")).toBe("companies");
     expect(sectionOf("/companies/a")).toBe("companies");
     expect(sectionOf("/jobs")).toBe("board");
+    expect(sectionOf("/jobs/")).toBe("board");
     expect(sectionOf("/jobs/field/engineering")).toBe("board");
     expect(sectionOf("/jobs/field/healthcare/new-york-ny")).toBe("board");
     expect(sectionOf("/jobs/in/new-york-ny")).toBe("board");
@@ -65,7 +66,7 @@ describe("the split of the committed sitemap", () => {
 
   it("writes each section as a valid urlset whose count it states", () => {
     for (const s of split.sections) {
-      expect(s.path).toBe(`/sitemaps/${s.name}.xml`);
+      expect(s.path, "at the root: a sitemap may list only URLs under its own directory").toBe(`/sitemap-${s.name}.xml`);
       expect(s.xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')).toBe(true);
       expect(s.xml.trimEnd().endsWith("</urlset>")).toBe(true);
       expect(blocks(s.xml).length).toBe(s.count);
@@ -82,6 +83,15 @@ describe("the split of the committed sitemap", () => {
       const newest = [...s.xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]).sort().at(-1);
       expect(entries[i][2]).toBe(newest);
     }
+  });
+
+  it("dates each index entry by its own section's newest day", () => {
+    const u = (p: string, d: string) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${d}</lastmod>\n  </url>`;
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[
+      u("/", "2026-10-31"), u("/guides", "2026-12-14"), u("/jobs", "2027-01-01"), u("/jobs/company/acme", "2026-12-20"), u("/jobs/posting/greenhouse/acme/1", "2026-11-02"),
+    ].join("\n")}\n</urlset>\n`;
+    const got = Object.fromEntries(splitSitemap(xml, SITE).sections.map((s: { name: string; lastmod: string }) => [s.name, s.lastmod]));
+    expect(got).toEqual({ pages: "2026-12-14", board: "2027-01-01", companies: "2026-12-20", postings: "2026-11-02" });
   });
 
   it("leaves out a section with no URL rather than index an empty file", () => {
