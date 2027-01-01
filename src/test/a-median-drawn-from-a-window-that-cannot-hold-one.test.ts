@@ -139,6 +139,20 @@ function liveFunctions(): Map<string, { file: string; raw: string; code: string 
 }
 
 const LIVE = liveFunctions();
+/**
+ * The file a function's live body is expected in: the pinned one, or WINDOW-90 W2's re-issue of it
+ * (2026-12-31), which is the pinned body with only its serving fences reading
+ * public.serving_window_days() (30) -- byte for byte otherwise, proved in
+ * window-90-w2/the-serving-readers-read-one-function-and-answer-what-they-answered. The re-issue
+ * counts only when it exists, so the pin still names the file that wrote the rule.
+ */
+const W2_REISSUE = new Map(
+  readdirSync(resolve(ROOT, "supabase/migrations"))
+    .map((f) => /^2026123121\d{4}_([a-z_]+)_reads_the_serving_window\.sql$/.exec(f))
+    .filter((m): m is RegExpExecArray => m !== null)
+    .map((m) => [m[1], m[0]] as const),
+);
+const runsFrom = (fn: string, pinned: string): string[] => [pinned, ...(W2_REISSUE.has(fn) ? [W2_REISSUE.get(fn)!] : [])];
 
 // ── The spellings this whole change exists to delete ─────────────────────────
 
@@ -494,7 +508,7 @@ describe("a median drawn from a window that cannot hold one — the seven-day fl
       "get_category_fill_speed",
       "get_employer_benchmarks",
     ]) {
-      expect(LIVE.get(name)?.file, `${name} must resolve to the late-closed_at migration`).toBe(LATE_DATE_FIX);
+      expect(runsFrom(name, LATE_DATE_FIX), `${name} must resolve to the late-closed_at migration`).toContain(LIVE.get(name)?.file);
     }
     // MOVED, NOT DROPPED, get_actively_hiring_companies alone: on 2026-11-12
     // (bug round, data-pages lane, NB-5, the owner's answer "exclude") it was
@@ -502,7 +516,7 @@ describe("a median drawn from a window that cannot hold one — the seven-day fl
     // recruiting boards left out. The pin follows it, and the late-closed_at
     // exclusion it carried is asserted on the body that runs.
     const STAFFING_FIX = "20261112197000_the_actively_hiring_list_leaves_out_staffing_boards.sql";
-    expect(LIVE.get("get_actively_hiring_companies")?.file, "get_actively_hiring_companies must resolve to the migration that leaves out staffing boards").toBe(STAFFING_FIX);
+    expect(runsFrom("get_actively_hiring_companies", STAFFING_FIX), "get_actively_hiring_companies must resolve to the migration that leaves out staffing boards").toContain(LIVE.get("get_actively_hiring_companies")?.file);
     expect(
       LIVE.get("get_actively_hiring_companies")?.code,
       "the re-issue must carry the late-closed_at fix forward",
@@ -1049,8 +1063,8 @@ describe("a median drawn from a window that cannot hold one — the guard has te
     // the floor belongs to the second, and a whole-file match convicts the first.
     const file = "supabase/migrations/20260811160307_b721954a-be85-494d-b640-1e047506afdf.sql";
     expect(SEVEN_DAY_FLOOR.test(stripSql(read(file))), "the file does carry a floor somewhere").toBe(true);
-    expect(LIVE.get("get_size_segments")?.file, "and get_size_segments' live body is in that file").toBe(
-      "20260811160307_b721954a-be85-494d-b640-1e047506afdf.sql",
+    expect(runsFrom("get_size_segments", "20260811160307_b721954a-be85-494d-b640-1e047506afdf.sql"), "and get_size_segments' live body is in that file").toContain(
+      LIVE.get("get_size_segments")?.file,
     );
     expect(SEVEN_DAY_FLOOR.test(LIVE.get("get_size_segments")!.code), "but not inside its own body").toBe(false);
   });
