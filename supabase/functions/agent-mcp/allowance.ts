@@ -282,6 +282,27 @@ export async function bucketHash(secret: string, day: string, value: string): Pr
   return [...mac.slice(0, 8)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * WHICH SECRET KEYED A BUCKET (lane fix/1122-connector-r2, CTR-1): the first
+ * 6 hex of HMAC-SHA-256 under the secret of the fixed label 'mcp-anon-key-id',
+ * remembered per isolate per secret. Never the secret, never per address or
+ * per day, so it names the key and nothing about who called; two workers
+ * keyed with different secrets answer different ids.
+ */
+const keyIds = new Map<string, Promise<string>>();
+export function secretKeyId(secret: string): Promise<string> {
+  if (!secret) return Promise.reject(new Error("secretKeyId needs a secret"));
+  let held = keyIds.get(secret);
+  if (!held) {
+    held = crypto.subtle.importKey("raw", new TextEncoder().encode(secret), HMAC, false, ["sign"])
+      .then((root) => hmacSign(root, "mcp-anon-key-id"))
+      .then((mac) => [...new Uint8Array(mac).slice(0, 3)].map((b) => b.toString(16).padStart(2, "0")).join(""));
+    held.catch(() => keyIds.delete(secret));
+    keyIds.set(secret, held);
+  }
+  return held;
+}
+
 /** mcp_anon_check_v2's answer (its OUT columns). */
 export type MeterDecision = {
   allowed: boolean;

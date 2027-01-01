@@ -1,0 +1,1988 @@
+{
+ "build": "2026-09-09.113",
+ "base": {
+  "ref": "board/1219-long-open",
+  "commit": "66e6e348b",
+  "catalogSize": 44191,
+  "appendedAfter": "greenhouse:spothero"
+ },
+ "why": "Owner 2026-12-19: \"Ok add everything else except those then\" (every lawful source but Workday, Oracle, BambooHR, SmartRecruiters, UKG, Breezy, ADP). Pinpoint and JazzHR terms were read and are CLEAR (Rippling stays CONDITIONAL: its terms render only in a browser). Discovery used only open routes: employers' own sites, robots first, and JazzHR's own job sitemap (app.jazz.co/feeds/google/xml/0-4, the five Sitemap lines of every applytojob.com robots.txt: 7,284 tenants, 105,138 postings, read 2026-12-19 ~23Z). Each JazzHR tenant was read once on its own list page for its printed name and places. Seven carried boards whose employer silently left (the vendor answers 404 or no postings) follow their employer in place, each traced on the employer's own careers link (scripts/discovery/ats-move-detector.mjs). No 429 or challenge on any vendor host read.",
+ "catalogue": {
+  "before": 44191,
+  "after": 44328
+ },
+ "repointed": [
+  {
+   "from": "greenhouse:drivewealth",
+   "to": "ashby:drivewealth",
+   "name": "DriveWealth",
+   "boardRowsBefore": null,
+   "oldFeed": "boards-api.greenhouse.io/v1/boards/drivewealth answered 404 2026-12-19",
+   "total": 29,
+   "inWindow": 15,
+   "places": {
+    "chicago": 15
+   },
+   "evidence": "the employer's own site https://www.drivewealth.com/ links ashby:drivewealth",
+   "twinKey": true
+  },
+  {
+   "from": "greenhouse:upgrade",
+   "to": "ashby:upgrade",
+   "name": "Upgrade",
+   "boardRowsBefore": null,
+   "oldFeed": "boards-api.greenhouse.io/v1/boards/upgrade answered 200 with 0 jobs 2026-12-19",
+   "total": 25,
+   "inWindow": 7,
+   "places": {},
+   "evidence": "the employer's own site https://www.upgrade.com/ links ashby:upgrade",
+   "twinKey": true
+  },
+  {
+   "from": "lever:daniels-sharpsmart",
+   "to": "greenhouse:danielshealth",
+   "name": "Daniels Health",
+   "boardRowsBefore": null,
+   "oldFeed": "api.lever.co/v0/postings/daniels-sharpsmart answered [] (200, empty) 2026-12-19",
+   "total": 110,
+   "inWindow": 63,
+   "places": {
+    "chicago": 7,
+    "colorado": 4
+   },
+   "evidence": "the employer's own site https://www.danielshealth.com/ links greenhouse:danielshealth",
+   "twinKey": false
+  },
+  {
+   "from": "lever:patsnap",
+   "to": "recruitee:patsnap",
+   "name": "Patsnap",
+   "boardRowsBefore": null,
+   "oldFeed": "api.lever.co/v0/postings/patsnap answered [] (200, empty) 2026-12-19",
+   "total": 46,
+   "inWindow": 0,
+   "places": {},
+   "evidence": "the employer's own site https://www.patsnap.com/ links recruitee:patsnap",
+   "twinKey": true
+  },
+  {
+   "from": "lever:remofirst",
+   "to": "workable:remofirst",
+   "name": "RemoFirst",
+   "boardRowsBefore": null,
+   "oldFeed": "api.lever.co/v0/postings/remofirst answered [] (200, empty) 2026-12-19",
+   "total": 78,
+   "inWindow": 66,
+   "places": {
+    "colorado": 1,
+    "chicago": 1
+   },
+   "evidence": "the employer's own site https://www.remofirst.com/ links workable:remofirst",
+   "twinKey": true
+  },
+  {
+   "from": "lever:frontify",
+   "to": "ashby:frontify",
+   "name": "Frontify",
+   "boardRowsBefore": null,
+   "oldFeed": "api.lever.co/v0/postings/frontify answered [] (200, empty) 2026-12-19",
+   "total": 11,
+   "inWindow": 9,
+   "places": {},
+   "evidence": "the employer's own site https://www.frontify.com/en links ashby:frontify",
+   "twinKey": true
+  },
+  {
+   "from": "lever:padsplit",
+   "to": "greenhouse:padsplitinc",
+   "name": "PadSplit",
+   "boardRowsBefore": null,
+   "oldFeed": "api.lever.co/v0/postings/padsplit answered [] (200, empty) 2026-12-19",
+   "total": 4,
+   "inWindow": 4,
+   "places": {},
+   "evidence": "the employer's own site https://www.padsplit.com/ links greenhouse:padsplitinc",
+   "twinKey": false
+  }
+ ],
+ "appended": [
+  {
+   "key": "jazzhr:nursecore",
+   "name": "NurseCore",
+   "total": 102,
+   "inWindow": null,
+   "liveInFeed": 102,
+   "places": {
+    "colorado": 9
+   },
+   "demandRoles": {
+    "colorado": 9
+   },
+   "roleRows": 92,
+   "agency": true,
+   "nameEvidence": "page title 'NurseCore - Career Page'; https://nursecore.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:esiconstruction",
+   "name": "GAATCO",
+   "total": 95,
+   "inWindow": null,
+   "liveInFeed": 91,
+   "places": {
+    "chicago": 5,
+    "colorado": 6
+   },
+   "demandRoles": {
+    "chicago": 3,
+    "colorado": 6
+   },
+   "roleRows": 90,
+   "agency": true,
+   "nameEvidence": "page title 'GAATCO - Career Page'; https://esiconstruction.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:truckingpeople",
+   "name": "TRUCKING PEOPLE",
+   "total": 146,
+   "inWindow": null,
+   "liveInFeed": 144,
+   "places": {
+    "colorado": 1,
+    "austin": 24
+   },
+   "demandRoles": {
+    "austin": 9
+   },
+   "roleRows": 74,
+   "agency": true,
+   "nameEvidence": "page title 'TRUCKING PEOPLE - Career Page'; https://truckingpeople.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:lecyrconsulting",
+   "name": "Le CYR Consulting",
+   "total": 52,
+   "inWindow": null,
+   "liveInFeed": 52,
+   "places": {
+    "colorado": 10
+   },
+   "demandRoles": {
+    "colorado": 2
+   },
+   "roleRows": 12,
+   "agency": true,
+   "nameEvidence": "page title 'Le CYR Consulting - Career Page'; https://lecyrconsulting.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:intellipro",
+   "name": "IntelliPro Group Inc.",
+   "total": 332,
+   "inWindow": null,
+   "liveInFeed": 333,
+   "places": {
+    "chicago": 8
+   },
+   "demandRoles": {
+    "chicago": 1
+   },
+   "roleRows": 49,
+   "agency": true,
+   "nameEvidence": "page title 'IntelliPro Group Inc. - Career Page'; https://intellipro.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:healthforce",
+   "name": "Healthforce",
+   "total": 274,
+   "inWindow": null,
+   "liveInFeed": 366,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 270,
+   "agency": true,
+   "nameEvidence": "page title 'Healthforce - Career Page'; https://healthforce.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:assuredassociates",
+   "name": "Assured & Associates",
+   "total": 124,
+   "inWindow": null,
+   "liveInFeed": 124,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 124,
+   "agency": true,
+   "nameEvidence": "page title 'Assured & Associates - Career Page'; https://assuredassociates.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:themedservgroup",
+   "name": "The MedServ Group",
+   "total": 269,
+   "inWindow": null,
+   "liveInFeed": 269,
+   "places": {
+    "colorado": 3
+   },
+   "demandRoles": {},
+   "roleRows": 39,
+   "agency": true,
+   "nameEvidence": "page title 'The MedServ Group - Career Page'; https://themedservgroup.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:avamed",
+   "name": "AvaMed Workforce",
+   "total": 91,
+   "inWindow": null,
+   "liveInFeed": 91,
+   "places": {
+    "austin": 1
+   },
+   "demandRoles": {},
+   "roleRows": 25,
+   "agency": true,
+   "nameEvidence": "page title 'AvaMed Workforce - Career Page'; https://avamed.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:aassociates",
+   "name": "A & Associates",
+   "total": 224,
+   "inWindow": null,
+   "liveInFeed": 223,
+   "places": {
+    "chicago": 1,
+    "colorado": 3,
+    "austin": 1
+   },
+   "demandRoles": {},
+   "roleRows": 21,
+   "agency": true,
+   "nameEvidence": "page title 'A & Associates - Career Page'; https://aassociates.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:iwsllc",
+   "name": "Impact Workforce Solutions",
+   "total": 40,
+   "inWindow": null,
+   "liveInFeed": 37,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 15,
+   "agency": true,
+   "nameEvidence": "page title 'Impact Workforce Solutions - Career Page'; https://iwsllc.applytojob.com/apply/"
+  },
+  {
+   "key": "greenhouse:brilliantearth",
+   "name": "Brilliant Earth",
+   "total": 76,
+   "inWindow": 73,
+   "places": {
+    "colorado": 3,
+    "chicago": 1,
+    "austin": 1
+   },
+   "roleRows": 63,
+   "nameEvidence": "Greenhouse company_name 'Brilliant Earth'; https://job-boards.greenhouse.io/brilliantearth/jobs/4523849009"
+  },
+  {
+   "key": "greenhouse:fahertybrand",
+   "name": "Faherty Brand",
+   "total": 108,
+   "inWindow": 13,
+   "places": {
+    "austin": 1,
+    "colorado": 10,
+    "chicago": 5
+   },
+   "roleRows": 46,
+   "nameEvidence": "Greenhouse company_name 'Faherty Brand'; https://fahertybrand.com/pages/faherty-applications?gh_jid=5090748007"
+  },
+  {
+   "key": "jazzhr:amadaseniorcarenorthshore",
+   "name": "Amada Senior Care NorthShore",
+   "total": 400,
+   "inWindow": null,
+   "liveInFeed": 2050,
+   "places": {
+    "chicago": 156
+   },
+   "demandRoles": {
+    "chicago": 135
+   },
+   "roleRows": 353,
+   "nameEvidence": "page title 'Amada Senior Care NorthShore - Career Page'; https://amadaseniorcarenorthshore.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:reliancehomehealthcaregivers",
+   "name": "Reliance Home Health Caregivers",
+   "total": 50,
+   "inWindow": null,
+   "liveInFeed": 50,
+   "places": {
+    "chicago": 27
+   },
+   "demandRoles": {
+    "chicago": 26
+   },
+   "roleRows": 41,
+   "nameEvidence": "page title 'Reliance Home Health Caregivers - Career Page'; https://reliancehomehealthcaregivers.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:bloomhealthcare",
+   "name": "Bloom Healthcare",
+   "total": 57,
+   "inWindow": null,
+   "liveInFeed": 57,
+   "places": {
+    "colorado": 45
+   },
+   "demandRoles": {
+    "colorado": 21
+   },
+   "roleRows": 29,
+   "nameEvidence": "page title 'Bloom Healthcare - Career Page'; https://bloomhealthcare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:urologyaustin",
+   "name": "Urology America, MSO",
+   "total": 37,
+   "inWindow": null,
+   "liveInFeed": 37,
+   "places": {
+    "austin": 28
+   },
+   "demandRoles": {
+    "austin": 20
+   },
+   "roleRows": 24,
+   "nameEvidence": "page title 'Urology America, MSO - Career Page'; https://urologyaustin.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:dlmpro",
+   "name": "DLM Pro",
+   "total": 225,
+   "inWindow": null,
+   "liveInFeed": 225,
+   "places": {
+    "chicago": 10,
+    "colorado": 7,
+    "austin": 1
+   },
+   "demandRoles": {
+    "chicago": 10,
+    "colorado": 7,
+    "austin": 1
+   },
+   "roleRows": 222,
+   "nameEvidence": "page title 'DLM Pro - Career Page'; https://dlmpro.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:midwestexpressclinic",
+   "name": "Midwest Express Clinic",
+   "total": 59,
+   "inWindow": null,
+   "liveInFeed": 59,
+   "places": {
+    "chicago": 34
+   },
+   "demandRoles": {
+    "chicago": 16
+   },
+   "roleRows": 29,
+   "nameEvidence": "page title 'Midwest Express Clinic - Career Page'; https://midwestexpressclinic.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:lutheranlifecommunities",
+   "name": "Lutheran Life Communities",
+   "total": 38,
+   "inWindow": null,
+   "liveInFeed": 34,
+   "places": {
+    "chicago": 22
+   },
+   "demandRoles": {
+    "chicago": 15
+   },
+   "roleRows": 23,
+   "nameEvidence": "page title 'Lutheran Life Communities - Career Page'; https://lutheranlifecommunities.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:unisonmgmt",
+   "name": "O'Hare Concessions",
+   "total": 55,
+   "inWindow": null,
+   "liveInFeed": 55,
+   "places": {
+    "chicago": 55
+   },
+   "demandRoles": {
+    "chicago": 15
+   },
+   "roleRows": 15,
+   "nameEvidence": "page title 'O'Hare Concessions - Career Page'; https://unisonmgmt.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:allmysons",
+   "name": "All My Sons Moving & Storage",
+   "total": 233,
+   "inWindow": null,
+   "liveInFeed": 233,
+   "places": {
+    "chicago": 3,
+    "colorado": 11,
+    "austin": 6
+   },
+   "demandRoles": {
+    "chicago": 3,
+    "colorado": 6,
+    "austin": 3
+   },
+   "roleRows": 138,
+   "nameEvidence": "page title 'All My Sons Moving & Storage - Career Page'; https://allmysons.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:restorehyperwellnessofchicago",
+   "name": "Restore Hyper Wellness",
+   "total": 65,
+   "inWindow": null,
+   "liveInFeed": 65,
+   "places": {
+    "chicago": 22
+   },
+   "demandRoles": {
+    "chicago": 12
+   },
+   "roleRows": 30,
+   "nameEvidence": "page title 'Restore Hyper Wellness - Career Page'; https://restorehyperwellnessofchicago.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:westcoastwound",
+   "name": "West Coast Wound",
+   "total": 91,
+   "inWindow": null,
+   "liveInFeed": 91,
+   "places": {
+    "chicago": 4,
+    "colorado": 4,
+    "austin": 5
+   },
+   "demandRoles": {
+    "chicago": 4,
+    "colorado": 3,
+    "austin": 2
+   },
+   "roleRows": 53,
+   "nameEvidence": "page title 'West Coast Wound - Career Page'; https://westcoastwound.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:cassia",
+   "name": "Cassia",
+   "total": 181,
+   "inWindow": null,
+   "liveInFeed": 181,
+   "places": {
+    "colorado": 10
+   },
+   "demandRoles": {
+    "colorado": 7
+   },
+   "roleRows": 101,
+   "nameEvidence": "page title 'Cassia - Career Page'; https://cassia.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:truckwithjedlogistics",
+   "name": "Truck with Jed Logistics",
+   "total": 148,
+   "inWindow": null,
+   "liveInFeed": 150,
+   "places": {
+    "chicago": 3,
+    "colorado": 2,
+    "austin": 1
+   },
+   "demandRoles": {
+    "chicago": 3,
+    "colorado": 2,
+    "austin": 1
+   },
+   "roleRows": 144,
+   "nameEvidence": "page title 'Truck with Jed Logistics - Career Page'; https://truckwithjedlogistics.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:dropoffinc",
+   "name": "Dropoff, Inc.",
+   "total": 96,
+   "inWindow": null,
+   "liveInFeed": 96,
+   "places": {
+    "chicago": 3,
+    "colorado": 2,
+    "austin": 1
+   },
+   "demandRoles": {
+    "chicago": 2,
+    "colorado": 2,
+    "austin": 1
+   },
+   "roleRows": 68,
+   "nameEvidence": "page title 'Dropoff, Inc. - Career Page'; https://dropoffinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ivnutrition",
+   "name": "IV Nutrition",
+   "total": 101,
+   "inWindow": null,
+   "liveInFeed": 102,
+   "places": {
+    "colorado": 4,
+    "austin": 2
+   },
+   "demandRoles": {
+    "colorado": 4,
+    "austin": 1
+   },
+   "roleRows": 64,
+   "nameEvidence": "page title 'IV Nutrition - Career Page'; https://ivnutrition.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:totalmens",
+   "name": "Total Primary Care",
+   "total": 26,
+   "inWindow": null,
+   "liveInFeed": 26,
+   "places": {
+    "austin": 7
+   },
+   "demandRoles": {
+    "austin": 5
+   },
+   "roleRows": 19,
+   "nameEvidence": "page title 'Total Primary Care - Career Page'; https://totalmens.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:farmersfridge",
+   "name": "Farmer's Fridge",
+   "total": 26,
+   "inWindow": null,
+   "liveInFeed": 26,
+   "places": {
+    "chicago": 8
+   },
+   "demandRoles": {
+    "chicago": 4
+   },
+   "roleRows": 22,
+   "nameEvidence": "page title 'Farmer's Fridge - Career Page'; https://farmersfridge.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:chcp",
+   "name": "CHCP",
+   "total": 51,
+   "inWindow": null,
+   "liveInFeed": 50,
+   "places": {
+    "austin": 11
+   },
+   "demandRoles": {
+    "austin": 4
+   },
+   "roleRows": 14,
+   "nameEvidence": "page title 'CHCP - Career Page'; https://chcp.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:happycamper",
+   "name": "Happy Camper",
+   "total": 55,
+   "inWindow": null,
+   "liveInFeed": 59,
+   "places": {
+    "chicago": 43,
+    "colorado": 12
+   },
+   "demandRoles": {
+    "chicago": 3,
+    "colorado": 1
+   },
+   "roleRows": 4,
+   "nameEvidence": "page title 'Happy Camper - Career Page'; https://happycamper.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:childrenshomehealthcare",
+   "name": "Children's Home Healthcare",
+   "total": 95,
+   "inWindow": null,
+   "liveInFeed": 95,
+   "places": {
+    "chicago": 1,
+    "austin": 2
+   },
+   "demandRoles": {
+    "chicago": 1,
+    "austin": 2
+   },
+   "roleRows": 95,
+   "nameEvidence": "page title 'Children's Home Healthcare - Career Page'; https://childrenshomehealthcare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:mealsnow",
+   "name": "Meals Now",
+   "total": 65,
+   "inWindow": null,
+   "liveInFeed": 65,
+   "places": {
+    "chicago": 3
+   },
+   "demandRoles": {
+    "chicago": 3
+   },
+   "roleRows": 65,
+   "nameEvidence": "page title 'Meals Now - Career Page'; https://mealsnow.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:centimark",
+   "name": "CentiMark Corporation",
+   "total": 400,
+   "inWindow": null,
+   "liveInFeed": 525,
+   "places": {
+    "chicago": 11,
+    "colorado": 3,
+    "austin": 4
+   },
+   "demandRoles": {
+    "chicago": 3
+   },
+   "roleRows": 49,
+   "nameEvidence": "page title 'CentiMark Corporation - Career Page'; https://centimark.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:assuritytrans",
+   "name": "Assurity Transportation Solutions",
+   "total": 41,
+   "inWindow": null,
+   "liveInFeed": 41,
+   "places": {
+    "chicago": 3
+   },
+   "demandRoles": {
+    "chicago": 3
+   },
+   "roleRows": 39,
+   "nameEvidence": "page title 'Assurity Transportation Solutions - Career Page'; https://assuritytrans.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:progressiveretailmanagement1",
+   "name": "Romantix",
+   "total": 28,
+   "inWindow": null,
+   "liveInFeed": 28,
+   "places": {
+    "chicago": 1,
+    "colorado": 3
+   },
+   "demandRoles": {
+    "chicago": 1,
+    "colorado": 2
+   },
+   "roleRows": 27,
+   "nameEvidence": "page title 'Romantix - Career Page'; https://progressiveretailmanagement1.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:integratedrealestategroup",
+   "name": "Integrated Real Estate Group",
+   "total": 93,
+   "inWindow": null,
+   "liveInFeed": 93,
+   "places": {
+    "austin": 8
+   },
+   "demandRoles": {
+    "austin": 3
+   },
+   "roleRows": 21,
+   "nameEvidence": "page title 'Integrated Real Estate Group - Career Page'; https://integratedrealestategroup.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:chadwellsupply",
+   "name": "Chadwell Supply",
+   "total": 66,
+   "inWindow": null,
+   "liveInFeed": 70,
+   "places": {
+    "colorado": 1,
+    "austin": 1
+   },
+   "demandRoles": {
+    "colorado": 1,
+    "austin": 1
+   },
+   "roleRows": 42,
+   "nameEvidence": "page title 'Chadwell Supply - Career Page'; https://chadwellsupply.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:marcjacobs",
+   "name": "Marc Jacobs",
+   "total": 88,
+   "inWindow": null,
+   "liveInFeed": 87,
+   "places": {
+    "chicago": 2,
+    "colorado": 1
+   },
+   "demandRoles": {
+    "chicago": 1,
+    "colorado": 1
+   },
+   "roleRows": 40,
+   "nameEvidence": "page title 'Marc Jacobs - Career Page'; https://marcjacobs.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:synergenx",
+   "name": "SynergenX Health Holdings LLC",
+   "total": 26,
+   "inWindow": null,
+   "liveInFeed": 26,
+   "places": {
+    "colorado": 1,
+    "austin": 1
+   },
+   "demandRoles": {
+    "colorado": 1,
+    "austin": 1
+   },
+   "roleRows": 18,
+   "nameEvidence": "page title 'SynergenX Health Holdings LLC - Career Page'; https://synergenx.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:patsoninc",
+   "name": "TransChicago Truck Group",
+   "total": 49,
+   "inWindow": null,
+   "liveInFeed": 45,
+   "places": {
+    "chicago": 6
+   },
+   "demandRoles": {
+    "chicago": 2
+   },
+   "roleRows": 15,
+   "nameEvidence": "page title 'TransChicago Truck Group - Career Page'; https://patsoninc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:butler",
+   "name": "B Hospitality Corp",
+   "total": 161,
+   "inWindow": null,
+   "liveInFeed": 157,
+   "places": {
+    "chicago": 20,
+    "colorado": 11
+   },
+   "demandRoles": {
+    "chicago": 1,
+    "colorado": 1
+   },
+   "roleRows": 12,
+   "nameEvidence": "page title 'B Hospitality Corp - Career Page'; https://butler.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:bakerdistributing",
+   "name": "Baker Distributing",
+   "total": 77,
+   "inWindow": null,
+   "liveInFeed": 77,
+   "places": {
+    "austin": 2
+   },
+   "demandRoles": {
+    "austin": 1
+   },
+   "roleRows": 57,
+   "nameEvidence": "page title 'Baker Distributing - Career Page'; https://bakerdistributing.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:elitehomehealthcare",
+   "name": "Elite Home Health Care",
+   "total": 66,
+   "inWindow": null,
+   "liveInFeed": 73,
+   "places": {
+    "chicago": 1
+   },
+   "demandRoles": {
+    "chicago": 1
+   },
+   "roleRows": 54,
+   "nameEvidence": "page title 'Elite Home Health Care - Career Page'; https://elitehomehealthcare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:prosmile",
+   "name": "ProSmile",
+   "total": 90,
+   "inWindow": null,
+   "liveInFeed": 89,
+   "places": {
+    "chicago": 1
+   },
+   "demandRoles": {
+    "chicago": 1
+   },
+   "roleRows": 38,
+   "nameEvidence": "page title 'ProSmile - Career Page'; https://prosmile.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:whitewater",
+   "name": "WhiteWater Express Car Wash",
+   "total": 227,
+   "inWindow": null,
+   "liveInFeed": 226,
+   "places": {
+    "chicago": 2,
+    "austin": 12
+   },
+   "demandRoles": {
+    "austin": 1
+   },
+   "roleRows": 33,
+   "nameEvidence": "page title 'WhiteWater Express Car Wash - Career Page'; https://whitewater.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:easternmetalsupply",
+   "name": "Eastern Metal Supply",
+   "total": 36,
+   "inWindow": null,
+   "liveInFeed": 36,
+   "places": {
+    "chicago": 1
+   },
+   "demandRoles": {
+    "chicago": 1
+   },
+   "roleRows": 23,
+   "nameEvidence": "page title 'Eastern Metal Supply - Career Page'; https://easternmetalsupply.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:painpointhealth",
+   "name": "PainPoint Health",
+   "total": 36,
+   "inWindow": null,
+   "liveInFeed": 36,
+   "places": {
+    "chicago": 1
+   },
+   "demandRoles": {
+    "chicago": 1
+   },
+   "roleRows": 21,
+   "nameEvidence": "page title 'PainPoint Health - Career Page'; https://painpointhealth.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:cerebrocare",
+   "name": "Cerebrocare",
+   "total": 31,
+   "inWindow": null,
+   "liveInFeed": 31,
+   "places": {
+    "colorado": 1
+   },
+   "demandRoles": {
+    "colorado": 1
+   },
+   "roleRows": 18,
+   "nameEvidence": "page title 'Cerebrocare - Career Page'; https://cerebrocare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:bciacrylic",
+   "name": "Bath Concepts Independent Dealers",
+   "total": 400,
+   "inWindow": null,
+   "liveInFeed": 716,
+   "places": {
+    "chicago": 8,
+    "colorado": 33
+   },
+   "demandRoles": {
+    "colorado": 1
+   },
+   "roleRows": 17,
+   "nameEvidence": "page title 'Bath Concepts Independent Dealers - Career Page'; https://bciacrylic.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ragbone",
+   "name": "Rag & Bone",
+   "total": 123,
+   "inWindow": null,
+   "liveInFeed": 122,
+   "places": {
+    "colorado": 4,
+    "austin": 6
+   },
+   "demandRoles": {
+    "colorado": 1
+   },
+   "roleRows": 15,
+   "nameEvidence": "page title 'Rag & Bone - Career Page'; https://ragbone.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:vireohealth",
+   "name": "Vireo Health",
+   "total": 136,
+   "inWindow": null,
+   "liveInFeed": 135,
+   "places": {
+    "chicago": 1,
+    "colorado": 45
+   },
+   "demandRoles": {
+    "colorado": 1
+   },
+   "roleRows": 14,
+   "nameEvidence": "page title 'Vireo Health - Career Page'; https://vireohealth.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:cardiovascularassociatesofamerica",
+   "name": "Cardiovascular Associates of America",
+   "total": 101,
+   "inWindow": null,
+   "liveInFeed": 101,
+   "places": {
+    "chicago": 4
+   },
+   "demandRoles": {
+    "chicago": 1
+   },
+   "roleRows": 13,
+   "nameEvidence": "page title 'Cardiovascular Associates of America - Career Page'; https://cardiovascularassociatesofamerica.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:aircontrolconcepts",
+   "name": "AIR Control Concepts",
+   "total": 121,
+   "inWindow": null,
+   "liveInFeed": 121,
+   "places": {
+    "chicago": 1,
+    "colorado": 1,
+    "austin": 3
+   },
+   "demandRoles": {
+    "austin": 1
+   },
+   "roleRows": 5,
+   "nameEvidence": "page title 'AIR Control Concepts - Career Page'; https://aircontrolconcepts.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:wgnstar",
+   "name": "WGNSTAR",
+   "total": 60,
+   "inWindow": null,
+   "liveInFeed": 60,
+   "places": {
+    "austin": 7
+   },
+   "demandRoles": {
+    "austin": 1
+   },
+   "roleRows": 4,
+   "nameEvidence": "page title 'WGNSTAR - Career Page'; https://wgnstar.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:healthconservationincorporated",
+   "name": "Health Conservation Incorporated",
+   "total": 38,
+   "inWindow": null,
+   "liveInFeed": 38,
+   "places": {
+    "chicago": 6,
+    "colorado": 3
+   },
+   "demandRoles": {
+    "colorado": 1
+   },
+   "roleRows": 1,
+   "nameEvidence": "page title 'Health Conservation Incorporated - Career Page'; https://healthconservationincorporated.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:affirmedhomecare",
+   "name": "Affirmed Home Care",
+   "total": 188,
+   "inWindow": null,
+   "liveInFeed": 179,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 182,
+   "nameEvidence": "page title 'Affirmed Home Care - Career Page'; https://affirmedhomecare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:associatedhomecare",
+   "name": "Associated Home Care",
+   "total": 129,
+   "inWindow": null,
+   "liveInFeed": 130,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 121,
+   "nameEvidence": "page title 'Associated Home Care - Career Page'; https://associatedhomecare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:americareplus",
+   "name": "AmeriCare Plus",
+   "total": 150,
+   "inWindow": null,
+   "liveInFeed": 150,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 119,
+   "nameEvidence": "page title 'AmeriCare Plus - Career Page'; https://americareplus.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:clumber",
+   "name": "Carter Lumber",
+   "total": 289,
+   "inWindow": null,
+   "liveInFeed": 289,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 105,
+   "nameEvidence": "page title 'Carter Lumber - Career Page'; https://clumber.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ihomehealthpa",
+   "name": "Independent Home Health",
+   "total": 116,
+   "inWindow": null,
+   "liveInFeed": 116,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 94,
+   "nameEvidence": "page title 'Independent Home Health - Career Page'; https://ihomehealthpa.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:magnoliahealthsystems",
+   "name": "Magnolia Health Systems",
+   "total": 108,
+   "inWindow": null,
+   "liveInFeed": 108,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 65,
+   "nameEvidence": "page title 'Magnolia Health Systems - Career Page'; https://magnoliahealthsystems.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:qualitycorrectional",
+   "name": "Quality Correctional Care",
+   "total": 76,
+   "inWindow": null,
+   "liveInFeed": 76,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 65,
+   "nameEvidence": "page title 'Quality Correctional Care - Career Page'; https://qualitycorrectional.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:scstrategiesinc",
+   "name": "Route Elite",
+   "total": 52,
+   "inWindow": null,
+   "liveInFeed": 52,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 52,
+   "nameEvidence": "page title 'Route Elite - Career Page'; https://scstrategiesinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:allcarehomecare",
+   "name": "ALLCARE HOMECARE LLC",
+   "total": 58,
+   "inWindow": null,
+   "liveInFeed": 58,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 50,
+   "nameEvidence": "page title 'ALLCARE HOMECARE LLC - Career Page'; https://allcarehomecare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:atlanticheatingcoolingservice",
+   "name": "Atlantic Heating & Cooling Service",
+   "total": 97,
+   "inWindow": null,
+   "liveInFeed": 97,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 48,
+   "nameEvidence": "page title 'Atlantic Heating & Cooling Service - Career Page'; https://atlanticheatingcoolingservice.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:companionsandhomemakersllc",
+   "name": "Companions and Homemakers",
+   "total": 48,
+   "inWindow": null,
+   "liveInFeed": 48,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 46,
+   "nameEvidence": "page title 'Companions and Homemakers - Career Page'; https://companionsandhomemakersllc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:caremaxx",
+   "name": "CareMaxx",
+   "total": 51,
+   "inWindow": null,
+   "liveInFeed": 51,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 45,
+   "nameEvidence": "page title 'CareMaxx - Career Page'; https://caremaxx.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:thesmilist",
+   "name": "The Smilist",
+   "total": 69,
+   "inWindow": null,
+   "liveInFeed": 69,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 45,
+   "nameEvidence": "page title 'The Smilist - Career Page'; https://thesmilist.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:rockwellcare",
+   "name": "Rockwell Care",
+   "total": 75,
+   "inWindow": null,
+   "liveInFeed": 73,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 42,
+   "nameEvidence": "page title 'Rockwell Care - Career Page'; https://rockwellcare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:careandhelphomecare",
+   "name": "Care and Help Home Care",
+   "total": 40,
+   "inWindow": null,
+   "liveInFeed": 40,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 39,
+   "nameEvidence": "page title 'Care and Help Home Care - Career Page'; https://careandhelphomecare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:homecareassistanceofdallas",
+   "name": "Home Care Assistance of Dallas",
+   "total": 39,
+   "inWindow": null,
+   "liveInFeed": 39,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 39,
+   "nameEvidence": "page title 'Home Care Assistance of Dallas - Career Page'; https://homecareassistanceofdallas.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:unitedmethodistcommunities",
+   "name": "United Methodist Communities",
+   "total": 65,
+   "inWindow": null,
+   "liveInFeed": 78,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 38,
+   "nameEvidence": "page title 'United Methodist Communities - Career Page'; https://unitedmethodistcommunities.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:aroundtheclockservices",
+   "name": "Around the Clock Services",
+   "total": 117,
+   "inWindow": null,
+   "liveInFeed": 117,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 37,
+   "nameEvidence": "page title 'Around the Clock Services - Career Page'; https://aroundtheclockservices.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:maximumcare",
+   "name": "Maximum Care",
+   "total": 41,
+   "inWindow": null,
+   "liveInFeed": 41,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 36,
+   "nameEvidence": "page title 'Maximum Care - Career Page'; https://maximumcare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:advatixinc",
+   "name": "Advatix, Inc.",
+   "total": 62,
+   "inWindow": null,
+   "liveInFeed": 63,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 35,
+   "nameEvidence": "page title 'Advatix, Inc. - Career Page'; https://advatixinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:cvhcare",
+   "name": "CVHCare",
+   "total": 57,
+   "inWindow": null,
+   "liveInFeed": 57,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 35,
+   "nameEvidence": "page title 'CVHCare - Career Page'; https://cvhcare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:httpsladgovcomjobopenings",
+   "name": "Ladgov Corporation",
+   "total": 400,
+   "inWindow": null,
+   "liveInFeed": 715,
+   "places": {
+    "chicago": 1,
+    "colorado": 21
+   },
+   "demandRoles": {},
+   "roleRows": 35,
+   "nameEvidence": "page title 'Ladgov Corporation - Career Page'; https://httpsladgovcomjobopenings.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:roadranger",
+   "name": "Road Ranger LLC",
+   "total": 152,
+   "inWindow": null,
+   "liveInFeed": 152,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 33,
+   "nameEvidence": "page title 'Road Ranger LLC - Career Page'; https://roadranger.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:legacycommunityhealth",
+   "name": "Legacy Community Health",
+   "total": 88,
+   "inWindow": null,
+   "liveInFeed": 80,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 32,
+   "nameEvidence": "page title 'Legacy Community Health - Career Page'; https://legacycommunityhealth.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:dentservdentalservices",
+   "name": "Dentserv Dental Services",
+   "total": 107,
+   "inWindow": null,
+   "liveInFeed": 107,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 31,
+   "nameEvidence": "page title 'Dentserv Dental Services - Career Page'; https://dentservdentalservices.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:nebraskacrossing",
+   "name": "Nebraska Crossing",
+   "total": 64,
+   "inWindow": null,
+   "liveInFeed": 64,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 31,
+   "nameEvidence": "page title 'Nebraska Crossing - Career Page'; https://nebraskacrossing.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:walpoleinc",
+   "name": "Walpole, Inc.",
+   "total": 38,
+   "inWindow": null,
+   "liveInFeed": 38,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 31,
+   "nameEvidence": "page title 'Walpole, Inc. - Career Page'; https://walpoleinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:amaraycares",
+   "name": "Amaray Care",
+   "total": 30,
+   "inWindow": null,
+   "liveInFeed": 30,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 30,
+   "nameEvidence": "page title 'Amaray Care - Career Page'; https://amaraycares.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:goodwillmidmichigan",
+   "name": "Goodwill Mid Michigan",
+   "total": 52,
+   "inWindow": null,
+   "liveInFeed": 52,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 30,
+   "nameEvidence": "page title 'Goodwill Mid Michigan - Career Page'; https://goodwillmidmichigan.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ethosveterinaryhealth",
+   "name": "Ethos Veterinary Health",
+   "total": 400,
+   "inWindow": null,
+   "liveInFeed": 577,
+   "places": {
+    "chicago": 4,
+    "colorado": 24,
+    "austin": 8
+   },
+   "demandRoles": {},
+   "roleRows": 29,
+   "nameEvidence": "page title 'Ethos Veterinary Health - Career Page'; https://ethosveterinaryhealth.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:themintdispensary",
+   "name": "Mint Cannabis",
+   "total": 80,
+   "inWindow": null,
+   "liveInFeed": 80,
+   "places": {
+    "chicago": 1
+   },
+   "demandRoles": {},
+   "roleRows": 28,
+   "nameEvidence": "page title 'Mint Cannabis - Career Page'; https://themintdispensary.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:365healthservices",
+   "name": "365 Health Services",
+   "total": 140,
+   "inWindow": null,
+   "liveInFeed": 108,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 27,
+   "nameEvidence": "page title '365 Health Services - Career Page'; https://365healthservices.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:proactivemd",
+   "name": "Proactive MD",
+   "total": 35,
+   "inWindow": null,
+   "liveInFeed": 35,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 27,
+   "nameEvidence": "page title 'Proactive MD - Career Page'; https://proactivemd.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:seniorspreferhomecare",
+   "name": "Seniors Prefer Homecare",
+   "total": 86,
+   "inWindow": null,
+   "liveInFeed": 86,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 27,
+   "nameEvidence": "page title 'Seniors Prefer Homecare - Career Page'; https://seniorspreferhomecare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:msaphy",
+   "name": "Bayview Physicians Group",
+   "total": 66,
+   "inWindow": null,
+   "liveInFeed": 66,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 26,
+   "nameEvidence": "page title 'Bayview Physicians Group - Career Page'; https://msaphy.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:harrishealthsystem",
+   "name": "Harris Health System",
+   "total": 101,
+   "inWindow": null,
+   "liveInFeed": 101,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 25,
+   "nameEvidence": "page title 'Harris Health System - Career Page'; https://harrishealthsystem.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:qualityhomecaremichiganprivatedutyaides",
+   "name": "Quality Home Care: Michigan Private Duty Aides",
+   "total": 50,
+   "inWindow": null,
+   "liveInFeed": 49,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 25,
+   "nameEvidence": "page title 'Quality Home Care: Michigan Private Duty Aides - Career Page'; https://qualityhomecaremichiganprivatedutyaides.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ramphealth",
+   "name": "Ramp Health",
+   "total": 49,
+   "inWindow": null,
+   "liveInFeed": 48,
+   "places": {
+    "chicago": 1
+   },
+   "demandRoles": {},
+   "roleRows": 25,
+   "nameEvidence": "page title 'Ramp Health - Career Page'; https://ramphealth.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:gentlegiantmoving",
+   "name": "Gentle Giant Moving Company",
+   "total": 23,
+   "inWindow": null,
+   "liveInFeed": 23,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 23,
+   "nameEvidence": "page title 'Gentle Giant Moving Company - Career Page'; https://gentlegiantmoving.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:luxurybathtechnologies",
+   "name": "Luxury Bath Technologies",
+   "total": 333,
+   "inWindow": null,
+   "liveInFeed": 333,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 23,
+   "nameEvidence": "page title 'Luxury Bath Technologies - Career Page'; https://luxurybathtechnologies.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:morselifehealthsystems",
+   "name": "MorseLife Health Systems",
+   "total": 60,
+   "inWindow": null,
+   "liveInFeed": 60,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 23,
+   "nameEvidence": "page title 'MorseLife Health Systems - Career Page'; https://morselifehealthsystems.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:tristateenterprises",
+   "name": "Tri-State Enterprises, Inc",
+   "total": 31,
+   "inWindow": null,
+   "liveInFeed": 31,
+   "places": {
+    "austin": 1
+   },
+   "demandRoles": {},
+   "roleRows": 23,
+   "nameEvidence": "page title 'Tri-State Enterprises, Inc - Career Page'; https://tristateenterprises.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:exceptionalhealthcareinc",
+   "name": "Exceptional Healthcare Inc.",
+   "total": 66,
+   "inWindow": null,
+   "liveInFeed": 66,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 22,
+   "nameEvidence": "page title 'Exceptional Healthcare Inc. - Career Page'; https://exceptionalhealthcareinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:laclinicadefamiliainc",
+   "name": "La Clinica de Familia Inc.",
+   "total": 58,
+   "inWindow": null,
+   "liveInFeed": 58,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 22,
+   "nameEvidence": "page title 'La Clinica de Familia Inc. - Career Page'; https://laclinicadefamiliainc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:theseniorcompany",
+   "name": "The Senior Company",
+   "total": 22,
+   "inWindow": null,
+   "liveInFeed": 22,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 22,
+   "nameEvidence": "page title 'The Senior Company - Career Page'; https://theseniorcompany.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:availhealth",
+   "name": "Avail Health",
+   "total": 21,
+   "inWindow": null,
+   "liveInFeed": 21,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 21,
+   "nameEvidence": "page title 'Avail Health - Career Page'; https://availhealth.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:ivactive",
+   "name": "IV Active",
+   "total": 21,
+   "inWindow": null,
+   "liveInFeed": 21,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 21,
+   "nameEvidence": "page title 'IV Active - Career Page'; https://ivactive.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:lightbearershomecare",
+   "name": "Light Bearers Home Care",
+   "total": 22,
+   "inWindow": null,
+   "liveInFeed": 22,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 21,
+   "nameEvidence": "page title 'Light Bearers Home Care - Career Page'; https://lightbearershomecare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:newhopeinhomecare",
+   "name": "New Hope In-Home Care",
+   "total": 22,
+   "inWindow": null,
+   "liveInFeed": 22,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 21,
+   "nameEvidence": "page title 'New Hope In-Home Care - Career Page'; https://newhopeinhomecare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:aspenmedical",
+   "name": "Aspen Medical",
+   "total": 33,
+   "inWindow": null,
+   "liveInFeed": 35,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 20,
+   "nameEvidence": "page title 'Aspen Medical - Career Page'; https://aspenmedical.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:bathplanet",
+   "name": "Bath Planet",
+   "total": 239,
+   "inWindow": null,
+   "liveInFeed": 239,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 20,
+   "nameEvidence": "page title 'Bath Planet - Career Page'; https://bathplanet.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:glenparkseniorliving",
+   "name": "Glen Park Senior Living",
+   "total": 47,
+   "inWindow": null,
+   "liveInFeed": 46,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 20,
+   "nameEvidence": "page title 'Glen Park Senior Living - Career Page'; https://glenparkseniorliving.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:houseworks",
+   "name": "HouseWorks Home Care",
+   "total": 24,
+   "inWindow": null,
+   "liveInFeed": 24,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 20,
+   "nameEvidence": "page title 'HouseWorks Home Care - Career Page'; https://houseworks.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:petfoodexpress",
+   "name": "Pet Food Express",
+   "total": 20,
+   "inWindow": null,
+   "liveInFeed": 20,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 20,
+   "nameEvidence": "page title 'Pet Food Express - Career Page'; https://petfoodexpress.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:providenthomehealthcare",
+   "name": "Provident Home Health Care",
+   "total": 21,
+   "inWindow": null,
+   "liveInFeed": 21,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 20,
+   "nameEvidence": "page title 'Provident Home Health Care - Career Page'; https://providenthomehealthcare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:thewealshirellc",
+   "name": "The Wealshire, LLC",
+   "total": 48,
+   "inWindow": null,
+   "liveInFeed": 48,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 20,
+   "nameEvidence": "page title 'The Wealshire, LLC - Career Page'; https://thewealshirellc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:comfortkeepersofcummingga",
+   "name": "Comfort Keepers of North Georgia",
+   "total": 35,
+   "inWindow": null,
+   "liveInFeed": 35,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 19,
+   "nameEvidence": "page title 'Comfort Keepers of North Georgia - Career Page'; https://comfortkeepersofcummingga.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:contractlumber",
+   "name": "Contract Lumber",
+   "total": 27,
+   "inWindow": null,
+   "liveInFeed": 27,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 19,
+   "nameEvidence": "page title 'Contract Lumber - Career Page'; https://contractlumber.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:familieschoicehomecare",
+   "name": "Families Choice Home Care",
+   "total": 19,
+   "inWindow": null,
+   "liveInFeed": 19,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 19,
+   "nameEvidence": "page title 'Families Choice Home Care - Career Page'; https://familieschoicehomecare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:leapbrands",
+   "name": "Leap Brands",
+   "total": 184,
+   "inWindow": null,
+   "liveInFeed": 184,
+   "places": {
+    "chicago": 4,
+    "colorado": 2
+   },
+   "demandRoles": {},
+   "roleRows": 19,
+   "nameEvidence": "page title 'Leap Brands - Career Page'; https://leapbrands.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:baywoodhomecare",
+   "name": "Baywood Home Care",
+   "total": 20,
+   "inWindow": null,
+   "liveInFeed": 45,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 18,
+   "nameEvidence": "page title 'Baywood Home Care - Career Page'; https://baywoodhomecare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:careforthehomeless",
+   "name": "Care For the Homeless",
+   "total": 66,
+   "inWindow": null,
+   "liveInFeed": 66,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 18,
+   "nameEvidence": "page title 'Care For the Homeless - Career Page'; https://careforthehomeless.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:cliffberryinc",
+   "name": "Cliff Berry, Inc.",
+   "total": 24,
+   "inWindow": null,
+   "liveInFeed": 24,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 18,
+   "nameEvidence": "page title 'Cliff Berry, Inc. - Career Page'; https://cliffberryinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:corthelltransportation",
+   "name": "Corthell Transportation",
+   "total": 19,
+   "inWindow": null,
+   "liveInFeed": 18,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 18,
+   "nameEvidence": "page title 'Corthell Transportation - Career Page'; https://corthelltransportation.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:lrdistributors",
+   "name": "L&R Distributors",
+   "total": 24,
+   "inWindow": null,
+   "liveInFeed": 24,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 18,
+   "nameEvidence": "page title 'L&R Distributors - Career Page'; https://lrdistributors.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:perimeterhealthcare",
+   "name": "Perimeter Healthcare",
+   "total": 46,
+   "inWindow": null,
+   "liveInFeed": 46,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 18,
+   "nameEvidence": "page title 'Perimeter Healthcare - Career Page'; https://perimeterhealthcare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:visitingangelsofjenkintown",
+   "name": "Visiting Angels Greater Philadelphia",
+   "total": 96,
+   "inWindow": null,
+   "liveInFeed": 97,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 18,
+   "nameEvidence": "page title 'Visiting Angels Greater Philadelphia - Career Page'; https://visitingangelsofjenkintown.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:americanbaptisthomes",
+   "name": "American Baptist Homes of the Midwest",
+   "total": 48,
+   "inWindow": null,
+   "liveInFeed": 46,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 17,
+   "nameEvidence": "page title 'American Baptist Homes of the Midwest - Career Page'; https://americanbaptisthomes.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:prosperinfusion",
+   "name": "Prosper Infusion",
+   "total": 49,
+   "inWindow": null,
+   "liveInFeed": 49,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 17,
+   "nameEvidence": "page title 'Prosper Infusion - Career Page'; https://prosperinfusion.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:tryonmedicalpartners",
+   "name": "Tryon Medical Partners",
+   "total": 60,
+   "inWindow": null,
+   "liveInFeed": 60,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 17,
+   "nameEvidence": "page title 'Tryon Medical Partners - Career Page'; https://tryonmedicalpartners.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:bethanymedical",
+   "name": "Bethany Medical",
+   "total": 30,
+   "inWindow": null,
+   "liveInFeed": 30,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 16,
+   "nameEvidence": "page title 'Bethany Medical - Career Page'; https://bethanymedical.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:evansvillegoodwillindustriesinc",
+   "name": "Evansville Goodwill Industries, Inc.",
+   "total": 36,
+   "inWindow": null,
+   "liveInFeed": 36,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 16,
+   "nameEvidence": "page title 'Evansville Goodwill Industries, Inc. - Career Page'; https://evansvillegoodwillindustriesinc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:floridasheriffsyouthranches",
+   "name": "Florida Sheriffs Youth Ranches",
+   "total": 29,
+   "inWindow": null,
+   "liveInFeed": 29,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 16,
+   "nameEvidence": "page title 'Florida Sheriffs Youth Ranches - Career Page'; https://floridasheriffsyouthranches.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:gracefederalsolutionsllc",
+   "name": "Grace Federal Solutions LLC",
+   "total": 31,
+   "inWindow": null,
+   "liveInFeed": 31,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 16,
+   "nameEvidence": "page title 'Grace Federal Solutions LLC - Career Page'; https://gracefederalsolutionsllc.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:parkplaceseniorsliving",
+   "name": "Park Place Seniors Living",
+   "total": 79,
+   "inWindow": null,
+   "liveInFeed": 79,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 16,
+   "nameEvidence": "page title 'Park Place Seniors Living - Career Page'; https://parkplaceseniorsliving.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:primecarehomecare",
+   "name": "Primecare Home Care",
+   "total": 16,
+   "inWindow": null,
+   "liveInFeed": 16,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 16,
+   "nameEvidence": "page title 'Primecare Home Care - Career Page'; https://primecarehomecare.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:baptisthousingseniorsliving",
+   "name": "Baptist Housing Seniors Living",
+   "total": 25,
+   "inWindow": null,
+   "liveInFeed": 24,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 15,
+   "nameEvidence": "page title 'Baptist Housing Seniors Living - Career Page'; https://baptisthousingseniorsliving.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:goodworksunlimited",
+   "name": "Goodworks Unlimited",
+   "total": 40,
+   "inWindow": null,
+   "liveInFeed": 40,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 15,
+   "nameEvidence": "page title 'Goodworks Unlimited - Career Page'; https://goodworksunlimited.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:washandroll",
+   "name": "Wash and Roll",
+   "total": 108,
+   "inWindow": null,
+   "liveInFeed": 108,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 15,
+   "nameEvidence": "page title 'Wash and Roll - Career Page'; https://washandroll.applytojob.com/apply/"
+  },
+  {
+   "key": "jazzhr:whittierhealthnetwork",
+   "name": "Whittier Health Network",
+   "total": 51,
+   "inWindow": null,
+   "liveInFeed": 51,
+   "places": {},
+   "demandRoles": {},
+   "roleRows": 15,
+   "nameEvidence": "page title 'Whittier Health Network - Career Page'; https://whittierhealthnetwork.applytojob.com/apply/"
+  }
+ ],
+ "retiredTwinKeysAdded": [
+  "greenhouse:drivewealth",
+  "greenhouse:upgrade",
+  "lever:patsnap",
+  "lever:remofirst",
+  "lever:frontify"
+ ],
+ "notAdded": [
+  {
+   "key": "jazzhr:patharc",
+   "why": "208 postings, one title (\"Customer Service\") repeated: a mill shape, not one employer hiring"
+  },
+  {
+   "key": "jazzhr:visitingangelsseniorcare",
+   "why": "prints \"Visiting Angels\", the same name as another franchise tenant (visitingangelsgaithersburg)"
+  },
+  {
+   "key": "jazzhr:visitingangelsgaithersburg",
+   "why": "prints \"Visiting Angels\", the same name as another franchise tenant (visitingangelsseniorcare): the bake keys a page on the name"
+  },
+  {
+   "key": "jazzhr:restorecryotherapyofnewton",
+   "why": "prints \"Restore Hyper Wellness\", the same name as the Chicago franchise tenant added (restorehyperwellnessofchicago)"
+  },
+  {
+   "key": "jazzhr:crownacehardware",
+   "why": "prints \"Ace Hardware\", the name of the carried Ace Hardware boards (Workday): a franchise store under the brand"
+  },
+  {
+   "key": "jazzhr:jminfrastructure",
+   "why": "its postings are \"Apply on our J+M General Application\": no real opening"
+  },
+  {
+   "key": "jazzhr:esah",
+   "why": "European Service At Home Inc. is already carried (paylocity:14afc4f6-…): a second vendor account of an employer aboard"
+  },
+  {
+   "key": "jazzhr:anastasiabeverlyhills",
+   "why": "Anastasia Beverly Hills LLC is already carried (paylocity:fbc6e803-…)"
+  },
+  {
+   "key": "jazzhr:cennox",
+   "why": "Cennox is already carried (adp:72d929aa-…)"
+  },
+  {
+   "key": "jazzhr:crunchfitness",
+   "why": "a Crunch franchisee; Crunch is carried (ukg CRU1002CRNCH): brand collision"
+  },
+  {
+   "key": "jazzhr:foxconnassemblyllc",
+   "why": "Foxconn is carried (adp:ddf923b7-…): brand collision"
+  },
+  {
+   "key": "jazzhr:follett",
+   "why": "Follett Software, LLC is carried (greenhouse:follettsoftware): brand collision held for the owner"
+  },
+  {
+   "key": "icims:(all)",
+   "why": "iCIMS is held this round: careers.petsmart.com (a carried Jibe host) did not answer from this Mac in 120 s (one try), as every iCIMS read has timed out from production since 2026-12-17 (the .110 vendor-outage breaker). A new iCIMS board could not be read, so none is added."
+  },
+  {
+   "key": "rippling:(all)",
+   "why": "Rippling stays CONDITIONAL: its Customer and User Terms render only in a browser (owner reads them)"
+  }
+ ],
+ "movesToExcludedVendors": [
+  {
+   "from": "ashby:conductor",
+   "to": "rippling:conductor",
+   "why": "Ashby board answers 404; conductor.com links ats.rippling.com/conductor. Rippling is CONDITIONAL (terms unread: JS-rendered). Owner."
+  },
+  {
+   "from": "lever:plusgrade",
+   "to": "workday:plusgrade~wd10~Plusgrade_External_Site",
+   "why": "Lever board answers []; plusgrade.com links Workday (counsel, OD17). Owner."
+  },
+  {
+   "from": "lever:cority",
+   "to": "dayforce",
+   "why": "Lever board answers []; cority.com links Dayforce (no reader). Owner."
+  },
+  {
+   "from": "lever:myodetox",
+   "to": "pinpoint:myodetox",
+   "why": "Lever board answers []; myodetox.com links Pinpoint, but myodetox.pinpointhq.com robots.txt is Disallow: / . Not read, not added."
+  }
+ ],
+ "selection": "JazzHR tenants: not carried; at least 3 postings in the sitemap and 2 role titles nurse/CNA/caregiver, warehouse, customer service, admin, accountant, driver, retail and similar; under 20% recruitment-spam titles (work from home, no experience, 1099, insurance agent) and no AO/insurance/staffing-mill token; then on the tenant's own list page at least 60% of postings placed in the US, at most 10% spam titles, and either one demand-role posting in Chicago IL, Colorado or Austin TX or 15 role postings nationally. 270 of 2,027 sitemap candidates were read (the highest role counts first); 147 passed and 12 of those are held (notAdded: a mill shape, a general application, three franchise names shared with another tenant, six brands already aboard on another vendor), 11 staffing firms are labelled agencies."
+}

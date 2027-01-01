@@ -1,29 +1,29 @@
-// Rationale: docs/job-board-index-notes.md#n1051-import-job_categories-from-categories-ts
+// Rationale: docs/job-board-index-notes.md#n1051
 import { JOB_CATEGORIES } from "./categories.ts";
 import { isExperienceBand } from "./experience.ts";
 import type { JobSourceKind } from "./sources.ts";
 
-// Rationale: docs/job-board-index-notes.md#n1560-export-work_modes-from-_shared-board-dom
+// Rationale: docs/job-board-index-notes.md#n1560
 export { WORK_MODES } from "../_shared/board-domains.ts";
 import { WORK_MODES } from "../_shared/board-domains.ts";
-// Rationale: docs/job-board-index-notes.md#n1561-export-const-employment_types-full_time
+// Rationale: docs/job-board-index-notes.md#n1561
 export const EMPLOYMENT_TYPES = ["full_time", "part_time", "contract", "temporary", "internship"] as const;
 
 /** "hourly" -> salary_period = 'hour'; "salaried" -> salary_period IN ('year','month'). */
 export const PAY_BASES = ["hourly", "salaried"] as const;
 
-// Rationale: docs/job-board-index-notes.md#n1256-export-const-salaried_periods-year-month
+// Rationale: docs/job-board-index-notes.md#n1256
 export const SALARIED_PERIODS = ["year", "month"] as const;
 
-// Rationale: docs/job-board-index-notes.md#n1257-export-board_vendors-from-_shared-board
+// Rationale: docs/job-board-index-notes.md#n1257
 export { BOARD_VENDORS } from "../_shared/board-domains.ts";
 import { BOARD_VENDORS } from "../_shared/board-domains.ts";
-// Rationale: docs/job-board-index-notes.md#n1562-const-_vendorsarekinds-readonly-jobsourc
+// Rationale: docs/job-board-index-notes.md#n1562
 const _vendorsAreKinds: readonly JobSourceKind[] = BOARD_VENDORS;
 void _vendorsAreKinds;
 
 type _UnlistedKind = Exclude<JobSourceKind, (typeof BOARD_VENDORS)[number]>;
-// Rationale: docs/job-board-index-notes.md#n1052-type-_kindsarecovered-_unlistedkind-exte
+// Rationale: docs/job-board-index-notes.md#n1052
 type _KindsAreCovered = [_UnlistedKind] extends [never] ? true
   : ["BOARD_VENDORS is missing a JobSourceKind:", _UnlistedKind];
 const _kindsAreCovered: _KindsAreCovered = true;
@@ -37,38 +37,38 @@ export type AppliedFilters = {
   workMode: string | null;
   /** Comma-joined subset of EMPLOYMENT_TYPES, same list contract as workMode. */
   employmentType: string | null;
-  // Rationale: docs/job-board-index-notes.md#n1258-category-string-null
+  // Rationale: docs/job-board-index-notes.md#n1258
   category: string | null;
-  // Rationale: docs/job-board-index-notes.md#n1259-includeuncategorised-boolean
+  // Rationale: docs/job-board-index-notes.md#n1259
   includeUncategorised: boolean;
   experience: string[];
   salaryFloor: number | null;
-  // Rationale: docs/job-board-index-notes.md#n1261-includeunstatedpay-boolean
+  // Rationale: docs/job-board-index-notes.md#n1261
   includeUnstatedPay: boolean;
-  // Rationale: docs/job-board-index-notes.md#n1262-salaryceiling-number-null
+  // Rationale: docs/job-board-index-notes.md#n1262
   salaryCeiling: number | null;
-  // Rationale: docs/job-board-index-notes.md#n1263-paybasis-string-null
+  // Rationale: docs/job-board-index-notes.md#n1263
   payBasis: string | null;
-  // Rationale: docs/job-board-index-notes.md#n1264-hasstatedpay-boolean
+  // Rationale: docs/job-board-index-notes.md#n1264
   hasStatedPay: boolean;
-  // Rationale: docs/job-board-index-notes.md#n1265-maxyears-number-null
+  // Rationale: docs/job-board-index-notes.md#n1265
   maxYears: number | null;
-  // Rationale: docs/job-board-index-notes.md#n1266-department-string-null
+  // Rationale: docs/job-board-index-notes.md#n1266
   department: string | null;
-  // Rationale: docs/job-board-index-notes.md#n1267-vendors-string
+  // Rationale: docs/job-board-index-notes.md#n1267
   vendors: string[];
   companies: string[];
   maxAgeDays: number | null;
   postedAfter: string | null;
-  // Rationale: docs/job-board-index-notes.md#n1268-newsince-string-null
+  // Rationale: docs/job-board-index-notes.md#n1268
   newSince: string | null;
-  // Rationale: docs/job-board-index-notes.md#n1269-excludeagencies-boolean
+  // Rationale: docs/job-board-index-notes.md#n1269
   excludeAgencies: boolean;
-  // Rationale: docs/job-board-index-notes.md#n1270-hasdescription-boolean
+  // Rationale: docs/job-board-index-notes.md#n1270
   hasDescription: boolean;
 };
 
-// Rationale: docs/job-board-index-notes.md#n1271-const-rpc_bound_filters-new-set-keyof-ap
+// Rationale: docs/job-board-index-notes.md#n1271
 const RPC_BOUND_FILTERS = new Set<keyof AppliedFilters>([
   "q",
   "location",
@@ -80,15 +80,15 @@ const RPC_BOUND_FILTERS = new Set<keyof AppliedFilters>([
   "includeUncategorised",
   "experience",
   "salaryFloor",
-  // Rationale: docs/job-board-index-notes.md#n1053-excludeagencies
+  // Rationale: docs/job-board-index-notes.md#n1053
   "excludeAgencies",
-  // Rationale: docs/job-board-index-notes.md#n1054-hasstatedpay
+  // Rationale: docs/job-board-index-notes.md#n1054
   "hasStatedPay",
   "includeUnstatedPay",
   "companies",
   "maxAgeDays",
   "postedAfter",
-  // Rationale: docs/job-board-index-notes.md#n1055-salaryceiling
+  // Rationale: docs/job-board-index-notes.md#n1055
   "salaryCeiling",
   "payBasis",
   "maxYears",
@@ -96,11 +96,11 @@ const RPC_BOUND_FILTERS = new Set<keyof AppliedFilters>([
   "vendors",
 ]);
 
-// Rationale: docs/job-board-index-notes.md#n1272-export-function-payparams-a-appliedfilte
-// Rationale: docs/job-board-index-notes.md#n1273-export-function-payparams-a-appliedfilte
+// Rationale: docs/job-board-index-notes.md#n1272
+// Rationale: docs/job-board-index-notes.md#n1273
 export function payParams(a: AppliedFilters): Record<string, unknown> {
   return {
-    // Rationale: docs/job-board-index-notes.md#n1056-a-hasstatedpay-p_pay_stated-true
+    // Rationale: docs/job-board-index-notes.md#n1056
     ...(a.hasStatedPay ? { p_pay_stated: true } : {}),
     ...(a.includeUnstatedPay ? { p_include_unstated: true } : {}),
   };
@@ -119,11 +119,11 @@ export function rpcBlindFilters(a: AppliedFilters): string[] {
 export type NormalizedFilters = {
   applied: AppliedFilters;
   ignored: string[];
-  // Rationale: docs/job-board-index-notes.md#n1274-maxageclamped-boolean
+  // Rationale: docs/job-board-index-notes.md#n1274
   maxAgeClamped: boolean;
 };
 
-// Rationale: docs/job-board-index-notes.md#n1057-const-asbands-v-unknown-string
+// Rationale: docs/job-board-index-notes.md#n1057
 const asBands = (v: unknown): string[] =>
   (Array.isArray(v) ? v.map((x) => String(x ?? "")) : String(v ?? "").split(","))
     .map((s) => s.trim().toLowerCase())
@@ -132,13 +132,13 @@ const asBands = (v: unknown): string[] =>
 const sent = (v: unknown): boolean =>
   Array.isArray(v) ? v.length > 0 : String(v ?? "").trim() !== "";
 
-/** A company token as the catalogue spells them: nothing PostgREST would read as list syntax. */
-export const COMPANY_TOKEN_SHAPE = /^[A-Za-z0-9~_.:-]{1,128}$/;
+/** A company token as the catalogue spells them: no list syntax, %, / or "..", a space only singly between words. Rationale: docs/job-board-index-notes.md#n1604-a-spaced-ashby-token */
+export const COMPANY_TOKEN_SHAPE = /^(?=.{1,128}$)(?!.*\.\.)[A-Za-z0-9~_.:-]+(?: [A-Za-z0-9~_.:-]+)*$/;
 
 /** An ISO-8601 date, or date and time with an optional Z or +hh:mm / +hhmm zone. Group 1 is the zone. */
 export const POSTED_AFTER_SHAPE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
 
-// Rationale: docs/job-board-index-notes.md#n1275-export-function-canonicalinstant-raw-unk
+// Rationale: docs/job-board-index-notes.md#n1275
 export function canonicalInstant(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const t = raw.trim();
@@ -149,7 +149,7 @@ export function canonicalInstant(raw: unknown): string | null {
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1276-export-const-iso_alpha2-readonlyset-stri
+// Rationale: docs/job-board-index-notes.md#n1276
 /** ISO 3166-1 alpha-2, the 249 assigned codes, plus XK (Kosovo, in common use). */
 export const ISO_ALPHA2: ReadonlySet<string> = new Set(
   ("AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ " +
@@ -200,9 +200,9 @@ export function normalizeFilters(
 ): NormalizedFilters {
   const ignored: string[] = [];
 
-  // Rationale: docs/job-board-index-notes.md#n1058-const-country_limit
+  // Rationale: docs/job-board-index-notes.md#n1058
   const COUNTRY_LIMIT = 5;
-  // Rationale: docs/job-board-index-notes.md#n1563-const-countrysent-array-isarray-body-cou
+  // Rationale: docs/job-board-index-notes.md#n1563
   const countrySent = (Array.isArray(body.country) ? body.country : String(body.country ?? "").split(","))
     .map((c) => String(c ?? "").trim().toUpperCase())
     .filter(Boolean)
@@ -213,10 +213,10 @@ export function normalizeFilters(
     ? countryAsked.slice(0, COUNTRY_LIMIT).join(",")
     : null;
   if (countryList.length !== countrySent.length) ignored.push("country");
-  // Rationale: docs/job-board-index-notes.md#n1059-if-sent-body-country-country-countryaske
+  // Rationale: docs/job-board-index-notes.md#n1059
   if (sent(body.country) && (!country || countryAsked.length > COUNTRY_LIMIT) && !ignored.includes("country")) ignored.push("country");
 
-  // Rationale: docs/job-board-index-notes.md#n1060-const-category_limit
+  // Rationale: docs/job-board-index-notes.md#n1060
   const CATEGORY_LIMIT = 3;
   const categoryList = (Array.isArray(body.category) ? body.category : String(body.category ?? "").split(","))
     .map((c) => String(c ?? "").trim().toLowerCase())
@@ -228,44 +228,44 @@ export function normalizeFilters(
   // Same truncation-is-reported rule as country above.
   if (sent(body.category) && (!category || categoryAsked.length > CATEGORY_LIMIT)) ignored.push("category");
 
-  // Rationale: docs/job-board-index-notes.md#n1061-const-wantsuncategorised-category-null-c
+  // Rationale: docs/job-board-index-notes.md#n1061
   const wantsUncategorised = category !== null && !category.split(",").includes("other") && body.includeUncategorised === true;
 
-  // Rationale: docs/job-board-index-notes.md#n1062-const-sortingbysalary-string-body-sort-s
+  // Rationale: docs/job-board-index-notes.md#n1062
   const sortingBySalary = String(body.sort ?? "") === "salary";
   const includeUncategorised = wantsUncategorised && !sortingBySalary;
   if (wantsUncategorised && sortingBySalary) ignored.push("includeUncategorised");
 
-  // Rationale: docs/job-board-index-notes.md#n1063-const-excludeagencies-body-excludeagenci
+  // Rationale: docs/job-board-index-notes.md#n1063
   const excludeAgencies = body.excludeAgencies === true;
   const hasDescription = body.hasDescription === true;
 
-  // Rationale: docs/job-board-index-notes.md#n1064-const-wmasked-array-isarray-body-workmod
+  // Rationale: docs/job-board-index-notes.md#n1064
   const wmAsked = (Array.isArray(body.workMode) ? body.workMode : String(body.workMode ?? "").split(","))
     .map((m) => String(m ?? "").trim().toLowerCase())
     .filter((m) => m.length > 0);
   const wmValid = [...new Set(wmAsked.filter((m) => (WORK_MODES as readonly string[]).includes(m)))]
     .slice(0, WORK_MODES.length);
   const workMode = wmValid.length ? wmValid.join(",") : null;
-  // Rationale: docs/job-board-index-notes.md#n1065-if-sent-body-workmode-wmvalid-length
+  // Rationale: docs/job-board-index-notes.md#n1065
   if (sent(body.workMode) && wmValid.length !== new Set(wmAsked).size) ignored.push("workMode");
 
-  // Rationale: docs/job-board-index-notes.md#n1066-const-etasked-array-isarray-body-employm
+  // Rationale: docs/job-board-index-notes.md#n1066
   const etAsked = (Array.isArray(body.employmentType) ? body.employmentType : String(body.employmentType ?? "").split(","))
     .map((v) => String(v ?? "").trim().toLowerCase())
     .filter(Boolean);
   const etValid = [...new Set(etAsked.filter((t) => (EMPLOYMENT_TYPES as readonly string[]).includes(t)))]
     .slice(0, EMPLOYMENT_TYPES.length);
   const employmentType = etValid.length ? etValid.join(",") : null;
-  // Rationale: docs/job-board-index-notes.md#n1564-if-sent-body-employmenttype-etvalid-leng
+  // Rationale: docs/job-board-index-notes.md#n1564
   if (sent(body.employmentType) && etValid.length !== new Set(etAsked).size) ignored.push("employmentType");
 
-  // Rationale: docs/job-board-index-notes.md#n1067-const-bandsasked-asbands-body-experience
+  // Rationale: docs/job-board-index-notes.md#n1067
   const bandsAsked = asBands(body.experience);
   const experience = bandsAsked.filter(isExperienceBand);
   if (bandsAsked.length && experience.length !== bandsAsked.length) ignored.push("experience");
 
-  // Rationale: docs/job-board-index-notes.md#n1068-const-explicitfloor-number-body-salaryfl
+  // Rationale: docs/job-board-index-notes.md#n1068
   const explicitFloor = Number(body.salaryFloor);
   const hasExplicit = sent(body.salaryFloor) && Number.isFinite(explicitFloor) && explicitFloor > 0;
   const queryFloor = hasExplicit ? null : salaryFromQueryText(body.q);
@@ -273,40 +273,40 @@ export function normalizeFilters(
   const salaryFloor = Number.isFinite(floorN) && floorN > 0 ? Math.min(floorN, 2_000_000) : null;
   if (sent(body.salaryFloor) && salaryFloor === null && floorN !== 0) ignored.push("salaryFloor");
 
-  // Rationale: docs/job-board-index-notes.md#n1069-const-ceiln-number-body-salaryceiling
+  // Rationale: docs/job-board-index-notes.md#n1069
   const ceilN = Number(body.salaryCeiling);
   const ceilUsable = Number.isFinite(ceilN) && ceilN > 0;
   const ceilUnderFloor = ceilUsable && salaryFloor !== null && ceilN < salaryFloor;
   const salaryCeiling = ceilUsable && !ceilUnderFloor ? ceilN : null;
-  // Rationale: docs/job-board-index-notes.md#n1565-if-sent-body-salaryceiling-salaryceiling
+  // Rationale: docs/job-board-index-notes.md#n1565
   if (sent(body.salaryCeiling) && salaryCeiling === null && ceilN !== 0) ignored.push("salaryCeiling");
 
-  // Rationale: docs/job-board-index-notes.md#n1070-const-pbraw-string-body-paybasis-trim
+  // Rationale: docs/job-board-index-notes.md#n1070
   const pbRaw = String(body.payBasis ?? "").trim().toLowerCase();
   const payBasis = (PAY_BASES as readonly string[]).includes(pbRaw) ? pbRaw : null;
   if (sent(body.payBasis) && !payBasis) ignored.push("payBasis");
 
-  // Rationale: docs/job-board-index-notes.md#n1071-const-hasstatedpay-body-hasstatedpay-tru
+  // Rationale: docs/job-board-index-notes.md#n1071
   const hasStatedPay = body.hasStatedPay === true;
-  // Rationale: docs/job-board-index-notes.md#n1072-const-unstatedpayasked-body-includeunsta
+  // Rationale: docs/job-board-index-notes.md#n1072
   const unstatedPayAsked = body.includeUnstatedPay === true;
   if (body.hasStatedPay !== undefined && body.hasStatedPay !== null && typeof body.hasStatedPay !== "boolean") {
     ignored.push("hasStatedPay");
   }
-  // Rationale: docs/job-board-index-notes.md#n1073-if-body-includeunstatedpay-undefined-bod
+  // Rationale: docs/job-board-index-notes.md#n1073
   if (body.includeUnstatedPay !== undefined && body.includeUnstatedPay !== null && typeof body.includeUnstatedPay !== "boolean") {
     ignored.push("includeUnstatedPay");
   }
-  // Rationale: docs/job-board-index-notes.md#n1074-const-includeunstatedpay-unstatedpayaske
+  // Rationale: docs/job-board-index-notes.md#n1074
   const includeUnstatedPay = unstatedPayAsked && !hasStatedPay;
   if (unstatedPayAsked && hasStatedPay) ignored.push("includeUnstatedPay");
 
-  // Rationale: docs/job-board-index-notes.md#n1075-const-yearsn-number-body-maxyears
+  // Rationale: docs/job-board-index-notes.md#n1075
   const yearsN = Number(body.maxYears);
   const maxYears = Number.isInteger(yearsN) && yearsN >= 1 && yearsN <= 20 ? yearsN : null;
   if (sent(body.maxYears) && maxYears === null) ignored.push("maxYears");
 
-  // Rationale: docs/job-board-index-notes.md#n1076-const-deptshapeok-typeof-body-department
+  // Rationale: docs/job-board-index-notes.md#n1076
   const deptShapeOk = typeof body.department === "string" || typeof body.department === "number";
   const DEPARTMENT_LIMIT = 60;
   const department = (deptShapeOk ? String(body.department) : "")
@@ -316,7 +316,7 @@ export function normalizeFilters(
     .trim() || null;
   if (sent(body.department) && !department) ignored.push("department");
 
-  // Rationale: docs/job-board-index-notes.md#n1077-const-vendor_limit
+  // Rationale: docs/job-board-index-notes.md#n1077
   const VENDOR_LIMIT = 8;
   const vendorsAsked = [
     ...new Set(
@@ -336,10 +336,10 @@ export function normalizeFilters(
   // Whole days only: the RPC binds an integer, and 1.5 dropped relevance ranking with 22P02 (L13-68).
   const maxAgeDays = Number.isInteger(ageN) && ageN >= 1 ? Math.min(ageN, 30) : null;
   if (sent(body.maxAgeDays) && maxAgeDays === null && ageN !== 0) ignored.push("maxAgeDays");
-  // Rationale: docs/job-board-index-notes.md#n1078-const-maxageclamped-number-isinteger-age
+  // Rationale: docs/job-board-index-notes.md#n1078
   const maxAgeClamped = Number.isInteger(ageN) && ageN > 30;
 
-  // Rationale: docs/job-board-index-notes.md#n1079-const-compasked-array-isarray-body-compa
+  // Rationale: docs/job-board-index-notes.md#n1079
   const compAsked = Array.isArray(body.companies) ? body.companies : [];
   const companies = compAsked
     .filter((c): c is string => typeof c === "string" && COMPANY_TOKEN_SHAPE.test(c))
@@ -348,11 +348,11 @@ export function normalizeFilters(
     ignored.push("companies");
   }
 
-  // Rationale: docs/job-board-index-notes.md#n1080-if-body-remote-undefined-body-remote
+  // Rationale: docs/job-board-index-notes.md#n1080
   if (body.remote !== undefined && body.remote !== null && typeof body.remote !== "boolean") {
     ignored.push("remote");
   }
-  // Rationale: docs/job-board-index-notes.md#n1081-if-body-remote-true-workmode-workmode
+  // Rationale: docs/job-board-index-notes.md#n1081
   if (body.remote === true && workMode && workMode !== "remote") ignored.push("remote");
   if (body.companies !== undefined && body.companies !== null && !Array.isArray(body.companies)) {
     ignored.push("companies");
@@ -364,7 +364,7 @@ export function normalizeFilters(
   if (body.includeUncategorised !== undefined && body.includeUncategorised !== null && typeof body.includeUncategorised !== "boolean") {
     ignored.push("includeUncategorised");
   }
-  // Rationale: docs/job-board-index-notes.md#n1083-if-body-hasdescription-undefined-body-ha
+  // Rationale: docs/job-board-index-notes.md#n1083
   if (body.hasDescription !== undefined && body.hasDescription !== null && typeof body.hasDescription !== "boolean") {
     ignored.push("hasDescription");
   }
@@ -372,7 +372,7 @@ export function normalizeFilters(
     ignored.push("excludeAgencies");
   }
 
-  // Rationale: docs/job-board-index-notes.md#n1566-const-paraw-body-postedafter
+  // Rationale: docs/job-board-index-notes.md#n1566
   const paRaw = body.postedAfter;
   const postedAfter = canonicalInstant(paRaw);
   if (sent(paRaw) && !postedAfter) ignored.push("postedAfter");
@@ -385,7 +385,7 @@ export function normalizeFilters(
       q: String(body.q ?? "").trim(),
       location: String(body.location ?? "").trim(),
       country,
-      // Rationale: docs/job-board-index-notes.md#n1084-remote-body-remote-true-workmode
+      // Rationale: docs/job-board-index-notes.md#n1084
       remote: body.remote === true && !workMode,
       workMode,
       employmentType,
@@ -412,11 +412,11 @@ export function normalizeFilters(
   };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1085-block
-// Rationale: docs/job-board-index-notes.md#n1277-export-const-widening_filters-readonlyse
+// Rationale: docs/job-board-index-notes.md#n1085
+// Rationale: docs/job-board-index-notes.md#n1277
 export const WIDENING_FILTERS: ReadonlySet<string> = new Set(["includeUncategorised", "includeUnstatedPay"]);
 
-// Rationale: docs/job-board-index-notes.md#n1278-export-const-isunfiltered-a-appliedfilte
+// Rationale: docs/job-board-index-notes.md#n1278
 export const isUnfiltered = (a: AppliedFilters): boolean =>
   !Object.entries(a as Record<string, unknown>).some(([k, v]) =>
     WIDENING_FILTERS.has(k)
@@ -430,9 +430,9 @@ export const isUnfiltered = (a: AppliedFilters): boolean =>
 
 export type FilterViolation = { field: string; want: string; got: string };
 
-// Rationale: docs/job-board-index-notes.md#n1086-block
-// Rationale: docs/job-board-index-notes.md#n1279-export-function-textfieldshape-body-reco
-// Rationale: docs/job-board-index-notes.md#n1280-export-function-textfieldshape-body-reco
+// Rationale: docs/job-board-index-notes.md#n1086
+// Rationale: docs/job-board-index-notes.md#n1279
+// Rationale: docs/job-board-index-notes.md#n1280
 export function textFieldShape(body: Record<string, unknown>, locationTermsOf: (raw: unknown) => { terms: string[] }): { body: Record<string, unknown>; ignored: string[] } {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(body)) out[k] = typeof v === "string" ? v.replace(/\u0000/g, "") : v;
@@ -469,7 +469,7 @@ export function filterViolations(
     if (out.length < 20) out.push({ field, want, got: String(got ?? "null") });
   };
   const cutoff = a.maxAgeDays === null ? null : ageCutoff ?? ageCutoffMs(a.maxAgeDays, Date.now());
-  // Rationale: docs/job-board-index-notes.md#n1087-const-wantcountry-a-country-a-country
+  // Rationale: docs/job-board-index-notes.md#n1087
   const wantCountry = a.country ? a.country.split(",") : null;
   const wantModes = a.workMode ? a.workMode.split(",") : null;
   const wantCats = a.category ? a.category.split(",") : null;
@@ -480,16 +480,16 @@ export function filterViolations(
     if (wantModes && !wantModes.includes(String(r.workMode ?? "").toLowerCase())) {
       push("workMode", a.workMode as string, r.workMode);
     }
-    // Rationale: docs/job-board-index-notes.md#n1088-if-wantcats-wantcats-includes-string-r
+    // Rationale: docs/job-board-index-notes.md#n1088
     if (wantCats && !wantCats.includes(String(r.category ?? ""))) {
       const allowedOther = a.includeUncategorised && String(r.category ?? "") === "other";
       if (!allowedOther) push("category", a.category as string, r.category);
     }
-    // Rationale: docs/job-board-index-notes.md#n1089-if-wantet-wantet-includes-string-r
+    // Rationale: docs/job-board-index-notes.md#n1089
     if (wantEt && !wantEt.includes(String(r.employmentType ?? ""))) {
       push("employmentType", a.employmentType as string, r.employmentType);
     }
-    // Rationale: docs/job-board-index-notes.md#n1090-if-postedfloor-null-number-isfinite-post
+    // Rationale: docs/job-board-index-notes.md#n1090
     if (postedFloor !== null && Number.isFinite(postedFloor)) {
       const pp = r.postedAt ? Date.parse(String(r.postedAt)) : NaN;
       if (!Number.isFinite(pp) || pp < postedFloor) push("postedAfter", `>=${a.postedAfter}`, r.postedAt);
@@ -497,7 +497,7 @@ export function filterViolations(
     if (a.experience.length && !a.experience.includes(String(r.experienceBand ?? ""))) {
       push("experience", a.experience.join("|"), r.experienceBand);
     }
-    // Rationale: docs/job-board-index-notes.md#n1092-if-a-paybasis
+    // Rationale: docs/job-board-index-notes.md#n1092
     if (a.payBasis) {
       const per = String(r.salaryPeriod ?? "");
       const ok = a.payBasis === "hourly" ? per === "hour" : (SALARIED_PERIODS as readonly string[]).includes(per);
@@ -533,12 +533,12 @@ export function filterViolations(
     if (a.hasStatedPay && (typeof r.salary !== "string" || r.salary.trim() === "")) {
       push("hasStatedPay", "stated", r.salary);
     }
-    // Rationale: docs/job-board-index-notes.md#n1093-if-a-maxyears-null
+    // Rationale: docs/job-board-index-notes.md#n1093
     if (a.maxYears !== null) {
       const y = r.minYears;
       if (typeof y !== "number" || y > a.maxYears) push("maxYears", `<=${a.maxYears}`, r.minYears);
     }
-    // Rationale: docs/job-board-index-notes.md#n1094-if-a-department-string-r-department
+    // Rationale: docs/job-board-index-notes.md#n1094
     if (a.department && !String(r.department ?? "").toLowerCase().includes(a.department.toLowerCase())) {
       push("department", a.department, r.department);
     }
@@ -546,36 +546,14 @@ export function filterViolations(
       push("vendor", a.vendors.join("|"), r.source);
     }
     if (a.remote && r.remote !== true) push("remote", "true", r.remote);
-    // Rationale: docs/job-board-index-notes.md#n1095-if-a-excludeagencies-r-agency-true
+    // Rationale: docs/job-board-index-notes.md#n1095
     if (a.excludeAgencies && r.agency === true) push("excludeAgencies", "agency=false", r.agency);
-    // NO SELF-CHECK FOR hasDescription, deliberately. rowToJob does not emit
-    // `description` on list rows — it is the largest field on the table and the
-    // list route leaves it out on purpose — so any check here reads undefined
-    // and flags every row, which is the companyToken mistake recorded a few
-    // lines below, repeated. The sensor this filter would need is a column the
-    // rows do not carry; adding one to carry it would cost every list request
-    // the field the route exists to avoid.
-    // `token` is what rowToJob actually emits for the company feed token — NOT
-    // `companyToken`, which is what this line read when it was first written.
-    // Consequence had it shipped: with a companies filter active every row would
-    // have compared undefined against the token list and been flagged, so every
-    // company lander page — a primary SEO surface — would have logged an error,
-    // written a false incident, and returned filterIntegrity to the client. A
-    // permanent red light on a board that was working.
-    //
-    // Caught by reading rowToJob's emitted keys, not by the tests: all 26 passed,
-    // because the fixtures were written with the same wrong name the code used.
-    // A test that invents its own field names only proves the code agrees with
-    // the test. The guard in board-filter-contract.test.ts now parses the real
-    // emitted names out of index.ts so this cannot drift again.
-    // No `?? r.companyToken` fallback: the guard rejected it, correctly. rowToJob
-    // is the only producer of these rows, it emits `token`, and a fallback to a
-    // name nothing emits is dead code that quietly re-legitimises the mistake.
+    // Rationale: docs/job-board-index-notes.md#n1852
     const tok = String(r.token ?? "");
     if (a.companies.length && !a.companies.includes(tok)) {
       push("companies", `${a.companies.length} token(s)`, tok);
     }
-    // Rationale: docs/job-board-index-notes.md#n1567-if-cutoff-null
+    // Rationale: docs/job-board-index-notes.md#n1567
     if (cutoff !== null) {
       const p = r.postedAt ? Date.parse(String(r.postedAt)) : NaN;
       if (!Number.isFinite(p) || p < cutoff) push("maxAgeDays", `<=${a.maxAgeDays}d`, r.postedAt);
@@ -584,7 +562,7 @@ export function filterViolations(
   return out;
 }
 
-// Rationale: docs/job-board-index-notes.md#n1281-export-function-categoryparam-a-pick-app
+// Rationale: docs/job-board-index-notes.md#n1281
 export function categoryParam(a: Pick<AppliedFilters, "category" | "includeUncategorised">): string | null {
   if (!a.category) return null;
   return a.includeUncategorised ? `${a.category},other` : a.category;
@@ -598,7 +576,7 @@ export function vendorSourcesParam(a: Partial<Pick<AppliedFilters, "vendors">>):
   return a.vendors?.length ? { p_sources: a.vendors } : {};
 }
 
-// Rationale: docs/job-board-index-notes.md#n1285-export-function-extrafilterparams-a-appl
+// Rationale: docs/job-board-index-notes.md#n1285
 export function extraFilterParams(a: AppliedFilters): Record<string, unknown> {
   return {
     ...(a.salaryCeiling !== null ? { p_salary_ceiling: a.salaryCeiling } : {}),
@@ -608,7 +586,7 @@ export function extraFilterParams(a: AppliedFilters): Record<string, unknown> {
   };
 }
 
-// Rationale: docs/job-board-index-notes.md#n1286-export-type-pagesplit
+// Rationale: docs/job-board-index-notes.md#n1286
 export type PageSplit = {
   aOffset: number; aLimit: number;
   bOffset: number; bLimit: number;
@@ -622,10 +600,10 @@ export function splitPage(offset: number, limit: number, countA: number): PageSp
   // How many of this page's slots the first subset can still fill.
   const aLimit = Math.max(0, Math.min(ca - off, lim));
   return {
-    // Rationale: docs/job-board-index-notes.md#n1568-aoffset-math-min-off-ca
+    // Rationale: docs/job-board-index-notes.md#n1568
     aOffset: Math.min(off, ca),
     aLimit,
-    // Rationale: docs/job-board-index-notes.md#n1569-boffset-math-max-off-ca
+    // Rationale: docs/job-board-index-notes.md#n1569
     bOffset: Math.max(0, off - ca),
     bLimit: lim - aLimit,
   };

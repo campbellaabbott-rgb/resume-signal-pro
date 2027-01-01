@@ -42,7 +42,7 @@ import { join, resolve } from "node:path";
 import { anonCan, authenticatedCan, migrationReplay, arrayLiteralAt, replayMigrations, type FnState } from "./helpers/function-acl";
 import { access, tableReplay } from "./helpers/table-acl";
 import {
-  ADMIN_READERS_CREATED_CLOSED, CLIENT_CALLABLE, CLOSED_BY_CENSUS, CLOSED_TABLES, CREATED_CLOSED, OPEN_TABLES, OWNED_ELSEWHERE, REPLACED_AFTER_CENSUS, UNCAPPED_TOKEN_ARRAYS,
+  ADMIN_READERS_CREATED_CLOSED, CLIENT_CALLABLE, CLOSED_AFTER_CENSUS, CLOSED_BY_CENSUS, CLOSED_TABLES, CREATED_CLOSED, OPEN_TABLES, OWNED_ELSEWHERE, REPLACED_AFTER_CENSUS, UNCAPPED_TOKEN_ARRAYS,
 } from "./helpers/client-callable-allowlist";
 import { codeOf } from "./helpers/strip-comments";
 
@@ -51,6 +51,7 @@ const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
 const MIG_DIR = resolve(ROOT, "supabase/migrations");
 const CENSUS_FILE = readdirSync(MIG_DIR).find((f) => f.startsWith("20261004110000_"))!;
 const LIFECYCLE_FILE = readdirSync(MIG_DIR).find((f) => f.startsWith("20261009131000_"))!;
+const M16_FILE = readdirSync(MIG_DIR).find((f) => f.startsWith("20261206110000_"))!;
 const CENSUS_SQL = CENSUS_FILE ? read(`supabase/migrations/${CENSUS_FILE}`) : "";
 
 const nameOf = (sig: string) => sig.slice("public.".length, sig.indexOf("("));
@@ -402,7 +403,7 @@ describe("the dashboards reach the closed readers only through admin-ops", () =>
 
   it("admin-ops checks the key before anything and calls with the service role", () => {
     const code = codeOf(read("supabase/functions/admin-ops/index.ts"));
-    const gate = code.indexOf("keyMatches(req.headers.get(\"x-admin-key\")");
+    const gate = code.indexOf("adminKeyAccepted(req.headers.get(\"x-admin-key\")");
     expect(gate, "the x-admin-key check is missing").toBeGreaterThan(-1);
     expect(code.indexOf(".rpc(")).toBeGreaterThan(gate);
     expect(code).toMatch(/SUPABASE_SERVICE_ROLE_KEY/);
@@ -468,8 +469,10 @@ describe("the migration carries exactly these lists and checks every one", () =>
   it("20261004110000 lists every row but the ones a re-issue added, and each of those names a re-issue that lists it", () => {
     const first = censusLists(code);
     const kept = (sigs: string[]) => sigs.filter((s) => !REPLACED_AFTER_CENSUS[s]);
-    expect(kept(first.anon)).toEqual(CLIENT_CALLABLE.filter((a) => a.roles === "anon" && !a.since).map((a) => a.sig).sort());
-    expect(kept(first.auth)).toEqual(CLIENT_CALLABLE.filter((a) => a.roles === "authenticated" && !a.since).map((a) => a.sig).sort());
+    // A row a later re-issue closed was the census's own row all the same.
+    const closedLater = (roles: string) => CLOSED_AFTER_CENSUS.filter((c) => c.was.roles === roles && !c.was.since).map((c) => c.was.sig);
+    expect(kept(first.anon)).toEqual([...CLIENT_CALLABLE.filter((a) => a.roles === "anon" && !a.since).map((a) => a.sig), ...closedLater("anon")].sort());
+    expect(kept(first.auth)).toEqual([...CLIENT_CALLABLE.filter((a) => a.roles === "authenticated" && !a.since).map((a) => a.sig), ...closedLater("authenticated")].sort());
     for (const [was, now] of Object.entries(REPLACED_AFTER_CENSUS)) {
       expect([...first.anon, ...first.auth], `20261004110000 does not list ${was}`).toContain(was);
       expect(CLIENT_CALLABLE.find((a) => a.sig === now)?.since, `${now} is not stamped since the re-issue that replaced ${was}`).toBeTruthy();
@@ -482,6 +485,26 @@ describe("the migration carries exactly these lists and checks every one", () =>
       const lists = censusLists(read(`supabase/migrations/${f}`).replace(/--[^\n]*/g, ""));
       expect([...lists.anon, ...lists.auth], `${f} does not list ${a.sig}`).toContain(a.sig);
     }
+  });
+
+  it("a row a census re-issue closed is closed to both client roles from that re-issue on, and no list names it open", () => {
+    const bad: string[] = [];
+    for (const c of CLOSED_AFTER_CENSUS) {
+      const sig = c.was.sig;
+      if (ALLOW.has(sig) || ELSEWHERE.has(sig) || CLOSED.has(sig)) bad.push(`${sig}: closed after the census, yet another list still names it`);
+      const f = fns.get(sig);
+      if (!f) { bad.push(`${sig}: not in the replay`); continue; }
+      if (anonCan(f)) bad.push(`${sig}: anon can still execute it`);
+      if (authenticatedCan(f)) bad.push(`${sig}: authenticated can still execute it`);
+      if (!f.acl.service_role) bad.push(`${sig}: service_role lost it`);
+      const file = readdirSync(MIG_DIR).find((n) => n.startsWith(`${c.closedIn}_`));
+      if (!file) { bad.push(`${sig}: no migration ${c.closedIn}_*.sql closes it`); continue; }
+      if (file > CENSUS_NOW_FILE) bad.push(`${sig}: ${file} sorts after the newest census`);
+      const lists = censusLists(read(`supabase/migrations/${file}`).replace(/--[^\n]*/g, ""));
+      if ([...lists.anon, ...lists.auth].includes(sig)) bad.push(`${sig}: ${file} closes it and still lists it open`);
+      if (!(history.get(sig) ?? []).some((h) => h.startsWith(file) && /REVOKE[^\n]*anon[^\n]*authenticated/.test(h))) bad.push(`${sig}: ${file} does not revoke it from anon and authenticated`);
+    }
+    expect(bad, bad.join("\n")).toEqual([]);
   });
 
   it("the overload sweep names every closed function whose every overload closes, and only those", () => {
@@ -770,9 +793,10 @@ describe("the tracker's lifecycle answers only for the caller's own tracker", ()
   });
 
   it("intersects the ids with user_applications for auth.uid() before reading either ledger", () => {
-    // Redefined by wave 3 (S8-018: metered by the day; L13-14, L11-08), the
+    // Redefined by wave 3 (S8-018: metered by the day; L13-14, L11-08), and
+    // by API4 W1's M16 (an account row ages from the employer's date), the
     // census shape kept.
-    expect([CENSUS_FILE, LIFECYCLE_FILE]).toContain(f.file);
+    expect([CENSUS_FILE, LIFECYCLE_FILE, M16_FILE]).toContain(f.file);
     expect(f.body).toMatch(/FROM public\.user_applications a\s+WHERE a\.user_id = auth\.uid\(\)\s+AND a\.job_id = ANY \(p_job_ids\[1:500\]\)/);
     // Both ledgers are read only through the intersected ids.
     // The closure ledger since S11-024: joined to the intersected ids, by each

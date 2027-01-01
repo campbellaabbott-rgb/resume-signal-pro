@@ -23,6 +23,7 @@ import ts from "typescript";
 import { locationTerms } from "../../supabase/functions/_shared/location-terms";
 import { isStateCodeAlias, locationBranch, partMatchesTerm } from "../../supabase/functions/job-board/location-match.ts";
 import { detectPlace } from "../../supabase/functions/job-board/normalize.ts";
+import { inStatedState, placeTerms } from "../../supabase/functions/job-board/query-place.ts";
 
 vi.setConfig({ testTimeout: 90_000 });
 
@@ -187,7 +188,8 @@ describe("the edge applies the same rule", () => {
     const src = /function preferMatchedLocation\([\s\S]*?\n\}/.exec(RAW)?.[0] ?? "";
     expect(src, "preferMatchedLocation has moved").toBeTruthy();
     const js = ts.transpileModule(src + "\nreturn preferMatchedLocation;", { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText;
-    const prefer = new Function("partMatchesTerm", js)(partMatchesTerm) as (jobs: Array<Record<string, unknown>>, t: string[]) => Array<Record<string, unknown>>;
+    // Since job-board .117 it takes the place as typed and reads its terms itself (index.ts imports placeTerms as locationTerms).
+    const prefer = new Function("partMatchesTerm", "locationTerms", "inStatedState", js)(partMatchesTerm, placeTerms, inStatedState) as (jobs: Array<Record<string, unknown>>, place: string) => Array<Record<string, unknown>>;
     const cases: Array<[string, string, string]> = [
       ["Oregon", "New York, NY; Portland, OR", "Portland, OR"],
       ["Indiana", "Washington, DC; Indianapolis, IN", "Indianapolis, IN"],
@@ -195,7 +197,8 @@ describe("the edge applies the same rule", () => {
       ["California", "Toronto, Canada; San Jose, CA", "San Jose, CA"],
     ];
     for (const [place, loc, first] of cases) {
-      const [j] = prefer([{ location: loc }], locationTerms(place).terms);
+      expect(placeTerms(place).terms).toEqual(locationTerms(place).terms);
+      const [j] = prefer([{ location: loc }], place);
       expect(String(j.location).split("; ")[0], place).toBe(first);
     }
   });

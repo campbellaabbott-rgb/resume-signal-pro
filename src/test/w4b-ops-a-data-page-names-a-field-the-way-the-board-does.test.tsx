@@ -13,7 +13,7 @@
  * weighted by its rows' totals.
  */
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import en from "../i18n/locales/en.json";
 import { BOARD_CATEGORY_SLUGS } from "@/lib/job-board-categories";
@@ -46,7 +46,7 @@ describe("the board's field names", () => {
       { category: "security", total: 250, pay_pct: 50.5 },
     ]);
     expect(rows.map((r) => [r.label, r.total, r.pay_pct])).toEqual([
-      ["Product", 400, 60], ["Security & Trust", 250, 50.5], ["Other", 400, 30],
+      ["Product", 400, 60], ["Security & Cybersecurity", 250, 50.5], ["Other", 400, 30],
     ]);
   });
 });
@@ -68,9 +68,10 @@ describe("/pay-transparency's By field table", () => {
       },
     }));
     render(<MemoryRouter><PayTransparencyIndex /></MemoryRouter>);
-    await waitFor(() => expect(screen.getByText("Security & Trust")).toBeTruthy());
+    // The By field table's own row (the dated study section below names the fields too).
+    await waitFor(() => expect(document.querySelector('[data-field="security"]')?.textContent).toContain("Security & Cybersecurity"));
     const fields = [...document.querySelectorAll("[data-field]")].map((el) => el.querySelector("span")?.textContent);
-    expect(fields).toEqual(["Product", "Security & Trust", "People & Recruiting", "Other"]);
+    expect(fields).toEqual(["Product", "Security & Cybersecurity", "HR & Recruiting", "Other"]);
     for (const raw of ["product", "security", "other", "creative", "Media & Creative", "People & HR"]) {
       expect(fields, raw).not.toContain(raw);
     }

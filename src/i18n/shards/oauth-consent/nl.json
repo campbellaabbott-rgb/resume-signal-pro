@@ -1,0 +1,8 @@
+{
+  "oauthConsentPage": {
+    "readNoReason": "het verzoek is misschien verlopen. Begin opnieuw via de knop Verbinden in de chat.",
+    "decideRefused": "De inlogserver heeft je antwoord niet geaccepteerd, dus er is niets verbonden. Het verzoek is misschien verlopen: begin opnieuw via de knop Verbinden in de chat.",
+    "decideNoWayBack": "Je antwoord is verstuurd, maar de inlogserver gaf geen weg terug naar je chat. Ga terug naar de chat en start de verbinding opnieuw.",
+    "decideUnreached": "Je antwoord heeft de inlogserver niet bereikt, dus er is niets verbonden. Controleer je verbinding en druk opnieuw op Toestaan of Weigeren."
+  }
+}

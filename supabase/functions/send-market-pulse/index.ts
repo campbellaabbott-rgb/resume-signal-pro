@@ -32,7 +32,7 @@
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { KEYWORD_FREQUENCY } from "../_shared/market-intelligence.ts";
+import { KEYWORD_FREQUENCY } from "./market-intelligence.ts";
 import { sameSecret } from "../_shared/service-caller.ts";
 import { networkBucket } from "../_shared/network-bucket.ts";
 import { isScheduledCaller } from "../_shared/email-cron.ts";
@@ -63,7 +63,12 @@ import { PULSE_COPY, industryLabel, mailLanguageOf, storedLanguage, type MailLan
 // 20261103191000); English when neither is known (./copy.ts).
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
 // 2026-11-12.1 (bug round of 2026-11-08, part A, mail lane): the pulse goes once a calendar month, prints only the newest score, keeps the language it was asked in, clears what a stopped address gave, and every run is stamped.
-const FN_BUILD = "send-market-pulse.2026-11-12.1";
+// 2026-12-20.1 (debug round, 2026-12-20): a mail call that throws is a refused send (the claim or the sign-up taken back), never the end of the batch.
+// 2026-12-27: re-stamped for the copy audit's shared changes (Terms version 2026-12-27
+// accepted beside 2026-07-10; seller named, mail footer with the contact address).
+// send-market-pulse.2027-01-01.1 (job-board .135 upload room): market-intelligence.ts moved from _shared into this folder, the only function
+// importing it; code unchanged. Lovable uploads job-board with the whole of _shared.
+const FN_BUILD = "send-market-pulse.2027-01-01.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -181,6 +186,20 @@ function confirmEmailHtml(lang: MailLanguage, industry: string, link: string): s
 </body></html>`;
 }
 
+/**
+ * One mail, and never a throw. The SDK returns { error } for a refusal it can
+ * read but THROWS on a network failure or a 5xx that is not JSON, and a throw
+ * here ended the request with every other
+ * subscriber the batch had claimed stamped as mailed for the month.
+ */
+async function sendMail(resend: Resend, mail: Parameters<Resend["emails"]["send"]>[0]): Promise<{ error: unknown }> {
+  try {
+    return { error: (await resend.emails.send(mail)).error ?? null };
+  } catch (e) {
+    return { error: { message: `threw: ${String((e as Error)?.message ?? e).slice(0, 160)}` } };
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -279,7 +298,7 @@ Deno.serve(async (req) => {
         try {
           await supabase.from("market_pulse_subscribers").update({ locale: lang }).eq("confirm_token_hash", tokenHash);
         } catch { /* the confirm writes one */ }
-        const { error: sendErr } = await new Resend(RESEND_API_KEY).emails.send({
+        const { error: sendErr } = await sendMail(new Resend(RESEND_API_KEY), {
           from: "Resume Booster <reports@resumebooster.work>",
           to: [email],
           reply_to: CUSTOMER_REPLY_TO,
@@ -457,7 +476,7 @@ Deno.serve(async (req) => {
 </body></html>`;
 
         composed++;
-        const { error: sendErr } = await resend.emails.send({
+        const { error: sendErr } = await sendMail(resend, {
           from: "Resume Booster <reports@resumebooster.work>",
           to: [sub.cl_email],
           reply_to: CUSTOMER_REPLY_TO,

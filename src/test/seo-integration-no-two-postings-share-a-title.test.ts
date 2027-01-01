@@ -33,7 +33,9 @@ describe("postingPageTitleAvoiding", () => {
   const b = row({ id: "greenhouse:massgeneral:77001", company: "Massachusetts General Hospital" });
 
   it("two employers' identical titles in one city render two titles, each naming its employer", () => {
-    expect(postingPageTitle(a)).toBe("Registered Nurse - Intensive… — Beth Israel Deaconess Medical Center");
+    // Beside a long employer the title ends at the break between its parts,
+    // with no ellipsis, rather than mid-phrase (SEO audit 2026-12-22, S22-01).
+    expect(postingPageTitle(a)).toBe("Registered Nurse — Beth Israel Deaconess Medical Center");
     expect(postingPageTitle(b)).toBe("Registered Nurse - Intensive Care… — Massachusetts General Hospital");
   });
 

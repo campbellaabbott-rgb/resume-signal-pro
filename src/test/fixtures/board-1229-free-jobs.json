@@ -1,0 +1,100 @@
+{
+ "build": "2026-09-09.121",
+ "readOn": "2026-12-30",
+ "base": {
+  "ref": "origin/main",
+  "commit": "61aa7f368",
+  "catalogSize": 44623,
+  "appendedAfter": "workable:convoy-finance"
+ },
+ "why": "Owner, 2026-12-29: \"Our searches are bringing back to few options. We need to add more jobs. Do 5 rounds to see which jobs we can add for free\". The seven small CLEAR boards of the round-1 census (free-jobs-1229/census.md row 11, from demand-led-1229 findings section 7 rows 1-7) were each read once on 2026-12-30 between 00:12 and 00:13Z, at least 3.3 s apart, on the vendor's public endpoint (Greenhouse boards-api, Lever api.lever.co, Workable widget), all CLEAR in legal-max-2026-11-16/carried/ledger.md. No 429 or challenge.",
+ "inWindowBasis": "The date in the feed: Greenhouse first_published (else updated_at), Lever createdAt, Workable published_on. A board is added only with at least 3 open postings and at least 1 dated in the 30 days before readOn.",
+ "catalogue": {
+  "before": 44623,
+  "after": 44627
+ },
+ "appended": [
+  {
+   "key": "lever:cogentanalytics",
+   "name": "Cogent Analytics",
+   "agency": true,
+   "total": 107,
+   "inWindow": 62,
+   "newest": "2026-12-28",
+   "searchedTerms": {
+    "accountant / accounting": 3
+   },
+   "places": {
+    "PA": 17,
+    "NC": 10,
+    "TX": 5,
+    "LA": 4,
+    "IN": 4
+   },
+   "nameEvidence": "postings' own text names 'Cogent Analytics' (32 times) and 55 of 107 say 'Our client is looking for'; https://jobs.lever.co/cogentanalytics"
+  },
+  {
+   "key": "greenhouse:optimalcare-evergreen",
+   "name": "Optimal Care - Evergreen",
+   "total": 52,
+   "inWindow": 49,
+   "newest": "2026-12-23",
+   "searchedTerms": {
+    "nurse / RN / CNA": 21,
+    "occupational therapist": 5
+   },
+   "places": {
+    "MI": 37,
+    "IN": 7,
+    "OH": 5
+   },
+   "nameEvidence": "feed company_name 'Optimal Care - Evergreen'; a separate board from the carried greenhouse:optimalcare (35 jobs, 0 title+place in common); https://job-boards.greenhouse.io/optimalcare-evergreen"
+  },
+  {
+   "key": "workable:mountain-state-oraland-facial-surgery",
+   "name": "Mountain State Oral & Facial Surgery",
+   "total": 50,
+   "inWindow": 16,
+   "newest": "2026-12-23",
+   "searchedTerms": {
+    "nurse / RN / CNA": 2,
+    "accountant / accounting": 1
+   },
+   "places": {
+    "West Virginia": 7,
+    "Ohio": 4,
+    "Virginia": 4,
+    "Kentucky": 1
+   },
+   "nameEvidence": "Workable account name 'Mountain State Oral & Facial Surgery'; https://apply.workable.com/mountain-state-oraland-facial-surgery/"
+  },
+  {
+   "key": "greenhouse:townncountryvet",
+   "name": "Town & Country Animal Hospital",
+   "total": 3,
+   "inWindow": 3,
+   "newest": "2026-12-29",
+   "searchedTerms": {
+    "veterinary": 3
+   },
+   "places": {
+    "Oregon": 3
+   },
+   "nameEvidence": "feed company_name 'Town & Country Animal Hospital' (Portland, Oregon); https://job-boards.greenhouse.io/townncountryvet"
+  }
+ ],
+ "notAdded": [
+  {
+   "key": "lever:linkrehabwellness",
+   "why": "96 postings, none dated in the 30 days before readOn (newest 2026-10-14): the 30-day fence would serve none"
+  },
+  {
+   "key": "greenhouse:serenehomenursingagency",
+   "why": "3 postings, none dated in the 30 days before readOn (newest 2026-11-02): the 30-day fence would serve none"
+  },
+  {
+   "key": "lever:scismic",
+   "why": "20 postings, none dated in the 30 days before readOn (newest 2025-11-12): the 30-day fence would serve none"
+  }
+ ]
+}

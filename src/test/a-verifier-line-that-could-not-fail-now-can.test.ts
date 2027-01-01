@@ -88,7 +88,8 @@ const company = (name: string, robots: string | null, openings: number) => `<htm
 const MS = "/jobs/posting/workday/ms~wd5~external/R1";
 const INTEL = "/jobs/posting/workday/intel~wd1~External/R2";
 const sitemap = (urls: [string, string][]) => `<?xml version="1.0"?><urlset>${urls.map(([p, d]) => `<url><loc>${SITE}${p}</loc><lastmod>${d}</lastmod></url>`).join("")}</urlset>`;
-const ledger = (pages: Record<string, string>, builtAt = "2026-10-11") => JSON.stringify({ builtAt, postings: {}, pages: Object.fromEntries(Object.entries(pages).map(([p, d]) => [p, { fp: "x", lastmod: d }])) });
+// Every posting URL a fixture sitemap names is a live ledger entry (F2a reads the ledger, CRAWL18B-3).
+const ledger = (pages: Record<string, string>, builtAt = "2026-10-11", postings: Record<string, { state: string; since: string }> = Object.fromEntries(Object.keys(pages).filter((p) => p.startsWith("/jobs/posting/")).map((p) => [p, { state: "live", since: builtAt }]))) => JSON.stringify({ builtAt, postings, pages: Object.fromEntries(Object.entries(pages).map(([p, d]) => [p, { fp: "x", lastmod: d }])) });
 const esc = (p: string) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const route = (path: string, body: string, status = 200): Route => ({ match: `^${esc(SITE + path)}$`, status, body });
 
@@ -149,29 +150,29 @@ describe("S11-151 in section 76: the typed '10 languages' on /vs, the Spanish la
   });
 });
 
-describe("S11-154: F2a judges the previous publish's URLs or says it cannot; S3 ignores guide dates", () => {
+describe("S11-154: F2a judges every published posting URL from the live ledger; S3 ignores guide dates", () => {
   const LAST = ".config/resumebooster/seo/last-sitemap.xml";
 
-  it("without a saved sitemap F2a prints INFO 'cannot judge' and no F2a PASS", () => {
+  it("without a saved sitemap F2a still judges, from the live ledger, and never stands aside", () => {
     const lines = runSection("76-wave3-seo-content.sh", { routes: site76() });
-    expect(has(lines, "INFO", /F2a cannot judge the previous publish's posting URLs: no saved sitemap at .*last-sitemap\.xml yet\. verify-deploy\.sh saves the live sitemap and ledger at the end of every run/), show(lines)).toBe(true);
-    expect(lines.some((l) => l.startsWith("PASS") && /\(F2a\)/.test(l)), show(lines)).toBe(false);
+    expect(has(lines, "PASS", /^PASS {2}2 posting URLs from the live ledger \(2 live, .*\): 2 live pages, 0 noindex "no longer listed" pages, 0 homepage copies \(F2a\)/), show(lines)).toBe(true);
+    expect(lines.some((l) => /F2a cannot judge/.test(l)), show(lines)).toBe(false);
   });
 
-  it("a saved sitemap identical to the live one is this publish's own: still cannot judge", () => {
+  it("a saved sitemap identical to the live one adds nothing, and F2a still judges the ledger", () => {
     const routes = site76();
     const live = (routes.find((r) => r.match.includes("sitemap"))?.body) ?? "";
     const lines = runSection("76-wave3-seo-content.sh", { routes, home: { [LAST]: live } });
-    expect(has(lines, "INFO", /F2a cannot judge.*the saved sitemap is this publish's own/), show(lines)).toBe(true);
+    expect(has(lines, "PASS", /2 posting URLs from the live ledger .*\(F2a\)/), show(lines)).toBe(true);
   });
 
   it("a previous URL that now serves the homepage copy FAILs F2a; one that serves a page passes", () => {
     const old = "/jobs/posting/greenhouse/acme/9";
     const prev = sitemap([[old, "2026-10-01"], [MS, "2026-10-01"]]);
     const bad = runSection("76-wave3-seo-content.sh", { routes: [route(old, HOME), ...site76()], home: { [LAST]: prev } });
-    expect(has(bad, "FAIL", /2 posting URLs from the previous publish's sitemap: 1 homepage copies, 0 non-200 .*\(F2a; F2a was 364 of 371\)/), show(bad)).toBe(true);
+    expect(has(bad, "FAIL", /3 posting URLs from the live ledger \(2 live, .*, and 1 the previous publish's saved sitemap named that the ledger does not\): 1 homepage copies, 0 non-200 .*\(F2a; F2a was 364 of 371\)/), show(bad)).toBe(true);
     const good = runSection("76-wave3-seo-content.sh", { routes: [route(old, posting("Acme", "noindex, follow")), ...site76()], home: { [LAST]: prev } });
-    expect(has(good, "PASS", /2 posting URLs from the previous publish's sitemap: 1 live pages, 1 noindex "no longer listed" pages, 0 homepage copies \(F2a\)/), show(good)).toBe(true);
+    expect(has(good, "PASS", /3 posting URLs from the live ledger .*: 2 live pages, 1 noindex "no longer listed" pages, 0 homepage copies \(F2a\)/), show(good)).toBe(true);
   });
 
   it("S3: two guide dates over pages all dated this bake is not a PASS", () => {
@@ -222,6 +223,31 @@ const OLD_STEP_LOG = [
   `${STEP}2026-10-11T01:26:14.4679437Z ##[warning]SUPABASE_URL / SUPABASE_ANON_KEY not set — cannot verify what is live.`,
 ].join("\n");
 
+// The verify step since S14X-139: every function the push changed, through
+// the ledger's --push-verdict, whose annotations name every build compared.
+const STEP2 = "verify\tCompare the live build of every function this push changed against this commit\t";
+const echo2 = (t: string, line: string) => `${STEP2}${t} ${ESC}[36;1m${line}${ESC}[0m`;
+const PUSH_STEP_ECHO = [
+  `${STEP2}\ufeff2026-11-18T01:26:14.4542236Z ##[group]Run set -u`,
+  echo2("2026-11-18T01:26:14.4551977Z", `  echo "::error title=Deploy not verified::neither the commit before this push nor this commit's parent could be read, so nothing was compared."`),
+  echo2("2026-11-18T01:26:14.4553556Z", `node scripts/deploy-ledger.mjs --push-verdict "$FROM"`),
+  `${STEP2}2026-11-18T01:26:14.4599256Z ##[endgroup]`,
+  `${STEP2}2026-11-18T01:26:20.1000000Z this push: 4 file(s) changed from 0123abcd, 2 function(s) to compare`,
+];
+const PUSH_VERIFIED_LOG = [...PUSH_STEP_ECHO,
+  `${STEP2}2026-11-18T01:26:20.3000000Z ##[notice]2 function(s) this push changed serve this commit's builds or later: job-board.2026-09-09.102, mail-watch.2026-11-17.1`,
+].join("\n");
+const PUSH_BEHIND_LOG = [...PUSH_STEP_ECHO,
+  `${STEP2}2026-11-18T01:26:20.3000000Z ##[error]mail-watch serves 'mail-watch.2026-11-12.1' and this commit is 'mail-watch.2026-11-17.1'. Either the Lovable deploy has not run yet (re-run this job after it does) or it shipped stale code, which happened twice on 2026-08-07.`,
+  `${STEP2}2026-11-18T01:26:20.4000000Z ##[error]Process completed with exit code 1.`,
+].join("\n");
+const PUSH_NOTHING_LOG = [...PUSH_STEP_ECHO,
+  `${STEP2}2026-11-18T01:26:20.3000000Z ##[notice]this push changed no edge function, so no live build was compared`,
+].join("\n");
+const PUSH_UNREAD_LOG = [...PUSH_STEP_ECHO,
+  `${STEP2}2026-11-18T01:26:20.3000000Z ##[error]mail-watch did not answer its preflight, so nothing was compared for it.`,
+].join("\n");
+
 /** A gh that is signed in, lists one Deploy run with `conclusion`, and prints `log` for it. */
 const fakeGh = (conclusion: string | null, log: string) => `#!/usr/bin/env node
 const a=process.argv.slice(2);
@@ -242,20 +268,38 @@ describe("S11-156: section 78 judges the Deploy run by its conclusion and execut
   });
 
   it("positive control: a successful run that executed the verified notice passes", () => {
+    const lines = runSection("78-wave3-tests-ci.sh", { gh: fakeGh("success", PUSH_VERIFIED_LOG), rewriteTmp: true });
+    expect(has(lines, "PASS", /latest Deploy run compared the live build of every function its push changed, and each served that commit's build or later: 2 function\(s\) this push changed serve this commit's builds or later: job-board\.2026-09-09\.102, mail-watch\.2026-11-17\.1$/), show(lines)).toBe(true);
+  });
+
+  it("S14X-139: the old step's notice compared job-board alone, so it is INFO, never PASS", () => {
     const lines = runSection("78-wave3-tests-ci.sh", { gh: fakeGh("success", VERIFIED_LOG), rewriteTmp: true });
-    expect(has(lines, "PASS", /latest Deploy run compared the live job-board build and it matched this commit or later: job-board serves 2026-09-09\.92 \(this commit is 2026-09-09\.92\)/), show(lines)).toBe(true);
+    expect(deployLine(lines).some((l) => l.startsWith("PASS")), show(lines)).toBe(false);
+    expect(has(lines, "INFO", /latest Deploy run predates S14X-139: it compared job-board alone, whatever its push changed \(job-board serves 2026-09-09\.92/), show(lines)).toBe(true);
+  });
+
+  it("the new step: production behind is INFO naming the function, a push with no function is INFO, a function unread is INFO", () => {
+    const behind = runSection("78-wave3-tests-ci.sh", { gh: fakeGh("failure", PUSH_BEHIND_LOG), rewriteTmp: true });
+    expect(has(behind, "INFO", /latest Deploy run \(failure\) compared and production was behind that commit at push time: .*mail-watch serves 'mail-watch\.2026-11-12\.1'/), show(behind)).toBe(true);
+    const nothing = runSection("78-wave3-tests-ci.sh", { gh: fakeGh("success", PUSH_NOTHING_LOG), rewriteTmp: true });
+    expect(deployLine(nothing).some((l) => l.startsWith("PASS")), show(nothing)).toBe(false);
+    expect(has(nothing, "INFO", /push changed no edge function, so it compared no live build/), show(nothing)).toBe(true);
+    const unread = runSection("78-wave3-tests-ci.sh", { gh: fakeGh("failure", PUSH_UNREAD_LOG), rewriteTmp: true });
+    expect(has(unread, "INFO", /latest Deploy run \(failure\) could not compare \(mail-watch did not answer its preflight/), show(unread)).toBe(true);
   });
 
   it("a successful run whose log carries only the echo, or that ran the old step, is never a PASS", () => {
-    const echoOnly = runSection("78-wave3-tests-ci.sh", { gh: fakeGh("success", NEW_STEP_ECHO.join("\n")), rewriteTmp: true });
-    expect(deployLine(echoOnly).some((l) => l.startsWith("PASS")), show(echoOnly)).toBe(false);
-    expect(has(echoOnly, "INFO", /executed no verdict of its own/), show(echoOnly)).toBe(true);
+    for (const echoed of [NEW_STEP_ECHO, PUSH_STEP_ECHO]) {
+      const echoOnly = runSection("78-wave3-tests-ci.sh", { gh: fakeGh("success", echoed.join("\n")), rewriteTmp: true });
+      expect(deployLine(echoOnly).some((l) => l.startsWith("PASS")), show(echoOnly)).toBe(false);
+      expect(has(echoOnly, "INFO", /executed no verdict of its own/), show(echoOnly)).toBe(true);
+    }
     const old = runSection("78-wave3-tests-ci.sh", { gh: fakeGh("success", OLD_STEP_LOG), rewriteTmp: true });
     expect(has(old, "FAIL", /still ran the old verify step/), show(old)).toBe(true);
   });
 
   it("the verified notice a run printed counts only from a successful run", () => {
-    const lines = runSection("78-wave3-tests-ci.sh", { gh: fakeGh(null, VERIFIED_LOG), rewriteTmp: true });
+    const lines = runSection("78-wave3-tests-ci.sh", { gh: fakeGh(null, PUSH_VERIFIED_LOG), rewriteTmp: true });
     expect(deployLine(lines).some((l) => l.startsWith("PASS")), show(lines)).toBe(false);
   });
 });

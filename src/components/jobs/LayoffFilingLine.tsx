@@ -50,7 +50,7 @@ import { useCompanyProfileLink } from "@/lib/seo/lander-manifest";
 import { useTranslation } from "react-i18next";
 import { ExternalLink, Info } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { date as fmtDate, dateTime as fmtDateTime } from "@/lib/format";
+import { count, date as fmtDate, dateTime as fmtDateTime } from "@/lib/format";
 import { STATE_ALIASES } from "../../../supabase/functions/_shared/location-terms";
 import {
   LAYOFF_MATCHED_VIA,
@@ -100,6 +100,13 @@ export interface LayoffFiling {
    * turning every 8-K neutral in the deploy window.
    */
   workforce?: boolean | null;
+  /**
+   * Does the notice say the layoff or closure is temporary (S10-122)? The
+   * writer reads it from the state's own column or kind cell; TRUE prints a
+   * temporary clause in place of "(site closure)". NULL: the notice does not
+   * say. UNDEFINED: a reader from before the column existed.
+   */
+  temporary?: boolean | null;
 }
 
 type Prefix = "lf" | "la";
@@ -153,6 +160,7 @@ export function readLayoffRow(raw: unknown, prefix: Prefix = "lf"): LayoffFiling
   if (source === "state_warn" && workers === null) return null;
   const more = prefix === "lf" ? numOrNull(g("more_n")) : Math.max(0, (numOrNull(g("total_n")) ?? 1) - 1);
   const wf = g("workforce");
+  const tmp = g("is_temporary");
   return {
     companyToken: token,
     source: source as LayoffSource,
@@ -175,6 +183,7 @@ export function readLayoffRow(raw: unknown, prefix: Prefix = "lf"): LayoffFiling
     readAt,
     moreN: Math.max(0, Math.round(more ?? 0)),
     ...(wf === undefined ? {} : { workforce: wf === true ? true : wf === false ? false : null }),
+    ...(tmp === undefined ? {} : { temporary: tmp === true ? true : tmp === false ? false : null }),
   };
 }
 
@@ -334,8 +343,10 @@ export function layoffStateName(code: string | null): string {
   return STATE_ALIASES[code.toLowerCase()]?.names[0] ?? code;
 }
 
-const fmtCount = (n: number) => Math.round(n).toLocaleString();
-const fmtPct = (p: number) => p.toLocaleString(undefined, { maximumFractionDigits: 1 });
+// Counts and shares in the line's own language, as its dates are (S14X-255):
+// with no locale they followed the browser, "1.234 positions" in English.
+const fmtCount = (n: number, lang?: string) => count(n, { lng: pageLang(lang) });
+const fmtPct = (p: number, lang?: string) => p.toLocaleString(pageLang(lang), { maximumFractionDigits: 1 });
 
 // Where the source link goes inside the translated sentence. The key holds
 // "{{sourceName}} ↗" at the point the link belongs; the sentence is rendered
@@ -357,10 +368,16 @@ export function layoffLineText(row: LayoffFiling, t: T, lang?: string): { text: 
     linkLabel = row.sourceName;
     const common = {
       filer,
-      workers: fmtCount(row.workers ?? 0),
+      workers: fmtCount(row.workers ?? 0, lang),
       site: row.site ?? t("jobsPage.layoffSiteUnstated", "a site the notice does not name"),
       effectiveClause: row.effectiveDate ? t("jobsPage.layoffEffective", ", effective {{effectiveDate}}", { effectiveDate: day(row.effectiveDate) }) : "",
-      kindClause: row.eventType === "closure" ? t("jobsPage.layoffKindClosure", " (site closure)") : "",
+      // A notice that says the closure or layoff is temporary is printed as
+      // temporary, never as a site closure (S10-122).
+      kindClause: row.temporary === true
+        ? (row.eventType === "closure"
+          ? t("layoffFilings.kindTemporaryClosure", " (temporary closure)")
+          : t("layoffFilings.kindTemporary", " (temporary)"))
+        : row.eventType === "closure" ? t("jobsPage.layoffKindClosure", " (site closure)") : "",
       agency: row.sourceName,
       visibleDate: day(row.publicDate),
       sourceName: LINK_SLOT,
@@ -382,9 +399,9 @@ export function layoffLineText(row: LayoffFiling, t: T, lang?: string): { text: 
       // workforce event we could read, so it is named, never called a cut.
       text = t("jobsPage.layoffLineSecExit", "{{filer}} filed an 8-K under Item 2.05 (costs of exiting or disposing of an activity) dated {{reportDate}}, filed with the SEC on {{filedDate}} · {{sourceName}} ↗", common);
     } else if (row.pct !== null) {
-      text = t("jobsPage.layoffLineSecPct", "{{filer}} reported a workforce reduction of about {{pct}}% in an 8-K (Item 2.05) dated {{reportDate}}, filed with the SEC on {{filedDate}} · {{sourceName}} ↗", { ...common, pct: fmtPct(row.pct) });
+      text = t("jobsPage.layoffLineSecPct", "{{filer}} reported a workforce reduction of about {{pct}}% in an 8-K (Item 2.05) dated {{reportDate}}, filed with the SEC on {{filedDate}} · {{sourceName}} ↗", { ...common, pct: fmtPct(row.pct, lang) });
     } else if (row.headcount !== null) {
-      text = t("jobsPage.layoffLineSecCount", "{{filer}} reported a workforce reduction of about {{headcount}} positions in an 8-K (Item 2.05) dated {{reportDate}}, filed with the SEC on {{filedDate}} · {{sourceName}} ↗", { ...common, headcount: fmtCount(row.headcount) });
+      text = t("jobsPage.layoffLineSecCount", "{{filer}} reported a workforce reduction of about {{headcount}} positions in an 8-K (Item 2.05) dated {{reportDate}}, filed with the SEC on {{filedDate}} · {{sourceName}} ↗", { ...common, headcount: fmtCount(row.headcount, lang) });
     } else {
       text = t("jobsPage.layoffLineSecNoNumber", "{{filer}} reported a workforce reduction in an 8-K (Item 2.05) dated {{reportDate}}, filed with the SEC on {{filedDate}} · {{sourceName}} ↗", common);
     }

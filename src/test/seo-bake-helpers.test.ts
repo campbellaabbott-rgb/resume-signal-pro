@@ -19,13 +19,14 @@ import { CV_LOCALES, EN_TEMPLATE } from "@/data/cv-standards-content";
 import { mcpServerUrl, publicApiBase } from "@/config/public-endpoints";
 import { MCP_PRIVACY_ROWS } from "@/config/mcp-privacy";
 import EN from "@/i18n/locales/en.json";
+import { termsFacts } from "@/lib/terms-facts";
 
 const ROOT = resolve(__dirname, "../..");
 const esc = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 describe("SEO-029: the legal pages' full text, from the files the app renders", () => {
   const privacy = legalBodyFromTsx(readFileSync(resolve(ROOT, "src/pages/Privacy.tsx"), "utf8"), { locale: EN, vars: { AI_CACHE_MAX_HOURS: 48, SHARED_ANALYSIS_DAYS: 90, MCP_PRIVACY_ROWS }, esc });
-  const terms = legalBodyFromTsx(readFileSync(resolve(ROOT, "src/pages/Terms.tsx"), "utf8"), { locale: EN, vars: { fullAnalysisPrice: "$5.00 USD" }, esc });
+  const terms = legalBodyFromTsx(readFileSync(resolve(ROOT, "src/pages/Terms.tsx"), "utf8"), { locale: EN, vars: { ...termsFacts() }, esc });
   it("converts every section of both policies", () => {
     expect(legalText(privacy).length).toBeGreaterThan(8000);
     expect(legalText(terms).length).toBeGreaterThan(8000);
@@ -33,7 +34,11 @@ describe("SEO-029: the legal pages' full text, from the files the app renders", 
     expect(terms).toContain(esc(EN.terms.sections.payment));
   });
   it("carries the section-4 refund paragraph and the retention sentence", () => {
-    expect(legalText(terms)).toMatch(/4\. Payment Terms and Refund Policy The Service costs \$5\.00 USD per analysis/);
+    // The copy audit (2026-12-27): the section names the free tier, the $5 Full Analysis and Pro's renewal, not "$5 per analysis".
+    expect(legalText(terms)).toMatch(/4\. Payment Terms and Refund Policy Free: /);
+    expect(legalText(terms)).toMatch(/Full Analysis: A one-time payment of \$5\.00 USD/);
+    expect(legalText(terms)).toMatch(/Pro: A subscription at \$45\.00 USD a month\. .* renews automatically every month/);
+    expect(legalText(terms)).not.toMatch(/per analysis/);
     expect(legalText(terms)).toMatch(/refund/i);
     expect(legalText(privacy)).toMatch(/Held in a private temporary store for 24 hours/);
     expect(legalText(privacy)).toMatch(/cached for up to 48 hours/);

@@ -149,7 +149,13 @@ function writerRule(a: Record<string, unknown>): { data: unknown; error: null } 
 /** The Success page's own event for a session: track-ab-event hands the writer the page's metadata (use-conversion-tracking.ts trackPurchaseCompleted). */
 const pageReports = (sessionId: string, variant: string, visitor: string) =>
   db.rpcs.track_ab_event_optimized({ p_test_name: "product_conversion", p_variant: variant, p_event_type: "conversion", p_visitor_id: visitor, p_metadata: { sessionId, productId: variant } });
-const conversions = () => db.rows("ab_test_events").map(({ test_name, variant, visitor_id, event_type }) => ({ test_name, variant, visitor_id, event_type }));
+/**
+ * The product_conversion rows. Since stripe-webhook 2026-11-21.1 a paid
+ * session also writes the funnel's purchase_completed (conversion_funnel;
+ * a-pro-purchase-reaches-the-funnel holds it), a row of another test.
+ */
+const productRows = () => db.rows("ab_test_events").filter((r) => r.test_name === "product_conversion");
+const conversions = () => productRows().map(({ test_name, variant, visitor_id, event_type }) => ({ test_name, variant, visitor_id, event_type }));
 
 async function deliver(type: string, object: Record<string, unknown>, livemode = true) {
   const res = await handler(new Request("https://harness.supabase.co/functions/v1/stripe-webhook", {
@@ -210,7 +216,7 @@ describe("a paid session is one product_conversion (S14X-152)", () => {
     await deliver("checkout.session.completed", paid("cs_live_paid_1"));
     await deliver("checkout.session.completed", paid("cs_live_paid_1"));
     expect(calls.track_ab_event_optimized[0]).toMatchObject({ p_test_name: "product_conversion", p_variant: "fullAnalysis", p_event_type: "conversion", p_visitor_id: "visitor-0001-abcd" });
-    expect(db.rows("ab_test_events")).toHaveLength(1);
+    expect(productRows()).toHaveLength(1);
   });
 
   it("a session whose start holds no visitor is counted under a stand-in from the session, once", async () => {
@@ -254,7 +260,7 @@ describe("a paid session is one product_conversion (S14X-152)", () => {
     await deliver("checkout.session.completed", paid("cs_live_again_9a"));
     pageReports("cs_live_again_9a", "fullAnalysis", "visitor-0009-abcd");
     await deliver("checkout.session.completed", paid("cs_live_again_9b"));
-    const named = db.rows("ab_test_events").map((r) => { const m = r.metadata as Record<string, unknown>; return m.stripeSessionId ?? m.sessionId; });
+    const named = productRows().map((r) => { const m = r.metadata as Record<string, unknown>; return m.stripeSessionId ?? m.sessionId; });
     expect(named).toEqual(["cs_live_again_9a", "cs_live_again_9b"]);
   });
 

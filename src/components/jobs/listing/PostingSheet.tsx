@@ -69,7 +69,7 @@ export function PostingSheet({ job, open, onClose, children, onApply, onCheckFit
         >
           {job && (
             <>
-              <div className="sticky top-0 z-10 flex min-w-0 items-center gap-1 border-b border-border bg-background px-2 py-2">
+              <div className="bg-card sticky top-0 z-10 flex min-w-0 items-center gap-1 border-b border-border px-2 py-2">
                 <button
                   type="button"
                   onClick={onClose}

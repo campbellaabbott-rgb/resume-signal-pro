@@ -9,7 +9,8 @@ import { isProbeOperator } from "../_shared/probe-caller.ts";
 // (credits exhausted) read healthy. Stripe now passes only on a 200 from its
 // balance endpoint; a missing key or a 401/402/403 from either is an error.
 // 2026-11-09.1 (cost wave, lane ci-edge, cost audit 2026-11-08 Do first #10): the CORS answer says Access-Control-Max-Age 7200, so a browser asks the preflight once per two hours instead of before every call.
-const FN_BUILD = "health-check.2026-11-09.1";
+// 2026-12-27.2 (fix/1227-admin-lockout): 5 wrong admin tries from one address refuse it for 15 minutes, the right password included (429); ADMIN_API_KEY is exempt (_shared/admin-key.ts adminKeyRefusal).
+const FN_BUILD = "health-check.2026-12-27.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -206,7 +207,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  const operator = await isProbeOperator(req.headers, supabase, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', Deno.env.get('ADMIN_API_KEY') ?? '');
+  const operator = await isProbeOperator(req.headers, supabase, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
   if (!operator) {
     try {
       if (!publicCache || Date.now() - publicCache.at >= PUBLIC_CACHE_MS) {

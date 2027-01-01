@@ -15,7 +15,7 @@
  * reply with no such time prints names only.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -51,6 +51,7 @@ describe("the intro", () => {
     const dir = (JSON.parse(readFileSync(resolve(SHARDS, f), "utf8")) as { companyProfile: { directory: Record<string, string> } }).companyProfile.directory;
     expect(dir.intro, "the old blanket claim is gone from the shard").toBeUndefined();
     expect(dir.intro2).toContain("USAJOBS");
+    expect(dir.listLine, "the line over the list names it too").toContain("USAJOBS");
     expect(dir.countedAgo).toContain("{{ago}}");
   });
 
@@ -60,7 +61,13 @@ describe("the intro", () => {
     await waitFor(() => expect(document.body.textContent).toContain("Domino's"), SLOW);
     const text = document.body.textContent ?? "";
     expect(text).not.toMatch(/no aggregators/i);
-    expect(text).toMatch(/USAJOBS is the federal government's listing site/);
+    // The line over the list names them in a glance (2026-12-28: the two
+    // paragraphs became this line and a "How we count" popover); the full
+    // sentence is one tap away.
+    const line = document.querySelector("[data-directory-list-line]")?.textContent ?? "";
+    expect(line).toMatch(/staffing agencies and USAJOBS labelled/);
+    fireEvent.click(document.querySelector("[data-directory-how]")!);
+    await waitFor(() => expect(document.querySelector("[data-directory-how-content]")?.textContent).toMatch(/USAJOBS is the federal government's listing site/), SLOW);
   });
 });
 

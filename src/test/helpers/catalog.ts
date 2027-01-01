@@ -86,6 +86,8 @@ export interface CatalogEntry {
   pages?: number;
   /** Staffing-agency disclosure flag; object-literal entries only. */
   agency?: boolean;
+  /** The employer's own hostname the feed is fetched from (Teamtailor custom domains, board .104); object-literal entries only. */
+  host?: string;
   /** Which syntax this entry was written in -- for guard failure messages. */
   form: "packed" | "object" | "legacy";
   /** Position in JOB_SOURCES. The refresh cursor is positional. */
@@ -353,7 +355,7 @@ function parseCatalog(kinds: string[], packedOrder: string[]): CatalogEntry[] {
       continue;
     }
 
-    // 2. object:  { name: "X", source: "workday", token: "y", pages: 51, agency: true }
+    // 2. object:  { name: "X", source: "workday", token: "y", pages: 51, agency: true, host: "careers.x.com" }
     if (c === "{") {
       let depth = 0;
       let j = i;
@@ -391,12 +393,14 @@ function parseCatalog(kinds: string[], packedOrder: string[]): CatalogEntry[] {
       }
       const pages = /\bpages\s*:\s*(\d+)/.exec(objText);
       const agency = /\bagency\s*:\s*(true|false)\b/.exec(objText);
+      const host = readObjectProp(objText, "host");
       push({
         name: name!,
         source: source!,
         token: token!,
         ...(pages ? { pages: Number(pages[1]) } : {}),
         ...(agency ? { agency: agency[1] === "true" } : {}),
+        ...(host !== null ? { host } : {}),
         form: "object",
       });
       i = j;

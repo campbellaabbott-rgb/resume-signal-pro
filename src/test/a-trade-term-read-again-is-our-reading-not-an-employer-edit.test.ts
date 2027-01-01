@@ -94,6 +94,6 @@ describe("a stored department with its entities still encoded", () => {
   });
 
   it("the existing-row read carries the department, so the line has a stored value to compare", () => {
-    expect(FN).toMatch(/\.select\(`id,lap_epoch,missing_since,title,location,country,region_code,apply_url,work_mode,employment_type,remote,salary,agency,first_seen,posted_at,department\$\{closesCol\}`\)/);
+    expect(FN).toMatch(/\.select\(`id,lap_epoch,missing_since,title,location,country,region_code,apply_url,work_mode,employment_type,remote,salary,agency,first_seen,posted_at,department\$\{closesCol\}\$\{whoCol\}`\)/);
   });
 });

@@ -46,6 +46,17 @@ export function parseFailureCopy(t: Translate, body: Record<string, unknown> | n
   return { title: t(keys.title), description: t(keys.description, values) };
 }
 
+/**
+ * The same, from the error `functions.invoke` hands back. Its `message` is
+ * always "Edge Function returned a non-2xx status code"; the parser's answer is
+ * the unread Response in `context`.
+ */
+export async function parseFailureCopyFromError(t: Translate, error: unknown): Promise<{ title: string; description: string } | null> {
+  const answer = (error as { context?: { json?: () => Promise<unknown> } } | null)?.context;
+  const body = typeof answer?.json === "function" ? await answer.json().catch(() => null) : null;
+  return parseFailureCopy(t, body as Record<string, unknown> | null);
+}
+
 /** The translated notice for an accepted upload that lost or skipped something, else null. */
 export function parseNoticeCopy(
   t: Translate,

@@ -100,6 +100,18 @@ describe("the paid analysis on the success page", () => {
     expect(screen.queryByText(en.resumeRecovery.title), "a paid, delivered analysis was asked for again").toBeNull();
   });
 
+  it("a stored résumé that could not be read still shows the analysis the purchase already received", async () => {
+    rpc.mockImplementation(async () => ({ data: null, error: { message: "temporarily unavailable" } }));
+    invoke.mockImplementation(async (fn: string, o: { body: { resumeText: string } }) => fn === "analyze-resume" && !o.body.resumeText
+      ? { data: { ...ANALYSIS, shareId: "share_saved_01", emailSent: false, alreadyDelivered: true }, error: null }
+      : { data: { error: "unexpected" }, error: null });
+    setResumeData("tempSessionId:cs_live_read_failed", "7c9e6679-7425-40de-944b-e07fc1f90ae7");
+    window.history.replaceState(null, "", "/success?session_id=cs_live_read_failed");
+    page();
+    expect(await screen.findByTestId("analysis", {}, SLOW)).toBeInTheDocument();
+    expect(screen.queryByText(en.resumeRecovery.title), "one failed read asked a buyer for the résumé again").toBeNull();
+  });
+
   it("a purchase with nothing delivered still asks for the résumé", async () => {
     invoke.mockImplementation(async () => ({ data: { error: "Resume text is required" }, error: null }));
     window.history.replaceState(null, "", "/success?session_id=cs_live_nothing_yet");

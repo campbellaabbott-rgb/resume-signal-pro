@@ -260,6 +260,6 @@ describe("the country corpus is never worse than main", () => {
   });
 
   it("the map version is 13, so the backfill re-reads the rows stored with no country", () => {
-    expect(COUNTRY_MAP_VERSION).toBe(13);
+    expect(COUNTRY_MAP_VERSION).toBe(14);
   });
 });

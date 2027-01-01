@@ -35,14 +35,24 @@
       "retry": "Réessayer",
       "title": "Terminer la connexion",
       "unreachable": "Nous n'avons pas pu joindre le serveur de connexion. Vérifiez votre connexion et réessayez ; le lien est toujours valable.",
-      "working": "Connexion en cours…"
+      "working": "Connexion en cours…",
+      "signupBody": "Appuyez sur Continuer pour confirmer votre adresse et ouvrir votre compte. Le lien ne fonctionne qu'une fois.",
+      "signupExpired": "Ce lien de confirmation a expiré ou a déjà été utilisé. Si vous avez déjà confirmé votre adresse, connectez-vous simplement. Sinon, connectez-vous avec votre e-mail et votre mot de passe et nous vous proposerons un nouveau lien.",
+      "signupTitle": "Confirmez votre e-mail"
     },
     "confirmationOnItsWay": "Si cette adresse peut se connecter, un e-mail de confirmation est en route. Il arrive généralement en moins d'une minute.",
     "continue": "Continuer",
     "create": {
       "button": "Créer un nouveau compte",
+      "existing": {
+        "body": "Saisissez son mot de passe et connectez-vous, ou réinitialisez le mot de passe si vous ne vous en souvenez plus.",
+        "reset": "Réinitialiser mon mot de passe",
+        "signIn": "Me reconnecter",
+        "title": "{{email}} a déjà un compte."
+      },
       "offer": "Nouveau ici ? Vous pouvez créer un compte pour {{email}} avec ce mot de passe.",
-      "refused": "Impossible de créer un compte avec cette adresse e-mail et ce mot de passe.",
+      "retrySignIn": "Réessayer plutôt de me connecter",
+      "rule": "Un nouveau mot de passe doit compter au moins 8 caractères et ne pas être courant.",
       "tooShort": "Un nouveau compte demande un mot de passe d'au moins 8 caractères."
     },
     "email": {
@@ -53,7 +63,7 @@
       "rememberedMismatch": "Nous n'avons pas pu vous connecter en tant que {{email}}. Saisissez votre adresse pour réessayer.",
       "useDifferent": "Utiliser une autre adresse"
     },
-    "footnote": "Un compte conserve vos scores, crédits et achats, et un CV seulement si vous en enregistrez un.",
+    "footnote": "Un compte conserve votre suivi de candidatures et vos recherches enregistrées, et un CV seulement si vous en enregistrez un.",
     "forgot": "Mot de passe oublié ?",
     "genericError": "Une erreur s'est produite. Veuillez réessayer.",
     "google": {
@@ -148,10 +158,13 @@
       "signInAgain": "Nous n'avons pas pu déconnecter vos autres appareils d'ici. Reconnectez-vous et choisissez « Se déconnecter partout ».",
       "title": "Avant de vous déconnecter"
     },
-    "subtitle": "Suivez l'évolution des scores de votre CV, gardez l'historique de vos analyses et retrouvez vos crédits et achats au même endroit. Gratuit pour toujours.",
+    "subtitle": "Voyez les offres ouvertes qui correspondent à votre CV, suivez chaque candidature et recevez les nouvelles offres par e-mail. Gratuit pour toujours.",
     "title": "Connectez-vous ou créez votre compte gratuit",
     "usePassword": "Utiliser plutôt un mot de passe",
     "weakPassword": "Ce mot de passe est trop faible ou trop courant. Utilisez au moins 8 caractères difficiles à deviner.",
-    "whatWeKeep": "Ce que nous conservons"
+    "whatWeKeep": "Ce que nous conservons",
+    "confirmAnyDevice": "Son lien fonctionne sur n'importe quel appareil et ouvre votre compte, où votre première étape est d'ajouter votre CV.",
+    "network": "Impossible de joindre le serveur de connexion. Vérifiez votre connexion et réessayez.",
+    "timeout": "Le serveur de connexion a mis trop de temps à répondre. Vérifiez votre connexion et réessayez."
   }
 }

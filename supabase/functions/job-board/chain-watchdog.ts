@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1358-export-interface-rekickinput
+// Rationale: docs/job-board-index-notes.md#n1358
 
 export interface RekickInput {
   /** Date.now() of the evaluation. */
@@ -53,11 +53,7 @@ export interface RekickVerdict {
 
 const parse = (v: unknown): number => (typeof v === "string" ? Date.parse(v) : NaN);
 
-/**
- * Decide whether the chain is dead enough to re-kick. Pure; the same inputs
- * give the same verdict. `decision === "rekick"` is the ONLY value on which
- * index.ts sends anything.
- */
+// Rationale: docs/job-board-index-notes.md#n2064
 export function decideRekick(input: RekickInput): RekickVerdict {
   const coldEma = Number(input.coldEmaMs);
   const thresholdMs = 2 * (Number.isFinite(coldEma) && coldEma > 0 ? coldEma : 0) + input.sliceLockMs;
@@ -78,9 +74,7 @@ export function decideRekick(input: RekickInput): RekickVerdict {
   }
   const pulseAgeMs = input.now - pulseMs;
 
-  // 'continued' proves the chain alive only while nothing has pulsed since it
-  // was stamped. An unparseable stamp time is read conservatively, as "not
-  // superseded": the never-fire holds when the row cannot say.
+  // Rationale: docs/job-board-index-notes.md#n2065
   let stampSuperseded = false;
   if (chainOutcome === "continued") {
     const chainMs = parse(input.chainAt);

@@ -68,7 +68,6 @@ describe("the homepage states one time to results", () => {
       ["uploader.scanFooter", (d) => String(d.uploader.scanFooter).split("•")[0]],
       ["trustIndicators.badges.instant.description", (d) => d.trustIndicators.badges.instant.description],
       ["howItWorks.steps.analysis.description", (d) => String(d.howItWorks.steps.analysis.description).replace("{{checks}}", "")],
-      ["hero.benefitLed.solutionHeadingSuffix", (d) => d.hero.benefitLed.solutionHeadingSuffix],
       ["valueComparison.rows.timeToResults.us", (d) => d.valueComparison.rows.timeToResults.us],
     ];
     const dir = resolve(root, "src/i18n/locales");

@@ -21,7 +21,7 @@
     },
     "before": {
       "h2": "Bevor Sie kaufen",
-      "finalBody": "Keine Erstattungen, außer wo das Gesetz eine vorschreibt. Mit einem bezahlten Ergebnis nicht zufrieden? Antworten Sie auf Ihre Quittung, und wir erstellen es kostenlos neu.",
+      "finalBody": "Keine Erstattungen, außer wo das Gesetz eine vorschreibt. Mit einem bezahlten Ergebnis nicht zufrieden? Schreiben Sie an {{support}}, und wir sehen es uns an.",
       "renewalTitle": "Pro: US-Dollar, verlängert sich monatlich.",
       "renewalBody": "Pro wird in US-Dollar abgerechnet und verlängert sich jeden Monat zu {{proPrice}}, bis Sie kündigen, und Sie stimmen der Verlängerung vor dem Checkout mit einem eigenen Kästchen zu. Die Vollanalyse ist eine einmalige Zahlung, die sich nie verlängert; sie ist in US-Dollar ausgepreist und wird zum etwa gleichen Wert in der Währung der Zeitzone Ihres Geräts berechnet, wenn wir die Zeitzone kennen und ihre Währung unterstützen, sonst in US-Dollar."
     },
@@ -157,7 +157,7 @@
     "faq": {
       "h2": "Fragen vor dem Bezahlen",
       "refundQ": "Kann ich eine Erstattung bekommen?",
-      "refundA": "Nein. Alle Käufe sind endgültig, außer wo das Gesetz eine Erstattung vorschreibt. Wenn Sie mit einem bezahlten Ergebnis nicht zufrieden sind, antworten Sie auf Ihre Quittung, und wir erstellen es kostenlos neu, wie es unsere AGB vorsehen.",
+      "refundA": "Nein. Alle Käufe sind endgültig, außer wo das Gesetz eine Erstattung vorschreibt, wie es unsere AGB sagen. Wenn Sie mit einem bezahlten Ergebnis nicht zufrieden sind, schreiben Sie an {{support}}, und wir sehen es uns an.",
       "fitQ": "Brauche ich ein Konto, um meine Passung zu prüfen?",
       "fitA": "Nein. Die Passung ist mit und ohne Konto kostenlos. Abgemeldet nutzt sie den Lebenslauf, den Sie gescannt oder auf dem Stellenmarkt hochgeladen haben, in diesem Browser. Mit einem kostenlosen Konto funktioniert Ihr gespeicherter Lebenslauf auf jedem Gerät. Die Passung ist ein Wortabgleich: Sie zeigt, welche Begriffe einer Anzeige Ihr Lebenslauf enthält. Sie sagt keine Vorstellungsgespräche oder Angebote voraus.",
       "packageQ": "Was ist ein Paket?",

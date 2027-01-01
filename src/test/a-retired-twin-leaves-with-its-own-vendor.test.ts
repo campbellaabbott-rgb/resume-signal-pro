@@ -11,6 +11,17 @@
  * after its high-water check, and removes each through
  * pruneWholeBoard(client, token, "untracked", source): only that vendor's rows,
  * logged first. A key the catalogue carries again is never touched.
+ *
+ * Board .103 adds the old key of each of its four kept-token repoints (the dead
+ * entries whose employer now posts on Greenhouse under the same slug), in the
+ * order src/test/fixtures/board-103-catalogue-2026-11-17.json lists them. The
+ * thirty whose new board is on Ashby wait for OD14(b) (heldForOD14b): their
+ * old records stay catalogued, so their old keys are no twins yet.
+ *
+ * Board .104 moves those thirty onto Ashby, and Whoop and Qonto off Lever, and
+ * retires ApexFocusGroup's Workable board while bamboohr:afg keeps the token:
+ * their old keys follow .103's, in the order the board-104 manifest lists them
+ * (src/test/fixtures/board-104-manifest.json, retiredTwinKeysAdded).
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -22,6 +33,11 @@ const a = FN.indexOf("  const validTokens = new Set(JOB_SOURCES.map((s) => s.tok
 const z = FN.indexOf('await breadcrumb(client, "pass-end-pruned"', a);
 if (a < 0 || z < 0) throw new Error("the orphan prune moved; re-point this test");
 const SPAN = FN.slice(a, FN.indexOf("\n  }\n", z) + "\n  }\n".length);
+const REPOINTED_103 = (JSON.parse(readFileSync(resolve(__dirname, "fixtures/board-103-catalogue-2026-11-17.json"), "utf8")) as { repointed: Array<{ from: string }> }).repointed.map((r) => r.from);
+const TWINS_104 = (JSON.parse(readFileSync(resolve(__dirname, "fixtures/board-104-manifest.json"), "utf8")) as { retiredTwinKeysAdded: string[] }).retiredTwinKeysAdded;
+/** .111's, .113's, .123's and .124's repoints add theirs after .104's (board-1219-demand-adds.json, board-1219-more-employers.json, board-1230-startup-corporate.json, board-1230-startup-corporate-r3.json). */
+const TWINS_LATER = ["fixtures/board-1219-demand-adds.json", "fixtures/board-1219-more-employers.json", "fixtures/board-1230-startup-corporate.json", "fixtures/board-1230-startup-corporate-r3.json"]
+  .flatMap((f) => (JSON.parse(readFileSync(resolve(__dirname, f), "utf8")) as { retiredTwinKeysAdded: string[] }).retiredTwinKeysAdded);
 const KEYS = JSON.parse(`[${/const RETIRED_TWIN_KEYS: readonly string\[\] = \[([^\]]*)\];/.exec(FN)![1]}]`) as string[];
 
 type Src = { source: string; token: string };
@@ -44,8 +60,8 @@ async function pass(o: { sources: Src[]; highwater: number; facetsOk?: boolean; 
     },
   };
   const js = ts.transpileModule(`return (async () => {\n${SPAN}\nreturn companies; })();`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
-  await new Function("client", "JOB_SOURCES", "RETIRED_TWIN_KEYS", "facetsOk", "companies", "pruneWholeBoard", "breadcrumb", "sliceWallStart", "console", js)(
-    client, o.sources, KEYS, o.facetsOk ?? true, o.companies ?? [],
+  await new Function("client", "JOB_SOURCES", "RETIRED_TWIN_KEYS", "WORKABLE_OVERSIZE_HELD", "facetsOk", "companies", "pruneWholeBoard", "breadcrumb", "sliceWallStart", "console", js)(
+    client, o.sources, KEYS, new Set<string>(), o.facetsOk ?? true, o.companies ?? [],
     async (_c: unknown, token: string, reason: string, source: string | null) => { pruned.push([token, reason, source]); return { logged: 3, complete: true }; },
     async (_c: unknown, _m: string, v: Record<string, unknown>) => { crumbs.push(v); }, Date.now(), { log: () => {}, warn: () => {} },
   );
@@ -53,8 +69,11 @@ async function pass(o: { sources: Src[]; highwater: number; facetsOk?: boolean; 
 }
 
 describe("a retired twin leaves with its own vendor", () => {
-  it("names the eight boards the spec retires, each as source:token", () => {
-    expect(KEYS).toEqual(["pinpoint:helsing", "greenhouse:wayve", "greenhouse:clickhouse", "lever:swordhealth", "greenhouse:lovable", "greenhouse:kalshi", "greenhouse:webflow", "greenhouse:worldlabs"]);
+  it("names .102's eight boards, then .103's repointed old keys, then .104's, each as source:token", () => {
+    expect(KEYS).toEqual(["pinpoint:helsing", "greenhouse:wayve", "greenhouse:clickhouse", "lever:swordhealth", "greenhouse:lovable", "greenhouse:kalshi", "greenhouse:webflow", "greenhouse:worldlabs", ...REPOINTED_103, ...TWINS_104, ...TWINS_LATER]);
+    expect(REPOINTED_103).toEqual(["ashby:stay22", "bamboohr:everstand", "bamboohr:couriernewsroom", "rippling:droneshield"]);
+    expect(TWINS_104).toHaveLength(33);
+    expect(TWINS_104.slice(-3)).toEqual(["lever:whoop", "lever:qonto", "workable:afg"]);
   });
 
   it("after the catalogue retires them, each is pruned by its own vendor and token, as untracked, and the count is recorded", async () => {

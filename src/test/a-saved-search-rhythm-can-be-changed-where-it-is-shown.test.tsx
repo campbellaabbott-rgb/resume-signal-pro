@@ -65,7 +65,7 @@ describe("the saved-searches card", () => {
     expect(select.value).toBe("weekly");
     fireEvent.change(select, { target: { value: "daily" } });
     await waitFor(() => expect(cadenceWrites()).toEqual([{ patch: { digest_cadence: "daily", locale: "en" }, id: "w" }]));
-    expect(screen.getByLabelText("Turn off daily email for Nurse"), "the bell still says weekly").toBeTruthy();
+    expect(screen.getByRole("button", { name: "Daily email for Nurse", pressed: true }), "the bell still says weekly").toBeTruthy();
   });
 
   it("a search whose email is off shows no rhythm to pick", async () => {
@@ -85,12 +85,12 @@ describe("the saved-searches card", () => {
 });
 
 describe("the emails panel", () => {
-  it("each row's rhythm is a select, and choosing daily writes it", async () => {
-    render(<NotificationsPanel />);
-    const select = await screen.findByLabelText("How often to email about Porter") as HTMLSelectElement;
+  it("each emailed row's rhythm is a select, and choosing daily writes it", async () => {
+    render(<MemoryRouter><NotificationsPanel /></MemoryRouter>);
+    const select = await screen.findByLabelText("How often to email about Nurse") as HTMLSelectElement;
     expect(select.value).toBe("weekly");
     fireEvent.change(select, { target: { value: "daily" } });
-    await waitFor(() => expect(cadenceWrites()).toEqual([{ patch: { digest_cadence: "daily", locale: "en" }, id: "off" }]));
-    expect(screen.getByLabelText("Daily email for Porter")).toBeTruthy();
+    await waitFor(() => expect(cadenceWrites()).toEqual([{ patch: { digest_cadence: "daily", locale: "en" }, id: "w" }]));
+    expect(screen.getByRole("button", { name: "Daily email for Nurse", pressed: true })).toBeTruthy();
   });
 });

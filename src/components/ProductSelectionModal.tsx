@@ -191,6 +191,7 @@ export function ProductSelectionModal({
                     <button 
                       type="button" 
                       onClick={() => setShowJobDetailsTip(!showJobDetailsTip)}
+                      data-track="product-modal-job-details-tip"
                       className="text-muted-foreground hover:text-foreground transition-colors p-1 touch-manipulation"
                     >
                       <Info className="w-4 h-4" />
@@ -213,7 +214,7 @@ export function ProductSelectionModal({
                 ) : (
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <button type="button" className="text-muted-foreground hover:text-foreground transition-colors">
+                      <button type="button" className="text-muted-foreground hover:text-foreground transition-colors" data-track="product-modal-info" data-track-hover>
                         <Info className="w-4 h-4" />
                       </button>
                     </TooltipTrigger>

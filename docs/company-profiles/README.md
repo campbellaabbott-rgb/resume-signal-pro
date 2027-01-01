@@ -37,7 +37,7 @@ copied from either file.
 
 ### Phase 1: the perk engine (`profiles/perks`, note: `perks-engine.md`)
 
-The frozen extractor in `supabase/functions/_shared/perks-extract.ts`, the new
+The frozen extractor in `supabase/functions/employer-profiles/perks-extract.ts`, the new
 `employer-profiles` function (`employer-profiles.2026-10-12.2`, sweep for the
 cron's vault key, audit actions for the owner's admin key, `verify_jwt =
 false`), eleven private perk tables, the nightly rollup, the leased sweep, the

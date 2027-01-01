@@ -1,4 +1,4 @@
-// Rationale: docs/job-board-index-notes.md#n1488-export-function-tokenmapfromrecord-rec-u
+// Rationale: docs/job-board-index-notes.md#n1488
 
 /** JSON object -> Map of the entries whose value is a positive integer. Own keys only. */
 export function tokenMapFromRecord(rec: unknown): Map<string, number> {

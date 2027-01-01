@@ -102,6 +102,11 @@ export const ATS_VENDORS: readonly AtsVendor[] = [
  */
 export const NON_ATS_SOURCES = [
   { key: "usajobs", label: "USAJOBS", serving: false },
+  // AppVault joined 2026-12-30 (job-board .122): a career-site platform, not an ATS. Parkland Health serves its
+  // openings from its own AppVault site, and its Apply links lead to the employer's own hiring system. Marked
+  // dormant until the deployed board has rows for it (verify FJ4-2) and the measured list in
+  // a-vendor-list-typed-by-hand-is-a-list-that-drifts.test.ts is re-measured: then the marker comes off.
+  { key: "appvault", label: "AppVault", serving: false },
 ] as const;
 
 /**

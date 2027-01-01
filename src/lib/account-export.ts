@@ -14,7 +14,9 @@
  * WHAT ONLY THE SERVER CAN READ (S14X-100). The documents made for the
  * account's purchases, the Full Analyses they point to, its Pro grants, API
  * keys (by prefix), key requests, mailbox proofs, writing tool uses, checkout
- * records and the lists its address is on are service-role only, so the
+ * records, the lists its address is on, and (accounts-tools round 2) its
+ * activity record, plan cache rows, renewal consents, job alerts, mail sent to
+ * it, closure reads, agent-key mints and password clears are service-role only, so the
  * browser cannot read them; get-account-data's export action does
  * (collectServerExport). When that call fails, or the function answers without
  * them, the file says so and why, rather than leaving them out silently.
@@ -131,4 +133,45 @@ export async function collectServerExport(invoke: Invoke): Promise<ServerExport>
   } catch {
     return { notIncluded: true, reason: "the server could not be reached; download again in a minute" };
   }
+}
+
+/**
+ * HOW MANY PARTS OF THE FILE COULD NOT BE READ (acct round 3). Each is marked
+ * in the file with why ({ error } from a table read, { notIncluded } from the
+ * server or the account read); the card says how many, so "your file is
+ * ready" is never said of a file that is missing a part.
+ *
+ * THE SERVER'S TABLES COUNT TOO (accounts-tools round 2). serverRecords is one
+ * object of tables, so a table in it that failed ({ error }) was never
+ * counted, and the card said "ready" for a file missing, say, the purchases'
+ * documents. A part inside serverRecords is counted like a top-level one.
+ */
+export function exportGaps(payload: Record<string, unknown>): number {
+  const isGap = (v: unknown) => {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+    const o = v as { error?: unknown; notIncluded?: unknown };
+    return typeof o.error === "string" || o.notIncluded === true;
+  };
+  let n = 0;
+  for (const [k, v] of Object.entries(payload)) {
+    if (isGap(v)) n++;
+    else if (k === "serverRecords" && v && typeof v === "object" && !Array.isArray(v)) {
+      for (const part of Object.values(v as Record<string, unknown>)) if (isGap(part)) n++;
+    }
+  }
+  return n;
+}
+
+/**
+ * HOW MANY ACTIVITY EVENTS THE FILE HOLDS WHEN IT CANNOT HOLD THEM ALL
+ * (accounts-tools round 2, H2). get-account-data holds the newest
+ * ACTIVITY_EXPORT_CAP events and says so in activityEventsCapped; the card
+ * says it too. null when the whole record is in the file.
+ */
+export function exportActivityCapped(payload: Record<string, unknown>): number | null {
+  const server = payload.serverRecords;
+  if (!server || typeof server !== "object" || Array.isArray(server)) return null;
+  const capped = (server as { activityEventsCapped?: { included?: unknown } }).activityEventsCapped;
+  const n = capped && typeof capped === "object" ? Number(capped.included) : NaN;
+  return Number.isFinite(n) && n >= 0 ? n : null;
 }

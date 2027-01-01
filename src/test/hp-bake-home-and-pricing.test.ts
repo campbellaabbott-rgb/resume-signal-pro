@@ -36,6 +36,7 @@ import PRICING from "@/i18n/shards/pricing/en.json";
 import EN from "@/i18n/locales/en.json";
 import { HOME_H1_CLASS } from "@/lib/home/hero-classes";
 import { HOME_FIELD_SLUGS } from "@/lib/home/fields";
+import { BOARD_CATEGORY_SLUGS } from "@/lib/job-board-categories";
 import { pricingJsonLd } from "@/components/pricing/pricing-jsonld";
 import { resolveSaleGates } from "@/components/pricing/sale-gates";
 import { pricingMetaKeys } from "@/components/pricing/pricing-meta";
@@ -134,8 +135,11 @@ describe('the crawler\'s "/" is the board-first homepage', () => {
 
   it("field links only from the category list, never /jobs/field/retail or /hospitality", () => {
     const html = page(OUT, "/");
-    const fields = [...html.matchAll(/href="\/jobs\/field\/([a-z_]+)"/g)].map((m) => m[1]);
+    // The page's own field links; the site footer links every field page (SEO audit 2026-11-28, upgrade 6).
+    const [body, footer = ""] = html.split(/<footer\b/);
+    const fields = [...body.matchAll(/href="\/jobs\/field\/([a-z_]+)"/g)].map((m) => m[1]);
     expect(fields).toEqual([...HOME_FIELD_SLUGS]);
+    expect([...footer.matchAll(/href="\/jobs\/field\/([a-z_]+)"/g)].map((m) => m[1])).toEqual([...BOARD_CATEGORY_SLUGS]);
     expect(html).not.toMatch(/\/jobs\/field\/(?:retail|hospitality)"/);
   });
 

@@ -86,7 +86,8 @@ describe("a saved search is a promise to mail this query", () => {
   it("both saved-search consumers go through the one mapper", () => {
     // They had already drifted: the board's pills mapped company -> companies
     // correctly while the Account card spread raw. One mapper, two callers.
-    const card = readFileSync(resolve(__dirname, "../components/account/SavedSearchesCard.tsx"), "utf8");
+    // The account's count moved out of the card: Today and Settings share it.
+    const card = readFileSync(resolve(__dirname, "../lib/saved-search-news.ts"), "utf8");
     expect(card).toMatch(/searchToBoardBody\(s\.params as JobSearchParams\)/);
     expect(card, "a raw spread is the defect").not.toMatch(/action: "list", \.\.\.s\.params/);
   });

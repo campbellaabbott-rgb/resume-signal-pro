@@ -1,0 +1,8 @@
+{
+  "oauthConsentPage": {
+    "readNoReason": "the request may have expired. Start again from the Connect button in the chat.",
+    "decideRefused": "The sign-in server didn't accept your answer, so nothing was connected. The request may have expired: start again from the Connect button in the chat.",
+    "decideNoWayBack": "Your answer was sent, but the sign-in server gave no way back to your chat. Go back to the chat and start the connection again.",
+    "decideUnreached": "Your answer didn't reach the sign-in server, so nothing was connected. Check your connection and press Allow or Deny again."
+  }
+}

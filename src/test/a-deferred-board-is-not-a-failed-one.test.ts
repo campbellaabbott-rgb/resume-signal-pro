@@ -14,7 +14,7 @@ describe("a deferred board is not a failed one", () => {
     expect(CODE).toMatch(/const budgetSkippedSet = new Set\(budgetSkipped\);/);
     // Since .89 the failure set is built per BOARD (a shared token's twins are
     // tracked apart); the deferral sets stay token-keyed.
-    expect(CODE).toMatch(/\.filter\(\(s\) => !skipTokens\.has\(boardKeyOf\(s\)\) && !quarantineSkipped\.has\(s\.token\) && !budgetSkippedSet\.has\(s\.token\) && !okKeySet\.has\(boardKeyOf\(s\)\)\)/);
+    expect(CODE).toMatch(/\.filter\(\(s\) => !skipTokens\.has\(boardKeyOf\(s\)\) && !quarantineSkipped\.has\(s\.token\) && !budgetSkippedSet\.has\(s\.token\) && !okKeySet\.has\(boardKeyOf\(s\)\) && !outageExempt\(boardKeyOf\(s\), s\.source\)\)/);
   });
 
   it("betterDate keys the Workday rule on the ROW's vendor, never the hop's slot", () => {

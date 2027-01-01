@@ -45,10 +45,13 @@ describe("the server says why a place found nothing", () => {
   beforeAll(async () => { mcp = await bootKeylessMcp(); }, 120_000);
   beforeEach(() => { mcp.board = () => new Response(JSON.stringify({ jobs: [], total: 0, hasMore: false }), { status: 200 }); });
 
-  it("location '78701' with nothing found: locationHint says places go by name", async () => {
+  // Since agent-mcp.2026-12-08.3 a U.S. ZIP is searched as its state
+  // (a-zip-code-searches-its-state): with nothing found there, the note says
+  // how it was read, and no hint claims it was not read.
+  it("location '78701' with nothing found: searched as Texas, and no hint", async () => {
     const out = JSON.parse((await mcp.call({ query: "nurse", location: "78701" })).text);
-    expect(out.locationUnrecognised).toBe(true);
-    expect(out.locationHint).toMatch(/not by ZIP or postal code/);
+    expect(out.locationRead).toEqual({ "78701": "Texas" });
+    expect(out.locationUnrecognised).toBeUndefined();
   });
 
   it("'nurse in Pheonix' with nothing found: locationDidYouMean Phoenix", async () => {
@@ -64,9 +67,9 @@ describe("the server says why a place found nothing", () => {
     expect(JSON.parse((await mcp.call({ query: "nurse", location: "Austin, TX" })).text).locationHint).toBeUndefined();
   });
 
-  it("the location argument's description says it is not a ZIP", async () => {
+  it("the location argument's description says a U.S. ZIP searches its state", async () => {
     const list = await mcp.rpc("tools/list") as { result: { tools: Array<{ name: string; inputSchema: { properties: Record<string, { description?: string }> } }> } };
     const search = list.result.tools.find((t) => t.name === "search_jobs")!;
-    expect(search.inputSchema.properties.location.description).toMatch(/Not a ZIP or postal code/);
+    expect(search.inputSchema.properties.location.description).toMatch(/A U\.S\. ZIP searches its state/);
   });
 });

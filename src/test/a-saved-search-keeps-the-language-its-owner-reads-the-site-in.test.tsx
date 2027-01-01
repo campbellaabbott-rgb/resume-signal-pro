@@ -146,7 +146,7 @@ describe("the account's saved-searches card", () => {
   it("turning a digest on names the language the page is read in", async () => {
     await i18n.changeLanguage("es");
     render(<MemoryRouter><SavedSearchesCard /></MemoryRouter>);
-    const bell = await waitFor(() => { const b = document.querySelector<HTMLButtonElement>("button[aria-pressed], button[aria-label*='Nurse']"); expect(b).toBeTruthy(); return b!; }, SLOW);
+    const bell = await waitFor(() => { const b = document.querySelector<HTMLButtonElement>("button[aria-pressed]"); expect(b).toBeTruthy(); return b!; }, SLOW);
     fireEvent.click(bell);
     await waitFor(() => expect(writes().some((c) => c.row.digest_opt_in === true)).toBe(true), SLOW);
     expect(writes().find((c) => c.row.digest_opt_in === true)!.row.locale).toBe("es");
@@ -155,13 +155,13 @@ describe("the account's saved-searches card", () => {
   it("with no such column yet it goes again without it, and the bell stays on", async () => {
     h.refuse = refuseTheLanguage;
     render(<MemoryRouter><SavedSearchesCard /></MemoryRouter>);
-    const bell = await screen.findByLabelText("Email me weekly about Nurse", {}, SLOW);
+    const bell = await screen.findByRole("button", { name: "Weekly email for Nurse", pressed: false }, SLOW);
     fireEvent.click(bell);
     await waitFor(() => expect(writes().filter((c) => c.row.digest_opt_in === true).length).toBe(2), SLOW);
     const [first, second] = writes().filter((c) => c.row.digest_opt_in === true);
     expect(first.row.locale).toBe("en");
     expect("locale" in second.row).toBe(false);
-    expect(await screen.findByLabelText("Turn off weekly email for Nurse", {}, SLOW)).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Weekly email for Nurse", pressed: true }, SLOW)).toBeTruthy();
   });
 
   const fitWrites = () => writes().filter((c) => "fit_threshold" in c.row);
@@ -176,7 +176,14 @@ describe("the account's saved-searches card", () => {
   };
   const openTheSearch = async () => {
     render(<MemoryRouter><SavedSearchesCard /></MemoryRouter>);
-    fireEvent.click(await screen.findByRole("button", { name: "Nurse" }, SLOW));
+    // The page may already read Dutch here (the language is changed first), so
+    // the open button is found by its row and the search's name, not its English label.
+    const open = await waitFor(() => {
+      const b = document.querySelector<HTMLElement>('[data-notif-search="s1"] button');
+      expect(b?.textContent).toContain("Nurse");
+      return b!;
+    }, SLOW);
+    fireEvent.click(open);
   };
 
   it("moving the fit bar names the language the page is read in", async () => {
@@ -214,7 +221,7 @@ describe("the notifications panel", () => {
   it("its switch names the language the page is read in", async () => {
     await i18n.changeLanguage("de");
     render(<MemoryRouter><NotificationsPanel /></MemoryRouter>);
-    const toggle = await waitFor(() => { const b = document.querySelector<HTMLElement>("[role=switch], input[type=checkbox]"); expect(b).toBeTruthy(); return b!; }, SLOW);
+    const toggle = await waitFor(() => { const b = document.querySelector<HTMLElement>("#emails [aria-pressed]"); expect(b).toBeTruthy(); return b!; }, SLOW);
     fireEvent.click(toggle);
     await waitFor(() => expect(writes().some((c) => c.row.digest_opt_in === true)).toBe(true), SLOW);
     expect(writes().find((c) => c.row.digest_opt_in === true)!.row.locale).toBe("de");

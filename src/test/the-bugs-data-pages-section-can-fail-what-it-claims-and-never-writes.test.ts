@@ -290,6 +290,25 @@ describe("B14 waits for the round's grounded engine, not for the NB-1 hotfix abo
   });
 });
 
+// Board .104 re-admits the five held Workable boards labelled (OD1-AGENCY-5), so from
+// .104 any of them can reach the actively-hiring list again; the owner's NB-5 answer
+// (exclude) keeps every one of them off it, not only the two named before.
+describe("the held five that board .104 re-admits stay off the actively-hiring list under NB-5's exclude", () => {
+  const HELD_FIVE = ["nogigiddy", "weekday-1", "hire-resolve-the-top-recruitment-agency", "mercier-consultancy", "mercier-consultancy-group"];
+  for (const t of HELD_FIVE) {
+    it(`FAILs O1 when ${t} is on the list`, () => {
+      const sc = { actively_hiring: { computed_at: "2026-11-19T03:00:00Z", rows: [{ company_token: "hilton~wd3~Careers" }, { company_token: t }] } };
+      const { lines } = run(routes(true, { sc }), { "NB-5": { choice: "exclude", on: "2026-11-16" } });
+      expect(has(lines, "FAIL", new RegExp(`^FAIL  O1 NB-5 \\(exclude\\) the actively-hiring list holds ${t.replace(/[.-]/g, "\\$&")} over 2 rows$`)), show(lines)).toBe(true);
+    });
+  }
+  it("PASSes O1 when the list holds none of them, and stays INFO under a label answer", () => {
+    expect(has(run(routes(true), { "NB-5": { choice: "exclude", on: "2026-11-16" } }).lines, "PASS", /^PASS {2}O1 NB-5 \(exclude\) /)).toBe(true);
+    const sc = { actively_hiring: { computed_at: "2026-11-19T03:00:00Z", rows: [{ company_token: "nogigiddy" }] } };
+    expect(has(run(routes(true, { sc }), { "NB-5": "label them" }).lines, "INFO", /^INFO {2}O1 NB-5 the owner chose to label/)).toBe(true);
+  });
+});
+
 describe("the owner's answer decides what an owner line judges", () => {
   it("a 'label' answer for NB-5 and a 'keep' answer for SEO-F10 print INFO, not a verdict on the other option", () => {
     const { lines } = run(routes(true), { ...OWNERS, "NB-5": "label them", "SEO-F10": "indexable: bake them" });

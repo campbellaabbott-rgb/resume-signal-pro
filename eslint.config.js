@@ -23,4 +23,10 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  {
+    // The catalogue (and its byte copy) spelled packed separators as raw U+000B inside template literals (board .126;
+    // .135 writes the escape \v again). Kept so a raw separator in a template literal is not an irregular-whitespace error.
+    files: ["supabase/functions/job-board/sources.ts", "supabase/functions/layoff-filings/board-sources.ts"],
+    rules: { "no-irregular-whitespace": ["error", { skipTemplates: true }] },
+  },
 );

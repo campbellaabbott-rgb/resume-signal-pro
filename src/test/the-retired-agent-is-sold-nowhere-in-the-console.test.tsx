@@ -225,21 +225,16 @@ describe("the prepared-applications panel offers no send", () => {
 });
 
 describe("the account tracker does not offer the agent on a saved row", () => {
-  it("the agent-can-apply link renders only while the agent is switched on", () => {
-    const page = read("src/pages/Account.tsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
-    expect(page).toMatch(/\{APPLY_AGENT_ON && a\.status === "saved" && a\.job_id && isSendableVendor\(a\.job_id\) && \(/);
-    expect(page).toMatch(/\{user && APPLY_AGENT_ON && <div className="mt-6" id="apply-profile">/);
-    expect(page).toMatch(/from "\.\.\/\.\.\/supabase\/functions\/_shared\/apply-agent-switch"/);
-  });
-
-  it("no link into the retired agent: Open the apply agent and the seeded agent search show only while it is switched on", () => {
+  // Acct round 8 (U9): the agent's links and panels left /account; they were
+  // already behind the switch, and are now gone from the page altogether.
+  it("the account has no link into the retired agent, and no agent panel", () => {
     expect(APPLY_AGENT_ON).toBe(false);
     const page = read("src/pages/Account.tsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
-    // every link to the agent's page sits behind the switch: these two, and
-    // the saved row's agent-can-apply link held by the test above
-    const links = [...page.matchAll(/to=\{?[`"]\/agent[?`"]/g)];
-    expect(links.length).toBe(3);
-    expect(page).toMatch(/\{user && APPLY_AGENT_ON && \(\s*<Link\s+to="\/agent"/);
-    expect(page).toMatch(/return APPLY_AGENT_ON && savedRoles\.length >= 2 \? \(\s*<Link\s+to=\{`\/agent\?seedTitles=/);
+    expect([...page.matchAll(/to=\{?[`"]\/agent[?`"]/g)]).toHaveLength(0);
+    for (const gone of ["isSendableVendor", "seedTitles", "<MorningQueuePanel", "<ApplyProfilePanel", "<PendingQuestionsPanel", "<AgentBridgeCard", "<AgentStatusBand"]) {
+      expect(page, gone).not.toContain(gone);
+    }
+    // The record of what it sent stays, for an account that has one.
+    expect(page).toContain("<ApplyQueuePanel");
   });
 });

@@ -34,12 +34,18 @@ describe("an instrument that starts late measures the wrong thing", () => {
     expect(entry, "the clock must start BEFORE the facet read it was hiding").toBeLessThan(metaRead);
     // And it must actually reach serveList — computing it and dropping it is
     // the sibling failure this codebase has shipped before.
-    expect(FN).toMatch(/serveList\(client, body, meta, t_entry, preMs\)/);
+    // Since 2026-11-22 the list reaches it through serveListReadingBarePlace
+    // (a place typed after the role), which must hand both on to every read.
+    expect(FN).toMatch(/serveList(?:ReadingBarePlace)?\(client, body, meta, t_entry, preMs\)/);
     // Both call sites carry preMs now: the meta read is measured OUTSIDE
     // serveList, so its duration has to be handed in or it vanishes from
     // phaseMs — which is how ~13.6s of a 30.7s response went unattributed on
     // 2026-08-30, the same class of blindness this file exists for.
-    expect(FN).toMatch(/serveList\(client, body, undefined, t_entry, preMs\)/);
+    expect(FN).toMatch(/serveList(?:ReadingBarePlace)?\(client, body, undefined, t_entry, preMs\)/);
+    const wrapper = FN.slice(FN.indexOf("async function serveListReadingBarePlace("), FN.indexOf("async function serveList("));
+    const reads = wrapper.match(/serveList\(client, [^)]*\)/g) ?? [];
+    expect(reads.length, "the bare-place wrapper reads no list").toBeGreaterThan(0);
+    for (const r of reads) expect(r, "a read the wrapper makes drops the clock").toMatch(/, meta, entryAt, pre\)$/);
     expect(FN, "the meta read must be published as a phase").toMatch(/meta_read: Date\.now\(\) - t_meta/);
   });
 
