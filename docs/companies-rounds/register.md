@@ -378,3 +378,27 @@ No new route: no ROUTE_EVENTS / analytics_landing_path / worker change, no worke
 
 Review (one independent reviewer): 0 HIGH, 1 MEDIUM (M1 group wording, fixed), 6 LOW (L2-L7 fixed).
 No new route: no ROUTE_EVENTS / analytics_landing_path / worker change, no worker redeploy.
+
+## Round 16 (2027-01-01, feat/1231-companies-r16, on r15)
+
+- Company page header: the employer's own logo (public/logos/, as on the directory) at every width,
+  40 px on a phone, 48 px from sm up; tinted initials (CompanyMark) for a board with no logo and while
+  the logo's chunk loads (HeaderLogo.tsx lazy-loads CompanyLogo, so the well-known list stays out of
+  the company page's bundle). It looks across the boards the page counts, its own first.
+- The header's "Pay stated on" fact prints (it was dark: Jobs hands the header no reading): the
+  profile's facts reading, "k of its n newest roles · read <date>", a group "k of the n newest roles
+  across its B boards". Its place is held, unseen, while the reader reads (no wrap shift).
+- The headcount band is "small company", never "startup-size" (new shard key
+  companyProfile.facts.bandSmall; the main locales' jobsPage.intel.bandSmall is unused, drop patch in
+  companies-1231/r16/).
+- A screen reader hears the 30-day trend's arrow as the reader's word ("120 to 140"), on the tile
+  (the button's name) and in the comparison (sr-only), never "right arrow" (round 9 LOW).
+- Signed out, Follow mounts its alert dialog on first open (r11 L7), and closing it hands focus back
+  to the button.
+- Two English shard keys nothing rendered (facts.payValue, pay.stated) removed from all nine.
+
+Review (one independent reviewer): 0 HIGH, 1 MEDIUM (M1 the pay fact landed late and could wrap the
+row, fixed), 6 LOW: L2 (spoken word de/nl/tl), L4 (group logo), L7 (focus return) fixed; L3 as a
+patch; L5 (initials then logo on first view: the box does not move) and L6 (group "newest" wording,
+same as the Pay section's) left.
+No new route: no ROUTE_EVENTS / analytics_landing_path / worker change, no worker redeploy.
