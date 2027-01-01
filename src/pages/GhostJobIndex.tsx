@@ -30,6 +30,7 @@ import { FILL_RATE_MIN_TRACKING_DAYS } from "@/pages/Jobs";
 // source that serves no rows. See src/config/ats-vendors.ts.
 import { SERVING_SOURCE_LIST, servingSourceSummary } from "@/config/ats-vendors";
 import { VERIFY_ON_VIEW_AFTER_HOURS } from "@/lib/seo/source-copy";
+import { publicSourceLabel } from "@/lib/public-source-label";
 // closed_90d counts 90 days; observed_days is the age of a ledger that is no
 // longer pruned. The days the count covers are defined once, beside the
 // ceiling /hiring-trends divides by the same span.
@@ -1854,7 +1855,10 @@ export default function GhostJobIndex() {
                   <tbody>
                     {dateCov.map((r) => (
                       <tr key={r.source} className="border-b border-border/30 last:border-0">
-                        <td className="py-1 pr-4 capitalize text-foreground">{r.source}</td>
+                        {/* The system's own name, never its raw key through CSS
+                            capitalize ("Smartrecruiters", "Ukg"), and the federal
+                            feed by description (indexes round 1). */}
+                        <td className="py-1 pr-4 text-foreground">{publicSourceLabel(r.source) ?? r.source}</td>
                         <td className="py-1 pr-4 text-right">{fmt(r.total)}</td>
                         <td className="py-1 text-right">{Math.round(r.datedPct)}%</td>
                       </tr>
