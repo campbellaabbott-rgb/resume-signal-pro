@@ -33,6 +33,13 @@ import { EntryShareStudy } from "@/components/studies/EntryShareStudy";
 // rows, all typed by hand — the second time this line drifted. It reads the
 // one array now. See src/config/ats-vendors.ts.
 import { SERVING_SOURCE_LIST } from "@/config/ats-vendors";
+import { VERIFY_ON_VIEW_AFTER_HOURS } from "@/lib/seo/source-copy";
+import { FRESH_FENCE_DAYS } from "@/lib/hiring-trends-trust";
+
+/** A tile that has not been answered yet, drawn INSTEAD of "—" while the read
+ *  is in flight, so loading cannot be mistaken for a missing figure (the
+ *  Ghost Job Index's rule, indexes round 1). */
+const Skel = () => <span aria-hidden="true" className="inline-block h-7 w-20 rounded bg-muted animate-pulse align-middle" />;
 
 interface Stats {
   total_entry: number;
@@ -85,6 +92,8 @@ export default function EntryLevelIndex() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [leaders, setLeaders] = useState<Leader[]>([]);
   const [basis, setBasis] = useState<Basis | null>(null);
+  /** "loading" until the reads settle; "unavailable" when none answered. */
+  const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
 
   useEffect(() => {
     (async () => {
@@ -100,6 +109,7 @@ export default function EntryLevelIndex() {
             ? (cache.stale_parts as unknown[]).filter((x): x is string => typeof x === "string" && x in ENTRY_PARTS)
             : [];
           setBasis({ kind: "cache", at: typeof cache.computed_at === "string" ? cache.computed_at : null, stale });
+          setStatus("ready");
           return;
         }
         const [s, l] = await Promise.all([
@@ -115,9 +125,11 @@ export default function EntryLevelIndex() {
         }
         if (srow) setStats(srow);
         if (Array.isArray(l.data)) setLeaders(l.data as Leader[]);
-        if (srow || Array.isArray(l.data)) setBasis({ kind: "live" });
+        if (srow) setBasis({ kind: "live" });
+        setStatus(srow ? "ready" : "unavailable");
       } catch {
         /* RPCs not deployed yet — page still renders its explainer */
+        setStatus("unavailable");
       }
     })();
   }, []);
@@ -135,7 +147,10 @@ export default function EntryLevelIndex() {
         preferBakedHead
       />
       <Header />
-      <main className="max-w-4xl mx-auto px-4 py-10">
+      {/* pt-24, NOT py-10: the header is a fixed bar (h-14, lg:h-16) that emits
+          no spacer, so py-10 put the H1 under it. id + tabIndex: the skip link
+          in index.html targets #main-content (indexes round 1). */}
+      <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 pt-24 pb-10 focus:outline-none">
         <div className="flex items-center gap-2 mb-2">
           <GraduationCap className="w-6 h-6 text-primary" />
           <h1 className="text-3xl md:text-4xl font-bold">The Entry-Level Index</h1>
@@ -145,7 +160,7 @@ export default function EntryLevelIndex() {
         <p className="text-muted-foreground mb-1">
           "Entry-level, 5 years' experience required" is a running joke for a reason. This page counts the real thing:
           openings whose own titles and requirements say early-career — internships, junior, graduate, and 0–2 year roles —
-          and ranks the companies that post the most of them.
+          and ranks each job board by the share of its open roles that are early-career, not by who posts the most.
         </p>
         <p className="text-xs text-muted-foreground mb-8">
           {/* THIS LINE HAS NOW DRIFTED TWICE, IN BOTH DIRECTIONS. It first named
@@ -172,14 +187,23 @@ export default function EntryLevelIndex() {
           <p className="text-xs text-muted-foreground -mt-6 mb-8" data-basis="live">Counted when this page loaded.</p>
         )}
 
-        {/* Headline stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+        {/* Headline stats: a skeleton while the read is in flight, a sentence
+            when it failed, the figures when they arrived (indexes round 1). */}
+        {status === "unavailable" && (
+          <p data-entry-unavailable className="rounded-xl border border-border bg-muted/20 p-4 mb-8 text-sm text-muted-foreground">
+            We could not read the early-career counts just now. We would rather say so than print a figure we have not
+            counted. Reload the page to try again, or{" "}
+            <Link to="/jobs?experience=entry" className="text-primary hover:underline">browse the entry-level openings</Link> on the live board.
+          </p>
+        )}
+        {status !== "unavailable" && (
+        <div data-entry-tiles aria-busy={status === "loading"} className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="text-2xl font-bold text-foreground">{fmt(stats?.total_entry)}</div>
+            <div className="text-2xl font-bold text-foreground">{status === "loading" ? <Skel /> : fmt(stats?.total_entry)}</div>
             <div className="text-[11px] text-muted-foreground mt-0.5">{t("entryLevelIndex.totalCaption", "live entry-level openings right now")}</div>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="text-2xl font-bold text-foreground">{fmt(stats?.companies_with_entry)}</div>
+            <div className="text-2xl font-bold text-foreground">{status === "loading" ? <Skel /> : fmt(stats?.companies_with_entry)}</div>
             {/* FEEDS, NOT COMPANIES. get_entry_level_stats returns
                 count(DISTINCT company_token) — one per feed token — and one
                 employer runs several (PwC ships five Workday sub-sites). The
@@ -189,16 +213,17 @@ export default function EntryLevelIndex() {
             <div className="text-[11px] text-muted-foreground mt-0.5">company job boards carrying at least one — feed tokens, so an employer with several sub-boards counts once per board</div>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="text-2xl font-bold text-foreground">{fmt(stats?.remote_entry)}</div>
+            <div className="text-2xl font-bold text-foreground">{status === "loading" ? <Skel /> : fmt(stats?.remote_entry)}</div>
             <div className="text-[11px] text-muted-foreground mt-0.5">of them are remote</div>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="text-2xl font-bold text-foreground">
-              {stats && stats.total_open > 0 ? `${Math.round((100 * stats.total_entry) / stats.total_open)}%` : "—"}
+              {status === "loading" ? <Skel /> : stats && stats.total_open > 0 ? `${Math.round((100 * stats.total_entry) / stats.total_open)}%` : "—"}
             </div>
             <div className="text-[11px] text-muted-foreground mt-0.5">share of all openings on this board</div>
           </div>
         </div>
+        )}
 
         {/* Leaderboard */}
         {leaders.length > 0 && (
@@ -221,7 +246,7 @@ export default function EntryLevelIndex() {
                   <span className="text-[11px] text-success font-semibold shrink-0">
                     {c.open_roles > 0 ? `${Math.round((100 * c.entry_roles) / c.open_roles)}% early-career` : "—"}
                   </span>
-                  <span className="text-[11px] text-muted-foreground shrink-0 w-28 text-right">{c.entry_roles} of {c.open_roles} open</span>
+                  <span className="text-[11px] text-muted-foreground shrink-0 w-28 text-right">{fmt(c.entry_roles)} of {fmt(c.open_roles)} open</span>
                 </Link>
               ))}
             </div>
@@ -274,7 +299,14 @@ export default function EntryLevelIndex() {
           </h2>
           <ul className="text-[13px] text-muted-foreground space-y-1.5">
             <li>· A role counts as entry-level when its own title or stated requirements say so — internship, junior, graduate, or ≤2 years' experience. We classify from the posting's text; we never guess from the salary or the team.</li>
-            <li>· Every posting comes straight from the company's official applicant-tracking feed, is dropped after 30 days, and is re-checked live when you click Apply.</li>
+            {/* WAS "is dropped after 30 days, and is re-checked live when you
+                click Apply": the rule drops a DATED posting past 30 days, and
+                the board re-asks the employer when a posting is OPENED and our
+                last read is older than VERIFY_ON_VIEW_AFTER_HOURS, where the
+                system allows it -- the Ghost Job Index's own sentence. */}
+            <li>· Every posting comes straight from the company's official applicant-tracking feed. A posting whose company-stated date passes {FRESH_FENCE_DAYS} days leaves the board; one with no stated date is kept and shows no age rather than a guessed one.</li>
+            {/* English, as every line around it is: this page's body is not translated. */}
+            <li>· {t("ghostIndex.methodRecheck", { hours: VERIFY_ON_VIEW_AFTER_HOURS, lng: "en" })}</li>
             <li>· Numbers on this page are counted from the board once an hour — the same postings you can browse and apply to — and the time of the last count is printed at the top.</li>
           </ul>
           <div className="mt-4 flex flex-wrap gap-4">

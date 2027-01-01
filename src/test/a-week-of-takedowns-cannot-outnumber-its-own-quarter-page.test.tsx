@@ -63,8 +63,15 @@ const NEW_ROWS = [
 // drawn: since 20261008111000 a week whose Monday is more than 30 days before
 // the cache's stamp has lost its aged-out postings and is not drawn, and on
 // 2026-10-01 the week of 08-31 had already reached past the fence.
-const cacheRow = (rows: unknown[] | undefined, ghost: unknown = RECORD) => ({
-  computed_at: "2026-09-29T23:12:00+00:00",
+// THE HEADLINE WEEK NEEDS A SETTLED STAMP (indexes round 1). On that Tuesday
+// the week of 09-21 was still admitting postings (three days after its
+// Sunday), so the page now heads with 09-14. The cases about the 09-21
+// headline read the same rows stamped on the Thursday, when it had settled;
+// the week of 08-31 is then past the fence and not drawn, which none of them
+// reads.
+const SETTLED_AT = "2026-10-01T23:12:00+00:00";
+const cacheRow = (rows: unknown[] | undefined, ghost: unknown = RECORD, at = "2026-09-29T23:12:00+00:00") => ({
+  computed_at: at,
   stale_parts: [],
   ghost_stats: ghost,
   ...(rows === undefined ? {} : { hiring_trends: rows }),
@@ -100,7 +107,7 @@ beforeEach(() => { rpc.mockReset(); });
 
 describe("1. the incident payload, old shape: held by the record's ceiling", () => {
   it("renders no 806,570 and says why the week is withheld", async () => {
-    mount(cacheRow(OLD_ROWS));
+    mount(cacheRow(OLD_ROWS, RECORD, SETTLED_AT));
     await waitFor(() => expect(body()).toContain(READY));
     expect(body(), "the page printed the refuted weekly figure").not.toContain("806,570");
     expect(tileFigure()).toBe("—");
@@ -110,7 +117,7 @@ describe("1. the incident payload, old shape: held by the record's ceiling", () 
 
 describe("2. the incident weeks, new shape: held because the flagged records outnumber the admitted", () => {
   it("renders the flagged-majority reason with both counts, and no figure in the tile", async () => {
-    mount(cacheRow(NEW_ROWS));
+    mount(cacheRow(NEW_ROWS, RECORD, SETTLED_AT));
     await waitFor(() => expect(body()).toContain(READY));
     expect(tileFigure()).toBe("—");
     expect(body()).toContain(
@@ -167,7 +174,7 @@ describe("5. the cache-miss path is judged against the cache's own record", () =
 
 describe("6. the nouns the figure cannot carry are gone", () => {
   it("no 'filled or closed', no filled roles, a takedown never called a hire", async () => {
-    mount(cacheRow(NEW_ROWS));
+    mount(cacheRow(NEW_ROWS, RECORD, SETTLED_AT));
     await waitFor(() => expect(body()).toContain(READY));
     expect(body()).not.toMatch(/filled or closed/i);
     expect(body()).not.toMatch(/roles?\s+(?:actually\s+)?(?:got|were|get)\s+filled/i);

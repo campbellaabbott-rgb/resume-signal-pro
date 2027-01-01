@@ -25,7 +25,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { isBoardCategory } from "@/lib/job-board-categories";
 import { WeeklyBars } from "@/components/DataViz";
 import { HowWeMeasure } from "@/components/HowWeMeasure";
-import { closureVerdict, heldClosureSentence, remoteShareOf, weekInsideFence, type ClosureRecord } from "@/lib/hiring-trends-trust";
+import { closureVerdict, heldClosureSentence, remoteShareOf, weekInsideFence, weekSettled, FRESH_FENCE_DAYS, WEEK_ADMIT_DAYS, type ClosureRecord } from "@/lib/hiring-trends-trust";
 // The two weeks the field table compares (DS-1.29), one rule shared with the bake.
 import { fieldWeeks } from "@/lib/field-weeks";
 
@@ -125,9 +125,26 @@ export default function HiringTrends() {
     })();
   }, []);
 
-  // The last row is the current, partial week — label it honestly.
-  const complete = weeks.slice(0, -1);
+  // The last row is the current, partial week — label it honestly. A week
+  // that has ended is still not complete until it has stopped admitting
+  // postings: get_hiring_trends counts a posting in its week only when we saw
+  // it within WEEK_ADMIT_DAYS of its date, so from Monday to Wednesday the week
+  // that ended on Sunday is still filling in (indexes round 1). Settled is
+  // judged at the rows' own stamp, or now for a live read that has none.
   const current = weeks.length > 0 ? weeks[weeks.length - 1] : null;
+  const settledAt = stamp?.at ?? null;
+  // A CARRIED series was computed by an earlier run than the stamp, at a time
+  // we do not know, so the newest ended week may still have been filling in
+  // when its rows were counted: it is never called settled (review, round 1).
+  const carriedTrends = !!stamp?.carried.includes("hiring_trends");
+  const newestEnded = weeks.length > 1 ? weeks[weeks.length - 2] : null;
+  const isSettled = (w: WeekRow) => w !== current && weekSettled(w.week_start, settledAt)
+    && !(carriedTrends && w === newestEnded);
+  const complete = weeks.filter(isSettled);
+  /** Weeks that have ended but are still admitting postings (newest last); a
+   *  row whose week does not parse is in neither list. */
+  const fillingIn = weeks.filter((w) => w !== current && !isSettled(w)
+    && Number.isFinite(Date.parse(`${String(w.week_start).slice(0, 10)}T00:00:00Z`)));
   const lastFull = complete.length > 0 ? complete[complete.length - 1] : null;
   const prevFull = complete.length > 1 ? complete[complete.length - 2] : null;
   // Week-over-week ratios need BOTH weeks fully observed. Postings that
@@ -135,8 +152,18 @@ export default function HiringTrends() {
   // so a week we only partially observed has a structurally low count and any
   // ratio against it ("+19,000%") would be a lie of framing. Proxy for "prevFull
   // was fully observed": the week before it already had counted postings.
-  const beforePrev = complete.length > 2 ? complete[complete.length - 3] : null;
-  const wowMature = !!beforePrev && beforePrev.new_postings > 0;
+  //
+  // The week before prevFull is looked up in the whole series, not only the
+  // settled weeks. And since the 30-day fence drops the oldest week every
+  // Wednesday while the newest is still filling in, prevFull is then the
+  // oldest row drawn: it is also mature when the closure record (the series'
+  // epoch) is older than the fence plus a week, so every drawn week postdates
+  // the epoch (review, round 1: the change vanished each Wednesday).
+  const prevIdx = prevFull ? weeks.indexOf(prevFull) : -1;
+  const beforePrev = prevIdx > 0 ? weeks[prevIdx - 1] : null;
+  const recordDays = Number((ghost as { observed_days?: unknown } | null)?.observed_days);
+  const wowMature = (!!beforePrev && beforePrev.new_postings > 0)
+    || (Number.isFinite(recordDays) && recordDays > FRESH_FENCE_DAYS + 7);
   const wow = wowMature && lastFull && prevFull && prevFull.new_postings > 0
     ? Math.round((100 * (lastFull.new_postings - prevFull.new_postings)) / prevFull.new_postings)
     : null;
@@ -157,6 +184,14 @@ export default function HiringTrends() {
   // labelled a day early west of Greenwich.
   const weekLabel = (iso: string) =>
     new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  /** "Dec 21 – Dec 27": a week's Monday to its Sunday, UTC, as the field table spells its weeks. */
+  const weekSpan = (iso: string) => {
+    const start = Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
+    return `${weekLabel(new Date(start).toISOString())} – ${weekLabel(new Date(start + 6 * 86_400_000).toISOString())}`;
+  };
+  /** The day a week stops admitting postings: its Monday plus seven days plus the admission window. */
+  const settlesOn = (iso: string) =>
+    weekLabel(new Date(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) + (7 + WEEK_ADMIT_DAYS) * 86_400_000).toISOString());
 
   return (
     <div className="min-h-screen bg-background">
@@ -167,13 +202,37 @@ export default function HiringTrends() {
         preferBakedHead
       />
       <Header />
-      <main className="max-w-4xl mx-auto px-4 py-10">
+      {/* pt-24, NOT py-10: the header is a fixed bar (h-14, lg:h-16) that emits
+          no spacer, so py-10 put the H1 under it. id + tabIndex: the skip link
+          in index.html targets #main-content (indexes round 1). */}
+      <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 pt-24 pb-10 focus:outline-none">
         <div className="flex items-center gap-2 mb-2">
           <TrendingUp className="w-6 h-6 text-primary" />
           <h1 className="text-3xl md:text-4xl font-bold">Weekly Hiring Trends</h1>
         </div>
         {/* The site's share control (get found round 30): this page's canonical, clean. */}
         <ShareLink className="mb-3" />
+        {/* THE FIRST-SCREEN ANSWER (indexes round 1): the dated week, its count
+            and its direction against the week before, in one sentence, before
+            any explanation. A fact with a direction; never a verdict on the
+            market. The change prints only where the tile beside it would. */}
+        {lastFull && (
+          <p data-trends-answer className="text-lg md:text-xl font-semibold text-foreground mb-3 flex items-start gap-2">
+            {wow !== null && (wow > 0
+              ? <ArrowUpRight aria-hidden="true" className="w-5 h-5 mt-1 text-success shrink-0" />
+              : wow < 0
+                ? <ArrowDownRight aria-hidden="true" className="w-5 h-5 mt-1 text-destructive shrink-0" />
+                : <Minus aria-hidden="true" className="w-5 h-5 mt-1 text-muted-foreground shrink-0" />)}
+            <span>
+              In the week of {weekSpan(lastFull.week_start)}, employers dated {fmt(lastFull.new_postings)} new roles on their own boards
+              {wow !== null && prevFull
+                ? wow === 0
+                  ? `, about the same as the week before (${weekSpan(prevFull.week_start)}).`
+                  : ` — ${Math.abs(wow)}% ${wow > 0 ? "more" : "fewer"} than the week before (${weekSpan(prevFull.week_start)}).`
+                : "."}
+            </span>
+          </p>
+        )}
         <p className="text-muted-foreground mb-1">
           Is hiring up or down this week? This page answers with counted postings, not vibes: every new role companies
           dated this week on their own boards, which fields they're in, and how many postings came down. A posting coming
@@ -193,18 +252,33 @@ export default function HiringTrends() {
           </p>
         )}
 
+        {fillingIn.length > 0 && lastFull && (
+          <p data-trends-filling-in className="text-xs text-muted-foreground -mt-5 mb-8">
+            {(() => {
+              const w = fillingIn[fillingIn.length - 1].week_start;
+              const settleMs = Date.parse(`${w.slice(0, 10)}T00:00:00Z`) + (7 + WEEK_ADMIT_DAYS) * 86_400_000;
+              const lead = carriedTrends || settleMs <= Date.now()
+                ? `The week of ${weekLabel(w)} had not stopped changing when these weekly figures were counted`
+                : `The week of ${weekLabel(w)} is still filling in`;
+              return `${lead}: a week counts the postings we first saw within ${WEEK_ADMIT_DAYS} days of their own date, so it can still grow ${carriedTrends || settleMs <= Date.now() ? "after it ends" : `until ${settlesOn(w)} (UTC)`}. It is drawn dimmed, and the figures below are for the last week that had stopped changing.`;
+            })()}
+          </p>
+        )}
+
         {/* Week-over-week headline */}
         {lastFull && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
             <div className="rounded-xl border border-border bg-card p-4">
               <div className="text-2xl font-bold text-foreground">{fmt(lastFull.new_postings)}</div>
-              <div className="text-[11px] text-muted-foreground mt-0.5">new roles posted last week (w/o {weekLabel(lastFull.week_start)})</div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">new roles posted {fillingIn.length > 0 ? "in the last settled week" : "last week"} (w/o {weekLabel(lastFull.week_start)})</div>
             </div>
             <div className="rounded-xl border border-border bg-card p-4">
               <div className={`text-2xl font-bold inline-flex items-center gap-1 ${wow == null ? "text-foreground" : wow > 0 ? "text-success" : wow < 0 ? "text-destructive" : "text-foreground"}`}>
                 {wow == null ? "—" : (
                   <>
-                    {wow > 0 ? <ArrowUpRight className="w-5 h-5" /> : wow < 0 ? <ArrowDownRight className="w-5 h-5" /> : <Minus className="w-5 h-5" />}
+                    {wow > 0 ? <ArrowUpRight aria-hidden="true" className="w-5 h-5" /> : wow < 0 ? <ArrowDownRight aria-hidden="true" className="w-5 h-5" /> : <Minus aria-hidden="true" className="w-5 h-5" />}
+                    {/* The direction in words too: the arrow and the colour alone say nothing to a screen reader. */}
+                    <span className="sr-only">{wow > 0 ? "up " : wow < 0 ? "down " : "unchanged "}</span>
                     {Math.abs(wow)}%
                   </>
                 )}
@@ -215,13 +289,13 @@ export default function HiringTrends() {
               <div className="text-2xl font-bold text-foreground">
                 {lastRemoteShare !== null ? `${Math.round(100 * lastRemoteShare)}%` : "—"}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-0.5">of last week's new roles still on the board state remote</div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">of {fillingIn.length > 0 ? "that week's" : "last week's"} new roles still on the board state remote</div>
             </div>
             <div className="rounded-xl border border-border bg-card p-4">
               <div className="text-2xl font-bold text-foreground">
                 {lastClosure?.state === "published" ? fmt(lastClosure.closed) : "—"}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-0.5">takedowns logged last week</div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">{fillingIn.length > 0 ? "takedowns logged that week" : "takedowns logged last week"}</div>
               {lastClosure?.state === "published" && (lastClosure.flagged ?? 0) > 0 && (
                 <div className="text-[10px] leading-snug text-muted-foreground mt-1">
                   excludes {fmt(lastClosure.flagged)} records our collector flagged as possible read failures of its own
@@ -247,18 +321,20 @@ export default function HiringTrends() {
                 // A held week passes no bar at all, rather than a bar of the
                 // number that was refused.
                 const v = closureVerdict(w, ghost);
+                const settled = isSettled(w);
                 return {
-                  label: `${weekLabel(w.week_start)}${i === weeks.length - 1 ? " (so far)" : ""}`,
+                  label: `${weekLabel(w.week_start)}${i === weeks.length - 1 ? " (so far)" : settled ? "" : " (filling in)"}`,
                   a: w.new_postings,
                   b: v.state === "published" ? v.closed : undefined,
                   aDetail: `${fmt(w.new_postings)} new${w.entry_new > 0 ? ` (${fmt(w.entry_new)} entry-level)` : ""}`,
                   bDetail: v.state === "published" ? `${fmt(v.closed)} taken down` : "takedowns withheld",
-                  muted: i === weeks.length - 1,
+                  muted: !settled,
                 };
               })}
             />
             <p className="text-[11px] text-muted-foreground mt-3">
-              {current ? "The newest week is partial — it fills in as companies post." : ""} Counts include only postings
+              {current ? "The newest week is partial — it fills in as companies post." : ""}
+              {fillingIn.length > 0 ? ` A week marked "filling in" has ended but can still admit postings for ${WEEK_ADMIT_DAYS} days.` : ""} Counts include only postings
               whose companies date them themselves; boards we added mid-window are excluded from that window. A week with no
               takedown bar is withheld: its flagged records outnumbered the ones we could vouch for, or it read at more than
               twice the average week of our own 90-day closure record.
