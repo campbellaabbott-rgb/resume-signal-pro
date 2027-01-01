@@ -17,6 +17,10 @@
 # only until its baked page is written; then it joins the sitemap. So is the job
 # board widget's builder (/job-board-widget, 2026-12-13). The widget itself
 # (/embed/jobs) is a frame on other sites' pages, noindex and never a page here.
+# Self-posting (2026-12-31): the poster's dashboard and editor (/employer,
+# /employer/post) are signed-in only and noindex for good. The explainer
+# (/post-a-job) is disallowed and noindex only while posting is closed; when it
+# opens its baked page is written and it joins the sitemap, as /job-alerts.
 # Disallow is repeated per named group on purpose: a crawler obeys only its own
 # most-specific User-agent block and never inherits rules from "*". The list is
 # the PRIVATE_ROUTES allowlist in src/test/sitemap-prerender-parity.test.ts,
@@ -80,6 +84,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: Bingbot
@@ -102,6 +109,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 # AI / answer engines — explicitly welcome. Our pages are prerendered static
@@ -131,6 +141,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: OAI-SearchBot
@@ -153,6 +166,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: ChatGPT-User
@@ -175,6 +191,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: Claude-User
@@ -197,6 +216,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: Claude-SearchBot
@@ -219,6 +241,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: Perplexity-User
@@ -241,6 +266,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: ClaudeBot
@@ -264,6 +292,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: Claude-Web
@@ -286,6 +317,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: anthropic-ai
@@ -309,6 +343,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: PerplexityBot
@@ -331,6 +368,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: Google-Extended
@@ -353,6 +393,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: Applebot-Extended
@@ -376,6 +419,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: CCBot
@@ -399,6 +445,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 # Social preview fetchers
@@ -423,6 +472,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: facebookexternalhit
@@ -445,6 +497,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 # Meta's AI training crawler. On 2026-10-03 it rendered /jobs as an app from
@@ -477,6 +532,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 User-agent: *
@@ -499,6 +557,9 @@ Disallow: /job-alerts
 Disallow: /job-board-widget
 Disallow: /embed/jobs
 Disallow: /email/unsubscribe
+Disallow: /post-a-job
+Disallow: /employer
+Disallow: /employer/post
 Disallow: /admin/
 
 Sitemap: https://resumebooster.work/sitemap.xml

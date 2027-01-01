@@ -381,7 +381,8 @@
     "similar": {
       "openRolesAsOf_one": "{{n}} open vacature · per {{date}}",
       "openRolesAsOf_other": "{{n}} open vacatures · per {{date}}",
-      "title": "Werven ook in {{field}} (elk land)"
+      "title": "Werven ook in {{field}} (elk land)",
+      "fieldLink": "Alle vacatures in {{field}} bekijken"
     },
     "subtitle": "Live vacatures rechtstreeks uit het eigen wervingssysteem van {{company}}.",
     "subtitleGeneric": "Live vacatures rechtstreeks uit het eigen wervingssysteem van dit vacaturebord.",

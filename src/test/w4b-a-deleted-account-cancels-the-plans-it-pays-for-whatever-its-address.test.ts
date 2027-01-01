@@ -111,7 +111,9 @@ describe("S12-053 / S12-097: the plan is found by the account", () => {
     expect(state.cancelled, "the plan kept charging a deleted account").toEqual(["sub_legacy"]);
     expect(state.deleted).toEqual([USER_ID]);
     expect(r.json).toMatchObject({ success: true, subscriptionsCancelled: 1, keysRevoked: 2, kept: ["payment_records"] });
-    expect(r.build).toBe("delete-account.2026-11-12.1");
+    // The bug round's build or a later one (self-post R2 restamped it 2026-12-31.1 for the anonymise step).
+    expect(r.build).toMatch(/^delete-account\.\d{4}-\d{2}-\d{2}\.\d+$/);
+    expect(r.build >= "delete-account.2026-11-12.1", r.build).toBe(true);
   });
 
   it("a plan that names the account is found by its metadata on a customer under another address", async () => {
