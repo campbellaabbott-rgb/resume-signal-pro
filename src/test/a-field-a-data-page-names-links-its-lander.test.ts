@@ -91,7 +91,8 @@ describe("the other baked postings a posting page links", () => {
   it("the posting page prints them under their own heading, from the pages this bake writes as live", () => {
     expect(src).toMatch(/const liveBaked = detailed\.filter\(\(d\) => d\.page\.live\)/);
     expect(src).toMatch(/const more = relatedPostingLinks\(\{ path, token: job\.token \?\? null, category: typeof job\.category === "string" \? job\.category : null \}, liveBaked\);/);
-    expect(src).toContain("<h2>Other openings with a page of their own</h2>");
+    // (full debug D2: the heading is marked English on a page in another language.)
+    expect(src).toContain("<h2${enAttr}>Other openings with a page of their own</h2>");
   });
 });
 

@@ -168,6 +168,12 @@
       "applyA": "Sur le site de l'employeur, à la main ou avec l'aide de Claude, ChatGPT ou Claude Code. Pro rédige des brouillons pour les offres que vous choisissez, et vous relisez chaque brouillon avant de l'envoyer.",
       "interviewsQ": "Payer me donnera-t-il des entretiens ?",
       "interviewsA": "Nous ne pouvons pas le promettre, et nous n'estimons les chances de personne. Les outils améliorent ce que vous envoyez ; les employeurs décident."
+    },
+    "checkoutClosed": {
+      "title": "Vous avez fermé le paiement de Pro.",
+      "body": "Rien n'a été débité et aucun abonnement n'a démarré.",
+      "toPro": "Revenir à Pro",
+      "dismiss": "Fermer ce message"
     }
   }
 }

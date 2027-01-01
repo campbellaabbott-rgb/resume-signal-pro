@@ -28747,3 +28747,14 @@ the streamed API (none of the recorded ones: livezoku's page is 1.95 MB) would g
 appConfig.offers is the follow-up if one appears. The
 application-questions read and _shared/application-form.ts still read /api/offers/{id}; after the API ends they
 answer "unsupported" (the dated tripwire test still counts them).
+
+## n2072-recruiteequestions
+
+In `supabase/functions/job-board/index.ts`, above: `const { data: row } = await client`
+
+The application-questions read of a Recruitee posting goes through _shared/recruitee-offer.ts (free jobs search R11,
+the R9-B detail half): the posting's own offer page /o/{slug} (from the stored apply_url) first, read only to the end
+of appConfig.offer, and the keyless /api/offers/{id} only when the page gives nothing and the API is not gone (before
+2027-02-10, and until its first 401/410 in the isolate). Page and API agreed on 25 of 25 offers (94 questions, the
+CV / cover letter / photo settings) read 2026-12-31; the page lists questions as stored, so they are put in `position`
+order as the API lists them. A posting with no stored row has no slug and reads the API only, as before.
