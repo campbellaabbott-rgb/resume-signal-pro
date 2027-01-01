@@ -6,15 +6,18 @@
  * Owner, 2026-12-30: add every board readable without permission. Rounds 2, 5 and 12 scanned employers' own sites
  * (the UK sponsor register, the Department of Labor's H-1B LCA and PERM filers) and recorded 146 that showed a
  * Teamtailor, Personio or Recruitee board, without reading those boards. Free jobs search round 13 read each board
- * once on its vendor's public feed and ships 72:
- *  - appended after .137's last (Cloudywing Technologies), in the fixture's order: 15 packed; 54 Teamtailor boards on
- *    the employer's own host (careers.oatly.com) or a North America tenant host, as object rows with `host` (55 with
+ * once on its vendor's public feed and ships 69:
+ *  - appended after .137's last (Cloudywing Technologies), in the fixture's order: 14 packed; 52 Teamtailor boards on
+ *    the employer's own host (careers.oatly.com) or a North America tenant host, as object rows with `host` (53 with
  *    the agency below);
  *  - round 12's two token collisions of different employers (Aristotle Capital Management on JazzHR beside
  *    workable:aristotle, Polar IT Services on BambooHR beside ashby:polar) under source-scoped keys with `board`, and
  *    _shared/vendor-boards.ts lists both (public-api and agent-mcp carry it);
  *  - International Recruiting, an executive-search firm, last with the agency label;
- *  - 8 bulk re-publishes wait for the owner; nothing is repointed, renamed or removed, RETIRED_TWIN_KEYS is unchanged.
+ *  - 8 bulk re-publishes wait for the owner; nothing is repointed, renamed or removed, RETIRED_TWIN_KEYS is unchanged;
+ *  - three feeds that list another board's postings are left out (the review's live reads): MDPI's group feed over its
+ *    carried country boards, Sprintax's tenant inside the carried CluneTech feed, and Adesis, whose postings all sit in
+ *    the Universal Display Corporation group feed that joins instead.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";
@@ -53,7 +56,7 @@ const BY_KEY = new Map(JOB_SOURCES.map((s) => [key(s), s]));
 const AT137 = as137(JOB_SOURCES);
 /** sha256 of JSON.stringify(JOB_SOURCES) under Deno: .137 (= .133's string, round 12) and .138. */
 const DUMP_137 = { boards: 45_399, sha256: "fe531881af3a053ae1bf937f2240f622f5d5a42b94172f6a7a8d2c1339f98f97" };
-const DUMP_138 = { boards: 45_471, sha256: "c69ac3f0aac1887dbe4bec16c3108b2dfcf849f1c0e9872f7f5478cea7cbeac4" };
+const DUMP_138 = { boards: 45_468, sha256: "2e0b325eafecc957d57cf77c34ff81cbde488424a0a2470c9771450616791b32" };
 const VD = "scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs0101r13.sh";
 /** The vendors round 13 reads: the three carried feeds, and JazzHR / BambooHR for the two scoped re-reads. */
 const READ = /^(teamtailor|personio|recruitee|applytojob\.com|bamboohr\.com) /;
@@ -145,7 +148,7 @@ describe("the appends", () => {
 
   it("a Teamtailor board on its own host is read there: a bare hostname, never the vendor's app host or a sandbox", () => {
     const hosted = FX.appended.filter((a) => a.host);
-    expect(hosted.length).toBe(55);
+    expect(hosted.length).toBe(53);
     for (const a of hosted) {
       expect(a.key.startsWith("teamtailor:"), a.key).toBe(true);
       expect(a.host, a.key).toMatch(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/);
@@ -160,6 +163,18 @@ describe("the appends", () => {
       const t = a.key.slice(a.key.indexOf(":") + 1).toLowerCase();
       expect(others.get(t), `${a.key} collides with ${others.get(t)}`).toBeUndefined();
     }
+  });
+
+  it("no Teamtailor add is a second tenant of a carried one (clunetech-sprintax sits inside clunetech's feed), and the three group-feed overlaps are left out", () => {
+    const carried = new Set(AT137.filter((s) => s.source === "teamtailor").map((s) => s.token.toLowerCase()));
+    for (const a of FX.appended.filter((x) => x.key.startsWith("teamtailor:"))) {
+      const t = a.key.slice("teamtailor:".length).toLowerCase();
+      const parent = [...carried].find((c) => t.startsWith(`${c}-`) || c.startsWith(`${t}-`));
+      expect(parent, `${a.key} shares a tenant with teamtailor:${parent}`).toBeUndefined();
+    }
+    const out = FX.notAdded.map((n) => n.key);
+    for (const k of ["teamtailor:careers.mdpi.com", "teamtailor:clunetech-sprintax.teamtailor.com", "teamtailor:careers.adesisinc.com"]) expect(out, k).toContain(k);
+    expect(FX.appended.map((a) => a.key)).not.toContain("teamtailor:mdpi");
   });
 
   it("the two scoped boards are asked for by their own names, and _shared/vendor-boards.ts lists them", () => {
@@ -186,7 +201,10 @@ describe("the appends", () => {
     for (const n of FX.notAdded) {
       const [v, rest] = [n.key.slice(0, n.key.indexOf(":")), n.key.slice(n.key.indexOf(":") + 1)];
       const hostOrToken = rest.toLowerCase();
-      expect(JOB_SOURCES.some((s) => s.source === v && (s.host === hostOrToken || s.token.toLowerCase() === hostOrToken) && FX.appended.every((a) => a.key !== key(s))), n.key).toBe(false);
+      // a `<tenant>.teamtailor.com` (or .na / .eu) key is carried under its bare tenant token
+      const tenant = /^([a-z0-9-]+)\.(?:(?:na|eu)\.)?teamtailor\.com$/.exec(hostOrToken)?.[1];
+      const hit = (s: { source: string; token: string; host?: string }) => s.source === v && (s.host === hostOrToken || s.token.toLowerCase() === hostOrToken || (tenant !== undefined && s.token.toLowerCase() === tenant));
+      expect(JOB_SOURCES.some((s) => hit(s) && FX.appended.every((a) => a.key !== key(s))), n.key).toBe(false);
     }
     expect(FX.notAdded.filter((n) => n.ownerDecides).length).toBe(8);
   });

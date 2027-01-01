@@ -45636,9 +45636,8 @@ Northway Biotech\v8\vnorthway
 Native Design\v10\vnative-design
 Axpo Systems AG\v8\vaxposystemsag
 Loomis Norge\v8\vloomisnorge
-EFESO Management Consultants\v10\vefeso-consulting-ab
+EFESO Management Consultants Sweden\v10\vefeso-consulting-ab
 Buttermilk\v8\vbuttermilk
-Sprintax\v8\vclunetech-sprintax
 Tupl\v10\vtupl
 Zia Consulting\v7\vziaconsulting`),
   { name: "Lovisa", source: "teamtailor", token: "lovisa", host: "careers.lovisa.com" },
@@ -45650,7 +45649,6 @@ Zia Consulting\v7\vziaconsulting`),
   { name: "APCO Technologies", source: "teamtailor", token: "apco-technologies", host: "career.apco-technologies.eu" },
   { name: "M+C Saatchi Group", source: "teamtailor", token: "mcsaatchi", host: "careers.mcsaatchi.com" },
   { name: "SprintRay", source: "teamtailor", token: "sprintray", host: "careers.sprintray.com" },
-  { name: "MDPI", source: "teamtailor", token: "mdpi", host: "careers.mdpi.com" },
   { name: "Clinisys", source: "teamtailor", token: "clinisys", host: "careers.clinisys.com" },
   { name: "Stemilt Growers", source: "teamtailor", token: "stemilt", host: "careers.stemilt.com" },
   { name: "Proserv", source: "teamtailor", token: "proserv", host: "careers.proserv.com" },
@@ -45683,7 +45681,6 @@ Zia Consulting\v7\vziaconsulting`),
   { name: "Coolr", source: "teamtailor", token: "wearecoolr", host: "joinus.wearecoolr.com" },
   { name: "CVE Group", source: "teamtailor", token: "cvegroup", host: "jobs.cvegroup.com" },
   { name: "LSC Lifesciences Consultants", source: "teamtailor", token: "consultingls", host: "careers.consultingls.com" },
-  { name: "Adesis", source: "teamtailor", token: "adesisinc", host: "careers.adesisinc.com" },
   { name: "Yooz", source: "teamtailor", token: "getyooz", host: "careers.getyooz.com" },
   { name: "MedAcuity", source: "teamtailor", token: "medacuity", host: "careers.medacuity.com" },
   { name: "Next 15 Group", source: "teamtailor", token: "next15", host: "careers.next15.com" },

@@ -45,8 +45,8 @@ const PACKED_APPENDED_127 = 354;
 const PACKED_APPENDED_128 = 4;
 /** .133 (free jobs search R12) appends 204: 197 in one packed literal, 7 agency object rows. */
 const PACKED_APPENDED_133 = 197;
-/** .138 (free jobs search R13) appends 72: 15 in one packed literal, 57 object rows (55 with `host`, 2 with `board`). */
-const PACKED_APPENDED_138 = 15;
+/** .138 (free jobs search R13) appends 69: 14 in one packed literal, 55 object rows (53 with `host`, 2 with `board`). */
+const PACKED_APPENDED_138 = 14;
 
 /** Every packed literal in the comment-stripped source: [quote, body] (body raw, as written). */
 function packedLiterals(code: string): Array<{ quote: string; body: string; at: number }> {

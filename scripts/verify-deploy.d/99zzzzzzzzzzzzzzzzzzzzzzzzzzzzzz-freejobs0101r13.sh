@@ -8,25 +8,27 @@
 # THE CLAIMS, one line each:
 #   FJ13-0  job-board serves 2026-09-09.138 or later. Until it does, every line below prints INFO and no further call
 #           is made;
-#   FJ13-1  its catalogue holds at least the boards .138 ships (45,471) and the orphan prune is not blocked;
+#   FJ13-1  its catalogue holds at least the boards .138 ships (45,468) and the orphan prune is not blocked;
 #   FJ13-x  VDFJ13_DEPLOYED_AT (the paste time, ISO) is set: without it the 48 h deadline below cannot fire;
-#   FJ13-2  per added board (72), by its own vendor: the open rows served are about what the vendor itself had in the
-#           30-day window at the fixture's read (within 3 or 35%), each under the fixture's name. A Teamtailor board
-#           whose feed filled its first page (100) is judged against that page. The JazzHR and BambooHR lists of the
+#   FJ13-2  per added board (69), by its own vendor: the open rows served are at least what the vendor itself had in
+#           the 30-day window at the fixture's read (less 3 or 35%) and at most its open total (+3 or 35%), each under
+#           the fixture's name. The upper bound is the open total, not the 30-day count, so a board window widened by
+#           the 90-day programme (W3 onward) does not FAIL a board for serving its older rows. A Teamtailor board whose
+#           feed filled its first page (100) has no upper bound. The JazzHR and BambooHR lists of the
 #           two scoped boards are undated, so there the served count must be no more than the vendor's open total
 #           (+35%, +3). No row at all is INFO until 48 h after VDFJ13_DEPLOYED_AT, then a FAIL (a board whose window
 #           was empty at the read is counted, not judged). Seven days after the fixture's read a miss is INFO;
 #   FJ13-3  every served row of those boards carries an https apply link on its vendor's own host, on the board's own
 #           host (careers.oatly.com), or on a host the fixture's read saw for that board; never a sandbox or staging host;
 #   FJ13-4  on .138 exactly, status's catalogDigest (sha256 of JSON.stringify(JOB_SOURCES), 16 hex) is .138's: the
-#           deployed bundle decodes the 45,471 boards byte for byte (a later build may move the catalogue: INFO);
-#   FJ13-5  layoff-filings serves 2027-01-01.3 or later (the copy with the same 72 appends); older is INFO until the
+#           deployed bundle decodes the 45,468 boards byte for byte (a later build may move the catalogue: INFO);
+#   FJ13-5  layoff-filings serves 2027-01-01.3 or later (the copy with the same 69 appends); older is INFO until the
 #           owner deploys it;
 #   FJ13-6  public-api and agent-mcp serve 2027-01-01.1 or later (they carry _shared/vendor-boards.ts with the two
 #           scoped boards); older is INFO until the owner deploys them.
 # .138 repoints nothing, so there is no old-twin line.
 #
-# READ-ONLY. Four OPTIONS preflights, two status reads, one list read per board (72). No refresh, no write; every
+# READ-ONLY. Four OPTIONS preflights, two status reads, one list read per board (69). No refresh, no write; every
 # job-board call sends x-rb-budget: probe.
 echo "== 99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. 2027-01-01: free jobs search R13, the Teamtailor / Personio / Recruitee boards employers named serve =="
 
@@ -70,7 +72,7 @@ SERVE.forEach((k,i)=>{const li=rd("/tmp/vd_fj13_b_"+(i+1)+".json");const w=want.
   const other=li.jobs.filter((j)=>j.company!==w.name);
   let ok,said;
   if(w.inWindow===null){ok=n<=Math.ceil(w.total*1.35)+3;said=n+" served, the undated list held "+w.total;}
-  else{const tol=Math.max(3,Math.ceil(0.35*w.inWindow));ok=Math.abs(n-w.inWindow)<=tol||(w.more===true&&n>=w.inWindow-tol);said=n+" served, the vendor had "+w.inWindow+" in the window"+(w.more?" on its first page of 100":"")+" ("+F.readOn+", tolerance "+tol+")";}
+  else{const tol=Math.max(3,Math.ceil(0.35*w.inWindow));const cap=w.more===true?Infinity:Math.max(w.total+3,Math.ceil(1.35*w.total));ok=n>=w.inWindow-tol&&n<=cap;said=n+" served, the vendor had "+w.inWindow+" in the 30-day window and "+w.total+" open"+(w.more?" on its first page of 100":"")+" ("+F.readOn+"; at least "+Math.max(0,w.inWindow-tol)+(cap===Infinity?"":", at most "+cap)+")";}
   const s=other.length?"FAIL":ok?"PASS":fresh?"FAIL":"INFO";if(s==="PASS")passN++;
   if(s!=="PASS")out(s,"FJ13-2 "+k+" "+said+(other.length?"; "+other.length+" row(s) under "+JSON.stringify(other[0].company)+", not "+JSON.stringify(w.name):"")+(!ok&&!fresh?" (the fixture is over 7 days old, so a miss is a record)":""));
   const hosts=new Set(w.applyHosts||[]);const src=k.slice(0,k.indexOf(":"));
@@ -83,8 +85,8 @@ if(!checked)out("INFO","FJ13-3 no served row of the new or moved boards to check
 else out(badApply.length?"FAIL":"PASS","FJ13-3 "+(checked-badApply.length)+" of "+checked+" apply links are https on their vendor\x27s host or a host the read saw for their board"+(badApply.length?"; e.g. "+badApply.slice(0,3).join(" | "):""));
 ' "$VDFJ13_FX"
 fi
-# sha256 of JSON.stringify(JOB_SOURCES) on .138 (c69ac3f0...a7cbeac4, computed under Deno).
-VDFJ13_DIGEST=c69ac3f0aac1887d
+# sha256 of JSON.stringify(JOB_SOURCES) on .138 (2e0b325e...16791b32, computed under Deno).
+VDFJ13_DIGEST=2e0b325eafecc957
 if build_ge job-board "${VDFJ13_BUILD:-none}" 2026-09-09 138; then
   rm -f /tmp/vd_fj13_digest.json
   J '{"action":"status"}' > /tmp/vd_fj13_digest.json
@@ -94,7 +96,7 @@ const want=process.env.VDFJ13_DIGEST;
 if(!st||typeof st.version!=="string")out("FAIL","FJ13-4 status unreadable, so the catalogue digest cannot be read");
 else if(!/^2026-09-09\.(13[89]|1[4-9][0-9]|[2-9][0-9]{2}|[0-9]{4,})$/.test(st.version))out("INFO","FJ13-4 this status read was answered by "+st.version+" (an isolate still on the old build): run again");
 else if(st.version!=="2026-09-09.138")out("INFO","FJ13-4 catalogDigest "+JSON.stringify(st.catalogDigest??null)+": a build after .138 may move the catalogue, so the digest is not judged here");
-else out(st.catalogDigest===want?"PASS":"FAIL","FJ13-4 catalogDigest "+JSON.stringify(st.catalogDigest??null)+(st.catalogDigest===want?" is .138\x27s: the bundle decodes the same 45,471 boards":" is not .138\x27s "+want+": the deployed bundle decoded a different catalogue (or status degraded)"));
+else out(st.catalogDigest===want?"PASS":"FAIL","FJ13-4 catalogDigest "+JSON.stringify(st.catalogDigest??null)+(st.catalogDigest===want?" is .138\x27s: the bundle decodes the same 45,468 boards":" is not .138\x27s "+want+": the deployed bundle decoded a different catalogue (or status degraded)"));
 '
 else
   echo "INFO  FJ13-4 waits for job-board.2026-09-09.138 (no status call is made before it)"

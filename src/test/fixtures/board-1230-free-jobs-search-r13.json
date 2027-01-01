@@ -7,7 +7,7 @@
   "catalogSize": 45399,
   "appendedAfter": "bamboohr:cloudywing"
  },
- "why": "Owner, 2026-12-30: add every board readable without permission (\"I want jobs added assume you have space\"). Free jobs search round 13 (~/.config/resumebooster/free-jobs-search-1230/round13/round13.md) read the Teamtailor, Personio and Recruitee boards that employers' own sites showed in rounds 2 (UK sponsor register), 5 and 12 (US DOL H-1B LCA / PERM filers) and that those rounds recorded but did not read, and re-read round 12's two token collisions of different employers to carry them under source-scoped keys. Each board was read once live on its vendor's public feed (one reader per vendor, 3 s apart, no 429 or challenge), gated as round 12 did, and 72 are appended after Cloudywing Technologies.",
+ "why": "Owner, 2026-12-30: add every board readable without permission (\"I want jobs added assume you have space\"). Free jobs search round 13 (~/.config/resumebooster/free-jobs-search-1230/round13/round13.md) read the Teamtailor, Personio and Recruitee boards that employers' own sites showed in rounds 2 (UK sponsor register), 5 and 12 (US DOL H-1B LCA / PERM filers) and that those rounds recorded but did not read, and re-read round 12's two token collisions of different employers to carry them under source-scoped keys. Each board was read once live on its vendor's public feed (one reader per vendor, 3 s apart, no 429 or challenge), gated as round 12 did, and 69 are appended after Cloudywing Technologies. The robots.txt of every hosted Teamtailor board the resolve pass had not read was read before this commit (all allow /jobs.rss).",
  "requests": {
   "applytojob.com 200": 1,
   "bamboohr.com 200": 1,
@@ -15,12 +15,12 @@
   "personio 404": 12,
   "recruitee 200": 8,
   "recruitee 404": 3,
-  "teamtailor 200": 89,
+  "teamtailor 200": 99,
   "teamtailor 404": 2
  },
  "readAt": {
   "from": "2027-01-01T03:26:27.180Z",
-  "to": "2027-01-01T03:33:25.867Z"
+  "to": "2027-01-01T03:47:02.161Z"
  },
  "discovery": {
   "employers": 146,
@@ -43,23 +43,23 @@
   "dark": "a board that answered other than 200 (or not an RSS channel) or listed 0 open roles is left out (12 dead, 13 empty).",
   "stale": "a dated board whose newest posting is older than 2025-12-31 is left out (3 were).",
   "identity": "a board joins when its host is on the employer's own domain, its feed's website or name matches the employer, or (hand check, named per board) the employer's own page linked it as its parent's, brand's or portfolio company's board; the name it joins under is the feed's.",
-  "sameEmployer": "every add's name compared with every catalogued board (suffixes stripped); hits on the same employer left out (Seedtag, USG, Hirsch, Keyrus, MDPI Poland, Columbus Global, Editorialist, One Mobility); two namesakes judged by hand (APCO Technologies is not the Oracle APCO board; International Recruiting is not a UKG board).",
+  "sameEmployer": "every add's name compared with every catalogued board (suffixes stripped); hits on the same employer left out (Seedtag, USG, Hirsch, Keyrus, MDPI Poland, Columbus Global, Editorialist, One Mobility); the review found three feeds that list a carried board's postings (MDPI's group feed over five carried country boards, Sprintax inside the carried CluneTech feed, and Adesis, whose postings all sit in the Universal Display Corporation group feed that joins instead), also left out; two namesakes judged by hand (APCO Technologies is not the Oracle APCO board; International Recruiting is not a UKG board).",
   "agency": "International Recruiting is an executive-search firm (its roles are client searches): agency label. Consultancies that hire their own staff (Fortil, Western Computer, Devote, LSC) carry none.",
   "host": "a Teamtailor board served on the employer's own domain (careers.oatly.com) or on a North America tenant host carries `host`; its token is the domain's name, checked against every carried token of every vendor."
  },
  "catalogue": {
   "before": 45399,
-  "appended": 72,
-  "after": 45471
+  "appended": 69,
+  "after": 45468
  },
  "bytes": {
   "sourcesBefore": 1865512,
-  "sourcesAfter": 1872141,
+  "sourcesAfter": 1871938,
   "uploadBefore": 4268955,
-  "uploadAfter": 4275758,
+  "uploadAfter": 4275555,
   "trigger": 4342339,
   "escapedUploadBefore": 4488111,
-  "escapedUploadAfter": 4495485,
+  "escapedUploadAfter": 4495261,
   "escapedTrigger": 4699143,
   "note": "scripts/job-board-upload-size.mjs on r12 (HEAD before this round) and on this round; the upload also carries _shared/vendor-boards.ts's two new entries"
  },
@@ -268,7 +268,7 @@
   },
   {
    "key": "personio:efeso-consulting-ab",
-   "name": "EFESO Management Consultants",
+   "name": "EFESO Management Consultants Sweden",
    "total": 7,
    "inWindow": 0,
    "more": false,
@@ -283,7 +283,7 @@
      "how": "token seen on the employer site in round12"
     }
    ],
-   "nameEvidence": "identity (hand check): the token was on efeso.com's own careers page; Stockholm roles of EFESO Management Consultants",
+   "nameEvidence": "identity (hand check): the token was on efeso.com's own careers page; Stockholm roles of EFESO Management Consultants; name: its Stockholm board, beside the carried personio:efeso-management-consultants-dach (a different country board of the same firm, as MDPI's are)",
    "sameDayShare": "3/7 on 2026-11-09"
   },
   {
@@ -305,26 +305,6 @@
    ],
    "nameEvidence": "feed name 'Buttermilk'; feed website https://buttermilk.teamtailor.com/jobs",
    "sameDayShare": "2/6 on 2026-11-09"
-  },
-  {
-   "key": "teamtailor:clunetech-sprintax",
-   "name": "Sprintax",
-   "total": 3,
-   "inWindow": 0,
-   "more": false,
-   "applyHosts": [
-    "clunetech-sprintax.teamtailor.com"
-   ],
-   "employers": [
-    {
-     "name": "Sprintax, Inc.",
-     "domain": "sprintax.com",
-     "round": "round12",
-     "how": "token seen on the employer site in round12"
-    }
-   ],
-   "nameEvidence": "feed name 'CluneTech'; feed website https://clunetech-sprintax.teamtailor.com/jobs; identity (hand check): linked from sprintax.com's own careers page; the tenant is Sprintax's inside CluneTech's account (clunetech and clunetech-fintua are carried, a different board each)",
-   "sameDayShare": "1/3 on 2026-11-26"
   },
   {
    "key": "personio:tupl",
@@ -554,30 +534,6 @@
    "nameEvidence": "feed name 'SprintRay'; feed website https://careers.sprintray.com/jobs; host on the employer's own domain; feed website on the employer's domain",
    "host": "careers.sprintray.com",
    "sameDayShare": "6/33 on 2026-12-16"
-  },
-  {
-   "key": "teamtailor:mdpi",
-   "name": "MDPI",
-   "total": 68,
-   "inWindow": 10,
-   "more": false,
-   "applyHosts": [
-    "careers.es.mdpi.com",
-    "careers.pl.mdpi.com",
-    "careers.sg.mdpi.com",
-    "careers.th.mdpi.com"
-   ],
-   "employers": [
-    {
-     "name": "MDPI",
-     "domain": "mdpi.com",
-     "round": "round2",
-     "how": "resolved from https://careers.mdpi.com/"
-    }
-   ],
-   "nameEvidence": "feed name 'MDPI'; feed website https://careers.mdpi.com/jobs; host on the employer's own domain; feed website on the employer's domain",
-   "host": "careers.mdpi.com",
-   "sameDayShare": "4/68 on 2026-12-21"
   },
   {
    "key": "teamtailor:clinisys",
@@ -934,7 +890,7 @@
      "how": "resolved from https://careers.adesisinc.com/"
     }
    ],
-   "nameEvidence": "feed name 'Universal Display Corporation'; feed website https://careers.oled.com/jobs; identity (hand check): linked from Adesis's own careers page: Universal Display Corporation (oled.com) is Adesis's parent; a different set of roles (Ewing NJ, Korea, Ireland) from Adesis's board",
+   "nameEvidence": "feed name 'Universal Display Corporation'; feed website https://careers.oled.com/jobs; identity (hand check): linked from Adesis's own careers page: Universal Display Corporation (oled.com) is Adesis's parent; its feed is the group's, with roles on oled.com, uvjc.com and adesisinc.com (Adesis's own board lists only postings this feed carries, so Adesis's is left out)",
    "host": "careers.oled.com",
    "sameDayShare": "4/24 on 2026-09-15"
   },
@@ -1252,27 +1208,6 @@
    "nameEvidence": "feed name 'LSC Lifesciences Consultants'; feed website https://careers.consultingls.com/jobs; host on the employer's own domain; feed website on the employer's domain",
    "host": "careers.consultingls.com",
    "sameDayShare": "4/14 on 2025-06-17"
-  },
-  {
-   "key": "teamtailor:adesisinc",
-   "name": "Adesis",
-   "total": 6,
-   "inWindow": 1,
-   "more": false,
-   "applyHosts": [
-    "careers.adesisinc.com"
-   ],
-   "employers": [
-    {
-     "name": "Adesis, Inc.",
-     "domain": "adesisinc.com",
-     "round": "round5",
-     "how": "resolved from https://careers.adesisinc.com/"
-    }
-   ],
-   "nameEvidence": "feed name 'Universal Display Corporation'; feed website https://careers.adesisinc.com/jobs; host on the employer's own domain; feed website on the employer's domain; name: the board is on adesisinc.com; its feed carries the parent's name (Universal Display Corporation)",
-   "host": "careers.adesisinc.com",
-   "sameDayShare": "1/6 on 2026-12-07"
   },
   {
    "key": "teamtailor:getyooz",
@@ -1692,6 +1627,10 @@
    "why": "empty board (0 open)"
   },
   {
+   "key": "teamtailor:careers.adesisinc.com",
+   "why": "same employer carried: every Adesis posting is in the Universal Display Corporation group feed added this round as teamtailor:oled (review's live read: all 6 Adesis ids among the 24), so this board would only add second copies"
+  },
+  {
    "key": "teamtailor:careers.arrive.com",
    "why": "dead: not rss"
   },
@@ -1720,6 +1659,10 @@
    "why": "no real roles: General Applications"
   },
   {
+   "key": "teamtailor:careers.mdpi.com",
+   "why": "same employer carried: careers.mdpi.com is MDPI's group feed; its rows sit on 12 country sites, five of them carried (mdpisingapore, mdpicanada, mdpispain, mdpithailand, mdpipoland) and Switzerland added here, so about half its rows would be second copies (review, 2027-01-01 live read: 35 of 68). Left for the owner: the uncarried country boards (srb, uk, kr, us, jp) as their own boards"
+  },
+  {
    "key": "teamtailor:careers.pl.mdpi.com",
    "why": "name carried elsewhere: teamtailor:mdpipoland (MDPI Poland)"
   },
@@ -1742,6 +1685,10 @@
   {
    "key": "teamtailor:careers.usg.com",
    "why": "name carried elsewhere: teamtailor:usgnorthamerica (USG Corporation)"
+  },
+  {
+   "key": "teamtailor:clunetech-sprintax.teamtailor.com",
+   "why": "same employer carried: the carried teamtailor:clunetech feed lists every Sprintax posting (review's live read: all 3 of its ids among clunetech's 23; the carried clunetech-fintua is likewise a subset of clunetech)"
   },
   {
    "key": "teamtailor:edge.teamtailor.com",

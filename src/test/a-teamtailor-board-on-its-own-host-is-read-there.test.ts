@@ -17,7 +17,7 @@ import { codeOf } from "./helpers/strip-comments";
 import { M104 } from "./helpers/board-104-manifest";
 import { M115 } from "./helpers/board-115-more";
 
-/** .138 (free jobs search R13) appends 55 Teamtailor boards on their own or a North America host. */
+/** .138 (free jobs search R13) appends 53 Teamtailor boards on their own or a North America host. */
 const R13 = JSON.parse(readFileSync(resolve(__dirname, "fixtures/board-1230-free-jobs-search-r13.json"), "utf8")) as { appended: Array<{ key: string; host?: string }> };
 
 const CODE = codeOf(readFileSync(resolve(__dirname, "../../supabase/functions/job-board/index.ts"), "utf8"));
@@ -71,6 +71,6 @@ describe("the test catalogue reader sees the host", () => {
   it("reads host from an object entry, as the runtime's catalogue does", () => {
     const fromReader = CATALOG.filter((e) => e.host).map((e) => [`${e.source}:${e.token}`, e.host]);
     expect(fromReader).toEqual(JOB_SOURCES.filter((s) => s.host).map((s) => [`${s.source}:${s.token}`, s.host]));
-    expect(fromReader.length).toBe(75); // .104's three, .115's seventeen .na boards and .138's 55
+    expect(fromReader.length).toBe(73); // .104's three, .115's seventeen .na boards and .138's 53
   });
 });
