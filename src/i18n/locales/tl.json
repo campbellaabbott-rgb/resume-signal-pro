@@ -6706,11 +6706,15 @@
     "stateSettled": "tapos na",
     "stateSoFar": "sa ngayon",
     "stateSoFarAt": "sa ngayon, binilang hanggang {{when}}",
-    "stateFillingInUntil": "napupuno pa hanggang {{date}} (UTC)",
+    "stateFillingInThrough": "napupuno pa hanggang {{date}} (UTC), kasama ang araw na iyon",
     "stateFillingInWhenCounted": "napupuno pa nang bilangin",
     "withheld": "hindi inilabas",
     "fieldCell": "{{n}} bago",
     "fieldCaptionSettled": "Mga bagong posting na may petsang {{last}} kumpara sa {{prior}} (UTC), bawat larangan. Ipinapakita lang ang pagbabago kung may hindi bababa sa {{min}} ang naunang linggo. Parehong natatapos ang dalawang linggo tatlong araw na ang nakalipas: puwedeng umabot nang tatlong araw bago makarating sa amin ang isang posting, kaya napupuno pa ang mas bagong linggo.",
-    "fieldCaptionRolling": "Mga bagong posting sa huling 7 araw, bawat larangan. Hindi muna ilalabas ang pagbabago kumpara sa nakaraang linggo hanggang muling makalkula ang bilang sa dalawang linggong tapos na."
+    "fieldCaptionRolling": "Mga bagong posting sa huling 7 araw, bawat larangan. Hindi muna ilalabas ang pagbabago kumpara sa nakaraang linggo hanggang muling makalkula ang bilang sa dalawang linggong tapos na.",
+    "heldWeek": "Hindi inilabas ang mga tinanggal para sa {{span}}: {{reason}}",
+    "held_exceeds_record": "lampas ang linggo sa hangganang nakasaad sa ilalim ng chart",
+    "held_flagged_majority": "mas maraming record ang na-flag ng aming collector kaysa sa kaya nitong patunayan",
+    "held_unreadable": "hindi dumating bilang numero ang bilang"
   }
 }

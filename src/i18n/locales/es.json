@@ -6775,11 +6775,15 @@
     "stateSettled": "cerrada",
     "stateSoFar": "hasta ahora",
     "stateSoFarAt": "hasta ahora, contado hasta {{when}}",
-    "stateFillingInUntil": "completándose hasta el {{date}} (UTC)",
+    "stateFillingInThrough": "completándose hasta el {{date}} inclusive (UTC)",
     "stateFillingInWhenCounted": "aún se completaba al contarla",
     "withheld": "no publicado",
     "fieldCell": "{{n}} nuevas",
     "fieldCaptionSettled": "Nuevas ofertas fechadas {{last}} vs {{prior}} (UTC), por área. Solo se indica un cambio donde la semana anterior tuvo al menos {{min}}. Ambas semanas terminan hace tres días: una oferta puede tardar hasta tres días en llegarnos, así que una semana más reciente aún se estaría completando.",
-    "fieldCaptionRolling": "Nuevas ofertas de los últimos 7 días, por área. El cambio frente a la semana anterior no se publica hasta que las cifras se recalculen sobre dos semanas terminadas."
+    "fieldCaptionRolling": "Nuevas ofertas de los últimos 7 días, por área. El cambio frente a la semana anterior no se publica hasta que las cifras se recalculen sobre dos semanas terminadas.",
+    "heldWeek": "Retiradas no publicadas para {{span}}: {{reason}}",
+    "held_exceeds_record": "la semana supera el límite indicado bajo el gráfico",
+    "held_flagged_majority": "nuestro recolector marcó más registros de los que podía garantizar",
+    "held_unreadable": "la cifra no llegó como un número"
   }
 }

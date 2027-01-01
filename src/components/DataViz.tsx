@@ -85,7 +85,10 @@ export function WeeklyBars({
   const plotW = W - PAD_L - 8;
   const plotH = height - PAD_B - PAD_T;
   const band = plotW / data.length;
-  const barW = Math.min(24, hasB ? (band - 10) / 2 - 2 : band - 12);
+  // Never narrower than 2 units: drawn at a phone's width, a long two-series
+  // chart would otherwise get a negative bar and a cap that runs backwards
+  // (review, indexes round 3).
+  const barW = Math.max(2, Math.min(24, hasB ? (band - 10) / 2 - 2 : band - 12));
   const y = (v: number) => PAD_T + plotH - (v / top) * plotH;
   // The direct label goes on the tallest SETTLED bar: taking the maximum over
   // every bar and then skipping it when muted left the chart with no label at
@@ -100,7 +103,7 @@ export function WeeklyBars({
   const bar = (cx: number, v: number, color: string, dim: boolean) => {
     const h = Math.max(0, PAD_T + plotH - y(v));
     if (h <= 0) return null;
-    const r = Math.min(4, h);
+    const r = Math.min(4, h, barW / 2);
     return (
       <path
         d={`M${cx},${PAD_T + plotH} v${-(h - r)} q0,${-r} ${r},${-r} h${barW - 2 * r} q${r},0 ${r},${r} v${h - r} z`}

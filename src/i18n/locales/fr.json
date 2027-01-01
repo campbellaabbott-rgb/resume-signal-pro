@@ -6775,11 +6775,15 @@
     "stateSettled": "stabilisée",
     "stateSoFar": "en cours",
     "stateSoFarAt": "en cours, compté jusqu'au {{when}}",
-    "stateFillingInUntil": "se complète jusqu'au {{date}} (UTC)",
+    "stateFillingInThrough": "se complète jusqu'au {{date}} inclus (UTC)",
     "stateFillingInWhenCounted": "se complétait encore au moment du comptage",
     "withheld": "non publié",
     "fieldCell": "{{n}} nouveaux",
     "fieldCaptionSettled": "Nouvelles annonces datées {{last}} vs {{prior}} (UTC), par domaine. Une variation n'est indiquée que si la semaine précédente en comptait au moins {{min}}. Les deux semaines se terminent il y a trois jours : une annonce peut mettre jusqu'à trois jours à nous parvenir, une semaine plus récente se compléterait donc encore.",
-    "fieldCaptionRolling": "Nouvelles annonces des 7 derniers jours, par domaine. La variation par rapport à la semaine précédente n'est pas publiée tant que les chiffres ne sont pas recalculés sur deux semaines terminées."
+    "fieldCaptionRolling": "Nouvelles annonces des 7 derniers jours, par domaine. La variation par rapport à la semaine précédente n'est pas publiée tant que les chiffres ne sont pas recalculés sur deux semaines terminées.",
+    "heldWeek": "Retraits non publiés pour {{span}} : {{reason}}",
+    "held_exceeds_record": "la semaine dépasse le plafond indiqué sous le graphique",
+    "held_flagged_majority": "notre collecteur a signalé plus de ses enregistrements qu'il ne pouvait en garantir",
+    "held_unreadable": "le nombre n'est pas arrivé sous forme de nombre"
   }
 }

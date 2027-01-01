@@ -6706,11 +6706,15 @@
     "stateSettled": "abgeschlossen",
     "stateSoFar": "bisher",
     "stateSoFarAt": "bisher, gezählt bis {{when}}",
-    "stateFillingInUntil": "läuft noch bis {{date}} (UTC)",
+    "stateFillingInThrough": "läuft noch bis einschließlich {{date}} (UTC)",
     "stateFillingInWhenCounted": "lief beim Zählen noch",
     "withheld": "zurückgehalten",
     "fieldCell": "{{n}} neu",
     "fieldCaptionSettled": "Neue Anzeigen mit Datum {{last}} ggü. {{prior}} (UTC), je Bereich. Eine Veränderung wird nur angegeben, wo die frühere Woche mindestens {{min}} hatte. Beide Wochen enden drei Tage zurück: Eine Anzeige kann bis zu drei Tage brauchen, bis sie uns erreicht, eine jüngere Woche liefe also noch.",
-    "fieldCaptionRolling": "Neue Anzeigen der letzten 7 Tage, je Bereich. Die Veränderung zur Vorwoche wird zurückgehalten, bis die Zahlen über zwei abgeschlossene Wochen neu berechnet sind."
+    "fieldCaptionRolling": "Neue Anzeigen der letzten 7 Tage, je Bereich. Die Veränderung zur Vorwoche wird zurückgehalten, bis die Zahlen über zwei abgeschlossene Wochen neu berechnet sind.",
+    "heldWeek": "Entfernungen für {{span}} zurückgehalten: {{reason}}",
+    "held_exceeds_record": "die Woche liegt über der unter dem Diagramm genannten Obergrenze",
+    "held_flagged_majority": "unser Crawler hat mehr ihrer Einträge markiert, als er bestätigen konnte",
+    "held_unreadable": "die Zahl kam nicht als Zahl an"
   }
 }

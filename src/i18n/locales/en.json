@@ -6706,11 +6706,15 @@
     "stateSettled": "settled",
     "stateSoFar": "so far",
     "stateSoFarAt": "so far, counted to {{when}}",
-    "stateFillingInUntil": "filling in until {{date}} (UTC)",
+    "stateFillingInThrough": "filling in through {{date}} (UTC)",
     "stateFillingInWhenCounted": "still filling in when counted",
     "withheld": "withheld",
     "fieldCell": "{{n}} new",
     "fieldCaptionSettled": "New postings dated {{last}} vs {{prior}} (UTC), per field. A change is printed only where the earlier week had at least {{min}}. Both weeks end three days back: a posting can take up to three days to reach us, so a more recent week would still be filling in.",
-    "fieldCaptionRolling": "New postings in the last 7 days, per field. The change against the week before is withheld until the figures are recomputed over two finished weeks."
+    "fieldCaptionRolling": "New postings in the last 7 days, per field. The change against the week before is withheld until the figures are recomputed over two finished weeks.",
+    "heldWeek": "Takedowns withheld for {{span}}: {{reason}}",
+    "held_exceeds_record": "the week reads above the ceiling stated under the chart",
+    "held_flagged_majority": "our collector flagged more of its records than it could vouch for",
+    "held_unreadable": "the count did not arrive as a number"
   }
 }

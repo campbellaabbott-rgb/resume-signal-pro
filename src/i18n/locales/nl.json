@@ -6706,11 +6706,15 @@
     "stateSettled": "afgerond",
     "stateSoFar": "tot nu toe",
     "stateSoFarAt": "tot nu toe, geteld tot {{when}}",
-    "stateFillingInUntil": "loopt nog tot {{date}} (UTC)",
+    "stateFillingInThrough": "loopt nog tot en met {{date}} (UTC)",
     "stateFillingInWhenCounted": "liep nog bij het tellen",
     "withheld": "achtergehouden",
     "fieldCell": "{{n}} nieuw",
     "fieldCaptionSettled": "Nieuwe vacatures gedateerd {{last}} t.o.v. {{prior}} (UTC), per vakgebied. Een verandering staat er alleen waar de eerdere week er minstens {{min}} had. Beide weken eindigen drie dagen terug: een vacature kan tot drie dagen nodig hebben om ons te bereiken, dus een recentere week zou nog lopen.",
-    "fieldCaptionRolling": "Nieuwe vacatures van de laatste 7 dagen, per vakgebied. De verandering ten opzichte van de week ervoor wordt achtergehouden tot de cijfers over twee afgeronde weken opnieuw zijn berekend."
+    "fieldCaptionRolling": "Nieuwe vacatures van de laatste 7 dagen, per vakgebied. De verandering ten opzichte van de week ervoor wordt achtergehouden tot de cijfers over twee afgeronde weken opnieuw zijn berekend.",
+    "heldWeek": "Offline gehaalde vacatures achtergehouden voor {{span}}: {{reason}}",
+    "held_exceeds_record": "de week ligt boven de grens die onder de grafiek staat",
+    "held_flagged_majority": "onze verzamelaar markeerde meer records dan hij kon bevestigen",
+    "held_unreadable": "het aantal kwam niet als getal binnen"
   }
 }

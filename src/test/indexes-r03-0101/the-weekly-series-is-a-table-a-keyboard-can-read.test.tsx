@@ -66,7 +66,7 @@ describe("the week-by-week table", () => {
     expect(rowFor("2026-12-28")!.getAttribute("data-week-state")).toBe("so_far");
     expect(cells("2026-12-28")[0]).toContain("so far, counted to 2026-12-29 10:27 UTC");
     expect(rowFor("2026-12-21")!.getAttribute("data-week-state")).toBe("filling_in");
-    expect(cells("2026-12-21")[0]).toContain("filling in until Dec 31 (UTC)");
+    expect(cells("2026-12-21")[0]).toContain("filling in through Dec 30 (UTC)");
     expect(cells("2026-12-14")[0]).toContain("settled");
     vi.useRealTimers();
   });
