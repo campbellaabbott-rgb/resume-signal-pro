@@ -47,7 +47,7 @@ describe.each(["free-keyword-scan", "free-keyword-scan-stream"])("%s", (fn) => {
     expect(res.headers.get("access-control-max-age")).toBe("7200");
     expect(res.headers.get("access-control-allow-origin")).toBe("*");
     expect(res.headers.get("access-control-allow-headers")).toBe("authorization, x-client-info, apikey, content-type");
-    expect(res.headers.get("x-fn-build")).toMatch(new RegExp(`^${fn}\\.2026-\\d{2}-\\d{2}\\.\\d+$`));
+    expect(res.headers.get("x-fn-build")).toMatch(new RegExp(`^${fn}\\.20\\d{2}-\\d{2}-\\d{2}\\.\\d+$`));
   });
 
   it("an ordinary answer keeps its own headers beside it", async () => {
