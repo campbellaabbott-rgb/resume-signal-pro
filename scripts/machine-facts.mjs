@@ -112,7 +112,8 @@ const printsDay = (text, iso) => dayForms(iso, text).some((f) => hasToken(text, 
 function instant(v) {
   const s = String(v);
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return { day: s, minute: null };
-  const t = Date.parse(s);
+  // A time with no offset is read as UTC, never as the build machine's zone.
+  const t = Date.parse(/T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(s) ? `${s}Z` : s);
   if (!Number.isFinite(t)) return null;
   const iso = new Date(t).toISOString();
   return { day: iso.slice(0, 10), minute: /T\d{2}:\d{2}/.test(s) ? iso.slice(11, 16) : null };
@@ -142,6 +143,7 @@ const printsSpan = (text, n) => new RegExp(`(?<![\\d,.])${n}(?:[ -]days?\\b|-day
  */
 export function jsonLdProblems(html, { path = "" } = {}) {
   const text = visibleText(html);
+  const flat = text.replace(/\s+/g, "");
   const problems = [];
   const at = path ? `${path}: ` : "";
   // The minutes the page prints beside each day ("2026-12-31 23:15 UTC").
@@ -209,7 +211,9 @@ export function jsonLdProblems(html, { path = "" } = {}) {
         // A FAQ question or answer, and a breadcrumb's name, are the page's own words.
         if ((t === "Question" && k === "name") || (t === "Answer" && k === "text") || (t === "ListItem" && k === "name")) {
           const s = squash(decode(v));
-          if (s && !text.includes(s)) problems.push(`${at}${t}.${k} "${s.length > 90 ? `${s.slice(0, 90)}…` : s}" is not printed on the page`);
+          // Compared with every space out: inline markup on the page ("<a>searching</a>'s")
+          // leaves a space the JSON-LD string has no reason to carry.
+          if (s && !flat.includes(s.replace(/\s+/g, ""))) problems.push(`${at}${t}.${k} "${s.length > 90 ? `${s.slice(0, 90)}…` : s}" is not printed on the page`);
         }
       }
       if (v && typeof v === "object") walk(v, t, k);
@@ -225,7 +229,9 @@ export function jsonLdProblems(html, { path = "" } = {}) {
 // ---------------------------------------------------------------------------
 // facts.json
 
-const textOf = (frag) => squash(decode(String(frag ?? "").replace(/<[^>]+>/g, " ")));
+const textOf = (frag) => squash(decode(String(frag ?? "")
+  .replace(/<(script|style|template|noscript)\b[\s\S]*?<\/\1>/gi, " ")
+  .replace(/<[^>]+>/g, " ")));
 const MEASURED = /\b(?:Measured|measured|Counted|counted)\b[^.]*?(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC/;
 
 /**
@@ -236,7 +242,9 @@ const MEASURED = /\b(?:Measured|measured|Counted|counted)\b[^.]*?(\d{4}-\d{2}-\d
  * data-l), and bold figures inside a sentence; rows are table rows or list
  * items of data-c cells.
  */
-function blockFacts(frag, heading) {
+function blockFacts(html, heading) {
+  // Nothing a person cannot see is read: scripts, styles, templates, noscript.
+  const frag = String(html ?? "").replace(/<(script|style|template|noscript)\b[\s\S]*?<\/\1>/gi, " ");
   const figures = [];
   const tiles = /<(\w+)\b[^>]*\bdata-v=""[^>]*>([\s\S]*?)<\/\1>\s*<(\w+)\b[^>]*\bdata-l=""[^>]*>([\s\S]*?)<\/\3>/g;
   for (const t of frag.matchAll(tiles)) {
@@ -277,9 +285,11 @@ function blockFacts(frag, heading) {
   if (!figures.length && !tables.length && !sentences.length) return null;
   // The method: the block's small-print notes, in page order.
   const notes = [...noTables.matchAll(/<p\b[^>]*class="[^"]*text-xs[^"]*"[^>]*>([\s\S]*?)<\/p>/g)].map((x) => textOf(x[1])).filter(Boolean);
-  const method = notes.join(" ") || null;
-  const mm = method ? MEASURED.exec(method) : null;
-  const day = !mm && method ? /\b(\d{4}-\d{2}-\d{2})\b/.exec(method)?.[1] ?? null : null;
+  // Each note as printed: joined, two notes a list apart would not be page text.
+  const method = notes.length ? notes : null;
+  const mm = notes.map((n) => MEASURED.exec(n)).find(Boolean);
+  // No minute printed: the day a note calls measured or counted, never any date in it.
+  const day = mm ? null : notes.map((n) => /\b(?:Measured|measured|Counted|counted)\b[^.]*?(\d{4}-\d{2}-\d{2})\b/.exec(n)?.[1]).find(Boolean) ?? null;
   return { heading, figures, ...(tables.length ? { tables } : {}), ...(sentences.length ? { sentences } : {}), method, measured: mm ? `${mm[1]}T${mm[2]}:00Z` : day };
 }
 
@@ -342,7 +352,7 @@ const LINK_MARK = "data-facts-link";
 
 /** The visible line linking the facts file (the React page prints the same words). */
 export const factsLinkHtml = (pagePath) =>
-  `<p class="text-xs text-muted-foreground" ${LINK_MARK}=""><strong>Machine-readable figures:</strong> <a href="${factsPathOf(pagePath)}">${factsPathOf(pagePath)}</a> — each figure on this page with its method, the time it was measured and its source, as JSON.</p>`;
+  `<p class="text-xs text-muted-foreground" ${LINK_MARK}=""><strong>Machine-readable figures:</strong> <a href="${factsPathOf(pagePath)}">${factsPathOf(pagePath)}</a> — each figure above with its method, the time it was measured and its source, as JSON.</p>`;
 
 /** The page with the link after its citation line and its Dataset naming the file; unchanged when already done or when the page has no citation line. */
 export function withFactsLink(html, pagePath) {
@@ -395,9 +405,13 @@ export function runOnDist(dist, { write = true } = {}) {
     const out = join(dist, ...factsPathOf(path).split("/").filter(Boolean));
     if (!facts) { if (write) problems.push(`${path}: the page printed no figure section, so no facts file was written`); continue; }
     if (write) {
-      mkdirSync(join(out, ".."), { recursive: true });
-      writeFileSync(out, `${JSON.stringify(facts, null, 2)}\n`);
+      // Written only when the linked page bears out every string in it.
+      const json = `${JSON.stringify(facts, null, 2)}\n`;
       const linked = withFactsLink(html, path);
+      const bad = factsProblems(json, linked, path);
+      if (bad.length) { problems.push(...bad, `${path}: its facts file says what the page does not, so none was written`); continue; }
+      mkdirSync(join(out, ".."), { recursive: true });
+      writeFileSync(out, json);
       if (linked !== html) writeFileSync(f, linked);
       written.push(factsPathOf(path));
     } else if (existsSync(out)) {
@@ -424,7 +438,7 @@ export function factsProblems(json, html, path) {
     for (const x of s.figures ?? []) { need(x.figure, "the figure"); need(x.says, "the label"); }
     for (const tb of s.tables ?? []) for (const r of tb.rows) for (const c of r) need(c, "the table cell");
     for (const x of s.sentences ?? []) need(x.text, "the sentence");
-    need(s.method, "the method note");
+    for (const n of [].concat(s.method ?? [])) need(n, "the method note");
   }
   need(f.answer, "the answer");
   need(f.citation, "the citation");

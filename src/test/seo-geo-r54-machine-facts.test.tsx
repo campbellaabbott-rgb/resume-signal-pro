@@ -19,7 +19,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import * as M from "../../scripts/machine-facts.mjs";
 import * as F from "../../scripts/llms-facts.mjs";
-import { FACTS_PAGES, factsPathOf as reactFactsPath } from "@/components/data/IndexFactsLink";
+import { FACTS_PAGES, IndexFactsLink, factsPathOf as reactFactsPath } from "@/components/data/IndexFactsLink";
 import { RESEARCH_PUBLISHED } from "@/lib/studies/research-published";
 import { resetBakedHeadForTests } from "@/components/seo/baked-head";
 import { GUIDES } from "@/data/guides";
@@ -196,7 +196,7 @@ describe("one list of pages, one address for each file", () => {
   it("llms.txt's Read at bake block links each facts file the build wrote, and none it did not", () => {
     const sitemapXml = ["/ghost-job-index", "/hiring-trends", "/entry-level-index"].map((p) => `<url><loc>https://resumebooster.work${p}</loc></url>`).join("");
     const block = F.bakeReadBlock({ sitemapXml, factsFiles: [["Ghost Job Index", "/ghost-job-index", "/data/ghost-job-index/facts.json"], ["Weekly Hiring Trends", "/hiring-trends", null]], builtOn: "2027-01-01" });
-    expect(block).toContain("- Machine-readable figures (JSON: each figure its page prints, with its method, the time it was measured and its source): Ghost Job Index https://resumebooster.work/data/ghost-job-index/facts.json.");
+    expect(block).toContain("- Machine-readable figures (JSON: each figure its page prints above its citation, with its method, the time it was measured and its source): Ghost Job Index https://resumebooster.work/data/ghost-job-index/facts.json.");
     expect(block).not.toContain("hiring-trends/facts.json");
     expect(F.bakeReadBlock({ sitemapXml, builtOn: "2027-01-01" })).not.toContain("Machine-readable figures");
   });
@@ -206,6 +206,7 @@ describe("one list of pages, one address for each file", () => {
     const css = vite.indexOf('execSync("node scripts/inline-critical-css.mjs"');
     const step = vite.indexOf('execSync("node scripts/machine-facts.mjs"');
     const llms = vite.indexOf('execSync("node scripts/llms-facts.mjs"');
+    expect(css).toBeGreaterThan(-1);
     expect(step).toBeGreaterThan(css);
     expect(llms).toBeGreaterThan(step);
     expect(vite.slice(css, step)).toMatch(/try \{\s*$/);
@@ -256,5 +257,41 @@ describe.skipIf(skipWithoutDist(existsSync(join(DIST, "index.html"))))("the buil
     const waived = patched ? open : [...open, /^\/hiring-trends: Dataset\.temporalCoverage/, /^\/pay-transparency: Dataset\.temporalCoverage/, /^\/guides\/[^:]+: Article\.datePublished/, /^\/research\/ats-score-benchmarks: Article\.datePublished/, /^\/ghost-job-index: Dataset\.(?:description|variableMeasured) says "90"/];
     const r = M.runOnDist(DIST, { write: false });
     expect(r.problems.filter((p: string) => !waived.some((w) => w.test(p)))).toEqual([]);
+  });
+});
+
+describe("the review's cases (round 54)", () => {
+  afterEach(() => { vi.unstubAllGlobals(); cleanup(); });
+
+  it("the React page draws the baked line, word for word, only once the file answers", async () => {
+    const baked = M.visibleText(`<body>${M.factsLinkHtml("/ghost-job-index")}</body>`);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 200, headers: { "content-type": "application/json" } })));
+    const ok = render(<IndexFactsLink page="/ghost-job-index" />);
+    await waitFor(() => expect(ok.container.querySelector("[data-facts-link]")).not.toBeNull());
+    expect(M.visibleText(`<body>${ok.container.innerHTML}</body>`)).toBe(baked);
+    cleanup();
+    // The SPA's fallback page for a file that was never written is HTML, not JSON.
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<!doctype html>", { status: 200, headers: { "content-type": "text/html" } })));
+    const none = render(<IndexFactsLink page="/ghost-job-index" />);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(none.container.innerHTML).toBe("");
+  });
+
+  it("a FAQ answer with inline markup on the page is still the page's words", () => {
+    const html = page(`<h1>Q</h1><p>Is it <a href="/x">searching</a>'s fault (<b>always</b>)?</p>`, [{ "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: "Is it searching's fault (always)?", acceptedAnswer: { "@type": "Answer", text: "Is it searching's fault (always)?" } }] }]);
+    expect(M.jsonLdProblems(html)).toEqual([]);
+  });
+
+  it("a time with no offset is UTC on any build machine", () => {
+    const html = page(`<p>Published 2026-07-06</p>`, [{ "@type": "Article", datePublished: "2026-07-06T00:30:00" }]);
+    expect(M.jsonLdProblems(html)).toEqual([]);
+  });
+
+  it("noscript figures stay out of the facts file, and each method note is kept as printed", () => {
+    const html = GHOST.replace("</section>", `<noscript><p><b>9,999</b> hidden</p></noscript></section>`);
+    const f = M.indexFacts(M.withFactsLink(html, "/ghost-job-index"), { name: "Ghost Job Index", path: "/ghost-job-index" })!;
+    expect(JSON.stringify(f)).not.toContain("9,999");
+    for (const s of f.sections) expect(s.method === null || Array.isArray(s.method)).toBe(true);
+    expect(M.factsProblems(JSON.stringify(f), M.withFactsLink(html, "/ghost-job-index"), "/ghost-job-index")).toEqual([]);
   });
 });

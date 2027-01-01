@@ -466,7 +466,7 @@ export function bakeReadBlock({ sitemapXml, pages = {}, hasSitemapIndex = false,
   // only while this build wrote it and the sitemap lists its page. Every string
   // in it is its page's own.
   const facts = factsFiles.filter(([, p, f]) => listed.has(p) && f);
-  if (facts.length) lines.push(`- Machine-readable figures (JSON: each figure its page prints, with its method, the time it was measured and its source): ${facts.map(([n, , f]) => `${n} ${SITE}${f}`).join("; ")}.`);
+  if (facts.length) lines.push(`- Machine-readable figures (JSON: each figure its page prints above its citation, with its method, the time it was measured and its source): ${facts.map(([n, , f]) => `${n} ${SITE}${f}`).join("; ")}.`);
   return `${lines.join("\n")}\n`;
 }
 
