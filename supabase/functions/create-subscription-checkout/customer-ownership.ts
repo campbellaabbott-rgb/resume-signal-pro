@@ -17,7 +17,7 @@
 //
 // Pure apart from the client it is handed.
 
-import { hasMailboxProof } from "./mailbox-proof.ts";
+import { hasMailboxProof } from "../_shared/mailbox-proof.ts";
 
 // deno-lint-ignore no-explicit-any
 type TableClient = { from: (table: string) => any };

@@ -21,7 +21,7 @@ import { loadScanners, resetWorld, scanPrimary, scanStream, world } from "./help
 import { FSE_MIGRATION, freeScanDbMigrated, one } from "./helpers/free-scan-pglite";
 import { definitionOf, migFile } from "./helpers/fixed-clock-sql";
 import { SCAN_INDUSTRY_IDS } from "../config/scan-industries";
-import { CORRECTION_MENU_INDUSTRIES } from "../../supabase/functions/_shared/correction-menu-industries";
+import { CORRECTION_MENU_INDUSTRIES } from "../../supabase/functions/industry-corrections-digest/correction-menu-industries";
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 240_000 });
 
