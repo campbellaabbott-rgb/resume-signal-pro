@@ -47,6 +47,7 @@
       "labelIn": "vagas em {{place}}",
       "nameRole": "Receba alertas grátis por e-mail da vaga que você escolher",
       "poolCut": "Este alerta acompanha os primeiros 12 dos {{n}} sites de vagas deste empregador."
-    }
+    },
+    "notificationsRegion": "Notificações"
   }
 }

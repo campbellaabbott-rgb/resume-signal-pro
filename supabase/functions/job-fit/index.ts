@@ -50,7 +50,7 @@ import { chipsWorthShowing } from "./chip-filter.ts";
 // 2026-12-23.1 (Check fit round 6, fix/1223-checkfit-r6): a reader's own Check fit (one id, not marked `rank: true`) spends from its own hourly row (own:<address>, FIT_OWN_CLICK_HOUR), so the board's background ranking can no longer use up the click; the ranking's row and cap are unchanged.
 // 2026-12-24.1 (résumé matching accuracy, fix/1224-match-accuracy, fit-accuracy report 2026-12-24): fit-terms reads the place on far more headers (resume-place.ts 2026-12-24.1: "Leeds LS11", "Bristol |", "Co. Cork", "Joondalup WA 6027", "10115 Berlin", "detroit mi 48205"; "Perth, WA" is Australia), puts a stated objective's role first and, when no term is found, searches the résumé's own title line (search-terms.ts), and says which (`termsSource`, additive). fit-batch reads a posting's minimum years from its description when the stored column is null (min-years.ts). Corpora: src/test/match-1224/.
 // 2026-12-26.1 (Check fit round 11, fix/1226-checkfit-r11): fit-batch's chips leave out generic words ("development", "client", "reporting", "portfolio") and names of jobs ("accountant", "controller", the posting's own title) before the four and six are cut (chip-filter.ts, corpus src/test/fit-1226-r11/chip-corpus.json: 2,514 chips on 131 postings, no skill dropped); the score is unchanged. The select reads the title for it.
-const FN_BUILD = "job-fit.2026-12-26.1";
+const FN_BUILD = "job-fit.2027-01-01.1";
 
 // x-rb-bucket is deliberately NOT in Allow-Headers: a browser cannot send it,
 // and a server caller does not preflight.
@@ -123,6 +123,10 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST { action: \"fit-terms\" | \"fit-batch\", ... }" }, 405);
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json({ error: "invalid JSON" }, 400); }
+  // JSON null parsed fine and then threw on body.action OUTSIDE the try below:
+  // a bare 500 with no CORS the page could not read (D7-05). A number or an
+  // array did not throw, but is no request either.
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "body must be a JSON object" }, 400);
   const action = String(body.action ?? "");
   const resumeText = typeof body.resumeText === "string" ? body.resumeText.slice(0, 50000) : "";
 

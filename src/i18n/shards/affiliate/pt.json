@@ -73,7 +73,16 @@
       "addressConfirmed": "Seu endereço de e-mail está confirmado.",
       "emailChanged": "Seu endereço de e-mail foi alterado. Da próxima vez, entre com o novo endereço.",
       "emailTaken": "Outra conta de afiliado já usa esse endereço.",
-      "failed": "Algo deu errado. Tente novamente."
+      "failed": "Algo deu errado. Tente novamente.",
+      "loginTitle": "Login de afiliado",
+      "joinTitle": "Participe do nosso programa de afiliados",
+      "loginIntro": "Entre para acessar seu painel de afiliado",
+      "signIn": "Entrar",
+      "createAccount": "Criar conta",
+      "toSignUp": "Não tem conta? Cadastre-se",
+      "toSignIn": "Já tem conta? Entre",
+      "welcomeBack": "Bem-vindo de volta!",
+      "accountCreated": "Conta criada! Bem-vindo ao programa de afiliados."
     },
     "confirm": {
       "bannerTitle": "Confirme seu endereço de e-mail para receber",

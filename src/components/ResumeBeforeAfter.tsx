@@ -25,7 +25,8 @@ export const ResumeBeforeAfter = () => {
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-2">
         <Sparkles className="w-4 h-4 text-primary" />
-        <h5 className="font-semibold text-sm text-foreground">{t('resumeBeforeAfter.title')}</h5>
+        {/* An h3 (D10): the one page that shows this (/trust) puts it under an h2, and an h5 skipped two levels. */}
+        <h3 className="font-semibold text-sm text-foreground">{t('resumeBeforeAfter.title')}</h3>
       </div>
       
       <div className="space-y-3">

@@ -32,6 +32,9 @@ const FAILURE_KEYS: Record<string, Keys> = {
   web_export: refusal("webExport"),
   rate_limited_budget: refusal("rateLimited"),
   rate_limited_function: refusal("rateLimited"),
+  // A body declared past the 10 MB cap, or a .docx that unpacks past 50 MB
+  // (D7-01, D7-09): the upload-size toast the page already says in 9 languages.
+  too_large: { title: "homepage.toast.fileTooLarge", description: "homepage.toast.fileTooLargeDescription" },
 };
 
 /** Every refusal code the copy knows: the parsers' tests hold each code they send to this list. */

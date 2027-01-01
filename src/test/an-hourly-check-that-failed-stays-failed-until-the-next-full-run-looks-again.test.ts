@@ -165,7 +165,7 @@ describe("an hourly check failing at the top of the hour", () => {
     expect(carried?.error).toMatch(/^carried from the 10:00 UTC full run \(hourly check, not re-run\): answered with a partial report/);
     expect(runs[1].skipped.some((s) => s.name === "e2e_scan"), "a carried check is reported, not skipped").toBe(false);
     expect(runs[1].skipped.filter((s) => s.reason === HOURLY).map((s) => s.name).sort())
-      .toEqual(["job_board_filter_contract", "job_board_storage", "job_board_vendors", "job_board_verification_ceiling"]);
+      .toEqual(["job_board_filter_contract", "job_board_storage", "job_board_vendors", "job_board_verification_ceiling", "self_post_queue_age"]);
     expect(meta.heartbeat_alert_state, "the alert state never read healthy").toMatchObject({ fingerprint: "degraded|e2e_scan" });
   });
 
