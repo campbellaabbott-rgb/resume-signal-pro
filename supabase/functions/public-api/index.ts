@@ -647,7 +647,8 @@ const LIST_FILTERS = [
 // 2026-12-19.2 (lane longopen-1219): /v1/jobs?include_long_open=true&company_token= adds a separate longOpen block, the employers' roles dated 31-90 days ago that their own Greenhouse, Workable, Ashby, Teamtailor or Personio board still lists (job-board .112's long-open action); data keeps the 30-day window.
 // 2026-12-21.1 (bug sweep, 2026-12-21): no change of its own; carries _shared/location-terms.ts, which counts Bastrop in the Austin area, so /v1's location= reads it as the board does.
 // 2026-12-22.2 (Check fit round 2, fix/1222-checkfit-r2): carries _shared/fit-score.ts (years from month ranges, overlaps merged); nothing of its own changed.
-const FN_BUILD = "public-api.2026-12-22.2";
+// 2026-12-31.1 (free jobs search R11): carries _shared/application-form.ts: a Recruitee posting's form is read from its own offer page (the keyless API, retired 2027-02-10, only when the page gives nothing), and a board catalogued under a source-scoped key (Forvis Mazars Germany, Greenpeace USA, four BambooHR boards; job-board .128) is asked for by its own board name, so its form reads instead of "absent".
+const FN_BUILD = "public-api.2026-12-31.1";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",

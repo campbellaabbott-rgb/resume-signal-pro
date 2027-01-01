@@ -28,7 +28,7 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { FakeDb, loadEdgeHandler, type EdgeHandler } from "./helpers/edge-harness";
 import { getAvailableIndustries } from "@/components/IndustryConfidenceIndicator";
-import { CORRECTION_MENU_INDUSTRIES } from "../../supabase/functions/_shared/correction-menu-industries";
+import { CORRECTION_MENU_INDUSTRIES } from "../../supabase/functions/industry-corrections-digest/correction-menu-industries";
 
 const SERVICE = "service_role_key_for_the_harness_0123456789abcdef";
 const CRON_KEY = "c".repeat(64);

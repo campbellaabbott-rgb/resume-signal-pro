@@ -15,7 +15,7 @@
  * carries its own unticked box, separate from the Terms; the press sends
  * `autoRenewConsent: true` only when the box beside the pressed button was
  * ticked, and spends it like the EU box. create-subscription-checkout refuses
- * a plan without it (supabase/functions/_shared/auto-renew-consent.ts).
+ * a plan without it (supabase/functions/create-subscription-checkout/auto-renew-consent.ts).
  */
 import { useSyncExternalStore, type RefObject } from "react";
 import { TERMS_VERSION } from "@/config/terms";

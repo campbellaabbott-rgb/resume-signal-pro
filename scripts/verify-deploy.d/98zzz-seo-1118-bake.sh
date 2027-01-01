@@ -121,7 +121,8 @@ const pages = [];
 for (let i = 0; i < postingUrls.length; i += 8) {
   await Promise.all(postingUrls.slice(i, i + 8).map(async (u) => {
     const r = await get(u.path);
-    const posted = (/Posted (\d{4}-\d{2}-\d{2}), as stated by the employer/.exec(r.body) ?? [])[1] ?? null;
+    const said = /Posted (\d{4}-\d{2}-\d{2}), as stated by the employer|Feed date (\d{4}-\d{2}-\d{2});/.exec(r.body);
+    const posted = said ? said[1] ?? said[2] ?? null : null;
     pages.push({ ...u, status: r.status, blocks: jobBlocks(r.body), posted });
   }));
 }

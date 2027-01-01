@@ -418,7 +418,7 @@ by the report's components, which load with the scanner.
 Scan", but nothing imports it; the locked career-strategy preview still lists
 salary guidance, but it renders only when `diagnosticLayout` is false, and it
 is always true; send-market-pulse's own market module
-(`supabase/functions/_shared/market-intelligence.ts`) keeps substring matching
+(`supabase/functions/send-market-pulse/market-intelligence.ts`) keeps substring matching
 and its salary line (another function, another deploy); the prompt's
 readability rubric still says "6 seconds" as an anchor for the AI, which the
 report does not print.
