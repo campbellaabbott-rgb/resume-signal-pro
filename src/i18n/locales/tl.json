@@ -5727,7 +5727,13 @@
     "fillMethod": "Ang bahagi ng mga posisyon sa isang larangan na tuluyang tinanggal — tinanggal, at hindi muling na-post sa parehong titulo — sa loob ng 14 na araw mula sa petsang inilathala mismo ng kumpanya, hindi kailanman ang petsa ng aming pagkatuklas, at hindi kailanman isang median. Hindi namin kailanman tinatawag na pag-hire ang pagtanggal: magkamukha sa isang feed ang isang pag-hire, isang pag-atras at isang kinanselang posisyon. Ang mga posisyong bumabalik ay binibilang na muling pag-post at ipinapakita nang hiwalay; ang dalawa nang magkasama ang bahaging umalis sa board, kaya ang bahaging tuluyang tinanggal ay laging ang mas maliit na bilang. Dati kaming naglalathala ng median na oras hanggang pagsara at isinasaad ang window nito sa tabi; ang window ang problema. Tinatanggal ng board ang anumang posting na mas luma sa 30 araw, kaya ang posisyong nananatiling nakapaskil nang mas matagal ay umaalis sa board sa halip na maitalang sarado, at bawat ganoong bilang ay humihingi rin na nakapaskil na ang posting nang isang linggo bago ito mabilang. Ang median mula sa window na [7, 30] araw ay napupunta malapit sa 15 anuman ang gawin ng mga employer — sinukat noong 2026-09-06, labingwalong larangan mula nursing, batas, retail hanggang ML research ang nagtugma sa loob ng 1.4 araw sa humigit-kumulang 600,000 pagsara. Ang mga posisyong lumalampas sa hangganan, at ang mga nakapaskil pa ngayon, ay binibilang na ngayong hindi pa tapos sa halip na alisin sa sample, na siyang mali sa bilang na iyon: ang pag-alis sa pinakamabagal na kaso at pagkuha ng median ng natitira ay hindi censoring kundi truncation, at hinihila nito pababa ang sagot nang walang hangganan. Ang muling pag-post sa parehong titulo ay itinuturing na sariling resulta, hindi binibilang na tuluyang tinanggal. Ang 14-araw na bilang ay sumasaklaw lang sa mga posisyon sa mga board na binabasa namin hanggang dulo, na na-post matapos naming simulang bantayan ang bawat board: ang board na bahagi-bahagi lang naming nababasa ay hindi nakikita ang karamihan ng pagtanggal nito, at papasok ang mga posisyon nito na parang hindi kailanman tinanggal. Kung saan wala pang kalahati ng mga posisyon sa isang larangan ang tuluyang natanggal pagsapit ng araw 30, walang tipikal na bilang na maibibigay, at sinasabi namin iyon sa halip na gumawa ng isa.",
     "closureRecordYoung": "Itinatala namin ang pagtanggal kapag hindi na makita ang posting sa mas huling pagbasa ng feed ng employer; hindi kailanman tinatawag na pag-hire ang pagtanggal. Kamakailan lang namin sinimulang itago ang talaang iyon, kaya mapupuno ito sa mga susunod na linggo. Mas gusto naming ipakita ito nang tapat kaysa magpanggap ng kasaysayan.",
     "methodRemoval": "Kapag tinanggal ng kumpanya ang isang posisyon, aalis ito sa board na ito kapag hindi na ito makita sa mas huling pagbasa ng feed ng kumpanyang iyon, at itinatala namin ang pagtanggal: mula sa talaang iyon binubuo ang mga bilang ng pagtanggal sa pahinang ito, at hindi kailanman tinatawag na pag-hire ang pagtanggal.",
-    "methodRecheck": "Kapag binuksan mo ang isang posting sa live na board, muli naming tinatanong ang system ng employer kung huli naming nabasa ang feed ng posting na iyon mahigit {{hours}} oras na ang nakalipas, kung pinapayagan ito ng system na iyon."
+    "methodRecheck": "Kapag binuksan mo ang isang posting sa live na board, muli naming tinatanong ang system ng employer kung huli naming nabasa ang feed ng posting na iyon mahigit {{hours}} oras na ang nakalipas, kung pinapayagan ito ng system na iyon.",
+    "answerLabel": "Ang maikling sagot",
+    "answerMedianCoverage": "Sinukat noong {{when}}: may {{open}} bukas na trabaho sa board na ito, mga posting na ibinigay ng feed ng employer sa huli naming pagbasa, at walang may-petsang posting na lampas {{fence}} araw; ang median na edad nila ay {{median}} araw ayon sa petsang inilagay mismo ng employer ({{coverage}}% ang may petsa).",
+    "answerMedian": "Sinukat noong {{when}}: may {{open}} bukas na trabaho sa board na ito, mga posting na ibinigay ng feed ng employer sa huli naming pagbasa, at walang may-petsang posting na lampas {{fence}} araw; ang median na edad nila ay {{median}} araw ayon sa petsang inilagay mismo ng employer.",
+    "answerNoMedian": "Sinukat noong {{when}}: may {{open}} bukas na trabaho sa board na ito, mga posting na ibinigay ng feed ng employer sa huli naming pagbasa, at walang may-petsang posting na lampas {{fence}} araw.",
+    "answerUnavailable": "Hindi mabasa ngayon ang mga numero sa likod ng sagot na ito. Tungkol ito sa aming pagbasa, hindi sa anumang posting.",
+    "methodLink": "Paano namin ito sinusukat"
   },
   "agentPass": {
     "checkingSignIn": "Sinusuri ang sign-in…",
@@ -6680,5 +6686,35 @@
     "pasteDescScore": "Iskorin",
     "captionNoDescription": "Wala sa amin ang paglalarawan ng posting na ito: i-paste ito mula sa pahina ng employer at iiskorin agad.",
     "paneLimit": "Ubos na muna ang libreng puntos para sa listahan. Mabibigyan pa rin ng puntos ng “I-check ang fit” ang anunsyong ito."
+  },
+  "hiringTrends": {
+    "intro": "Bawat bagong trabahong nilagyan ng petsa ng mga employer sa sarili nilang career site, linggo-linggo, kung saang larangan ito, at ilang posting ang tinanggal. Hindi namin kailanman tinatawag na hire ang posting na tinanggal: magkamukha sa isang feed ang hire, pag-withdraw, kinanselang requisition at pinalitang titulo.",
+    "tileNewLast": "bagong trabahong na-post noong nakaraang linggo ({{span}})",
+    "tileNewSettled": "bagong trabahong na-post sa huling linggong tapos na ({{span}})",
+    "loading": "Nilo-load ang lingguhang bilang",
+    "unavailable": "Hindi mabasa ang lingguhang bilang ngayon, kaya walang ipinapakita kapalit nila.",
+    "unavailableLink": "Tingnan ang mga live na trabaho",
+    "emptyAccruing": "Wala pang linggong may nabilang na posting: nadaragdagan ang serye mula nang simulan naming subaybayan ang bawat career site. Mas gusto naming walang ipakita kaysa gawa-gawang chart.",
+    "chartSoFar": "sa ngayon",
+    "chartFillingIn": "napupuno pa",
+    "tableTitle": "Linggo-linggo",
+    "tableCaption": "Pinakabago muna. Bawat linggo ay Lunes hanggang Linggo (UTC) at binibilang ang mga posting na una naming nakita sa loob ng {{days}} araw mula sa sarili nilang petsa, kaya nagbabago pa ito {{days}} araw matapos itong matapos. Ipinapakita lang ang pagbabago sa pagitan ng dalawang linggong tapos na.",
+    "colWeek": "Linggo",
+    "colNew": "Bagong trabaho",
+    "colChange": "kumpara sa nakaraang linggo",
+    "colClosed": "Tinanggal",
+    "stateSettled": "tapos na",
+    "stateSoFar": "sa ngayon",
+    "stateSoFarAt": "sa ngayon, binilang hanggang {{when}}",
+    "stateFillingInThrough": "napupuno pa hanggang {{date}} (UTC), kasama ang araw na iyon",
+    "stateFillingInWhenCounted": "napupuno pa nang bilangin",
+    "withheld": "hindi inilabas",
+    "fieldCell": "{{n}} bago",
+    "fieldCaptionSettled": "Mga bagong posting na may petsang {{last}} kumpara sa {{prior}} (UTC), bawat larangan. Ipinapakita lang ang pagbabago kung may hindi bababa sa {{min}} ang naunang linggo. Parehong natatapos ang dalawang linggo tatlong araw na ang nakalipas: puwedeng umabot nang tatlong araw bago makarating sa amin ang isang posting, kaya napupuno pa ang mas bagong linggo.",
+    "fieldCaptionRolling": "Mga bagong posting sa huling 7 araw, bawat larangan. Hindi muna ilalabas ang pagbabago kumpara sa nakaraang linggo hanggang muling makalkula ang bilang sa dalawang linggong tapos na.",
+    "heldWeek": "Hindi inilabas ang mga tinanggal para sa {{span}}: {{reason}}",
+    "held_exceeds_record": "lampas ang linggo sa hangganang nakasaad sa ilalim ng chart",
+    "held_flagged_majority": "mas maraming record ang na-flag ng aming collector kaysa sa kaya nitong patunayan",
+    "held_unreadable": "hindi dumating bilang numero ang bilang"
   }
 }

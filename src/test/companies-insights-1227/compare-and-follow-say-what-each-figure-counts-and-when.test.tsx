@@ -247,7 +247,8 @@ describe("follow, signed in: the company page's own watch, never a second", () =
   });
 
   it("a name already used for other boards widens that watch, and writes no second row", async () => {
-    const { db, calls } = fakeDb([{ name: "New roles at PwC", params: { company: "pwc-us" } }], { code: "23505", message: "duplicate key" });
+    // A watch that already mails (round 15: a silent one is also switched on, tested in its own file).
+    const { db, calls } = fakeDb([{ name: "New roles at PwC", params: { company: "pwc-us" }, digest_opt_in: true }], { code: "23505", message: "duplicate key" });
     expect(await followSignedIn(db, { userId: "u", name: "New roles at PwC", row: { token: "pwc-uk", scope: ["pwc-uk"] }, language: "en" })).toBe("exists");
     expect(calls.filter((c) => c.op === "update").map((c) => c.arg)).toEqual([{ params: { company: "pwc-us", companies: ["pwc-us", "pwc-uk"] } }]);
     expect(calls.filter((c) => c.op === "insert")).toHaveLength(1);

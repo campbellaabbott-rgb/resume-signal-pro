@@ -22,6 +22,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { codeOf } from "./helpers/strip-comments";
+import { FRESH_FENCE_DAYS } from "@/lib/hiring-trends-trust";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
@@ -41,6 +42,8 @@ function build(payload: unknown): Record<"ghost" | "entry" | "trends" | "pay", F
 
 /** The ghost figures' shape as the board returns them (the 2026-09-23 values the figure-builder test uses). */
 const PAYLOAD = {
+  // The board's window, as the bake passes it (indexes round 2): FRESH_FENCE_DAYS.
+  fenceDays: FRESH_FENCE_DAYS,
   stats: {
     computed_at: "2026-09-23T17:12:00.019780+00:00",
     stale_parts: [] as string[],
@@ -66,7 +69,7 @@ describe("the answer sentence", () => {
   it("opens on the measurement's date and answers with the count the page prints", () => {
     expect(ghost.answer).toBeTruthy();
     expect(ghost.answer!.startsWith("Measured 2026-09-23 17:05 UTC, this board holds 770,989 open roles,")).toBe(true);
-    expect(ghost.answer).toContain("no dated posting older than 30 days");
+    expect(ghost.answer).toContain(`no dated posting older than ${FRESH_FENCE_DAYS} days`);
     expect(ghost.answer).toContain("their median age is 13.7 days by the date the employer itself put on them (99.5% state one)");
     expect(ghost.html).toContain("770,989");
   });

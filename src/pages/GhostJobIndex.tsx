@@ -5,7 +5,7 @@
 // we say so plainly rather than faking a history.
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useCompanyBoardHref } from "@/lib/seo/lander-manifest";
 import { useTranslation } from "react-i18next";
 import { Activity, ShieldCheck, Clock, Briefcase } from "lucide-react";
@@ -31,6 +31,7 @@ import { FILL_RATE_MIN_TRACKING_DAYS } from "@/pages/Jobs";
 import { SERVING_SOURCE_LIST, servingSourceSummary } from "@/config/ats-vendors";
 import { VERIFY_ON_VIEW_AFTER_HOURS } from "@/lib/seo/source-copy";
 import { publicSourceLabel } from "@/lib/public-source-label";
+import { ghostAnswer } from "@/lib/ghost-answer";
 // closed_90d counts 90 days; observed_days is the age of a ledger that is no
 // longer pruned. The days the count covers are defined once, beside the
 // ceiling /hiring-trends divides by the same span.
@@ -730,6 +731,9 @@ export const auditTrendCaption = (shown: ReadonlyArray<{ at: string }>): string 
  *  distinct roles, in the bake's own noun ("closure events"). */
 export const CLOSURE_COUNT_IS = "closure events over the window (a posting that came down more than once counts each time)";
 
+/** The "How we measure" panel the first screen's method link opens. */
+export const HOW_WE_MEASURE_DETAILS_ID = "how-we-measure-details";
+
 export default function GhostJobIndex() {
   // SEO-010: an employer link goes to its written company page, or to the
   // live board filtered to the board when the bake wrote none.
@@ -844,7 +848,17 @@ export default function GhostJobIndex() {
           : Promise.resolve(rpc("get_ghost_job_index_stats")).catch(() => ({ data: null })));
         {
           const early = Array.isArray(s.data) ? (s.data[0] as Stats) : null;
-          if (early) { setStats(early); setStatsLoading(false); }
+          // The row's own stamp goes up WITH the figures (indexes round 2):
+          // the first-screen answer is dated by it, and it used to arrive only
+          // after the audit, freshness and date-coverage reads had all settled.
+          // Same reader, same value as the assignment further down.
+          if (early) {
+            const st = ghostStatsStamp(cache, early);
+            setStats(early);
+            setStatsComputedAt(st.computedAt);
+            setStatsCarried({ carried: st.carried, parts: st.parts });
+            setStatsLoading(false);
+          }
         }
         // THE LEADERBOARD COMES OFF THE HOURLY CACHE, LIKE THE TILES DO.
         //
@@ -986,6 +1000,15 @@ export default function GhostJobIndex() {
     })();
     return () => { live = false; };
   }, [leaders]);
+
+  // A link or a reload that lands on #how-we-measure opens the panel, as the
+  // first screen's link does: a scroll to a closed panel is not "one tap away".
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== "#how-we-measure") return;
+    const d = document.getElementById(HOW_WE_MEASURE_DETAILS_ID) as HTMLDetailsElement | null;
+    if (d) d.open = true;
+  }, [hash]);
 
   const hasClosureData = !!stats && stats.closed_90d > 0;
   /** The fill-curve rows this page actually LISTS. Hoisted so the table, the
@@ -1135,6 +1158,40 @@ export default function GhostJobIndex() {
           <Activity className="w-6 h-6 text-primary" />
           <h1 className="text-3xl md:text-4xl font-bold">Resume Booster Ghost Job Index</h1>
         </div>
+        {/* THE FIRST-SCREEN ANSWER (indexes round 2). One dated sentence: the
+            index's primary measure -- listing age by the employer's own date --
+            with its basis and source, the same sentence the bake prints for a
+            crawler (held to it by a cross-runtime test), in the reader's
+            language. No stamp, no sentence; no direction, because the row holds
+            no earlier comparable reading; never a grade. The method is one tap
+            away: the link opens "How we measure" and scrolls to it. */}
+        {(() => {
+          const ans = ghostAnswer(stats, statsComputedAt, statsCarried.parts);
+          // aria-label, not an sr-only h2: a heading here would file the share
+          // control, the intro and the tiles under "The short answer".
+          return (
+            <section aria-label={t("ghostIndex.answerLabel")} data-ghost-answer-block="" className="mb-3">
+              {ans ? (
+                <p data-ghost-answer="" className="text-base md:text-lg text-foreground leading-relaxed">{t(ans.key, ans.vars)}</p>
+              ) : statsLoading ? (
+                <div aria-hidden="true" data-ghost-answer-loading="" className="h-16 md:h-14 rounded-lg bg-muted animate-pulse" />
+              ) : !stats ? (
+                <p data-ghost-answer-unavailable="" className="text-sm text-muted-foreground">{t("ghostIndex.answerUnavailable")}</p>
+              ) : null}
+              <a
+                href="#how-we-measure"
+                data-ghost-method-link=""
+                onClick={() => {
+                  const d = document.getElementById(HOW_WE_MEASURE_DETAILS_ID) as HTMLDetailsElement | null;
+                  if (d) d.open = true;
+                }}
+                className="inline-flex items-center gap-1 mt-1.5 text-sm font-semibold text-primary hover:underline"
+              >
+                {t("ghostIndex.methodLink")} <span aria-hidden="true">↓</span>
+              </a>
+            </section>
+          );
+        })()}
         {/* The site's share control (get found round 30): the page's canonical with the study edition's anchor. */}
         <ShareLink className="mb-3" hash={listingAgeAnchor(LISTING_AGE_LATEST)} />
         <p className="text-muted-foreground mb-1">
@@ -1304,7 +1361,7 @@ export default function GhostJobIndex() {
                 {audit.coverage.missingSources.map((m, i) => (
                   <span key={m.source}>
                     {i > 0 && ", "}
-                    <b className="text-foreground">{m.source}</b>{" "}
+                    <b className="text-foreground">{publicSourceLabel(m.source) ?? m.source}</b>{" "}
                     ({typeof m.sharePct === "number" ? `${m.sharePct}% of postings` : "size unknown"})
                   </span>
                 ))}
@@ -1326,6 +1383,10 @@ export default function GhostJobIndex() {
                 By hiring system:{" "}
                 {Object.entries(audit.byVendor)
                   .filter(([, b]) => b.sampled >= 4 && typeof b.accuracyPct === "number")
+                  // Each system by its own name, the federal feed by
+                  // description (indexes round 2): this printed raw keys --
+                  // "smartrecruiters 100%", and the federal site's key.
+                  .map(([v, b]) => [publicSourceLabel(v) ?? v, b] as const)
                   .sort(([a], [b]) => a.localeCompare(b))
                   .map(([v, b]) => `${v} ${b.accuracyPct}%`)
                   .join(" · ")}
@@ -1338,7 +1399,7 @@ export default function GhostJobIndex() {
                 rather than seeing two differently-earned numbers side by side. */}
             {(audit.deepened?.length ?? 0) > 0 && (
               <p className="text-[11px] text-muted-foreground mt-1">
-                {audit.deepened!.map((d) => `${d.source} looked low (${d.firstPassPct}%) on the even draw, so we re-checked ${d.added} more of its listings before publishing the figure above`).join("; ")}.
+                {audit.deepened!.map((d) => `${publicSourceLabel(d.source) ?? d.source} looked low (${d.firstPassPct}%) on the even draw, so we re-checked ${d.added} more of its listings before publishing the figure above`).join("; ")}.
               </p>
             )}
             {/* The daily-audit trend — only once there are at least two real
@@ -1362,17 +1423,6 @@ export default function GhostJobIndex() {
             )}
           </div>
         )}
-
-        <HowWeMeasure
-          items={[
-            { term: "Open roles", method: `A live count of postings currently served from companies' official hiring systems (${servingSourceSummary()}) — each ${t("boardSource.notCopied")}. Postings a feed stops serving are removed after a confirmation pass.` },
-            { term: "30-day freshness cap", method: "Postings whose company-stated date is older than 30 days are dropped at ingestion AND filtered at read time — the board cannot serve a stale posting even mid-sweep. Undated postings can't be judged old, so they're kept and simply show no age. Past the cap a posting is deleted, not watched, so nothing on this page says how long postings stay up beyond it. What can be measured is how many reach it: for each field, the share of dated roles from a stated posting window that were still advertised when they reached day 30, with its interval, and beside it the share taken down for good (a ceiling: a takedown we have not yet seen re-listed counts there) and the share re-listed (a floor). The three sum to one before each is rounded to the nearest point, so the printed figures can add to one more or less than a hundred. The pool that line is computed over is narrower than the table above it, in two steps, and the line says how much of the field survived both. First, it is counted only on boards we read to the end — on a board we can only read part of, a takedown is invisible and every posting would seem to reach the cap. Second: of those boards, only the ones that logged at least five takedowns, in any field, in the 90 days before the cohort began. The rule reads evidence from before the cohort and never the cohort's own events: a board that can show us nothing would yield a share of one by construction rather than by measurement, and admitting a board because its own roles came down during the cohort selected on the outcome (on 753 sampled full-read boards the boards that rule left out read 0.892 still up at day 30 against 0.435 for those it kept). A board first watched too recently to have that history waits until it has it, and the line says how many company job boards it is pooled over. What it cannot fix is weighting: the share is an average over the roles that remain, so one very large board with only a handful of events of its own still pulls it, and where the row tells us so we print how much of the figure sits on a single company's board. Fields with no line are named above the table, each with the term that withheld it, and never with a zero. A role still advertised at day 30 is a fact about that posting, not proof of anything about the employer: a role can be genuinely open for longer than a month." },
-            { term: "Median posting age", method: "Computed only from postings whose company states its own post date (the coverage share is shown next to the number). Undated postings are excluded from age stats, never estimated. We never use our own discovery time as a posting age." },
-            { term: t("ghostIndex.fillTerm"), method: t("ghostIndex.fillMethod") },
-            { term: "Confirmed-live accuracy", method: `${accuracyMethodLead(auditCadence(audit?.at))} Draws are spread evenly across hiring systems rather than taken at random from the corpus, so a small vendor is checked as hard as a large one — which also means the blended figure weights systems equally, not by how many postings each contributes. Per-vendor results are published unedited alongside it, including runs that fail or miss a system. The percentage is a share of the probes that DECIDED, and the count it was computed on is printed beside it: a probe we could not reach, and a probe on a feed larger than one read of ours, both leave the denominator instead of being scored either way. That exclusion is not a rounding detail — around a tenth of our boards page short of the vendor's own advertised total, and on those a posting's absence from our read is evidence about our page cap, not about the employer. Saying 'we could not decide' is the only honest answer there, and it is why this figure is published with its own basis attached.` },
-            { term: "Re-verification freshness", method: "Every board carries a verification stamp from the refresh loop; the median and 95th-percentile ages shown are computed from those stamps at page load — a measurement, not a promise." },
-          ]}
-        />
 
         {/* Closure-derived stats — the moat, staged honestly */}
         <div className="rounded-2xl border border-border bg-card p-5 mb-8">
@@ -1821,6 +1871,22 @@ export default function GhostJobIndex() {
             component, its own reader, no ratio. */}
         <LayoffPartitionSection />
 
+        {/* THE METHOD, TOGETHER AND LAST (indexes round 2): "How we measure"
+            sat between the self-audit and the takedown record, a closed panel
+            in the middle of the findings. It is now here with the method box,
+            under one target the first screen links to. */}
+        <section id="how-we-measure" tabIndex={-1} className="scroll-mt-24 focus:outline-none">
+          <HowWeMeasure
+            id={HOW_WE_MEASURE_DETAILS_ID}
+            items={[
+              { term: "Open roles", method: `A live count of postings currently served from companies' official hiring systems (${servingSourceSummary()}) — each ${t("boardSource.notCopied")}. Postings a feed stops serving are removed after a confirmation pass.` },
+              { term: "30-day freshness cap", method: "Postings whose company-stated date is older than 30 days are dropped at ingestion AND filtered at read time — the board cannot serve a stale posting even mid-sweep. Undated postings can't be judged old, so they're kept and simply show no age. Past the cap a posting is deleted, not watched, so nothing on this page says how long postings stay up beyond it. What can be measured is how many reach it: for each field, the share of dated roles from a stated posting window that were still advertised when they reached day 30, with its interval, and beside it the share taken down for good (a ceiling: a takedown we have not yet seen re-listed counts there) and the share re-listed (a floor). The three sum to one before each is rounded to the nearest point, so the printed figures can add to one more or less than a hundred. The pool that line is computed over is narrower than the table above it, in two steps, and the line says how much of the field survived both. First, it is counted only on boards we read to the end — on a board we can only read part of, a takedown is invisible and every posting would seem to reach the cap. Second: of those boards, only the ones that logged at least five takedowns, in any field, in the 90 days before the cohort began. The rule reads evidence from before the cohort and never the cohort's own events: a board that can show us nothing would yield a share of one by construction rather than by measurement, and admitting a board because its own roles came down during the cohort selected on the outcome (on 753 sampled full-read boards the boards that rule left out read 0.892 still up at day 30 against 0.435 for those it kept). A board first watched too recently to have that history waits until it has it, and the line says how many company job boards it is pooled over. What it cannot fix is weighting: the share is an average over the roles that remain, so one very large board with only a handful of events of its own still pulls it, and where the row tells us so we print how much of the figure sits on a single company's board. Fields with no line are named above the table, each with the term that withheld it, and never with a zero. A role still advertised at day 30 is a fact about that posting, not proof of anything about the employer: a role can be genuinely open for longer than a month." },
+              { term: "Median posting age", method: "Computed only from postings whose company states its own post date (the coverage share is shown next to the number). Undated postings are excluded from age stats, never estimated. We never use our own discovery time as a posting age." },
+              { term: t("ghostIndex.fillTerm"), method: t("ghostIndex.fillMethod") },
+              { term: "Confirmed-live accuracy", method: `${accuracyMethodLead(auditCadence(audit?.at))} Draws are spread evenly across hiring systems rather than taken at random from the corpus, so a small vendor is checked as hard as a large one — which also means the blended figure weights systems equally, not by how many postings each contributes. Per-vendor results are published unedited alongside it, including runs that fail or miss a system. The percentage is a share of the probes that DECIDED, and the count it was computed on is printed beside it: a probe we could not reach, and a probe on a feed larger than one read of ours, both leave the denominator instead of being scored either way. That exclusion is not a rounding detail — around a tenth of our boards page short of the vendor's own advertised total, and on those a posting's absence from our read is evidence about our page cap, not about the employer. Saying 'we could not decide' is the only honest answer there, and it is why this figure is published with its own basis attached.` },
+              { term: "Re-verification freshness", method: "Every board carries a verification stamp from the refresh loop; the median and 95th-percentile ages shown are computed from those stamps at page load — a measurement, not a promise." },
+            ]}
+          />
         {/* Methodology */}
         <div className="rounded-2xl border border-border bg-muted/30 p-5">
           <h2 className="text-sm font-semibold mb-2 flex items-center gap-2">
@@ -1880,6 +1946,7 @@ export default function GhostJobIndex() {
             </Link>
           </div>
         </div>
+        </section>
         {/* The dated listing-age study (get found round 23): a stored reading, no takedown figure. */}
         <ListingAgeStudy />
       </main>

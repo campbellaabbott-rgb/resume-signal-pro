@@ -45419,6 +45419,282 @@ Ricursive Intelligence\v4\vRicursive Intelligence`),
   { name: "Greenpeace USA", source: "greenhouse", token: "greenpeace-greenhouse", board: "greenpeace" },
   { name: "Motion Applied", source: "bamboohr", token: "applied-bamboohr", board: "applied" },
   { name: "Verto Education", source: "bamboohr", token: "verto-bamboohr", board: "verto" },
+  // Board .133 (2027-01-01): free jobs search R12, the rest of the H-1B LCA / PERM filers (single-filing tail + staffing-signal list) on cleared vendors (src/test/fixtures/board-1230-free-jobs-search-r12.json). Appended last; the seven agencies last, labelled.
+  ...u(`Vinci4D\v4\vvinci
+Beyondsoft\v4\vbeyondsoft
+Patriot Growth Insurance Services\v1\vpatriotgrowthinsuranceservicesllc
+Forbes Bros. Group of Companies\v1\vforbesbrosgroupofcompanies
+Intelligent NRG Solutions\v1\vintelligentnrgsolutionsllc
+Walker-Miller Energy\v1\vwalkermillerenergy
+Until\v2\vuntil
+Dendreon Pharmaceuticals\v1\vdendreon
+SLS Consultants\v4\vsls-consultants
+VESSL AI\v4\vvessl-ai
+Latacora\v4\vlatacora
+Winklevoss Capital Management\v4\vwinklevosscapital
+Charta Health\v4\vchartahealth
+Tyra Biosciences\v4\vTyraBiosciences
+Great Sky\v4\vgreatsky
+Claro\v4\vUSClaro
+Coalesce\v4\vcoalesce
+EP Wealth Advisors\v2\vepwealth
+Syllo\v1\vsyllo
+MS Consultants\v2\vmsconsultants
+ListEngage\v1\vlistengagellc
+Go Nimbly\v4\vgo-nimbly
+American Real Estate Partners\v1\vamericanrealestatepartnersmanagementllc
+Schneider Downs\v1\vschneiderdowns
+Alchemi\v4\valchemi
+BALT Group\v1\vbaltgroup
+Auxia\v2\vauxia
+Reynolds + Rowella\v2\vreynoldsrowella
+Lazarus AI\v1\vlazarusenterprises
+Noetik\v1\vnoetik
+Inngest\v4\vinngest
+Roman and Williams\v1\vromanandwilliamsinc
+Fama Technologies\v4\vfama-technologies-inc
+Terraphase Engineering\v1\vterraphaseengineeringinc
+Sodali & Co\v1\vsodali_co
+Ciridae\v4\vciridae
+Electrified Thermal\v2\vElectrifiedThermalSolutions
+JobNimbus\v1\vjobnimbus
+NcodiN\v1\veu~ncodin
+Prizeout\v2\vprizeout
+Gridwise\v4\vgridwise
+Energy Innovation\v1\venergyinnovation
+Fourth Power\v4\vfourth-power
+Xilio Therapeutics\v1\vxiliotherapeutics
+Nobull\v2\vnobullproject
+Mashura\v1\vmashurallc
+Quincy Institute\v2\vquincyinst
+Red Dog Media\v2\vreddogmedia
+Harmoni Solutions\v4\vharmoni
+VivSoft Technologies\v19\vvivsofttechnologiesfa
+Blue Matter\v19\vbluematterconsulting
+Lapaire Group\v19\vlapaireglasses
+Simeio\v19\vsimeio
+JB&B\v19\vjbb
+Christianson\v19\vchristiansonpllp
+Holmes US\v19\vholmes
+WB Engineers+Consultants\v19\vwbengineering
+JEO Consulting Group\v19\vjeoconsultinggroup
+Ana Luisa\v19\vanaluisa
+eCapital\v19\vecapital
+AttoTude\v1\vattotude
+Design West Engineering\v6\vdwe
+Gratz Pilates\v6\vgratzpilates
+Wilner & O'Reilly Immigration Law\v6\vwilneroreilly
+Benchmark Insurance Group & Rise Group\v6\vrisegroupinvestments
+Acre Security\v19\vacresecurity
+KMK Consulting\v19\vkmkconsultinginc
+Smith & Howard\v19\vsmithhoward
+Sunbird Software\v19\vsunbirdsoftwareinc
+MedPharm\v19\vmedpharm
+M&S Consulting\v19\vmandsc
+Micas Networks\v1\vmicasnetworks
+Aviation Service Partners\v6\vasp
+Bolt6\v6\vbolt6
+Tiny Health\v4\vtiny-health
+Mojo AI\v6\vsafetymojo
+Verdant Specialty Solutions\v19\vverdantspecialtysolutions
+Whiteboard Risk & Insurance Solutions\v19\vwhiteboardriskinsurancesolutions
+Alvys\v1\valvys
+CMC Design Build\v6\vcmcdesign
+Zentro\v19\vzentro
+Nike Communications\v19\vnikecommunicationsinc
+LD Power Automation\v6\vldpa
+iQmetrix\v19\viqmetrix
+Antler\v19\vantler
+Protagona\v19\vprotagona
+Custom Goods\v19\vcustomgoods
+BrandActive\v6\vbrandactive
+KEA\v6\vkeatax
+Bank ABC\v19\vbankabc
+Translational Research in Oncology\v19\vtriotranslationalresearchinoncology
+Integrity Communications Solutions\v19\vintegritycommunicationssolutions
+Vertical Relevance\v19\vverticalrelevance
+All Lines Technology\v19\valllinestechnology
+K1\v19\vk1im
+TeamBuilder\v19\vteambuilder
+Mission Design & Automation\v19\vmissiondesignautomation
+Lamons\v19\vlamons
+Crimson Group\v6\vcrimsgroup
+LDC\v6\vldccorp
+Oral Health Industries\v19\voralhealthindustries
+LCG Advisors\v6\vlcgadvisors
+CivicScience\v19\vcivicsciencecareers
+CVRx\v2\vCVRx
+RMW Accounting\v6\vrmwaccounting
+JobGet\v19\vjobget
+Baxter Planning\v19\vbaxterplanning
+Aslan\v4\vaslan
+JacobsWyper Architects\v19\vjacobswyperarchitects
+J/PR\v19\vjpr
+World Trade Center Institute\v6\vwtci
+Levisonics\v19\vlevisonicsinc
+American Institute for Economic Research\v6\vaier
+Threshold 360\v19\vthreshold360
+Biosphere\v1\vbiosphere
+J.D. Abrams\v6\vjdabrams
+Emergent Method\v19\vemergentmethod
+nClouds\v6\vnclouds
+Intertrend Communications\v19\vintertrend
+Actif.ai\v19\vactifai
+Extend Enterprises\v19\vextendenterprisesinc
+Roth Capital Partners\v19\vrothcapitalpartners
+Tetrix\v4\vtetrix
+Stax Engineering\v6\vstaxengineeringinc
+Concept Arts\v19\vconceptarts
+Estat Actuation\v19\vestatactuation
+Barrow Hanley Global Investors\v19\vbarrowhanleyglobal
+Infi Robotics\v4\vinfirobotics
+Fullstack\v4\vFullstack
+Everfit\v4\veverfit
+Nivagen Pharmaceuticals\v1\vnivagenpharma
+Tru Consulting\v1\vtruconsulting
+RSI Security\v19\vrsisecurity
+Ovid Therapeutics\v19\vovidtherapeutics
+SketchPro\v4\vsketchpro
+FlowFuse\v1\vflowfuse
+Commdex\v6\vcommdex
+Truvian Sciences\v19\vtruvianhealth
+TCN\v19\vtcn
+Synchrogistics\v1\vsynchrogistics
+R-Cubed Consulting\v6\vrcubed
+SourceDay\v19\vsourceday
+OCCRP\v6\voccrp
+Vola Dynamics\v4\vvoladynamics
+Voro\v6\vvoro
+Magnet Biomedicine\v1\vmagnetbiomedicine
+Geniant\v6\vgeniant
+Dottxt\v4\vdottxt
+VentureDive\v19\vventuredive
+Azra Games\v1\vazragamesoa
+Paraza Pharma\v6\vparazapharma
+Bainbridge\v19\vbainbridgeinc
+Accountable2You\v6\vaccountable2you
+Hawkins Delafield and Wood\v6\vhawkinsdelafieldandwood
+Response Media\v6\vresponsemedia
+Jiko\v6\vjiko
+Sylvan Labs\v4\vsylvan-labs
+Keebo\v1\vkeebo
+Bread & Butter PR\v19\vbreadbutterpr
+GPKLEG\v19\vgpkleg
+Fjorge\v19\vfjorge
+TriSpan\v6\vtrispan
+Valimail\v1\vvalimail
+Wistia\v4\vwistia
+AB Group\v6\vabgroup
+Nimbus Consulting\v6\vnimbusconsulting
+Greenhouse Agency\v19\vgreenhouseagency
+Ccube\v19\vccube
+NewDealDesign\v6\vmediadesign
+Stand\v4\vStand
+Worksome\v4\vworksome
+NCFTA\v6\vncfta
+Aspen Publishing\v19\vaspenpublishing
+Unlock Technologies\v1\vunlock
+McKinney York Architects\v6\vmckinneyyork
+SYPartners\v2\vsypartners
+WaveWorks Technologies\v6\vwaveworks
+Bluecadet\v6\vbluecadet
+Bailey Lauerman\v6\vbaileylauerman
+Niobium\v6\vniobium
+Above Lending\v2\vabovelending
+Evergreen Strategy Group\v2\vevergreenstrategygroup
+52Launch\v6\v52launch
+Snohomish County Public Defender Association\v6\vsnocopda
+Magnitude\v4\vmagnitude.ai
+Mine Vision Systems\v19\vminevisionsystems
+Rightfoot\v4\vrightfoot
+Simbex\v6\vsimbex
+Matik\v1\vmatik
+New America\v19\vnewamerica
+GlobalVetLINK\v6\vgvl
+Sonoma Biotherapeutics\v6\vsonomabio
+Shero Commerce\v6\vsherocommerce
+Heintges Consulting Architects & Engineers\v19\vheintgesconsultingarchitectsengineers
+Donnelly-Boland and Associates\v19\vdonnellybolandandassociates
+Orases\v6\vorases
+Disability Community Resource Center\v6\vdcrc`),
+  { name: "Vailexa", source: "greenhouse", token: "vailexa", agency: true },
+  { name: "FST Technical Services", source: "jazzhr", token: "fsttechnicalservices", agency: true },
+  { name: "Zealogics", source: "jazzhr", token: "zealogicsllc", agency: true },
+  { name: "OmegaHires", source: "jazzhr", token: "omegahires", agency: true },
+  { name: "CrackaJack Digital Solutions", source: "jazzhr", token: "crackajackdigitalsolutionsllc", agency: true },
+  { name: "Unified Tech Group", source: "bamboohr", token: "utg", agency: true },
+  { name: "Cloudywing Technologies", source: "bamboohr", token: "cloudywing", agency: true },
+  // Board .138 (2027-01-01): free jobs search R13, Teamtailor / Personio / Recruitee boards that employers' own sites showed in rounds 2, 5 and 12
+  // (src/test/fixtures/board-1230-free-jobs-search-r13.json); boards on the employer's own host, then round 12's two scoped collisions, then the agency.
+  ...u(`SmartestEnergy\v8\vsmartestenergy
+United Petfood Group\v8\vunitedpetfoodgroup
+Soltec\v10\vsoltec
+Institute for Strategic Dialogue (ISD)\v7\visdglobal
+NanoTemper Technologies\v10\vnanotemper
+Taroko Software\v7\vtaroko
+Northway Biotech\v8\vnorthway
+Native Design\v10\vnative-design
+Axpo Systems AG\v8\vaxposystemsag
+Loomis Norge\v8\vloomisnorge
+EFESO Management Consultants Sweden\v10\vefeso-consulting-ab
+Buttermilk\v8\vbuttermilk
+Tupl\v10\vtupl
+Zia Consulting\v7\vziaconsulting`),
+  { name: "Lovisa", source: "teamtailor", token: "lovisa", host: "careers.lovisa.com" },
+  { name: "Fortil", source: "teamtailor", token: "fortil", host: "jobs.fortil.group" },
+  { name: "Nefab", source: "teamtailor", token: "nefab", host: "careers.nefab.com" },
+  { name: "Sofka", source: "teamtailor", token: "sofka", host: "oportunidades.sofka.com.co" },
+  { name: "Elevate Dental Partners", source: "teamtailor", token: "elevate-dental", host: "careers.elevate-dental.com" },
+  { name: "Oatly", source: "teamtailor", token: "oatly", host: "careers.oatly.com" },
+  { name: "APCO Technologies", source: "teamtailor", token: "apco-technologies", host: "career.apco-technologies.eu" },
+  { name: "M+C Saatchi Group", source: "teamtailor", token: "mcsaatchi", host: "careers.mcsaatchi.com" },
+  { name: "SprintRay", source: "teamtailor", token: "sprintray", host: "careers.sprintray.com" },
+  { name: "Clinisys", source: "teamtailor", token: "clinisys", host: "careers.clinisys.com" },
+  { name: "Stemilt Growers", source: "teamtailor", token: "stemilt", host: "careers.stemilt.com" },
+  { name: "Proserv", source: "teamtailor", token: "proserv", host: "careers.proserv.com" },
+  { name: "Consilium Safety", source: "teamtailor", token: "consiliumsafety", host: "careers.consiliumsafety.com" },
+  { name: "Tecumseh Products", source: "teamtailor", token: "tecumseh", host: "careers.tecumseh.com" },
+  { name: "Ardena", source: "teamtailor", token: "ardena", host: "careers.ardena.com" },
+  { name: "Croud", source: "teamtailor", token: "croud", host: "careers.croud.com" },
+  { name: "Trader Interactive", source: "teamtailor", token: "traderinteractive", host: "traderinteractive.na.teamtailor.com" },
+  { name: "GuestReady", source: "teamtailor", token: "guestready", host: "careers.guestready.com" },
+  { name: "WirelessCar", source: "teamtailor", token: "wirelesscar", host: "career.wirelesscar.com" },
+  { name: "Positively Partners", source: "teamtailor", token: "positivelypartners", host: "careers.positivelypartners.org" },
+  { name: "Pexapark", source: "teamtailor", token: "pexapark", host: "jobs.pexapark.com" },
+  { name: "Roadway Moving", source: "teamtailor", token: "roadwaymoving", host: "careers.roadwaymoving.com" },
+  { name: "SSI Diagnostica Group", source: "teamtailor", token: "ssid", host: "career.ssid.com" },
+  { name: "Viaplay Group", source: "teamtailor", token: "viaplaygroup", host: "careers.viaplaygroup.com" },
+  { name: "MDPI Switzerland", source: "teamtailor", token: "mdpiswitzerland", host: "careers.ch.mdpi.com" },
+  { name: "Universal Display Corporation", source: "teamtailor", token: "oled", host: "careers.oled.com" },
+  { name: "Mutares", source: "teamtailor", token: "mutares", host: "career.mutares.com" },
+  { name: "Zenobē", source: "teamtailor", token: "zenobe", host: "careers.zenobe.com" },
+  { name: "Spendesk", source: "teamtailor", token: "spendesk", host: "career.spendesk.com" },
+  { name: "Western Computer", source: "teamtailor", token: "westerncomputer", host: "careers.westerncomputer.com" },
+  { name: "Haypp Group", source: "teamtailor", token: "hayppgroup", host: "career.hayppgroup.com" },
+  { name: "TECHNIA", source: "teamtailor", token: "technia", host: "careers.technia.com" },
+  { name: "Arcwide", source: "teamtailor", token: "arcwide", host: "career.arcwide.com" },
+  { name: "Betches Media", source: "teamtailor", token: "betches", host: "careers.betches.com" },
+  { name: "Theramex", source: "teamtailor", token: "theramex", host: "careers.theramex.com" },
+  { name: "US Media", source: "teamtailor", token: "usmedia", host: "usmedia.na.teamtailor.com" },
+  { name: "Automata", source: "teamtailor", token: "automata", host: "careers.automata.tech" },
+  { name: "Pactum AI", source: "teamtailor", token: "pactum", host: "careers.pactum.com" },
+  { name: "Coolr", source: "teamtailor", token: "wearecoolr", host: "joinus.wearecoolr.com" },
+  { name: "CVE Group", source: "teamtailor", token: "cvegroup", host: "jobs.cvegroup.com" },
+  { name: "LSC Lifesciences Consultants", source: "teamtailor", token: "consultingls", host: "careers.consultingls.com" },
+  { name: "Yooz", source: "teamtailor", token: "getyooz", host: "careers.getyooz.com" },
+  { name: "MedAcuity", source: "teamtailor", token: "medacuity", host: "careers.medacuity.com" },
+  { name: "Next 15 Group", source: "teamtailor", token: "next15", host: "careers.next15.com" },
+  { name: "Grupo InterEnergy", source: "teamtailor", token: "grupointerenergy", host: "grupointerenergy.na.teamtailor.com" },
+  { name: "iteria", source: "teamtailor", token: "iteriaus", host: "iteriaus.na.teamtailor.com" },
+  { name: "Robot.com", source: "teamtailor", token: "robot", host: "robot.na.teamtailor.com" },
+  { name: "Everlast Roofing", source: "teamtailor", token: "everlastroofing", host: "careers.everlastroofing.com" },
+  { name: "Ortec Finance", source: "teamtailor", token: "ortecfinance", host: "careers.ortecfinance.com" },
+  { name: "Crossmint", source: "teamtailor", token: "crossmint", host: "crossmint.na.teamtailor.com" },
+  { name: "Arbolus Technologies", source: "teamtailor", token: "arbolus", host: "careers.arbolus.com" },
+  { name: "Devote Consulting", source: "teamtailor", token: "devote-consulting", host: "careers.devote-consulting.com" },
+  { name: "Aristotle Capital Management", source: "jazzhr", token: "aristotle-jazzhr", board: "aristotle" },
+  { name: "Polar IT Services", source: "bamboohr", token: "polar-bamboohr", board: "polar" },
+  { name: "International Recruiting", source: "teamtailor", token: "internationalrecruit", host: "jobs.internationalrecruit.net", agency: true },
 ];
 
 // Rationale: docs/job-board-index-notes.md#n1955-export-const-oracle_canonical_sites-read

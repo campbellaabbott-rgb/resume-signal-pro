@@ -25,8 +25,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
-import { JOB_SOURCES } from "../../../supabase/functions/job-board/sources";
-import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/board-sources";
+import { JOB_SOURCES as LIVE_SOURCES } from "../../../supabase/functions/job-board/sources";
+import { JOB_SOURCES as LIVE_COPY } from "../../../supabase/functions/layoff-filings/board-sources";
 import { greenhouseApi, normalizeBambooHR, normalizeGreenhouse, vendorBoard } from "../../../supabase/functions/job-board/normalize";
 import { jazzhrHost, jazzhrListUrl, normalizeJazzhr } from "../../../supabase/functions/job-board/vendors/jazzhr";
 import { planResolve } from "../../../supabase/functions/job-board/id-resolve";
@@ -35,6 +35,8 @@ import { EMPLOYER_ALIASES } from "../../../supabase/functions/job-board/employer
 import { BOARD_COLLISION_ROWS } from "../../lib/board-collisions";
 import { collisionRows } from "../../../scripts/board-collisions";
 import { APPENDED_128, as127 } from "./as127";
+import { APPENDED_133, as128 } from "./as128";
+import { APPENDED_138 } from "./as137";
 import { as126 } from "./as126";
 import { CATALOG } from "../helpers/catalog";
 import { codeOf } from "../helpers/strip-comments";
@@ -58,6 +60,10 @@ type Fx = {
   ownerDecides: string[];
 };
 const ROOT = resolve(__dirname, "../../..");
+/** .133 (free jobs search R12) appends after .128's last: the catalogue as .128 left it is judged here (board-1230/as128.ts). */
+const JOB_SOURCES = as128(LIVE_SOURCES);
+const COPY = as128(LIVE_COPY);
+const CATALOG_128 = CATALOG.slice(0, CATALOG.length - APPENDED_138.length - APPENDED_133.length);
 const FX = JSON.parse(readFileSync(resolve(__dirname, "../fixtures/board-1230-free-jobs-search-r7.json"), "utf8")) as Fx;
 const INDEX = readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8");
 const CODE = codeOf(INDEX);
@@ -127,6 +133,7 @@ describe(".128 is .127 with the fixture's appends: no carried board's company pa
 
   it("the bytes: recorded before and after, and the upload stays under the trigger", () => {
     // .135 respelled the field separators as \v (89,260 bytes more raw source, the same boards): at least the fixture's size.
+    // .137 (free jobs search R12) appends after .128 as well, so sources.ts has grown past it again.
     expect(statSync(resolve(ROOT, "supabase/functions/job-board/sources.ts")).size).toBeGreaterThanOrEqual(FX.bytes.sourcesAfter);
     expect(FX.bytes.sourcesAfter).toBeGreaterThan(FX.bytes.sourcesBefore);
     expect(FX.bytes.uploadAfter).toBeGreaterThan(FX.bytes.uploadBefore);
@@ -262,7 +269,7 @@ describe("the four spaced Ashby boards", () => {
       const e = CATALOG.find((x) => `${x.source}:${x.token}` === k);
       expect(e?.form, k).toBe("packed");
     }
-    expect(CATALOG.slice(-FX.appended.length).filter((e) => e.form === "packed").map((e) => `${e.source}:${e.token}`)).toEqual(SPACED);
+    expect(CATALOG_128.slice(-FX.appended.length).filter((e) => e.form === "packed").map((e) => `${e.source}:${e.token}`)).toEqual(SPACED);
   });
 });
 

@@ -8,6 +8,74 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.138
+
+Free jobs search, round 13, 2027-01-01 (feat/0101-free-jobs-search-r13), on .137 (r12). No migration. Owner 2026-12-30: add
+every board readable without permission.
+- 69 boards appended after Cloudywing Technologies (.137's last), so no board's place moves (45,399 -> 45,468;
+  src/test/fixtures/board-1230-free-jobs-search-r13.json):
+  - 67 Teamtailor / Personio / Recruitee boards that employers' own sites showed in rounds 2 (UK sponsor register),
+    5 and 12 (US DOL H-1B LCA / PERM filers) and that those rounds recorded but did not read: Teamtailor 59 (1,162
+    open / 443 in the 30-day window; Lovisa and Fortil counted on their first page of 100 only), Personio 5 (34 / 7),
+    Recruitee 3 (9 / 6). 88 of the 146 employers named no token, so their careers page was read once (robots first)
+    for the board's host. 53 Teamtailor boards are served on the employer's own domain (careers.oatly.com) or a North
+    America tenant host and carry `host` (object rows); 14 are packed in .135's `\v` form. International Recruiting,
+    an executive-search firm, is last with the agency label.
+  - round 12's two different-employer token collisions under source-scoped keys (job-board .128's rule):
+    jazzhr:aristotle-jazzhr (Aristotle Capital Management, beside workable:aristotle) and bamboohr:polar-bamboohr
+    (Polar IT Services, beside ashby:polar), each with `board`; _shared/vendor-boards.ts lists both (today only the
+    BambooHR form reader consults it), so public-api and agent-mcp ship 2027-01-01.1.
+- Reads 2027-01-01T03:20Z-03:47Z: employer pages one reader per host 3 s apart (173 x 200, 1 x 404); board feeds and the
+  robots.txt of 10 hosted Teamtailor boards one reader per vendor (Teamtailor custom hosts share Teamtailor's queue)
+  3 s apart; no 429 or challenge. Left out for the owner: 8 bulk re-publishes (Civil Science 20 of 38 on one day,
+  Kvadrat, Rhino.ai, Swish Analytics, Your Studio, IDDI, Student Medicover, QTAS). Same employer already carried, left
+  out: Seedtag, USG, Hirsch, Keyrus, MDPI Poland, Columbus Global, Editorialist, One Mobility; and, from the review's
+  live reads, three feeds that list another board's postings: MDPI's group feed (careers.mdpi.com; its rows sit on 12
+  country sites, five of them carried), Sprintax (inside the carried CluneTech feed) and Adesis (all its postings are in
+  the Universal Display Corporation group feed, which joins). Nothing repointed, renamed or removed; RETIRED_TWIN_KEYS
+  unchanged.
+- layoff-filings ships the byte-identical copy as 2027-01-01.3. board-collisions and the Workday multi-site list
+  regenerate unchanged.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs0101r13.sh (FJ13-0..FJ13-6, FJ13-x); set
+  VDFJ13_DEPLOYED_AT to the paste time. FJ13-2's upper bound is each board's open total, so the 90-day window's later
+  steps do not fail it. FJ13-4 checks status's catalogDigest is .138's (2e0b325eafecc957).
+- Upload (scripts/job-board-upload-size.mjs), .137 -> .138: raw 4,268,955 -> 4,275,555 (66,784 under the 4,342,339
+  trigger); escaped 4,488,111 -> 4,495,261 (203,882 under 4,699,143).
+
+## 2026-09-09.137
+
+Free jobs search, round 12, 2027-01-01 (feat/1231-free-jobs-search-r12), first stamped .133 on r11's first tip and
+re-stamped .137 on .136 (r11, which carries .135's size fix). No migration. Owner 2026-12-30: add
+every board readable without permission ("I want jobs added assume you have space"); 12-31: seekers' searches must return
+plenty of listings.
+- 204 boards appended after Verto Education (.128's last; .129-.136 moved no board), so no board's place moves: the rest of
+  round 5's H-1B LCA (FY2024-FY2025) and PERM filers (US Department of Labor disclosure files, public domain): the 16,732
+  single-filing employers and the 9,403 staffing-signal filers round 5 did not scan. Each filer's own site (at its filing's
+  contact-email domain; robots first, homepage, at most one careers page) named the board; each board was read once on its
+  vendor's public list. Cleared vendors only: Greenhouse 35 (450 open / 110 in the 30-day window), Ashby 34 (266 / 104),
+  Lever 14 (112 / 24), JazzHR 71 (843 open, undated) and BambooHR 50 (221, undated). 1,892 open, 238 in the window at the
+  read; 33 dated boards had none in the window and serve nothing until they post. 45,195 -> 45,399 boards
+  (src/test/fixtures/board-1230-free-jobs-search-r12.json).
+- Packed in .135's `\v` form (written raw at .133, respelled by scripts/catalogue-respell.mjs on the merge); seven firms whose roles are placements with clients (Vailexa, FST Technical Services,
+  Zealogics, OmegaHires, CrackaJack Digital Solutions, Unified Tech Group, Cloudywing Technologies) last as object
+  rows with the agency label (catalogue agencies 170 -> 177). The staffing-signal list is a signal, not a label: its
+  consultancies and engineering firms that hire their own staff carry none. NcodiN rides Greenhouse's EU host (eu~ token).
+- Reads 2027-01-01T01:09Z-01:27Z: one reader per vendor host, 3 s apart, no 429 or challenge (the first pass tried a
+  Greenhouse EU API host that does not resolve for 24 US-404 boards; the retry on boards.eu.greenhouse.io answered 404
+  for all 24). Left out for the owner: 20 bulk re-publish boards, 5 token collisions (Tulip, Aristotle Capital, Unify, Polar IT
+  Services, ServiceTitan's Ashby board beside smartrecruiters:servicetitan), Formation Bio's Ashby board (greenhouse:formationbio
+  is carried) C3 AI's internship board (greenhouse:c3iot is carried) and mthree's
+  second board (greenhouse:mthreerecruitingportal is carried; the review found 12 shared titles). Nothing repointed, renamed or removed;
+  RETIRED_TWIN_KEYS unchanged.
+- layoff-filings ships the byte-identical copy as 2027-01-01.2 (was 2026-12-30.8 before .135's 2027-01-01.1). board-collisions and the Workday multi-site list
+  regenerate unchanged, so agent-mcp does not move.
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs1231r12.sh (FJ12-0..FJ12-5, FJ12-x); set
+  VDFJ12_DEPLOYED_AT to the paste time. FJ12-4 checks status's catalogDigest is .137's (fe531881af3a053a, recomputed after the respell: the decoded catalogue
+  is the same string as at .133).
+- Upload (scripts/job-board-upload-size.mjs, job-board/** + _shared/**), .136 -> .137: raw 4,261,789 -> 4,268,955 (+7,166,
+  ~35 B a board; sources.ts 1,858,346 -> 1,865,512), 73,384 under the raw trigger 4,342,339; escaped 4,480,304 ->
+  4,488,111, 211,032 under the escaped trigger 4,699,143.
+
 ## 2026-09-09.136
 
 Free jobs search, round 11, 2026-12-31 (feat/1231-free-jobs-search-r11), re-stamped from .132 onto .135 (the size fix), on .130 (r9) with origin/main merged. No migration,
