@@ -37,7 +37,7 @@
  *   Every capitalised name in the note must appear in something the candidate or
  *   the employer actually wrote.
  */
-import { validateProseClaims } from "./resume-grounding.ts";
+import { validateProseClaims } from "../_shared/resume-grounding.ts";
 
 /**
  * Bumped whenever the prompt or the gate changes. Stored on the row next to the

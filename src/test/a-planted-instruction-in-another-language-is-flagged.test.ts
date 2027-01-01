@@ -34,7 +34,7 @@
  * hundred (100点を超える作品, 100点以上) stay quiet.
  */
 import { describe, expect, it, vi } from "vitest";
-import { plantedInstructions } from "../../supabase/functions/_shared/planted-instructions";
+import { plantedInstructions } from "../../supabase/functions/shortlist-evaluate/planted-instructions";
 
 const IGNORE = "asks to ignore earlier instructions";
 const SCORE = "asks for a score";
@@ -172,7 +172,7 @@ describe("the page that imports the flag sentence never builds the new patterns"
     });
     try {
       vi.resetModules();
-      const fresh = await import("../../supabase/functions/_shared/planted-instructions");
+      const fresh = await import("../../supabase/functions/shortlist-evaluate/planted-instructions");
       expect(fresh.PLANTED_INSTRUCTIONS_FLAG).toMatch(/^Possible instructions to the scoring tool/);
       expect(refused, "the module built a lookbehind pattern at import").toEqual([]);
     } finally {

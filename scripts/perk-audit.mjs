@@ -46,7 +46,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PRIVATE = join(homedir(), ".config", "resumebooster");
 
-/** The keys a profile may ever show (supabase/functions/_shared/perks-extract.ts CANDIDATE_KEYS). */
+/** The keys a profile may ever show (supabase/functions/employer-profiles/perks-extract.ts CANDIDATE_KEYS). */
 export const CANDIDATE_KEYS = ["health", "dental", "vision", "life_dis", "retire", "pto", "parental", "equity", "visa_not_offered"];
 export const LAUNCH_ROWS = 60;
 export const LAUNCH_MAX_WRONG_PER_60 = 3;
