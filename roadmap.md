@@ -92,3 +92,10 @@
 - [x] Live homepage serves data-commit-sha 4fe7917403ff8e1ce4ec468fdf2d3114d7cee40c; no redundant frontend publish.
 - [x] Previous-turn preview test typing fix retained; current preview build OK. The previously refused give_back_scan_day function now exists, confirmed by live read-back this turn.
 - [x] Never-apply files excluded; preserve migration files and function sources.
+
+# Deployment checklist 28dfff716
+- [x] HEAD is exactly 28dfff716; five migrations applied unchanged in order as drizzle 0324–0328, each byte-identical to its source. 20261231081000 stopped three times with 55P03 while the hourly refresh-stats-cache job held job_board_closures, then applied on the retry its note allows.
+- [x] account-settings 2026-12-30.1, agent-mcp 2026-12-31.2, job-alerts 2026-12-30.1, layoff-filings 2026-12-30.7, nl-search 2026-12-31.1 deployed; live OPTIONS match.
+- [ ] job-board .130 NOT deployed: refused as too large (4.5 MB upload: job-board 3.02 MB incl. sources.ts 1.77 MB, plus _shared 1.30 MB). Live stays at .126. Waits on the owner trimming the source in the repository; function sources left untouched.
+- [x] Live homepage already serves data-commit-sha 28dfff716; no redundant frontend publish.
+- [x] Never-apply files excluded.

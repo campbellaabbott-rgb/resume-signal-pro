@@ -23,6 +23,21 @@ export interface JobAlertParams {
   country?: string;
   workMode?: string;
   location?: string;
+  // Every other filter the board can send (job-alerts/alert.ts), kept only
+  // while JOB_ALERT_ALL_FILTERS_ON (accounts-tools round 4).
+  includeUncategorised?: boolean;
+  experience?: string;
+  employmentType?: string;
+  salaryFloor?: number;
+  maxAgeDays?: number;
+  salaryCeiling?: number;
+  payBasis?: string;
+  hasStatedPay?: boolean;
+  includeUnstatedPay?: boolean;
+  maxYears?: number;
+  department?: string;
+  vendor?: string;
+  excludeAgencies?: boolean;
 }
 
 type State = "idle" | "sending" | "sent" | "invalid" | "error";
@@ -110,10 +125,25 @@ export function JobAlertSignup({ params, label, page, className, surface = "boar
             {note && <span data-alert-note="" className="mt-2 block text-foreground">{note}</span>}
           </Description>
           {state === "sent" ? (
-            <p role="status" className="mt-3 flex items-center gap-2 text-sm font-medium text-foreground">
-              <Check className="h-4 w-4 text-success" aria-hidden />
-              {t("jobAlerts.check", "Check your inbox: we sent a link to turn the alert on.")}
-            </p>
+            <div role="status" className="mt-3 text-sm" data-alert-sent="">
+              <p className="flex items-center gap-2 font-medium text-foreground">
+                <Check className="h-4 w-4 text-success" aria-hidden />
+                {t("jobAlerts.check", "Check your inbox: we sent a link to turn the alert on.")}
+              </p>
+              {/* WHICH ADDRESS, AND A WAY TO FIX IT (accounts-tools round 4, L7): a
+                  typo (gmial.com) was stuck with no mail ever coming. */}
+              <p className="mt-1 text-muted-foreground" data-alert-sent-to="">
+                {t("jobAlerts.sentTo", "Sent to {{email}}.", { email: email.trim() })}{" "}
+                <button
+                  type="button"
+                  onClick={() => { setState("idle"); setMessage(null); requestAnimationFrame(() => document.getElementById(inputId)?.focus()); }}
+                  className="font-semibold text-primary underline underline-offset-2 hover:decoration-primary"
+                  data-alert-wrong-address=""
+                >
+                  {t("jobAlerts.wrongAddress", "Wrong address?")}
+                </button>
+              </p>
+            </div>
           ) : (
             <form onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row" noValidate>
               <label htmlFor={inputId} className="sr-only">{t("jobAlerts.emailLabel", "Email address")}</label>
