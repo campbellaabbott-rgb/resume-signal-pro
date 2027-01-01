@@ -74,7 +74,8 @@ export default function GuideArticle() {
           </nav>
           <h1 className="text-3xl md:text-4xl font-bold mb-3">{g.h1}</h1>
           <p className="text-xs text-muted-foreground mb-6">
-            {g.minutes} min read · Updated {g.updated} · {guideGrounding(g)}
+            {/* The day the Article markup calls datePublished, printed (SEO + GEO round 54). */}
+            {g.minutes} min read · {g.published && g.published !== g.updated ? `Published ${g.published} · ` : ""}Updated {g.updated} · {guideGrounding(g)}
           </p>
 
           {/* Answer-first: the extractable 2–3 sentence answer, before the depth */}

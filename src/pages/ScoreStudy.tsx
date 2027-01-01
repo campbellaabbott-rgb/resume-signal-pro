@@ -6,6 +6,7 @@
 // instead of showing stale or made-up stats.
 
 import { SCAN_RESULTS_WITHIN_SECONDS } from "@/config/scan-timing";
+import { RESEARCH_PUBLISHED } from "@/lib/studies/research-published";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
@@ -161,7 +162,7 @@ export default function ScoreStudy() {
           </h1>
           <p className="text-xs text-muted-foreground mb-6">
             Computed live from our scan corpus (rolling {insights?.window_days ?? 180}-day window
-            {insights ? `, as of ${insights.as_of}` : ""}) · No individual resume data — aggregates only, minimum 25
+            {insights ? `, as of ${insights.as_of}` : ""}) · First published {RESEARCH_PUBLISHED} · No individual resume data — aggregates only, minimum 25
             scans per score band, industry and experience level
             {basisLine && <span data-study-basis className="block mt-1">{basisLine}</span>}
           </p>
