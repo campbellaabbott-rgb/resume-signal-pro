@@ -280,7 +280,7 @@
       "noMatchTry": "Nehmen Sie einen Filter heraus:",
       "noMatchWithout_one": "Ohne „{{filter}}“: {{n}} Treffer",
       "noMatchWithout_other": "Ohne „{{filter}}“: {{n}} Treffer",
-      "arrowSpoken": "bis"
+      "arrowSpoken": "auf"
     },
     "facts": {
       "countriesLabel": "Die meisten Stellen in",

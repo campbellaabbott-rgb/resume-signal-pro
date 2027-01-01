@@ -87,6 +87,19 @@ describe("the header's pay fact", () => {
     expect(fact("pay")).toBeNull();
   });
 
+  it("a reading still being read holds its place, unseen, so the row never moves when it lands (review M1)", () => {
+    render(createElement(MemoryRouter, null, createElement(CompanyLanderHeader, {
+      model: buildLanderModel(input()), token: "anthropic", labelOf: () => null, source: null,
+      profile: { ...profile(null), payPending: true }, boardReadAt: minsAgo(46), onWatch: () => {}, onShowOnly: () => {},
+    })));
+    const held = fact("pay");
+    expect(held).not.toBeNull();
+    expect(held!.getAttribute("aria-hidden")).toBe("true");
+    expect(held!.className).toContain("invisible");
+    // Said to no one: no figure is printed while it is read.
+    expect(held!.textContent).not.toMatch(/\d/);
+  });
+
   it("a reading the page hands in wins over the profile's", () => {
     render(createElement(MemoryRouter, null, createElement(CompanyLanderHeader, {
       model: buildLanderModel(input()), token: "anthropic", labelOf: () => null, source: null,
@@ -116,6 +129,12 @@ describe("the header's logo", () => {
     const box = document.querySelector("[data-company-header-logo]")!;
     await waitFor(() => expect(box.querySelector("[data-company-mark]")?.textContent).toBe("AW"));
     expect(box.querySelector("img")).toBeNull();
+  });
+
+  it("a group page looks for a logo across the boards it counts, its own first (review L4)", async () => {
+    header({ token: "acme-widgets", storedName: "Anthropic" }, { logoTokens: ["acme-widgets", "anthropic"] });
+    const box = document.querySelector("[data-company-header-logo]")!;
+    await waitFor(() => expect(box.querySelector("img[data-company-logo]")?.getAttribute("src")).toBe("/logos/anthropic.png"));
   });
 
   it("a generic board label draws no logo", () => {
@@ -177,5 +196,16 @@ describe("Follow, signed out", () => {
     fireEvent.click(document.querySelector('[data-follow-company="b"]')!);
     await waitFor(() => expect(document.querySelector("[data-follow-dialog]")).not.toBeNull());
     expect(dialogRenders.n).toBeGreaterThan(0);
+  });
+
+  it("closing the alert hands focus back to the Follow button that opened it (review L7)", async () => {
+    render(createElement(FollowCompany, { row: row("b") }));
+    const btn = document.querySelector('[data-follow-company="b"]') as HTMLButtonElement;
+    btn.focus();
+    fireEvent.click(btn);
+    const dlg = await waitFor(() => { const d = document.querySelector("[data-follow-dialog]"); expect(d).not.toBeNull(); return d as HTMLElement; });
+    fireEvent.keyDown(dlg, { key: "Escape" });
+    await waitFor(() => expect(document.querySelector("[data-follow-dialog]")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(btn));
   });
 });

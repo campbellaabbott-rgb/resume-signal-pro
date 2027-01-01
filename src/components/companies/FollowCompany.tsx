@@ -10,7 +10,7 @@
  * A board name two hiring systems share (collided) is no employer: it gets
  * no Follow button, as it gets no employer-level fact.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BellPlus, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -34,6 +34,9 @@ export function FollowCompany({ row, variant = "icon" }: { row: DirectoryRow; va
   // close animation (round 16; round 11 review L7: every tile on the page
   // mounted a closed dialog no one opened).
   const [opened, setOpened] = useState(false);
+  // The dialog opens from state, with no trigger of its own: on close, focus
+  // goes back to the button that opened it, not to the page (round 16 review L7).
+  const btnRef = useRef<HTMLButtonElement>(null);
   if (row.collided) return null;
   const label = t("companyProfile.directory.followLabel", "Follow {{company}}: get its new roles", { company: row.name });
   const follow = async () => {
@@ -64,6 +67,7 @@ export function FollowCompany({ row, variant = "icon" }: { row: DirectoryRow; va
     <>
       {variant === "icon" ? (
         <button
+          ref={btnRef}
           type="button"
           onClick={() => { void follow(); }}
           aria-label={label}
@@ -76,6 +80,7 @@ export function FollowCompany({ row, variant = "icon" }: { row: DirectoryRow; va
         </button>
       ) : (
         <button
+          ref={btnRef}
           type="button"
           onClick={() => { void follow(); }}
           aria-label={label}
@@ -89,7 +94,7 @@ export function FollowCompany({ row, variant = "icon" }: { row: DirectoryRow; va
       )}
       {!session && opened ? (
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent className="max-w-lg overflow-hidden p-0" data-follow-dialog="">
+          <DialogContent className="max-w-lg overflow-hidden p-0" data-follow-dialog="" onCloseAutoFocus={(e) => { e.preventDefault(); btnRef.current?.focus(); }}>
             {open ? (
               <JobAlertSignup
                 params={{ companies: params.companies ?? [params.company] }}

@@ -384,6 +384,10 @@ export interface CompanyHeaderProps {
   workMode?: WorkModeSplit | null;
   /** Pay stated on k of the n newest dated open roles the facts reader read (round 15), summed over `boards` when more than one. */
   payStated?: PayStated | null;
+  /** The pay reading is still being read: its place is held, unseen (round 16 review M1). */
+  payPending?: boolean;
+  /** The boards whose logo the header may show, the page's own first; [token] when absent. */
+  logoTokens?: readonly string[];
   /** When the work-mode split was counted; this board's own read when absent. */
   workModeAsOf?: string | null;
   /** The chip's basis, the page's hiringBadgeTip. */
@@ -401,7 +405,7 @@ export interface CompanyHeaderProps {
   onCopyLink?: () => void;
 }
 
-export function CompanyHeader({ model, token, system, countries = [], countriesScope = null, workMode, payStated, workModeAsOf, employerChipTip, hiringState = null, boardReadAt, headcount, onWatch, onCopyLink }: CompanyHeaderProps) {
+export function CompanyHeader({ model, token, system, countries = [], countriesScope = null, workMode, payStated, payPending = false, logoTokens, workModeAsOf, employerChipTip, hiringState = null, boardReadAt, headcount, onWatch, onCopyLink }: CompanyHeaderProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "en";
   const [claimOpen, setClaimOpen] = useState(false);
@@ -473,7 +477,7 @@ export function CompanyHeader({ model, token, system, countries = [], countriesS
     try { return new Intl.DisplayNames([lang], { type: "region" }).of(c) ?? c; } catch { return c; }
   });
   // Each fact appears only when the page already holds its data.
-  const facts: Array<[key: string, label: string, value: string]> = [];
+  const facts: Array<[key: string, label: string, value: string, held?: boolean]> = [];
   if (system) facts.push(["system", t("companyProfile.facts.systemLabel", "Hiring system"), system]);
   // Pooled counts are the employer's whole hiring system's (S14X-195): the
   // label says so with the employer's name, and with no name to say it with
@@ -510,6 +514,11 @@ export function CompanyHeader({ model, token, system, countries = [], countriesS
       ? t("companyProfile.facts.payValueNewestBoards", "{{k}} of the {{n}} newest roles across its {{boards}} boards", { ...kn, boards: fmtCount(payStated.boards, { lng: lang }) })
       : t("companyProfile.facts.payValueNewest", "{{k}} of its {{n}} newest roles", kn);
     facts.push(["pay", t("companyProfile.facts.payLabel", "Pay stated on"), `${value} · ${t("companyProfile.pay.read", "read {{date}}", { date: payRead })}`]);
+  } else if (payPending) {
+    // Its place, unseen and unsaid, at about its width: the fact arrives after
+    // the page draws, and the row must not wrap and move what is under it.
+    const gap = "\u2007\u2007\u2007";
+    facts.push(["pay", t("companyProfile.facts.payLabel", "Pay stated on"), `${t("companyProfile.facts.payValueNewest", "{{k}} of its {{n}} newest roles", { k: gap, n: gap })} · ${t("companyProfile.pay.read", "read {{date}}", { date: `${gap}${gap}${gap}` })}`, true]);
   }
 
   const displayName = name ?? (tokenIsSystemCode(token) ? null : token);
@@ -524,7 +533,7 @@ export function CompanyHeader({ model, token, system, countries = [], countriesS
       <CompanyBreadcrumb name={name} />
       <div className="flex items-start gap-3">
         {/* The employer's own logo, as the directory shows it (round 16), at every width. */}
-        {name && !generic && <HeaderLogo name={name} tokens={[token]} />}
+        {name && !generic && <HeaderLogo name={name} tokens={logoTokens && logoTokens.length > 0 ? logoTokens : [token]} />}
         <div className="min-w-0 space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground break-words sm:text-3xl">{h1}</h1>
           {/* THE ANSWER LINE'S PLACE IS HELD WHILE THE LIST LOADS (R9): it
@@ -549,8 +558,8 @@ export function CompanyHeader({ model, token, system, countries = [], countriesS
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:gap-y-2">
         {facts.length > 0 && (
           <dl className="hidden sm:flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted-foreground" aria-label={t("companyProfile.factsLabel", "About this board")}>
-            {facts.map(([k, label, value]) => (
-              <div key={k} data-fact={k} className="flex flex-wrap gap-x-1">
+            {facts.map(([k, label, value, held]) => (
+              <div key={k} data-fact={k} aria-hidden={held ? "true" : undefined} className={`flex flex-wrap gap-x-1${held ? " invisible" : ""}`}>
                 <dt className="font-medium text-foreground">{label}</dt>
                 <dd>{value}</dd>
               </div>

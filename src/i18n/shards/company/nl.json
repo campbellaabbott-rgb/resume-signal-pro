@@ -280,7 +280,7 @@
       "noMatchTry": "Haal één filter weg:",
       "noMatchWithout_one": "Zonder ‘{{filter}}’: {{n}} past",
       "noMatchWithout_other": "Zonder ‘{{filter}}’: {{n}} passen",
-      "arrowSpoken": "tot"
+      "arrowSpoken": "naar"
     },
     "facts": {
       "countriesLabel": "De meeste vacatures in",
