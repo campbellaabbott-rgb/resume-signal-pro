@@ -25,6 +25,15 @@ const prerenderSeo = (): Plugin => ({
     } catch {
       console.error("[critical-css] skipped: the baked pages wait for the stylesheet as before");
     }
+    // Each index page gets a facts.json read from its own baked figures, and
+    // every baked page's JSON-LD is judged against its visible text (SEO + GEO
+    // round 54, scripts/machine-facts.mjs). Before llms-facts, which links the
+    // facts files it finds. Never blocks a publish either.
+    try {
+      execSync("node scripts/machine-facts.mjs", { stdio: "inherit" });
+    } catch {
+      console.error("[machine-facts] skipped: no facts files this build, and the JSON-LD was not judged");
+    }
     // The fact files an answer engine quotes (llms.txt, llms-full.txt) carry
     // one board count, a Key facts block read from their own sentences, and
     // are judged against the baked pages (scripts/llms-facts.mjs, Get found

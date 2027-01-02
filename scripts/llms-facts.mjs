@@ -389,6 +389,8 @@ export const INDEX_PAGES = [
   ["Entry-Level Index", "/entry-level-index"],
   ["Pay Transparency Index", "/pay-transparency"],
 ];
+/** The index pages with a facts file (scripts/machine-facts.mjs FACT_INDEXES, held equal by src/test/seo-geo-r54-machine-facts.test.ts). */
+export const FACTS_FILES = INDEX_PAGES.filter(([, p]) => p !== "/pay-transparency");
 /** Pages read besides the index pages: the guard's and the block's sources. */
 export const FACT_PAGES = ["/", "/agents", "/data-api", "/jobs", "/companies", ...INDEX_PAGES.map(([, p]) => p)];
 
@@ -427,7 +429,7 @@ const FIGURE_LINE = /^- ([^\n(]+?) \((https:\/\/resumebooster\.work\/[^)\s]*)\)(
  * index lines (llms-full carries them as its Board figures). `builtOn` is the
  * build's UTC day.
  */
-export function bakeReadBlock({ sitemapXml, pages = {}, hasSitemapIndex = false, full = false, builtOn = new Date().toISOString().slice(0, 10) }) {
+export function bakeReadBlock({ sitemapXml, pages = {}, hasSitemapIndex = false, full = false, factsFiles = [], builtOn = new Date().toISOString().slice(0, 10) }) {
   const s = sitemapStats(sitemapXml);
   if (!s) return "";
   const listed = new Set(sitemapPathsOf(sitemapXml));
@@ -460,6 +462,11 @@ export function bakeReadBlock({ sitemapXml, pages = {}, hasSitemapIndex = false,
     at("/agents", "the connector's setup for Claude, ChatGPT and Claude Code"),
   ].filter(Boolean);
   if (where.length) lines.push(`- Where to read more: ${where.join("; ")}.`);
+  // SEO + GEO round 54: each index page's facts file (scripts/machine-facts.mjs),
+  // only while this build wrote it and the sitemap lists its page. Every string
+  // in it is its page's own.
+  const facts = factsFiles.filter(([, p, f]) => listed.has(p) && f);
+  if (facts.length) lines.push(`- Machine-readable figures (JSON: each figure its page prints above its citation, with its method, the time it was measured and its source): ${facts.map(([n, , f]) => `${n} ${SITE}${f}`).join("; ")}.`);
   return `${lines.join("\n")}\n`;
 }
 
@@ -539,7 +546,9 @@ export function runOnDist(dist, { write = true, requireAnchor = true, builtOn } 
   const sm = read("sitemap.xml");
   let { llms, llmsFull } = write ? restateFactFiles({ llms: llms0, llmsFull: full0 ?? undefined }) : { llms: llms0, llmsFull: full0 };
   if (write) {
-    const o = { sitemapXml: sm, pages, hasSitemapIndex: read("sitemap-index.xml") != null, ...(builtOn ? { builtOn } : {}) };
+    // The facts files scripts/machine-facts.mjs wrote before this step (round 54).
+    const factsFiles = FACTS_FILES.map(([n, p]) => [n, p, read(`data${p}/facts.json`) != null ? `/data${p}/facts.json` : null]);
+    const o = { sitemapXml: sm, pages, hasSitemapIndex: read("sitemap-index.xml") != null, factsFiles, ...(builtOn ? { builtOn } : {}) };
     llms = withBakeReadBlock(llms, bakeReadBlock(o));
     if (typeof llmsFull === "string") llmsFull = withBakeReadBlock(llmsFull, bakeReadBlock({ ...o, full: true }));
     if (llms !== llms0) writeFileSync(join(dist, "llms.txt"), llms);
