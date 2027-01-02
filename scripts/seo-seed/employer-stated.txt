@@ -9,3 +9,181 @@
 # carries no job markup (owner decision 2026-11-19).
 #
 # One line per page: <path> <read at, UTC> <open|unknown> <statements JSON or ->
+
+/jobs/posting/adp/257f4767-9bbd-46c7-b723-eb1e0c727b3a~1684781626_2117/9207795695298_8 2027-01-02T00:10Z open -
+/jobs/posting/adp/257f4767-9bbd-46c7-b723-eb1e0c727b3a~1684781626_2117/9207796254562_6 2027-01-02T00:10Z open -
+/jobs/posting/ashby/bjakcareer/5dd60fca-0782-44c6-be4d-7845b68a222a 2027-01-02T00:10Z open {"employmentType":"FullTime","remote":true}
+/jobs/posting/ashby/openai/6acf26c2-3d22-42a4-8e32-f39a958673d7 2027-01-02T00:10Z open {"employmentType":"FullTime"}
+/jobs/posting/breezy/almentor/50558277bb9f-senior-business-development-executive 2027-01-02T00:10Z open -
+/jobs/posting/breezy/kimmel-associates/3682ab4811ed-department-manager-safety 2027-01-02T00:10Z open -
+/jobs/posting/breezy/srs-merchandising/6edf6f425246-part-time-retail-merchandiser-flexible-project-based-beckley-wv 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/andurilindustries/5332355007 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/bayada/8985192002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/bayada/8985194002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/bayada/8985198002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/bayada/8985279002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/bayada/8985286002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/bayada/8985322002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/bayada/8986669002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/bayada/8989122002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/bayada/8997971002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/bayada/8999620002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/bayada/9004313002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/bayada/9004361002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/centriaautism/9001559002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/coreweave/4735873006 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/equipmentsharecom/8469596 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/equipmentsharecom/8477695 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/equipmentsharecom/8484900 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/gitlab/8988161002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/horacemannagents/6301473004 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/hrtechx/8230595003 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/mongodb/8456124 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/oosmanagementcorp/4549738009 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/oosmanagementcorp/4566035009 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/skilledwoundcare/8223445003 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/spacex/8980270002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/spacex/8997546002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/spacex/9004187002 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/unitedmedia/8230675003 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/urpt/5337797007 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/veterinaryemergencygroupst/6310339004 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/wppmedia/5501568008 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/wppmedia/5508737008 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/wppmedia/5508746008 2027-01-02T00:10Z open -
+/jobs/posting/greenhouse/wppmedia/5509662008 2027-01-02T00:10Z open -
+/jobs/posting/lever/cscgeneration-2/d997288d-42a2-4c30-be0a-b1ad48e715bd 2027-01-02T00:10Z open {"employmentType":"Full Time"}
+/jobs/posting/lever/lifestance/23ab707a-3d07-4c40-b44e-588a1eab7d96 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/oracle/ebcs~em2~CX_1/44800 2027-01-02T00:10Z open {"employerValidThrough":"2027-01-30","employmentType":"Full time","country":"GB"}
+/jobs/posting/oracle/ebwh~us2~CX_1001/96058 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/ebwh~us2~CX_1002/REQ_832356 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/ecvz~us2~CX_1/62282 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/ecwl~us2~CX_1/246110 2027-01-02T00:10Z open {"employmentType":"Part time","country":"US"}
+/jobs/posting/oracle/eczy~us2~CX_1/46703 2027-01-02T00:10Z open {"employmentType":"Part time","country":"US"}
+/jobs/posting/oracle/edel~us2~CX_1/23538 2027-01-02T00:10Z open {"employmentType":"Full time","remote":true,"country":"DE"}
+/jobs/posting/oracle/eedu~em3~CX_1003/202607572 2027-01-02T00:10Z open {"employmentType":"Full time","country":"PH"}
+/jobs/posting/oracle/eeho~us2~CX_1/348964 2027-01-02T00:10Z open {"employerValidThrough":"2027-01-25","employmentType":"Full time","country":"IN"}
+/jobs/posting/oracle/efet~us2~CX_1/213665 2027-01-02T00:10Z open {"employmentType":"Full time","country":"MY"}
+/jobs/posting/oracle/efet~us2~CX_1/218635 2027-01-02T00:10Z open {"employerValidThrough":"2027-02-16","employmentType":"Full time","country":"MV"}
+/jobs/posting/oracle/efuq~us6~CX_1/27312 2027-01-02T00:10Z open {"employmentType":"フルタイム","country":"JP"}
+/jobs/posting/oracle/egay~us6~CX_1/45497 2027-01-02T00:10Z open {"employmentType":"Full time","country":"SA"}
+/jobs/posting/oracle/egua~us2~CX_1/24713 2027-01-02T00:10Z open {"country":"US"}
+/jobs/posting/oracle/egud~us2~CX_1/189277 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/egup~us2~CX_1/20277387 2027-01-02T00:10Z open {"country":"US"}
+/jobs/posting/oracle/ehif~em2~CX_1/34123 2027-01-02T00:10Z open {"employmentType":"Full time","country":"SA"}
+/jobs/posting/oracle/eibd~em2~CX_1/62381 2027-01-02T00:10Z open {"employerValidThrough":"2027-01-13","employmentType":"Full time","country":"IN"}
+/jobs/posting/oracle/eihu~us8~CX_1/2618691 2027-01-02T00:10Z open {"country":"US"}
+/jobs/posting/oracle/eimy~us6~CX_1/55096 2027-01-02T00:10Z open {"country":"US"}
+/jobs/posting/oracle/eiqg~us2~CX_1/177045 2027-01-02T00:10Z open {"employmentType":"Part time","country":"US"}
+/jobs/posting/oracle/ejhp~us6~CX_1/2631249 2027-01-02T00:10Z open {"employerValidThrough":"2027-03-14","country":"US"}
+/jobs/posting/oracle/ejql~us6~CX_1/224656 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/ejwl~us2~CX/26074085 2027-01-02T00:10Z open {"employerValidThrough":"2027-01-25","employmentType":"Full time","country":"IN"}
+/jobs/posting/oracle/ejwl~us2~CX/26120206 2027-01-02T00:10Z open {"employerValidThrough":"2027-02-27","employmentType":"Full time","country":"ID"}
+/jobs/posting/oracle/eklm~us2~CX/30476 2027-01-02T00:10Z open {"employmentType":"Full time","country":"CA"}
+/jobs/posting/oracle/elar~us2~CX_14001/693294 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/eluq~us2~CX_1/220364 2027-01-02T00:10Z open {"employmentType":"Part time","country":"US"}
+/jobs/posting/oracle/emcm~us2~CX_1/2356962 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/emqk~ca3~CX_1/107235 2027-01-02T00:10Z open {"employmentType":"Part time","country":"CA"}
+/jobs/posting/oracle/eofd~us6~CX_1/806816 2027-01-02T00:10Z open {"employmentType":"Part time","country":"US"}
+/jobs/posting/oracle/eofe~us2~CX_1/75379 2027-01-02T00:10Z open {"employmentType":"Full time","country":"GB"}
+/jobs/posting/oracle/eppr~us2~CX_2/189149 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/epyc~us2~CX_1/169730 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/fa-espx-saasfaprod1~ocs~CX_1006/2442548 2027-01-02T00:10Z open {"employmentType":"Full time","country":"SG"}
+/jobs/posting/oracle/fa-etjg-saasfaprod1~ocs~CX_1003/10675 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/fa-etjg-saasfaprod1~ocs~CX_1003/11915 2027-01-02T00:10Z open {"employerValidThrough":"2027-01-10","employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/fa-euwp-saasfaprod1~ocs~CX_1/388695 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/fa-euyk-saasfaprod1~ocs~CX_3/2614516 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/fa-evax-saasfaprod1~ocs~CX_1/152044 2027-01-02T00:10Z open {"employerValidThrough":"2027-01-30","employmentType":"Vollzeit","country":"DE"}
+/jobs/posting/oracle/fa-evax-saasfaprod1~ocs~CX_1/172926 2027-01-02T00:10Z open {"employmentType":"Full time","country":"QA"}
+/jobs/posting/oracle/fa-evlf-saasfaprod1~ocs~CX_1/43629 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/fa-evly-saasfaprod1~ocs~CX_1/306731 2027-01-02T00:10Z open {"employmentType":"Part time","country":"US"}
+/jobs/posting/oracle/fa-evmr-saasfaprod1~ocs~CX_1/41981 2027-01-02T00:10Z open {"employmentType":"Full time","country":"EG"}
+/jobs/posting/oracle/fa-evxo-saasfaprod1~ocs~CX_1/174324 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/fa-ewgu-saasfaprod1~ocs~CX_2001/39222 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/fa-ewjt-saasfaprod1~ocs~CX_1/23865 2027-01-02T00:10Z open {"employmentType":"Full time","country":"IN"}
+/jobs/posting/oracle/fa-exfs-saasfaprod1~ocs~CX_1/739094 2027-01-02T00:10Z open {"employerValidThrough":"2027-01-08","country":"AU"}
+/jobs/posting/oracle/fa-exhh-saasfaprod1~ocs~CX_3004/79178 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/hcbt~em2~CX_1001/275996 2027-01-02T00:10Z open {"employerValidThrough":"2027-02-26","employmentType":"Full time","country":"IN"}
+/jobs/posting/oracle/hcml~us2~CX_1/35441 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/hcwp~us2~CX_2004/2016755 2027-01-02T00:10Z open {"employmentType":"Full time","country":"MY"}
+/jobs/posting/oracle/hdhl~us6~CX_1/1001931 2027-01-02T00:10Z open {"employmentType":"Full time","country":"CA"}
+/jobs/posting/oracle/hdhl~us6~CX_1/1004162 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/hdox~us6~CX_1/71069 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/iaamcp~ocs~CX_1/1121248 2027-01-02T00:10Z open {"employerValidThrough":"4712-12-30","employmentType":"Full time","country":"IN"}
+/jobs/posting/oracle/iawmqy~ocs~CX_1/300964 2027-01-02T00:10Z open {"employerValidThrough":"2027-01-24","employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/iaziqy~ocs~CX_1/304316 2027-01-02T00:10Z open {"employmentType":"Full time","country":"JP"}
+/jobs/posting/oracle/ibmwjb~ocs~CX_1/25035694 2027-01-02T00:10Z open {"employmentType":"Part time","country":"US"}
+/jobs/posting/oracle/ibnjjb~ocs~CX_1/355423 2027-01-02T00:10Z open {"employmentType":"Part time","country":"US"}
+/jobs/posting/oracle/ibqbjb~ocs~CX_1/160321 2027-01-02T00:10Z open {"employmentType":"Full time","country":"RO"}
+/jobs/posting/oracle/ibqmjb~ocs~CX_1/9842 2027-01-02T00:10Z open {"employmentType":"Full time","country":"US"}
+/jobs/posting/oracle/ibwsjb~ocs~CX_1/2533864 2027-01-02T00:10Z open {"country":"US"}
+/jobs/posting/oracle/jpmc~~CX_1001/210571410 2027-01-02T00:10Z open {"employmentType":"Full time","country":"CN"}
+/jobs/posting/paylocity/4bcae427-e9e7-4d6d-9772-73ef70c3a278/4728871 2027-01-02T00:10Z open {"postedAt":"2026-12-11T18:19:28-06:00","address":{"addressLocality":"Tampa","addressRegion":"FL","postalCode":"33610","addressCountry":"US"}}
+/jobs/posting/paylocity/4bcae427-e9e7-4d6d-9772-73ef70c3a278/4729024 2027-01-02T00:10Z open {"postedAt":"2026-12-11T18:53:42-06:00","address":{"addressLocality":"Bronx","addressRegion":"NY","postalCode":"10462","addressCountry":"US"}}
+/jobs/posting/paylocity/9171b255-3154-45ec-a151-49371895561c/4143107 2027-01-02T00:10Z open {"postedAt":"2026-12-16T11:54:56-06:00","address":{"addressLocality":"Fort Bragg","addressRegion":"NC","addressCountry":"US"}}
+/jobs/posting/recruitee/onstweedethuis/2870972 2027-01-02T00:10Z open -
+/jobs/posting/smartrecruiters/AECOM2/744000167999439 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/AECOM2/744000168597858 2027-01-02T00:10Z open {"employmentType":"Full-time","remote":true}
+/jobs/posting/smartrecruiters/AECOM2/744000168972369 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/AECOM2/744000169496719 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/ALTEN/744000168910164 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/ASSYSTEM/744000166273626 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/ASSYSTEM/744000166944259 2027-01-02T00:10Z open {"employmentType":"Contract"}
+/jobs/posting/smartrecruiters/ASSYSTEM/744000166961314 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/AbbVie/3743990017420091 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/AbbVie/3743990017552109 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/AbbVie/3743990017618446 2027-01-02T00:10Z open {"employmentType":"Full-time","remote":true}
+/jobs/posting/smartrecruiters/AbbVie/3743990017674236 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/BoschGroup/744000168030299 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/BoschGroup/744000168044794 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/BoschGroup/744000168876720 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/BoschGroup/744000169496229 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/CityOfNewYork/3743990017550696 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/CityOfNewYork/3743990017675501 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/DeliveryHero/744000169522462 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/EgisGroup/744000166938050 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/EgisGroup/744000166943299 2027-01-02T00:10Z open {"employmentType":"Contract"}
+/jobs/posting/smartrecruiters/EgisGroup/744000166950639 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/HMGroup/744000169038439 2027-01-02T00:10Z open {"employmentType":"Part-time"}
+/jobs/posting/smartrecruiters/Inetum2/744000166953595 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/Inetum2/744000166961561 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/JYSK/744000166965350 2027-01-02T00:10Z open {"employmentType":"Part-time"}
+/jobs/posting/smartrecruiters/JYSK/744000167216321 2027-01-02T00:10Z open {"employmentType":"Contract"}
+/jobs/posting/smartrecruiters/JYSK/744000168005369 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/JYSK/744000168040299 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/JYSK/744000168889046 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/JYSK/744000169502929 2027-01-02T00:10Z open {"employmentType":"Part-time"}
+/jobs/posting/smartrecruiters/KIPP/744000169631760 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/METROMAKRO/744000166952509 2027-01-02T00:10Z open {"employmentType":"Part-time"}
+/jobs/posting/smartrecruiters/METROMAKRO/744000166952823 2027-01-02T00:10Z open {"employmentType":"Part-time"}
+/jobs/posting/smartrecruiters/NielsenIQ/744000168972689 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/NielsenIQ/744000169489189 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/NorthwesternMedicine/744000169516410 2027-01-02T00:10Z open {"employmentType":"Part-time"}
+/jobs/posting/smartrecruiters/PilotCompany/744000166369189 2027-01-02T00:10Z open {"employmentType":"Part-time"}
+/jobs/posting/smartrecruiters/PilotCompany/744000168035149 2027-01-02T00:10Z open {"employmentType":"Part-time"}
+/jobs/posting/smartrecruiters/PilotCompany/744000168898699 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/RaisingCanes/744000168005329 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/Ramboll3/744000166934249 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/Ramboll3/744000166936535 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/RedBull/744000166938826 2027-01-02T00:10Z open {"employmentType":"Part-time"}
+/jobs/posting/smartrecruiters/RenesasElectronics/744000166936875 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/SGS/744000166956112 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/SGS/744000166959879 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/SGS/744000166961698 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/SIXT/744000169121769 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/SopraSteria1/744000168977609 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/TurnerTownsend/744000166870899 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/TurnerTownsend/744000168037949 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/TurnerTownsend/744000168898329 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/dominos/744000167980825 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/smartrecruiters/publicstorage/744000168922099 2027-01-02T00:10Z open {"employmentType":"Full-time"}
+/jobs/posting/ukg/recruiting2~AUS1003AUIN~611d5a38-76c4-4f66-a55f-2bc012d98024/ead37cde-f4ad-4f1d-a185-bde5341d652d 2027-01-02T00:10Z open {"postedAt":"2026-12-31T17:52:22.823Z"}
+/jobs/posting/ukg/recruiting2~NAT1059NHTH~02b4dc60-27be-428b-aa7b-4f7b89a29f7a/e9c3f292-2e09-4a0c-9918-76d8a2b5bb06 2027-01-02T00:10Z open {"postedAt":"2026-12-25T14:02:31.531Z"}
+/jobs/posting/ukg/recruiting2~SAL1002~bcc2e2d1-d94c-2041-4126-28086417eb0a/aa47e598-45da-4feb-8636-cb35f1ffc175 2027-01-02T00:10Z open {"postedAt":"2026-12-11T22:57:56.169Z"}
+/jobs/posting/ukg/recruiting2~SAL1016SALO~3347ce03-ba60-4bdc-8af2-26369c80b18f/9eb3cbd7-d2dc-48f8-9bc1-7a6373c32bec 2027-01-02T00:10Z open {"postedAt":"2026-12-14T13:32:14.742Z"}
+/jobs/posting/ukg/recruiting2~TRO1001TROO~2b13054b-60bb-410d-9136-e52c1c7d9720/20db1434-b868-4cf5-9073-6da65fcb2612 2027-01-02T00:10Z open {"postedAt":"2026-12-24T18:57:24.288Z"}
+/jobs/posting/ukg/recruiting~CRE1007CREHR~453ac982-2a83-4723-a69a-3dd3ff799d14/f438a20b-5370-4444-98ca-1a964c221c1d 2027-01-02T00:10Z open {"postedAt":"2026-12-31T13:47:35.652Z"}
+/jobs/posting/ukg/recruiting~EXC1005EXCEH~a00363e2-39d4-4408-a790-fbd62f4846d8/8dc86350-dc5b-4345-ac96-afcb723999a8 2027-01-02T00:10Z open {"postedAt":"2026-12-14T14:40:06.018Z"}
+/jobs/posting/ukg/recruiting~OLL1000OLLIE~355913c1-206d-48a4-bb34-020064efe845/22413031-9299-4fe1-b29f-c6c992960761 2027-01-02T00:10Z open {"postedAt":"2026-12-14T14:23:02.846Z"}
+/jobs/posting/ukg/recruiting~OLL1000OLLIE~355913c1-206d-48a4-bb34-020064efe845/238a4a06-068c-4f30-b424-c2fbcadc2878 2027-01-02T00:10Z open {"postedAt":"2026-12-14T13:50:40.173Z"}
+/jobs/posting/ukg/recruiting~gra1017gryt~ae441110-89bd-444d-8ad2-b76c7b9db7a9/37ad6758-6975-4ab3-9b7d-2a0a4554da94 2027-01-02T00:10Z open {"postedAt":"2026-12-11T19:41:31.317Z"}
