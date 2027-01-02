@@ -19,6 +19,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { withTrendsCopy } from "./indexes-r04-0101/trends-copy";
+// The answer sentence needs the caller's fence window since indexes round 5 (the React sentence always has it).
+import { FRESH_FENCE_DAYS } from "@/lib/hiring-trends-trust";
 
 const ROOT = resolve(__dirname, "../..");
 const BAKE = readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8");
@@ -27,7 +30,8 @@ function build(payload: unknown): Record<"ghost" | "entry" | "trends" | "pay", F
   const a = BAKE.indexOf("// >>> DATA-PAGE FIGURE BUILDER START");
   const b = BAKE.indexOf("// <<< DATA-PAGE FIGURE BUILDER END");
   // eslint-disable-next-line no-new-func
-  return new Function(`${BAKE.slice(a, b)}; return dataPageFigures;`)()(payload);
+  // The served English copy the caller hands the builder (indexes rounds 4-5).
+  return new Function(`${BAKE.slice(a, b)}; return dataPageFigures;`)()(withTrendsCopy(payload));
 }
 const text = (h: string) => h.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
@@ -66,7 +70,9 @@ describe("the cadence words (NB-32)", () => {
 describe("the ghost groups say when ghost_stats was carried (S14X-160)", () => {
   it("by the cache", () => {
     const g = build({ stats: STATS({ stale_parts: ["ghost_stats"] }) }).ghost;
-    expect(text(g.html)).toContain("Carried forward: the latest recomputation could not finish these figures, so they are from an earlier run, no newer than 2026-11-15 03:05 UTC.");
+    expect(text(g.html)).toContain("Carried forward: the latest hourly recomputation could not finish these figures, so they are from an earlier run, no newer than 2026-11-15 03:05 UTC.");
+    // Since indexes round 5 the bake prints the browser's tile caption, dated the same way.
+    expect(text(g.html)).toContain("open roles, as of 2026-11-15 03:05 UTC");
   });
   it("by its own writer, naming the pieces", () => {
     const g = build({ stats: STATS({ ghost_stats: { ...GHOST, stale_parts: ["closures"] } }) }).ghost;
@@ -84,7 +90,8 @@ describe("the ghost groups say when ghost_stats was carried (S14X-160)", () => {
 describe("the freshness denominator (S14X-194)", () => {
   it("is job boards holding a live posting, dated by the rollup", () => {
     const t = text(build({ freshness: FRESH }).ghost.html);
-    expect(t).toContain("31,304 — job boards we read that hold a live posting");
+    // The browser's freshness sentence since indexes round 5.
+    expect(t).toContain("across 31,304 job boards we read that hold a live posting");
     expect(t).toContain("2026-11-15 04:15 UTC");
     expect(t).not.toContain("company feeds in the rotation");
   });
@@ -92,15 +99,18 @@ describe("the freshness denominator (S14X-194)", () => {
 
 describe("the re-check's age (SEO-F07)", () => {
   it("names the age of a run more than 36 hours older than the build and does not call it daily", () => {
-    const g = build({ stats: STATS(), audit: AUDIT, now: NOW }).ghost;
-    expect(text(g.html)).toContain("The re-check is scheduled once a day, but this is the latest run on record, 8 days older than this page's build.");
-    expect(text(g.html)).not.toContain("Run once a day; the live page shows the latest run.");
+    const g = build({ stats: STATS(), audit: AUDIT, now: NOW, fenceDays: FRESH_FENCE_DAYS }).ghost;
+    // The browser's audit sentences since indexes round 5: the age is the
+    // run's against the build clock (bakeAuditStale), the browser's against its own.
+    expect(text(g.html)).toContain("This audit is scheduled to run every day, but this is the latest run on record, 8 days older than this page's build.");
+    expect(text(g.html)).not.toContain("We run this audit every day.");
     expect(g.answer).toContain("In the latest re-check on record, 2026-11-07,");
   });
   it("keeps the daily wording for a run inside 36 hours, and with no build clock (the control)", () => {
     for (const now of [Date.parse("2026-11-08T04:00:00Z"), undefined]) {
-      const g = build({ stats: STATS(), audit: AUDIT, now }).ghost;
-      expect(text(g.html)).toContain("Run once a day; the live page shows the latest run.");
+      const g = build({ stats: STATS(), audit: AUDIT, now, fenceDays: FRESH_FENCE_DAYS }).ghost;
+      expect(text(g.html)).toContain("We run this audit every day.");
+      expect(text(g.html)).not.toContain("but this is the latest run on record");
       expect(g.answer).toContain("In the daily re-check on 2026-11-07,");
     }
   });

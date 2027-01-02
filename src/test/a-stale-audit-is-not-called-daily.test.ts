@@ -93,7 +93,8 @@ describe("with the newest re-check 10 hours old", () => {
   it("the pages still say it runs daily, and the dated line verify 76 S2 reads is there", () => {
     const g = text(page(FRESH.out, "/ghost-job-index"));
     expect(g).toMatch(new RegExp(`Daily re-check: 99\\.1% of 113 decided sample postings still live at the source \\(n = 113, 95% interval [^,)]+, ${FRESH.day}\\)`));
-    expect(g).toContain("we sample listings daily and re-check them");
+    // The browser's "How we measure" lead since indexes round 5 (was the bake's own intro).
+    expect(g).toContain("Every day we draw ~100 served postings and re-check each at the company's own system.");
     expect(page(FRESH.out, "/data-api")).toContain("a daily sample is re-checked against them");
     expect(page(FRESH.out, "/ghost-job-index")).not.toContain("the latest run on record is from");
   });

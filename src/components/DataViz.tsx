@@ -190,9 +190,12 @@ export function WeeklyBars({
 export function HBarList({
   items,
   renderLabel,
+  locale = EN,
 }: {
   items: Array<{ key: string; label: string; value: number; detail?: string }>;
   renderLabel?: (item: { key: string; label: string; value: number }) => React.ReactNode;
+  /** The Intl locale the counts print in (indexes round 5); en-US by default. */
+  locale?: string;
 }) {
   if (items.length === 0) return null;
   const max = Math.max(1, ...items.map((i) => i.value));
@@ -200,7 +203,9 @@ export function HBarList({
     <ul className="space-y-1.5">
       {items.map((it) => (
         <li key={it.key} className="flex items-center gap-3" title={it.detail}>
-          <span className="w-40 sm:w-48 shrink-0 text-[12px] text-muted-foreground truncate text-right">
+          {/* break-words, not truncate (indexes round 5): a translated field
+              name ("Atención al cliente y soporte") was cut off at 375 px. */}
+          <span className="w-32 sm:w-48 shrink-0 text-[12px] text-muted-foreground break-words text-right">
             {renderLabel ? renderLabel(it) : it.label}
           </span>
           <span className="flex-1 h-4 relative">
@@ -210,7 +215,7 @@ export function HBarList({
             />
           </span>
           <span className="w-16 shrink-0 text-[12px] font-semibold text-foreground tabular-nums">
-            {it.value.toLocaleString(EN)}
+            {it.value.toLocaleString(locale)}
           </span>
         </li>
       ))}

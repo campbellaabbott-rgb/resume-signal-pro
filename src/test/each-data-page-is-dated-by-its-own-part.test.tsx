@@ -40,7 +40,8 @@ const ROOT = resolve(__dirname, "../..");
 const body = () => document.body.textContent ?? "";
 const HOUR = 3_600_000;
 const iso = (msAgo: number) => new Date(Date.now() - msAgo).toISOString();
-const stampText = (at: string) => new Date(at).toLocaleString("en-US");
+// The UTC minute the bake prints, since indexes round 5 (was en-US local time).
+const stampText = (at: string) => utcMinute(at) as string;
 
 const GHOST = {
   total_open: 794317, total_companies: 32967, total_company_names: 32086, closed_90d: 1000,
@@ -103,7 +104,10 @@ describe("the Ghost Job Index's sentences say what they count", () => {
   it("the closure count is closure events, in the bake's noun (S14X-192)", async () => {
     expect(CLOSURE_COUNT_IS.startsWith("closure events")).toBe(true);
     const bake = readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8");
-    expect(bake).toContain("label: `closure events logged in the last 90 days");
+    // The bake prints the browser's closure sentence since indexes round 5, in the same noun.
+    expect(bake).toContain('"ghostIndex.closureLoggedWindow"');
+    const enG = (JSON.parse(readFileSync(resolve(ROOT, "src/i18n/locales/en.json"), "utf8")) as { ghostIndex: Record<string, string> }).ghostIndex;
+    for (const k of ["closureLoggedWindow", "closureLoggedDeep", "closureLoggedKept"]) expect(enG[k]).toContain("closure events");
     mountGhost({ computed_at: iso(0), stale_parts: [], ghost_stats: { ...GHOST, computed_at: iso(0) } });
     await waitFor(() => expect(body()).toContain(`That count is ${CLOSURE_COUNT_IS}`));
     expect(body()).not.toMatch(/roles an employer took down|watched [\d,]+ roles/);

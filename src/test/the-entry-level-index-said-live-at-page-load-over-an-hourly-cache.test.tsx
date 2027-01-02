@@ -44,7 +44,8 @@ describe("the Entry-Level Index says when it counted", () => {
     mount({ computed_at: "2026-10-05T00:27:00Z", stale_parts: [], entry_stats: STATS, entry_companies: LEADERS });
     await waitFor(() => expect(body()).toContain("41,234"));
     const line = document.querySelector('[data-basis="cache"]');
-    expect(line?.textContent).toMatch(/^Counted Oct [45], 2026, .+, refreshed hourly\.$/);
+    // The UTC minute the bake prints, since indexes round 5 (was the browser's local time).
+    expect(line?.textContent).toBe("Counted 2026-10-05 00:27 UTC, refreshed hourly.");
     expect(body()).not.toMatch(/at page load/i);
     expect(body()).not.toMatch(/computed live/i);
   });

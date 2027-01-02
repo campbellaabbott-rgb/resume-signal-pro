@@ -23,6 +23,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { codeOf } from "./helpers/strip-comments";
 import { FRESH_FENCE_DAYS } from "@/lib/hiring-trends-trust";
+import { withTrendsCopy } from "./indexes-r04-0101/trends-copy";
+import EN from "@/i18n/locales/en.json";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
@@ -37,7 +39,8 @@ function build(payload: unknown): Record<"ghost" | "entry" | "trends" | "pay", F
   expect(b).toBeGreaterThan(a);
   // eslint-disable-next-line no-new-func
   const [fn] = new Function(`${BAKE.slice(a, b)}; return [dataPageFigures];`)();
-  return fn(payload);
+  // The served English copy the caller hands the builder (indexes rounds 4-5).
+  return fn(withTrendsCopy(payload));
 }
 
 /** The ghost figures' shape as the board returns them (the 2026-09-23 values the figure-builder test uses). */
@@ -101,11 +104,13 @@ describe("the baked page", () => {
     const title = "Resume Booster Ghost Job Index: how long postings stay up";
     expect(title.length).toBeLessThanOrEqual(60);
     expect(block).toContain(`title: "${title}"`);
-    expect(block).toContain("<h1>Resume Booster Ghost Job Index</h1>");
+    // The H1 is ghostIndex.h1 since indexes round 5, the key React prints.
+    expect(block).toContain("<h1>${esc(D.EN_LOCALE.ghostIndex.h1)}</h1>");
+    expect((EN as unknown as { ghostIndex: Record<string, string> }).ghostIndex.h1).toBe("Resume Booster Ghost Job Index");
   });
 
   it("prints the answer as the first paragraph under the H1", () => {
-    const h1 = block.indexOf("<h1>Resume Booster Ghost Job Index</h1>");
+    const h1 = block.indexOf("<h1>${esc(D.EN_LOCALE.ghostIndex.h1)}</h1>");
     const ans = block.indexOf("DATA_FIGURES.ghost.answer ?");
     expect(ans).toBeGreaterThan(h1);
     expect(block.slice(h1, ans)).not.toMatch(/<p\b/);
@@ -116,7 +121,10 @@ describe("the React page", () => {
   const page = codeOf(read("src/pages/GhostJobIndex.tsx"));
 
   it("names the index under its brand in the H1 and in every language's title", () => {
-    expect(page).toMatch(/<h1[^>]*>Resume Booster Ghost Job Index<\/h1>/);
+    expect(page).toMatch(/<h1[^>]*>\{t\("ghostIndex\.h1"\)\}<\/h1>/);
+    for (const l of ["en", "en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"]) {
+      expect(JSON.parse(read(`src/i18n/locales/${l}.json`)).ghostIndex.h1, l).toContain("Resume Booster");
+    }
     for (const l of ["en", "en-GB", "de", "es", "fr", "hi", "nl", "pt", "tl"]) {
       const g = JSON.parse(read(`src/i18n/locales/${l}.json`)).ghostIndex;
       expect(g.seoTitle, l).toContain("Resume Booster");

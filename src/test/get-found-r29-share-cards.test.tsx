@@ -154,12 +154,10 @@ describe("what a card may say", () => {
 
   it("each study card is titled as its page is headed in the bake", () => {
     const bake = readFileSync(resolve(ROOT, "scripts/prerender-seo.mjs"), "utf8");
-    // A translated page (hiring trends, indexes r04) heads the bake from its
-    // English key, so the card's title must equal that key's value.
-    const trendsH1 = (JSON.parse(readFileSync(resolve(ROOT, "src/i18n/locales/en.json"), "utf8")) as { hiringTrends: { h1: string } }).hiringTrends.h1;
-    const headed = (title: string) =>
-      bake.includes(`<h1>${title}</h1>`) || bake.toLowerCase().includes(`title: "${title.toLowerCase()}`) ||
-      (title === trendsH1 && bake.includes('const h1 = wT("h1");'));
+    // Since indexes rounds 4-5 the index pages print their H1 from en.json by key.
+    const enLocale = JSON.parse(readFileSync(resolve(__dirname, "../i18n/locales/en.json"), "utf8")) as Record<string, { h1?: string }>;
+    const keyedH1 = (title: string) => Object.entries(enLocale).some(([ns, o]) => o && typeof o === "object" && o.h1 === title && (bake.includes(`<h1>\${esc(D.EN_LOCALE.${ns}.h1)}</h1>`) || (ns === "hiringTrends" && bake.includes("const TRENDS_COPY = D.EN_LOCALE.hiringTrends;") && bake.includes("<h1>${esc(TRENDS_COPY.h1)}</h1>"))));
+    const headed = (title: string) => bake.includes(`<h1>${title}</h1>`) || bake.toLowerCase().includes(`title: "${title.toLowerCase()}`) || keyedH1(title);
     for (const id of ["study-pay", "study-ghost", "study-entry", "study-trends", "study-ats"]) {
       const c = SHARE_CARDS.find((x) => x.id === id)!;
       expect(headed(c.title), `${id}: "${c.title}" is the page's own heading or title`).toBe(true);

@@ -12,6 +12,8 @@
 // bake prints for the same row (cross-runtime), the window read from
 // FRESH_FENCE_DAYS, in nine locales; the method one tap away; the audit line by
 // each system's own name.
+// The served English copy the caller hands the builder (indexes rounds 4-5).
+import { withTrendsCopy } from "../indexes-r04-0101/trends-copy";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -74,7 +76,7 @@ function bakeAnswer(payload: unknown): string | null {
   const b = BAKE.indexOf("// <<< DATA-PAGE FIGURE BUILDER END");
   // eslint-disable-next-line no-new-func
   const [fn] = new Function(`${BAKE.slice(a, b)}; return [dataPageFigures];`)();
-  return fn(payload).ghost.answer ?? null;
+  return fn(withTrendsCopy(payload)).ghost.answer ?? null;
 }
 
 beforeEach(() => rpc.mockReset());

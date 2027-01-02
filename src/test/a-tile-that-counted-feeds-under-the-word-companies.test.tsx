@@ -121,8 +121,11 @@ describe("1. the ghost index tile counts employers, and says so", () => {
     expect(GHOST).not.toMatch(/fmt\(stats\?\.total_companies\)/);
     expect(GHOST).toMatch(/fmt\(stats\?\.total_company_names\)/);
     expect(GHOST).not.toContain("companies, each from its own feed");
-    expect(GHOST).toMatch(/employers with an open posting/);
-    expect(GHOST, "boards merged by name — the rule get_size_segments shares").toMatch(/boards merged by name/);
+    // The caption is ghostIndex.tileEmployers since indexes round 5, printed under that number.
+    expect(GHOST).toMatch(/fmt\(stats\?\.total_company_names\)\}<\/div>\s*<div data-l="" [^>]*>\{t\("ghostIndex\.tileEmployers"\)\}/);
+    const cap = (JSON.parse(readFileSync(resolve(__dirname, "../i18n/locales/en.json"), "utf8")) as { ghostIndex: Record<string, string> }).ghostIndex.tileEmployers;
+    expect(cap).toMatch(/employers with an open posting/);
+    expect(cap, "boards merged by name — the rule get_size_segments shares").toMatch(/boards merged by name/);
   });
 });
 

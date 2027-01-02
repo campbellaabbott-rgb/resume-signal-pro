@@ -40,6 +40,8 @@
 // disagree on every record deeper than 90 days and on the row with no depth,
 // and pass on the rest; the crawler label passes throughout. Each run, and
 // each mutation that turned this file red, is recorded in the commit.
+// The served English copy the caller hands the builder (indexes rounds 4-5).
+import { withTrendsCopy } from "./indexes-r04-0101/trends-copy";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, waitFor, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -157,7 +159,7 @@ function crawlerSentences(d: Depth): string[] {
   expect(a, "the builder's start marker moved").toBeGreaterThan(-1);
   expect(b).toBeGreaterThan(a);
   const build = new Function(`${PRERENDER.slice(a, b)}; return dataPageFigures;`)() as (p: unknown) => { ghost: { html: string } };
-  const html = build({ stats: { computed_at: "2026-10-01T22:12:00+00:00", stale_parts: [], ghost_stats: record(d) }, transparency: null, freshness: null }).ghost.html;
+  const html = build(withTrendsCopy({ stats: { computed_at: "2026-10-01T22:12:00+00:00", stale_parts: [], ghost_stats: record(d) }, transparency: null, freshness: null })).ghost.html;
   return countSentences(new DOMParser().parseFromString(`<body>${html}</body>`, "text/html").body);
 }
 

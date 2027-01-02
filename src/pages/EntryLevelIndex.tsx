@@ -13,7 +13,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { GraduationCap, ShieldCheck, Briefcase, MapPin } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
 import ShareLink from "@/components/share/ShareLink";
@@ -35,6 +35,10 @@ import { EntryShareStudy } from "@/components/studies/EntryShareStudy";
 import { SERVING_SOURCE_LIST } from "@/config/ats-vendors";
 import { VERIFY_ON_VIEW_AFTER_HOURS } from "@/lib/seo/source-copy";
 import { FRESH_FENCE_DAYS } from "@/lib/hiring-trends-trust";
+// The reader's language for every number and date (indexes round 5), as /hiring-trends prints them.
+import { trendsIntlLocale, trendsNumber, trendsPercent } from "@/lib/trends-copy";
+import { utcMinute } from "@/lib/ghost-answer";
+import { trendsFieldLabel } from "@/pages/HiringTrends";
 
 /** A tile that has not been answered yet, drawn INSTEAD of "—" while the read
  *  is in flight, so loading cannot be mistaken for a missing figure (the
@@ -58,25 +62,18 @@ interface Leader {
 const rpc = (fn: string, args?: Record<string, unknown>) =>
   (supabase as unknown as { rpc: (f: string, a?: Record<string, unknown>) => Promise<{ data: unknown }> }).rpc(fn, args);
 
-// en-US, as the bake prints this English page and as its own as-of line does
-// (S14X-255): with no locale a count followed the browser instead.
-const fmt = (n: number | null | undefined) => (typeof n === "number" ? n.toLocaleString("en-US") : "—");
-
-// Human labels for category slugs on an English-only SEO page — mirrors
-// jobsPage.categories in en.json (this page doesn't load i18n).
-const CAT_LABELS: Record<string, string> = {
-  engineering: "Engineering & IT", data_ai: "Data & AI", design: "Design", product: "Product",
-  marketing: "Marketing & Comms", sales: "Sales & Partnerships", customer: "Customer Service & Support",
-  finance: "Finance & Accounting", legal: "Legal & Compliance", people_hr: "HR & Recruiting",
-  operations: "Operations & Logistics", healthcare: "Healthcare & Clinical", science: "Science & Research",
-  education: "Education", hospitality_retail: "Hospitality & Retail", security: "Security & Cybersecurity",
-  admin: "Administrative", other: "Other",
-};
+// THE PAGE READS IN THE READER'S LANGUAGE (indexes round 5, 2027-01-01; owner
+// 01-01, "Yes translate now"). Every sentence is an entryLevelIndex.* key in
+// all nine locales, numbers and percentages follow the reader's locale, and
+// the stamp is the UTC minute the bake prints. Field names are the board's own
+// jobsPage.categories (the hand-typed English map is gone). The bake's
+// /entry-level-index builder prints the same keys in the same order;
+// src/test/indexes-r05-0101 holds the two to one text in every locale.
 
 /** The cache parts this page reads, and how a stale one is named to a reader. */
-const ENTRY_PARTS: Record<string, string> = {
-  entry_stats: "the early-career totals",
-  entry_companies: "the board ranking",
+export const ENTRY_PARTS: Record<string, string> = {
+  entry_stats: "entryLevelIndex.partStats",
+  entry_companies: "entryLevelIndex.partCompanies",
 };
 
 /** Where the figures on the page came from: the hourly cache (with its stamp
@@ -85,7 +82,9 @@ const ENTRY_PARTS: Record<string, string> = {
 type Basis = { kind: "cache"; at: string | null; stale: string[] } | { kind: "live" };
 
 export default function EntryLevelIndex() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const loc = trendsIntlLocale(i18n.language);
+  const fmt = (n: number | null | undefined) => trendsNumber(n, loc);
   // SEO-010: an employer link goes to its written company page, or to the
   // live board filtered to the board when the bake wrote none.
   const companyHref = useCompanyBoardHref();
@@ -137,12 +136,14 @@ export default function EntryLevelIndex() {
   const topCategories = stats?.by_category
     ? Object.entries(stats.by_category).sort((a, b) => b[1] - a[1]).slice(0, 8)
     : [];
+  const when = basis?.kind === "cache" ? utcMinute(basis.at) : null;
+  const staleWords = basis?.kind === "cache" ? basis.stale.map((k) => t(ENTRY_PARTS[k])) : [];
 
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="The Entry-Level Index: Who's Hiring Entry-Level Right Now"
-        description={`A live ranking of companies with real entry-level openings — junior, graduate, and early-career roles counted from companies' official job boards, refreshed all day: ${t("boardSource.tailNoOld")}.`}
+        title={t("entryLevelIndex.seoTitle")}
+        description={t("entryLevelIndex.seoDescription", { tail: t("boardSource.tailNoOld") })}
         path="/entry-level-index"
         preferBakedHead
       />
@@ -153,16 +154,12 @@ export default function EntryLevelIndex() {
       <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 pt-24 pb-10 focus:outline-none">
         <div className="flex items-center gap-2 mb-2">
           <GraduationCap className="w-6 h-6 text-primary" />
-          <h1 className="text-3xl md:text-4xl font-bold">The Entry-Level Index</h1>
+          <h1 className="text-3xl md:text-4xl font-bold">{t("entryLevelIndex.h1")}</h1>
         </div>
         {/* The site's share control (get found round 30): the page's canonical with the study edition's anchor. */}
         <ShareLink className="mb-3" hash={entryShareAnchor(ENTRY_SHARE_LATEST)} />
-        <p className="text-muted-foreground mb-1">
-          "Entry-level, 5 years' experience required" is a running joke for a reason. This page counts the real thing:
-          openings whose own titles and requirements say early-career — internships, junior, graduate, and 0–2 year roles —
-          and ranks each job board by the share of its open roles that are early-career, not by who posts the most.
-        </p>
-        <p className="text-xs text-muted-foreground mb-8">
+        <p data-entry-intro="" className="text-muted-foreground mb-1">{t("entryLevelIndex.intro")}</p>
+        <p data-entry-counted="" className="text-xs text-muted-foreground mb-8">
           {/* THIS LINE HAS NOW DRIFTED TWICE, IN BOTH DIRECTIONS. It first named
               10 systems while the board served 15 — omitting Workday, which
               alone was 52.1% of postings (303,098 of 581,576 on 2026-07-27), so
@@ -173,61 +170,61 @@ export default function EntryLevelIndex() {
               the same defect, which is that this sentence held its own copy of
               a list. It interpolates now, and what it interpolates is the
               serving set, so neither direction can come back. */}
-          Counted from employers' <b>official</b> job boards ({SERVING_SOURCE_LIST}) — {t("boardSource.tailNoOld")}.
+          <Trans i18nKey="entryLevelIndex.counted" values={{ sources: SERVING_SOURCE_LIST, tail: t("boardSource.tailNoOld") }} components={{ b: <b /> }} />
         </p>
-        {basis?.kind === "cache" && basis.at && (
-          <p className="text-xs text-muted-foreground -mt-6 mb-8" data-basis="cache">
-            Counted {new Date(basis.at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}, refreshed hourly.
-            {basis.stale.length > 0 && (
-              <> The last refresh could not recompute {basis.stale.map((k) => ENTRY_PARTS[k]).join(" or ")}, so {basis.stale.length > 1 ? "those are" : "that is"} from an earlier hour.</>
-            )}
+        {basis?.kind === "cache" && when && (
+          <p className="text-xs text-muted-foreground -mt-6 mb-8" data-basis="cache" data-entry-basis="">
+            {staleWords.length === 0
+              ? t("entryLevelIndex.countedAt", { when })
+              : t(staleWords.length > 1 ? "entryLevelIndex.countedAtStaleMany" : "entryLevelIndex.countedAtStaleOne", {
+                  when,
+                  parts: staleWords.length > 1 ? t("entryLevelIndex.partsOr", { a: staleWords[0], b: staleWords[1] }) : staleWords[0],
+                })}
           </p>
         )}
         {basis?.kind === "live" && (
-          <p className="text-xs text-muted-foreground -mt-6 mb-8" data-basis="live">Counted when this page loaded.</p>
+          <p className="text-xs text-muted-foreground -mt-6 mb-8" data-basis="live">{t("entryLevelIndex.countedLive")}</p>
         )}
 
         {/* Headline stats: a skeleton while the read is in flight, a sentence
             when it failed, the figures when they arrived (indexes round 1). */}
         {status === "unavailable" && (
           <p data-entry-unavailable className="rounded-xl border border-border bg-muted/20 p-4 mb-8 text-sm text-muted-foreground">
-            We could not read the early-career counts just now. We would rather say so than print a figure we have not
-            counted. Reload the page to try again, or{" "}
-            <Link to="/jobs?experience=entry" className="text-primary hover:underline">browse the entry-level openings</Link> on the live board.
+            <Trans i18nKey="entryLevelIndex.unavailable" components={{ browse: <Link to="/jobs?experience=entry" className="text-primary hover:underline" /> }} />
           </p>
         )}
         {status !== "unavailable" && (
-        <div data-entry-tiles aria-busy={status === "loading"} className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+        <div data-entry-tiles="" aria-busy={status === "loading"} className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="text-2xl font-bold text-foreground">{status === "loading" ? <Skel /> : fmt(stats?.total_entry)}</div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">{t("entryLevelIndex.totalCaption", "live entry-level openings right now")}</div>
+            <div data-v="" className="text-2xl font-bold text-foreground">{status === "loading" ? <Skel /> : fmt(stats?.total_entry)}</div>
+            <div data-l="" className="text-[11px] text-muted-foreground mt-0.5">{t("entryLevelIndex.totalCaption")}</div>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="text-2xl font-bold text-foreground">{status === "loading" ? <Skel /> : fmt(stats?.companies_with_entry)}</div>
+            <div data-v="" className="text-2xl font-bold text-foreground">{status === "loading" ? <Skel /> : fmt(stats?.companies_with_entry)}</div>
             {/* FEEDS, NOT COMPANIES. get_entry_level_stats returns
                 count(DISTINCT company_token) — one per feed token — and one
                 employer runs several (PwC ships five Workday sub-sites). The
                 Ghost Job Index published the same shape of figure under the
                 same wrong noun until a guard caught it there; the caption says
                 what the number is. */}
-            <div className="text-[11px] text-muted-foreground mt-0.5">company job boards carrying at least one — feed tokens, so an employer with several sub-boards counts once per board</div>
+            <div data-l="" className="text-[11px] text-muted-foreground mt-0.5">{t("entryLevelIndex.tileBoards")}</div>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="text-2xl font-bold text-foreground">{status === "loading" ? <Skel /> : fmt(stats?.remote_entry)}</div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">of them are remote</div>
+            <div data-v="" className="text-2xl font-bold text-foreground">{status === "loading" ? <Skel /> : fmt(stats?.remote_entry)}</div>
+            <div data-l="" className="text-[11px] text-muted-foreground mt-0.5">{t("entryLevelIndex.tileRemote")}</div>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="text-2xl font-bold text-foreground">
-              {status === "loading" ? <Skel /> : stats && stats.total_open > 0 ? `${Math.round((100 * stats.total_entry) / stats.total_open)}%` : "—"}
+            <div data-v="" className="text-2xl font-bold text-foreground">
+              {status === "loading" ? <Skel /> : stats && stats.total_open > 0 ? trendsPercent(Math.round((100 * stats.total_entry) / stats.total_open), loc) : "—"}
             </div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">share of all openings on this board</div>
+            <div data-l="" className="text-[11px] text-muted-foreground mt-0.5">{t("entryLevelIndex.tileShare")}</div>
           </div>
         </div>
         )}
 
         {/* Leaderboard */}
         {leaders.length > 0 && (
-          <div className="mb-8">
+          <div className="mb-8" data-entry-leaders="">
             <h2 className="text-lg font-semibold flex items-center gap-2 mb-3">
               {/* The list is ranked by SHARE (S13-090), so the heading names
                   the share it is ranked on, and promises no one their odds
@@ -239,14 +236,15 @@ export default function EntryLevelIndex() {
                 <Link
                   key={c.company_token}
                   to={companyHref(c.company_token, "experience=entry")}
+                  data-entry-row=""
                   className={`flex items-center gap-3 px-4 py-2.5 hover:bg-muted/40 transition-colors ${i > 0 ? "border-t border-border/60" : ""}`}
                 >
                   <span className="text-xs text-muted-foreground w-5 shrink-0">{i + 1}</span>
-                  <span className="flex-1 text-sm font-medium text-foreground truncate">{employerName(c.company_token, c.company)}</span>
-                  <span className="text-[11px] text-success font-semibold shrink-0">
-                    {c.open_roles > 0 ? `${Math.round((100 * c.entry_roles) / c.open_roles)}% early-career` : "—"}
+                  <span data-c="" className="flex-1 text-sm font-medium text-foreground truncate">{employerName(c.company_token, c.company)}</span>
+                  <span data-c="" className="text-[11px] text-success font-semibold shrink-0">
+                    {c.open_roles > 0 ? t("entryLevelIndex.rowShare", { pct: trendsPercent(Math.round((100 * c.entry_roles) / c.open_roles), loc) }) : "—"}
                   </span>
-                  <span className="text-[11px] text-muted-foreground shrink-0 w-28 text-right">{fmt(c.entry_roles)} of {fmt(c.open_roles)} open</span>
+                  <span data-c="" className="text-[11px] text-muted-foreground shrink-0 w-28 text-right">{t("entryLevelIndex.rowCount", { entry: fmt(c.entry_roles), open: fmt(c.open_roles) })}</span>
                 </Link>
               ))}
             </div>
@@ -261,24 +259,20 @@ export default function EntryLevelIndex() {
                 219 above 106 above 139 under a sentence promising descending
                 counts. The share is now printed in the row as well: ranking on
                 one number while showing another is the defect, not the wording. */}
-            <p className="text-[11px] text-muted-foreground mt-2">
-              Ranked by the share of a board's open roles that are early-career — not by who posts the most, which only ranks the
-              largest boards — with the raw count as the tie-break. Listed with at least 10 early-career openings and at least 50
-              open roles. One row per job board, so an employer running several counts once per board. Every link goes to that
-              board's live roles here.
-            </p>
+            <p data-entry-leaders-caption="" className="text-[11px] text-muted-foreground mt-2">{t("entryLevelIndex.leadersCaption", { minEntry: 10, minOpen: 50 })}</p>
           </div>
         )}
 
         {/* Where the entry-level jobs are */}
         {topCategories.length > 0 && (
-          <div className="mb-8">
+          <div className="mb-8" data-entry-fields="">
             <h2 className="text-lg font-semibold flex items-center gap-2 mb-3">
-              <MapPin className="w-4 h-4 text-primary" /> Where the entry-level jobs are
+              <MapPin className="w-4 h-4 text-primary" /> {t("entryLevelIndex.fieldsTitle")}
             </h2>
             <div className="rounded-2xl border border-border bg-card p-4">
               <HBarList
-                items={topCategories.map(([cat, n]) => ({ key: cat, label: CAT_LABELS[cat] ?? cat, value: n }))}
+                items={topCategories.map(([cat, n]) => ({ key: cat, label: trendsFieldLabel(t, cat), value: n }))}
+                locale={loc}
                 renderLabel={(it) => (
                   <Link
                     to={isBoardCategory(it.key) ? `/jobs?category=${it.key}&experience=entry` : `/jobs?experience=entry`}
@@ -294,39 +288,36 @@ export default function EntryLevelIndex() {
 
         {/* Methodology */}
         <div className="rounded-2xl border border-border bg-muted/30 p-5">
-          <h2 className="text-sm font-semibold mb-2 flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-success" /> How we count it
+          <h2 data-entry-method-title="" className="text-sm font-semibold mb-2 flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-success" /> {t("entryLevelIndex.methodTitle")}
           </h2>
-          <ul className="text-[13px] text-muted-foreground space-y-1.5">
-            <li>· A role counts as entry-level when its own title or stated requirements say so — internship, junior, graduate, or ≤2 years' experience. We classify from the posting's text; we never guess from the salary or the team.</li>
+          <ul data-entry-method="" className="text-[13px] text-muted-foreground space-y-1.5">
+            <li>· {t("entryLevelIndex.method1")}</li>
             {/* WAS "is dropped after 30 days, and is re-checked live when you
                 click Apply": the rule drops a DATED posting past 30 days, and
                 the board re-asks the employer when a posting is OPENED and our
                 last read is older than VERIFY_ON_VIEW_AFTER_HOURS, where the
                 system allows it -- the Ghost Job Index's own sentence. */}
-            <li>· Every posting comes straight from the company's official applicant-tracking feed. A posting whose company-stated date passes {FRESH_FENCE_DAYS} days leaves the board; one with no stated date is kept and shows no age rather than a guessed one.</li>
-            {/* English, as every line around it is: this page's body is not translated. */}
-            <li>· {t("ghostIndex.methodRecheck", { hours: VERIFY_ON_VIEW_AFTER_HOURS, lng: "en" })}</li>
-            <li>· Numbers on this page are counted from the board once an hour — the same postings you can browse and apply to — and the time of the last count is printed at the top.</li>
+            <li>· {t("entryLevelIndex.method2", { days: FRESH_FENCE_DAYS })}</li>
+            {/* The Ghost Job Index's own sentence, in the reader's language now (indexes round 5). */}
+            <li>· {t("ghostIndex.methodRecheck", { hours: VERIFY_ON_VIEW_AFTER_HOURS })}</li>
+            <li>· {t("entryLevelIndex.method4")}</li>
           </ul>
-          <div className="mt-4 flex flex-wrap gap-4">
+          <div data-entry-links="" className="mt-4 flex flex-wrap gap-4">
             <Link to="/jobs?experience=entry" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-              Browse all entry-level openings →
+              {t("entryLevelIndex.linkBoard")}
             </Link>
             <Link to="/hiring-trends" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
-              Weekly hiring trends
+              {t("entryLevelIndex.linkTrends")}
             </Link>
             <Link to="/ghost-job-index" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
-              The Ghost Job Index
+              {t("entryLevelIndex.linkGhost")}
             </Link>
           </div>
         </div>
         <HowWeMeasure
-          items={[
-            { term: "Entry-level classification", method: "Detected from each posting's own title and description (explicit level markers and stated year requirements). Postings that can't be placed are labeled 'unspecified' and never counted as entry-level." },
-            { term: "Daily label audit", method: "Every day we sample postings and cross-check the entry label against the posting's own text — an 'entry' posting whose description demands 3+ years is a contradiction: it's demoted on the spot and the rate is tracked, so this page's counts can't quietly drift." },
-            { term: "Counts", method: "Exact counts from the posting table, recounted every hour — the same rows the job board serves, under the same 30-day freshness cap. The hour of the last count is printed at the top of the page, and a figure the last refresh could not recompute is named there." },
-          ]}
+          summary={t("entryLevelIndex.howSummary")}
+          items={ENTRY_HOW_KEYS.map(([term, method]) => ({ term: t(term), method: t(method) }))}
         />
         <EntryShareStudy />
       </main>
@@ -334,3 +325,10 @@ export default function EntryLevelIndex() {
     </div>
   );
 }
+
+/** "How we measure", as term and method keys, in the order the bake prints them. */
+export const ENTRY_HOW_KEYS = [
+  ["entryLevelIndex.howClassTerm", "entryLevelIndex.howClassMethod"],
+  ["entryLevelIndex.howAuditTerm", "entryLevelIndex.howAuditMethod"],
+  ["entryLevelIndex.howCountsTerm", "entryLevelIndex.howCountsMethod"],
+] as const;
