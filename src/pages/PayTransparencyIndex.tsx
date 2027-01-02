@@ -24,6 +24,7 @@ import { Link } from "react-router-dom";
 import { BadgeDollarSign, Scale, MapPin } from "lucide-react";
 import { SEO } from "@/components/seo/SEO";
 import ShareLink from "@/components/share/ShareLink";
+import { FigureLink } from "@/components/FigureLink";
 import { PAY_STUDY_LATEST, payStudyAnchor } from "@/lib/studies/pay-transparency-study";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -121,10 +122,21 @@ export default function PayTransparencyIndex() {
             <p className="text-lg text-muted-foreground mb-6 max-w-3xl">
               Counted from job postings' own text and the employers' ATS fields — never estimated, never modeled.
               {pay?.overall && (
-                <> <strong className="text-foreground">{pay.overall.pay_pct}%</strong> of the{" "}
-                <strong className="text-foreground">{fmt(pay.overall.total)}</strong> postings we have catalogued state pay.</>
+                <> <span id="states-pay" data-figure=""><strong className="text-foreground">{pay.overall.pay_pct}%</strong> of the{" "}
+                <strong className="text-foreground">{fmt(pay.overall.total)}</strong> postings we have catalogued state pay.</span></>
+              )}
+              {/* The second headline figure, in the words the baked page prints beside it (SEO + GEO round 55):
+                  a permalink to #states-work-mode must land on a figure in the browser too. */}
+              {typeof cov?.overall?.mode_pct === "number" && (
+                <> <span id="states-work-mode" data-figure=""><strong className="text-foreground">{cov.overall.mode_pct}%</strong> state a definitive work mode — remote, hybrid or on-site — and a posting that states nothing carries no tag rather than a guess.</span></>
               )}
             </p>
+            {(pay?.overall || typeof cov?.overall?.mode_pct === "number") && (
+              <p data-figure-links="" className="-mt-4 mb-6 flex flex-wrap gap-x-3">
+                {pay?.overall && <FigureLink id="states-pay" />}
+                {typeof cov?.overall?.mode_pct === "number" && <FigureLink id="states-work-mode" />}
+              </p>
+            )}
             {/* WAS "Right now". These numbers come from a cron job that runs at
                 :37 past the hour, so "right now" was wrong by up to an hour on
                 every visit, and by however long a stalled refresh lasted — the
