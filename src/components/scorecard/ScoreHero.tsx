@@ -1,16 +1,10 @@
 import { useEffect, useState } from "react";
 import { 
-  Sparkles, RefreshCw, Loader2, Zap, HelpCircle, X,
-  Briefcase, TrendingUp, AlertTriangle, CheckCircle2, FileCheck, Target, Award
+  Sparkles, RefreshCw, Loader2, Zap, Briefcase, TrendingUp, AlertTriangle, CheckCircle2, FileCheck, Target, Award
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { postTrackEvent } from "@/lib/track-transport";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { bandTone, scoreBand, scoreTone } from "@/lib/score-bands";
 import { scanIndustryLabel } from "@/config/scan-industries";
 

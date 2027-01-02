@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import { useState, useRef } from "react";
 import { Download, Linkedin, Check, Loader2, ImageIcon, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { postTrackEvent } from "@/lib/track-transport";
 import { TRADING_NAME } from "@/config/seller";

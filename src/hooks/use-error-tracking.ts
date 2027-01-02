@@ -112,28 +112,3 @@ export function useErrorTracking() {
     trackClientError,
   };
 }
-
-// Standalone function for use outside React components
-export async function logError(
-  errorType: string,
-  errorCode: string,
-  errorMessage?: string,
-  context?: ErrorContext,
-  httpStatus?: number,
-  functionName?: string
-) {
-  const visitorId = getVisitorId();
-  
-  try {
-    await supabase.rpc('log_error_telemetry', {
-      p_error_type: errorType,
-      p_error_code: errorCode,
-      p_error_message: errorMessage || null,
-      p_context: context ? { ...context, visitor_id: visitorId } : { visitor_id: visitorId },
-      p_http_status: httpStatus || null,
-      p_function_name: functionName || null
-    });
-  } catch (e) {
-    console.error('[ErrorTracking] Failed to log error:', e);
-  }
-}

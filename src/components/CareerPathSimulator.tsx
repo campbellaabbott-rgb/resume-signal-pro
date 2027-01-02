@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, Loader2, ChevronRight, DollarSign, AlertTriangle, Zap, Download, ListChecks } from "lucide-react";
+import { TrendingUp, Loader2, DollarSign, Zap, Download, ListChecks } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";

@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useRef } from 'react';
 import { postTrackEvent } from '@/lib/track-transport';
 import { analyticsSessionGet, analyticsSessionSet } from '@/lib/analytics-session-store';
 import { browserOf, classifySource, osOf, type SourceClass } from '@/lib/visit';
@@ -291,52 +290,5 @@ export const initCohortTracking = () => {
   });
 };
 
-// React hook for cohort tracking
-export function useCohortTracking() {
-  const hasInitialized = useRef(false);
-  
-  useEffect(() => {
-    if (!hasInitialized.current) {
-      initCohortTracking();
-      hasInitialized.current = true;
-    }
-  }, []);
-
-  // Get current cohort data
-  const getCohortData = useCallback((): CohortData => {
-    return getStoredCohortData() || buildCohortData();
-  }, []);
-
-  // Track funnel stage with cohort context
-  const trackCohortStage = useCallback((
-    stage: string,
-    metadata?: Record<string, unknown>
-  ) => {
-    trackCohortEvent(stage, metadata);
-  }, []);
-
-  // Get cohort segment string for analytics
-  const getCohortSegment = useCallback((): string => {
-    const cohort = getCohortData();
-    return `${cohort.trafficSource}_${cohort.deviceType}_${cohort.isReturningUser ? 'returning' : 'new'}`;
-  }, [getCohortData]);
-
-  // Track conversion with cohort context
-  const trackCohortConversion = useCallback((
-    productId: string,
-    value: number
-  ) => {
-    trackCohortEvent('conversion', { productId, value });
-  }, []);
-
-  return {
-    getCohortData,
-    trackCohortStage,
-    getCohortSegment,
-    trackCohortConversion,
-  };
-}
-
 // Standalone functions for use outside React
 export const getCohortData = () => getStoredCohortData() || buildCohortData();
-export const trackCohort = trackCohortEvent;

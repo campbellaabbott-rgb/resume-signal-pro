@@ -68,7 +68,6 @@ const COUNT_NEUTRAL: Record<string, string> = {
   "jobsPage.seeAllOpenings": "rendered only when postingCount - 1 exceeds the siblings listed, so at least 2",
   "methodologyPage.atsCount": "the count is the named scan systems, a constant of many",
   "methodologyPage.atsPlatformsSubtitle": "the count is the named scan systems, a constant of many",
-  "streamingContent.characters": "StreamingContentDisplay is imported by nothing",
   "writingTools.lettersStillOwed": "label form: 'Cover letters still to write: N.'",
   "freeScanPage.refusal.pasteShort": "'this has N' after the unit is named on the minimum: the count carries no noun of its own",
   "freeScanPage.refusal.tooShortBody": "'this has N' after the unit is named on the minimum: the count carries no noun of its own",

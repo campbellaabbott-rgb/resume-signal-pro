@@ -15,7 +15,6 @@ import {
   Trash2,
   Mail,
   Monitor,
-  AlertTriangle,
   RefreshCw,
   Link2
 } from "lucide-react";
@@ -24,7 +23,6 @@ import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/seo/SEO";
 import { AnalysisResults, type AnalysisData } from "@/components/AnalysisResults";
 import { ResumeRecovery } from "@/components/ResumeRecovery";
-import { SmartProductRecommendations } from "@/components/SmartProductRecommendations";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,

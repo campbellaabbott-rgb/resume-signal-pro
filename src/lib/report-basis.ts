@@ -19,9 +19,6 @@
  * without one.
  */
 
-export const FIX_POINTS_BASIS =
-  "Points are a rough guide (the AI's estimate per fix, or fixed points per kind of fix), not a forecast of your next scan.";
-
 /**
  * The fix plan prints minutes beside the points, and they are set the same
  * way: the AI's time estimate per quick win, or fixed minutes per kind of fix

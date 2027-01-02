@@ -31,8 +31,3 @@ export function searchContextFor(jobId: string): { sid: string; pos: number } | 
 export function lastSearch(): { sid: string; q: string } | null {
   return last;
 }
-
-export function __resetSearchContextForTests(): void {
-  byJob.clear();
-  last = null;
-}

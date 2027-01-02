@@ -37,8 +37,6 @@ import { isCollidedToken } from "@/lib/board-collisions";
 import { isTimeout, withTimeout } from "@/lib/account-reads";
 import { readSavedSearches } from "@/lib/saved-searches-read";
 
-/** The most saved searches an account holds (owner_row_cap): the read takes them all. */
-export const FOLLOW_READ_CAP = 100;
 /** Companies the card reads board counts for (two counted board reads each). */
 export const FOLLOW_CARD_MAX = 8;
 /** The fit a followed employer's new posting must reach to be mailed when a résumé is on file ("possible fit" and up). */

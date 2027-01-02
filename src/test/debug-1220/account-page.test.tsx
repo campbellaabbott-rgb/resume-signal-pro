@@ -106,7 +106,6 @@ vi.mock("@/components/account/PendingQuestionsPanel", () => ({ PendingQuestionsP
 vi.mock("@/components/account/ApplyQueuePanel", () => ({ ApplyQueuePanel: () => null }));
 vi.mock("@/components/account/AccountNav", () => ({ AccountNav: () => null, SettingsJumps: () => null }));
 vi.mock("@/components/account/GapReport", () => ({ GapReport: () => null }));
-vi.mock("@/components/account/AgentBridgeCard", () => ({ AgentBridgeCard: () => null }));
 vi.mock("@/components/account/AgentStatusBand", () => ({ AgentStatusBand: () => null }));
 vi.mock("@/components/account/NotificationsPanel", () => ({ NotificationsPanel: () => null }));
 vi.mock("@/components/account/CreditsAndPurchases", () => ({ CreditsAndPurchases: () => null }));

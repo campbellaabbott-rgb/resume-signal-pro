@@ -9,14 +9,12 @@
  * and "DVDCI/CD".
  */
 import { describe, expect, it } from "vitest";
-import { autoFixContent as clientFix } from "@/lib/content-autofix";
 import { autoFixContent as serverFix } from "../../supabase/functions/generate-premium-package/auto-fix";
 
 const SOURCE = "Sold to Fortune 500 accounts. Built DVD/CD authoring tools.";
 
 describe.each([
   ["server", (c: string, o: string) => serverFix(c, o).fixed],
-  ["browser", (c: string, o: string) => clientFix(c, o).fixed],
 ])("the %s auto-fix", (_name, fix) => {
   it("leaves the word fortune and the Fortune Global 500 alone", () => {
     const draft = "I had the good fortune to lead sales into Fortune Global 500 accounts.";

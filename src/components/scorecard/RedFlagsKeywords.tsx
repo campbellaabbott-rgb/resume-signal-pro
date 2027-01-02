@@ -1,11 +1,10 @@
 import { useState } from "react";
 import {
-  AlertTriangle, Lock, Target, Zap, ChevronDown, ChevronUp,
+  AlertTriangle, Lock, Zap, ChevronDown, ChevronUp,
   ShieldAlert, AlertCircle, Info
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
 import { scanIndustryLabel } from "@/config/scan-industries";
 
 // --- Types ---

@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { adminRpc } from '@/lib/admin-auth';
 import { useVisibleInterval } from '@/hooks/use-visible-interval';
-import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
 import { Target, AlertTriangle, CheckCircle, TrendingUp } from 'lucide-react';
 
 interface IndustryDetectionStats {

@@ -17,7 +17,7 @@
  * out of the clear), and runs the clear.
  */
 import { beforeEach, describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { codeOf } from "./helpers/strip-comments";
 import { LOCAL_RESUME_COPY_KEYS, LOCAL_RESUME_COPY_PREFIXES, clearLocalResumeCopies } from "@/lib/local-resume-copies";
@@ -47,7 +47,11 @@ describe("every listed key is the key its writer uses", () => {
     const scan = /const CLIENT_CACHE_KEY_PREFIX = '([^']+)'/.exec(code("src/hooks/use-streaming-scan.ts"));
     expect(scan, "the report cache's key prefix moved -- point this guard at it").toBeTruthy();
     expect(scan![1].startsWith(LOCAL_RESUME_COPY_PREFIXES.scanReport)).toBe(true);
-    expect(code("src/components/AISummary.tsx")).toContain("`" + LOCAL_RESUME_COPY_PREFIXES.aiSummary + "${resumeHash}");
+    // AISummary.tsx, the summaries' writer, was deleted 2026-12-30 (dead code round 2:
+    // nothing imported it). Copies it wrote before can still sit in a browser, so the
+    // prefix stays listed and cleared (clearLocalResumeCopies below removes one).
+    expect(existsSync(resolve(ROOT, "src/components/AISummary.tsx"))).toBe(false);
+    expect(LOCAL_RESUME_COPY_PREFIXES.aiSummary).toBe("ai_summary_");
   });
 });
 

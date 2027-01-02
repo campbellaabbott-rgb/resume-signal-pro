@@ -8,10 +8,9 @@ import { useConversionTracking } from "@/hooks/use-conversion-tracking";
 import { useABTest } from "@/hooks/use-ab-test";
 import { 
   Sparkles, ArrowRight, CheckCircle2, Target, Zap, Lock, Loader2, ListChecks, Award,
-  FileCheck, FileText, AlertTriangle, Type, User, LayoutList, Phone, 
-  Trophy, Hash, Pencil, XCircle, CheckCircle, HelpCircle, Briefcase, Download, Apple, X,
-  TrendingUp, RefreshCw, Share2, Star, MessageSquare, Lightbulb, Copy, Rocket,
-  BarChart3, Shield, Search, Settings2, FileEdit, Send
+  FileCheck, FileText, AlertTriangle, User, LayoutList, Trophy, XCircle, CheckCircle, HelpCircle, Briefcase, Download, X,
+  TrendingUp, RefreshCw, Share2, Star, MessageSquare, Lightbulb, Rocket,
+  BarChart3, Search, Settings2, FileEdit
 } from "lucide-react";
 import { ScanOutcomeAsk } from "./ScanOutcomeAsk";
 import { SaveResumeVersion } from "./SaveResumeVersion";
@@ -22,7 +21,6 @@ import { JobKeywordMatcher } from "./JobKeywordMatcher";
 import { ATSParseSimulator } from "./ATSParseSimulator";
 import { IndustryKeywordSuggestions } from "./IndustryKeywordSuggestions";
 import { RoleKeywordSuggestions } from "./RoleKeywordSuggestions";
-import { analyzeKeywordPresence } from "@/config/industry-keywords";
 import { PurchaseTerms } from "./PurchaseTerms";
 import { fullAnalysisOnSale } from "@/lib/purchases-open";
 import { scannerReturnPath } from "@/lib/scanner-address";

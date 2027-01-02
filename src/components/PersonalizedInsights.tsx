@@ -10,23 +10,14 @@ import {
   Sparkles,
   BookOpen,
   XCircle,
-  ArrowRight,
-  BarChart3,
-  Globe,
-  FileText,
-  Camera,
-  Info
+  ArrowRight
 } from "lucide-react";
 import { 
   getIndustryAdvice, 
   getExperienceAdvice, 
   getPersonalizedPriorities,
   getGeographicAdvice,
-  getRoleAdvice,
-  type IndustryConfig,
-  type ExperienceLevelConfig,
-  type GeographicConfig,
-  type RoleConfig
+  getRoleAdvice
 } from "@/config/personalization";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";

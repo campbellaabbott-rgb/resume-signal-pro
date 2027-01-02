@@ -10,7 +10,6 @@
  * broke, and on the corrections that were worth keeping.
  */
 import { describe, expect, it } from "vitest";
-import { autoFixContent as clientFix } from "@/lib/content-autofix";
 import { autoFixContent as serverFix, validateContent } from "../../supabase/functions/generate-premium-package/auto-fix";
 
 const SOURCE = `Jane Smith | jsmith1987@gmail.com | linkedin.com/in/janesmith1990 | github.com/jsmith2020
@@ -26,7 +25,6 @@ SKILLS: Git, Docker, JavaScript, PowerPoint, SQL
 
 const FIXERS: Array<[string, (c: string, o?: string) => { fixed: string }]> = [
   ["server", (c, o) => serverFix(c, o ?? "")],
-  ["browser", (c, o) => clientFix(c, o)],
 ];
 
 describe.each(FIXERS)("the %s auto-fix", (_name, fix) => {
@@ -52,18 +50,8 @@ describe.each(FIXERS)("the %s auto-fix", (_name, fix) => {
   });
 });
 
-describe("the browser copy's own rules", () => {
-  it("no longer splits camel-case words into sentences", () => {
-    const out = clientFix("Built dashboards in PowerPoint and JavaScript; shipped on GitHub; posted on LinkedIn.").fixed;
-    expect(out).toBe("Built dashboards in PowerPoint and JavaScript; shipped on GitHub; posted on LinkedIn.");
-  });
-
-  it("restores a truncated year only where a year belongs", () => {
-    const src = "Acme Corp, Jan 2019 - Present. Grew the team to 201 people.";
-    expect(clientFix("Acme Corp, Jan 201 - Present", src).fixed).toBe("Acme Corp, Jan 2019 - Present");
-    expect(clientFix("Grew the team to 201 people.", src).fixed).toBe("Grew the team to 201 people.");
-  });
-});
+// The browser copy (src/lib/content-autofix.ts) had no importer but these tests and
+// was deleted 2026-12-30 (dead code round 2); the server's auto-fix is the one that runs.
 
 describe("the server's issue report", () => {
   it("does not flag an address with digits, or a correct 'Git', as corruption", () => {

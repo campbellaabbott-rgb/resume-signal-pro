@@ -175,7 +175,7 @@ describe("a link to a section opens the view that holds it", () => {
 
   it("every #section the app, its mails and the board send people to is known", () => {
     const files = ["src/pages/Jobs.tsx", "src/pages/Account.tsx", "supabase/functions/send-agent-digest/index.ts",
-      "src/components/account/InterviewsHub.tsx", "src/components/account/JobsForYouCard.tsx", "src/components/account/AgentBridgeCard.tsx", "src/components/account/AccountNav.tsx"];
+      "src/components/account/InterviewsHub.tsx", "src/components/account/JobsForYouCard.tsx", "src/components/account/AccountNav.tsx"];
     const ids = files.flatMap((f) => {
       const src = read(f);
       const own = f.includes("/account/") || f.endsWith("Account.tsx");

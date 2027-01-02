@@ -46,8 +46,6 @@ vi.mock("@/components/ProductPreview", () => ({ ProductPreview: () => null }));
 vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("no network in this test"); }));
 
 import { ProductSelectionModal } from "@/components/ProductSelectionModal";
-import { ScanPackPurchase } from "@/components/ScanPackPurchase";
-import { MiniPricingCards } from "@/components/MiniPricingCards";
 import { FREE_REPORT_SIGNUP_NEXT, FreeReportSignupNudge } from "@/components/FreeReportSignupNudge";
 import { PurchaseTerms } from "@/components/PurchaseTerms";
 import { HIDDEN_PRODUCT_IDS, PRODUCTS } from "@/config/products";
@@ -67,20 +65,9 @@ describe("the components that list products by hand offer only what is still sol
     for (const id of HIDDEN_PRODUCT_IDS) expect(text, `${id} is offered`).not.toContain(PRODUCTS[id].name);
   });
 
-  it("the scan-pack dialog says packs are no longer sold and offers no purchase", () => {
-    inRouter(<ScanPackPurchase open onOpenChange={() => {}} />);
-    expect(document.querySelector("[data-scan-packs-retired]")).not.toBeNull();
-    expect(screen.getByText("Scan packs are no longer sold")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /buy/i })).toBeNull();
-    expect(screen.queryByRole("textbox")).toBeNull();
-  });
-
-  // The $5 add-ons component, imported by no page, was deleted with the free
-  // preview it carried (NB-10).
-  it("the featured cards, all cut, render nothing", () => {
-    const { container } = inRouter(<MiniPricingCards />);
-    expect(container.textContent).toBe("");
-  });
+  // The scan-pack dialog (ScanPackPurchase.tsx) and the featured cards
+  // (MiniPricingCards.tsx) were checked here while they existed; no page
+  // imported either, and both were deleted 2026-12-30 (dead code round 2).
 });
 
 describe("the free report's sign-up link lands on the account page (S12-025)", () => {

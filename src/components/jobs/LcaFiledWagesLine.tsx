@@ -345,5 +345,3 @@ export function EmployerLcaFiledWagesLine({ companyToken, companyName, className
     />
   );
 }
-
-export default LcaFiledWagesLine;

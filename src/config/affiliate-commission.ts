@@ -28,8 +28,5 @@ export const REFERRAL_CHECKOUTS = [
 /** The one checkout whose referred sale pays a commission: Pro's first paid month. */
 export const COMMISSIONED_CHECKOUTS = ["create-subscription-checkout"] as const;
 
-/** The dashboard's payout minimum, in cents (affiliate-payout-request holds the same number). */
-export const AFFILIATE_MIN_PAYOUT_CENTS = 2500;
-
 export const formatUsd = (cents: number): string =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);

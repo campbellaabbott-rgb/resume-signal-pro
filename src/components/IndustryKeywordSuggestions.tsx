@@ -6,7 +6,6 @@ import { CheckCircle2, XCircle, Sparkles, ChevronDown, ChevronUp, AlertTriangle,
 import { useState } from "react";
 import { findIndustryConfig, analyzeKeywordPresence, IndustryKeyword } from "@/config/industry-keywords";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 
 interface IndustryKeywordSuggestionsProps {
   industry: string;

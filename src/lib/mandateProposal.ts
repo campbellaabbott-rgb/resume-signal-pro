@@ -36,7 +36,7 @@
  * person can see what happened and put it back.
  */
 import { adjacentRoles } from "@/lib/role-adjacency";
-import { BOARD_CATEGORY_SLUGS, type BoardCategorySlug } from "@/lib/job-board-categories";
+import type { BoardCategorySlug } from "@/lib/job-board-categories";
 
 export type Proposal = {
   /** What would go into the mandate field. */
@@ -326,9 +326,3 @@ export function toMandateField(terms: string[]): string {
     .slice(0, 12)
     .join(", ");
 }
-
-/** Every category slug this file can propose is one the board actually serves. */
-export const PROPOSABLE_CATEGORIES: readonly BoardCategorySlug[] =
-  CATEGORY_HINTS.map(([, slug]) => slug).filter(
-    (slug, i, all) => all.indexOf(slug) === i && (BOARD_CATEGORY_SLUGS as readonly string[]).includes(slug),
-  );

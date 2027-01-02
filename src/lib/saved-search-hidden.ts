@@ -28,8 +28,6 @@ export function unhideSavedSearch(id: string): void {
   set(next);
 }
 
-export function hiddenSavedSearches(): ReadonlySet<string> { return hidden; }
-
 /** The ids hidden right now; re-renders when one is hidden or comes back. */
 export function useHiddenSavedSearches(): ReadonlySet<string> {
   return useSyncExternalStore(
