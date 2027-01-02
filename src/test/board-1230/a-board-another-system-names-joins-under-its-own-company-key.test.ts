@@ -37,6 +37,7 @@ import { collisionRows } from "../../../scripts/board-collisions";
 import { APPENDED_128, as127 } from "./as127";
 import { APPENDED_133, as128 } from "./as128";
 import { APPENDED_138 } from "./as137";
+import { APPENDED_139 } from "./as138";
 import { as126 } from "./as126";
 import { CATALOG } from "../helpers/catalog";
 import { codeOf } from "../helpers/strip-comments";
@@ -63,7 +64,7 @@ const ROOT = resolve(__dirname, "../../..");
 /** .133 (free jobs search R12) appends after .128's last: the catalogue as .128 left it is judged here (board-1230/as128.ts). */
 const JOB_SOURCES = as128(LIVE_SOURCES);
 const COPY = as128(LIVE_COPY);
-const CATALOG_128 = CATALOG.slice(0, CATALOG.length - APPENDED_138.length - APPENDED_133.length);
+const CATALOG_128 = CATALOG.slice(0, CATALOG.length - APPENDED_139.length - APPENDED_138.length - APPENDED_133.length);
 const FX = JSON.parse(readFileSync(resolve(__dirname, "../fixtures/board-1230-free-jobs-search-r7.json"), "utf8")) as Fx;
 const INDEX = readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8");
 const CODE = codeOf(INDEX);

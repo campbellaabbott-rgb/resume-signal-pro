@@ -353,7 +353,8 @@ const PINNED = {
   // 2026-09-09.137: 204 boards appended in .135's \v form (free jobs search R12, was .133 on .128; cd95720188de24a5
   // was .135/.136's sourcesHash).
   // 2026-09-09.138: 69 boards appended (free jobs search R13; 9091273c791dffa3 was .137's sourcesHash).
-  sourcesHash: "3a8e2dbb47f7574b",
+  // 2026-09-09.139: 117 boards appended (free jobs search R14; 3a8e2dbb47f7574b was .138's sourcesHash).
+  sourcesHash: "fb535889633ac609",
   // The PARSED catalog behind that hash — 44,081 packed + 463 object-literal
   // entries — pinned separately so a re-format is distinguishable from a real
   // catalog change (see the two-pins note at the top of this file). Read
@@ -446,8 +447,11 @@ const PINNED = {
   // 45,468 since 2026-09-09.138, UP 69: free jobs search R13 (src/test/fixtures/board-1230-free-jobs-search-r13.json).
   // 67 Teamtailor / Personio / Recruitee boards employers' own sites named (the agency last), two source-scoped boards are
   // appended after Cloudywing Technologies; no board's place moves (bbccef0924d9af9c was .133/.137's catalogHash).
-  catalogSize: 45_468,
-  catalogHash: "7ba2512aeebc15c3",
+  // 45,585 since 2026-09-09.139, UP 117: free jobs search R14 (src/test/fixtures/board-1230-free-jobs-search-r14.json).
+  // 117 boards of the non-tech tail of the H-1B LCA / PERM filers on cleared vendors are appended after International
+  // Recruiting (one staffing firm last, with the label); no board's place moves (7ba2512aeebc15c3 was .138's catalogHash).
+  catalogSize: 45_585,
+  catalogHash: "bbb60838a8783884",
   // 2026-08-21.4: disables the exact-word tier's company matcher, whose index
   // never built. Bumped so the mitigation is externally identifiable.
   // 2026-08-21.5: routed retrieval. index.ts + two new modules; sources.ts
@@ -1751,7 +1755,9 @@ const PINNED = {
   // (sources.ts CHANGED, catalogSize 45,399, above); index.ts changes only this constant.
   // 2026-09-09.138 (free jobs search R13, feat/0101-free-jobs-search-r13): catalogue only (sources.ts CHANGED,
   // catalogSize 45,468, above); index.ts changes only this constant.
-  buildVersion: "2026-09-09.138",
+  // 2026-09-09.139 (free jobs search R14, feat/0101-free-jobs-search-r14): catalogue only (sources.ts CHANGED,
+  // catalogSize 45,585, above); index.ts changes only this constant.
+  buildVersion: "2026-09-09.139",
 };
 
 /**

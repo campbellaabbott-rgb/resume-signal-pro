@@ -23,12 +23,13 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
-import { JOB_SOURCES } from "../../../supabase/functions/job-board/sources";
-import { JOB_SOURCES as COPY } from "../../../supabase/functions/layoff-filings/board-sources";
+import { JOB_SOURCES as LIVE } from "../../../supabase/functions/job-board/sources";
+import { JOB_SOURCES as COPY_LIVE } from "../../../supabase/functions/layoff-filings/board-sources";
 import { SCOPED_BOARDS, vendorBoardOf } from "../../../supabase/functions/_shared/vendor-boards";
 import { APPENDED_138, as137 } from "./as137";
 import { as128 } from "./as128";
-import { CATALOG } from "../helpers/catalog";
+import { CATALOG as CATALOG_LIVE } from "../helpers/catalog";
+import { as138 } from "./as138";
 import { RAW_TRIGGER, ESCAPED_TRIGGER } from "../../../scripts/job-board-upload-size.mjs";
 
 type Board = {
@@ -44,6 +45,10 @@ type Fx = {
   repointed: unknown[]; retiredTwinKeysAdded: unknown[]; appended: Board[]; notAdded: Array<{ key: string; why: string; ownerDecides?: boolean }>;
 };
 
+/** .138's catalogue: .139 (free jobs search R14) appends after it, undone here (as138.ts). */
+const JOB_SOURCES = as138(LIVE);
+const COPY = as138(COPY_LIVE);
+const CATALOG = as138(CATALOG_LIVE);
 const ROOT = resolve(__dirname, "../../..");
 const FX = JSON.parse(readFileSync(resolve(ROOT, "src/test/fixtures/board-1230-free-jobs-search-r13.json"), "utf8")) as Fx;
 const INDEX = readFileSync(resolve(ROOT, "supabase/functions/job-board/index.ts"), "utf8");
@@ -53,7 +58,7 @@ const key = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const seq = (b: string) => Number(/\.(\d+)$/.exec(b)?.[1]);
 const BY_KEY = new Map(JOB_SOURCES.map((s) => [key(s), s]));
-const AT137 = as137(JOB_SOURCES);
+const AT137 = as137(LIVE);
 /** sha256 of JSON.stringify(JOB_SOURCES) under Deno: .137 (= .133's string, round 12) and .138. */
 const DUMP_137 = { boards: 45_399, sha256: "fe531881af3a053ae1bf937f2240f622f5d5a42b94172f6a7a8d2c1339f98f97" };
 const DUMP_138 = { boards: 45_468, sha256: "2e0b325eafecc957d57cf77c34ff81cbde488424a0a2470c9771450616791b32" };
@@ -67,7 +72,7 @@ describe(".138 is .137 with the fixture's appends and nothing else", () => {
     expect(AT137.length).toBe(FX.base.catalogSize);
     expect(key(AT137.at(-1)!)).toBe(FX.base.appendedAfter);
     expect(sha(JSON.stringify(AT137))).toBe(DUMP_137.sha256);
-    expect(() => as128(JOB_SOURCES)).not.toThrow();
+    expect(() => as128(LIVE)).not.toThrow();
   });
 
   it("the whole catalogue decodes to .138's dump, the digest the verify section expects", () => {

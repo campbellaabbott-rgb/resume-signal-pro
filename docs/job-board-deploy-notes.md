@@ -8,6 +8,32 @@ earlier are still in `index.ts` around the constant. New notes go here, newest f
 `BUILD_VERSION` itself still moves with every deploy, and `src/test/build-version-guard.test.ts`
 still pins it.
 
+## 2026-09-09.139
+
+Free jobs search, round 14, 2027-01-01 (feat/0101-free-jobs-search-r14), on .138 (r13). No migration. Owner 2026-12-30: add
+every board readable without permission.
+- 117 boards appended after International Recruiting (.138's last), so no board's place moves (45,468 -> 45,585;
+  src/test/fixtures/board-1230-free-jobs-search-r14.json): the last 16,891 of round 5's US DOL H-1B LCA (FY2024-FY2025)
+  and PERM (FY2024-FY2026) filers, the single-filing employers rounds 5 and 12 had not scanned, mostly outside tech
+  (health practices, wholesalers, builders and trades, nonprofits, manufacturers, restaurants). Each filer's own site
+  (its filing's contact-email domain; robots first, homepage, at most one careers page) named the board; each board was
+  read once on its vendor's public list. By vendor (boards / open / in the 30-day window): Greenhouse 18 / 269 / 87,
+  Ashby 5 / 88 / 33, Lever 4 / 54 / 20, BambooHR 51 / 363 / undated, JazzHR 39 / 398 / undated; 1,172 open in all.
+  116 are packed in .135's `\v` form; Innovative Service Providers (hospitality staffing) is last as an object row
+  with the agency label (178 -> 179); Finatal, a recruitment firm whose board lists only its own staff, carries none. Karman Industries joins under its spaced Ashby
+  token.
+- Reads 2027-01-01T04:41Z-05:47Z: employer sites one reader per host 3 s apart (43,694 requests; 623 hosts stopped at
+  their first 429, 403 or challenge, never retried); vendor lists one reader per vendor host 3 s apart, no 429 or
+  challenge. Left out for the owner: 2 bulk re-publishes (Outlook Amusements, RIDE Coach and Bus), 2 token collisions
+  (bamboohr:napa beside teamtailor:napa, bamboohr:range beside ashby:range), and Specialty Dental Brands' Greenhouse
+  board (134 open; the employer is carried on Paylocity: a possible vendor move). Nothing repointed, renamed or removed;
+  RETIRED_TWIN_KEYS unchanged.
+- layoff-filings ships the byte-identical copy as 2027-01-01.4. No shared module moved (public-api and agent-mcp
+  unchanged).
+- Verify: scripts/verify-deploy.d/99zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-freejobs0101r14.sh (FJ14-0..FJ14-5, FJ14-x); set
+  VDFJ14_DEPLOYED_AT to the paste time. FJ14-2's upper bound is each board's open total, so the 90-day window's later
+  steps do not fail it. FJ14-4 checks status's catalogDigest is .139's (bcbc2d5eeb1f451d).
+
 ## 2026-09-09.138
 
 Free jobs search, round 13, 2027-01-01 (feat/0101-free-jobs-search-r13), on .137 (r12). No migration. Owner 2026-12-30: add

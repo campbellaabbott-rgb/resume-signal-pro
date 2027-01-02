@@ -45695,6 +45695,125 @@ Zia Consulting\v7\vziaconsulting`),
   { name: "Aristotle Capital Management", source: "jazzhr", token: "aristotle-jazzhr", board: "aristotle" },
   { name: "Polar IT Services", source: "bamboohr", token: "polar-bamboohr", board: "polar" },
   { name: "International Recruiting", source: "teamtailor", token: "internationalrecruit", host: "jobs.internationalrecruit.net", agency: true },
+  // Board .139 (2027-01-01): free jobs search R14, the non-tech tail of the H-1B LCA / PERM filers on cleared vendors
+  // (src/test/fixtures/board-1230-free-jobs-search-r14.json). Appended last; the agencies last, labelled.
+  ...u(`Karman Industries\v4\vKarman Industries
+CAMS\v2\vcamstex
+Strata Critical\v1\vstratacritical_logistics
+Millennium Print Group\v1\vmillenniumprintgroup
+Eggs Unlimited\v1\veggsunlimited
+Electra Aero\v1\velectraaero
+Athletics - Baseball Operations\v1\vathleticsbaseballops
+Arkana Laboratories\v1\varkanalaboratories
+RIDE Mobility\v1\vridemobilityllc
+Spot & Tango\v1\vspotandtango
+Western Specialty Contractors\v1\vwesternspecialtycontractors
+Earth Funeral\v4\vearth
+Charleys\v1\vcharleys
+Trend Health Partners\v2\vTrend-Health-Partners
+Cycle Pharmaceuticals\v1\vcyclepharmaceuticals
+Kirby Nagelhout Construction Company\v1\vkirbynagelhoutcareers
+Addtronics\v1\vaddtronics
+Coalition for Green Capital\v1\vcgc
+Tomorrow Health\v1\vtomorrowhealth
+Boston Athletic Association\v1\vbostonathleticassociation
+Fruitist\v4\vfruitist
+Dough Zone USA\v19\vdoughzoneusa
+HarperGC\v6\vharpergc
+Serioplast\v19\vserioplast
+Commercial Contracting\v6\vcccnetwork
+Passport Auto Group\v19\vpassportautogroup
+Baker Roofing Company\v19\vbakerroofing
+VDL USA Holding\v6\vvdl
+Cecelia Health\v19\vceceliahealth
+Cal Solar\v6\vcalsolarinc
+Risas Dental and Braces\v19\vrisasdental
+Altitude Aerospace\v19\valtitudeaerospace
+HB Construction\v6\vhbconstruction
+Long Fence\v19\vlongfence
+Inter-Co Division 10\v6\vintercocwp
+KitchenCrest Cabinets\v6\vmykitchencrest
+Tolomatic\v19\vtolomatic
+EAM-Mosca\v19\veammoscacorporation
+Batory Foods\v6\vbatoryfoods
+Lehman Daman Construction Services\v6\vld2021
+Burgess Civil\v6\vburgesscivil
+Buyerlink\v19\vbuyerlink
+JB Harris Group\v6\vjbh
+Allied Outdoor Solutions\v19\valliedoutdoorsolutions
+Nature's Way\v19\vnaturesway
+Green Tanner Industrial\v6\vgreentanner
+AlphaCare Home Health\v6\valphacarehomehealth
+J.J. Barney Construction\v6\vjjbarney
+Peak Construction\v19\vpeakconstruction
+Caraway Home\v19\vcarawayhome
+Scale Media\v19\vscalemedia
+Hi Power Electric\v6\vhipowerelectric
+AIIR Holdings\v19\vaiirproducts
+DEW Construction\v6\vdewconstruction
+Finatal\v6\vfinatal
+ProSomnus\v6\vprosomnus
+NYC Kids Rise\v19\vnyckr
+WS Beauty\v6\vwsbeauty
+Little Tokyo Service Center\v6\vltsc
+Luxfer MEL Technologies - Saxonburg\v19\vluxfermagtech
+Dime Line Trading\v1\vconfidentialsportstradingfirm
+Moss Building & Design\v19\vmossbuildingdesign
+Bikes Online\v6\vbikesonline
+Statewide Conditioning\v6\vstatewideconditioninginc
+Akona Process Solutions\v19\vakonaprocesssolutions
+Obagi Cosmeceuticals\v19\vobagicosmeceuticalsllc
+Paul M. Angell Family Foundation\v19\vpaulmangellfamilyfoundation
+Marina Landscape\v19\vmarinalandscapeinc
+Blunier Builders\v6\vblunierbuilders
+Earth Elements Design Center\v19\vearthelementsdesigncenter
+JCQ Services\v6\vjcqservices
+Nemont\v6\vnemont
+Comlink Solutions\v6\vcomlinksolutions
+SpringBrook Community of Onalaska\v19\vspringbrookcommunityofonalaska
+Nyobolt\v6\vnyobolt
+Redwood Services\v19\vredwoodservices
+Rinse\v19\vrinse123
+Willis Smith Construction\v6\vwillissmithconstruction
+Haycon\v6\vhayconinc
+Elevate Power Management\v6\velevatepower
+SC Steel\v6\vscsteel
+MGE Underground\v19\vmgeunderground
+Power Plumbing\v19\vpowerplumbing
+Essex General Construction\v6\vessexgc
+Manta Cares\v4\vmantacares
+Metalenz\v4\vmetalenz
+West River Telecommunications Cooperative\v6\vwrtc
+Northstar Systembuilt\v19\vnorthstarsystembuilt
+Cubic Machinery\v19\vcubicmachinery
+Terraformation\v2\vTerraformation
+Firetronics\v19\vfiretronics
+Firmo Construction\v6\vfirmo
+Family Medical and Counseling Service\v6\vfmcsinc
+Quite Remarkable\v19\vquiteremarkable
+Truth Initiative\v19\vtruthinitiative
+Teys USA\v6\vteysusa
+American Council of Learned Societies\v6\vacls
+United Way of Erie County\v6\vunitedwayerie
+National Taxpayers Union\v19\vntuntufcareeropportunities
+Luxury Rentals\v6\vlrmb
+Apercen Partners\v1\vapercenpartnersllc
+Cherokee Family Violence Center\v6\vcfvc
+Mis Amigos Preschool\v6\vmisamigosimmersion
+Vard Marine\v19\vvardmarineus
+Venus Et Fleur\v6\vvenusetfleur
+ET Gresham Company\v6\vetgresham
+Albion General Contractors\v19\valbiongeneralcontractorsinc
+The Timothy Center\v6\vthetimothycenter
+TNA Solutions\v6\vtnasolutions
+EV Realty\v2\vevrealty-us
+Bose Professional\v19\vboseprofessional
+Chugach Tribal Services\v6\vchugachts
+WaterFurnace International\v6\vwaterfurnace
+TRACE International\v6\vtraceinternational
+Crossline Church\v6\vcrosslinechurch
+G. Greene Construction\v6\vggreeneconstruction`),
+  { name: "Innovative Service Providers", source: "bamboohr", token: "staffingisp", agency: true },
 ];
 
 // Rationale: docs/job-board-index-notes.md#n1955-export-const-oracle_canonical_sites-read

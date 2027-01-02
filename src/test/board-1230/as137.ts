@@ -5,10 +5,12 @@
  * .138 only appends: this cuts the 69 boards appended after .137's last (Cloudywing Technologies), in the order of
  * src/test/fixtures/board-1230-free-jobs-search-r13.json, and throws when they are not the last boards. No board moves,
  * is renamed or repointed, and RETIRED_TWIN_KEYS is unchanged.
+ * Since .139 it first undoes .139's appends (as138.ts), so callers keep judging .137's catalogue.
  * (Kept beside the round's test, not in src/test/helpers/, which this round does not edit.)
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { as138 } from "./as138";
 
 export const APPENDED_138: readonly string[] = (
   JSON.parse(readFileSync(resolve(__dirname, "../fixtures/board-1230-free-jobs-search-r13.json"), "utf8")) as { appended: Array<{ key: string }> }
@@ -16,7 +18,9 @@ export const APPENDED_138: readonly string[] = (
 
 const keyOf = (s: { source: string; token: string }) => `${s.source}:${s.token}`;
 
-export function as137<T extends { source: string; token: string; name: string }>(boards: readonly T[]): T[] {
+export function as137<T extends { source: string; token: string; name: string }>(live: readonly T[]): T[] {
+  // .139 (free jobs search R14) appends after .138: undo it first.
+  const boards = as138(live);
   if (APPENDED_138.length !== 69) throw new Error(`the R13 fixture lists ${APPENDED_138.length} appends, not 69`);
   const n = boards.length - APPENDED_138.length;
   const tail = boards.slice(n).map(keyOf);

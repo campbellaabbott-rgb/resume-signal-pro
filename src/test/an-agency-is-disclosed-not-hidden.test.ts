@@ -225,7 +225,8 @@ describe("trust round 3: an employer's own board is not labelled an agency, and 
     // 170 since board .127 appended E-gineering and Techstra Solutions, which place staff with clients (board-1230-free-jobs-search-r6.json).
     // 177 since board .133 appended seven firms that place staff with clients (board-1230-free-jobs-search-r12.json).
     // 178 since board .138 appended International Recruiting, an executive-search firm (board-1230-free-jobs-search-r13.json).
-    expect(JOB_SOURCES.filter((s) => (s as { agency?: boolean }).agency === true).length).toBe(178);
+    // 179 since board .139 appended Innovative Service Providers, which places hospitality staff (board-1230-free-jobs-search-r14.json).
+    expect(JOB_SOURCES.filter((s) => (s as { agency?: boolean }).agency === true).length).toBe(179);
   });
 
   it("every TrueBlue site that lists requisitions is labelled, so the label holds wherever the dedupe stores one", () => {

@@ -91,7 +91,8 @@ describe("a copy of the catalogue drifts the day the catalogue moves", () => {
     // 2027-01-01.1: board .135 (room): the copy spells its field separators as the escape \v again; same boards.
     // 2027-01-01.2: board .137 (free jobs search R12; was 2026-12-30.8 on .133) appends 204 boards to the copy in the \v form.
     // 2027-01-01.3: board .138 (free jobs search R13) appends 69 boards to the copy.
-    const PINNED = { copyHash: "63699a82a3e652b3", version: "2027-01-01.3" };
+    // 2027-01-01.4: board .139 (free jobs search R14) appends 117 boards to the copy.
+    const PINNED = { copyHash: "18b5458049be701d", version: "2027-01-01.4" };
     expect(
       { copyHash, version },
       copyHash !== PINNED.copyHash && version === PINNED.version
@@ -133,7 +134,8 @@ describe("a copy of the catalogue drifts the day the catalogue moves", () => {
     // 2027-01-01.1: board .135 (room): the catalogue copy and index.ts's BUILD_VERSION note.
     // 2027-01-01.2: board .137 (free jobs search R12): the catalogue copy and index.ts's BUILD_VERSION note.
     // 2027-01-01.3: board .138 (free jobs search R13): the catalogue copy and index.ts's BUILD_VERSION note.
-    const PINNED = { folderHash: "7782bbc738e8ad71", version: "2027-01-01.3" };
+    // 2027-01-01.4: board .139 (free jobs search R14): the catalogue copy and index.ts's BUILD_VERSION note.
+    const PINNED = { folderHash: "01aa916b1529cf3a", version: "2027-01-01.4" };
     expect(
       { folderHash, version },
       folderHash !== PINNED.folderHash && version === PINNED.version

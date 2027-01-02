@@ -47,6 +47,8 @@ const PACKED_APPENDED_128 = 4;
 const PACKED_APPENDED_133 = 197;
 /** .138 (free jobs search R13) appends 69: 14 in one packed literal, 55 object rows (53 with `host`, 2 with `board`). */
 const PACKED_APPENDED_138 = 14;
+/** .139 (free jobs search R14) appends 117: 116 in one packed literal, 1 agency object row. */
+const PACKED_APPENDED_139 = 116;
 
 /** Every packed literal in the comment-stripped source: [quote, body] (body raw, as written). */
 function packedLiterals(code: string): Array<{ quote: string; body: string; at: number }> {
@@ -108,7 +110,7 @@ describe("the shared text reader sees what the module builds", () => {
   it("reads the packed boards as packed and the flagged ones as objects, as the module does", () => {
     const packed = CATALOG.filter((e) => e.form === "packed").length;
     const objects = CATALOG.filter((e) => e.form === "object").length;
-    expect(packed).toBe(44_272 + PACKED_APPENDED_127 + PACKED_APPENDED_128 + PACKED_APPENDED_133 + PACKED_APPENDED_138);
+    expect(packed).toBe(44_272 + PACKED_APPENDED_127 + PACKED_APPENDED_128 + PACKED_APPENDED_133 + PACKED_APPENDED_138 + PACKED_APPENDED_139);
     expect(APPENDED_127.length - PACKED_APPENDED_127, ".127's two agencies are object rows").toBe(2);
     expect(packed + objects).toBe(JOB_SOURCES.length);
   });

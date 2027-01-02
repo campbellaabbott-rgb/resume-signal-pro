@@ -126,7 +126,10 @@ import {
 // 2027-01-01.3 (board .138, free jobs search R13): the catalogue copy appends 69 boards after .137's last (Cloudywing
 // Technologies): 67 Teamtailor / Personio / Recruitee boards employers' own sites named (53 with `host`), then round 12's
 // two different-employer collisions under source-scoped keys, then the agency International Recruiting. 45,468 boards.
-export const BUILD_VERSION = "2027-01-01.3";
+// 2027-01-01.4 (board .139, free jobs search R14): the catalogue copy appends 117 boards after .138's last (International
+// Recruiting): the non-tech tail of the H-1B LCA / PERM filers on cleared vendors (116 packed), then one staffing firm
+// with the agency label. 45,585 boards.
+export const BUILD_VERSION = "2027-01-01.4";
 
 // ── mirror constants (src/config/layoffs.ts names this file) ──────────────
 export const LAYOFF_LOOKBACK_DAYS = 90;
